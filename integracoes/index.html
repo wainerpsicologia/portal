@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Mapa de integrações · Portal Wainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../portal.css">
+<style>
+main{max-width:1200px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 22px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font-family:var(--display);font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.kpi span{font-size:13px;color:var(--muted);font-weight:600}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:18px}
+.panel h2{font-size:18px;margin-bottom:4px}
+.panel > p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.mapwrap{grid-template-columns:1fr}}
+svg.mapa{width:100%;height:auto;display:block}
+svg.mapa .edge{stroke:var(--line-strong);stroke-width:1.4;fill:none}
+svg.mapa .edge.on{stroke:var(--accent);stroke-width:2.6}
+svg.mapa .edge.prep{stroke-dasharray:5 5}
+svg.mapa g.nd{cursor:pointer}
+svg.mapa g.nd circle{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.5;transition:fill .2s}
+svg.mapa g.nd.sel circle{fill:var(--accent);stroke:var(--accent)}
+svg.mapa g.nd.viz circle{stroke:var(--accent);stroke-width:2.2}
+svg.mapa g.nd.dim{opacity:.35}
+svg.mapa g.nd text{font-family:var(--font);font-size:12px;font-weight:700;fill:var(--ink);text-anchor:middle;pointer-events:none}
+svg.mapa g.nd.sel text.lbl{fill:var(--ink)}
+svg.mapa g.nd .n{font-size:11px;font-weight:800}
+svg.mapa g.nd.sel .n{fill:#fff}
+svg.mapa g.centro circle{fill:var(--brand);stroke:var(--brand)}
+svg.mapa g.centro text{fill:#fff}
+.det h3{font-size:20px;margin:0 0 2px}
+.det .t{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.det p{color:var(--muted);margin:8px 0 12px}
+.det ul{margin:0;padding-left:18px;font-size:14px}
+.det li{margin:3px 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.bar input[type=search]{flex:1;min-width:220px;padding:9px 12px}
+.chip{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.proc h2{font-size:17px;display:flex;align-items:center;gap:10px}
+.proc h2 small{font-family:var(--font);font-size:12px;color:var(--muted);font-weight:700}
+.it{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 120px;gap:14px;padding:12px 0;border-top:1px solid var(--line);align-items:start}
+.it:first-of-type{border-top:0}
+.it b{display:block;font-size:14.5px}
+.it .d{font-size:13.5px;color:var(--muted);margin-top:2px}
+.flow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px;font-weight:700}
+.flow .s{background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:2px 8px;cursor:pointer;border:0;font:inherit}
+.flow .arr{color:var(--muted)}
+.flow + .q{font-size:12.5px;color:var(--muted);margin-top:6px}
+.st{justify-self:end;text-align:right}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+.pill.ativo{background:var(--teal-soft,#e6f3da);color:var(--teal,#3f7f2a)}
+.pill.preparo{background:var(--amber-soft,#fbe9cf);color:var(--amber,#9a5b12)}
+.pill.desligado{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.pill.manual{background:var(--accent-soft);color:var(--accent)}
+.st a{display:block;font-size:12px;font-weight:700;margin-top:6px;color:var(--accent)}
+.occ{width:100%;border-collapse:collapse;font-size:13.5px}
+.occ th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+.occ td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.occ td.n{text-align:right;font-weight:800;white-space:nowrap}
+.occ .e{color:var(--rose)} .occ .p{color:var(--amber,#9a5b12)} .occ .o{color:var(--teal,#3f7f2a)}
+.hint{font-size:13px;color:var(--muted);font-weight:600}
+@media (max-width:700px){.it{grid-template-columns:1fr}.st{justify-self:start;text-align:left}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="brand" href="../"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>Portal</b></span></a>
+  <div class="who"><span id="who"></span><button type="button" id="b-sair">Sair</button></div>
+</div></header>
+<main id="main"><p>Carregando…</p></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<script src="../portal.js"></script>
+<script src="dados.js"></script>
+<script>
+(function(){
+"use strict";
+const P = window.Portal, sb = P.sb, esc = P.esc, M = window.MAPA_INTEGRACOES;
+const $ = id => document.getElementById(id);
+const SIS = Object.fromEntries(M.sistemas.map(s => [s.id, s]));
+const ST = {ativo:"Ativo", preparo:"Em preparação", desligado:"Desligado", manual:"Manual"};
+const st = {sel: null, filtro: "todos", q: "", occ: null, dias: 7};
+const todos = M.processos.flatMap(p => p.itens.map(i => Object.assign({proc: p.id}, i)));
+const toca = (i, s) => i.de.includes(s) || i.para.includes(s);
+
+function grau(id){ return todos.filter(i => i.status !== "desligado" && toca(i, id)).length; }
+
+function mapaSvg(){
+  const W = 640, H = 520, cx = W / 2, cy = H / 2, R = 205;
+  const outros = M.sistemas.filter(s => !s.centro);
+  const pos = {n8n: [cx, cy]};
+  outros.forEach((s, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / outros.length; pos[s.id] = [cx + R * Math.cos(a), cy + R * 0.92 * Math.sin(a)]; });
+  // ligações: cada fluxo liga origem → n8n → destino (n8n é o meio de quase tudo)
+  const pares = new Map();
+  todos.forEach(i => { if(i.status === "desligado") return; i.de.concat(i.para).forEach(s => { if(s === "n8n") return; const k = s; const v = pares.get(k) || {ativo:0, prep:0}; i.status === "preparo" ? v.prep++ : v.ativo++; pares.set(k, v); }); });
+  let h = '<svg class="mapa" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Mapa dos sistemas ligados pelo n8n">';
+  pares.forEach((v, s) => {
+    const [x, y] = pos[s] || [cx, cy];
+    const on = st.sel && (st.sel === s || st.sel === "n8n");
+    h += '<path class="edge' + (on ? ' on' : '') + (!v.ativo ? ' prep' : '') + '" d="M' + cx + ' ' + cy + ' L' + x.toFixed(1) + ' ' + y.toFixed(1) + '"/>';
+  });
+  // ligações diretas entre sistemas do fluxo selecionado
+  if(st.sel && st.sel !== "n8n"){
+    const viz = new Set(); todos.filter(i => i.status !== "desligado" && toca(i, st.sel)).forEach(i => i.de.concat(i.para).forEach(s => viz.add(s)));
+    viz.delete(st.sel); viz.delete("n8n");
+    const [x0, y0] = pos[st.sel];
+    viz.forEach(s => { const [x, y] = pos[s]; h += '<path class="edge on" d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' Q' + cx + ' ' + cy + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + '" opacity=".55"/>'; });
+  }
+  const viz = new Set(); if(st.sel) todos.filter(i => toca(i, st.sel)).forEach(i => i.de.concat(i.para).forEach(s => viz.add(s)));
+  M.sistemas.forEach(s => {
+    const [x, y] = pos[s.id]; const r = s.centro ? 40 : 26;
+    const cls = 'nd' + (s.centro ? ' centro' : '') + (st.sel === s.id ? ' sel' : st.sel && (viz.has(s.id) || s.centro) ? ' viz' : st.sel ? ' dim' : '');
+    const lbl = s.nome.replace(/ \(.*\)$/, "");
+    h += '<g class="' + cls + '" data-s="' + s.id + '" tabindex="0" role="button" aria-label="' + esc(s.nome) + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '"/>'
+      + '<text class="n" x="' + x.toFixed(1) + '" y="' + (y + 4).toFixed(1) + '">' + (s.centro ? 'n8n' : grau(s.id)) + '</text>'
+      + (s.centro ? '' : '<text class="lbl" x="' + x.toFixed(1) + '" y="' + (y + r + 15).toFixed(1) + '">' + esc(lbl.length > 18 ? lbl.slice(0, 17) + '…' : lbl) + '</text>') + '</g>';
+  });
+  return h + '</svg>';
+}
+
+function detalhe(){
+  if(!st.sel) return '<div class="det"><span class="t">Como ler</span><h3>Clique num sistema</h3><p>O n8n fica no centro porque é por ele que os sistemas conversam. O número em cada círculo é quantos fluxos ativos ou em preparação passam por aquele sistema. Linhas tracejadas são ligações só em preparação.</p><ul><li>Ativo: rodando em produção.</li><li>Em preparação: criado, ainda não ligado.</li><li>Desligado: substituído ou parado.</li></ul></div>';
+  const s = SIS[st.sel]; const its = todos.filter(i => toca(i, st.sel));
+  return '<div class="det"><span class="t">' + esc(s.tipo) + '</span><h3>' + esc(s.nome) + '</h3><p>' + esc(s.desc) + '</p>'
+    + '<ul>' + its.map(i => '<li><b>' + esc(i.nome) + '</b> <span class="pill ' + i.status + '">' + ST[i.status] + '</span></li>').join("") + '</ul>'
+    + '<p style="margin-top:12px"><button class="chip" type="button" data-limpar="1">Ver todos os sistemas</button></p></div>';
+}
+
+function itemHtml(i){
+  const tag = id => '<button class="s" type="button" data-s="' + id + '">' + esc((SIS[id] || {nome:id}).nome.replace(/ \(.*\)$/, "")) + '</button>';
+  return '<div class="it"><div><b>' + esc(i.nome) + '</b><div class="d">' + esc(i.desc) + '</div></div>'
+    + '<div><div class="flow">' + i.de.map(tag).join("") + '<span class="arr">→</span>' + i.para.map(tag).join("") + '</div><div class="q">' + esc(i.quando) + '</div></div>'
+    + '<div class="st"><span class="pill ' + i.status + '">' + ST[i.status] + '</span>' + (i.wf ? '<a href="' + M.n8n + i.wf + '" target="_blank" rel="noopener">Abrir no n8n</a>' : '') + '</div></div>';
+}
+
+function ocorrencias(){
+  if(st.occ === null) return '<p class="hint">Carregando…</p>';
+  if(st.occ.erro) return '<p class="hint">Não consegui ler a central de erros: ' + esc(st.occ.erro) + '</p>';
+  const porFluxo = {};
+  st.occ.linhas.forEach(r => { const f = porFluxo[r.fluxo] = porFluxo[r.fluxo] || {erro:0, pendencia:0, ok:0, ult:null, st:{}}; f[r.tipo] += Number(r.qtd); if(r.tipo !== "ok") f.st[r.status] = (f.st[r.status] || 0) + Number(r.qtd); if(!f.ult || r.ultima > f.ult) f.ult = r.ultima; });
+  const rows = Object.entries(porFluxo).filter(([, f]) => f.erro || f.pendencia).sort((a, b) => (b[1].erro - a[1].erro) || (b[1].pendencia - a[1].pendencia));
+  if(!rows.length) return '<p class="hint">Nenhum erro ou pendência nos últimos ' + st.dias + ' dias.</p>';
+  return '<table class="occ"><thead><tr><th>Fluxo</th><th>O que apareceu</th><th style="text-align:right">Erros</th><th style="text-align:right">Pendências</th><th style="text-align:right">Concluídos</th><th>Último</th></tr></thead><tbody>'
+    + rows.map(([n, f]) => '<tr><td><b>' + esc(n) + '</b></td><td>' + Object.entries(f.st).sort((a, b) => b[1] - a[1]).map(([k, v]) => esc(k.replace(/_/g, " ").toLowerCase()) + ' (' + v + ')').join(", ") + '</td><td class="n e">' + (f.erro || "") + '</td><td class="n p">' + (f.pendencia || "") + '</td><td class="n o">' + (f.ok || "") + '</td><td>' + (f.ult ? new Date(f.ult).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "") + '</td></tr>').join("")
+    + '</tbody></table>';
+}
+
+function render(){
+  const cont = {ativo:0, preparo:0, desligado:0, manual:0}; todos.forEach(i => cont[i.status]++);
+  const q = st.q.toLowerCase();
+  const passa = i => (st.filtro === "todos" || i.status === st.filtro) && (!st.sel || toca(i, st.sel)) && (!q || (i.nome + " " + i.desc + " " + i.de.concat(i.para).map(s => (SIS[s] || {}).nome).join(" ")).toLowerCase().includes(q));
+  let h = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#integracoes">Integrações</a><span>›</span><span>Mapa de integrações</span></nav>'
+    + '<h1>Mapa de integrações</h1><p>Como os sistemas da Wainer conversam hoje: o que entra, para onde vai, quando roda e o que ainda está em preparação. Retrato de ' + new Date(M.atualizado + "T12:00").toLocaleDateString("pt-BR") + '.</p>'
+    + '<div class="kpis"><div class="kpi"><b>' + (M.sistemas.length - 1) + '</b><span>sistemas ligados ao n8n</span></div><div class="kpi"><b>' + cont.ativo + '</b><span>fluxos ativos</span></div><div class="kpi"><b>' + cont.preparo + '</b><span>em preparação</span></div><div class="kpi"><b>' + cont.desligado + '</b><span>desligados ou substituídos</span></div></div>'
+    + '<section class="panel"><h2>Sistemas e ligações</h2><div class="mapwrap"><div>' + mapaSvg() + '</div>' + detalhe() + '</div></section>'
+    + '<section class="panel"><h2>Erros e pendências das automações</h2><p>Da central de erros do Supabase, agrupado por fluxo. <span class="seg-d">'
+    + [7, 30].map(d => '<button class="chip" type="button" data-dias="' + d + '" aria-pressed="' + (st.dias === d) + '">' + d + ' dias</button>').join(" ") + '</span></p>' + ocorrencias() + '</section>'
+    + '<div class="bar"><input type="search" id="q" placeholder="Buscar fluxo ou sistema" value="' + esc(st.q) + '">'
+    + [["todos", "Todos"], ["ativo", "Ativos"], ["preparo", "Em preparação"], ["desligado", "Desligados"]].map(([k, t]) => '<button class="chip" type="button" data-f="' + k + '" aria-pressed="' + (st.filtro === k) + '">' + t + '</button>').join("")
+    + (st.sel ? '<button class="chip" type="button" data-limpar="1" aria-pressed="true">' + esc(SIS[st.sel].nome) + ' ✕</button>' : '') + '</div>';
+  let algum = false;
+  M.processos.forEach(p => {
+    const its = p.itens.filter(passa); if(!its.length) return; algum = true;
+    h += '<section class="panel proc"><h2>' + esc(p.nome) + ' <small>' + its.length + (its.length === 1 ? ' fluxo' : ' fluxos') + '</small></h2>' + its.map(itemHtml).join("") + '</section>';
+  });
+  if(!algum) h += '<div class="empty">Nenhum fluxo com esse filtro.</div>';
+  $("main").innerHTML = h;
+  const qi = $("q"); qi.addEventListener("input", () => { st.q = qi.value; const pos = qi.selectionStart; render(); const n = $("q"); n.focus(); n.setSelectionRange(pos, pos); });
+}
+
+async function lerOcorrencias(){
+  st.occ = null; render();
+  const {data, error} = await sb.rpc("portal_integracoes_ocorrencias", {p_dias: st.dias});
+  st.occ = error ? {erro: error.message} : {linhas: data || []};
+  render();
+}
+
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-s]"); if(g){ st.sel = st.sel === g.dataset.s ? null : g.dataset.s; render(); if(e.target.closest(".flow")) window.scrollTo({top:0, behavior:"smooth"}); return; }
+  const f = e.target.closest("[data-f]"); if(f){ st.filtro = f.dataset.f; render(); return; }
+  const d = e.target.closest("[data-dias]"); if(d){ st.dias = Number(d.dataset.dias); lerOcorrencias(); return; }
+  if(e.target.closest("[data-limpar]")){ st.sel = null; render(); }
+});
+document.addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target.matches("g.nd")){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", {bubbles:true})); } });
+$("b-sair").addEventListener("click", async () => { await sb.auth.signOut(); location.href = "../"; });
+
+(async () => {
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){ location.replace("../?volta=" + encodeURIComponent("integracoes/")); return; }
+  $("who").textContent = session.user.email || "";
+  let eu = null; try{ eu = await P.eu(); }catch(_){}
+  if(!eu || !P.tem(eu.permissoes, "integracoes.mapa")){ $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui o Mapa de integrações. Peça a liberação a um supervisor em Configurações gerais. <a href="../">Voltar ao portal</a></p>'; return; }
+  render(); lerOcorrencias();
+})();
+})();
+</script>
+</body>
+</html>

@@ -61,7 +61,7 @@ let recovering = /type=(recovery|invite|signup)/.test(location.hash);
 
 function show(v){ $("v-login").hidden = v !== "login"; $("v-home").hidden = v !== "home"; }
 async function enter(session){
-  if(volta && /^(academico|config)\//.test(volta)){ location.replace(volta); return; }
+  if(volta && /^(academico|config|marketing|integracoes)\//.test(volta)){ location.replace(volta); return; }
   $("who").textContent = session.user.email || "";
   try{ ME = await P.eu(); }catch(e){ ME = null; }
   if(ME && ME.grupo_nome){ $("grp").textContent = ME.grupo_nome; $("grp").hidden = false; }

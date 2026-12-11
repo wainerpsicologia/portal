@@ -6,6 +6,8 @@ Portal interno do Grupo Wainer, publicado no GitHub Pages em https://wainerpsico
 - `index.html` — login e menu principal com os setores (Financeiro, Comercial, Marketing, Educacional, Administrativo).
 - `config/` — Configurações gerais: usuários, grupos e permissões (só para quem tem a permissão "Configurações gerais").
 - `academico/` — Painel Acadêmico (setor Educacional).
+- `marketing/` — Painel de Marketing (setor Marketing). `ponte.js` liga o painel ao Supabase: lê o espelho `mkt_espelho` (copiado do n8n a cada 2 min pelo fluxo "PORTAL · Painel de Marketing → Supabase"), guarda anotações em `mkt_docs` e envia alterações da distribuição para `mkt_pedidos`.
+- `integracoes/` — Mapa de integrações (setor Integrações). A lista de fluxos fica em `integracoes/dados.js`; erros e pendências vêm da central de erros do Supabase.
 - `portal.js` — catálogo de setores e páginas, regras de permissão e utilidades comuns.
 - `portal.css` — visual comum.
 - `config.js` — endereço do Supabase e chave pública (anon). Não coloque chaves secretas aqui.
@@ -13,7 +15,7 @@ Portal interno do Grupo Wainer, publicado no GitHub Pages em https://wainerpsico
 ## Permissões
 Cada usuário tem um grupo (Supervisores, Integrações, Equipe ou outro criado no portal) e, se precisar, permissões extras.
 Chaves de permissão: `*` (tudo), o id do setor (ex.: `educacional`, vale para o setor inteiro),
-o id da página (ex.: `educacional.academico`) e `config` (Configurações gerais).
+o id da página (ex.: `educacional.academico`, `marketing.painel`, `integracoes.mapa`), `marketing.distribuicao` (alterar a distribuição de leads) e `config` (Configurações gerais).
 
 A proteção dos dados fica no Supabase (RLS): as tabelas acadêmicas só respondem para quem tem
 `educacional.academico`. Criar login e trocar senha passa pela Edge Function `portal-admin`,
