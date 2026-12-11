@@ -79,6 +79,7 @@ function route(){
   }
   const id = location.hash.replace(/^#\/?/, "");
   const setor = P.SETORES.find(s => s.id === id);
+  if(setor && setor.direto){ const dir = P.paginasVisiveis(perms, setor).find(p => p.id === setor.direto); if(dir){ location.replace(dir.href); return; } }
   if(setor && P.tem(perms, setor.id)){
     const pags = P.paginasVisiveis(perms, setor);
     m.innerHTML = '<nav class="crumbs"><a href="#">Início</a><span>›</span><span>'+P.esc(setor.nome)+'</span></nav>'
@@ -91,7 +92,7 @@ function route(){
   document.title = "Portal Wainer";
   const vis = P.setoresVisiveis(perms);
   let h = '<h1>Olá, '+P.esc(P.primeiroNome(ME))+'</h1><p>Escolha o setor que você quer abrir.</p><div class="grid">';
-  h += vis.map(s => { const n = P.paginasVisiveis(perms, s).length; return card("#"+s.id, s.id, s.nome, s.desc, n ? n+(n>1?" painéis":" painel") : "Em breve"); }).join("");
+  h += vis.map(s => { const pags = P.paginasVisiveis(perms, s), n = pags.length; const dir = s.direto && pags.find(p => p.id === s.direto); return card(dir ? dir.href : "#"+s.id, s.id, s.nome, s.desc, n ? n+(n>1?" painéis":" painel") : "Em breve"); }).join("");
   h += '</div>';
   if(P.tem(perms, "config")) h += '<div class="section-t">Administração</div><div class="grid">'+card("config/", "config", P.CONFIG_PERM.nome, "Criar usuários, montar grupos (supervisores, integrações, equipe) e definir quais setores e painéis cada um vê.", "", " cfg")+'</div>';
   m.innerHTML = h;

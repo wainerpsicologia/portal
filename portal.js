@@ -21,7 +21,7 @@ const icon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const SETORES = [
   {id:"financeiro", nome:"Financeiro", desc:"Cobranças, conciliação, contratos e recebimentos.", paginas:[]},
   {id:"comercial", nome:"Comercial", desc:"Leads, funil de vendas e consultoras.", paginas:[]},
-  {id:"marketing", nome:"Marketing", desc:"Campanhas, redes sociais, RD e anúncios.", paginas:[
+  {id:"marketing", nome:"Marketing", desc:"Campanhas, redes sociais, RD e anúncios.", direto:"marketing.painel", paginas:[
     {id:"marketing.painel", nome:"Painel de Marketing", href:"marketing/", icon:"marketing",
      desc:"Leads, vendas por canal, Meta Ads, Instagram, disparos, distribuição de leads e relatório do mês."},
     {id:"marketing.distribuicao", nome:"Alterar a distribuição de leads", oculta:true,
