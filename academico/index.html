@@ -6,32 +6,33 @@
 <title>Painel Acadêmico · Portal Wainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme: light;
-  --brand:#002c45; --brand-2:#04425f; --hi:#8fd3ea;
-  --bg:#f3f6f8; --surface:#ffffff; --surface-2:#f8fafb; --ink:#10202e; --muted:#607080; --line:#e1e7ec; --line-strong:#cdd6de;
-  --accent:#0b4a66; --accent-ink:#ffffff; --accent-soft:#e4eff4;
-  --teal:#2a8794; --teal-soft:#e2f1f2; --blue:#2563a8; --blue-soft:#e3ecf7;
-  --amber:#9a6514; --amber-soft:#f6ead3; --rose:#b4283c; --rose-soft:#f8e3e6; --grey:#b8c3cc; --grey-soft:#edf1f4;
-  --shadow:rgba(10,36,56,.08);
-  --display:"Montserrat","Segoe UI",system-ui,sans-serif; --font:"Nunito Sans","Segoe UI",system-ui,sans-serif;
+  --brand:#073f3e; --brand-2:#21776a; --hi:#9ed86b;
+  --bg:#f3ede2; --surface:#fffdf8; --surface-2:#f8f3ea; --ink:#073f3e; --muted:#4f6b66; --line:#e4dccd; --line-strong:#cfc5b2;
+  --accent:#21776a; --accent-ink:#ffffff; --accent-soft:#dcebd6;
+  --teal:#3f7f2a; --teal-soft:#e6f3da; --blue:#2f6f68; --blue-soft:#dcebe7;
+  --amber:#9a5b12; --amber-soft:#fbe9cf; --rose:#b5523f; --rose-soft:#f6e1da; --grey:#b9c2b6; --grey-soft:#ece6da;
+  --sun:#f1ab55; --coral:#d77966; --respiro:#dcebd6; --papel:#f3ede2;
+  --shadow:rgba(7,63,62,.08);
+  --display:"Mona Sans","Segoe UI",system-ui,sans-serif; --font:"Mona Sans","Segoe UI",system-ui,sans-serif; --serif:"Noto Serif",Georgia,serif;
   --out:cubic-bezier(.16,1,.3,1);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme: dark;
-    --brand:#021521; --brand-2:#063049; --bg:#08141d; --surface:#0e1f2b; --surface-2:#122634; --ink:#e4ecf2; --muted:#8fa3b3; --line:#1b3141; --line-strong:#284456;
-    --accent:#6cc3e0; --accent-ink:#04202c; --accent-soft:#12303f; --teal:#7fd4c9; --teal-soft:#123532; --blue:#8ab8f0; --blue-soft:#162c45;
-    --amber:#e3aa4f; --amber-soft:#3a2e18; --rose:#f2808f; --rose-soft:#3c2128; --grey:#3a4b57; --grey-soft:#16293a; --shadow:rgba(0,0,0,.3);
+    --brand:#031f1e; --brand-2:#0b4a44; --bg:#04211f; --surface:#0a2e2c; --surface-2:#0e3836; --ink:#eaf2e6; --muted:#9db8af; --line:#154441; --line-strong:#1e5450;
+    --accent:#9ed86b; --accent-ink:#073f3e; --accent-soft:#143f2f; --teal:#9ed86b; --teal-soft:#1a3f2a; --blue:#8cc7bd; --blue-soft:#123b38;
+    --amber:#f1ab55; --amber-soft:#3d2e17; --rose:#e8917f; --rose-soft:#3e2420; --grey:#3c5551; --grey-soft:#123432; --shadow:rgba(0,0,0,.3); --grey:#3a4b57; --grey-soft:#16293a; --shadow:rgba(0,0,0,.3);
   }
 }
 :root[data-theme="dark"]{
   color-scheme: dark;
-  --brand:#021521; --brand-2:#063049; --bg:#08141d; --surface:#0e1f2b; --surface-2:#122634; --ink:#e4ecf2; --muted:#8fa3b3; --line:#1b3141; --line-strong:#284456;
-  --accent:#6cc3e0; --accent-ink:#04202c; --accent-soft:#12303f; --teal:#7fd4c9; --teal-soft:#123532; --blue:#8ab8f0; --blue-soft:#162c45;
-  --amber:#e3aa4f; --amber-soft:#3a2e18; --rose:#f2808f; --rose-soft:#3c2128; --grey:#3a4b57; --grey-soft:#16293a; --shadow:rgba(0,0,0,.3);
+  --brand:#031f1e; --brand-2:#0b4a44; --bg:#04211f; --surface:#0a2e2c; --surface-2:#0e3836; --ink:#eaf2e6; --muted:#9db8af; --line:#154441; --line-strong:#1e5450;
+    --accent:#9ed86b; --accent-ink:#073f3e; --accent-soft:#143f2f; --teal:#9ed86b; --teal-soft:#1a3f2a; --blue:#8cc7bd; --blue-soft:#123b38;
+    --amber:#f1ab55; --amber-soft:#3d2e17; --rose:#e8917f; --rose-soft:#3e2420; --grey:#3c5551; --grey-soft:#123432; --shadow:rgba(0,0,0,.3); --grey:#3a4b57; --grey-soft:#16293a; --shadow:rgba(0,0,0,.3);
 }
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
@@ -46,7 +47,7 @@ a{color:var(--accent)}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 
 /* topo */
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;color:#fff;background:linear-gradient(120deg,var(--brand-2) 0%,var(--brand) 60%)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;color:#fff;background:radial-gradient(90% 260% at 100% 0%,rgba(158,216,107,.28) 0%,rgba(158,216,107,0) 45%),linear-gradient(120deg,var(--brand-2) 0%,var(--brand) 62%)}
 .top-in{max-width:1320px;margin:0 auto;padding:12px clamp(16px,3vw,36px);display:flex;align-items:center;gap:22px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
 .brand svg{width:46px;height:auto}
@@ -57,7 +58,7 @@ a{color:var(--accent)}
 .tabs::-webkit-scrollbar{display:none}
 .tabs a{padding:8px 14px;border-radius:10px;color:rgba(255,255,255,.75);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
 .tabs a:hover{background:rgba(255,255,255,.08);color:#fff}
-.tabs a[aria-current="page"]{background:rgba(143,211,234,.18);color:#fff;box-shadow:inset 0 -2px 0 var(--hi)}
+.tabs a[aria-current="page"]{background:rgba(158,216,107,.2);color:#fff;box-shadow:inset 0 -2px 0 var(--hi)}
 .top-tools{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,.7)}
 .ibtn{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer;color:#fff}
 .ibtn:hover{border-color:var(--hi)}
@@ -181,7 +182,7 @@ a.ibtn{text-decoration:none}
 .sec-h .meta{font-size:12px;color:var(--muted);font-weight:600}
 .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;font-weight:700}
 .x:hover{color:var(--rose)}
-.hl{background:linear-gradient(160deg,var(--brand-2),var(--brand));color:#fff;border-radius:16px;padding:16px 18px;margin-top:12px}
+.hl{background:radial-gradient(80% 90% at 100% 0%,rgba(158,216,107,.3) 0%,rgba(158,216,107,0) 55%),linear-gradient(160deg,var(--brand-2),var(--brand));color:#fff;border-radius:16px;padding:16px 18px;margin-top:12px}
 .hl h3{margin:0 0 8px;font-size:14px;color:var(--hi)}
 .hl ul{margin:0;padding-left:18px} .hl li{margin:4px 0}
 .steps{font-size:13px;color:var(--muted);font-weight:600;display:flex;flex-direction:column;gap:4px;margin-top:10px}
@@ -200,8 +201,8 @@ a.ibtn{text-decoration:none}
 .spark{width:120px;height:32px;display:block}
 .dl{font-weight:700;font-size:12.5px;white-space:nowrap;color:var(--muted)}
 .dl.up{color:var(--teal)} .dl.down{color:var(--rose)}
-.kpi.hero{background:linear-gradient(150deg,var(--brand-2),var(--brand));border-color:transparent;color:#fff}
-.kpi.hero b{color:#fff} .kpi.hero span,.kpi.hero em{color:rgba(255,255,255,.75)} .kpi.hero .dl.up{color:var(--hi)} .kpi.hero .dl.down{color:#ffb3bd}
+.kpi.hero{background:radial-gradient(80% 90% at 100% 0%,rgba(241,171,85,.35) 0%,rgba(241,171,85,0) 55%),linear-gradient(150deg,var(--brand-2),var(--brand));border-color:transparent;color:#fff}
+.kpi.hero b{color:#fff} .kpi.hero span,.kpi.hero em{color:rgba(255,255,255,.75)} .kpi.hero .dl.up{color:var(--hi)} .kpi.hero .dl.down{color:#f4b4a6}
 .kpi > span{order:-1}
 .card-main{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .card-main b{display:block;font-family:var(--display);font-size:30px;font-weight:700;line-height:1;color:var(--accent)}
@@ -1028,9 +1029,9 @@ async function buildXlsx(){
 /* ----- PowerPoint ----- */
 async function buildPptx(){
   await lib("pptx"); const pptx = new window.PptxGenJS(); pptx.layout = "LAYOUT_WIDE";
-  const NAVY = "002C45", NAVY2 = "04425F", HI = "8FD3EA", INK = "10202E", MUTED = "607080", ACC = "0B4A66", TEAL = "2A8794", LINE = "E1E7EC";
-  const logoW = await getLogo("#ffffff"), logoN = await getLogo("#0b4a66");
-  const H = "Montserrat", B = "Arial";
+  const NAVY = "073F3E", NAVY2 = "21776A", HI = "9ED86B", INK = "073F3E", MUTED = "4F6B66", ACC = "21776A", TEAL = "3F7F2A", LINE = "E4DCCD";
+  const logoW = await getLogo("#ffffff"), logoN = await getLogo("#21776a");
+  const H = "Mona Sans", B = "Arial";
   pptx.defineSlideMaster({title:"W", background:{color:"FFFFFF"}, objects:[{rect:{x:0,y:0,w:13.33,h:0.12,fill:{color:NAVY}}},{text:{text:"GRUPO WAINER · PAINEL ACADÊMICO", options:{x:0.5,y:7.0,w:8,h:0.3,fontFace:H,fontSize:8,color:MUTED,charSpacing:3}}}], slideNumber:{x:12.3,y:7.0,w:0.6,h:0.3,fontFace:B,fontSize:9,color:MUTED}});
   // capa
   const c = pptx.addSlide(); c.background = {color:NAVY};
@@ -1038,7 +1039,7 @@ async function buildPptx(){
   if(logoW) c.addImage({data:logoW, x:0.8, y:1.0, w:2.4, h:1.06});
   c.addText("GRUPO WAINER", {x:0.8,y:2.25,w:6,h:0.4,fontFace:H,fontSize:12,color:HI,charSpacing:8,bold:true});
   c.addText(R.spec.titulo||"Relatório", {x:0.8,y:2.9,w:11.5,h:1.4,fontFace:H,fontSize:36,bold:true,color:"FFFFFF",valign:"top"});
-  if(R.spec.subtitulo) c.addText(R.spec.subtitulo, {x:0.8,y:4.35,w:11,h:0.8,fontFace:B,fontSize:16,color:"D7E4EC",valign:"top"});
+  if(R.spec.subtitulo) c.addText(R.spec.subtitulo, {x:0.8,y:4.35,w:11,h:0.8,fontFace:B,fontSize:16,color:"DCEBD6",valign:"top"});
   c.addText("Turmas em andamento de pós-graduação e formação · "+today0().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"}), {x:0.8,y:6.5,w:11,h:0.4,fontFace:B,fontSize:12,color:HI});
   // destaques
   if(R.highlights && R.highlights.length){
@@ -1064,7 +1065,7 @@ async function buildPptx(){
       const s = pptx.addSlide({masterName:"W"});
       s.addText(r.titulo+(pages>1?"  ("+(p+1)+"/"+Math.min(pages,maxPages)+")":""), {x:0.6,y:0.4,w:12,h:0.7,fontFace:H,fontSize:22,bold:true,color:INK});
       const head = cols.map(c => ({text:c, options:{bold:true,color:"FFFFFF",fill:{color:ACC},fontFace:B,fontSize:10.5}}));
-      const body = r.linhas.slice(p*per, p*per+per).map((l,ri) => cols.map((c,ci) => ({text:cellText(l[ci]), options:{fontFace:B,fontSize:10,color:INK,fill:{color: ri%2 ? "F3F6F8" : "FFFFFF"}, align: typeof l[ci]==="number" ? "right" : "left"}})));
+      const body = r.linhas.slice(p*per, p*per+per).map((l,ri) => cols.map((c,ci) => ({text:cellText(l[ci]), options:{fontFace:B,fontSize:10,color:INK,fill:{color: ri%2 ? "F3EDE2" : "FFFFFF"}, align: typeof l[ci]==="number" ? "right" : "left"}})));
       s.addTable([head].concat(body), {x:0.6,y:1.25,w:12.1,colW:cols.map(() => 12.1/cols.length),border:{type:"solid",pt:0.5,color:LINE},valign:"middle",rowH:0.36,autoPage:false});
       if(p === Math.min(pages,maxPages)-1 && (cut || pages > maxPages)) s.addText((pages>maxPages?"Mostrando "+int(maxPages*per)+" de "+int(r.linhas.length)+" linhas. ":"")+(cut?"Algumas colunas ficaram de fora. ":"")+"A versão completa está no Excel.", {x:0.6,y:6.55,w:12,h:0.35,fontFace:B,fontSize:10,italic:true,color:MUTED});
     }
@@ -1080,13 +1081,13 @@ async function buildPdf(){
   const { jsPDF } = window.jspdf; const doc = new jsPDF({orientation:"landscape", unit:"pt", format:"a4"});
   const W = doc.internal.pageSize.getWidth(), Hh = doc.internal.pageSize.getHeight(), M0 = 40;
   const logoW = await getLogo("#ffffff");
-  const NAVY = [0,44,69], ACC = [11,74,102], TEAL = [42,135,148], INK = [16,32,46], MUTED = [96,112,128];
+  const NAVY = [7,63,62], ACC = [33,119,106], TEAL = [63,127,42], INK = [7,63,62], MUTED = [79,107,102];
   // capa / cabeçalho
   doc.setFillColor(...NAVY); doc.rect(0,0,W,150,"F");
   if(logoW) doc.addImage(logoW, "PNG", M0, 30, 90, 40);
-  doc.setTextColor(143,211,234); doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.text("GRUPO WAINER  ·  PAINEL ACADÊMICO", M0+110, 48);
+  doc.setTextColor(158,216,107); doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.text("GRUPO WAINER  ·  PAINEL ACADÊMICO", M0+110, 48);
   doc.setTextColor(255,255,255); doc.setFontSize(22); doc.text(doc.splitTextToSize(R.spec.titulo||"Relatório", W-2*M0), M0, 100);
-  doc.setFont("helvetica","normal"); doc.setFontSize(10.5); doc.setTextColor(215,228,236);
+  doc.setFont("helvetica","normal"); doc.setFontSize(10.5); doc.setTextColor(220,235,214);
   doc.text((R.spec.subtitulo ? R.spec.subtitulo+"  ·  " : "")+"Gerado em "+new Date().toLocaleString("pt-BR"), M0, 136);
   let y = 178;
   const ensure = h => { if(y + h > Hh - 40){ doc.addPage(); y = 50; } };
@@ -1114,7 +1115,7 @@ async function buildPdf(){
       y += 10;
     }
     if(r.linhas.length){
-      doc.autoTable({startY:y, head:[r.colunas], body:r.linhas.map(l => l.map(cellText)), margin:{left:M0,right:M0,bottom:40}, styles:{font:"helvetica",fontSize:8.5,cellPadding:4,textColor:INK,lineColor:[225,231,236],lineWidth:0.5,overflow:"linebreak"}, headStyles:{fillColor:ACC,textColor:255,fontStyle:"bold"}, alternateRowStyles:{fillColor:[243,246,248]},
+      doc.autoTable({startY:y, head:[r.colunas], body:r.linhas.map(l => l.map(cellText)), margin:{left:M0,right:M0,bottom:40}, styles:{font:"helvetica",fontSize:8.5,cellPadding:4,textColor:INK,lineColor:[228,220,205],lineWidth:0.5,overflow:"linebreak"}, headStyles:{fillColor:ACC,textColor:255,fontStyle:"bold"}, alternateRowStyles:{fillColor:[243,237,226]},
         didParseCell: d => { if(d.section === "body" && typeof r.linhas[d.row.index][d.column.index] === "number") d.cell.styles.halign = "right"; }});
       y = doc.lastAutoTable.finalY + 24;
     } else { doc.setFontSize(10); doc.setTextColor(...MUTED); doc.text("Nenhum registro atende a esses filtros.", M0, y+4); y += 26; }
