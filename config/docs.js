@@ -116,16 +116,17 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <li>Teste localmente e publique com push na <code>main</code>.</li>
 </ol>`},
 
-{id:"bases", titulo:"Bases de dados (dados/)", html:`
-<p>Página genérica que mostra as tabelas do Supabase organizadas como no CORA. Cada <b>área</b> é uma página do portal (permissão = id da área) e cada área tem várias <b>visões</b> (uma tabela com colunas, busca, filtros, ordem e filtros fixos). Tudo é configurado em <code>dados/catalogo.js</code>; a página <code>dados/index.html</code> só interpreta o catálogo.</p>
+{id:"bases", titulo:"CORA no portal (cora/)", html:`
+<p>Reconstrução do CORA dentro do portal, <b>só leitura</b> por enquanto. Cada seção do CORA é uma página do setor Educacional (permissão entre parênteses), e os itens de cada seção aparecem como subitens no menu lateral.</p>
 <ul>
-<li><b>Áreas:</b> educacional.academica, educacional.alunos, educacional.acompanhamento, educacional.secretaria, educacional.faq, financeiro.titulos, financeiro.conciliacao, financeiro.cobranca, comercial.distribuicao, marketing.rd, marketing.whatsapp, marketing.midia, integracoes.logs. Elas entram no menu pelo array <code>BASES</code> em <code>portal.js</code>.</li>
-<li><b>Permissão no banco:</b> a tabela <code>portal_tabelas</code> diz quais permissões leem cada tabela; a função <code>portal_pode_tabela(tabela)</code> aceita a permissão da área, o setor inteiro ou <code>*</code>, e cada tabela listada ganhou a política <code>portal_dados</code>. Para liberar uma tabela nova: inserir em <code>portal_tabelas</code> e criar a política igual às outras.</li>
-<li><b>Filtros:</b> a função <code>portal_valores(tabela, coluna)</code> devolve os valores distintos com contagem (só para tabelas permitidas).</li>
-<li><b>Ficha:</b> ao clicar num registro aparecem todos os campos e as <b>ligações</b> definidas em <code>LIGACOES</code> (aluno, matrícula, contrato, título, turma, curso), com contagem e link para a visão filtrada.</li>
-<li><b>Exportar:</b> CSV com separador ponto e vírgula (abre direto no Excel), até 50.000 linhas por vez, respeitando busca e filtros.</li>
-<li>Busca usa <code>ilike</code>: só coloque em <code>busca</code> colunas de texto. Colunas com acento ou espaço são citadas entre aspas automaticamente.</li>
-</ul>`},
+<li><b>Gestão acadêmica</b> (<code>educacional.cora</code>): painel de turmas, turmas, cursos, catálogo, cronogramas, agenda do time, professores, pedagógico, acompanhamento e kanban da produção. Lê <code>turmas</code>, <code>cursos</code>, <code>cronogramas</code> e a tabela <code>cora_abas</code> (abas da planilha, fluxo PORTAL · CORA acadêmico a cada 10 min).</li>
+<li><b>Gestão de alunos</b> (<code>educacional.alunos</code>): busca de alunos (RPC <code>cora_buscar_alunos</code>, sem acento, por nome, CPF, e-mail ou telefone) com ficha completa; matrículas do mês com comparação ao mês anterior; movimentações com série de 12 meses, motivos e taxa de retenção; trancados e cancelados.</li>
+<li><b>Acompanhamento e certificação</b> (<code>educacional.acompanhamento</code>): engajamento do Moodle por turma; certificação das pós e especializações (entrada + 365 dias, cruzada com documentação e Moodle); documentação.</li>
+<li><b>Secretaria acadêmica</b> (<code>educacional.secretaria</code>): documentação, e-mails enviados e erros, documentos do ZapSign.</li>
+<li><b>Ajuda e FAQ</b> (<code>educacional.faq</code>): <code>faq_ajuda</code> com busca.</li>
+</ul>
+<p>Arquivos: <code>core.js</code> (utilidades e ficha do aluno), <code>academica.js</code>, <code>alunos.js</code>, <code>acompanhamento.js</code>, <code>secretaria.js</code> (telas, registradas em <code>TELAS</code>) e <code>rotas.js</code> (seções, menu e eventos). Para uma tela nova: crie a função, registre em <code>TELAS</code> e acrescente o item na seção em <code>SECOES</code>.</p>
+<p>A antiga página <code>dados/</code> (cópia das tabelas do Supabase) foi removida em 11/12.</p>`},
 {id:"visual", titulo:"Identidade visual", html:`
 <p>Segue o <b>Refresh Visual Wainer (dez/2026)</b>: o verde como cor institucional.</p>
 <table><tr><th>Token</th><th>Cor</th><th>Uso</th></tr>
@@ -172,6 +173,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td>11/12</td><td>Bases de dados: todas as tabelas do Supabase no portal, organizadas como o CORA; views protegidas com security_invoker; mapeamento de integrações publicado.</td></tr>
 <tr><td>11/12 17:00</td><td>Menu lateral fixo em todas as páginas (shell.css + Portal.shell): dentro de um setor mostra só as páginas dele, com "Todos os setores" para voltar; as abas de cada página viram subitens do menu.</td></tr>
 <tr><td>11/12 17:20</td><td>CORA no portal (cora/, permissão educacional.cora, só leitura): painel de turmas, turmas, cursos, catálogo, cronogramas, agenda do time, professores, pedagógico, acompanhamento e kanban da produção. Dados da tabela cora_abas (fluxo PORTAL · CORA acadêmico, a cada 10 min) + turmas/cursos/cronogramas + RPCs cora_turmas_resumo e cora_professores.</td></tr>
+<tr><td>11/12 18:00</td><td>Removidas as Bases de dados (dados/). CORA no portal ganhou Gestão de alunos, Acompanhamento e certificação, Secretaria acadêmica e Ajuda, como painéis.</td></tr>
 </table>`}
   ]
 };

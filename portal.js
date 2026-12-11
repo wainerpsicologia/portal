@@ -43,8 +43,16 @@ const SETORES = [
   {id:"educacional", nome:"Educacional", desc:"Turmas, alunos e acompanhamento acadêmico.", paginas:[
     {id:"educacional.academico", nome:"Painel Acadêmico", href:"academico/", icon:"chart",
      desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução mensal e relatórios."},
-    {id:"educacional.cora", nome:"CORA · Gestão acadêmica", href:"cora/", icon:"grid",
-     desc:"O CORA dentro do portal (só leitura): painel de turmas, cursos, catálogo, cronogramas, agenda do time, professores, pedagógico e produção."}
+    {id:"educacional.cora", nome:"Gestão acadêmica", href:"cora/#painel", icon:"grid",
+     desc:"Painel de turmas, cursos, catálogo, cronogramas, agenda do time, professores, pedagógico e produção."},
+    {id:"educacional.alunos", nome:"Gestão de alunos", href:"cora/#alunos", icon:"user",
+     desc:"Busca de alunos com a ficha completa, matrículas do mês, movimentações, trancados e cancelados."},
+    {id:"educacional.acompanhamento", nome:"Acompanhamento e certificação", href:"cora/#engajamento", icon:"chart",
+     desc:"Engajamento no Moodle, quem já pode certificar e documentação das turmas."},
+    {id:"educacional.secretaria", nome:"Secretaria acadêmica", href:"cora/#docs-secretaria", icon:"note",
+     desc:"Documentação dos alunos, e-mails do educacional e documentos legais do ZapSign."},
+    {id:"educacional.faq", nome:"Ajuda e FAQ do CORA", href:"cora/#ajuda", icon:"bell",
+     desc:"Passo a passo de tudo no CORA, com busca."}
   ]},
   {id:"administrativo", nome:"Administrativo", desc:"Rotinas e documentos administrativos.", paginas:[]},
   {id:"integracoes", nome:"Integrações", desc:"Como os sistemas conversam: fluxos do n8n, origens, destinos, erros e pendências.", paginas:[
@@ -54,23 +62,6 @@ const SETORES = [
      desc:"A aba INTEGRAÇÕES do CORA ao vivo: como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails."}
   ]}
 ];
-/* Páginas das bases (dados/), organizadas como o CORA — ver dados/catalogo.js */
-const BASES = [
-  ["educacional","educacional.academica","Gestão acadêmica","Cursos, turmas e cronogramas, como no CORA."],
-  ["educacional","educacional.alunos","Gestão de alunos","Alunos, matrículas, movimentações, trancados e cancelados."],
-  ["educacional","educacional.acompanhamento","Acompanhamento e certificação","Engajamento no Moodle, concluintes e documentação pendente."],
-  ["educacional","educacional.secretaria","Secretaria acadêmica","Documentação, contratos, títulos, documentos legais e e-mails."],
-  ["educacional","educacional.faq","Ajuda e FAQ do CORA","Passo a passo de tudo no CORA, com busca."],
-  ["financeiro","financeiro.titulos","Contratos, títulos e pagamentos","Contratos, títulos, pagamentos, renegociações, vencidos e estornos."],
-  ["financeiro","financeiro.conciliacao","Conciliação e auditorias","Conferências CORA × Sophia × Asaas e as correções feitas."],
-  ["financeiro","financeiro.cobranca","Cobrança no cartão (Omie × Asaas)","Contratos, parcelas, exceções e lotes da integração."],
-  ["comercial","comercial.distribuicao","Distribuição e negócios","Entradas de leads, decisões da fila, negócios e prazo de posse."],
-  ["marketing","marketing.rd","RD Station (base)","Base do RD, duplicados e sincronizações com CORA e Pipedrive."],
-  ["marketing","marketing.whatsapp","WhatsApp e BotConversa","Disparos, respostas, preferências e etiquetas."],
-  ["marketing","marketing.midia","Mídia e redes (dados brutos)","Meta Ads, posts do Instagram e métricas diárias."],
-  ["integracoes","integracoes.logs","Logs, filas e e-mails","Erros, envios, liberações no Moodle e notificações."]
-];
-BASES.forEach(([setor, id, nome, desc]) => { const s = SETORES.find(x => x.id === setor); if(s) s.paginas.push({id, nome, href:"dados/#" + id, icon:"grid", desc, base:true}); });
 const CONFIG_PERM = {id:"config", nome:"Configurações gerais", desc:"Criar usuários, grupos e definir permissões."};
 
 function tem(perms, key){
@@ -154,8 +145,8 @@ function navSetorHtml(o){
     return h;
   }
   const s = SETORES.find(x => x.id === o.setor);
-  if(!s){ // sem setor: lista os setores (ex.: Bases de dados)
-    h = '<a href="' + (base || "./") + '">' + icon("home") + 'Início</a>' + (o.pagina === "bases" ? '<a href="' + base + 'dados/" aria-current="page">' + icon("grid") + 'Bases de dados</a>' : '') + '<div class="nav-t">Setores</div>';
+  if(!s){ // sem setor: lista os setores
+    h = '<a href="' + (base || "./") + '">' + icon("home") + 'Início</a>' + '<div class="nav-t">Setores</div>';
     return h + setoresVisiveis(perms).map(x => '<a href="' + base + '#' + x.id + '">' + icon(x.id) + esc(x.nome) + '</a>').join("");
   }
   h += '<div class="setor-t">' + icon(s.id) + esc(s.nome) + '</div>';

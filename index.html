@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="portal.css?v=202612111659">
+<link rel="stylesheet" href="portal.css?v=202612111712">
 <style>
 /* ---------- início pessoal ---------- */
 .hero{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:22px 24px;border-radius:24px;margin-bottom:20px;color:#fff;position:relative;overflow:hidden;
@@ -144,8 +144,8 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=202612111659"></script>
-<script src="portal.js?v=202612111659"></script>
+<script src="config.js?v=202612111712"></script>
+<script src="portal.js?v=202612111712"></script>
 <script>
 (function(){
 "use strict";
@@ -168,8 +168,7 @@ const WIDGETS = [
   {id:"academico", nome:"Resumo acadêmico", desc:"Alunos ativos nas turmas em andamento e movimentações do mês.", icon:"educacional", larg:"", perm:"educacional.academico"},
   {id:"integracoes", nome:"Erros das automações", desc:"Erros e pendências dos fluxos do n8n nos últimos 7 dias.", icon:"alert", larg:"", perm:"integracoes.mapa"},
   {id:"setor", nome:"Meu setor", desc:"Os painéis do setor em que você trabalha.", icon:"home", larg:""},
-  {id:"notas", nome:"Bloco de notas", desc:"Anotações rápidas, só suas.", icon:"note", larg:""},
-  {id:"bases", nome:"Bases de dados", desc:"Todas as bases do Supabase que você pode ver, organizadas como no CORA.", icon:"grid", larg:"larga"}
+  {id:"notas", nome:"Bloco de notas", desc:"Anotações rápidas, só suas.", icon:"note", larg:""}
 ];
 const wDisp = () => WIDGETS.filter(w => !w.perm || P.tem(perms(), w.perm));
 function prefsPadrao(){
@@ -189,7 +188,6 @@ function lerPrefs(){
   p.conhecidos = wDisp().map(w => w.id).concat(conhecidos.filter(x => !wDisp().some(w => w.id === x)));
   return p;
 }
-function temBases(){ return P.setoresVisiveis(perms()).some(s => P.paginasVisiveis(perms(), s).some(p => p.base)); }
 function todasPaginas(){
   const out = [];
   P.setoresVisiveis(perms()).forEach(s => P.paginasVisiveis(perms(), s).forEach(p => out.push(Object.assign({setor: s.nome}, p))));
@@ -210,7 +208,7 @@ function montarMenu(){
   const id = location.hash.replace(/^#\/?/, "");
   const setorAtual = P.setoresVisiveis(perms()).find(s => s.id === id);
   if(setorAtual){ $("nav").innerHTML = P.navSetorHtml({base: "", voltarHref: "#", eu: ME, setor: setorAtual.id}); $("b-pers-side").innerHTML = P.icon("edit") + "Personalizar início"; $("b-sair").innerHTML = P.icon("out") + "Sair"; return; }
-  let h = '<a href="#" ' + (!id ? 'aria-current="page"' : '') + '>' + P.icon("home") + 'Início</a>' + (temBases() ? '<a href="dados/">' + P.icon("grid") + 'Bases de dados</a>' : '') + '<div class="nav-t">Setores</div>';
+  let h = '<a href="#" ' + (!id ? 'aria-current="page"' : '') + '>' + P.icon("home") + 'Início</a>' + '<div class="nav-t">Setores</div>';
   P.setoresVisiveis(perms()).forEach(s => {
     const n = P.paginasVisiveis(perms(), s).length;
     h += '<a href="#' + s.id + '">' + P.icon(s.id) + esc(s.nome) + '<span style="margin-left:auto;font-size:12px;opacity:.6">' + (n || "") + '</span></a>';
@@ -258,13 +256,6 @@ function corpo(id){
     const pags = todasPaginas();
     const its = PREF.atalhos.map(a => pags.find(p => p.id === a)).filter(Boolean).concat(PREF.links.map(l => ({nome:l.nome, href:l.url, externo:true, setor: (() => { try{ return new URL(l.url).hostname.replace(/^www\./, ""); }catch(_){ return "Link"; } })()})));
     return '<div class="atalhos">' + its.map(atalhoHtml).join("") + '<button class="atalho add" type="button" data-acao="personalizar" data-aba="atalhos">+ Adicionar atalho</button></div>';
-  }
-  if(id === "bases"){
-    const por = {};
-    P.setoresVisiveis(perms()).forEach(s => P.paginasVisiveis(perms(), s).filter(p => p.base).forEach(p => (por[s.nome] = por[s.nome] || []).push(p)));
-    const ks = Object.keys(por);
-    if(!ks.length) return '<p class="vazio">Seu acesso ainda não inclui nenhuma base.</p>';
-    return ks.map(k => '<p class="vazio" style="margin:6px 0 8px;font-weight:700">' + esc(k) + '</p><div class="atalhos">' + por[k].map(atalhoHtml).join("") + '</div>').join("") + '<div class="meta"><a class="mais" href="dados/">Ver todas as bases →</a></div>';
   }
   if(id === "notas") return '<div class="notas"><textarea id="txt-notas" placeholder="Escreva aqui. Salva sozinho.">' + esc(PREF.notas || "") + '</textarea><div class="st" id="st-notas">Só você vê estas notas.</div></div>';
   if(id === "setor"){
@@ -407,7 +398,7 @@ window.addEventListener("hashchange", () => { if(!/type=/.test(location.hash)) r
 
 /* ---------- login ---------- */
 async function enter(session){
-  if(volta && /^(academico|config|marketing|integracoes|dados|cora)\//.test(volta)){ location.replace(volta); return; }
+  if(volta && /^(academico|config|marketing|integracoes|cora)\//.test(volta)){ location.replace(volta); return; }
   try{ ME = await P.eu(); }catch(e){ ME = null; }
   show("home"); render();
 }

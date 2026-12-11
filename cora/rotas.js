@@ -1,0 +1,50 @@
+/* ---------- roteamento ---------- */
+let atual = null;
+const secaoDe = k => SECOES.find(s => s.itens.some(i => i[0] === k));
+const podeSecao = s => EU && P.tem(EU.permissoes, s.pagina);
+const DESC = {academica: "Gestão acadêmica do CORA, lida da planilha a cada 10 minutos.", alunos: "Alunos, matrículas e movimentações do CORA.", acompanhamento: "Engajamento no Moodle, certificação e documentação das turmas.", secretaria: "Documentação, e-mails e documentos legais.", ajuda: "Passo a passo do CORA, com busca."};
+async function render(manterBusca){
+  let id = location.hash.replace("#", "") || "painel"; if(!TELAS[id] || !secaoDe(id)) id = "painel";
+  let sec = secaoDe(id);
+  if(!podeSecao(sec)){ const outra = SECOES.find(podeSecao); if(!outra){ $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui o CORA no portal. Peça a liberação a um supervisor em Configurações gerais.</p>'; return; } sec = outra; id = outra.itens[0][0]; }
+  const tela = id;
+  if(tela !== atual && !manterBusca){ st.q = ""; st.f = {}; st.filtro = null; }
+  atual = tela; LISTA = []; ABRIR = null;
+  const nav = {base: "../", eu: EU, setor: "educacional", pagina: sec.pagina, sub: sec.itens.map(([k, n]) => ({nome: n, href: "#" + k, atual: k === tela}))};
+  if(!render.shell){ P.shell(nav); render.shell = true; } else P.shellAtualizar(nav);
+  const nome = sec.itens.find(x => x[0] === tela)[1]; document.title = nome + " · " + sec.nome + " · Portal Wainer";
+  const m = $("main");
+  m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#educacional">Educacional</a><span>›</span><span>' + esc(sec.nome) + '</span></nav><h1>' + esc(nome) + '</h1><p>' + esc(DESC[sec.id] || "") + '</p>'
+    + '<div class="aviso"><b>Somente leitura.</b> Cadastros e alterações continuam sendo feitos no CORA enquanto o portal é testado.</div>';
+  const pos = $("q") ? $("q").selectionStart : null;
+  try{ await TELAS[tela](m); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
+  const q = $("q"); if(q){ if(manterBusca){ q.focus(); if(pos !== null) q.setSelectionRange(pos, pos); } q.addEventListener("input", () => { clearTimeout(render.t); render.t = setTimeout(() => { st.q = q.value; render(true); }, 250); }); }
+}
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-fechar]")){ $("dlg").close(); return; }
+  if(e.target.closest("[data-nao-abre]")) return;
+  const al = e.target.closest("[data-aluno]"); if(al){ fichaAluno(al.dataset.aluno); return; }
+  const fi = e.target.closest("[data-filtro]"); if(fi){ const v = fi.dataset.filtro || null; st.filtro = st.filtro === v && v !== null ? null : v; render(true); return; }
+  const tf = e.target.closest("[data-turma-f]"); if(tf){ st.f.turma = tf.dataset.turmaF; render(true); setTimeout(() => $("q") && $("q").scrollIntoView({behavior: "smooth", block: "center"}), 50); return; }
+  const tu = e.target.closest("[data-turma]"); if(tu){ if($("dlg").open) $("dlg").close(); fichaTurma(tu.dataset.turma); return; }
+  const ev = e.target.closest("[data-ev]"); if(ev){ const x = (D["aba:CALENDARIO_GERAL"] || []).find(y => y.IDEvento === ev.dataset.ev); if(x) fichaEvento(x); return; }
+  const dia = e.target.closest("[data-dia]"); if(dia){ const d = new Date(dia.dataset.dia); const l = LISTA.filter(x => { const dd = dataBR(x.DataEvento); return dd && dd.toDateString() === d.toDateString(); });
+    ficha(d.toLocaleDateString("pt-BR", {weekday: "long", day: "numeric", month: "long"}), l.length + " eventos", [], tabelaHtml([["Hora", x => esc(x.HoraInicio || "")], ["Evento", x => esc(x.TituloEvento || x.TipoEvento || "")], ["Turma", x => esc(x.IDTurma || "")], ["Professor", x => esc(x.Professor || "")]], l)); return; }
+  const mb = e.target.closest("[data-mes]"); if(mb){ const n = +mb.dataset.mes; st.mes = n === 0 ? new Date(hoje.getFullYear(), hoje.getMonth(), 1) : new Date(st.mes.getFullYear(), st.mes.getMonth() + n, 1); render(true); return; }
+  const tp = e.target.closest("[data-tipo]"); if(tp){ st.tipo = tp.dataset.tipo; st.f.curso = ""; render(true); return; }
+  const kc = e.target.closest(".kc"); if(kc){ ABRIR(LISTA[+kc.dataset.i]); return; }
+  const tr = e.target.closest("tr.lin"); if(tr && !tr.closest("dialog") && ABRIR){ ABRIR(LISTA[+tr.dataset.i]); return; }
+});
+document.addEventListener("change", e => {
+  const s = e.target.closest("[data-f]"); if(s){ st.f[s.dataset.f] = s.value; render(true); return; }
+  if(e.target.closest("[data-turma-sel]")){ st.turma = e.target.value; render(true); return; }
+  if(e.target.closest("[data-todos]")){ st.f.todos = e.target.checked; render(true); }
+});
+window.addEventListener("hashchange", () => { if($("dlg").open) $("dlg").close(); render(); });
+
+(async () => {
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){ location.replace("../?volta=" + encodeURIComponent("cora/" + location.hash)); return; }
+  try{ EU = await P.eu(); }catch(_){}
+  render();
+})();
