@@ -4,7 +4,7 @@ Portal interno do Grupo Wainer, publicado no GitHub Pages em https://wainerpsico
 
 ## Estrutura
 - `index.html` — login e menu principal com os setores (Financeiro, Comercial, Marketing, Educacional, Administrativo).
-- `config/` — Configurações gerais: usuários, grupos e permissões (só para quem tem a permissão "Configurações gerais").
+- `config/` — Configurações gerais: usuários, grupos, permissões e a documentação técnica para desenvolvedores (`config/docs.js`, mantenha atualizada).
 - `academico/` — Painel Acadêmico (setor Educacional).
 - `marketing/` — Painel de Marketing (setor Marketing). `ponte.js` liga o painel ao Supabase: lê o espelho `mkt_espelho` (copiado do n8n a cada 2 min pelo fluxo "PORTAL · Painel de Marketing → Supabase"), guarda anotações em `mkt_docs` e envia alterações da distribuição para `mkt_pedidos`.
 - `integracoes/` — Mapa de integrações (setor Integrações). A lista de fluxos fica em `integracoes/dados.js`; erros e pendências vêm da central de erros do Supabase.

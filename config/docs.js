@@ -1,0 +1,162 @@
+/* Documentação técnica do Portal Wainer — para quem desenvolve e mantém o portal.
+   Atualize este arquivo a cada mudança relevante (seção "Histórico" no fim). */
+window.DOCS_TECNICA = {
+  atualizado: "2026-12-11",
+  secoes: [
+{id:"visao", titulo:"Visão geral e arquitetura", html:`
+<p>O Portal Wainer é um site estático (HTML, CSS e JavaScript puros, sem etapa de build) publicado no <b>GitHub Pages</b>. Toda a parte de dados, login e permissões fica no <b>Supabase</b> (projeto “Wainer Integrações”). Os dados chegam ao Supabase pelos fluxos do <b>n8n</b>, que leem a planilha do CORA, as tabelas de dados do n8n e os sistemas externos.</p>
+<pre>Navegador ──(supabase-js, chave pública + sessão do usuário)──► Supabase (Postgres + RLS + Auth + Storage + Edge Function)
+                                                                      ▲
+Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço)──┘</pre>
+<ul>
+<li><b>Endereço:</b> https://portal.wainerpsicologia.com.br (também responde em https://wainerpsicologia.github.io/portal/).</li>
+<li><b>Repositório:</b> github.com/wainerpsicologia/portal, branch <code>main</code>, pasta raiz. Cada push publica em 1–2 minutos.</li>
+<li><b>Nada de segredo no repositório.</b> O site só conhece a URL do Supabase e a chave pública (anon). Quem protege os dados são as políticas RLS e as funções <code>security definer</code>.</li>
+<li>Bibliotecas por CDN: <code>@supabase/supabase-js@2.45.4</code> (jsDelivr). O Painel Acadêmico carrega sob demanda xlsx, pptxgenjs e jsPDF para os relatórios.</li>
+</ul>`},
+
+{id:"repo", titulo:"Estrutura do repositório", html:`
+<table><tr><th>Arquivo / pasta</th><th>O que é</th></tr>
+<tr><td><code>index.html</code></td><td>Login, recuperação de senha e o <b>Início pessoal</b> (menu lateral por setores, foto, visualizações e atalhos personalizáveis, Meu perfil).</td></tr>
+<tr><td><code>portal.js</code></td><td>Núcleo compartilhado: cliente Supabase, <b>catálogo de setores e páginas</b> (<code>SETORES</code>), regra de permissão <code>tem()</code>, ícones, <code>eu()</code>, chamada da Edge Function <code>admin()</code>, avatar e envio de foto.</td></tr>
+<tr><td><code>portal.css</code></td><td>Tokens de cor e tipografia da identidade (refresh visual) e componentes básicos.</td></tr>
+<tr><td><code>config.js</code></td><td>URL do Supabase e chave pública (anon). Única configuração do site.</td></tr>
+<tr><td><code>config/</code></td><td>Configurações gerais: usuários, grupos e esta documentação (<code>config/docs.js</code>).</td></tr>
+<tr><td><code>academico/</code></td><td>Painel Acadêmico (turmas de Pós, Formações e Wainer Play; movimentações; relatórios Excel/PowerPoint/PDF).</td></tr>
+<tr><td><code>marketing/</code></td><td>Painel de Marketing (cópia adaptada do artefato “Portal de Marketing · Wainer”). <code>ponte.js</code> liga o painel ao Supabase.</td></tr>
+<tr><td><code>integracoes/</code></td><td>Mapa de integrações (<code>dados.js</code> é a lista de fluxos) e a aba Mapeamento (planilha INTEGRAÇÕES do CORA).</td></tr>
+<tr><td><code>CNAME</code></td><td>Domínio próprio do GitHub Pages. Não apagar.</td></tr>
+<tr><td><code>README.md</code></td><td>Resumo para quem abre o repositório.</td></tr>
+</table>`},
+
+{id:"hosp", titulo:"Hospedagem, domínio e publicação", html:`
+<ul>
+<li><b>GitHub Pages:</b> Settings › Pages › Deploy from a branch › <code>main</code> / root. Repositório público (exigência do plano gratuito) — por isso nenhum dado ou segredo fica no código.</li>
+<li><b>Domínio:</b> registro <code>CNAME portal → wainerpsicologia.github.io</code> no Cloudflare (zona wainerpsicologia.com.br) com o proxy <b>desligado</b> (nuvem cinza, “DNS only”); senão o GitHub não emite o HTTPS. Em Pages, “Enforce HTTPS” ligado.</li>
+<li><b>Supabase Auth › URL Configuration:</b> Site URL <code>https://portal.wainerpsicologia.com.br/</code>; Redirect URLs com o domínio novo e o github.io (usado no “Esqueci minha senha”).</li>
+<li><b>Como publicar:</b> commit e push na <code>main</code>. O Claude publica pelo app “Claude” do GitHub instalado na conta wainerpsicologia (só no repositório portal). Antes de cada push, fazer <code>git pull</code> para não apagar mudanças feitas pela interface do GitHub (como o arquivo CNAME).</li>
+<li>Cache: depois de publicar, recarregar com Ctrl + Shift + R.</li>
+</ul>`},
+
+{id:"auth", titulo:"Login, usuários e permissões", html:`
+<p><b>Login:</b> Supabase Auth com e-mail e senha (<code>signInWithPassword</code>). Recuperação por <code>resetPasswordForEmail</code>, que volta ao portal com <code>type=recovery</code> e mostra o formulário de nova senha. Usuários são criados pelo portal (Configurações gerais) através da Edge Function <code>portal-admin</code>.</p>
+<p><b>Quem pode entrar:</b> estar em <code>portal_usuarios</code> com <code>ativo</code> verdadeiro. A sessão do Auth sozinha não dá acesso a nada.</p>
+<p><b>Chaves de permissão</b> (array de texto, somadas do grupo + extras da pessoa):</p>
+<table><tr><th>Chave</th><th>Libera</th></tr>
+<tr><td><code>*</code></td><td>Tudo.</td></tr>
+<tr><td><code>financeiro</code>, <code>comercial</code>, <code>marketing</code>, <code>educacional</code>, <code>administrativo</code>, <code>integracoes</code></td><td>O setor inteiro, inclusive páginas futuras.</td></tr>
+<tr><td><code>educacional.academico</code></td><td>Painel Acadêmico e as tabelas acadêmicas.</td></tr>
+<tr><td><code>marketing.painel</code></td><td>Painel de Marketing (leitura e anotações).</td></tr>
+<tr><td><code>marketing.distribuicao</code></td><td>Alterar a distribuição de leads (página oculta no menu, só permissão).</td></tr>
+<tr><td><code>integracoes.mapa</code></td><td>Mapa de integrações e central de erros.</td></tr>
+<tr><td><code>integracoes.mapeamento</code></td><td>Aba Mapeamento (planilha INTEGRAÇÕES).</td></tr>
+<tr><td><code>config</code></td><td>Configurações gerais (usuários, grupos, documentação).</td></tr></table>
+<p><b>Regra</b> (igual no banco e no navegador): a pessoa tem <code>p</code> se tiver <code>*</code>, ou <code>p</code>, ou o setor de <code>p</code> (parte antes do ponto). No banco: <code>portal_tem(p)</code>; no navegador: <code>Portal.tem(perms, p)</code>. O navegador só esconde; quem bloqueia de verdade é o banco.</p>
+<p><b>Grupos iniciais:</b> Supervisores (<code>*</code>), Integrações, Equipe — editáveis e com criação de novos em Configurações gerais. O portal impede que alguém tire de si mesmo a permissão <code>config</code>.</p>
+<p><b>Setor de trabalho</b> (<code>portal_usuarios.setor</code>) é diferente de permissão: só define o “Meu setor” e os atalhos iniciais.</p>`},
+
+{id:"supa", titulo:"Supabase: tabelas do portal", html:`
+<p>Projeto <b>Wainer Integrações</b> — id <code>udrkosneptkoidnxyqjx</code>, URL <code>https://udrkosneptkoidnxyqjx.supabase.co</code>.</p>
+<table><tr><th>Tabela</th><th>Uso</th><th>Quem lê / escreve</th></tr>
+<tr><td><code>portal_usuarios</code></td><td>email (pk), nome, grupo, permissoes_extras, ativo, setor, cargo, foto_url, preferencias (jsonb do Início: widgets, atalhos, links, notas).</td><td>Própria linha; <code>config</code> lê e edita todas. A pessoa altera só o próprio perfil via <code>portal_salvar_meu_perfil</code>.</td></tr>
+<tr><td><code>portal_grupos</code></td><td>id, nome, descricao, permissoes.</td><td>Qualquer autorizado lê; <code>config</code> escreve.</td></tr>
+<tr><td><code>cursos</code>, <code>turmas</code>, <code>alunos</code>, <code>matriculas</code>, <code>movimentacoes</code>, <code>cronogramas</code>, <code>documentacao_moodle</code>, <code>engajamento_moodle</code></td><td>Espelho da planilha do CORA (colunas com o mesmo nome dos cabeçalhos).</td><td>Leitura com <code>educacional.academico</code>. Escrita só pelo n8n.</td></tr>
+<tr><td><code>mkt_espelho</code> (fonte, ordem, dados jsonb) + <code>mkt_espelho_meta</code></td><td>Espelho das 8 tabelas de dados do n8n do marketing: dia, painel, posts, redes, dispRes, artes, stories, dist.</td><td>Leitura com <code>marketing.painel</code>. Escrita pela função <code>mkt_espelho_substituir</code> (só service role).</td></tr>
+<tr><td><code>mkt_docs</code> (colecao, id, dados)</td><td>Anotações de campanha, observações e configurações do painel de marketing (substitui o banco do artefato).</td><td>Leitura e escrita com <code>marketing.painel</code>.</td></tr>
+<tr><td><code>mkt_pedidos</code></td><td>Pedidos de alteração da distribuição feitos no portal; o n8n repassa para a tabela <code>distribuicao_pedidos</code> do n8n e marca <code>enviado</code>.</td><td>Inserir/ler com <code>marketing.distribuicao</code>.</td></tr>
+<tr><td><code>cora_integracoes</code> (id, ordem, dados) + <code>portal_sync_meta</code></td><td>Espelho da aba INTEGRAÇÕES (todas as colunas em jsonb, então colunas novas aparecem sozinhas).</td><td>Leitura com <code>integracoes.mapeamento</code>. Escrita por <code>cora_integracoes_substituir</code>.</td></tr>
+<tr><td><code>erros_automacoes</code>, <code>notificacoes</code></td><td>Já existiam (central de erros e avisos do CORA). O portal lê só por funções.</td><td>Sem acesso direto do navegador.</td></tr>
+</table>
+<p><b>Storage:</b> bucket público <code>avatares</code> (até 2 MB, jpg/png/webp). Cada pessoa grava em <code>&lt;auth.uid&gt;/…</code>; quem tem <code>config</code> grava em qualquer pasta (o cadastro usa <code>equipe/…</code>). O navegador reduz a foto para 320×320 antes de enviar.</p>`},
+
+{id:"funcs", titulo:"Supabase: funções (RPC) e Edge Function", html:`
+<table><tr><th>Função</th><th>O que faz</th></tr>
+<tr><td><code>portal_permissoes()</code></td><td>Permissões efetivas de quem está logado (grupo + extras).</td></tr>
+<tr><td><code>portal_tem(p)</code></td><td>Verdadeiro se a pessoa tem a permissão <code>p</code>. Usada em todas as políticas.</td></tr>
+<tr><td><code>portal_autorizado()</code></td><td>Verdadeiro se a pessoa tem alguma permissão.</td></tr>
+<tr><td><code>portal_eu()</code></td><td>Perfil completo de quem está logado (nome, grupo, setor, cargo, foto, preferências, permissões).</td></tr>
+<tr><td><code>portal_salvar_meu_perfil(p_nome, p_cargo, p_foto, p_prefs, p_limpar_foto)</code></td><td>Atualiza só o próprio perfil e as preferências do Início.</td></tr>
+<tr><td><code>portal_meus_avisos(p_limite)</code> / <code>portal_marcar_aviso_lido(p_id)</code></td><td>Avisos do CORA da própria pessoa (tabela notificacoes).</td></tr>
+<tr><td><code>portal_resumo_academico()</code></td><td>Ativos por categoria nas turmas em andamento, entradas e solicitações do mês (exige <code>educacional.academico</code>).</td></tr>
+<tr><td><code>portal_integracoes_ocorrencias(p_dias)</code></td><td>Erros, pendências e concluídos por fluxo na central de erros (exige <code>integracoes.mapa</code>).</td></tr>
+<tr><td><code>mkt_espelho_substituir(p_fonte, p_rows)</code></td><td>Troca o espelho de uma fonte do marketing numa transação; não grava se o conteúdo (md5) não mudou. Só service role.</td></tr>
+<tr><td><code>cora_integracoes_substituir(p_rows)</code></td><td>O mesmo para a aba INTEGRAÇÕES. Só service role.</td></tr>
+</table>
+<p><b>Edge Function <code>portal-admin</code></b> (verify_jwt ligado). Confere <code>portal_tem('config')</code> com o token de quem chamou e só então usa a service role, que existe apenas no servidor. Ações: <code>listar_logins</code>, <code>criar</code> (cria login confirmado e a linha em portal_usuarios com grupo, extras, setor, cargo, foto), <code>senha</code> (define nova senha), <code>remover</code> (apaga login e linha; não deixa remover a si mesmo). O código-fonte fica no próprio Supabase (Edge Functions › portal-admin).</p>`},
+
+{id:"n8n", titulo:"Fluxos do n8n que alimentam o portal", html:`
+<p>Instância: <code>wainer.vps-kinghost.net</code>. Credenciais usadas: Google Sheets “CORA” e Supabase “Supabase account” (service role).</p>
+<table><tr><th>Fluxo</th><th>ID</th><th>Quando</th><th>O que faz</th></tr>
+<tr><td>PORTAL · Planilha do CORA → Supabase</td><td><code>QDqpCIaS9t9BrHS6</code></td><td>A cada hora</td><td>Lê CURSOS, TURMAS, ALUNOS, MATRICULAS, MOVIMENTACOES, CRONOGRAMAS e DOCUMENTACAO_MOODLE, converte datas e faz upsert em lotes de 1000. Falha se algum lote der erro.</td></tr>
+<tr><td>PORTAL · Painel de Marketing → Supabase</td><td><code>iRHk7PIgOQgVLk7I</code></td><td>A cada 2 min</td><td>Copia a distribuição a cada execução e as demais fontes a cada 10 min (só grava se mudou). Identifica a tabela pelas colunas de cada linha. Repassa <code>mkt_pedidos</code> pendentes para a tabela de dados <code>distribuicao_pedidos</code> do n8n.</td></tr>
+<tr><td>PORTAL · Mapeamento de integrações</td><td><code>Ldo5YNz3YbnZc7hD</code></td><td>A cada 5 min</td><td>Lê a aba INTEGRAÇÕES e grava em <code>cora_integracoes</code>.</td></tr>
+</table>
+<p>Tabelas de dados do n8n espelhadas no marketing (projeto <code>OiSHBdSPwTtWHEkd</code>): central_dia, central_painel, central_instagram_posts, central_redes_sociais_diario, central_disparos_resumo, central_artes, central_ig_stories, distribuicao_painel. Os IDs estão em <code>marketing/ponte.js</code>.</p>`},
+
+{id:"paginas", titulo:"Páginas: como cada uma funciona", html:`
+<h4>Início (index.html)</h4>
+<p>Menu lateral gerado de <code>SETORES</code> + permissões. Setor com <code>direto</code> (ex.: Marketing) abre a página direto. O Início lê <code>preferencias</code> do perfil: <code>widgets</code> (ordem e quais aparecem: atalhos, avisos, academico, integracoes, setor, notas), <code>atalhos</code> (ids de páginas), <code>links</code> (externos) e <code>notas</code>. Visualizações que exigem permissão somem para quem não tem.</p>
+<h4>Configurações gerais (config/)</h4>
+<p>Usuários (lista, criação com senha inicial, edição de setor/cargo/foto/grupo/extras, bloquear, nova senha, remover), Grupos (árvore de permissões) e Documentação.</p>
+<h4>Painel Acadêmico (academico/)</h4>
+<p>Busca as turmas em andamento + Wainer Play e depois as matrículas, alunos, engajamento, documentação, cronogramas e movimentações dessas turmas (paginação de 1000 e filtros <code>in</code> em blocos de 150). Série mensal: ativo na data = tem DataEntrada e nenhuma data de saída antes dela; evasão do mês = (cancelamentos + trancamentos + transferências) ÷ ativos no início do mês; nos 7 primeiros dias mostra o último mês fechado. Motivo de cada saída: solicitação do mesmo tipo mais próxima em MOVIMENTACOES, senão MotivoCancelamento da matrícula.</p>
+<h4>Painel de Marketing (marketing/)</h4>
+<p>O código original do artefato roda sem alteração de lógica; <code>ponte.js</code> cria um <code>window.claude.use()</code> falso que entrega: <code>mcp</code> (lê <code>mkt_espelho</code> no lugar das tabelas do n8n e grava pedidos em <code>mkt_pedidos</code>), <code>db</code> (documentos em <code>mkt_docs</code>, com atualização a cada 60 s), <code>user</code> e <code>downloads</code> (nulo; usa download do navegador). Tela de abertura desligada.</p>
+<h4>Integrações (integracoes/)</h4>
+<p>Aba Mapa: lista de fluxos em <code>integracoes/dados.js</code> (editar à mão quando um fluxo entra ou sai) + central de erros ao vivo. Aba Mapeamento: <code>cora_integracoes</code>, com cobertura por sistema definida em <code>GRUPOS</code> no próprio arquivo (sistema → coluna-chave).</p>`},
+
+{id:"novo", titulo:"Como criar um painel novo", html:`
+<ol>
+<li>Crie a pasta (ex.: <code>financeiro/caixa/index.html</code>) copiando o cabeçalho de <code>integracoes/index.html</code>: carregue supabase-js, <code>../config.js</code> (ajuste os <code>../</code>), <code>../portal.js</code> e <code>../portal.css</code>.</li>
+<li>No início do script: <code>getSession()</code>; sem sessão, mande para <code>../?volta=pasta/</code> (inclua a pasta na expressão de <code>volta</code> em <code>index.html</code>). Depois <code>Portal.eu()</code> e confira <code>Portal.tem(eu.permissoes, "setor.pagina")</code>.</li>
+<li>Em <code>portal.js</code>, acrescente em <code>paginas</code> do setor: <code>{id:"setor.pagina", nome, href, icon, desc}</code>. Ela passa a aparecer no menu, na árvore de permissões e nos atalhos.</li>
+<li>No Supabase: tabela com RLS ligado e política <code>for select to authenticated using (portal_tem('setor.pagina'))</code>. Para gravar dados vindos de fora, use o n8n com a credencial de service role; nunca exponha a service role no site.</li>
+<li>Se a página depende de um fluxo do n8n, inclua o fluxo em <code>integracoes/dados.js</code> e nesta documentação.</li>
+<li>Teste localmente e publique com push na <code>main</code>.</li>
+</ol>`},
+
+{id:"visual", titulo:"Identidade visual", html:`
+<p>Segue o <b>Refresh Visual Wainer (dez/2026)</b>: o verde como cor institucional.</p>
+<table><tr><th>Token</th><th>Cor</th><th>Uso</th></tr>
+<tr><td><code>--brand</code></td><td>#073F3E Origem</td><td>Fundos escuros, texto principal</td></tr>
+<tr><td><code>--brand-2</code> / <code>--accent</code></td><td>#21776A Verde Wainer</td><td>Botões, seleção, links</td></tr>
+<tr><td><code>--hi</code></td><td>#9ED86B Crescimento</td><td>Destaques sobre fundo escuro</td></tr>
+<tr><td><code>--accent-soft</code></td><td>#DCEBD6 Respiro</td><td>Superfícies claras</td></tr>
+<tr><td><code>--bg</code></td><td>#F3EDE2 Papel</td><td>Fundo da página</td></tr>
+<tr><td><code>--sun</code> / <code>--coral</code></td><td>#F1AB55 Luz / #D77966 Encontro</td><td>Só acentos e alertas, nunca texto pequeno</td></tr></table>
+<p>Fontes: <b>Mona Sans</b> (títulos, texto, números) e <b>Noto Serif</b> (frases de apoio). Cantos arredondados, degradês com brilho num canto. Há modo escuro automático em verdes profundos.</p>`},
+
+{id:"seg", titulo:"Segurança: regras que não podem ser quebradas", html:`
+<ul>
+<li>Nenhuma chave secreta no repositório (é público). Só a chave anon em <code>config.js</code>.</li>
+<li>Toda tabela nova começa com RLS ligado e sem política; só depois acrescente políticas com <code>portal_tem()</code>.</li>
+<li>Funções que leem dados sensíveis devem ser <code>security definer</code>, com <code>search_path</code> fixo e checagem de permissão dentro, e <code>revoke</code> de <code>anon</code>.</li>
+<li>Service role só no n8n e na Edge Function.</li>
+<li>Tokens (GitHub, APIs) nunca pelo chat: só nas telas de configuração de cada serviço.</li>
+<li>O Supabase bloqueia <code>DELETE</code> sem <code>WHERE</code> vindo da API; funções que limpam tabelas precisam de uma condição.</li>
+</ul>`},
+
+{id:"pend", titulo:"Pendências e limitações conhecidas", html:`
+<ul>
+<li><b>Mapeamento:</b> a função <code>cora_integracoes_substituir</code> precisa da correção do <code>DELETE ... WHERE</code> (aguardando aprovação no Supabase). Depois, publicar o fluxo <code>Ldo5YNz3YbnZc7hD</code>.</li>
+<li><b>Marketing:</b> anotações e observações feitas na versão do Claude não foram migradas para <code>mkt_docs</code>.</li>
+<li><b>Mapa de integrações</b> é um retrato manual (<code>dados.js</code>); não lê o n8n ao vivo.</li>
+<li>Os fluxos do portal estão no projeto pessoal do n8n, fora das pastas numeradas.</li>
+<li>Painel Acadêmico e Portal CORA que existem como artefatos no Claude continuam separados e na identidade antiga.</li>
+<li>O ambiente do Claude não acessa o site publicado nem a API do Supabase pela rede; os testes são feitos com dados simulados e consultas pelo conector do Supabase.</li>
+</ul>`},
+
+{id:"hist", titulo:"Histórico de mudanças", html:`
+<table><tr><th>Data</th><th>Mudança</th></tr>
+<tr><td>11/12 13:04</td><td>Portal criado: login + Painel Acadêmico lendo o Supabase; fluxo PORTAL · Planilha do CORA → Supabase.</td></tr>
+<tr><td>11/12 13:18</td><td>Menu por setores, Configurações gerais com usuários, grupos e permissões; Edge Function portal-admin.</td></tr>
+<tr><td>11/12 13:21</td><td>Domínio portal.wainerpsicologia.com.br (CNAME).</td></tr>
+<tr><td>11/12 13:59</td><td>Refresh visual: paleta verde, Mona Sans e Noto Serif.</td></tr>
+<tr><td>11/12 14:11</td><td>Painel de Marketing e Mapa de integrações; fluxo PORTAL · Painel de Marketing → Supabase.</td></tr>
+<tr><td>11/12 14:14–14:16</td><td>Marketing abre direto o painel; sem tela de entrada.</td></tr>
+<tr><td>11/12 14:47</td><td>Início pessoal com menu lateral, foto, atalhos e visualizações; setor, cargo e foto no cadastro.</td></tr>
+<tr><td>11/12 15:14</td><td>Integrações: aba Mapeamento ligada à planilha INTEGRAÇÕES; fluxo PORTAL · Mapeamento de integrações.</td></tr>
+<tr><td>11/12</td><td>Documentação técnica em Configurações gerais.</td></tr>
+</table>`}
+  ]
+};
