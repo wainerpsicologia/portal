@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Bases · Portal Wainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../portal.css">
+<style>
+main{max-width:1320px}
+.views{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:0 0 16px;scrollbar-width:thin}
+.views a{white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);font-weight:700;font-size:13.5px;text-decoration:none}
+.views a:hover{color:var(--ink);border-color:var(--accent)}
+.views a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.vdesc{margin:-6px 0 14px;color:var(--muted);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.bar input[type=search]{flex:1;min-width:240px;padding:9px 12px}
+.sel{border:1px solid var(--line-strong);background:var(--surface);border-radius:12px;padding:9px 10px;font:inherit;color:inherit;max-width:240px}
+.sel.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.chip{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;cursor:pointer;color:var(--muted)}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.info{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:var(--muted);font-weight:600}
+.info b{color:var(--ink)}
+.tblw{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface);max-height:calc(100vh - 300px);min-height:200px}
+table.dt{width:100%;border-collapse:collapse;font-size:13.5px}
+table.dt th{position:sticky;top:0;z-index:1;background:var(--surface-2);text-align:left;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+table.dt th:hover{color:var(--ink)}
+table.dt th .ord{color:var(--accent)}
+table.dt td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.dt tr.lin{cursor:pointer}
+table.dt tr.lin:hover td{background:var(--surface-2)}
+table.dt td.num{text-align:right;font-variant-numeric:tabular-nums}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;color:var(--muted);font-weight:600}
+.pager .bts{display:flex;gap:6px}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;background:var(--surface-2);border:1px solid var(--line);color:var(--ink)}
+.pill.v{background:var(--teal-soft);color:var(--teal);border-color:transparent}
+.pill.r{background:var(--rose-soft);color:var(--rose);border-color:transparent}
+.pill.a{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.area{display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:inherit}
+.area:hover{border-color:var(--accent)}
+.area small{color:var(--accent);font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.area b{font-size:16px}
+.area span{font-size:13.5px;color:var(--muted)}
+dialog{border:1px solid var(--line);border-radius:22px;padding:0;background:var(--surface);color:var(--ink);width:min(860px,95vw);max-height:90vh}
+dialog::backdrop{background:rgba(4,20,30,.45)}
+dialog .dlg{padding:22px 24px;overflow:auto;max-height:90vh}
+dialog h2{font-size:20px;margin:0 0 2px}
+.kv{display:grid;grid-template-columns:220px minmax(0,1fr);gap:5px 16px;font-size:14px;margin-top:14px}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;font-weight:600;word-break:break-word;white-space:pre-wrap}
+.kv dd.vz{color:var(--muted);font-weight:500;font-style:italic}
+.rel{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.rel h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.rel .lks{display:flex;flex-wrap:wrap;gap:8px}
+.rel a{display:inline-flex;gap:6px;align-items:center;padding:7px 12px;border-radius:12px;border:1px solid var(--line-strong);text-decoration:none;color:var(--ink);font-weight:700;font-size:13px;background:var(--surface-2)}
+.rel a:hover{border-color:var(--accent);color:var(--accent)}
+.rel a span{color:var(--muted);font-weight:600}
+.faq{display:flex;flex-direction:column;gap:18px}
+.faq h3{font-size:15px;color:var(--accent);margin:0 0 6px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:6px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq .resp{margin-top:8px;font-size:14.5px;line-height:1.6;white-space:pre-wrap}
+.faq .cam{margin-top:6px;font-size:12.5px;color:var(--muted);font-weight:600}
+.hint{font-size:13px;color:var(--muted);font-weight:600}
+@media (max-width:640px){.kv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="brand" href="../"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>Portal</b></span></a>
+  <div class="who"><span id="who"></span><button type="button" id="b-sair">Sair</button></div>
+</div></header>
+<main id="main"><p>Carregando…</p></main>
+<dialog id="dlg"></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<script src="../portal.js"></script>
+<script src="catalogo.js"></script>
+<script>
+(function(){
+"use strict";
+const P = window.Portal, sb = P.sb, esc = P.esc, CAT = window.CATALOGO, LIG = window.LIGACOES;
+const $ = id => document.getElementById(id);
+const POR_PAG = 50;
+let EU = null, perms = [];
+const st = {area: null, view: null, q: "", filtros: {}, extra: {}, ordem: null, pag: 0, linhas: [], total: 0, carregando: false, erro: null, valores: {}};
+
+/* ---------- utilidades ---------- */
+const qcol = c => /^[A-Za-z_][A-Za-z0-9_]*$/.test(c) ? c : '"' + c.replace(/"/g, '""') + '"';
+const ROT = {IDAluno:"Aluno", IDMatrícula:"Matrícula", IDCurso:"Curso", IDTurma:"Turma", IDContrato:"Contrato", IDTitulo:"Título", NomeCompleto:"Nome", NomeAluno:"Aluno", NomeExibicao:"Turma", StatusMatricula:"Status", DataEntrada:"Entrada", DataFimAcesso:"Fim do acesso", created_at:"Criado em", updated_at:"Atualizado em", criado_em:"Criado em", atualizado_em:"Atualizado em", recebido_em:"Recebido em", SituacaoOriginal:"Situação", GatewayCobranca:"Gateway", ValorPrevisto:"Valor previsto", ValorRecebido:"Valor recebido", DataVencimento:"Vencimento", DataRecebimento:"Recebimento"};
+function rot(c){ if(ROT[c]) return ROT[c]; let s = c.replace(/_/g, " ").replace(/([a-zà-ú])([A-Z])/g, "$1 $2").replace(/^ID ?/, "ID ").trim(); return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase().replace(/\bid\b/g, "ID").replace(/\bcpf\b/g, "CPF").replace(/\bcora\b/g, "CORA").replace(/\brd\b/g, "RD").replace(/\bcep\b/g, "CEP"); }
+const ehValor = c => /^(valor|gasto|diferenca|desconto|total_transferencia|tarifas|saques|saldo)/i.test(c) || /^Valor/.test(c);
+function fmt(c, v, curto){
+  if(v === null || v === undefined || v === "") return curto ? '<span class="hint">—</span>' : null;
+  if(typeof v === "boolean") return v ? "Sim" : "Não";
+  if(Array.isArray(v)) return esc(v.join(", "));
+  if(typeof v === "object") return '<code>' + esc(JSON.stringify(v)).slice(0, curto ? 80 : 4000) + '</code>';
+  const s = String(v);
+  if(/^\d{4}-\d{2}-\d{2}(T|\s)\d{2}:\d{2}/.test(s)){ const d = new Date(s); if(!isNaN(d)) return d.toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"}); }
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)){ const [y, m, d] = s.split("-"); return d + "/" + m + "/" + y; }
+  if(ehValor(c) && s.trim() !== "" && !isNaN(Number(s))) return Number(s).toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+  if(/^https?:\/\//.test(s)) return '<a href="' + esc(s) + '" target="_blank" rel="noopener">abrir ↗</a>';
+  if(/^(status|situacao|Status|Situacao|StatusEngajamento|StatusDoc|resultado)/i.test(c) && s.length < 40){
+    const cls = /(ativ|aprov|pago|recebid|conclu|ok|enviado|sucesso|liberad|efetivad)/i.test(s) ? "v" : /(cancel|erro|falh|vencid|inadimpl|risco|nunca|recus|pendente_erro)/i.test(s) ? "r" : /(tranc|pend|aten|análise|analise|aguard|ajust)/i.test(s) ? "a" : "";
+    return '<span class="pill ' + cls + '">' + esc(s) + '</span>';
+  }
+  return esc(curto && s.length > 90 ? s.slice(0, 90) + "…" : s);
+}
+function inicioMes(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01"; }
+const valFixo = v => v === "@inicio_mes" ? inicioMes() : v;
+const areasVisiveis = () => CAT.filter(a => P.tem(perms, a.id));
+
+/* ---------- rota ---------- */
+function lerHash(){
+  const h = location.hash.replace(/^#/, ""); const [cam, qs] = h.split("?");
+  const [areaId, viewId] = (cam || "").split("/");
+  const area = areasVisiveis().find(a => a.id === areaId) || null;
+  const view = area ? (area.views.find(v => v.id === viewId) || area.views[0]) : null;
+  const extra = {}; new URLSearchParams(qs || "").forEach((v, k) => extra[k] = v);
+  const mudou = !st.view || !view || st.view !== view || st.area !== area || JSON.stringify(extra) !== JSON.stringify(st.extra);
+  st.area = area; st.view = view;
+  if(mudou){ st.extra = extra; st.q = ""; st.filtros = {}; st.pag = 0; st.ordem = view && view.ordem ? view.ordem.slice() : null; st.valores = {}; }
+  return mudou;
+}
+function linkView(area, view, extra){ return "#" + area.id + "/" + view.id + (extra && Object.keys(extra).length ? "?" + new URLSearchParams(extra).toString() : ""); }
+
+/* ---------- consulta ---------- */
+function montar(q){
+  const v = st.view;
+  (v.fixo || []).forEach(([c, op, val]) => { q = q.filter(qcol(c), op, valFixo(val)); });
+  Object.entries(st.extra).forEach(([c, val]) => { q = q.filter(qcol(c), "eq", val); });
+  Object.entries(st.filtros).forEach(([c, val]) => { if(val === "__vazio__") q = q.is(qcol(c), null); else if(val !== "") q = q.filter(qcol(c), "eq", val); });
+  const termo = st.q.trim().replace(/[,()*"\\]/g, " ").trim();
+  if(termo && v.busca && v.busca.length) q = q.or(v.busca.map(c => qcol(c) + ".ilike.*" + termo + "*").join(","));
+  return q;
+}
+async function carregar(){
+  const v = st.view; if(!v) return;
+  st.carregando = true; st.erro = null; pintarTabela();
+  try{
+    let q = montar(sb.from(v.tabela).select("*", {count: "exact"}));
+    if(st.ordem) q = q.order(qcol(st.ordem[0]), {ascending: !!st.ordem[1], nullsFirst: false});
+    if(v.tipo === "faq") q = q.range(0, 999); else q = q.range(st.pag * POR_PAG, st.pag * POR_PAG + POR_PAG - 1);
+    const {data, error, count} = await q;
+    if(error) throw error;
+    st.linhas = data || []; st.total = count || 0;
+  }catch(e){ st.erro = e.message || String(e); st.linhas = []; st.total = 0; }
+  st.carregando = false; pintarTabela();
+}
+async function carregarValores(){
+  const v = st.view;
+  await Promise.all((v.filtros || []).map(async c => {
+    if(st.valores[c]) return;
+    const {data} = await sb.rpc("portal_valores", {p_tabela: v.tabela, p_coluna: c, p_limite: 300});
+    st.valores[c] = data || [];
+  }));
+  pintarBarra();
+}
+
+/* ---------- telas ---------- */
+function telaInicial(){
+  const as = areasVisiveis();
+  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><span>Bases</span></nav><h1>Bases de dados</h1><p>Tudo o que está hoje no Supabase, organizado como no CORA. Clique numa área para pesquisar, filtrar, abrir a ficha de cada registro e exportar.</p>'
+    + (as.length ? '<div class="areas">' + as.map(a => '<a class="area" href="#' + a.id + '"><small>' + esc((P.SETORES.find(s => s.id === a.setor) || {}).nome || "") + '</small><b>' + esc(a.nome) + '</b><span>' + esc(a.desc) + '</span><span>' + a.views.length + ' visões</span></a>').join("") + '</div>'
+      : '<div class="empty">Seu acesso ainda não inclui nenhuma base. Peça a liberação a um supervisor.</div>');
+  document.title = "Bases · Portal Wainer";
+}
+function telaView(){
+  const a = st.area, v = st.view, setor = P.SETORES.find(s => s.id === a.setor);
+  document.title = v.nome + " · " + a.nome + " · Portal Wainer";
+  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#' + a.setor + '">' + esc(setor ? setor.nome : a.setor) + '</a><span>›</span><span>' + esc(a.nome) + '</span></nav>'
+    + '<h1>' + esc(a.nome) + '</h1><p>' + esc(a.desc) + '</p>'
+    + '<nav class="views">' + a.views.map(x => '<a href="' + linkView(a, x) + '"' + (x === v ? ' aria-current="page"' : '') + '>' + esc(x.nome) + '</a>').join("") + '</nav>'
+    + '<div id="barra"></div><div id="tabela"></div>';
+  pintarBarra(); pintarTabela();
+}
+function pintarBarra(){
+  const v = st.view, el = $("barra"); if(!el) return;
+  const ext = Object.entries(st.extra);
+  el.innerHTML = '<div class="bar">' + (v.busca && v.busca.length ? '<input type="search" id="q" placeholder="Buscar por ' + esc(v.busca.slice(0, 3).map(rot).join(", ").toLowerCase()) + '…" value="' + esc(st.q) + '">' : '<span style="flex:1"></span>')
+    + (v.filtros || []).map(c => { const vals = st.valores[c]; const cur = st.filtros[c] || "";
+        return '<select class="sel' + (cur ? ' on' : '') + '" data-filtro="' + esc(c) + '" aria-label="' + esc(rot(c)) + '"><option value="">' + esc(rot(c)) + ': todos</option>'
+          + (vals ? vals.map(o => '<option value="' + (o.valor === null ? "__vazio__" : esc(o.valor)) + '"' + ((o.valor === null ? "__vazio__" : o.valor) === cur ? " selected" : "") + '>' + esc(o.valor === null ? "(vazio)" : o.valor) + ' (' + Number(o.qtd).toLocaleString("pt-BR") + ')</option>').join("") : '<option disabled>Carregando…</option>') + '</select>'; }).join("")
+    + (Object.keys(st.filtros).length || st.q ? '<button class="chip" type="button" data-limpar="1">Limpar filtros</button>' : '')
+    + '<button class="btn sm" type="button" data-exportar="1">Exportar (Excel/CSV)</button></div>'
+    + (ext.length ? '<div class="info">Filtrando por ' + ext.map(([k, val]) => '<span class="chip on">' + esc(rot(k)) + ': ' + esc(val) + '</span>').join(" ") + ' <a href="' + linkView(st.area, v) + '">tirar</a></div>' : '');
+  const q = $("q");
+  if(q){ q.addEventListener("input", () => { clearTimeout(pintarBarra.t); pintarBarra.t = setTimeout(() => { st.q = q.value; st.pag = 0; carregar(); }, 350); }); }
+}
+function pintarTabela(){
+  const v = st.view, el = $("tabela"); if(!el) return;
+  if(st.erro){ el.innerHTML = '<div class="empty">Não consegui ler esta base: ' + esc(st.erro) + '</div>'; return; }
+  if(v.tipo === "faq") return pintarFaq(el);
+  const cols = v.cols || (st.linhas[0] ? Object.keys(st.linhas[0]).slice(0, 8) : []);
+  const ini = st.total ? st.pag * POR_PAG + 1 : 0, fim = Math.min(st.total, (st.pag + 1) * POR_PAG);
+  let h = '<div class="info"><span><b>' + st.total.toLocaleString("pt-BR") + '</b> registros' + (st.carregando ? ' · carregando…' : '') + '</span><span>Clique num registro para ver a ficha completa e as ligações.</span></div>'
+    + '<div class="tblw"><table class="dt"><thead><tr>' + cols.map(c => '<th data-ordem="' + esc(c) + '">' + esc(rot(c)) + (st.ordem && st.ordem[0] === c ? ' <span class="ord">' + (st.ordem[1] ? '↑' : '↓') + '</span>' : '') + '</th>').join("") + '</tr></thead><tbody>'
+    + st.linhas.map((r, i) => '<tr class="lin" data-i="' + i + '">' + cols.map(c => { const val = r[c]; return '<td' + ((typeof val === "number" || ehValor(c)) ? ' class="num"' : '') + ' title="' + esc(val == null ? "" : typeof val === "object" ? JSON.stringify(val) : String(val)).slice(0, 300) + '">' + fmt(c, val, true) + '</td>'; }).join("") + '</tr>').join("")
+    + (!st.linhas.length && !st.carregando ? '<tr><td colspan="' + (cols.length || 1) + '" class="hint" style="padding:20px">Nenhum registro com esses filtros.</td></tr>' : '') + '</tbody></table></div>'
+    + '<div class="pager"><span>' + (st.total ? ini.toLocaleString("pt-BR") + '–' + fim.toLocaleString("pt-BR") + ' de ' + st.total.toLocaleString("pt-BR") : '') + '</span><div class="bts"><button class="btn sm" type="button" data-pag="-1"' + (st.pag ? '' : ' disabled') + '>← Anterior</button><button class="btn sm" type="button" data-pag="1"' + (fim < st.total ? '' : ' disabled') + '>Próxima →</button></div></div>';
+  el.innerHTML = h;
+}
+function pintarFaq(el){
+  const grupos = {}; st.linhas.forEach(r => { (grupos[r.categoria || "Geral"] = grupos[r.categoria || "Geral"] || []).push(r); });
+  Object.values(grupos).forEach(l => l.sort((a, b) => (a.ordem || 0) - (b.ordem || 0)));
+  el.innerHTML = '<div class="info"><b>' + st.total + '</b> perguntas' + (st.carregando ? ' · carregando…' : '') + '</div><div class="faq">' + Object.entries(grupos).map(([cat, l]) => '<section><h3>' + esc(cat) + '</h3>' + l.map(r => '<details><summary>' + esc(r.pergunta) + '</summary><div class="resp">' + esc(r.resposta || "") + '</div>' + (r.caminho_no_app ? '<div class="cam">No CORA: ' + esc(r.caminho_no_app) + '</div>' : '') + '</details>').join("") + '</section>').join("") + '</div>'
+    + (!st.linhas.length && !st.carregando ? '<div class="empty">Nada encontrado.</div>' : '');
+}
+
+/* ---------- ficha ---------- */
+function viewDaTabela(tabela){
+  for(const a of areasVisiveis()) for(const v of a.views) if(v.tabela === tabela && !v.fixo) return {a, v};
+  for(const a of areasVisiveis()) for(const v of a.views) if(v.tabela === tabela) return {a, v};
+  return null;
+}
+async function abrirFicha(r){
+  const v = st.view;
+  const titulo = r.NomeCompleto || r.NomeAluno || r.nome_aluno || r.nome || r.titulo || r.NomeExibicao || r.NomeCurso || r.NomeDisciplina || r.Descricao || r.pergunta || r[Object.keys(r)[0]];
+  let h = '<h2>' + esc(String(titulo == null ? "Registro" : titulo)) + '</h2><p class="hint" style="margin:0">' + esc(v.nome) + ' · tabela ' + esc(v.tabela) + '</p><dl class="kv">'
+    + Object.keys(r).map(c => { const f = fmt(c, r[c], false); return '<dt>' + esc(rot(c)) + '</dt>' + (f === null ? '<dd class="vz">vazio</dd>' : '<dd>' + f + '</dd>'); }).join("") + '</dl>'
+    + '<div class="rel" id="rel"><h3>Ligações</h3><p class="hint">Procurando registros ligados…</p></div>'
+    + '<div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn primary" type="button" data-fechar="1">Fechar</button></div>';
+  $("dlg").innerHTML = '<div class="dlg">' + h + '</div>'; $("dlg").showModal();
+  // ligações
+  const tarefas = [];
+  Object.values(LIG).forEach(fam => {
+    const campo = fam.campos.find(c => r[c] !== undefined && r[c] !== null && r[c] !== ""); if(!campo) return;
+    const val = r[campo];
+    fam.tabelas.forEach(([tab, col]) => {
+      if(tab === v.tabela && col === campo) return;
+      const alvo = viewDaTabela(tab); if(!alvo) return;
+      tarefas.push(sb.from(tab).select("*", {count: "exact", head: true}).filter(qcol(col), "eq", val).then(({count, error}) => error || !count ? null : {fam, val, tab, col, alvo, count}));
+    });
+  });
+  const res = (await Promise.all(tarefas)).filter(Boolean);
+  const box = $("rel"); if(!box) return;
+  if(!res.length){ box.innerHTML = '<h3>Ligações</h3><p class="hint">Nenhum registro ligado que você possa ver.</p>'; return; }
+  const porFam = {}; res.forEach(x => (porFam[x.fam.rot + " " + x.val] = porFam[x.fam.rot + " " + x.val] || []).push(x));
+  box.innerHTML = Object.entries(porFam).map(([k, l]) => '<h3>Ligados a este ' + esc(k) + '</h3><div class="lks">' + l.map(x => '<a href="' + linkView(x.alvo.a, x.alvo.v, {[x.col]: x.val}) + '" data-fechar="1">' + esc(x.alvo.v.nome) + ' <span>' + x.count + '</span></a>').join("") + '</div>').join('<div style="height:10px"></div>');
+}
+
+/* ---------- exportar ---------- */
+async function exportar(btn){
+  const v = st.view; btn.disabled = true; const t0 = btn.textContent;
+  try{
+    let todas = [], de = 0; const LIM = 50000;
+    for(;;){
+      btn.textContent = "Exportando " + todas.length.toLocaleString("pt-BR") + "…";
+      let q = montar(sb.from(v.tabela).select("*"));
+      if(st.ordem) q = q.order(qcol(st.ordem[0]), {ascending: !!st.ordem[1], nullsFirst: false});
+      const {data, error} = await q.range(de, de + 999);
+      if(error) throw error;
+      todas = todas.concat(data); if(data.length < 1000 || todas.length >= LIM) break; de += 1000;
+    }
+    const cols = todas.length ? Object.keys(todas[0]) : (v.cols || []);
+    const cel = x => { if(x == null) return ""; const s = typeof x === "object" ? JSON.stringify(x) : String(x); return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const csv = "\ufeff" + [cols.map(c => cel(rot(c))).join(";")].concat(todas.map(r => cols.map(c => cel(r[c])).join(";"))).join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+    a.download = (st.area.nome + " - " + v.nome).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 _-]/g, "").trim() + ".csv"; a.click(); URL.revokeObjectURL(a.href);
+    if(todas.length >= LIM) alert("Exportei as primeiras 50.000 linhas. Use filtros para exportar o restante.");
+  }catch(e){ alert("Não consegui exportar: " + (e.message || e)); }
+  btn.disabled = false; btn.textContent = t0;
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-fechar]")){ $("dlg").close(); return; }
+  const tr = e.target.closest("tr.lin"); if(tr){ abrirFicha(st.linhas[Number(tr.dataset.i)]); return; }
+  const th = e.target.closest("th[data-ordem]"); if(th){ const c = th.dataset.ordem; st.ordem = st.ordem && st.ordem[0] === c ? [c, !st.ordem[1]] : [c, false]; st.pag = 0; carregar(); return; }
+  const pg = e.target.closest("[data-pag]"); if(pg){ st.pag = Math.max(0, st.pag + Number(pg.dataset.pag)); carregar(); document.querySelector(".tblw") && document.querySelector(".tblw").scrollTo(0, 0); return; }
+  if(e.target.closest("[data-limpar]")){ st.filtros = {}; st.q = ""; st.pag = 0; pintarBarra(); carregar(); return; }
+  const ex = e.target.closest("[data-exportar]"); if(ex){ exportar(ex); return; }
+});
+document.addEventListener("change", e => {
+  const s = e.target.closest("[data-filtro]"); if(!s) return;
+  if(s.value) st.filtros[s.dataset.filtro] = s.value; else delete st.filtros[s.dataset.filtro];
+  st.pag = 0; pintarBarra(); carregar();
+});
+function rotear(){
+  lerHash();
+  if(!st.area){ telaInicial(); return; }
+  telaView(); carregar(); carregarValores();
+}
+window.addEventListener("hashchange", () => { if($("dlg").open) $("dlg").close(); rotear(); });
+$("b-sair").addEventListener("click", async () => { await sb.auth.signOut(); location.href = "../"; });
+
+(async () => {
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){ location.replace("../?volta=" + encodeURIComponent("dados/" + location.hash)); return; }
+  $("who").textContent = session.user.email || "";
+  try{ EU = await P.eu(); }catch(_){}
+  perms = (EU && EU.ativo && EU.permissoes) || [];
+  rotear();
+})();
+})();
+</script>
+</body>
+</html>

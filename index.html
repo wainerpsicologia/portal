@@ -431,7 +431,7 @@ window.addEventListener("hashchange", () => { if(!/type=/.test(location.hash)) r
 
 /* ---------- login ---------- */
 async function enter(session){
-  if(volta && /^(academico|config|marketing|integracoes)\//.test(volta)){ location.replace(volta); return; }
+  if(volta && /^(academico|config|marketing|integracoes|dados)\//.test(volta)){ location.replace(volta); return; }
   try{ ME = await P.eu(); }catch(e){ ME = null; }
   show("home"); render();
 }

@@ -115,6 +115,16 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <li>Teste localmente e publique com push na <code>main</code>.</li>
 </ol>`},
 
+{id:"bases", titulo:"Bases de dados (dados/)", html:`
+<p>Página genérica que mostra as tabelas do Supabase organizadas como no CORA. Cada <b>área</b> é uma página do portal (permissão = id da área) e cada área tem várias <b>visões</b> (uma tabela com colunas, busca, filtros, ordem e filtros fixos). Tudo é configurado em <code>dados/catalogo.js</code>; a página <code>dados/index.html</code> só interpreta o catálogo.</p>
+<ul>
+<li><b>Áreas:</b> educacional.academica, educacional.alunos, educacional.acompanhamento, educacional.secretaria, educacional.faq, financeiro.titulos, financeiro.conciliacao, financeiro.cobranca, comercial.distribuicao, marketing.rd, marketing.whatsapp, marketing.midia, integracoes.logs. Elas entram no menu pelo array <code>BASES</code> em <code>portal.js</code>.</li>
+<li><b>Permissão no banco:</b> a tabela <code>portal_tabelas</code> diz quais permissões leem cada tabela; a função <code>portal_pode_tabela(tabela)</code> aceita a permissão da área, o setor inteiro ou <code>*</code>, e cada tabela listada ganhou a política <code>portal_dados</code>. Para liberar uma tabela nova: inserir em <code>portal_tabelas</code> e criar a política igual às outras.</li>
+<li><b>Filtros:</b> a função <code>portal_valores(tabela, coluna)</code> devolve os valores distintos com contagem (só para tabelas permitidas).</li>
+<li><b>Ficha:</b> ao clicar num registro aparecem todos os campos e as <b>ligações</b> definidas em <code>LIGACOES</code> (aluno, matrícula, contrato, título, turma, curso), com contagem e link para a visão filtrada.</li>
+<li><b>Exportar:</b> CSV com separador ponto e vírgula (abre direto no Excel), até 50.000 linhas por vez, respeitando busca e filtros.</li>
+<li>Busca usa <code>ilike</code>: só coloque em <code>busca</code> colunas de texto. Colunas com acento ou espaço são citadas entre aspas automaticamente.</li>
+</ul>`},
 {id:"visual", titulo:"Identidade visual", html:`
 <p>Segue o <b>Refresh Visual Wainer (dez/2026)</b>: o verde como cor institucional.</p>
 <table><tr><th>Token</th><th>Cor</th><th>Uso</th></tr>
@@ -138,7 +148,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 
 {id:"pend", titulo:"Pendências e limitações conhecidas", html:`
 <ul>
-<li><b>Mapeamento:</b> a função <code>cora_integracoes_substituir</code> precisa da correção do <code>DELETE ... WHERE</code> (aguardando aprovação no Supabase). Depois, publicar o fluxo <code>Ldo5YNz3YbnZc7hD</code>.</li>
+<li>Views do banco agora usam <code>security_invoker</code> (respeitam o RLS das tabelas). Se algum fluxo externo lia essas views com a chave pública, ele deixa de ver os dados — use a service role.</li>
 <li><b>Marketing:</b> anotações e observações feitas na versão do Claude não foram migradas para <code>mkt_docs</code>.</li>
 <li><b>Mapa de integrações</b> é um retrato manual (<code>dados.js</code>); não lê o n8n ao vivo.</li>
 <li>Os fluxos do portal estão no projeto pessoal do n8n, fora das pastas numeradas.</li>
@@ -157,6 +167,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td>11/12 14:47</td><td>Início pessoal com menu lateral, foto, atalhos e visualizações; setor, cargo e foto no cadastro.</td></tr>
 <tr><td>11/12 15:14</td><td>Integrações: aba Mapeamento ligada à planilha INTEGRAÇÕES; fluxo PORTAL · Mapeamento de integrações.</td></tr>
 <tr><td>11/12</td><td>Documentação técnica em Configurações gerais.</td></tr>
+<tr><td>11/12</td><td>Bases de dados: todas as tabelas do Supabase no portal, organizadas como o CORA; views protegidas com security_invoker; mapeamento de integrações publicado.</td></tr>
 </table>`}
   ]
 };

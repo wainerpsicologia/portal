@@ -7,6 +7,7 @@ Portal interno do Grupo Wainer, publicado no GitHub Pages em https://wainerpsico
 - `config/` — Configurações gerais: usuários, grupos, permissões e a documentação técnica para desenvolvedores (`config/docs.js`, mantenha atualizada).
 - `academico/` — Painel Acadêmico (setor Educacional).
 - `marketing/` — Painel de Marketing (setor Marketing). `ponte.js` liga o painel ao Supabase: lê o espelho `mkt_espelho` (copiado do n8n a cada 2 min pelo fluxo "PORTAL · Painel de Marketing → Supabase"), guarda anotações em `mkt_docs` e envia alterações da distribuição para `mkt_pedidos`.
+- `dados/` — Bases de dados: todas as tabelas do Supabase organizadas como o CORA (`dados/catalogo.js`).
 - `integracoes/` — Mapa de integrações (setor Integrações). A lista de fluxos fica em `integracoes/dados.js`; erros e pendências vêm da central de erros do Supabase.
 - `portal.js` — catálogo de setores e páginas, regras de permissão e utilidades comuns.
 - `portal.css` — visual comum.

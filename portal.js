@@ -48,6 +48,23 @@ const SETORES = [
      desc:"A aba INTEGRAÇÕES do CORA ao vivo: como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails."}
   ]}
 ];
+/* Páginas das bases (dados/), organizadas como o CORA — ver dados/catalogo.js */
+const BASES = [
+  ["educacional","educacional.academica","Gestão acadêmica","Cursos, turmas e cronogramas, como no CORA."],
+  ["educacional","educacional.alunos","Gestão de alunos","Alunos, matrículas, movimentações, trancados e cancelados."],
+  ["educacional","educacional.acompanhamento","Acompanhamento e certificação","Engajamento no Moodle, concluintes e documentação pendente."],
+  ["educacional","educacional.secretaria","Secretaria acadêmica","Documentação, contratos, títulos, documentos legais e e-mails."],
+  ["educacional","educacional.faq","Ajuda e FAQ do CORA","Passo a passo de tudo no CORA, com busca."],
+  ["financeiro","financeiro.titulos","Contratos, títulos e pagamentos","Contratos, títulos, pagamentos, renegociações, vencidos e estornos."],
+  ["financeiro","financeiro.conciliacao","Conciliação e auditorias","Conferências CORA × Sophia × Asaas e as correções feitas."],
+  ["financeiro","financeiro.cobranca","Cobrança no cartão (Omie × Asaas)","Contratos, parcelas, exceções e lotes da integração."],
+  ["comercial","comercial.distribuicao","Distribuição e negócios","Entradas de leads, decisões da fila, negócios e prazo de posse."],
+  ["marketing","marketing.rd","RD Station (base)","Base do RD, duplicados e sincronizações com CORA e Pipedrive."],
+  ["marketing","marketing.whatsapp","WhatsApp e BotConversa","Disparos, respostas, preferências e etiquetas."],
+  ["marketing","marketing.midia","Mídia e redes (dados brutos)","Meta Ads, posts do Instagram e métricas diárias."],
+  ["integracoes","integracoes.logs","Logs, filas e e-mails","Erros, envios, liberações no Moodle e notificações."]
+];
+BASES.forEach(([setor, id, nome, desc]) => { const s = SETORES.find(x => x.id === setor); if(s) s.paginas.push({id, nome, href:"dados/#" + id, icon:"grid", desc, base:true}); });
 const CONFIG_PERM = {id:"config", nome:"Configurações gerais", desc:"Criar usuários, grupos e definir permissões."};
 
 function tem(perms, key){
