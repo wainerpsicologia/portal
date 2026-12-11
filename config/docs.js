@@ -170,6 +170,8 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td>11/12</td><td>Documentação técnica em Configurações gerais.</td></tr>
 <tr><td>11/12</td><td>Distribuição de leads saiu do Painel de Marketing e foi para o Comercial (mesmo código, <code>?modulo=comercial</code>).</td></tr>
 <tr><td>11/12</td><td>Bases de dados: todas as tabelas do Supabase no portal, organizadas como o CORA; views protegidas com security_invoker; mapeamento de integrações publicado.</td></tr>
+<tr><td>11/12 17:00</td><td>Menu lateral fixo em todas as páginas (shell.css + Portal.shell): dentro de um setor mostra só as páginas dele, com "Todos os setores" para voltar; as abas de cada página viram subitens do menu.</td></tr>
+<tr><td>11/12 17:20</td><td>CORA no portal (cora/, permissão educacional.cora, só leitura): painel de turmas, turmas, cursos, catálogo, cronogramas, agenda do time, professores, pedagógico, acompanhamento e kanban da produção. Dados da tabela cora_abas (fluxo PORTAL · CORA acadêmico, a cada 10 min) + turmas/cursos/cronogramas + RPCs cora_turmas_resumo e cora_professores.</td></tr>
 </table>`}
   ]
 };

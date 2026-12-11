@@ -42,7 +42,9 @@ const SETORES = [
   ]},
   {id:"educacional", nome:"Educacional", desc:"Turmas, alunos e acompanhamento acadêmico.", paginas:[
     {id:"educacional.academico", nome:"Painel Acadêmico", href:"academico/", icon:"chart",
-     desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução mensal e relatórios."}
+     desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução mensal e relatórios."},
+    {id:"educacional.cora", nome:"CORA · Gestão acadêmica", href:"cora/", icon:"grid",
+     desc:"O CORA dentro do portal (só leitura): painel de turmas, cursos, catálogo, cronogramas, agenda do time, professores, pedagógico e produção."}
   ]},
   {id:"administrativo", nome:"Administrativo", desc:"Rotinas e documentos administrativos.", paginas:[]},
   {id:"integracoes", nome:"Integrações", desc:"Como os sistemas conversam: fluxos do n8n, origens, destinos, erros e pendências.", paginas:[
