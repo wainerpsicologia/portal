@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal.css?v=202612111636">
+<link rel="stylesheet" href="../portal.css?v=202612111656">
 <style>
 main{max-width:1200px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 22px}
@@ -68,6 +68,7 @@ svg.mapa g.centro text{fill:#fff}
 .occ .e{color:var(--rose)} .occ .p{color:var(--amber,#9a5b12)} .occ .o{color:var(--teal,#3f7f2a)}
 .hint{font-size:13px;color:var(--muted);font-weight:600}
 @media (max-width:700px){.it{grid-template-columns:1fr}.st{justify-self:start;text-align:left}}
+.com-shell .abas{display:none!important}
 .abas{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 22px}
 .abas a{padding:10px 16px;font-weight:700;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px;display:inline-flex;gap:8px;align-items:center}
 .abas a[aria-current="page"]{color:var(--accent);border-color:var(--accent)}
@@ -117,9 +118,9 @@ dialog h2{font-size:20px;margin:0 0 2px}
 <dialog id="dlg-mp"></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../config.js?v=202612111636"></script>
-<script src="../portal.js?v=202612111636"></script>
-<script src="dados.js?v=202612111636"></script>
+<script src="../config.js?v=202612111656"></script>
+<script src="../portal.js?v=202612111656"></script>
+<script src="dados.js?v=202612111656"></script>
 <script>
 (function(){
 "use strict";
@@ -318,6 +319,8 @@ function abas(){
 }
 function render(){
   const a = abaAtual();
+  const o = {setor: "integracoes", pagina: a === "mapeamento" ? "integracoes.mapeamento" : "integracoes.mapa"};
+  if(!document.body.classList.contains("com-shell")) P.shell(Object.assign({base: "../", eu: EU}, o)); else P.shellAtualizar(o);
   document.title = (a === "mapeamento" ? "Mapeamento das integrações" : "Mapa de integrações") + " · Portal Wainer";
   if(a === "mapeamento"){ if(mp.linhas === null && !mp.erro && !mp.carregando){ mp.carregando = true; lerMapeamento().finally(() => mp.carregando = false); } renderMapeamento(); }
   else { renderMapa(); if(st.occ === null && !st.lendo){ st.lendo = true; lerOcorrencias().finally(() => st.lendo = false); } }

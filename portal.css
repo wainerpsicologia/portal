@@ -1,3 +1,4 @@
+@import url("shell.css?v=202612111656");
 :root{
   color-scheme: light;
   --brand:#073f3e; --brand-2:#21776a; --hi:#9ed86b;
@@ -98,3 +99,4 @@ main > p, .login .art p, .card > p{font-family:var(--serif);font-weight:400}
 .login .art .gw{color:var(--hi)}
 .sys{border-radius:18px}
 .sys .ic{border-radius:12px}
+

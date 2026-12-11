@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shell.css?v=202612111656">
 <style>
 :root{
   color-scheme: light;
@@ -216,6 +217,9 @@ a.ibtn{text-decoration:none}
 tr.click{cursor:pointer} tr.click:hover td{background:var(--surface-2)}
 .motivo{min-width:220px;max-width:420px}
 .motivo .det{color:var(--ink);font-weight:400;margin-top:2px;white-space:pre-line}
+body.com-shell > .shell > .conteudo > header.top{display:block}
+.com-shell .top .brand,.com-shell .top .tabs,.com-shell .top a.ibtn,.com-shell .top #logout{display:none}
+.com-shell .top .top-in{justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -243,7 +247,8 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--surface-2)}
 <main id="main"></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../config.js?v=202612111636"></script>
+<script src="../config.js?v=202612111656"></script>
+<script src="../portal.js?v=202612111656"></script>
 <script>
 (function(){
 "use strict";
@@ -516,6 +521,7 @@ function view(){
   if(h.startsWith("turma-")) return {name:"turma", id:h.slice(6)};
   return {name: ["visao-geral","movimentacoes","turmas","relatorios"].includes(h) ? h : "visao-geral"};
 }
+const ABAS_MENU = [["visao-geral","Visão geral"],["movimentacoes","Movimentações do mês"],["turmas","Turmas"],["relatorios","Relatórios"]];
 window.addEventListener("hashchange", () => { render(); window.scrollTo(0,0); });
 
 function errorsFor(ks){
@@ -526,6 +532,7 @@ const loadingMsg = t => '<div class="loading"><span class="spin"></span>'+esc(t)
 
 function render(){
   const v = view();
+  if(window.Portal && document.body.classList.contains("com-shell")) Portal.shellAtualizar({sub: ABAS_MENU.map(([k, n]) => ({nome: n, href: "#" + k, atual: k === v.name || (v.name === "turma" && k === "turmas")}))});
   document.querySelectorAll("#tabs a").forEach(a => { if(a.dataset.v === v.name || (v.name==="turma" && a.dataset.v==="turmas")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   if(mcpState === "waiting"){ main.innerHTML = loadingMsg("Conferindo seu acesso…"); return; }
   if(mcpState === "denied"){ main.innerHTML = '<div class="panel" style="max-width:640px;margin:20px auto"><h2 style="font-size:20px">Seu login ainda não tem acesso ao Painel Acadêmico</h2><p>Você entrou como <b>'+esc(userEmail)+'</b>, mas o seu grupo não inclui o Painel Acadêmico. Peça a liberação a um supervisor em Configurações gerais.</p><a class="btn" href="../">Voltar ao portal</a></div>'; return; }
@@ -1195,7 +1202,9 @@ render();
   userEmail = session.user.email || "";
   const {data:pode, error:ePode} = await sb.rpc("portal_tem", {p: "educacional.academico"});
   if(ePode || pode !== true){ mcpState = "denied"; render(); return; }
-  mcpState = "ok"; build_needed(); render(); sync();
+  mcpState = "ok";
+  try{ const eu = await Portal.eu(); Portal.shell({base: "../", eu, setor: "educacional", pagina: "educacional.academico", sub: ABAS_MENU.map(([k, n]) => ({nome: n, href: "#" + k}))}); }catch(_){}
+  build_needed(); render(); sync();
   sb.auth.onAuthStateChange((ev) => { if(ev === "SIGNED_OUT") location.href = "../"; });
 })();
 })();

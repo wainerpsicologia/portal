@@ -137,5 +137,56 @@ async function enviarFoto(file, pasta){
   return sb.storage.from("avatares").getPublicUrl(caminho).data.publicUrl;
 }
 
-window.Portal = {sb, SETORES, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto};
+/* ---------- menu lateral comum a todas as páginas ----------
+   Portal.shell({base, eu, setor, pagina, sub, admin}) envolve a página no layout com menu lateral.
+   - setor: mostra só as páginas daquele setor + "Todos os setores" para voltar
+   - pagina: id da página atual (fica destacada); sub: itens da página [{nome, href, atual}] mostrados embaixo dela
+   - admin: modo Configurações gerais */
+let SHELL = null;
+function navSetorHtml(o){
+  const base = o.base || "", perms = (o.eu && o.eu.ativo && o.eu.permissoes) || [];
+  const subHtml = it => (o.sub && o.sub.length) ? '<div class="sub">' + o.sub.map(x => '<a href="' + esc(x.href) + '"' + (x.atual ? ' aria-current="page"' : '') + '>' + esc(x.nome) + '</a>').join("") + '</div>' : '';
+  let h = '<a class="voltar" href="' + (o.voltarHref || base || "./") + '">' + icon("home") + 'Todos os setores</a>';
+  if(o.admin){
+    h += '<div class="setor-t">' + icon("config") + 'Administração</div><a href="' + base + 'config/" aria-current="page">' + icon("config") + esc(CONFIG_PERM.nome) + '</a>' + subHtml();
+    return h;
+  }
+  const s = SETORES.find(x => x.id === o.setor);
+  if(!s){ // sem setor: lista os setores (ex.: Bases de dados)
+    h = '<a href="' + (base || "./") + '">' + icon("home") + 'Início</a>' + (o.pagina === "bases" ? '<a href="' + base + 'dados/" aria-current="page">' + icon("grid") + 'Bases de dados</a>' : '') + '<div class="nav-t">Setores</div>';
+    return h + setoresVisiveis(perms).map(x => '<a href="' + base + '#' + x.id + '">' + icon(x.id) + esc(x.nome) + '</a>').join("");
+  }
+  h += '<div class="setor-t">' + icon(s.id) + esc(s.nome) + '</div>';
+  const pags = paginasVisiveis(perms, s);
+  h += pags.map(p => { const at = p.id === o.pagina; return '<a href="' + base + p.href + '"' + (at ? ' aria-current="page"' : '') + '>' + icon(p.icon || "chart") + esc(p.nome) + '</a>' + (at ? subHtml() : ''); }).join("") || '<span class="vazio" style="padding:8px 10px;color:rgba(255,255,255,.6)">Ainda não há páginas neste setor.</span>';
+  return h;
+}
+function shell(o){
+  SHELL = o; const base = o.base || "";
+  document.body.classList.add("com-shell");
+  const cont = document.createElement("div"); cont.className = "conteudo";
+  [...document.body.childNodes].forEach(n => { if(n.nodeType === 1 && (["SCRIPT","DIALOG","STYLE","LINK"].includes(n.tagName) || n.classList.contains("toast") || n.classList.contains("shell"))) return; cont.appendChild(n); });
+  const tb = document.createElement("div"); tb.className = "topbar";
+  tb.innerHTML = '<button type="button" id="shell-menu" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Portal Wainer</b>';
+  cont.prepend(tb);
+  const side = document.createElement("aside"); side.className = "side"; side.id = "shell-side"; side.setAttribute("aria-label", "Menu do portal");
+  const eu = o.eu || {};
+  side.innerHTML = '<a class="marca" href="' + base + '"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>Portal</b></span></a>'
+    + '<a class="me" href="' + base + '" title="Ir para o meu início">' + avatar(eu, 42) + '<span class="t"><b>' + esc(eu.nome || eu.email || "Meu início") + '</b><small>' + esc([eu.cargo, nomeSetor(eu.setor)].filter(Boolean).join(" · ") || eu.email || "") + '</small></span></a>'
+    + '<nav class="nav" id="shell-nav">' + navSetorHtml(o) + '</nav>'
+    + '<div class="nav pe">' + (tem((eu.ativo && eu.permissoes) || [], "config") && !o.admin ? '<a href="' + base + 'config/">' + icon("config") + 'Configurações gerais</a>' : '') + '<button type="button" id="shell-sair">' + icon("out") + 'Sair</button></div>';
+  const wrap = document.createElement("div"); wrap.className = "shell"; wrap.append(side, cont);
+  document.body.prepend(wrap);
+  document.getElementById("shell-sair").onclick = async () => { await sb.auth.signOut(); location.href = base || "./"; };
+  document.getElementById("shell-menu").onclick = e => { e.stopPropagation(); document.body.classList.toggle("menu"); };
+  document.addEventListener("click", e => { if(document.body.classList.contains("menu") && !e.target.closest("#shell-side")) document.body.classList.remove("menu"); });
+  side.addEventListener("click", e => { if(e.target.closest("a")) document.body.classList.remove("menu"); });
+}
+/* atualiza a página/sub-itens destacados sem remontar o layout */
+function shellAtualizar(mud){
+  if(!SHELL) return; Object.assign(SHELL, mud || {});
+  const n = document.getElementById("shell-nav"); if(n) n.innerHTML = navSetorHtml(SHELL);
+}
+
+window.Portal = {sb, SETORES, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml};
 })();

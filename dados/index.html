@@ -8,9 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal.css?v=202612111636">
+<link rel="stylesheet" href="../portal.css?v=202612111656">
 <style>
 main{max-width:1320px}
+.com-shell .views{display:none}
 .views{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:0 0 16px;scrollbar-width:thin}
 .views a{white-space:nowrap;padding:8px 14px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);font-weight:700;font-size:13.5px;text-decoration:none}
 .views a:hover{color:var(--ink);border-color:var(--accent)}
@@ -79,9 +80,9 @@ dialog h2{font-size:20px;margin:0 0 2px}
 <dialog id="dlg"></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../config.js?v=202612111636"></script>
-<script src="../portal.js?v=202612111636"></script>
-<script src="catalogo.js?v=202612111636"></script>
+<script src="../config.js?v=202612111656"></script>
+<script src="../portal.js?v=202612111656"></script>
+<script src="catalogo.js?v=202612111656"></script>
 <script>
 (function(){
 "use strict";
@@ -282,8 +283,12 @@ document.addEventListener("change", e => {
   if(s.value) st.filtros[s.dataset.filtro] = s.value; else delete st.filtros[s.dataset.filtro];
   st.pag = 0; pintarBarra(); carregar();
 });
+function menu(){
+  const o = st.area ? {setor: st.area.setor, pagina: st.area.id, sub: st.area.views.map(x => ({nome: x.nome, href: linkView(st.area, x), atual: x === st.view}))} : {setor: null, pagina: "bases", sub: null};
+  if(!document.body.classList.contains("com-shell")) P.shell(Object.assign({base: "../", eu: EU}, o)); else P.shellAtualizar(o);
+}
 function rotear(){
-  lerHash();
+  lerHash(); menu();
   if(!st.area){ telaInicial(); return; }
   telaView(); carregar(); carregarValores();
 }
