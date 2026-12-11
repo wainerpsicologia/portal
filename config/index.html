@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Configurações gerais · Portal Wainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../portal.css">
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;padding:8px 14px;border-radius:9px;font-weight:700;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.bar .sp{flex:1}
+.bar input[type=search]{min-width:min(280px,100%);padding:9px 12px}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:14px}
+.tbl th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--surface-2);padding:10px 12px;border-bottom:1px solid var(--line)}
+.tbl td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .em{color:var(--muted);font-size:13px}
+.tbl .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn.danger{color:var(--rose);border-color:var(--rose-soft)}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent);margin:0 4px 4px 0}
+.pill.off{background:var(--rose-soft);color:var(--rose)}
+.pill.mut{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.gcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.gcard h2{font-size:18px}
+.gcard p{margin:0;color:var(--muted);font-size:14px}
+.gcard .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.gcard .row .sp{flex:1}
+.tree{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.tree label{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-weight:600;font-size:14px;cursor:pointer}
+.tree label.sub{margin-left:26px;font-weight:500}
+.tree label.dis{opacity:.5;cursor:default}
+.tree hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
+.tree input{width:16px;height:16px;padding:0;accent-color:var(--accent)}
+dialog{border:1px solid var(--line);border-radius:20px;padding:0;background:var(--surface);color:var(--ink);width:min(560px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(4,20,30,.45)}
+dialog form{display:flex;flex-direction:column;gap:14px;padding:24px;overflow:auto;max-height:90vh}
+dialog h2{font-size:20px}
+dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+dialog select, dialog textarea{border:1px solid var(--line-strong);background:var(--surface);border-radius:12px;padding:11px 12px;font:inherit;color:inherit}
+dialog .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.pw{display:flex;gap:8px}.pw input{flex:1}
+.hint{font-size:13px;color:var(--muted);font-weight:600;margin:0}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0}
+legend{font-size:13px;font-weight:700;color:var(--muted);padding:0 6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:20;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+@media (max-width:760px){.tbl thead{display:none}.tbl tr{display:block;border-bottom:1px solid var(--line)}.tbl td{display:block;border:0;padding:6px 12px}.tbl .acts{justify-content:flex-start;padding-bottom:12px}dialog .two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="brand" href="../"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>Portal</b></span></a>
+  <div class="who"><span id="who"></span><button type="button" id="b-sair">Sair</button></div>
+</div></header>
+<main id="main"><p>Carregando…</p></main>
+
+<dialog id="dlg"><form id="dlg-form" method="dialog"></form></dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<script src="../portal.js"></script>
+<script>
+(function(){
+"use strict";
+const P = window.Portal, sb = P.sb, esc = P.esc;
+const $ = id => document.getElementById(id);
+const st = {aba: location.hash === "#grupos" ? "grupos" : "usuarios", q: "", usuarios: [], grupos: [], logins: {}, eu: null};
+
+function toast(t){ const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 2600); }
+function fmtData(iso){ if(!iso) return "Nunca entrou"; const d = new Date(iso); return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}); }
+function slug(t){ return String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+function senhaAleatoria(){ const c = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"; const a = new Uint32Array(12); crypto.getRandomValues(a); return Array.from(a, n => c[n % c.length]).join("") + "!"; }
+
+/* ---------- árvore de permissões ---------- */
+function arvore(nome, sel){
+  sel = new Set(sel || []);
+  const all = sel.has("*");
+  const box = (key, label, cls, dis, chk) => '<label class="'+(cls||"")+(dis?" dis":"")+'"><input type="checkbox" name="'+nome+'" value="'+key+'"'+(chk?" checked":"")+(dis?" disabled":"")+'> '+esc(label)+'</label>';
+  let h = '<div class="tree" data-tree="'+nome+'">';
+  h += box("*", "Acesso total (tudo, inclusive configurações)", "", false, all);
+  h += '<hr>';
+  P.SETORES.forEach(s => {
+    const sOn = all || sel.has(s.id);
+    h += box(s.id, s.nome + " — setor inteiro", "", all, sOn);
+    s.paginas.forEach(p => { h += box(p.id, p.nome, "sub", all || sel.has(s.id), sOn || sel.has(p.id)); });
+  });
+  h += '<hr>' + box("config", P.CONFIG_PERM.nome + " (usuários e permissões)", "", all, all || sel.has("config"));
+  return h + '</div>';
+}
+function lerArvore(root, nome){
+  const t = root.querySelector('[data-tree="'+nome+'"]');
+  const on = [...t.querySelectorAll('input:checked:not(:disabled)')].map(i => i.value);
+  if(on.includes("*")) return ["*"];
+  return on.filter(k => !(k.includes(".") && on.includes(k.split(".")[0])));
+}
+document.addEventListener("change", e => {
+  const i = e.target; if(!i.matches('.tree input')) return;
+  const t = i.closest(".tree"), nome = t.dataset.tree;
+  const sel = new Set([...t.querySelectorAll('input:checked:not(:disabled)')].map(x => x.value));
+  if(!i.checked) sel.delete(i.value);
+  t.outerHTML = arvore(nome, [...sel]);
+});
+
+/* ---------- dados ---------- */
+async function carregar(){
+  const [u, g] = await Promise.all([
+    sb.from("portal_usuarios").select("email,nome,grupo,permissoes_extras,ativo,criado_em").order("nome", {nullsFirst:false}),
+    sb.from("portal_grupos").select("id,nome,descricao,permissoes").order("nome")
+  ]);
+  if(u.error) throw u.error; if(g.error) throw g.error;
+  st.usuarios = u.data; st.grupos = g.data;
+  try{ st.logins = (await P.admin({acao:"listar_logins"})).logins || {}; }catch(e){ st.logins = null; console.warn(e); }
+}
+const grupoNome = id => (st.grupos.find(g => g.id === id) || {}).nome || "Sem grupo";
+
+/* ---------- telas ---------- */
+function render(){
+  const m = $("main");
+  let h = '<nav class="crumbs"><a href="../">Início</a><span>›</span><span>Configurações gerais</span></nav>'
+    + '<h1>Configurações gerais</h1><p>Usuários do portal, grupos de permissão e o que cada um pode ver.</p>'
+    + '<div class="bar"><div class="seg" role="group" aria-label="Seção">'
+    + '<button type="button" data-aba="usuarios" aria-pressed="'+(st.aba==="usuarios")+'">Usuários ('+st.usuarios.length+')</button>'
+    + '<button type="button" data-aba="grupos" aria-pressed="'+(st.aba==="grupos")+'">Grupos ('+st.grupos.length+')</button></div><span class="sp"></span>';
+  if(st.aba === "usuarios"){
+    h += '<input type="search" id="q" placeholder="Buscar nome ou e-mail" value="'+esc(st.q)+'"><button class="btn primary" type="button" data-a="novo-usuario">+ Novo usuário</button></div>';
+    const q = st.q.toLowerCase();
+    const lista = st.usuarios.filter(u => !q || (u.email + " " + (u.nome||"")).toLowerCase().includes(q));
+    h += '<table class="tbl"><thead><tr><th>Pessoa</th><th>Grupo</th><th>Permissões extras</th><th>Último acesso</th><th></th></tr></thead><tbody>';
+    h += lista.map(u => {
+      const lg = st.logins ? st.logins[u.email.toLowerCase()] : undefined;
+      const acesso = st.logins == null ? "—" : lg ? fmtData(lg.ultimo_acesso) : "Sem login criado";
+      const extras = (u.permissoes_extras||[]).map(k => '<span class="pill mut">'+esc(P.rotulo(k))+'</span>').join("") || '<span class="em">—</span>';
+      const eu = st.eu && st.eu.email && st.eu.email.toLowerCase() === u.email.toLowerCase();
+      return '<tr><td><b>'+esc(u.nome || u.email.split("@")[0])+'</b>'+(eu?' <span class="pill">você</span>':'')+(u.ativo===false?' <span class="pill off">bloqueado</span>':'')+'<div class="em">'+esc(u.email)+'</div></td>'
+        + '<td><span class="pill">'+esc(grupoNome(u.grupo))+'</span></td><td>'+extras+'</td><td class="em">'+esc(acesso)+'</td>'
+        + '<td><div class="acts"><button class="btn sm" type="button" data-a="editar" data-e="'+esc(u.email)+'">Editar</button>'
+        + '<button class="btn sm" type="button" data-a="senha" data-e="'+esc(u.email)+'">Nova senha</button>'
+        + (eu ? '' : '<button class="btn sm danger" type="button" data-a="remover" data-e="'+esc(u.email)+'">Remover</button>')+'</div></td></tr>';
+    }).join("") || '<tr><td colspan="5" class="em">Ninguém encontrado.</td></tr>';
+    h += '</tbody></table>';
+    if(st.logins == null) h += '<p class="hint" style="margin-top:10px">Não consegui consultar os logins agora; criar usuário e trocar senha podem falhar. Recarregue a página.</p>';
+  } else {
+    h += '<button class="btn primary" type="button" data-a="novo-grupo">+ Novo grupo</button></div><div class="groups">';
+    h += st.grupos.map(g => {
+      const n = st.usuarios.filter(u => u.grupo === g.id).length;
+      return '<form class="gcard" data-g="'+esc(g.id)+'"><div class="row"><h2>'+esc(g.nome)+'</h2><span class="sp"></span><span class="pill mut">'+n+(n===1?" pessoa":" pessoas")+'</span></div>'
+        + '<label>Descrição<input name="descricao" value="'+esc(g.descricao||"")+'"></label>'
+        + '<fieldset><legend>O que este grupo vê</legend>'+arvore("g-"+g.id, g.permissoes)+'</fieldset>'
+        + '<div class="row"><button class="btn primary sm" type="button" data-a="salvar-grupo" data-g="'+esc(g.id)+'">Salvar grupo</button><span class="sp"></span>'
+        + '<button class="btn sm danger" type="button" data-a="excluir-grupo" data-g="'+esc(g.id)+'"'+(n?' disabled title="Mova as pessoas para outro grupo antes de excluir"':'')+'>Excluir</button></div></form>';
+    }).join("");
+    h += '</div>';
+  }
+  m.innerHTML = h;
+  const q = $("q"); if(q) q.addEventListener("input", () => { st.q = q.value; const pos = q.selectionStart; render(); const n = $("q"); n.focus(); n.setSelectionRange(pos, pos); });
+}
+
+/* ---------- diálogos ---------- */
+function abrir(html, onOk){
+  const f = $("dlg-form"); f.innerHTML = html;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const b = f.querySelector("[type=submit]"), msg = f.querySelector(".dmsg");
+    b.disabled = true; const t = b.textContent; b.textContent = "Salvando…"; if(msg){ msg.className = "dmsg"; msg.textContent = ""; }
+    try{ const r = await onOk(f); if(r !== false){ $("dlg").close(); } }
+    catch(err){ if(msg){ msg.className = "dmsg msg err"; msg.textContent = err.message || String(err); } }
+    finally{ b.disabled = false; b.textContent = t; }
+  };
+  f.querySelectorAll("[data-close]").forEach(x => x.onclick = () => $("dlg").close());
+  $("dlg").showModal();
+  const first = f.querySelector("input:not([type=checkbox]),select"); if(first) first.focus();
+}
+const opcoesGrupo = sel => st.grupos.map(g => '<option value="'+esc(g.id)+'"'+(g.id===sel?" selected":"")+'>'+esc(g.nome)+'</option>').join("") + '<option value=""'+(!sel?" selected":"")+'>Sem grupo</option>';
+
+function dlgNovoUsuario(){
+  const senha = senhaAleatoria();
+  abrir('<h2>Novo usuário</h2>'
+    + '<div class="two"><label>Nome<input name="nome" required placeholder="Nome e sobrenome"></label><label>E-mail<input name="email" type="email" required placeholder="nome@wainerpsicologia.com.br"></label></div>'
+    + '<label>Senha inicial<div class="pw"><input name="senha" required minlength="8" value="'+esc(senha)+'"><button class="btn sm" type="button" id="b-gerar">Gerar outra</button></div></label>'
+    + '<p class="hint">Envie a senha para a pessoa por um canal seguro. Ela pode trocar depois em "Esqueci minha senha".</p>'
+    + '<label>Grupo<select name="grupo">'+opcoesGrupo("equipe")+'</select></label>'
+    + '<fieldset><legend>Permissões extras (além do grupo)</legend>'+arvore("extras", [])+'</fieldset>'
+    + '<div class="dmsg"></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Criar usuário</button></div>',
+    async f => {
+      const email = f.elements.email.value.trim().toLowerCase();
+      const r = await P.admin({acao:"criar", email, nome:f.elements.nome.value.trim(), senha:f.elements.senha.value, grupo:f.elements.grupo.value || null, permissoes_extras: lerArvore(f, "extras")});
+      await carregar(); render();
+      toast(r && r.ja_existia ? "Usuário já tinha login: acesso atualizado e senha redefinida." : "Usuário criado. Envie o e-mail e a senha para a pessoa.");
+    });
+  $("b-gerar").onclick = () => { $("dlg-form").senha.value = senhaAleatoria(); };
+}
+function dlgEditar(email){
+  const u = st.usuarios.find(x => x.email === email); if(!u) return;
+  const eu = st.eu && st.eu.email.toLowerCase() === u.email.toLowerCase();
+  abrir('<h2>Editar acesso</h2><p class="hint">'+esc(u.email)+'</p>'
+    + '<label>Nome<input name="nome" value="'+esc(u.nome||"")+'"></label>'
+    + '<label>Grupo<select name="grupo">'+opcoesGrupo(u.grupo)+'</select></label>'
+    + '<fieldset><legend>Permissões extras (além do grupo)</legend>'+arvore("extras", u.permissoes_extras)+'</fieldset>'
+    + (eu ? '' : '<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" name="ativo" style="width:16px;height:16px"'+(u.ativo!==false?" checked":"")+'> Acesso ativo (desmarque para bloquear sem apagar)</label>')
+    + '<div class="dmsg"></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Salvar</button></div>',
+    async f => {
+      const patch = {nome: f.elements.nome.value.trim() || null, grupo: f.elements.grupo.value || null, permissoes_extras: lerArvore(f, "extras"), atualizado_em: new Date().toISOString()};
+      if(!eu) patch.ativo = f.elements.ativo.checked;
+      if(eu){
+        const g = st.grupos.find(x => x.id === patch.grupo), perms = ((g && g.permissoes) || []).concat(patch.permissoes_extras);
+        if(!P.tem(perms, "config")) throw new Error("Assim você perderia o acesso às Configurações gerais. Mantenha um grupo ou permissão extra que inclua Configurações.");
+      }
+      const {error} = await sb.from("portal_usuarios").update(patch).eq("email", u.email);
+      if(error) throw error;
+      await carregar(); render(); toast("Acesso atualizado.");
+    });
+}
+function dlgSenha(email){
+  abrir('<h2>Definir nova senha</h2><p class="hint">'+esc(email)+'</p>'
+    + '<label>Nova senha<div class="pw"><input name="senha" required minlength="8" value="'+esc(senhaAleatoria())+'"><button class="btn sm" type="button" id="b-gerar">Gerar outra</button></div></label>'
+    + '<p class="hint">A senha antiga deixa de funcionar na hora.</p>'
+    + '<div class="dmsg"></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Salvar senha</button></div>',
+    async f => { await P.admin({acao:"senha", email, senha:f.elements.senha.value}); await carregar(); render(); toast("Senha definida. Envie para a pessoa."); });
+  $("b-gerar").onclick = () => { $("dlg-form").senha.value = senhaAleatoria(); };
+}
+function dlgRemover(email){
+  abrir('<h2>Remover usuário?</h2><p class="hint">'+esc(email)+' perde o login e sai da lista. Para só bloquear temporariamente, use Editar e desmarque "Acesso ativo".</p>'
+    + '<div class="dmsg"></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit" style="background:var(--rose);border-color:var(--rose)">Remover</button></div>',
+    async () => { await P.admin({acao:"remover", email}); await carregar(); render(); toast("Usuário removido."); });
+}
+function dlgNovoGrupo(){
+  abrir('<h2>Novo grupo</h2>'
+    + '<label>Nome do grupo<input name="nome" required placeholder="Ex.: Coordenação"></label>'
+    + '<label>Descrição<input name="descricao" placeholder="Para que serve este grupo"></label>'
+    + '<fieldset><legend>O que este grupo vê</legend>'+arvore("novo", [])+'</fieldset>'
+    + '<div class="dmsg"></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Criar grupo</button></div>',
+    async f => {
+      const nome = f.elements.nome.value.trim(), id = slug(nome);
+      if(!id) throw new Error("Dê um nome ao grupo.");
+      if(st.grupos.some(g => g.id === id)) throw new Error("Já existe um grupo com esse nome.");
+      const {error} = await sb.from("portal_grupos").insert({id, nome, descricao: f.elements.descricao.value.trim() || null, permissoes: lerArvore(f, "novo")});
+      if(error) throw error;
+      st.aba = "grupos"; await carregar(); render(); toast("Grupo criado.");
+    });
+}
+
+/* ---------- ações ---------- */
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-aba],[data-a]"); if(!b || b.closest("dialog")) return;
+  if(b.dataset.aba){ st.aba = b.dataset.aba; history.replaceState(null, "", st.aba === "grupos" ? "#grupos" : "#"); render(); return; }
+  const a = b.dataset.a, em = b.dataset.e, gid = b.dataset.g;
+  if(a === "novo-usuario") dlgNovoUsuario();
+  if(a === "editar") dlgEditar(em);
+  if(a === "senha") dlgSenha(em);
+  if(a === "remover") dlgRemover(em);
+  if(a === "novo-grupo") dlgNovoGrupo();
+  if(a === "salvar-grupo"){
+    const f = b.closest("form"), perms = lerArvore(f, "g-"+gid);
+    if(st.eu && st.usuarios.find(u => u.email.toLowerCase() === st.eu.email.toLowerCase() && u.grupo === gid)){
+      const me = st.usuarios.find(u => u.email.toLowerCase() === st.eu.email.toLowerCase());
+      if(!P.tem(perms.concat(me.permissoes_extras||[]), "config")){ toast("Você está neste grupo e perderia o acesso às Configurações. Inclua Configurações gerais."); return; }
+    }
+    b.disabled = true;
+    const {error} = await sb.from("portal_grupos").update({permissoes: perms, descricao: f.elements.descricao.value.trim() || null, atualizado_em: new Date().toISOString()}).eq("id", gid);
+    b.disabled = false;
+    if(error){ toast("Não consegui salvar: " + error.message); return; }
+    await carregar(); render(); toast("Grupo salvo.");
+  }
+  if(a === "excluir-grupo"){
+    if(!confirm("Excluir este grupo?")) return;
+    const {error} = await sb.from("portal_grupos").delete().eq("id", gid);
+    if(error){ toast("Não consegui excluir: " + error.message); return; }
+    await carregar(); render(); toast("Grupo excluído.");
+  }
+});
+$("b-sair").addEventListener("click", async () => { await sb.auth.signOut(); location.href = "../"; });
+
+/* ---------- início ---------- */
+(async () => {
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){ location.replace("../?volta=" + encodeURIComponent("config/")); return; }
+  $("who").textContent = session.user.email || "";
+  try{ st.eu = await P.eu(); }catch(_){ st.eu = null; }
+  if(!st.eu || !P.tem(st.eu.permissoes, "config")){
+    $("main").innerHTML = '<h1>Sem acesso</h1><p>Somente quem tem a permissão "Configurações gerais" pode gerenciar usuários. <a href="../">Voltar ao portal</a></p>';
+    return;
+  }
+  try{ await carregar(); render(); }
+  catch(e){ $("main").innerHTML = '<h1>Não consegui carregar</h1><p>'+esc(e.message||e)+'</p>'; }
+})();
+})();
+</script>
+</body>
+</html>
