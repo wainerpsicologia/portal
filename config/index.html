@@ -50,6 +50,8 @@ dialog .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .hint{font-size:13px;color:var(--muted);font-weight:600;margin:0}
 fieldset{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0}
 legend{font-size:13px;font-weight:700;color:var(--muted);padding:0 6px}
+.avatar{display:inline-grid;place-items:center;flex:none;border-radius:50%;object-fit:cover;background:var(--accent-soft);color:var(--accent);font-family:var(--display);font-weight:800}
+.fotoed{display:flex;align-items:center;gap:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:20;box-shadow:0 8px 30px rgba(0,0,0,.2)}
 @media (max-width:760px){.tbl thead{display:none}.tbl tr{display:block;border-bottom:1px solid var(--line)}.tbl td{display:block;border:0;padding:6px 12px}.tbl .acts{justify-content:flex-start;padding-bottom:12px}dialog .two{grid-template-columns:1fr}}
 </style>
@@ -112,7 +114,7 @@ document.addEventListener("change", e => {
 /* ---------- dados ---------- */
 async function carregar(){
   const [u, g] = await Promise.all([
-    sb.from("portal_usuarios").select("email,nome,grupo,permissoes_extras,ativo,criado_em").order("nome", {nullsFirst:false}),
+    sb.from("portal_usuarios").select("email,nome,grupo,permissoes_extras,ativo,criado_em,setor,cargo,foto_url").order("nome", {nullsFirst:false}),
     sb.from("portal_grupos").select("id,nome,descricao,permissoes").order("nome")
   ]);
   if(u.error) throw u.error; if(g.error) throw g.error;
@@ -133,18 +135,18 @@ function render(){
     h += '<input type="search" id="q" placeholder="Buscar nome ou e-mail" value="'+esc(st.q)+'"><button class="btn primary" type="button" data-a="novo-usuario">+ Novo usuário</button></div>';
     const q = st.q.toLowerCase();
     const lista = st.usuarios.filter(u => !q || (u.email + " " + (u.nome||"")).toLowerCase().includes(q));
-    h += '<table class="tbl"><thead><tr><th>Pessoa</th><th>Grupo</th><th>Permissões extras</th><th>Último acesso</th><th></th></tr></thead><tbody>';
+    h += '<table class="tbl"><thead><tr><th>Pessoa</th><th>Setor</th><th>Grupo</th><th>Permissões extras</th><th>Último acesso</th><th></th></tr></thead><tbody>';
     h += lista.map(u => {
       const lg = st.logins ? st.logins[u.email.toLowerCase()] : undefined;
       const acesso = st.logins == null ? "—" : lg ? fmtData(lg.ultimo_acesso) : "Sem login criado";
       const extras = (u.permissoes_extras||[]).map(k => '<span class="pill mut">'+esc(P.rotulo(k))+'</span>').join("") || '<span class="em">—</span>';
       const eu = st.eu && st.eu.email && st.eu.email.toLowerCase() === u.email.toLowerCase();
-      return '<tr><td><b>'+esc(u.nome || u.email.split("@")[0])+'</b>'+(eu?' <span class="pill">você</span>':'')+(u.ativo===false?' <span class="pill off">bloqueado</span>':'')+'<div class="em">'+esc(u.email)+'</div></td>'
-        + '<td><span class="pill">'+esc(grupoNome(u.grupo))+'</span></td><td>'+extras+'</td><td class="em">'+esc(acesso)+'</td>'
+      return '<tr><td><div style="display:flex;gap:10px;align-items:center">'+P.avatar(u, 38)+'<div><b>'+esc(u.nome || u.email.split("@")[0])+'</b>'+(eu?' <span class="pill">você</span>':'')+(u.ativo===false?' <span class="pill off">bloqueado</span>':'')+'<div class="em">'+esc(u.email)+(u.cargo ? ' · '+esc(u.cargo) : '')+'</div></div></div></td>'
+        + '<td>'+(u.setor ? esc(P.nomeSetor(u.setor)) : '<span class="em">Não definido</span>')+'</td><td><span class="pill">'+esc(grupoNome(u.grupo))+'</span></td><td>'+extras+'</td><td class="em">'+esc(acesso)+'</td>'
         + '<td><div class="acts"><button class="btn sm" type="button" data-a="editar" data-e="'+esc(u.email)+'">Editar</button>'
         + '<button class="btn sm" type="button" data-a="senha" data-e="'+esc(u.email)+'">Nova senha</button>'
         + (eu ? '' : '<button class="btn sm danger" type="button" data-a="remover" data-e="'+esc(u.email)+'">Remover</button>')+'</div></td></tr>';
-    }).join("") || '<tr><td colspan="5" class="em">Ninguém encontrado.</td></tr>';
+    }).join("") || '<tr><td colspan="6" class="em">Ninguém encontrado.</td></tr>';
     h += '</tbody></table>';
     if(st.logins == null) h += '<p class="hint" style="margin-top:10px">Não consegui consultar os logins agora; criar usuário e trocar senha podem falhar. Recarregue a página.</p>';
   } else {
@@ -178,6 +180,15 @@ function abrir(html, onOk){
   $("dlg").showModal();
   const first = f.querySelector("input:not([type=checkbox]),select"); if(first) first.focus();
 }
+const opcoesSetor = sel => '<option value="">Escolha…</option>' + P.SETORES_PESSOA.map(([k, n]) => '<option value="'+k+'"'+(k===sel?" selected":"")+'>'+esc(n)+'</option>').join("");
+let fotoSel = undefined;
+function campoFoto(u){ fotoSel = undefined; return '<div class="fotoed"><span id="prev-foto">'+P.avatar(u || {}, 64)+'</span><div><button class="btn sm" type="button" id="b-foto">'+(u && u.foto_url ? 'Trocar foto' : 'Colocar foto')+'</button>'+(u && u.foto_url ? ' <button class="btn sm" type="button" id="b-semfoto">Tirar foto</button>' : '')+'<p class="hint" style="margin:6px 0 0">Opcional. A pessoa também pode trocar no perfil dela.</p></div></div>'; }
+function ligarFoto(u){
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+  inp.onchange = async () => { const f = inp.files[0]; if(!f) return; try{ toast("Enviando a foto…"); fotoSel = await P.enviarFoto(f, "equipe"); $("prev-foto").innerHTML = P.avatar({foto_url: fotoSel}, 64); toast("Foto pronta. Clique em salvar."); }catch(e){ toast(e.message); } };
+  $("b-foto").onclick = () => inp.click();
+  const sem = $("b-semfoto"); if(sem) sem.onclick = () => { fotoSel = null; $("prev-foto").innerHTML = P.avatar({nome: u && u.nome, email: u && u.email}, 64); };
+}
 const opcoesGrupo = sel => st.grupos.map(g => '<option value="'+esc(g.id)+'"'+(g.id===sel?" selected":"")+'>'+esc(g.nome)+'</option>').join("") + '<option value=""'+(!sel?" selected":"")+'>Sem grupo</option>';
 
 function dlgNovoUsuario(){
@@ -186,29 +197,34 @@ function dlgNovoUsuario(){
     + '<div class="two"><label>Nome<input name="nome" required placeholder="Nome e sobrenome"></label><label>E-mail<input name="email" type="email" required placeholder="nome@wainerpsicologia.com.br"></label></div>'
     + '<label>Senha inicial<div class="pw"><input name="senha" required minlength="8" value="'+esc(senha)+'"><button class="btn sm" type="button" id="b-gerar">Gerar outra</button></div></label>'
     + '<p class="hint">Envie a senha para a pessoa por um canal seguro. Ela pode trocar depois em "Esqueci minha senha".</p>'
-    + '<label>Grupo<select name="grupo">'+opcoesGrupo("equipe")+'</select></label>'
+    + '<div class="two"><label>Setor em que trabalha<select name="setor" required>'+opcoesSetor("")+'</select></label><label>Cargo<input name="cargo" placeholder="Ex.: Consultora comercial"></label></div>'
+    + campoFoto(null)
+    + '<label>Grupo de acesso<select name="grupo">'+opcoesGrupo("equipe")+'</select></label>'
     + '<fieldset><legend>Permissões extras (além do grupo)</legend>'+arvore("extras", [])+'</fieldset>'
     + '<div class="dmsg"></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Criar usuário</button></div>',
     async f => {
       const email = f.elements.email.value.trim().toLowerCase();
-      const r = await P.admin({acao:"criar", email, nome:f.elements.nome.value.trim(), senha:f.elements.senha.value, grupo:f.elements.grupo.value || null, permissoes_extras: lerArvore(f, "extras")});
+      const r = await P.admin({acao:"criar", email, nome:f.elements.nome.value.trim(), senha:f.elements.senha.value, grupo:f.elements.grupo.value || null, permissoes_extras: lerArvore(f, "extras"), setor: f.elements.setor.value || null, cargo: f.elements.cargo.value.trim() || null, foto_url: fotoSel || null});
       await carregar(); render();
       toast(r && r.ja_existia ? "Usuário já tinha login: acesso atualizado e senha redefinida." : "Usuário criado. Envie o e-mail e a senha para a pessoa.");
     });
-  $("b-gerar").onclick = () => { $("dlg-form").senha.value = senhaAleatoria(); };
+  $("b-gerar").onclick = () => { $("dlg-form").elements.senha.value = senhaAleatoria(); };
+  ligarFoto(null);
 }
 function dlgEditar(email){
   const u = st.usuarios.find(x => x.email === email); if(!u) return;
   const eu = st.eu && st.eu.email.toLowerCase() === u.email.toLowerCase();
   abrir('<h2>Editar acesso</h2><p class="hint">'+esc(u.email)+'</p>'
-    + '<label>Nome<input name="nome" value="'+esc(u.nome||"")+'"></label>'
-    + '<label>Grupo<select name="grupo">'+opcoesGrupo(u.grupo)+'</select></label>'
+    + campoFoto(u)
+    + '<div class="two"><label>Nome<input name="nome" value="'+esc(u.nome||"")+'"></label><label>Cargo<input name="cargo" value="'+esc(u.cargo||"")+'"></label></div>'
+    + '<div class="two"><label>Setor em que trabalha<select name="setor">'+opcoesSetor(u.setor)+'</select></label><label>Grupo de acesso<select name="grupo">'+opcoesGrupo(u.grupo)+'</select></label></div>'
     + '<fieldset><legend>Permissões extras (além do grupo)</legend>'+arvore("extras", u.permissoes_extras)+'</fieldset>'
     + (eu ? '' : '<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" name="ativo" style="width:16px;height:16px"'+(u.ativo!==false?" checked":"")+'> Acesso ativo (desmarque para bloquear sem apagar)</label>')
     + '<div class="dmsg"></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Salvar</button></div>',
     async f => {
-      const patch = {nome: f.elements.nome.value.trim() || null, grupo: f.elements.grupo.value || null, permissoes_extras: lerArvore(f, "extras"), atualizado_em: new Date().toISOString()};
+      const patch = {nome: f.elements.nome.value.trim() || null, cargo: f.elements.cargo.value.trim() || null, setor: f.elements.setor.value || null, grupo: f.elements.grupo.value || null, permissoes_extras: lerArvore(f, "extras"), atualizado_em: new Date().toISOString()};
       if(!eu) patch.ativo = f.elements.ativo.checked;
+      if(fotoSel !== undefined) patch.foto_url = fotoSel;
       if(eu){
         const g = st.grupos.find(x => x.id === patch.grupo), perms = ((g && g.permissoes) || []).concat(patch.permissoes_extras);
         if(!P.tem(perms, "config")) throw new Error("Assim você perderia o acesso às Configurações gerais. Mantenha um grupo ou permissão extra que inclua Configurações.");
@@ -217,6 +233,7 @@ function dlgEditar(email){
       if(error) throw error;
       await carregar(); render(); toast("Acesso atualizado.");
     });
+  ligarFoto(u);
 }
 function dlgSenha(email){
   abrir('<h2>Definir nova senha</h2><p class="hint">'+esc(email)+'</p>'
@@ -224,7 +241,7 @@ function dlgSenha(email){
     + '<p class="hint">A senha antiga deixa de funcionar na hora.</p>'
     + '<div class="dmsg"></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Salvar senha</button></div>',
     async f => { await P.admin({acao:"senha", email, senha:f.elements.senha.value}); await carregar(); render(); toast("Senha definida. Envie para a pessoa."); });
-  $("b-gerar").onclick = () => { $("dlg-form").senha.value = senhaAleatoria(); };
+  $("b-gerar").onclick = () => { $("dlg-form").elements.senha.value = senhaAleatoria(); };
 }
 function dlgRemover(email){
   abrir('<h2>Remover usuário?</h2><p class="hint">'+esc(email)+' perde o login e sai da lista. Para só bloquear temporariamente, use Editar e desmarque "Acesso ativo".</p>'

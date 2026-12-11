@@ -13,6 +13,15 @@ const IC = {
   config: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   integracoes: '<circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="18" r="2"/><path d="M6 7l4 3.5M18 7l-4 3.5M6 17l4-3.5M18 17l-4-3.5"/>',
   chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  note: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>',
   soon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 };
 const icon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (IC[k] || IC.soon) + '</svg>';
@@ -82,5 +91,28 @@ function primeiroNome(u){
   return n ? n.split(" ")[0].charAt(0).toUpperCase() + n.split(" ")[0].slice(1) : "equipe";
 }
 
-window.Portal = {sb, SETORES, CONFIG_PERM, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome};
+/* setor de trabalho da pessoa (diferente das permissões) */
+const SETORES_PESSOA = [["financeiro","Financeiro"],["comercial","Comercial"],["marketing","Marketing"],["educacional","Educacional"],["administrativo","Administrativo"],["integracoes","Integrações e sistemas"],["diretoria","Diretoria"]];
+const nomeSetor = id => (SETORES_PESSOA.find(x => x[0] === id) || [null, ""])[1];
+function iniciais(u){ const n = ((u && (u.nome || u.email)) || "?").replace(/@.*/, "").replace(/[._]/g, " ").trim().split(/\s+/); return ((n[0] || "?")[0] + (n.length > 1 ? n[n.length - 1][0] : "")).toUpperCase(); }
+function avatar(u, tam){ tam = tam || 40; const st = 'width:'+tam+'px;height:'+tam+'px;font-size:'+Math.round(tam*.38)+'px';
+  return u && u.foto_url ? '<img class="avatar" src="'+esc(u.foto_url)+'" alt="" style="'+st+'">' : '<span class="avatar" style="'+st+'">'+esc(iniciais(u))+'</span>'; }
+/* reduz a foto para 320px (quadrada) e envia para o Storage; devolve o endereço público */
+async function enviarFoto(file, pasta){
+  if(!file || !/^image\//.test(file.type)) throw new Error("Escolha uma imagem (JPG ou PNG).");
+  const url = URL.createObjectURL(file);
+  const img = await new Promise((ok, err) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => err(new Error("Não consegui abrir a imagem.")); i.src = url; });
+  const lado = Math.min(img.naturalWidth, img.naturalHeight), T = 320;
+  const cv = document.createElement("canvas"); cv.width = T; cv.height = T;
+  cv.getContext("2d").drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, T, T);
+  URL.revokeObjectURL(url);
+  const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", .86));
+  const {data:{user}} = await sb.auth.getUser();
+  const caminho = (pasta || (user && user.id) || "sem") + "/" + Date.now().toString(36) + ".jpg";
+  const {error} = await sb.storage.from("avatares").upload(caminho, blob, {contentType: "image/jpeg", upsert: false});
+  if(error) throw new Error("Não consegui enviar a foto: " + error.message);
+  return sb.storage.from("avatares").getPublicUrl(caminho).data.publicUrl;
+}
+
+window.Portal = {sb, SETORES, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto};
 })();

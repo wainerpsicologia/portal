@@ -9,6 +9,129 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="portal.css">
+<style>
+/* ---------- estrutura com menu lateral ---------- */
+.shell{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:18px 14px;color:#fff;
+  background:radial-gradient(90% 40% at 0% 100%,rgba(158,216,107,.22) 0%,rgba(158,216,107,0) 70%),linear-gradient(180deg,var(--brand-2) 0%,var(--brand) 55%)}
+.side .marca{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:4px 8px 14px}
+.side .marca svg{width:40px}
+.side .marca .gw{font-family:var(--display);font-weight:600;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--hi);display:block}
+.side .marca b{font-family:var(--display);font-size:15px}
+.me{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);cursor:pointer;color:#fff;text-align:left;font:inherit;width:100%}
+.me:hover{background:rgba(255,255,255,.14)}
+.me .t{min-width:0}
+.me b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me small{display:block;font-size:12px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar{display:inline-grid;place-items:center;flex:none;border-radius:50%;object-fit:cover;background:var(--hi);color:var(--brand);font-family:var(--display);font-weight:800;letter-spacing:.02em}
+.nav-t{font-family:var(--display);font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55);margin:16px 10px 4px}
+.nav a,.nav button.grp{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border-radius:11px;color:rgba(255,255,255,.86);text-decoration:none;font-weight:600;font-size:14.5px;border:0;background:none;cursor:pointer;font-family:inherit;text-align:left}
+.nav a:hover,.nav button.grp:hover{background:rgba(255,255,255,.09);color:#fff}
+.nav a[aria-current="page"],.nav button.grp[aria-current="page"]{background:#fff;color:var(--brand);box-shadow:0 6px 18px -10px rgba(0,0,0,.5)}
+.nav svg{width:18px;height:18px;flex:none}
+.nav .chev{margin-left:auto;width:14px;height:14px;transition:transform .2s}
+.nav .grp[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.nav .sub{display:flex;flex-direction:column;margin:2px 0 6px 28px;border-left:1px solid rgba(255,255,255,.15);padding-left:8px}
+.nav .sub a{font-size:13.5px;padding:7px 10px;font-weight:600}
+.nav .sub .vazio{font-size:12.5px;color:rgba(255,255,255,.55);padding:6px 10px}
+.side .pe{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:14px}
+.topbar{display:none}
+.conteudo{min-width:0}
+.conteudo main{max-width:1180px;padding:28px clamp(16px,3.5vw,44px) 64px;margin:0}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:40;transform:translateX(-102%);transition:transform .3s var(--out)}
+  body.menu .side{transform:none;box-shadow:0 0 0 100vmax rgba(4,20,30,.45)}
+  .topbar{display:flex;align-items:center;gap:12px;padding:10px 16px;color:#fff;background:linear-gradient(120deg,var(--brand-2),var(--brand))}
+  .topbar button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;width:38px;height:38px;display:grid;place-items:center;cursor:pointer}
+  .topbar svg{width:18px;height:18px}
+  .topbar b{font-family:var(--display)}
+}
+
+/* ---------- início pessoal ---------- */
+.hero{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:22px 24px;border-radius:24px;margin-bottom:20px;color:#fff;position:relative;overflow:hidden;
+  background:radial-gradient(60% 120% at 100% 0%,rgba(241,171,85,.38) 0%,rgba(241,171,85,0) 60%),radial-gradient(50% 120% at 85% 100%,rgba(158,216,107,.3) 0%,rgba(158,216,107,0) 60%),linear-gradient(130deg,var(--brand-2),var(--brand))}
+.hero .foto{position:relative;border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
+.hero .foto .avatar{box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.hero .foto .cam{position:absolute;right:0;bottom:2px;width:30px;height:30px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.hero .foto .cam svg{width:15px;height:15px}
+.hero h1{font-size:clamp(26px,3.4vw,36px);margin:0;letter-spacing:-.02em;color:#fff}
+.hero p{margin:4px 0 0;color:rgba(255,255,255,.82);font-family:var(--serif)}
+.hero .acoes{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn-cl{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700}
+.btn-cl:hover{background:rgba(255,255,255,.18)}
+.btn-cl svg{width:16px;height:16px}
+.widgets{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.wd{grid-column:span 6;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 20px;min-width:0}
+.wd.larga{grid-column:span 12}
+.wd.estreita{grid-column:span 4}
+@media (max-width:1100px){.wd.estreita{grid-column:span 6}}
+@media (max-width:760px){.wd,.wd.estreita{grid-column:span 12}}
+.wd .wh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.wd .wh .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.wd .wh .ic svg{width:17px;height:17px}
+.wd .wh h2{font-size:16px;margin:0}
+.wd .wh small{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
+.atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.atalho{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface-2);text-decoration:none;color:inherit;transition:border-color .2s,transform .25s var(--out);min-height:96px}
+.atalho:hover{border-color:var(--accent);transform:translateY(-2px)}
+.atalho .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.atalho .ic svg{width:16px;height:16px}
+.atalho b{font-size:14px;line-height:1.25}
+.atalho small{font-size:12px;color:var(--muted);font-weight:600;margin-top:auto}
+.atalho.add{border-style:dashed;align-items:center;justify-content:center;color:var(--muted);font-weight:700;cursor:pointer;font:inherit;font-weight:700}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.num{padding:12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+.num b{display:block;font-family:var(--display);font-size:26px;letter-spacing:-.02em;line-height:1.1}
+.num span{font-size:12.5px;color:var(--muted);font-weight:600}
+.num.alerta b{color:var(--rose)} .num.ok b{color:var(--teal)}
+.lista{display:flex;flex-direction:column}
+.lista .li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.lista .li:first-child{border-top:0;padding-top:0}
+.lista .li .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:7px;flex:none}
+.lista .li.lida .dot{background:var(--line-strong)}
+.lista .li.lida b{font-weight:600;color:var(--muted)}
+.lista .li b{display:block;font-size:14px}
+.lista .li span{font-size:13px;color:var(--muted)}
+.lista .li .x{margin-left:auto;border:0;background:none;color:var(--muted);font-weight:700;cursor:pointer;font-size:12px;white-space:nowrap}
+.notas textarea{width:100%;min-height:150px;border:1px solid var(--line-strong);border-radius:14px;padding:12px 14px;background:var(--surface-2);font:inherit;color:inherit;resize:vertical}
+.notas .st{font-size:12px;color:var(--muted);font-weight:600;margin-top:6px}
+.vazio{color:var(--muted);font-size:14px}
+.meta{font-size:12px;color:var(--muted);font-weight:600;margin-top:10px}
+a.mais{font-size:13px;font-weight:700;color:var(--accent);text-decoration:none}
+
+/* ---------- janelas ---------- */
+dialog{border:1px solid var(--line);border-radius:22px;padding:0;background:var(--surface);color:var(--ink);width:min(620px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(4,20,30,.45)}
+dialog .dlg{display:flex;flex-direction:column;gap:14px;padding:24px;max-height:90vh;overflow:auto}
+dialog h2{font-size:21px;margin:0}
+dialog .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){dialog .two{grid-template-columns:1fr}}
+.perfil-foto{display:flex;align-items:center;gap:16px}
+.perfil-foto .bts{display:flex;gap:8px;flex-wrap:wrap}
+.ro{padding:11px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-weight:600;color:var(--ink)}
+.wlist{display:flex;flex-direction:column;gap:6px}
+.wrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.wrow .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.wrow .ic svg{width:15px;height:15px}
+.wrow b{font-size:14px}
+.wrow small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.wrow .ctl{margin-left:auto;display:flex;gap:4px;align-items:center}
+.ib{width:30px;height:30px;border-radius:9px;border:1px solid var(--line-strong);background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--ink);font-weight:800}
+.ib:disabled{opacity:.35;cursor:default}
+.sw{position:relative;width:40px;height:23px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;border-radius:999px;background:var(--line-strong);transition:.2s;cursor:pointer}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked + span{background:var(--accent)}
+.sw input:checked + span::after{transform:translateX(17px)}
+.tabs-d{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;align-self:flex-start}
+.tabs-d button{border:0;background:none;padding:7px 14px;border-radius:9px;font-weight:700;cursor:pointer;color:var(--muted);font:inherit;font-weight:700}
+.tabs-d button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.hint{font-size:13px;color:var(--muted);font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:60}
+</style>
 </head>
 <body>
 
@@ -38,13 +161,25 @@
   </div>
 </section>
 
-<section id="v-home" hidden>
-  <header class="top"><div class="top-in">
-    <a class="brand" href="#"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>Portal</b></span></a>
-    <div class="who"><span class="grp" id="grp" hidden></span><span id="who"></span><button type="button" id="b-sair">Sair</button></div>
-  </div></header>
-  <main id="home-main"></main>
-</section>
+<div class="shell" id="v-home" hidden>
+  <aside class="side" id="side" aria-label="Menu do portal">
+    <a class="marca" href="#"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>Portal</b></span></a>
+    <button class="me" type="button" id="b-me" aria-label="Meu perfil"></button>
+    <nav class="nav" id="nav"></nav>
+    <div class="nav pe">
+      <a href="#" data-acao="personalizar" id="b-pers-side"></a>
+      <a href="#" data-acao="sair" id="b-sair"></a>
+    </div>
+  </aside>
+  <div class="conteudo">
+    <div class="topbar"><button type="button" id="b-menu" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Portal Wainer</b></div>
+    <main id="home-main"></main>
+  </div>
+</div>
+
+<dialog id="dlg"><form class="dlg" id="dlg-form" method="dialog"></form></dialog>
+<input type="file" id="arq-foto" accept="image/*" hidden>
+<div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
@@ -52,53 +187,254 @@
 <script>
 (function(){
 "use strict";
-const P = window.Portal, sb = P.sb;
-let ME = null;
+const P = window.Portal, sb = P.sb, esc = P.esc;
 const $ = id => document.getElementById(id);
 const say = (id, text, ok) => { const el = $(id); el.className = "msg " + (ok ? "ok" : "err"); el.textContent = text; };
 const volta = new URLSearchParams(location.search).get("volta");
 let recovering = /type=(recovery|invite|signup)/.test(location.hash);
+let ME = null, PREF = null;
+const cache = {};
 
 function show(v){ $("v-login").hidden = v !== "login"; $("v-home").hidden = v !== "home"; }
-async function enter(session){
-  if(volta && /^(academico|config|marketing|integracoes)\//.test(volta)){ location.replace(volta); return; }
-  $("who").textContent = session.user.email || "";
-  try{ ME = await P.eu(); }catch(e){ ME = null; }
-  if(ME && ME.grupo_nome){ $("grp").textContent = ME.grupo_nome; $("grp").hidden = false; }
-  show("home"); route();
+function toast(t){ const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 2600); }
+const perms = () => (ME && ME.ativo && ME.permissoes) || [];
+
+/* ---------- visualizações disponíveis ---------- */
+const WIDGETS = [
+  {id:"atalhos", nome:"Meus atalhos", desc:"Painéis do portal e links que você mais usa.", icon:"grid", larg:"larga"},
+  {id:"avisos", nome:"Meus avisos do CORA", desc:"Tarefas, chamados, aulas e erros que o CORA mandou para você.", icon:"bell", larg:""},
+  {id:"academico", nome:"Resumo acadêmico", desc:"Alunos ativos nas turmas em andamento e movimentações do mês.", icon:"educacional", larg:"", perm:"educacional.academico"},
+  {id:"integracoes", nome:"Erros das automações", desc:"Erros e pendências dos fluxos do n8n nos últimos 7 dias.", icon:"alert", larg:"", perm:"integracoes.mapa"},
+  {id:"setor", nome:"Meu setor", desc:"Os painéis do setor em que você trabalha.", icon:"home", larg:""},
+  {id:"notas", nome:"Bloco de notas", desc:"Anotações rápidas, só suas.", icon:"note", larg:""}
+];
+const wDisp = () => WIDGETS.filter(w => !w.perm || P.tem(perms(), w.perm));
+function prefsPadrao(){
+  const pags = todasPaginas().map(p => p.id);
+  const doSetor = ME && ME.setor ? pags.filter(id => id.startsWith(ME.setor + ".")) : [];
+  return {widgets: wDisp().map(w => w.id), atalhos: (doSetor.length ? doSetor : pags).slice(0, 6), links: [], notas: ""};
 }
-function card(href, ic, titulo, desc, meta, extra){
-  return '<a class="sys'+(extra||'')+'" href="'+href+'"><span class="ic">'+P.icon(ic)+'</span><h2>'+P.esc(titulo)+'</h2><p>'+P.esc(desc)+'</p>'+(meta?'<span class="meta">'+P.esc(meta)+'</span>':'')+'</a>';
+function lerPrefs(){
+  const p = Object.assign({}, prefsPadrao(), (ME && ME.preferencias) || {});
+  p.widgets = (p.widgets || []).filter(id => wDisp().some(w => w.id === id));
+  p.atalhos = (p.atalhos || []).filter(id => todasPaginas().some(x => x.id === id));
+  p.links = Array.isArray(p.links) ? p.links : [];
+  return p;
 }
-function route(){
+function todasPaginas(){
+  const out = [];
+  P.setoresVisiveis(perms()).forEach(s => P.paginasVisiveis(perms(), s).forEach(p => out.push(Object.assign({setor: s.nome}, p))));
+  if(P.tem(perms(), "config")) out.push({id:"config", nome:P.CONFIG_PERM.nome, href:"config/", icon:"config", setor:"Administração", desc:P.CONFIG_PERM.desc});
+  return out;
+}
+let salvarT = null;
+async function salvarPrefs(imediato){
+  clearTimeout(salvarT);
+  const go = async () => { const {data, error} = await sb.rpc("portal_salvar_meu_perfil", {p_prefs: PREF}); if(error){ toast("Não consegui salvar: " + error.message); return false; } ME = data; return true; };
+  if(imediato) return go();
+  salvarT = setTimeout(go, 900);
+}
+
+/* ---------- menu lateral ---------- */
+function montarMenu(){
+  $("b-me").innerHTML = P.avatar(ME, 42) + '<span class="t"><b>' + esc((ME && ME.nome) || "Meu perfil") + '</b><small>' + esc([ME && ME.cargo, ME && P.nomeSetor(ME.setor)].filter(Boolean).join(" · ") || (ME && ME.email) || "") + '</small></span>';
+  const id = location.hash.replace(/^#\/?/, "");
+  let h = '<a href="#" ' + (!id ? 'aria-current="page"' : '') + '>' + P.icon("home") + 'Início</a><div class="nav-t">Setores</div>';
+  P.setoresVisiveis(perms()).forEach(s => {
+    const pags = P.paginasVisiveis(perms(), s); const aberto = id === s.id;
+    h += '<button class="grp" type="button" data-setor="' + s.id + '" aria-expanded="' + aberto + '"' + (aberto ? ' aria-current="page"' : '') + '>' + P.icon(s.id) + esc(s.nome)
+      + '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>'
+      + '<div class="sub" ' + (aberto ? '' : 'hidden') + ' id="sub-' + s.id + '">' + (pags.length ? pags.map(p => '<a href="' + p.href + '">' + esc(p.nome) + '</a>').join("") : '<span class="vazio">Painéis em breve</span>') + '</div>';
+  });
+  if(P.tem(perms(), "config")) h += '<div class="nav-t">Administração</div><a href="config/">' + P.icon("config") + esc(P.CONFIG_PERM.nome) + '</a>';
+  $("nav").innerHTML = h;
+  $("b-pers-side").innerHTML = P.icon("edit") + "Personalizar início";
+  $("b-sair").innerHTML = P.icon("out") + "Sair";
+}
+
+/* ---------- conteúdo ---------- */
+function saudacao(){ const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; }
+function render(){
   if($("v-home").hidden) return;
-  const m = $("home-main"), perms = (ME && ME.ativo && ME.permissoes) || [];
-  if(!ME || !perms.length){
-    m.innerHTML = '<h1>Acesso ainda não liberado</h1><p>Você entrou como <b>'+P.esc($("who").textContent)+'</b>, mas ainda não tem nenhuma área liberada. Peça a um supervisor para incluir você em um grupo em Configurações gerais.</p>';
+  document.body.classList.remove("menu");
+  montarMenu();
+  const m = $("home-main");
+  if(!ME || !perms().length){
+    m.innerHTML = '<div class="hero"><div><h1>Acesso ainda não liberado</h1><p>Você entrou como ' + esc(($("email") && $("email").value) || "") + ', mas ainda não tem nenhuma área liberada. Peça a um supervisor para incluir você em um grupo em Configurações gerais.</p></div></div>';
     return;
   }
   const id = location.hash.replace(/^#\/?/, "");
   const setor = P.SETORES.find(s => s.id === id);
-  if(setor && setor.direto){ const dir = P.paginasVisiveis(perms, setor).find(p => p.id === setor.direto); if(dir){ location.replace(dir.href); return; } }
-  if(setor && P.tem(perms, setor.id)){
-    const pags = P.paginasVisiveis(perms, setor);
-    m.innerHTML = '<nav class="crumbs"><a href="#">Início</a><span>›</span><span>'+P.esc(setor.nome)+'</span></nav>'
-      + '<h1>'+P.esc(setor.nome)+'</h1><p>'+P.esc(setor.desc)+'</p>'
-      + (pags.length ? '<div class="grid">'+pags.map(p => card(p.href, p.icon, p.nome, p.desc)).join("")+'</div>'
-                     : '<div class="empty">Ainda não há painéis neste setor. Quando forem criados, eles aparecem aqui com o mesmo login.</div>');
-    document.title = setor.nome + " · Portal Wainer";
-    return;
+  if(setor && P.tem(perms(), setor.id)){
+    if(setor.direto){ const dir = P.paginasVisiveis(perms(), setor).find(p => p.id === setor.direto); if(dir){ location.replace(dir.href); return; } }
+    const pags = P.paginasVisiveis(perms(), setor);
+    m.innerHTML = '<nav class="crumbs"><a href="#">Início</a><span>›</span><span>' + esc(setor.nome) + '</span></nav><h1>' + esc(setor.nome) + '</h1><p>' + esc(setor.desc) + '</p>'
+      + (pags.length ? '<div class="atalhos">' + pags.map(atalhoHtml).join("") + '</div>' : '<div class="empty">Ainda não há painéis neste setor. Quando forem criados, eles aparecem aqui e no menu.</div>');
+    document.title = setor.nome + " · Portal Wainer"; return;
   }
   document.title = "Portal Wainer";
-  const vis = P.setoresVisiveis(perms);
-  let h = '<h1>Olá, '+P.esc(P.primeiroNome(ME))+'</h1><p>Escolha o setor que você quer abrir.</p><div class="grid">';
-  h += vis.map(s => { const pags = P.paginasVisiveis(perms, s), n = pags.length; const dir = s.direto && pags.find(p => p.id === s.direto); return card(dir ? dir.href : "#"+s.id, s.id, s.nome, s.desc, n ? n+(n>1?" painéis":" painel") : "Em breve"); }).join("");
-  h += '</div>';
-  if(P.tem(perms, "config")) h += '<div class="section-t">Administração</div><div class="grid">'+card("config/", "config", P.CONFIG_PERM.nome, "Criar usuários, montar grupos (supervisores, integrações, equipe) e definir quais setores e painéis cada um vê.", "", " cfg")+'</div>';
+  PREF = lerPrefs();
+  const hoje = new Date().toLocaleDateString("pt-BR", {weekday:"long", day:"numeric", month:"long"});
+  let h = '<section class="hero"><button class="foto" type="button" data-acao="foto" aria-label="Trocar foto">' + P.avatar(ME, 92) + '<span class="cam">' + P.icon("edit") + '</span></button>'
+    + '<div><h1>' + saudacao() + ', ' + esc(P.primeiroNome(ME)) + '</h1><p>' + esc(hoje.charAt(0).toUpperCase() + hoje.slice(1)) + (ME.cargo || ME.setor ? ' · ' + esc([ME.cargo, P.nomeSetor(ME.setor)].filter(Boolean).join(", ")) : '') + '</p></div>'
+    + '<div class="acoes"><button class="btn-cl" type="button" data-acao="personalizar">' + P.icon("edit") + 'Personalizar</button><button class="btn-cl" type="button" data-acao="perfil">' + P.icon("user") + 'Meu perfil</button></div></section>';
+  h += '<div class="widgets">' + PREF.widgets.map(wid => { const w = WIDGETS.find(x => x.id === wid); return '<section class="wd ' + w.larg + '" id="w-' + w.id + '"><div class="wh"><span class="ic">' + P.icon(w.icon) + '</span><h2>' + esc(w.nome) + '</h2><small id="wm-' + w.id + '"></small></div><div id="wc-' + w.id + '">' + corpo(w.id) + '</div></section>'; }).join("")
+    + (PREF.widgets.length ? '' : '<section class="wd larga"><p class="vazio">Sua página inicial está vazia. Use “Personalizar” para escolher o que aparece aqui.</p></section>') + '</div>';
   m.innerHTML = h;
+  carregarAsync();
 }
-window.addEventListener("hashchange", () => { if(!/type=/.test(location.hash)) route(); });
+function atalhoHtml(p){ return '<a class="atalho" href="' + esc(p.href) + '"' + (p.externo ? ' target="_blank" rel="noopener"' : '') + '><span class="ic">' + P.icon(p.icon || (p.externo ? "link" : "chart")) + '</span><b>' + esc(p.nome) + '</b><small>' + esc(p.setor || (p.externo ? "Link externo" : "")) + '</small></a>'; }
+function corpo(id){
+  if(id === "atalhos"){
+    const pags = todasPaginas();
+    const its = PREF.atalhos.map(a => pags.find(p => p.id === a)).filter(Boolean).concat(PREF.links.map(l => ({nome:l.nome, href:l.url, externo:true, setor: (() => { try{ return new URL(l.url).hostname.replace(/^www\./, ""); }catch(_){ return "Link"; } })()})));
+    return '<div class="atalhos">' + its.map(atalhoHtml).join("") + '<button class="atalho add" type="button" data-acao="personalizar" data-aba="atalhos">+ Adicionar atalho</button></div>';
+  }
+  if(id === "notas") return '<div class="notas"><textarea id="txt-notas" placeholder="Escreva aqui. Salva sozinho.">' + esc(PREF.notas || "") + '</textarea><div class="st" id="st-notas">Só você vê estas notas.</div></div>';
+  if(id === "setor"){
+    if(!ME.setor) return '<p class="vazio">Seu setor ainda não foi definido. Um supervisor define isso em Configurações gerais.</p>';
+    const s = P.SETORES.find(x => x.id === ME.setor);
+    const pags = s ? P.paginasVisiveis(perms(), s) : [];
+    return '<p class="vazio" style="margin-top:0">' + esc(P.nomeSetor(ME.setor)) + '</p>' + (pags.length ? '<div class="atalhos">' + pags.map(atalhoHtml).join("") + '</div>' : '<p class="vazio">Ainda não há painéis do seu setor no portal.</p>');
+  }
+  return cache[id] || '<p class="vazio">Carregando…</p>';
+}
+async function carregarAsync(){
+  const tem = id => PREF.widgets.includes(id);
+  if(tem("avisos")) sb.rpc("portal_meus_avisos", {p_limite: 6}).then(({data, error}) => { if(!Array.isArray(data)) data = [];
+    let h;
+    if(error) h = '<p class="vazio">Não consegui ler seus avisos.</p>';
+    else if(!data.length) h = '<p class="vazio">Nenhum aviso para você. Tudo em dia.</p>';
+    else h = '<div class="lista">' + data.map(a => '<div class="li' + (a.lida ? ' lida' : '') + '"><span class="dot"></span><div><b>' + esc(a.titulo || a.tipo) + '</b><span>' + esc(a.tipo || "") + ' · ' + new Date(a.criada_em).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) + '</span></div>' + (a.lida ? '' : '<button class="x" type="button" data-lido="' + esc(a.id) + '">Marcar como lido</button>') + '</div>').join("") + '</div>';
+    const n = error ? 0 : data.filter(a => !a.lida).length;
+    cache.avisos = h; pinta("avisos", h, n ? n + (n > 1 ? " não lidos" : " não lido") : "");
+  });
+  if(tem("academico")) sb.rpc("portal_resumo_academico").then(({data, error}) => { if(data && typeof data !== "object") data = null;
+    let h;
+    if(error || !data) h = '<p class="vazio">Não consegui ler o resumo.</p>';
+    else {
+      const a = data.ativos || {}, s = data.solicitacoes_mes || {};
+      const saidas = Object.entries(s).reduce((t, [, v]) => t + v, 0);
+      h = '<div class="nums"><div class="num"><b>' + (a["Pós-Graduação"] || 0).toLocaleString("pt-BR") + '</b><span>ativos na Pós</span></div><div class="num"><b>' + (a["Especialização"] || 0).toLocaleString("pt-BR") + '</b><span>ativos nas Especializações</span></div><div class="num"><b>' + (a["Formação"] || 0).toLocaleString("pt-BR") + '</b><span>ativos nas Formações</span></div>'
+        + '<div class="num ok"><b>' + (data.entradas_mes || 0) + '</b><span>entradas no mês</span></div><div class="num' + (saidas ? ' alerta' : '') + '"><b>' + saidas + '</b><span>solicitações no mês' + (saidas ? ' (' + Object.entries(s).map(([k, v]) => v + ' ' + k.toLowerCase()).join(", ") + ')' : '') + '</span></div></div>'
+        + '<div class="meta">Turmas em andamento · <a class="mais" href="academico/">Abrir o Painel Acadêmico →</a></div>';
+    }
+    cache.academico = h; pinta("academico", h, data && data.atualizado_em ? "atualizado " + new Date(data.atualizado_em).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "");
+  });
+  if(tem("integracoes")) sb.rpc("portal_integracoes_ocorrencias", {p_dias: 7}).then(({data, error}) => { if(!Array.isArray(data)) data = [];
+    let h;
+    if(error) h = '<p class="vazio">Não consegui ler a central de erros.</p>';
+    else {
+      const por = {}; data.filter(r => r.tipo !== "ok").forEach(r => { por[r.fluxo] = (por[r.fluxo] || 0) + Number(r.qtd); });
+      const err = data.filter(r => r.tipo === "erro").reduce((t, r) => t + Number(r.qtd), 0), pen = data.filter(r => r.tipo === "pendencia").reduce((t, r) => t + Number(r.qtd), 0);
+      const top = Object.entries(por).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      h = '<div class="nums"><div class="num' + (err ? ' alerta' : ' ok') + '"><b>' + err + '</b><span>erros</span></div><div class="num"><b>' + pen + '</b><span>pendências</span></div></div>'
+        + (top.length ? '<div class="lista" style="margin-top:12px">' + top.map(([f, n]) => '<div class="li"><span class="dot"></span><div><b>' + esc(f) + '</b><span>' + n + ' ocorrências</span></div></div>').join("") + '</div>' : '')
+        + '<div class="meta">Últimos 7 dias · <a class="mais" href="integracoes/">Abrir o Mapa de integrações →</a></div>';
+    }
+    cache.integracoes = h; pinta("integracoes", h, "");
+  });
+}
+function pinta(id, html, meta){ const c = $("wc-" + id); if(c) c.innerHTML = html; const mm = $("wm-" + id); if(mm) mm.textContent = meta || ""; }
 
+/* ---------- janelas: perfil e personalizar ---------- */
+function abrir(html, onOk){
+  const f = $("dlg-form"); f.innerHTML = html;
+  f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector("[type=submit]"); if(b){ b.disabled = true; } try{ const r = await onOk(f); if(r !== false) $("dlg").close(); } finally { if(b) b.disabled = false; } };
+  f.querySelectorAll("[data-close]").forEach(x => x.onclick = () => $("dlg").close());
+  $("dlg").showModal();
+}
+let fotoNova = undefined;
+function dlgPerfil(){
+  fotoNova = undefined;
+  abrir('<h2>Meu perfil</h2><div class="perfil-foto"><span id="prev-foto">' + P.avatar(ME, 84) + '</span><div><div class="bts"><button class="btn" type="button" id="b-trocar">Trocar foto</button>' + (ME.foto_url ? '<button class="btn" type="button" id="b-tirar">Tirar foto</button>' : '') + '</div><p class="hint" style="margin:8px 0 0">JPG ou PNG. A foto é recortada em quadrado.</p></div></div>'
+    + '<div class="two"><label>Nome<input name="nome" value="' + esc(ME.nome || "") + '" required></label><label>Cargo<input name="cargo" value="' + esc(ME.cargo || "") + '" placeholder="Ex.: Coordenadora acadêmica"></label></div>'
+    + '<div class="two"><label>Setor<div class="ro">' + esc(P.nomeSetor(ME.setor) || "Não definido") + '</div></label><label>Grupo de acesso<div class="ro">' + esc(ME.grupo_nome || "Sem grupo") + '</div></label></div>'
+    + '<p class="hint" style="margin:0">Setor e grupo são definidos por um supervisor em Configurações gerais.</p>'
+    + '<div class="msg" id="msg-perfil" hidden></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Salvar</button></div>',
+    async f => {
+      const args = {p_nome: f.elements.nome.value, p_cargo: f.elements.cargo.value};
+      if(fotoNova === null) args.p_limpar_foto = true; else if(fotoNova) args.p_foto = fotoNova;
+      const {data, error} = await sb.rpc("portal_salvar_meu_perfil", args);
+      if(error){ const mm = $("msg-perfil"); mm.hidden = false; mm.className = "msg err"; mm.textContent = "Não consegui salvar: " + error.message; return false; }
+      ME = data; render(); toast("Perfil atualizado.");
+    });
+  $("b-trocar").onclick = () => { fotoDestino = "perfil"; $("arq-foto").click(); };
+  const t = $("b-tirar"); if(t) t.onclick = () => { fotoNova = null; $("prev-foto").innerHTML = P.avatar({nome: ME.nome, email: ME.email}, 84); };
+}
+let fotoDestino = "hero";
+$("arq-foto").addEventListener("change", async e => {
+  const file = e.target.files[0]; e.target.value = ""; if(!file) return;
+  try{
+    toast("Enviando a foto…");
+    const url = await P.enviarFoto(file);
+    if(fotoDestino === "perfil" && $("dlg").open){ fotoNova = url; $("prev-foto").innerHTML = P.avatar({foto_url: url}, 84); toast("Foto pronta. Clique em Salvar."); }
+    else { const {data, error} = await sb.rpc("portal_salvar_meu_perfil", {p_foto: url}); if(error) throw error; ME = data; render(); toast("Foto atualizada."); }
+  }catch(err){ toast(err.message || String(err)); }
+});
+
+function dlgPersonalizar(aba){
+  const rascunho = JSON.parse(JSON.stringify(PREF));
+  let abaAtual = aba || "visualizacoes";
+  const pags = todasPaginas();
+  const desenhar = () => {
+    const f = $("dlg-form");
+    let h = '<h2>Personalizar meu início</h2><div class="tabs-d"><button type="button" data-tab="visualizacoes" aria-pressed="' + (abaAtual === "visualizacoes") + '">Visualizações</button><button type="button" data-tab="atalhos" aria-pressed="' + (abaAtual === "atalhos") + '">Atalhos</button></div>';
+    if(abaAtual === "visualizacoes"){
+      const ordem = rascunho.widgets.concat(wDisp().map(w => w.id).filter(id => !rascunho.widgets.includes(id)));
+      h += '<p class="hint" style="margin:0">Ligue o que quer ver e use as setas para mudar a ordem.</p><div class="wlist">' + ordem.map(id => { const w = WIDGETS.find(x => x.id === id); const on = rascunho.widgets.includes(id); const i = rascunho.widgets.indexOf(id);
+        return '<div class="wrow"><span class="ic">' + P.icon(w.icon) + '</span><div><b>' + esc(w.nome) + '</b><small>' + esc(w.desc) + '</small></div><div class="ctl">'
+          + '<button class="ib" type="button" data-sobe="' + id + '"' + (on && i > 0 ? '' : ' disabled') + ' aria-label="Subir">↑</button><button class="ib" type="button" data-desce="' + id + '"' + (on && i < rascunho.widgets.length - 1 ? '' : ' disabled') + ' aria-label="Descer">↓</button>'
+          + '<label class="sw" aria-label="Mostrar ' + esc(w.nome) + '"><input type="checkbox" data-w="' + id + '"' + (on ? ' checked' : '') + '><span></span></label></div></div>'; }).join("") + '</div>';
+    } else {
+      h += '<p class="hint" style="margin:0">Painéis do portal que aparecem em “Meus atalhos”.</p><div class="wlist">' + pags.map(p => '<div class="wrow"><span class="ic">' + P.icon(p.icon || "chart") + '</span><div><b>' + esc(p.nome) + '</b><small>' + esc(p.setor) + '</small></div><div class="ctl"><label class="sw"><input type="checkbox" data-a="' + p.id + '"' + (rascunho.atalhos.includes(p.id) ? ' checked' : '') + '><span></span></label></div></div>').join("") + '</div>'
+        + '<p class="hint" style="margin:6px 0 0">Links externos (CORA, Pipedrive, Moodle, planilhas…)</p><div class="wlist">' + rascunho.links.map((l, i) => '<div class="wrow"><span class="ic">' + P.icon("link") + '</span><div style="min-width:0"><b>' + esc(l.nome) + '</b><small style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(l.url) + '</small></div><div class="ctl"><button class="ib" type="button" data-rm="' + i + '" aria-label="Remover">✕</button></div></div>').join("") + '</div>'
+        + '<div class="two"><label>Nome do atalho<input id="l-nome" placeholder="Ex.: App do CORA"></label><label>Endereço<input id="l-url" type="url" placeholder="https://…"></label></div><button class="btn" type="button" id="b-addlink" style="align-self:flex-start">+ Adicionar link</button>';
+    }
+    h += '<div class="foot"><button class="btn" type="button" id="b-padrao">Voltar ao padrão</button><span style="flex:1"></span><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Salvar</button></div>';
+    f.innerHTML = h;
+    f.querySelectorAll("[data-close]").forEach(x => x.onclick = () => $("dlg").close());
+    f.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { abaAtual = b.dataset.tab; desenhar(); });
+    f.querySelectorAll("[data-w]").forEach(c => c.onchange = () => { const id = c.dataset.w; rascunho.widgets = c.checked ? rascunho.widgets.concat(id) : rascunho.widgets.filter(x => x !== id); desenhar(); });
+    f.querySelectorAll("[data-sobe],[data-desce]").forEach(b => b.onclick = () => { const id = b.dataset.sobe || b.dataset.desce, i = rascunho.widgets.indexOf(id), j = b.dataset.sobe ? i - 1 : i + 1; const w = rascunho.widgets; [w[i], w[j]] = [w[j], w[i]]; desenhar(); });
+    f.querySelectorAll("[data-a]").forEach(c => c.onchange = () => { const id = c.dataset.a; rascunho.atalhos = c.checked ? rascunho.atalhos.concat(id) : rascunho.atalhos.filter(x => x !== id); });
+    f.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { rascunho.links.splice(Number(b.dataset.rm), 1); desenhar(); });
+    const add = $("b-addlink"); if(add) add.onclick = () => { const n = $("l-nome").value.trim(); let u = $("l-url").value.trim(); if(!n || !u){ toast("Preencha o nome e o endereço."); return; } if(!/^https?:\/\//.test(u)) u = "https://" + u; rascunho.links.push({nome: n, url: u}); desenhar(); };
+    $("b-padrao").onclick = () => { const p = prefsPadrao(); rascunho.widgets = p.widgets; rascunho.atalhos = p.atalhos; desenhar(); };
+  };
+  const f = $("dlg-form");
+  f.onsubmit = async e => { e.preventDefault(); PREF.widgets = rascunho.widgets; PREF.atalhos = rascunho.atalhos; PREF.links = rascunho.links; if(await salvarPrefs(true)){ $("dlg").close(); render(); toast("Início atualizado."); } };
+  desenhar(); $("dlg").showModal();
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener("click", async e => {
+  const a = e.target.closest("[data-acao]");
+  if(a){ e.preventDefault(); const ac = a.dataset.acao;
+    if(ac === "personalizar") dlgPersonalizar(a.dataset.aba);
+    if(ac === "perfil") dlgPerfil();
+    if(ac === "foto"){ fotoDestino = "hero"; $("arq-foto").click(); }
+    if(ac === "sair"){ await sb.auth.signOut(); ME = null; show("login"); }
+    return; }
+  const g = e.target.closest("button.grp");
+  if(g){ const sub = $("sub-" + g.dataset.setor); const ab = g.getAttribute("aria-expanded") !== "true"; g.setAttribute("aria-expanded", ab); sub.hidden = !ab; return; }
+  const l = e.target.closest("[data-lido]");
+  if(l){ l.disabled = true; await sb.rpc("portal_marcar_aviso_lido", {p_id: l.dataset.lido}); const li = l.closest(".li"); li.classList.add("lida"); l.remove(); return; }
+  if(e.target.closest("#b-menu")){ document.body.classList.toggle("menu"); return; }
+  if(document.body.classList.contains("menu") && !e.target.closest("#side")) document.body.classList.remove("menu");
+});
+$("b-me").addEventListener("click", () => dlgPerfil());
+document.addEventListener("input", e => {
+  if(e.target.id === "txt-notas"){ PREF.notas = e.target.value; $("st-notas").textContent = "Salvando…"; clearTimeout(salvarT); salvarT = setTimeout(async () => { const ok = await salvarPrefs(true); const s = $("st-notas"); if(s) s.textContent = ok ? "Salvo · só você vê estas notas." : "Não consegui salvar."; }, 900); }
+});
+window.addEventListener("hashchange", () => { if(!/type=/.test(location.hash)) render(); });
+
+/* ---------- login ---------- */
+async function enter(session){
+  if(volta && /^(academico|config|marketing|integracoes)\//.test(volta)){ location.replace(volta); return; }
+  try{ ME = await P.eu(); }catch(e){ ME = null; }
+  show("home"); render();
+}
 $("f-login").addEventListener("submit", async e => {
   e.preventDefault();
   const b = $("b-entrar"); b.disabled = true; b.textContent = "Entrando…"; $("msg-login").textContent = ""; $("msg-login").className = "";
@@ -121,8 +457,6 @@ $("f-nova").addEventListener("submit", async e => {
   recovering = false; history.replaceState(null, "", location.pathname);
   const {data:{session}} = await sb.auth.getSession(); if(session) enter(session);
 });
-$("b-sair").addEventListener("click", async () => { await sb.auth.signOut(); show("login"); });
-
 sb.auth.onAuthStateChange((ev, session) => {
   if(ev === "PASSWORD_RECOVERY"){ recovering = true; show("login"); $("f-login").hidden = true; $("f-nova").hidden = false; }
 });
