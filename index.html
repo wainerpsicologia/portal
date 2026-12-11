@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="portal.css?v=202612111712">
+<link rel="stylesheet" href="portal.css?v=202612111844">
 <style>
 /* ---------- início pessoal ---------- */
 .hero{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:22px 24px;border-radius:24px;margin-bottom:20px;color:#fff;position:relative;overflow:hidden;
@@ -93,6 +93,10 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tabs-d button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .hint{font-size:13px;color:var(--muted);font-weight:600}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:60}
+.chips-w{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips-w span{font-size:12px;font-weight:700;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+.chips-w span b{color:var(--ink);margin-left:2px}
+.chips-w span.mau{color:var(--rose)}
 </style>
 </head>
 <body>
@@ -144,8 +148,8 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="config.js?v=202612111712"></script>
-<script src="portal.js?v=202612111712"></script>
+<script src="config.js?v=202612111844"></script>
+<script src="portal.js?v=202612111844"></script>
 <script>
 (function(){
 "use strict";
@@ -166,11 +170,13 @@ const WIDGETS = [
   {id:"atalhos", nome:"Meus atalhos", desc:"Painéis do portal e links que você mais usa.", icon:"grid", larg:"larga"},
   {id:"avisos", nome:"Meus avisos do CORA", desc:"Tarefas, chamados, aulas e erros que o CORA mandou para você.", icon:"bell", larg:""},
   {id:"academico", nome:"Resumo acadêmico", desc:"Alunos ativos nas turmas em andamento e movimentações do mês.", icon:"educacional", larg:"", perm:"educacional.academico"},
+  {id:"leads", nome:"Entrada de leads", desc:"Leads que chegaram hoje: por bot, por consultora e os mais recentes.", icon:"comercial", larg:"", perm:["comercial.leads", "marketing.painel"]},
+  {id:"matriculas", nome:"Novas matrículas", desc:"Matrículas de hoje, da semana e do mês, e as mais recentes.", icon:"educacional", larg:"", perm:["educacional.alunos", "educacional.academico"]},
   {id:"integracoes", nome:"Erros das automações", desc:"Erros e pendências dos fluxos do n8n nos últimos 7 dias.", icon:"alert", larg:"", perm:"integracoes.mapa"},
   {id:"setor", nome:"Meu setor", desc:"Os painéis do setor em que você trabalha.", icon:"home", larg:""},
   {id:"notas", nome:"Bloco de notas", desc:"Anotações rápidas, só suas.", icon:"note", larg:""}
 ];
-const wDisp = () => WIDGETS.filter(w => !w.perm || P.tem(perms(), w.perm));
+const wDisp = () => WIDGETS.filter(w => !w.perm || [].concat(w.perm).some(x => P.tem(perms(), x)));
 function prefsPadrao(){
   const pags = todasPaginas().map(p => p.id);
   const doSetor = ME && ME.setor ? pags.filter(id => id.startsWith(ME.setor + ".")) : [];
@@ -287,6 +293,34 @@ async function carregarAsync(){
         + '<div class="meta">Turmas em andamento · <a class="mais" href="academico/">Abrir o Painel Acadêmico →</a></div>';
     }
     cache.academico = h; pinta("academico", h, data && data.atualizado_em ? "atualizado " + new Date(data.atualizado_em).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) : "");
+  });
+  const hm = s => new Date(s).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"});
+  const BOT = {central:"Central", disparos:"Disparos", meta:"Meta Lead Ads"};
+  if(tem("leads")) sb.rpc("portal_entrada_leads").then(({data, error}) => {
+    let h;
+    if(error || !data) h = '<p class="vazio">Não consegui ler a entrada de leads.</p>';
+    else {
+      const dif = data.hoje - data.ontem_ate_agora, pb = data.por_bot || {};
+      h = '<div class="nums"><div class="num ok"><b>' + data.hoje + '</b><span>leads hoje</span></div><div class="num"><b>' + (dif >= 0 ? "+" : "") + dif + '</b><span>vs. ontem até esta hora</span></div></div>'
+        + '<div class="chips-w">' + Object.entries(BOT).filter(([k]) => pb[k]).map(([k, n]) => '<span>' + n + ' <b>' + pb[k] + '</b></span>').join("") + '</div>'
+        + (data.por_consultora.length ? '<div class="chips-w">' + data.por_consultora.map(([k, n]) => '<span' + (k === "Sem consultora" ? ' class="mau"' : '') + '>' + esc(k) + ' <b>' + n + '</b></span>').join("") + '</div>' : '')
+        + (data.ultimas.length ? '<div class="lista" style="margin-top:12px">' + data.ultimas.slice(0, 6).map(e => '<div class="li"><span class="dot"></span><div><b>' + esc(e.produto || "(sem produto)") + '</b><span>' + hm(e.em) + ' · ' + esc(BOT[e.bot] || e.bot) + (e.origem ? ' · ' + esc(e.origem) : '') + ' → ' + esc(e.consultora || "sem consultora") + '</span></div></div>').join("") + '</div>' : '<p class="vazio">Nenhum lead hoje ainda.</p>')
+        + '<div class="meta">Central, Disparos e Meta · <a class="mais" href="marketing/?modulo=comercial#distribuicao/decisoes">Abrir o Registro de entradas →</a></div>';
+    }
+    cache.leads = h; pinta("leads", h, data && data.atualizado_em ? "atualizado " + hm(data.atualizado_em) : "");
+  });
+  if(tem("matriculas")) sb.rpc("portal_novas_matriculas").then(({data, error}) => {
+    let h;
+    if(error || !data) h = '<p class="vazio">Não consegui ler as matrículas.</p>';
+    else {
+      const dif = data.mes - data.mes_anterior_ate_hoje;
+      const fdt = s => { const [a, m, d] = String(s).split("-"); return d + "/" + m; };
+      h = '<div class="nums"><div class="num ok"><b>' + data.hoje + '</b><span>hoje</span></div><div class="num"><b>' + data.semana + '</b><span>últimos 7 dias</span></div><div class="num"><b>' + data.mes + '</b><span>no mês (' + (dif >= 0 ? "+" : "") + dif + ' vs. mês passado)</span></div></div>'
+        + (data.por_categoria.length ? '<div class="chips-w">' + data.por_categoria.map(([k, n]) => '<span>' + esc(k) + ' <b>' + n + '</b></span>').join("") + '</div>' : '')
+        + (data.ultimas.length ? '<div class="lista" style="margin-top:12px">' + data.ultimas.slice(0, 6).map(m => '<div class="li"><span class="dot"></span><div><b>' + esc(m.aluno || "Aluno " + m.id_aluno) + '</b><span>' + fdt(m.data) + ' · ' + esc(m.curso || "") + (m.turma ? ' · ' + esc(m.turma) : '') + '</span></div></div>').join("") + '</div>' : '')
+        + '<div class="meta">Do CORA · ' + (P.tem(perms(), "educacional.alunos") ? '<a class="mais" href="cora/#matriculas-mes">Abrir Matrículas do mês →</a>' : '<a class="mais" href="academico/">Abrir o Painel Acadêmico →</a>') + '</div>';
+    }
+    cache.matriculas = h; pinta("matriculas", h, "");
   });
   if(tem("integracoes")) sb.rpc("portal_integracoes_ocorrencias", {p_dias: 7}).then(({data, error}) => { if(!Array.isArray(data)) data = [];
     let h;

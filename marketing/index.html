@@ -344,9 +344,9 @@ code.etqn.g{background:var(--ok-soft);color:var(--ok)} code.etqn.p{background:va
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../config.js?v=202612111712"></script>
-<script src="../portal.js?v=202612111712"></script>
-<script src="ponte.js?v=202612111712"></script>
+<script src="../config.js?v=202612111844"></script>
+<script src="../portal.js?v=202612111844"></script>
+<script src="ponte.js?v=202612111844"></script>
 <script>(function(){
 'use strict';
 const PROJECT = 'OiSHBdSPwTtWHEkd';
@@ -2458,7 +2458,7 @@ estado = 'open'; document.body.classList.add('open'); document.body.classList.re
 
 /* ---------- início ---------- */
 definir('7d');
-const h0 = location.hash.slice(1); if (VIEWS.some(v => v.id === h0)) view = h0;
+const [h0, hSub] = location.hash.slice(1).split('/'); if (VIEWS.some(v => v.id === h0)) view = h0; if (hSub && D_TABS.some(t => t[0] === hSub)) S.dTab = hSub;
 montarNav(); render();
 const dbPronto = (window.claude && window.claude.use) ? window.claude.use('db').then(d => { db = d || null; return db; }).catch(() => null) : Promise.resolve(null);
 dbPronto.then(() => { S.dbOk = true; if (view === 'observacoes' || view === 'saldo') render(); });

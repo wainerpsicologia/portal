@@ -174,6 +174,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td>11/12 17:00</td><td>Menu lateral fixo em todas as páginas (shell.css + Portal.shell): dentro de um setor mostra só as páginas dele, com "Todos os setores" para voltar; as abas de cada página viram subitens do menu.</td></tr>
 <tr><td>11/12 17:20</td><td>CORA no portal (cora/, permissão educacional.cora, só leitura): painel de turmas, turmas, cursos, catálogo, cronogramas, agenda do time, professores, pedagógico, acompanhamento e kanban da produção. Dados da tabela cora_abas (fluxo PORTAL · CORA acadêmico, a cada 10 min) + turmas/cursos/cronogramas + RPCs cora_turmas_resumo e cora_professores.</td></tr>
 <tr><td>11/12 18:00</td><td>Removidas as Bases de dados (dados/). CORA no portal ganhou Gestão de alunos, Acompanhamento e certificação, Secretaria acadêmica e Ajuda, como painéis.</td></tr>
+<tr><td>11/12 18:50</td><td>Início: visualizações "Entrada de leads" (RPC portal_entrada_leads: dist_entradas + dist_meta_leads, permissão comercial.leads ou marketing.painel) e "Novas matrículas" (RPC portal_novas_matriculas, educacional.alunos ou educacional.academico). Atualizam a cada 2 minutos. O painel do Comercial aceita #distribuicao/decisoes para abrir direto no Registro de entradas.</td></tr>
 </table>`}
   ]
 };
