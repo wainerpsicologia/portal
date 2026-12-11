@@ -305,7 +305,7 @@ code.etqn.g{background:var(--ok-soft);color:var(--ok)} code.etqn.p{background:va
 </style>
 </head>
 <body>
-<div class="intro" id="intro" role="button" tabindex="0" aria-label="Entrar no Portal de Marketing">
+<div class="intro" id="intro" hidden aria-hidden="true">
   <div class="wwrap"><svg class="w live" viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="18" stroke-linejoin="miter" stroke-miterlimit="10"><path pathLength="1" d="M400 100H40L315 455L570 100H920L645 455Z"/><path pathLength="1" d="M230 100L480 455L735 100"/></svg></div>
   <div class="word">Grupo Wainer</div>
   <div class="sub">Portal de Marketing</div>
@@ -314,7 +314,7 @@ code.etqn.g{background:var(--ok-soft);color:var(--ok)} code.etqn.p{background:va
 
 <div class="app">
   <aside class="side" id="side">
-    <button class="logo" id="logo" type="button" aria-label="Ver a abertura de novo">
+    <button class="logo" id="logo" type="button" aria-label="Voltar ao Portal Wainer">
       <svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="40" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg>
       <span><b>Wainer</b><span>Marketing</span></span>
     </button>
@@ -2428,8 +2428,9 @@ intro.addEventListener('click', abrir);
 intro.addEventListener('keydown', e => { if (['Enter', ' ', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); abrir(); } });
 intro.addEventListener('wheel', e => { if (e.deltaY > 8 && estado === 'ready') abrir(); }, { passive: true });
 let ty = null; intro.addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true }); intro.addEventListener('touchend', e => { if (ty != null && ty - e.changedTouches[0].clientY > 30) abrir(); ty = null; }, { passive: true });
-$('#logo').addEventListener('click', rever);
-desenhar(); try { intro.focus({ preventScroll: true }); } catch (e) {}
+$('#logo').addEventListener('click', () => { location.href = '../'; });
+// portal: sem tela de entrada
+estado = 'open'; document.body.classList.add('open'); document.body.classList.remove('locked'); intro.hidden = true; intro.setAttribute('aria-hidden', 'true');
 
 /* ---------- início ---------- */
 definir('7d');
