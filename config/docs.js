@@ -47,7 +47,8 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td><code>financeiro</code>, <code>comercial</code>, <code>marketing</code>, <code>educacional</code>, <code>administrativo</code>, <code>integracoes</code></td><td>O setor inteiro, inclusive páginas futuras.</td></tr>
 <tr><td><code>educacional.academico</code></td><td>Painel Acadêmico e as tabelas acadêmicas.</td></tr>
 <tr><td><code>marketing.painel</code></td><td>Painel de Marketing (leitura e anotações).</td></tr>
-<tr><td><code>marketing.distribuicao</code></td><td>Alterar a distribuição de leads (página oculta no menu, só permissão).</td></tr>
+<tr><td><code>comercial.leads</code></td><td>Distribuição de leads (no Comercial; abre <code>marketing/?modulo=comercial</code>).</td></tr>
+<tr><td><code>comercial.leads_alterar</code></td><td>Alterar a distribuição de leads (página oculta no menu, só permissão). Substituiu <code>marketing.distribuicao</code>, que ainda é aceita.</td></tr>
 <tr><td><code>integracoes.mapa</code></td><td>Mapa de integrações e central de erros.</td></tr>
 <tr><td><code>integracoes.mapeamento</code></td><td>Aba Mapeamento (planilha INTEGRAÇÕES).</td></tr>
 <tr><td><code>config</code></td><td>Configurações gerais (usuários, grupos, documentação).</td></tr></table>
@@ -63,7 +64,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td><code>cursos</code>, <code>turmas</code>, <code>alunos</code>, <code>matriculas</code>, <code>movimentacoes</code>, <code>cronogramas</code>, <code>documentacao_moodle</code>, <code>engajamento_moodle</code></td><td>Espelho da planilha do CORA (colunas com o mesmo nome dos cabeçalhos).</td><td>Leitura com <code>educacional.academico</code>. Escrita só pelo n8n.</td></tr>
 <tr><td><code>mkt_espelho</code> (fonte, ordem, dados jsonb) + <code>mkt_espelho_meta</code></td><td>Espelho das 8 tabelas de dados do n8n do marketing: dia, painel, posts, redes, dispRes, artes, stories, dist.</td><td>Leitura com <code>marketing.painel</code>. Escrita pela função <code>mkt_espelho_substituir</code> (só service role).</td></tr>
 <tr><td><code>mkt_docs</code> (colecao, id, dados)</td><td>Anotações de campanha, observações e configurações do painel de marketing (substitui o banco do artefato).</td><td>Leitura e escrita com <code>marketing.painel</code>.</td></tr>
-<tr><td><code>mkt_pedidos</code></td><td>Pedidos de alteração da distribuição feitos no portal; o n8n repassa para a tabela <code>distribuicao_pedidos</code> do n8n e marca <code>enviado</code>.</td><td>Inserir/ler com <code>marketing.distribuicao</code>.</td></tr>
+<tr><td><code>mkt_pedidos</code></td><td>Pedidos de alteração da distribuição feitos no portal; o n8n repassa para a tabela <code>distribuicao_pedidos</code> do n8n e marca <code>enviado</code>.</td><td>Inserir/ler com <code>comercial.leads_alterar</code>.</td></tr>
 <tr><td><code>cora_integracoes</code> (id, ordem, dados) + <code>portal_sync_meta</code></td><td>Espelho da aba INTEGRAÇÕES (todas as colunas em jsonb, então colunas novas aparecem sozinhas).</td><td>Leitura com <code>integracoes.mapeamento</code>. Escrita por <code>cora_integracoes_substituir</code>.</td></tr>
 <tr><td><code>erros_automacoes</code>, <code>notificacoes</code></td><td>Já existiam (central de erros e avisos do CORA). O portal lê só por funções.</td><td>Sem acesso direto do navegador.</td></tr>
 </table>
@@ -167,6 +168,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td>11/12 14:47</td><td>Início pessoal com menu lateral, foto, atalhos e visualizações; setor, cargo e foto no cadastro.</td></tr>
 <tr><td>11/12 15:14</td><td>Integrações: aba Mapeamento ligada à planilha INTEGRAÇÕES; fluxo PORTAL · Mapeamento de integrações.</td></tr>
 <tr><td>11/12</td><td>Documentação técnica em Configurações gerais.</td></tr>
+<tr><td>11/12</td><td>Distribuição de leads saiu do Painel de Marketing e foi para o Comercial (mesmo código, <code>?modulo=comercial</code>).</td></tr>
 <tr><td>11/12</td><td>Bases de dados: todas as tabelas do Supabase no portal, organizadas como o CORA; views protegidas com security_invoker; mapeamento de integrações publicado.</td></tr>
 </table>`}
   ]

@@ -29,12 +29,16 @@ const icon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 /* Para adicionar uma página nova: inclua em "paginas" do setor com id "setor.pagina". */
 const SETORES = [
   {id:"financeiro", nome:"Financeiro", desc:"Cobranças, conciliação, contratos e recebimentos.", paginas:[]},
-  {id:"comercial", nome:"Comercial", desc:"Leads, funil de vendas e consultoras.", paginas:[]},
+  {id:"comercial", nome:"Comercial", desc:"Leads, funil de vendas e consultoras.", paginas:[
+    {id:"comercial.leads", nome:"Distribuição de leads", href:"marketing/?modulo=comercial", icon:"comercial",
+     desc:"Fila das consultoras, quem atende o quê, regras, prazo de posse, folgas e registro de entradas."},
+    {id:"comercial.leads_alterar", nome:"Alterar a distribuição de leads", oculta:true,
+     desc:"Permite mudar consultoras, pesos, regras, prazos e folgas da distribuição."}
+  ]},
   {id:"marketing", nome:"Marketing", desc:"Campanhas, redes sociais, RD e anúncios.", direto:"marketing.painel", paginas:[
     {id:"marketing.painel", nome:"Painel de Marketing", href:"marketing/", icon:"marketing",
-     desc:"Leads, vendas por canal, Meta Ads, Instagram, disparos, distribuição de leads e relatório do mês."},
-    {id:"marketing.distribuicao", nome:"Alterar a distribuição de leads", oculta:true,
-     desc:"Permite mudar consultoras, pesos, regras e prazos da distribuição no Painel de Marketing."}
+     desc:"Leads, vendas por canal, Meta Ads, Instagram, disparos e relatório do mês."}
+
   ]},
   {id:"educacional", nome:"Educacional", desc:"Turmas, alunos e acompanhamento acadêmico.", paginas:[
     {id:"educacional.academico", nome:"Painel Acadêmico", href:"academico/", icon:"chart",

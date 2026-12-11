@@ -3,6 +3,15 @@
 (function(){
 "use strict";
 const P = window.Portal, sb = P.sb;
+/* módulo: marketing (padrão) ou comercial (distribuição de leads) */
+window.__modulo = new URLSearchParams(location.search).get('modulo') === 'comercial' ? 'comercial' : 'marketing';
+document.addEventListener('DOMContentLoaded', () => {
+  if(window.__modulo !== 'comercial') return;
+  document.title = 'Distribuição de leads · Comercial · Wainer';
+  const n = document.getElementById('modnome'); if(n) n.textContent = 'Comercial';
+  const e = document.getElementById('eyebrow'); if(e) e.textContent = 'Comercial';
+  const v = document.querySelector('.foot .voltar'); if(v) v.setAttribute('href', '../#comercial');
+});
 const FONTE = { x1HlYDABzf4em5Wq:'dia', '6AJ7qAwVLqfNNclx':'painel', '7lrTrx2LGj4kmj42':'posts', IS8Snwma3O6DtTc4:'redes', BqR3x4Pa8iCFcFEv:'dispRes', PXy82qmVXZB4Jv5D:'artes', zovAO5vWsBkjLPK4:'stories', iapGh44atuGJMdFz:'dist' };
 const T_PED = 'keEDiSJLJVqRXtQL';
 const erro = (code, msg) => Object.assign(new Error(msg || code), {code});
@@ -10,12 +19,12 @@ const erro = (code, msg) => Object.assign(new Error(msg || code), {code});
 let sessao = null, eu = null;
 const pronto = (async () => {
   const {data:{session}} = await sb.auth.getSession();
-  if(!session){ location.replace('../?volta=' + encodeURIComponent('marketing/' + location.hash)); throw erro('sem_sessao'); }
+  if(!session){ location.replace('../?volta=' + encodeURIComponent('marketing/' + location.search + location.hash)); throw erro('sem_sessao'); }
   sessao = session;
   try{ eu = await P.eu(); }catch(_){ eu = null; }
   const perms = (eu && eu.ativo && eu.permissoes) || [];
-  window.__podeDist = P.tem(perms, 'marketing.distribuicao');
-  window.__podeVer = P.tem(perms, 'marketing.painel');
+  window.__podeDist = P.tem(perms, 'comercial.leads_alterar') || P.tem(perms, 'marketing.distribuicao');
+  window.__podeVer = window.__modulo === 'comercial' ? P.tem(perms, 'comercial.leads') : P.tem(perms, 'marketing.painel');
   return eu;
 })();
 

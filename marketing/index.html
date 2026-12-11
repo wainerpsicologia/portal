@@ -316,7 +316,7 @@ code.etqn.g{background:var(--ok-soft);color:var(--ok)} code.etqn.p{background:va
   <aside class="side" id="side">
     <button class="logo" id="logo" type="button" aria-label="Voltar ao Portal Wainer">
       <svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="40" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg>
-      <span><b>Wainer</b><span>Marketing</span></span>
+      <span><b>Wainer</b><span id="modnome">Marketing</span></span>
     </button>
     <nav class="nav" id="nav"></nav>
     <div class="foot" id="sidefoot"><a class="voltar" href="../">← Voltar ao Portal Wainer</a><button class="sair" id="btnSair" type="button">Sair</button><span>Dados do Pipedrive, Meta, Instagram, BotConversa e RD, atualizados pelo n8n a cada 10 minutos.</span></div>
@@ -423,7 +423,9 @@ const I = {
   ok: '<path d="M20 6L9 17l-5-5"/>', x: '<path d="M18 6L6 18M6 6l12 12"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>',
   lua: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', sol: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>'
 };
-const VIEWS = [
+const MODULO = window.__modulo || 'marketing';
+const DIST_IDS = ['consultoras', 'distribuicao'];
+const TODAS_VIEWS = [
   { id: 'visao', nome: 'Visão geral', ic: 'geral', grp: 'Resultados' },
   { id: 'comercial', nome: 'Leads para o comercial', ic: 'pessoas', grp: 'Resultados' },
   { id: 'mktvendas', nome: 'Vendas do marketing', ic: 'site', grp: 'Resultados' },
@@ -446,7 +448,9 @@ const VIEWS = [
   { id: 'observacoes', nome: 'Observações', ic: 'nota', grp: 'Aprendizados' },
   { id: 'catalogo', nome: 'Produtos e turmas', ic: 'lista', grp: 'Configuração' }
 ];
-let view = 'visao';
+/* No portal, a distribuição de leads fica no Comercial (marketing/?modulo=comercial) */
+const VIEWS = TODAS_VIEWS.filter(v => MODULO === 'comercial' ? DIST_IDS.includes(v.id) : !DIST_IDS.includes(v.id));
+let view = VIEWS[0].id;
 
 /* ---------- explicações dos dados (!) ---------- */
 let CTX = 'visao';
