@@ -12,7 +12,7 @@ async function telaPainel(m){
     const feitos = cr.filter(c => { const d = dataBR(c.DataEvento); return d && d < hoje; }).length;
     const pc = cr.length ? Math.round(feitos / cr.length * 100) : null;
     const prox = cal.filter(e => (e.IDTurma === t.IDTurma || String(e.IDTurmasVinculadas || "").split(/[,;]\s*/).includes(t.IDTurma)) && dataBR(e.DataEvento) >= hoje).sort((a, b) => dataBR(a.DataEvento) - dataBR(b.DataEvento))[0];
-    return '<div class="card" data-turma="' + esc(t.IDTurma) + '"><div class="sub">' + esc(t.IDCurso) + (t.Polo ? ' · ' + esc(t.Polo) : '') + '</div><h3>' + esc(t.NomeExibicao || t.NomeTurma || t.IDTurma) + '</h3>'
+    return '<div class="card" data-turma="' + esc(t.IDTurma) + '"><div class="sub">' + esc(cursoNome(t.IDCurso)) + (t.Polo ? ' · ' + esc(t.Polo) : '') + '</div><h3>' + esc(t.NomeExibicao || t.NomeTurma || t.IDTurma) + '</h3>'
       + '<div class="nums"><div><b>' + (rr.Ativa || 0) + '</b>ativos</div><div><b>' + (rr.Trancada || 0) + '</b>trancados</div><div><b>' + (rr.Cancelada || 0) + '</b>cancelados</div>' + (rr["Concluída"] ? '<div><b>' + rr["Concluída"] + '</b>concluídos</div>' : '') + '</div>'
       + (pc !== null ? '<div class="hint">Cronograma: ' + feitos + ' de ' + cr.length + ' (' + pc + '%)</div><div class="barra"><i style="width:' + pc + '%;background:var(--accent)"></i></div>' : '<div class="hint">Sem cronograma no CORA</div>')
       + (prox ? '<div class="prox">' + esc(prox.TituloEvento || prox.TipoEvento || "Evento") + '<span>Próximo: ' + fds(prox.DataEvento) + (prox.HoraInicio ? ' às ' + esc(prox.HoraInicio) : '') + (prox.Professor ? ' · ' + esc(prox.Professor) : '') + '</span></div>' : '') + '</div>';
@@ -26,7 +26,7 @@ async function telaTurmas(m){
   l.sort((a, b) => (dataBR(b.DataInicio) || 0) - (dataBR(a.DataInicio) || 0));
   LISTA = l; ABRIR = t => fichaTurma(t.IDTurma);
   m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar turma, curso, professor" value="' + esc(st.q) + '">' + selecao("sit", "Situação", unicos(turmas, "SituacaoTurma"), sit) + selecao("curso", "Curso", unicos(turmas, "IDCurso"), st.f.curso) + selecao("polo", "Polo", unicos(turmas, "Polo"), st.f.polo) + '<span class="hint">' + l.length + ' turmas</span></div>'
-    + tabelaHtml([["Turma", t => '<b>' + esc(t.NomeExibicao || t.NomeTurma || t.IDTurma) + '</b><div class="hint">' + esc(t.IDTurma) + '</div>'], ["Curso", t => esc(t.IDCurso)], ["Polo", t => esc(t.Polo || "—")], ["Situação", t => pill(t.SituacaoTurma)], ["Início", t => fds(t.DataInicio)], ["Fim", t => fds(t.DataFim)], ["Ativos", t => ativos(r, t.IDTurma), 1]], l);
+    + tabelaHtml([["Turma", t => '<b>' + esc(t.NomeExibicao || t.NomeTurma || t.IDTurma) + '</b>'], ["Curso", t => esc(cursoNome(t.IDCurso))], ["Polo", t => esc(t.Polo || "—")], ["Situação", t => pill(t.SituacaoTurma)], ["Início", t => fds(t.DataInicio)], ["Fim", t => fds(t.DataFim)], ["Ativos", t => ativos(r, t.IDTurma), 1]], l);
 }
 async function fichaTurma(id){
   const [turmas, crono, cal, ed, coortes] = await Promise.all([tabela("turmas"), tabela("cronogramas"), aba("CALENDARIO_GERAL"), aba("EDIÇÕES"), aba("COORTES_MOODLE")]);
@@ -39,14 +39,14 @@ async function fichaTurma(id){
   if(cr.length) extra += '<h2 class="sec">Cronograma (' + cr.length + ')</h2>' + tabelaHtml([["#", c => esc(c.Ordem || "")], ["Data", c => fds(c.DataEvento) + (c.HoraInicio ? ' ' + esc(c.HoraInicio) : '')], ["Disciplina", c => esc(c.NomeDisciplina || "")], ["Tipo", c => esc(c.TipoAula || c.TipoConteudo || "")], ["Professores", c => esc(c.Professores || "")]], cr, c => { const d = dataBR(c.DataEvento); return d && d < hoje ? "passado" : ""; });
   if(evs.length) extra += '<h2 class="sec">Próximos eventos</h2>' + tabelaHtml([["Data", x => fds(x.DataEvento) + (x.HoraInicio ? ' ' + esc(x.HoraInicio) : '')], ["Evento", x => esc(x.TituloEvento || x.TipoEvento || "")], ["Professor", x => esc(x.Professor || "")], ["Suporte", x => esc(x.Suporte || "")]], evs);
   if(co.length) extra += '<h2 class="sec">Coortes no Moodle</h2><div class="chips">' + co.map(x => pill(x.NomeCoorte + " · " + (x.QtdMembros || 0) + " membros")).join("") + '</div>';
-  ficha(t.NomeExibicao || t.NomeTurma || id, id + " · " + cursoNome(t.IDCurso), [["Situação", t.SituacaoTurma], ["Curso", t.IDCurso], ["Edição", t.IDEdicao], ["Polo", t.Polo], ["Início", fds(t.DataInicio)], ["Fim", fds(t.DataFim)], ["Professores", t.Professores], ["CNPJ", t.CNPJ], ["Total de matrículas (edição)", e && e.H_TotalMatriculas]], extra);
+  ficha(t.NomeExibicao || t.NomeTurma || id, cursoNome(t.IDCurso), [["Situação", t.SituacaoTurma], ["Curso", cursoNome(t.IDCurso)], ["Edição", e && e.NomeEdicao], ["Polo", t.Polo], ["Início", fds(t.DataInicio)], ["Fim", fds(t.DataFim)], ["Professores", t.Professores], ["CNPJ", t.CNPJ], ["Total de matrículas (edição)", e && e.H_TotalMatriculas]], extra);
 }
 async function telaCursos(m){
   const [cursos, turmas] = await Promise.all([tabela("cursos", "NomeCurso"), tabela("turmas")]);
   let l = cursos.filter(c => (!st.f.cat || c.CategoriaCurso === st.f.cat) && (!st.f.sit || c.Situacao === st.f.sit) && busca(c, st.q));
   LISTA = l; ABRIR = c => fichaCurso(c.IDCurso);
   m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar curso" value="' + esc(st.q) + '">' + selecao("cat", "Categoria", unicos(cursos, "CategoriaCurso"), st.f.cat) + selecao("sit", "Situação", unicos(cursos, "Situacao"), st.f.sit) + '<span class="hint">' + l.length + ' cursos</span></div>'
-    + tabelaHtml([["Curso", c => '<b>' + esc(c.NomeCurso) + '</b><div class="hint">' + esc(c.IDCurso) + '</div>'], ["Categoria", c => esc(c.CategoriaCurso || "")], ["Modelo de acesso", c => esc(c.ModeloAcesso || "")], ["Tempo de acesso", c => esc(c.TempoAcesso || "")], ["Situação", c => pill(c.Situacao)], ["Turmas", c => turmas.filter(t => t.IDCurso === c.IDCurso).length, 1], ["Em andamento", c => turmas.filter(t => t.IDCurso === c.IDCurso && emAndamento(t)).length, 1]], l);
+    + tabelaHtml([["Curso", c => '<b>' + esc(c.NomeCurso) + '</b>' + (c.NomeCurto && c.NomeCurto !== c.NomeCurso ? '<div class="hint">' + esc(c.NomeCurto) + '</div>' : '')], ["Categoria", c => esc(c.CategoriaCurso || "")], ["Modelo de acesso", c => esc(c.ModeloAcesso || "")], ["Tempo de acesso", c => esc(c.TempoAcesso || "")], ["Situação", c => pill(c.Situacao)], ["Turmas", c => turmas.filter(t => t.IDCurso === c.IDCurso).length, 1], ["Em andamento", c => turmas.filter(t => t.IDCurso === c.IDCurso && emAndamento(t)).length, 1]], l);
 }
 async function fichaCurso(id){
   const [cursos, turmas, cat] = await Promise.all([tabela("cursos"), tabela("turmas"), aba("CATALOGO_DISCIPLINAS")]);
@@ -55,14 +55,14 @@ async function fichaCurso(id){
   const ds = cat.filter(x => x.IDCurso === id);
   let extra = '<h2 class="sec">Turmas (' + ts.length + ')</h2>' + (ts.length ? '<div class="chips">' + ts.map(t => '<button class="chip" type="button" data-turma="' + esc(t.IDTurma) + '">' + esc(t.NomeExibicao || t.IDTurma) + ' · ' + esc(t.SituacaoTurma || "") + '</button>').join("") + '</div>' : '<p class="hint">Nenhuma turma.</p>');
   if(ds.length) extra += '<h2 class="sec">Disciplinas no catálogo (' + ds.length + ')</h2>' + tabelaHtml([["Disciplina", x => esc(x.Disciplina)], ["Categoria", x => esc(x.Categoria || "")], ["Edições", x => esc(x.EdicoesObservadas || "")], ["Produção", x => pill(x.SituacaoProducao)]], ds);
-  ficha(c.NomeCurso || id, id, [["Nome curto", c.NomeCurto], ["Categoria", c.CategoriaCurso], ["Modelo de acesso", c.ModeloAcesso], ["Tempo de acesso", c.TempoAcesso], ["Tempo para certificação", c.TempoCertificacao], ["Situação", c.Situacao]], extra);
+  ficha(c.NomeCurso || id, c.CategoriaCurso || "", [["Nome curto", c.NomeCurto], ["Categoria", c.CategoriaCurso], ["Modelo de acesso", c.ModeloAcesso], ["Tempo de acesso", c.TempoAcesso], ["Tempo para certificação", c.TempoCertificacao], ["Situação", c.Situacao]], extra);
 }
 async function telaCatalogo(m){
   const cat = await aba("CATALOGO_DISCIPLINAS");
   let l = cat.filter(x => (!st.f.curso || x.IDCurso === st.f.curso) && (!st.f.cat || x.Categoria === st.f.cat) && (!st.f.tipo || x.TipoProduto === st.f.tipo) && busca(x, st.q));
-  LISTA = l; ABRIR = x => ficha(x.Disciplina, x.IDDisciplinaBase + " · " + x.IDCurso, Object.entries(x));
+  LISTA = l; ABRIR = x => ficha(x.Disciplina, cursoNome(x.IDCurso), camposCora(x));
   m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar disciplina" value="' + esc(st.q) + '">' + selecao("curso", "Curso", unicos(cat, "IDCurso"), st.f.curso) + selecao("cat", "Categoria", unicos(cat, "Categoria"), st.f.cat) + selecao("tipo", "Produto", unicos(cat, "TipoProduto"), st.f.tipo) + '<span class="hint">' + l.length + ' disciplinas</span></div>'
-    + tabelaHtml([["Disciplina", x => '<b>' + esc(x.Disciplina) + '</b>'], ["Curso", x => esc(x.IDCurso)], ["Categoria", x => esc(x.Categoria || "")], ["Abrangência", x => esc(x.AbrangenciaObservada || "")], ["Edições", x => esc(x.EdicoesObservadas || "")], ["Produção", x => pill(x.SituacaoProducao)]], l);
+    + tabelaHtml([["Disciplina", x => '<b>' + esc(x.Disciplina) + '</b>'], ["Curso", x => esc(cursoNome(x.IDCurso))], ["Categoria", x => esc(x.Categoria || "")], ["Abrangência", x => esc(x.AbrangenciaObservada || "")], ["Edições", x => esc(x.EdicoesObservadas || "")], ["Produção", x => pill(x.SituacaoProducao)]], l);
 }
 async function telaCronogramas(m){
   const [turmas, crono] = await Promise.all([tabela("turmas"), tabela("cronogramas")]);
@@ -70,7 +70,7 @@ async function telaCronogramas(m){
   const opts = turmas.filter(t => comCrono.includes(t.IDTurma)).sort((a, b) => (emAndamento(b) - emAndamento(a)) || String(a.NomeExibicao).localeCompare(String(b.NomeExibicao)));
   if(!st.turma || !comCrono.includes(st.turma)) st.turma = (opts[0] || {}).IDTurma;
   const cr = crono.filter(c => c.IDTurma === st.turma && busca(c, st.q)).sort((a, b) => (dataBR(a.DataEvento) || 0) - (dataBR(b.DataEvento) || 0) || (+a.Ordem || 0) - (+b.Ordem || 0));
-  LISTA = cr; ABRIR = c => ficha(c.NomeDisciplina || "Aula", (c.IDTurma || "") + " · " + fds(c.DataEvento), Object.entries(c).filter(([k]) => !/updated_at|chave/.test(k)));
+  LISTA = cr; ABRIR = c => ficha(c.NomeDisciplina || "Aula", turmaNome(c.IDTurma) + " · " + fds(c.DataEvento), camposCora(c));
   const feitos = cr.filter(c => { const d = dataBR(c.DataEvento); return d && d < hoje; }).length;
   m.innerHTML += '<div class="bar"><select class="sel" data-turma-sel="1" style="max-width:420px">' + opts.map(t => '<option value="' + esc(t.IDTurma) + '"' + (t.IDTurma === st.turma ? " selected" : "") + '>' + esc((t.NomeExibicao || t.IDTurma) + (emAndamento(t) ? "" : " (" + (t.SituacaoTurma || "") + ")")) + '</option>').join("") + '</select><input type="search" id="q" placeholder="Buscar disciplina ou professor" value="' + esc(st.q) + '"><span class="hint">' + feitos + ' de ' + cr.length + ' já realizadas</span></div>'
     + tabelaHtml([["#", c => esc(c.Ordem || "")], ["Data", c => fds(c.DataEvento)], ["Horário", c => esc([c.HoraInicio, c.HoraFim].filter(Boolean).join(" – "))], ["Disciplina", c => '<b>' + esc(c.NomeDisciplina || "") + '</b>'], ["Tipo", c => esc(c.TipoAula || c.TipoConteudo || "")], ["Modalidade", c => esc(c.Modalidade || "")], ["Professores", c => esc(c.Professores || "")]], cr, c => { const d = dataBR(c.DataEvento); return d && d < hoje ? "passado" : ""; });
@@ -99,7 +99,7 @@ async function telaAgenda(m){
   m.innerHTML += h + '</div>';
 }
 function fichaEvento(e){
-  ficha(e.TituloEvento || e.TipoEvento || "Evento", fds(e.DataEvento) + (e.HoraInicio ? " · " + e.HoraInicio + (e.HoraFim ? "–" + e.HoraFim : "") : ""), [["Tipo", e.TipoEvento], ["Curso", e.IDCurso], ["Turma", e.IDTurma ? turmaNome(e.IDTurma) + " (" + e.IDTurma + ")" : ""], ["Turmas vinculadas", e.IDTurmasVinculadas], ["Professor", e.Professor], ["Orientações ao professor", e.OrientacoesProfessor], ["Suporte", e.Suporte], ["Plantão", [e.PlantaoInicio, e.PlantaoFim].filter(Boolean).join(" às ")], ["Modalidade", e.Modalidade], ["Link do Zoom", e.LinkZoom && /^https?:/.test(e.LinkZoom) ? '<a href="' + esc(e.LinkZoom) + '" target="_blank" rel="noopener">abrir ↗</a>' : e.LinkZoom, !!(e.LinkZoom && /^https?:/.test(e.LinkZoom))], ["Informações gerais", e.InformacoesGerais], ["Situação", e.StatusEvento], ["Lembrete antecipado", e.LembreteAntecipado], ["Lembrete de véspera", e.LembreteVespera], ["Pesquisa de satisfação", e.PesquisaSatisfacao], ["Gravação no Moodle", e.GravacaoMoodle]]);
+  ficha(e.TituloEvento || e.TipoEvento || "Evento", fds(e.DataEvento) + (e.HoraInicio ? " · " + e.HoraInicio + (e.HoraFim ? "–" + e.HoraFim : "") : ""), [["Tipo", e.TipoEvento], ["Curso", cursoNome(e.IDCurso)], ["Turma", e.IDTurma ? turmaNome(e.IDTurma) : ""], ["Turmas vinculadas", e.IDTurmasVinculadas ? String(e.IDTurmasVinculadas).split(/[,;]\s*/).map(turmaNome).join(", ") : ""], ["Professor", e.Professor], ["Orientações ao professor", e.OrientacoesProfessor], ["Suporte", e.Suporte], ["Plantão", [e.PlantaoInicio, e.PlantaoFim].filter(Boolean).join(" às ")], ["Modalidade", e.Modalidade], ["Link do Zoom", e.LinkZoom && /^https?:/.test(e.LinkZoom) ? '<a href="' + esc(e.LinkZoom) + '" target="_blank" rel="noopener">abrir ↗</a>' : e.LinkZoom, !!(e.LinkZoom && /^https?:/.test(e.LinkZoom))], ["Informações gerais", e.InformacoesGerais], ["Situação", e.StatusEvento], ["Lembrete antecipado", e.LembreteAntecipado], ["Lembrete de véspera", e.LembreteVespera], ["Pesquisa de satisfação", e.PesquisaSatisfacao], ["Gravação no Moodle", e.GravacaoMoodle]]);
 }
 async function telaProfessores(m){
   const [prof, {data: cont}] = await Promise.all([aba("PROFESSORES"), sb.rpc("cora_professores")]);
@@ -108,8 +108,8 @@ async function telaProfessores(m){
   let l = prof.map(p => Object.assign({}, p, C[p.IDAluno] || {})).filter(p => (!st.f.ativo || (st.f.ativo === "Ativos" ? /verdadeiro|true|sim/i.test(p.AtivoProfessor) : !/verdadeiro|true|sim/i.test(p.AtivoProfessor))) && busca(p, st.q));
   l.sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
   LISTA = l; ABRIR = p => { const ds = ped.filter(x => String(x.IDProfessores || "").includes(p.IDAluno) || (p.nome && norm(x.Professores).includes(norm(p.nome).split(" ")[0]) && norm(x.Professores).includes(norm(p.nome).split(" ").slice(-1)[0])));
-    ficha(p.nome || p.IDAluno, "Professor · ID " + p.IDAluno, [["E-mail", p.email], ["Telefone", p.telefone], ["Cidade", p.cidade], ["Naturalidade", p.Naturalidade], ["Titulação", p.ProfissaoTitulacao], ["Ativo", /verdadeiro|true|sim/i.test(p.AtivoProfessor) ? "Sim" : "Não"], ["Cadastro", p.DataCadastroProfessor], ["Observações", p.ObservacoesProfessor]],
-      ds.length ? '<h2 class="sec">Disciplinas no pedagógico (' + ds.length + ')</h2>' + tabelaHtml([["Disciplina", x => esc(x["Nome Disciplina/Atividade"] || "")], ["Curso", x => esc(x.IDCurso || "")], ["Status", x => pill(x["StatusDisciplina/Atividade"])], ["Lançamento", x => esc(x.DataLancamento || "")]], ds) : ""); };
+    ficha(p.nome || "Professor", "Professor", [["E-mail", p.email], ["Telefone", p.telefone], ["Cidade", p.cidade], ["Naturalidade", p.Naturalidade], ["Titulação", p.ProfissaoTitulacao], ["Ativo", /verdadeiro|true|sim/i.test(p.AtivoProfessor) ? "Sim" : "Não"], ["Cadastro", p.DataCadastroProfessor], ["Observações", p.ObservacoesProfessor]],
+      ds.length ? '<h2 class="sec">Disciplinas no pedagógico (' + ds.length + ')</h2>' + tabelaHtml([["Disciplina", x => esc(x["Nome Disciplina/Atividade"] || "")], ["Curso", x => esc(cursoNome(x.IDCurso) || "")], ["Status", x => pill(x["StatusDisciplina/Atividade"])], ["Lançamento", x => esc(x.DataLancamento || "")]], ds) : ""); };
   m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar professor" value="' + esc(st.q) + '">' + selecao("ativo", "Situação", ["Ativos", "Inativos"], st.f.ativo) + '<span class="hint">' + l.length + ' professores</span></div>'
     + tabelaHtml([["Professor", p => '<b>' + esc(p.nome || "(sem nome no cadastro)") + '</b><div class="hint">ID ' + esc(p.IDAluno) + '</div>'], ["E-mail", p => esc(p.email || "")], ["Telefone", p => esc(p.telefone || "")], ["Titulação", p => esc(p.ProfissaoTitulacao || "")], ["Ativo", p => /verdadeiro|true|sim/i.test(p.AtivoProfessor) ? pill("Ativo") : pill("Inativo")]], l);
 }
@@ -122,14 +122,14 @@ async function fichaPedagogico(x){
   if(gs.length) extra += '<h2 class="sec">Gravações (' + gs.length + ')</h2>' + tabelaHtml([["Data", g => esc(g.Data || "")], ["Turno", g => esc(g.Turno || "")], ["Modalidade", g => esc(g.Modalidade || "")], ["Status", g => pill(g.Status)], ["Observações", g => esc(g.Observacoes || "")]], gs);
   if(rs.length) extra += '<h2 class="sec">Registros do projeto (' + rs.length + ')</h2>' + tabelaHtml([["Data", r => esc(r.Data || "")], ["Tipo", r => esc(r.Tipo || "")], ["Autor", r => esc(r.Autor || "")], ["Texto", r => esc(r.Texto || "")]], rs);
   const lk = v => v && /^https?:/.test(v) ? '<a href="' + esc(v) + '" target="_blank" rel="noopener">abrir ↗</a>' : null;
-  ficha(x[NOME_DISC] || x.IDPedagogico, x.IDPedagogico + " · " + (x.Cursos || x.IDCurso || ""), Object.entries(x).filter(([k, v]) => v && !/^(AbaOrigem|LinhaOrigem)$/.test(k)).map(([k, v]) => lk(v) ? [k, lk(v), true] : [k, v]), extra);
+  ficha(x[NOME_DISC] || "Disciplina", x.Cursos || cursoNome(x.IDCurso) || "", camposCora(x), extra);
 }
 async function telaPedagogico(m){
   const ped = await aba("PEDAGOGICO");
   let l = ped.filter(x => (!st.f.curso || x.IDCurso === st.f.curso) && (!st.f.status || x[STATUS_DISC] === st.f.status) && (!st.f.tipo || x.TipoProduto === st.f.tipo) && busca(x, st.q));
   LISTA = l; ABRIR = fichaPedagogico;
   m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar disciplina, professor, módulo" value="' + esc(st.q) + '">' + selecao("curso", "Curso", unicos(ped, "IDCurso"), st.f.curso) + selecao("status", "Status", unicos(ped, STATUS_DISC), st.f.status) + selecao("tipo", "Produto", unicos(ped, "TipoProduto"), st.f.tipo) + '<span class="hint">' + l.length + ' disciplinas e atividades</span></div>'
-    + tabelaHtml([["Disciplina / atividade", x => '<b>' + esc(x[NOME_DISC] || "") + '</b><div class="hint">' + esc(x.Modulo || "") + '</div>'], ["Curso", x => esc(x.IDCurso || "")], ["Ordem", x => esc(x.OrdemCronograma || ""), 1], ["Professores", x => esc(x.Professores || "")], ["Status", x => pill(x[STATUS_DISC])], ["Prazo", x => esc(x.PrazoProducao || "")], ["Lançamento", x => esc(x.DataLancamento || "")]], l);
+    + tabelaHtml([["Disciplina / atividade", x => '<b>' + esc(x[NOME_DISC] || "") + '</b><div class="hint">' + esc(x.Modulo || "") + '</div>'], ["Curso", x => esc(cursoNome(x.IDCurso) || "")], ["Ordem", x => esc(x.OrdemCronograma || ""), 1], ["Professores", x => esc(x.Professores || "")], ["Status", x => pill(x[STATUS_DISC])], ["Prazo", x => esc(x.PrazoProducao || "")], ["Lançamento", x => esc(x.DataLancamento || "")]], l);
 }
 /* produção: etapa atual = primeira etapa do tipo de produto cuja coluna de conclusão está vazia */
 async function etapasDe(){
@@ -148,8 +148,8 @@ const CORES = ["#21776a", "#9ed86b", "#f1ab55", "#d77966", "#5b8fa8", "#3f7f2a",
 async function telaProducao(m){
   const {porTipo, itens} = await etapasDe();
   const tipos = Object.keys(porTipo); if(!st.tipo || !porTipo[st.tipo]) st.tipo = tipos.includes("Pós-Graduação") ? "Pós-Graduação" : tipos[0];
-  const et = porTipo[st.tipo]; const its = itens.filter(i => i.x.TipoProduto === st.tipo && busca(i.x, st.q));
-  const porCurso = {}; its.forEach(i => (porCurso[i.x.Cursos || i.x.IDCurso] = porCurso[i.x.Cursos || i.x.IDCurso] || []).push(i));
+  const et = porTipo[st.tipo]; if(!et){ m.innerHTML += '<div class="vazio-grande"><b>Sem etapas de produção</b><span>A aba ETAPAS_PRODUCAO do CORA ainda não foi lida.</span></div>'; return; } const its = itens.filter(i => i.x.TipoProduto === st.tipo && busca(i.x, st.q));
+  const porCurso = {}; its.forEach(i => (porCurso[i.x.Cursos || cursoNome(i.x.IDCurso)] = porCurso[i.x.Cursos || cursoNome(i.x.IDCurso)] || []).push(i));
   let h = '<div class="bar">' + tipos.map(t => '<button class="chip" type="button" data-tipo="' + esc(t) + '" aria-pressed="' + (t === st.tipo) + '">' + esc(t) + '</button>').join("") + '<input type="search" id="q" placeholder="Buscar disciplina ou professor" value="' + esc(st.q) + '"></div>'
     + '<div class="leg">' + et.map((e, k) => '<span><i style="background:' + CORES[k % CORES.length] + '"></i>' + esc(e.Etapa) + '</span>').join("") + '<span><i style="background:var(--line-strong)"></i>Concluídas</span></div><div class="prod">';
   h += Object.entries(porCurso).sort((a, b) => b[1].length - a[1].length).map(([curso, l]) => {
@@ -162,12 +162,12 @@ async function telaProducao(m){
 async function telaKanban(m){
   const {porTipo, itens} = await etapasDe();
   const tipos = Object.keys(porTipo); if(!st.tipo || !porTipo[st.tipo]) st.tipo = tipos.includes("Pós-Graduação") ? "Pós-Graduação" : tipos[0];
-  const et = porTipo[st.tipo]; const its = itens.filter(i => i.x.TipoProduto === st.tipo && !i.concluida && (!st.f.curso || i.x.IDCurso === st.f.curso) && busca(i.x, st.q));
+  const et = porTipo[st.tipo]; if(!et){ m.innerHTML += '<div class="vazio-grande"><b>Sem etapas de produção</b><span>A aba ETAPAS_PRODUCAO do CORA ainda não foi lida.</span></div>'; return; } const its = itens.filter(i => i.x.TipoProduto === st.tipo && !i.concluida && (!st.f.curso || i.x.IDCurso === st.f.curso) && busca(i.x, st.q));
   LISTA = its.map(i => i.x); ABRIR = fichaPedagogico;
   let h = '<div class="bar">' + tipos.map(t => '<button class="chip" type="button" data-tipo="' + esc(t) + '" aria-pressed="' + (t === st.tipo) + '">' + esc(t) + '</button>').join("") + selecao("curso", "Curso", unicos(itens.filter(i => i.x.TipoProduto === st.tipo).map(i => i.x), "IDCurso"), st.f.curso) + '<input type="search" id="q" placeholder="Buscar" value="' + esc(st.q) + '"></div><div class="kb">';
   h += et.map(e => { const l = its.filter(i => i.atual.IDEtapa === e.IDEtapa);
     return '<div class="col"><h3>' + esc(e.Etapa) + '<span>' + l.length + '</span></h3><div class="hint" style="margin:-4px 4px 4px">' + esc(e.ResponsavelPadrao || "") + '</div>' + l.map(i => { const pz = dataBR(i.x.PrazoProducao || i.x.PrazoEntregaMateriais); const atraso = pz && pz < hoje;
-      return '<div class="kc' + (atraso ? ' atraso' : '') + '" data-i="' + LISTA.indexOf(i.x) + '"><b>' + esc(i.x[NOME_DISC] || i.x.IDPedagogico) + '</b><span>' + esc(i.x.IDCurso || "") + (i.x.Professores ? ' · ' + esc(i.x.Professores) : '') + '</span>' + (pz ? '<span' + (atraso ? ' style="color:var(--rose)"' : '') + '>Prazo ' + fd(pz) + (atraso ? ' · atrasado' : '') + '</span>' : '') + '</div>'; }).join("") + '</div>'; }).join("");
+      return '<div class="kc' + (atraso ? ' atraso' : '') + '" data-i="' + LISTA.indexOf(i.x) + '"><b>' + esc(i.x[NOME_DISC] || i.x.IDPedagogico) + '</b><span>' + esc(cursoNome(i.x.IDCurso) || "") + (i.x.Professores ? ' · ' + esc(i.x.Professores) : '') + '</span>' + (pz ? '<span' + (atraso ? ' style="color:var(--rose)"' : '') + '>Prazo ' + fd(pz) + (atraso ? ' · atrasado' : '') + '</span>' : '') + '</div>'; }).join("") + '</div>'; }).join("");
   m.innerHTML += h + '</div><p class="hint" style="margin-top:8px">Somente leitura: para avançar uma etapa, use o CORA por enquanto.</p>';
 }
 

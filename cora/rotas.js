@@ -17,6 +17,7 @@ async function render(manterBusca){
   m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#educacional">Educacional</a><span>›</span><span>' + esc(sec.nome) + '</span></nav><h1>' + esc(nome) + '</h1><p>' + esc(DESC[sec.id] || "") + '</p>'
     + '<div class="aviso"><b>Somente leitura.</b> Cadastros e alterações continuam sendo feitos no CORA enquanto o portal é testado.</div>';
   const pos = $("q") ? $("q").selectionStart : null;
+  try{ await Promise.all([tabela("turmas"), tabela("cursos")]); }catch(_){}
   try{ await TELAS[tela](m); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
   const q = $("q"); if(q){ if(manterBusca){ q.focus(); if(pos !== null) q.setSelectionRange(pos, pos); } q.addEventListener("input", () => { clearTimeout(render.t); render.t = setTimeout(() => { st.q = q.value; render(true); }, 250); }); }
 }
@@ -29,7 +30,7 @@ document.addEventListener("click", e => {
   const tu = e.target.closest("[data-turma]"); if(tu){ if($("dlg").open) $("dlg").close(); fichaTurma(tu.dataset.turma); return; }
   const ev = e.target.closest("[data-ev]"); if(ev){ const x = (D["aba:CALENDARIO_GERAL"] || []).find(y => y.IDEvento === ev.dataset.ev); if(x) fichaEvento(x); return; }
   const dia = e.target.closest("[data-dia]"); if(dia){ const d = new Date(dia.dataset.dia); const l = LISTA.filter(x => { const dd = dataBR(x.DataEvento); return dd && dd.toDateString() === d.toDateString(); });
-    ficha(d.toLocaleDateString("pt-BR", {weekday: "long", day: "numeric", month: "long"}), l.length + " eventos", [], tabelaHtml([["Hora", x => esc(x.HoraInicio || "")], ["Evento", x => esc(x.TituloEvento || x.TipoEvento || "")], ["Turma", x => esc(x.IDTurma || "")], ["Professor", x => esc(x.Professor || "")]], l)); return; }
+    ficha(d.toLocaleDateString("pt-BR", {weekday: "long", day: "numeric", month: "long"}), l.length + " eventos", [], tabelaHtml([["Hora", x => esc(x.HoraInicio || "")], ["Evento", x => esc(x.TituloEvento || x.TipoEvento || "")], ["Turma", x => esc(turmaNome(x.IDTurma) || "")], ["Professor", x => esc(x.Professor || "")]], l)); return; }
   const mb = e.target.closest("[data-mes]"); if(mb){ const n = +mb.dataset.mes; st.mes = n === 0 ? new Date(hoje.getFullYear(), hoje.getMonth(), 1) : new Date(st.mes.getFullYear(), st.mes.getMonth() + n, 1); render(true); return; }
   const tp = e.target.closest("[data-tipo]"); if(tp){ st.tipo = tp.dataset.tipo; st.f.curso = ""; render(true); return; }
   const kc = e.target.closest(".kc"); if(kc){ ABRIR(LISTA[+kc.dataset.i]); return; }

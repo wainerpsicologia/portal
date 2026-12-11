@@ -7,24 +7,24 @@ async function telaEmails(m){
   const abertos = erros.filter(e => !e.resolvido || /^(false|não|nao)$/i.test(String(e.resolvido)));
   const ver = st.filtro === "erros" ? "erros" : "envios";
   m.innerHTML += kpis([{n: "Enviados no mês", v: envios.filter(e => (e.criado_em || "") >= ini).length, filtro: null}, {n: "Enviados (total)", v: envios.length, filtro: null}, {n: "Erros sem resolver", v: abertos.length, filtro: "erros", tom: abertos.length ? "mau" : "ok"}])
-    + '<div class="dois">' + barras("Envios por modelo", contar(envios, e => e.id_modelo), 8) + barras("Envios por curso", contar(envios, e => e.id_curso), 8) + '</div>';
+    + '<div class="dois">' + barras("Envios por modelo", contar(envios, e => e.id_modelo), 8) + barras("Envios por curso", contar(envios, e => cursoNome(e.id_curso)), 8) + '</div>';
   if(ver === "erros"){
-    const lista = abertos.filter(e => busca(e, st.q)); LISTA = lista; ABRIR = e => ficha("Erro de envio", fds(e.ocorrido_em), Object.entries(e));
+    const lista = abertos.filter(e => busca(e, st.q)); LISTA = lista; ABRIR = e => ficha("Erro de envio", fds(e.ocorrido_em), camposCora(e));
     m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar e-mail ou erro" value="' + esc(st.q) + '"><button class="chip" type="button" data-filtro="">← Ver envios</button><span class="hint">' + lista.length + ' erros sem resolver</span></div>'
       + tabelaHtml([["Quando", e => fds(e.ocorrido_em)], ["Etapa", e => esc(e.etapa || "")], ["E-mail", e => esc(e.email_aluno || "")], ["Modelo", e => esc(e.id_modelo || "")], ["Erro", e => esc(String(e.mensagem_erro || "").slice(0, 140))]], lista);
     return;
   }
   const lista = envios.filter(e => (!st.f.modelo || e.id_modelo === st.f.modelo) && (!st.f.status || e.status === st.f.status) && busca(e, st.q));
-  LISTA = lista; ABRIR = e => e.id_aluno ? fichaAluno(e.id_aluno) : ficha(e.nome_aluno || "Envio", fds(e.criado_em), Object.entries(e));
+  LISTA = lista; ABRIR = e => e.id_aluno ? fichaAluno(e.id_aluno) : ficha(e.nome_aluno || "Envio", fds(e.criado_em), camposCora(e));
   m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar aluno ou e-mail" value="' + esc(st.q) + '">' + selecao("modelo", "Modelo", unicos(envios, "id_modelo"), st.f.modelo) + selecao("status", "Situação", unicos(envios, "status"), st.f.status) + '<span class="hint">' + lista.length + ' envios</span></div>'
-    + tabelaHtml([["Quando", e => fds(e.criado_em)], ["Aluno", e => '<b>' + esc(e.nome_aluno || "") + '</b><div class="hint">' + esc(e.email_aluno || "") + '</div>'], ["Modelo", e => esc(e.id_modelo || "")], ["Curso", e => esc(e.id_curso || "")], ["Situação", e => pill(e.status)], ["Código do laboratório", e => esc(e.codigo_laboratorio || "")]], lista);
+    + tabelaHtml([["Quando", e => fds(e.criado_em)], ["Aluno", e => '<b>' + esc(e.nome_aluno || "") + '</b><div class="hint">' + esc(e.email_aluno || "") + '</div>'], ["Modelo", e => esc(e.id_modelo || "")], ["Curso", e => esc(cursoNome(e.id_curso) || "")], ["Situação", e => pill(e.status)], ["Código do laboratório", e => esc(e.codigo_laboratorio || "")]], lista);
 }
 
 async function telaZapsign(m){
   const l = await todas("documentos_legais", 'IDDocumento,IDAluno,TipoDocumento,Status,NomeContratante,EmailContratante,SolicitadoPor,DataSolicitacao,DataEnvio,DataAssinaturaAluno,DataConclusao,LinkPDFAssinado,LinkDocumentoZapsign,Erro', x => x.order("DataSolicitacao", {ascending: false}));
   const cont = contar(l, x => x.Status);
   const lista = l.filter(x => (!st.filtro || x.Status === st.filtro) && busca(x, st.q));
-  LISTA = lista; ABRIR = x => x.IDAluno ? fichaAluno(x.IDAluno) : ficha(x.NomeContratante || x.IDDocumento, x.TipoDocumento || "", Object.entries(x));
+  LISTA = lista; ABRIR = x => x.IDAluno ? fichaAluno(x.IDAluno) : ficha(x.NomeContratante || "Documento", x.TipoDocumento || "", camposCora(x));
   const lk = (u, t) => u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" data-nao-abre="1">' + t + ' ↗</a>' : "";
   m.innerHTML += kpis([{n: "Documentos", v: l.length, filtro: null}].concat(cont.map(([s, v]) => ({n: s || "Sem situação", v, filtro: s, tom: /assinad|conclu/i.test(s) ? "ok" : /erro|recus|cancel/i.test(s) ? "mau" : "atencao"}))))
     + '<div class="bar"><input type="search" id="q" placeholder="Buscar contratante ou documento" value="' + esc(st.q) + '"><span class="hint">' + lista.length + ' documentos</span></div>'

@@ -48,6 +48,18 @@ async function resumo(){
   (data || []).forEach(x => { (r[x.id_turma] = r[x.id_turma] || {})[x.status] = Number(x.qtd); });
   return (D.resumo = r);
 }
+// rótulos dos campos como no CORA: sem IDs técnicos, códigos de curso/turma viram nomes
+const ROT = {IDCurso: "Curso", "ID Curso": "Curso", IDTurma: "Turma", IDTurmasVinculadas: "Turmas vinculadas", NovaTurma_TF: "Nova turma", NovoCurso_TF: "Novo curso", "Nome Disciplina/Atividade": "Disciplina / atividade", "StatusDisciplina/Atividade": "Situação da disciplina", "Links/ProgMoodle": "Links / programação no Moodle"};
+function rotulo(k){ return ROT[k] || k.replace(/_(C|RT|TR|TF)$/, "").replace(/_/g, " ").replace(/([a-zà-ú])([A-ZÀ-Ú])/g, "$1 $2").replace(/^./, s => s.toUpperCase()); }
+function camposCora(o){
+  return Object.entries(o).filter(([k, v]) => v !== null && v !== "" && !/^(updated_at|created_at|chave|AbaOrigem|LinhaOrigem|OrigemAba|OrigemLinha|IndiceRegra)$/.test(k) && (!/^ID/.test(k) || ROT[k]))
+    .map(([k, v]) => { const r = rotulo(k);
+      if(/^(IDCurso|ID Curso|NovoCurso_TF)$/.test(k)) return [r, cursoNome(v)];
+      if(/^(IDTurma|NovaTurma_TF)$/.test(k)) return [r, turmaNome(v)];
+      if(k === "IDTurmasVinculadas") return [r, String(v).split(/[,;]\s*/).map(turmaNome).join(", ")];
+      if(typeof v === "string" && /^https?:\/\//.test(v)) return [r, '<a href="' + esc(v) + '" target="_blank" rel="noopener">abrir ↗</a>', true];
+      return [r, /^\d{4}-\d{2}-\d{2}/.test(String(v)) ? fds(v) : v]; });
+}
 function ficha(titulo, sub, campos, extra){
   $("dlg").innerHTML = '<div class="dlg"><h2>' + esc(titulo) + '</h2><p class="hint" style="margin:0">' + esc(sub || "") + '</p><dl class="kv">'
     + campos.filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== "").map(([k, v, html]) => '<dt>' + esc(k) + '</dt><dd>' + (html ? v : esc(v)) + '</dd>').join("") + '</dl>' + (extra || "")
@@ -56,11 +68,11 @@ function ficha(titulo, sub, campos, extra){
 }
 const tabelaHtml = (cols, linhas, attrs) => '<div class="tblw"><table class="dt"><thead><tr>' + cols.map(c => '<th>' + esc(c[0]) + '</th>').join("") + '</tr></thead><tbody>'
   + (linhas.length ? linhas.map((r, i) => '<tr class="lin' + (attrs && attrs(r) ? " " + attrs(r) : "") + '" data-i="' + i + '">' + cols.map(c => '<td' + (c[2] ? ' class="n"' : '') + '>' + c[1](r) + '</td>').join("") + '</tr>').join("") : '<tr><td colspan="' + cols.length + '" class="hint" style="padding:18px">Nada encontrado.</td></tr>') + '</tbody></table></div>';
-function selecao(id, rot, valores, atual){ return '<select class="sel" data-f="' + id + '"><option value="">' + esc(rot) + ': todos</option>' + valores.map(v => '<option' + (v === atual ? " selected" : "") + '>' + esc(v) + '</option>').join("") + '</select>'; }
+function selecao(id, rot, valores, atual){ const lb = id === "curso" ? cursoNome : id === "turma" ? turmaNome : (v => v); valores = valores.slice().sort((a, b) => String(lb(a)).localeCompare(String(lb(b)), "pt-BR")); return '<select class="sel" data-f="' + id + '"><option value="">' + esc(rot) + ': todos</option>' + valores.map(v => '<option value="' + esc(v) + '"' + (v === atual ? " selected" : "") + '>' + esc(lb(v)) + '</option>').join("") + '</select>'; }
 const unicos = (l, k) => [...new Set(l.map(x => x[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "pt-BR"));
 const emAndamento = t => /andamento/i.test(t.SituacaoTurma || "");
 const turmaNome = id => { const t = (D.turmas || []).find(x => x.IDTurma === id); return t ? (t.NomeExibicao || t.NomeTurma || id) : id; };
-const cursoNome = id => { const c = (D.cursos || []).find(x => x.IDCurso === id); return c ? c.NomeCurso : id; };
+const cursoNome = id => { const c = (D.cursos || []).find(x => x.IDCurso === id); return c ? (c.NomeCurso || c.NomeCurto || id) : id; };
 const ativos = (r, id) => (r[id] || {})["Ativa"] || 0;
 
 
@@ -111,16 +123,16 @@ async function fichaAluno(id){
   const a = al || {IDAluno: id};
   mats.sort((x, y) => String(y.DataEntrada || "").localeCompare(String(x.DataEntrada || "")));
   let ex = '<h2 class="sec">Matrículas (' + mats.length + ')</h2>' + (mats.length ? tabelaHtml([["Curso / turma", m => '<b>' + esc(cursoNome(m.IDCurso)) + '</b><div class="hint">' + esc(turmaNome(m.IDTurma) || "") + ' · ' + esc(m["IDMatrícula"]) + '</div>'], ["Situação", m => pill(m.StatusMatricula)], ["Entrada", m => fds(m.DataEntrada)], ["Fim do acesso", m => fds(m.DataFimAcesso)], ["Acesso", m => esc(m.TipoAcesso || "")]], mats) : '<p class="hint">Nenhuma matrícula.</p>');
-  if(movs.length) ex += '<h2 class="sec">Movimentações (' + movs.length + ')</h2>' + tabelaHtml([["Data", m => fds(m.DataSolicitacao)], ["Tipo", m => esc(m.TipoMovimentacao || "")], ["Situação", m => pill(m.StatusSolicitacao)], ["Motivo", m => esc(m.Motivo || "")], ["Turma", m => esc(m.IDTurma || "")]], movs);
+  if(movs.length) ex += '<h2 class="sec">Movimentações (' + movs.length + ')</h2>' + tabelaHtml([["Data", m => fds(m.DataSolicitacao)], ["Tipo", m => esc(m.TipoMovimentacao || "")], ["Situação", m => pill(m.StatusSolicitacao)], ["Motivo", m => esc(m.Motivo || "")], ["Turma", m => esc(turmaNome(m.IDTurma) || "")]], movs);
   if(eng.length) ex += '<h2 class="sec">Moodle</h2>' + tabelaHtml([["Turma", e => esc(turmaNome(e.IDTurma))], ["Engajamento", e => pill(e.StatusEngajamento)], ["Conclusão", e => e.PercentualConclusao != null ? Math.round(e.PercentualConclusao) + "%" : "—", 1], ["Último acesso", e => fds(e.UltimoAcesso)], ["Dias sem acesso", e => esc(e.DiasSemAcesso ?? ""), 1]], eng);
   if(docs.length) ex += '<h2 class="sec">Documentação</h2>' + tabelaHtml([["Turma", d => esc(turmaNome(d.IDTurma))], ["Situação", d => pill(d.StatusDoc)], ["Envio", d => fds(d.DataEnvio)], ["Avaliação", d => fds(d.DataAvaliacao)], ["Comentário", d => esc(d.Comentario || "")]], docs);
   if(contr.length){
     const s = k => contr.reduce((t, c) => t + Number(c[k] || 0), 0);
     ex += '<h2 class="sec">Financeiro</h2>' + kpis([{n: "Contratado", v: moeda(s("ValorContratado"))}, {n: "Recebido", v: moeda(s("ValorRecebido")), tom: "ok"}, {n: "Em aberto", v: moeda(s("ValorEmAberto"))}, {n: "Vencido", v: moeda(s("ValorVencido")), tom: s("ValorVencido") > 0 ? "mau" : ""}])
-      + tabelaHtml([["Contrato", c => esc(c.IDContrato) + '<div class="hint">' + esc(cursoNome(c.IDCurso)) + '</div>'], ["Situação", c => pill(c.SituacaoFinanceira || c.StatusContrato)], ["Contratado", c => moeda(c.ValorContratado), 1], ["Recebido", c => moeda(c.ValorRecebido), 1], ["Em aberto", c => moeda(c.ValorEmAberto), 1], ["Gateways", c => esc(c.GatewaysUtilizados || "")]], contr);
+      + tabelaHtml([["Curso", c => '<b>' + esc(cursoNome(c.IDCurso)) + '</b><div class="hint">' + esc(turmaNome(c.IDTurma) || "") + '</div>'], ["Situação", c => pill(c.SituacaoFinanceira || c.StatusContrato)], ["Contratado", c => moeda(c.ValorContratado), 1], ["Recebido", c => moeda(c.ValorRecebido), 1], ["Em aberto", c => moeda(c.ValorEmAberto), 1], ["Gateways", c => esc(c.GatewaysUtilizados || "")]], contr);
     if(tits.length) ex += '<details class="mais"><summary>Ver títulos (' + tits.length + (tits.length === 60 ? "+" : "") + ')</summary>' + tabelaHtml([["Vencimento", t => fds(t.DataVencimento)], ["Descrição", t => esc(t.Descricao || "")], ["Previsto", t => moeda(t.ValorPrevisto), 1], ["Recebido", t => moeda(t.ValorRecebido), 1], ["Situação", t => pill(t.SituacaoOriginal)], ["Gateway", t => esc(t.GatewayCobranca || "")]], tits) + '</details>';
   }
-  if(ems.length) ex += '<h2 class="sec">E-mails enviados (' + ems.length + ')</h2>' + tabelaHtml([["Quando", e => fds(e.criado_em)], ["Modelo", e => esc(e.id_modelo || "")], ["Curso", e => esc(e.id_curso || "")], ["Situação", e => pill(e.status)]], ems);
+  if(ems.length) ex += '<h2 class="sec">E-mails enviados (' + ems.length + ')</h2>' + tabelaHtml([["Quando", e => fds(e.criado_em)], ["Modelo", e => esc(e.id_modelo || "")], ["Curso", e => esc(cursoNome(e.id_curso) || "")], ["Situação", e => pill(e.status)]], ems);
   const tel = [a["DDD Telefone"] ? "(" + a["DDD Telefone"] + ")" : "", a.Telefone].filter(Boolean).join(" ");
-  ficha(a.NomeCompleto || id, "Aluno · ID " + id, [["CPF", a.CPF], ["E-mail", a.Email], ["Telefone", tel], ["Cidade", [a.Cidade, a.Estado].filter(Boolean).join(" / ")], ["Moodle", [a.UsuarioMoodle, a.StatusSyncMoodle].filter(Boolean).join(" · ")]], ex);
+  ficha(a.NomeCompleto || "Aluno", "Aluno", [["CPF", a.CPF], ["E-mail", a.Email], ["Telefone", tel], ["Cidade", [a.Cidade, a.Estado].filter(Boolean).join(" / ")], ["Moodle", [a.UsuarioMoodle, a.StatusSyncMoodle].filter(Boolean).join(" · ")]], ex);
 }

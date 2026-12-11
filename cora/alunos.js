@@ -37,7 +37,7 @@ async function telaMovimentacoes(m){
   const tipoMes = t => doMes.filter(x => x.TipoMovimentacao === t).length;
   let lista = l.filter(x => (!st.f.tipo || x.TipoMovimentacao === st.f.tipo) && (!st.f.status || x.StatusSolicitacao === st.f.status) && (!st.f.motivo || x.Motivo === st.f.motivo)
     && (st.filtro === null || st.filtro === undefined || (st.filtro === "abertas" ? abertas.includes(x) : st.filtro === "mes" ? doMes.includes(x) : x.TipoMovimentacao === st.filtro && doMes.includes(x))) && busca(x, st.q));
-  LISTA = lista; ABRIR = x => ficha(x.NomeCompleto || x.IDMovimentacao, (x.TipoMovimentacao || "") + " · " + fds(x.DataSolicitacao), Object.entries(x).filter(([k, v]) => v !== null && v !== "" && k !== "updated_at"), '<div style="margin-top:14px"><button class="btn" type="button" data-aluno="' + esc(x.IDAluno) + '">Abrir ficha do aluno</button></div>');
+  LISTA = lista; ABRIR = x => ficha(x.NomeCompleto || "Movimentação", (x.TipoMovimentacao || "") + " · " + fds(x.DataSolicitacao), camposCora(x), '<div style="margin-top:14px"><button class="btn" type="button" data-aluno="' + esc(x.IDAluno) + '">Abrir ficha do aluno</button></div>');
   // série dos últimos 12 meses
   const meses = []; for(let i = 11; i >= 0; i--){ const d = inicioMes(hoje, -i); const k = iso(d).slice(0, 7); meses.push([d.toLocaleDateString("pt-BR", {month: "short"}).replace(".", ""), l.filter(x => (x.DataSolicitacao || "").startsWith(k) && x.TipoMovimentacao === "Cancelamento").length, l.filter(x => (x.DataSolicitacao || "").startsWith(k) && x.TipoMovimentacao === "Trancamento").length]); }
   const mx = Math.max(1, ...meses.map(x => x[1] + x[2]));
@@ -45,7 +45,7 @@ async function telaMovimentacoes(m){
     + '<div class="dois"><div class="painel"><h3>Últimos 12 meses</h3><div class="colunas">' + meses.map(([r, c, t]) => '<div class="cl" title="' + r + ': ' + c + ' cancelamentos, ' + t + ' trancamentos"><div class="pilha"><i class="t" style="height:' + (t / mx * 100) + '%"></i><i class="c" style="height:' + (c / mx * 100) + '%"></i></div><span>' + r + '</span></div>').join("") + '</div><div class="leg"><span><i style="background:var(--rose)"></i>Cancelamentos</span><span><i style="background:var(--amber)"></i>Trancamentos</span></div></div>'
     + barras("Motivos (12 meses)", contar(l.filter(x => (x.DataSolicitacao || "") >= d12), x => x.Motivo), 8) + '</div>'
     + '<div class="bar"><input type="search" id="q" placeholder="Buscar aluno, turma, motivo" value="' + esc(st.q) + '">' + selecao("tipo", "Tipo", unicos(l, "TipoMovimentacao"), st.f.tipo) + selecao("status", "Situação", unicos(l, "StatusSolicitacao"), st.f.status) + selecao("motivo", "Motivo", unicos(l, "Motivo"), st.f.motivo) + '<span class="hint">' + lista.length + ' movimentações</span></div>'
-    + tabelaHtml([["Data", x => fds(x.DataSolicitacao)], ["Aluno", x => '<b>' + esc(x.NomeCompleto || x.IDAluno || "") + '</b>'], ["Turma", x => esc(x.IDTurma || "")], ["Tipo", x => esc(x.TipoMovimentacao || "")], ["Situação", x => pill(x.StatusSolicitacao)], ["Motivo", x => esc(x.Motivo || "")], ["Responsável", x => esc(x.Responsavel || "")]], lista);
+    + tabelaHtml([["Data", x => fds(x.DataSolicitacao)], ["Aluno", x => '<b>' + esc(x.NomeCompleto || x.IDAluno || "") + '</b>'], ["Turma", x => esc(turmaNome(x.IDTurma) || "")], ["Tipo", x => esc(x.TipoMovimentacao || "")], ["Situação", x => pill(x.StatusSolicitacao)], ["Motivo", x => esc(x.Motivo || "")], ["Responsável", x => esc(x.Responsavel || "")]], lista);
 }
 
 async function telaStatus(m, status, campoData, titulo){
