@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel Acadêmico · Portal Wainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --brand:#002c45; --brand-2:#04425f; --hi:#8fd3ea;
+  --bg:#f3f6f8; --surface:#ffffff; --surface-2:#f8fafb; --ink:#10202e; --muted:#607080; --line:#e1e7ec; --line-strong:#cdd6de;
+  --accent:#0b4a66; --accent-ink:#ffffff; --accent-soft:#e4eff4;
+  --teal:#2a8794; --teal-soft:#e2f1f2; --blue:#2563a8; --blue-soft:#e3ecf7;
+  --amber:#9a6514; --amber-soft:#f6ead3; --rose:#b4283c; --rose-soft:#f8e3e6; --grey:#b8c3cc; --grey-soft:#edf1f4;
+  --shadow:rgba(10,36,56,.08);
+  --display:"Montserrat","Segoe UI",system-ui,sans-serif; --font:"Nunito Sans","Segoe UI",system-ui,sans-serif;
+  --out:cubic-bezier(.16,1,.3,1);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --brand:#021521; --brand-2:#063049; --bg:#08141d; --surface:#0e1f2b; --surface-2:#122634; --ink:#e4ecf2; --muted:#8fa3b3; --line:#1b3141; --line-strong:#284456;
+    --accent:#6cc3e0; --accent-ink:#04202c; --accent-soft:#12303f; --teal:#7fd4c9; --teal-soft:#123532; --blue:#8ab8f0; --blue-soft:#162c45;
+    --amber:#e3aa4f; --amber-soft:#3a2e18; --rose:#f2808f; --rose-soft:#3c2128; --grey:#3a4b57; --grey-soft:#16293a; --shadow:rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --brand:#021521; --brand-2:#063049; --bg:#08141d; --surface:#0e1f2b; --surface-2:#122634; --ink:#e4ecf2; --muted:#8fa3b3; --line:#1b3141; --line-strong:#284456;
+  --accent:#6cc3e0; --accent-ink:#04202c; --accent-soft:#12303f; --teal:#7fd4c9; --teal-soft:#123532; --blue:#8ab8f0; --blue-soft:#162c45;
+  --amber:#e3aa4f; --amber-soft:#3a2e18; --rose:#f2808f; --rose-soft:#3c2128; --grey:#3a4b57; --grey-soft:#16293a; --shadow:rgba(0,0,0,.3);
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--brand)}
+h1,h2,h3{font-family:var(--display)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+/* topo */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:8;color:#fff;background:linear-gradient(120deg,var(--brand-2) 0%,var(--brand) 60%)}
+.top-in{max-width:1320px;margin:0 auto;padding:12px clamp(16px,3vw,36px);display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.brand svg{width:46px;height:auto}
+.brand .t{display:flex;flex-direction:column;line-height:1.15}
+.brand .gw{font-family:var(--display);font-weight:600;font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:var(--hi)}
+.brand b{font-family:var(--display);font-weight:700;font-size:16px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{padding:8px 14px;border-radius:10px;color:rgba(255,255,255,.75);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+.tabs a:hover{background:rgba(255,255,255,.08);color:#fff}
+.tabs a[aria-current="page"]{background:rgba(143,211,234,.18);color:#fff;box-shadow:inset 0 -2px 0 var(--hi)}
+.top-tools{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,.7)}
+.ibtn{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);display:grid;place-items:center;cursor:pointer;color:#fff}
+.ibtn:hover{border-color:var(--hi)}
+.ibtn svg{width:17px;height:17px}
+@media (max-width:760px){.top-tools span{display:none}.brand .t{display:none}.top-in{gap:12px}}
+
+main{max-width:1320px;margin:0 auto;padding:26px clamp(16px,3vw,36px) 72px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.head h1{margin:0;font-size:clamp(24px,3.2vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.head p{margin:6px 0 0;color:var(--muted);font-weight:600;font-size:14px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters select,.filters input{border:1px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:8px 12px;font-size:14px;max-width:100%}
+.filters input{min-width:200px}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.btn{border:1px solid var(--line-strong);background:var(--surface);padding:8px 14px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08);color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn svg{width:17px;height:17px}
+.link-btn{border:0;background:none;padding:0;color:var(--accent);font-weight:700;cursor:pointer;text-align:left}
+.link-btn:hover{text-decoration:underline}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.kpi b{font-family:var(--display);font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--accent)}
+.kpi span{font-size:13px;color:var(--muted);font-weight:600}
+.kpi em{font-style:normal;font-size:12px;color:var(--muted)}
+.kpi.warn b{color:var(--amber)} .kpi.bad b{color:var(--rose)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px 22px;min-width:0}
+.panel h2{margin:0 0 4px;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.panel .desc{margin:0 0 14px;font-size:13px;color:var(--muted);font-weight:600}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.mt{margin-top:16px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.empty{padding:20px 4px;color:var(--muted);font-size:14px}
+.notice{border:1px solid var(--line);border-left:4px solid var(--amber);background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:16px}
+.notice.err{border-left-color:var(--rose);background:var(--rose-soft)}
+.notice b{display:block;margin-bottom:2px}
+.loading{color:var(--muted);font-size:14px;padding:14px 2px;display:flex;align-items:center;gap:10px;font-weight:600}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* barras empilhadas */
+.srow{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 92px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.srow:first-of-type{border-top:0}
+.srow .lbl{min-width:0}
+.srow .lbl button,.srow .lbl span.n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:13.5px;max-width:100%}
+.srow .lbl small{display:block;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .v{text-align:right;font-weight:700;font-size:13px}
+.srow .v small{display:block;font-weight:600;color:var(--muted);font-size:11.5px}
+.seg{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--grey-soft)}
+.seg div{height:100%;min-width:0}
+.seg div+div{box-shadow:-2px 0 0 var(--surface)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;font-size:12.5px;color:var(--muted);font-weight:600}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:-1px}
+@media (max-width:640px){.srow{grid-template-columns:1fr 70px}.srow .seg{grid-column:1/-1;grid-row:2}}
+
+/* progresso cronograma */
+.prog{position:relative;height:14px;border-radius:999px;background:var(--grey-soft);overflow:hidden}
+.prog div{height:100%;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:999px}
+.prog i{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--rose)}
+
+/* cards turma */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:12px;padding:18px 20px;border-radius:20px;background:var(--surface);border:1px solid var(--line);cursor:pointer;text-align:left;width:100%;transition:border-color .2s,transform .3s var(--out),box-shadow .3s var(--out)}
+.card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 18px 40px -26px var(--shadow)}
+.card h3{margin:0;font-size:15.5px;font-weight:700;line-height:1.25}
+.card .sub{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.card .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.card .nums b{display:block;font-family:var(--display);font-size:17px;font-weight:700}
+.card .nums span{font-size:11.5px;color:var(--muted);font-weight:600}
+.card .row{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--accent-soft);color:var(--accent)}
+.tag.form{background:var(--teal-soft);color:var(--teal)}
+.chip{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--grey-soft);color:var(--muted)}
+.chip.ok{background:var(--teal-soft);color:var(--teal)} .chip.warn{background:var(--amber-soft);color:var(--amber)} .chip.bad{background:var(--rose-soft);color:var(--rose)} .chip.info{background:var(--blue-soft);color:var(--blue)}
+
+/* tabelas */
+.tbl-wrap{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--muted);font-weight:700;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;white-space:nowrap}
+th.sort{cursor:pointer} th.sort:hover{color:var(--accent)}
+.mini{width:110px}
+
+.aula{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.aula:first-child{border-top:0}
+.aula .d{font-family:var(--display);font-weight:700;color:var(--accent);line-height:1.1}
+.aula .d small{display:block;font-family:var(--font);font-size:11.5px;color:var(--muted);font-weight:600}
+.aula .t{font-weight:700;font-size:14px}
+.aula .s{font-size:12.5px;color:var(--muted)}
+
+/* relatórios */
+.rep{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media (max-width:980px){.rep{grid-template-columns:1fr}}
+textarea{width:100%;min-height:118px;resize:vertical;border:1px solid var(--line-strong);border-radius:14px;padding:14px 16px;background:var(--surface);font-size:15px;line-height:1.45}
+.sugs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.sug{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;text-align:left}
+.sug:hover{border-color:var(--accent);color:var(--accent)}
+.fmt{display:flex;flex-direction:column;gap:8px}
+.fmt label{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:700;font-size:14px;background:var(--surface)}
+.fmt label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.fmt input{width:17px;height:17px;accent-color:var(--accent)}
+.rep-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.rep-card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);cursor:pointer}
+.rep-card b{font-size:14.5px}
+.rep-card span{font-size:13px;color:var(--muted);font-weight:600}
+.rep-card:hover{border-color:var(--accent)}
+.rep-card[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+a.ibtn{text-decoration:none}
+.fmt small{display:block;font-weight:600;color:var(--muted);font-size:12px}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--accent)}
+.sec{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:12px;background:var(--surface)}
+.sec-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.sec-h h3{margin:0;font-size:15px}
+.sec-h .meta{font-size:12px;color:var(--muted);font-weight:600}
+.x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;font-weight:700}
+.x:hover{color:var(--rose)}
+.hl{background:linear-gradient(160deg,var(--brand-2),var(--brand));color:#fff;border-radius:16px;padding:16px 18px;margin-top:12px}
+.hl h3{margin:0 0 8px;font-size:14px;color:var(--hi)}
+.hl ul{margin:0;padding-left:18px} .hl li{margin:4px 0}
+.steps{font-size:13px;color:var(--muted);font-weight:600;display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.dl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;font-weight:700;z-index:30;max-width:90vw}
+
+/* acompanhamento */
+.segctl{display:inline-flex;background:var(--surface);border:1px solid var(--line-strong);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+.segctl button{border:0;background:none;padding:7px 14px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer}
+.segctl button:hover{color:var(--ink)}
+.segctl button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart .grid-l{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--muted);font-size:11px;font-family:var(--font);font-weight:600}
+.chart .val{fill:var(--ink);font-size:11.5px;font-family:var(--font);font-weight:700}
+.spark{width:120px;height:32px;display:block}
+.dl{font-weight:700;font-size:12.5px;white-space:nowrap;color:var(--muted)}
+.dl.up{color:var(--teal)} .dl.down{color:var(--rose)}
+.kpi.hero{background:linear-gradient(150deg,var(--brand-2),var(--brand));border-color:transparent;color:#fff}
+.kpi.hero b{color:#fff} .kpi.hero span,.kpi.hero em{color:rgba(255,255,255,.75)} .kpi.hero .dl.up{color:var(--hi)} .kpi.hero .dl.down{color:#ffb3bd}
+.kpi > span{order:-1}
+.card-main{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.card-main b{display:block;font-family:var(--display);font-size:30px;font-weight:700;line-height:1;color:var(--accent)}
+.card-main span{font-size:12.5px;color:var(--muted);font-weight:600}
+.tag.play{background:var(--amber-soft);color:var(--amber)}
+.mini-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}
+.mini-kpis b{display:block;font-family:var(--display);font-size:22px;font-weight:700;color:var(--accent)}
+.mini-kpis span{font-size:12px;color:var(--muted);font-weight:600}
+.sub-h{font-size:14px;margin:16px 0 8px}
+.help{font-size:12.5px;color:var(--muted);margin:14px 0 0}
+tr.click{cursor:pointer} tr.click:hover td{background:var(--surface-2)}
+.motivo{min-width:220px;max-width:420px}
+.motivo .det{color:var(--ink);font-weight:400;margin-top:2px;white-space:pre-line}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#visao-geral" aria-label="Painel Acadêmico">
+      <svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg>
+      <span class="t"><span class="gw">Grupo Wainer</span><b>Painel Acadêmico</b></span>
+    </a>
+    <nav class="tabs" id="tabs">
+      <a href="#visao-geral" data-v="visao-geral">Visão geral</a>
+      <a href="#movimentacoes" data-v="movimentacoes">Movimentações do mês</a>
+      <a href="#turmas" data-v="turmas">Turmas</a>
+      <a href="#relatorios" data-v="relatorios">Relatórios</a>
+    </nav>
+    <div class="top-tools">
+      <span id="sync">Conectando…</span>
+      <button class="ibtn" id="refresh" type="button" title="Atualizar dados" aria-label="Atualizar dados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg></button>
+      <button class="ibtn" id="theme" type="button" title="Modo claro ou escuro" aria-label="Alternar modo escuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      <a class="ibtn" href="../" title="Voltar ao portal" aria-label="Voltar ao portal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></a>
+      <button class="ibtn" id="logout" type="button" title="Sair" aria-label="Sair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main"></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js"></script>
+<script>
+(function(){
+"use strict";
+const CFG = window.PORTAL_CONFIG || {};
+const sb = window.supabase && CFG.supabaseUrl ? window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey) : null;
+const main = document.getElementById("main");
+let mcpState = "waiting", userEmail = "";
+
+/* ---------- utilitários ---------- */
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+function parseDate(s){
+  if(!s) return null; if(s instanceof Date) return s; s = String(s).trim();
+  let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if(m) return new Date(+m[3], +m[2]-1, +m[1]);
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return new Date(+m[1], +m[2]-1, +m[3]);
+  return null;
+}
+const num = s => { if(s == null || s === "") return null; if(typeof s === "number") return s; let t = String(s).trim(); if(t.includes(",")) t = t.replace(/\./g,"").replace(",","."); const n = parseFloat(t); return isFinite(n) ? n : null; };
+const int = n => Number(n||0).toLocaleString("pt-BR");
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+const fmtD = d => d ? d.toLocaleDateString("pt-BR") : "";
+const today0 = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const MES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const WD = ["dom","seg","ter","qua","qui","sex","sáb"];
+const validId = s => /^[A-Za-z0-9-]+$/.test(String(s||""));
+function toast(t){ const el = document.createElement("div"); el.className = "toast"; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 3800); }
+
+/* ---------- leitura do Supabase ---------- */
+function errInfo(e){
+  const msg = (e && (e.message || e.details)) || "";
+  if(/JWT|auth|401/i.test(msg)) return {code:"auth", text:"Sua sessão expirou. Entre de novo no portal."};
+  if(/Failed to fetch|NetworkError|network/i.test(msg)) return {code:"net", text:"Não consegui falar com o banco de dados. Confira a internet e tente de novo."};
+  return {code:"db", text:"Não consegui ler os dados ("+(msg || "erro")+")."};
+}
+const q = c => c.map(x => /^[a-z_][a-z0-9_]*$/.test(x) ? x : '"'+x+'"').join(",");
+async function fetchAll(table, cols, apply){
+  const out = [], step = 1000;
+  for(let from=0; ; from+=step){
+    let r = sb.from(table).select(q(cols)).range(from, from+step-1);
+    if(apply) r = apply(r);
+    const {data, error} = await r;
+    if(error) throw error;
+    out.push(...data);
+    if(data.length < step) break;
+  }
+  return out;
+}
+async function fetchIn(table, cols, field, ids){
+  const out = [], list = [...new Set(ids)].filter(Boolean);
+  for(let i=0;i<list.length;i+=150){ out.push(...await fetchAll(table, cols, r => r.in(field, list.slice(i,i+150)))); }
+  return out;
+}
+const asText = rows => rows.map(o => { const r = {}; for(const k in o) r[k] = o[k] == null ? "" : (typeof o[k] === "number" ? o[k] : String(o[k])); return r; });
+function scopeTurmaIds(){
+  const cur = new Map(D.cursos.map(c => [c.IDCurso, c]));
+  return D.turmas.filter(t => { const cat = catOf(cur.get(t.IDCurso), t.IDCurso); if(!cat) return false; const s = norm(t.SituacaoTurma); return s === "em andamento" || (cat === "Wainer Play" && !/cancel|histor/.test(s)); }).map(t => t.IDTurma);
+}
+const SOURCES = {
+  cursos: async () => asText(await fetchAll("cursos", ["IDCurso","CategoriaCurso","NomeCurso","NomeCurto","Situacao"])),
+  turmas: async () => asText(await fetchAll("turmas", ["IDTurma","IDEdicao","IDCurso","TurmaOriginal","SituacaoTurma","NomeTurma","Polo","NomeExibicao","DataInicio","DataFim","Professores"])),
+  mat: async () => { await Promise.all([load("cursos"), load("turmas")]); return asText(await fetchIn("matriculas", ["IDMatrícula","IDAluno","IDCurso","IDTurma","StatusMatricula","DataEntrada","DataCancelamento","DataTransferência","DataTrancamento","DataFimAcesso","MotivoCancelamento","TipoAcesso"], "IDTurma", scopeTurmaIds())); },
+  alunos: async () => { await load("mat"); return asText(await fetchIn("alunos", ["IDAluno","NomeCompleto","Estado","Cidade","DDD Telefone","Telefone","Email"], "IDAluno", D.mat.map(m => String(m.IDAluno).trim()))); },
+  eng: async () => { await Promise.all([load("cursos"), load("turmas")]); return asText(await fetchIn("engajamento_moodle", ["IDMatrícula","IDAluno","IDTurma","AtividadesConcluidas","AtividadesTotal","PercentualConclusao","UltimoAcesso","DiasSemAcesso","StatusEngajamento","DataSync"], "IDTurma", scopeTurmaIds())); },
+  doc: async () => { await Promise.all([load("cursos"), load("turmas")]); return asText(await fetchIn("documentacao_moodle", ["IDDoc","IDMatrícula","IDAluno","IDTurma","StatusDoc","Tentativa","DataEnvio","DataAvaliacao","AvaliacaoMoodle","Comentario","DataSync"], "IDTurma", scopeTurmaIds())); },
+  crono: async () => asText(await fetchAll("cronogramas", ["IDCurso","IDTurma","IDDisciplina","Ordem","CodigoDisciplina","NomeDisciplina","CargaHoraria","TipoConteudo","TipoAula","Modalidade","DataEvento","HoraInicio","HoraFim","EventoDiaInteiro","Professores","Obrigatoria","Ativa","IDTurmasVinculadas"])),
+  mov: async () => asText(await fetchAll("movimentacoes", ["IDMovimentacao","IDAluno","NomeCompleto","Matricula","IDTurma","TipoMovimentacao","StatusSolicitacao","DataSolicitacao","Motivo","Detalhamento","Responsavel","updated_at"]))
+};
+const KEYS = Object.keys(SOURCES);
+const D = {}, ST = {};
+function load(k){
+  if(ST[k] && ST[k].state === "loading") return ST[k].p;
+  ST[k] = {state:"loading"};
+  const p = SOURCES[k]().then(rows => { D[k] = rows; ST[k] = {state:"ok", at:Date.now()}; build(); render(); sync(); })
+    .catch(e => { ST[k] = {state:"error", err:errInfo(e)}; render(); sync(); });
+  ST[k].p = p; return p;
+}
+const ready = (...ks) => ks.every(k => ST[k] && ST[k].state === "ok");
+function sync(){
+  const el = document.getElementById("sync");
+  if(Object.values(ST).some(s => s.state === "loading")){ el.textContent = "Carregando dados…"; return; }
+  const mv = (D.mov||[]).map(m => m.updated_at).filter(Boolean).sort().pop();
+  el.textContent = mv ? "Base atualizada em "+new Date(mv).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) : (userEmail || "");
+}
+setInterval(sync, 60000);
+
+/* ---------- modelo acadêmico ---------- */
+const M = {};
+const CATS = ["Pós-graduação","Formação","Wainer Play"];
+const catOf = (c, id) => { if(id === "WPLAY" || /wainer play/i.test(c && c.NomeCurso)) return "Wainer Play"; const n = norm(c && c.CategoriaCurso); if(/forma/.test(n)) return "Formação"; if(/pos|especializ/.test(n)) return "Pós-graduação"; return null; };
+const engBucket = s => { const n = norm(s); if(!n) return "Sem dados"; if(/risco/.test(n)) return "Em risco"; if(/inativ|sem acesso|abandon|nunca/.test(n)) return "Sem acesso"; if(/ativ|engaj/.test(n)) return "Ativo"; return s; };
+const docKind = s => { const n = norm(s); if(/pendent|ajust|reprov|nao envi/.test(n)) return "pend"; if(/analise|avaliacao|enviad/.test(n)) return "anal"; if(/aprov|valid|conclu/.test(n)) return "ok"; return "vinc"; };
+function docSit(docs){
+  if(!docs.length) return "Sem registro";
+  const k = docs.map(d => docKind(d.StatusDoc));
+  if(k.includes("pend")) return "Pendente"; if(k.includes("anal")) return "Em análise"; if(k.includes("ok")) return "Aprovada"; return "Sem vínculo no Moodle";
+}
+const EXIT = {"Cancelada":"Cancelamento","Trancada":"Trancamento","Transferida":"Transferência"};
+const monthStart = d => new Date(d.getFullYear(), d.getMonth(), 1);
+const monthEnd = d => { const e = new Date(d.getFullYear(), d.getMonth()+1, 0); const t = today0(); return e > t ? t : e; };
+const mKey = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+const mLabel = d => MES[d.getMonth()]+"/"+String(d.getFullYear()).slice(2);
+const mLong = d => d.toLocaleDateString("pt-BR",{month:"long", year:"numeric"});
+function monthsBack(n){ const out = [], t = today0(); for(let i=n-1;i>=0;i--) out.push(new Date(t.getFullYear(), t.getMonth()-i, 1)); return out; }
+const fmtPct = (v, d) => v == null || !isFinite(v) ? "—" : (Math.round(v*10)/10).toLocaleString("pt-BR",{maximumFractionDigits: d==null?1:d})+"%";
+const delta = (a, b) => b ? (a-b)/b*100 : null;
+
+function build(){
+  if(!ready("cursos","turmas")) return;
+  M.curso = new Map(D.cursos.map(c => [c.IDCurso, c]));
+  M.turmas = D.turmas.filter(t => { const cat = catOf(M.curso.get(t.IDCurso), t.IDCurso); if(!cat) return false; const s = norm(t.SituacaoTurma); return s === "em andamento" || (cat === "Wainer Play" && !/cancel|histor/.test(s)); })
+    .map(t => ({...t, _cat: catOf(M.curso.get(t.IDCurso), t.IDCurso), _curso: (M.curso.get(t.IDCurso)||{}).NomeCurto || t.IDCurso, _nome: t.TurmaOriginal || t.NomeExibicao || t.IDTurma, _ini: parseDate(t.DataInicio), _fim: parseDate(t.DataFim)}))
+    .sort((a,b) => CATS.indexOf(a._cat)-CATS.indexOf(b._cat) || a._curso.localeCompare(b._curso,"pt-BR") || a._nome.localeCompare(b._nome,"pt-BR"));
+  M.turma = new Map(M.turmas.map(t => [t.IDTurma, t]));
+  if(ready("alunos")) M.aluno = new Map(D.alunos.map(a => [String(a.IDAluno).trim(), a]));
+  if(ready("eng")){ M.eng = new Map(D.eng.map(e => [e["IDMatrícula"], e])); M.engSync = (D.eng.find(e => e.DataSync)||{}).DataSync || ""; }
+  if(ready("doc")){ M.doc = new Map(); D.doc.forEach(d => { const k = d["IDMatrícula"]; if(!M.doc.has(k)) M.doc.set(k, []); M.doc.get(k).push(d); }); }
+  if(ready("mov")){
+    M.movByMat = new Map();
+    D.mov.forEach(mv => { mv._d = parseDate(mv.DataSolicitacao); const k = String(mv.Matricula||"").trim(); if(!k) return; if(!M.movByMat.has(k)) M.movByMat.set(k, []); M.movByMat.get(k).push(mv); });
+  }
+  if(ready("mat")){
+    const t0 = today0();
+    M.mats = D.mat.filter(m => M.turma.has(m.IDTurma));
+    M.matByTurma = new Map(); M.matIdx = new Map(); M.events = [];
+    M.mats.forEach(m => {
+      if(!M.matByTurma.has(m.IDTurma)) M.matByTurma.set(m.IDTurma, []); M.matByTurma.get(m.IDTurma).push(m); M.matIdx.set(m["IDMatrícula"], m);
+      const t = M.turma.get(m.IDTurma);
+      m._ini = parseDate(m.DataEntrada); m._fimAcesso = parseDate(m.DataFimAcesso);
+      const ev = [];
+      if(m._ini) ev.push({tipo:"Entrada", d:m._ini});
+      const dates = {"Cancelamento":parseDate(m.DataCancelamento), "Trancamento":parseDate(m["DataTrancamento"]), "Transferência":parseDate(m["DataTransferência"])};
+      const exitTipo = EXIT[m.StatusMatricula];
+      if(exitTipo && !dates[exitTipo] && M.movByMat){ const mv = (M.movByMat.get(m["IDMatrícula"])||[]).filter(x => x._d && norm(x.TipoMovimentacao).startsWith(norm(exitTipo).slice(0,5))).sort((a,b)=>b._d-a._d)[0]; if(mv) dates[exitTipo] = mv._d; }
+      Object.entries(dates).forEach(([k,d]) => { if(d) ev.push({tipo:k, d}); });
+      if(m.StatusMatricula === "Concluída"){ const d = m._fimAcesso && m._fimAcesso <= t0 ? m._fimAcesso : t._fim && t._fim <= t0 ? t._fim : null; if(d) ev.push({tipo:"Conclusão", d}); }
+      if(t._cat === "Wainer Play" && m.StatusMatricula === "Ativa" && m._fimAcesso && m._fimAcesso < t0) ev.push({tipo:"Acesso expirado", d:m._fimAcesso});
+      // Matrícula ativa hoje conta como ativa desde a entrada (reativações após trancamento não derrubam a série).
+      const exits = ev.filter(e => e.tipo !== "Entrada" && (m.StatusMatricula !== "Ativa" || e.tipo === "Acesso expirado")).map(e => e.d);
+      m._fim = exits.length ? new Date(Math.min(...exits)) : null;
+      m._semData = (!!exitTipo || m.StatusMatricula === "Concluída") && !m._fim;
+      m._ativo = m.StatusMatricula === "Ativa" && !(t._cat === "Wainer Play" && m._fimAcesso && m._fimAcesso < t0);
+      ev.forEach(e => M.events.push({...e, m, t}));
+    });
+  }
+  if(ready("crono")){
+    M.aulasByTurma = new Map();
+    D.crono.forEach(a => {
+      if(norm(a.Ativa) === "nao") return;
+      a._d = parseDate(a.DataEvento); a._ch = num(a.CargaHoraria) || 0;
+      const ts = new Set([a.IDTurma, ...String(a.IDTurmasVinculadas||"").split(/[,;]\s*/)].filter(Boolean));
+      ts.forEach(t => { if(M.turma.has(t)){ if(!M.aulasByTurma.has(t)) M.aulasByTurma.set(t, []); M.aulasByTurma.get(t).push(a); } });
+    });
+    M.aulasByTurma.forEach(l => l.sort((x,y) => (x._d||0)-(y._d||0)));
+  }
+  buildDatasets();
+}
+const activeAt = (m, d) => m._ini && m._ini <= d && !m._semData && (!m._fim || m._fim > d);
+
+/* série mensal de um conjunto de matrículas */
+function series(mats, months){
+  const ids = new Set(mats.map(m => m["IDMatrícula"]));
+  const evs = (M.events||[]).filter(e => ids.has(e.m["IDMatrícula"]));
+  return months.map(ms => {
+    const me = monthEnd(ms), prevEnd = addDays(ms, -1), k = mKey(ms);
+    const inM = evs.filter(e => mKey(e.d) === k);
+    const c = tipo => inM.filter(e => e.tipo === tipo).length;
+    const ini = mats.filter(m => activeAt(m, prevEnd)).length, fim = mats.filter(m => activeAt(m, me)).length;
+    const o = {mes: ms, label: mLabel(ms), ativosIni: ini, ativos: fim, entradas: c("Entrada"), cancel: c("Cancelamento"), tranc: c("Trancamento"), transf: c("Transferência"), concl: c("Conclusão"), expir: c("Acesso expirado")};
+    o.saidas = o.cancel + o.tranc + o.transf;
+    o.evasao = ini ? o.saidas / ini * 100 : null;
+    o.liquido = o.entradas - o.saidas - o.concl - o.expir;
+    return o;
+  });
+}
+
+/* linhas por matrícula, prontas para painel e relatórios */
+function alunoRow(m){
+  const t = M.turma.get(m.IDTurma), a = M.aluno ? M.aluno.get(String(m.IDAluno).trim()) : null;
+  const e = M.eng ? M.eng.get(m["IDMatrícula"]) : null;
+  const docs = M.doc ? (M.doc.get(m["IDMatrícula"])||[]) : [];
+  const dias = e ? parseInt(e.DiasSemAcesso,10) : NaN;
+  return {
+    "Aluno": a ? a.NomeCompleto : "ID "+m.IDAluno,
+    "E-mail": a ? a.Email : "",
+    "Telefone": a ? [a["DDD Telefone"] ? "("+a["DDD Telefone"]+")" : "", a.Telefone].filter(Boolean).join(" ") : "",
+    "Cidade": a ? a.Cidade : "", "UF": a ? a.Estado : "",
+    "Matrícula": m["IDMatrícula"], "Curso": t._curso, "Categoria": t._cat, "Turma": t._nome, "Código da turma": t.IDTurma, "Polo": t.Polo || "",
+    "Situação da matrícula": m.StatusMatricula || "",
+    "Data de entrada": m._ini, "Data de saída": m._fim, "Fim do acesso": m._fimAcesso,
+    "Conclusão no Moodle (%)": e ? (num(e.PercentualConclusao) ?? null) : null,
+    "Último acesso ao Moodle": e ? parseDate(e.UltimoAcesso) : null,
+    "Dias sem acesso": isNaN(dias) ? null : dias,
+    "Status do engajamento": e ? engBucket(e.StatusEngajamento) : "Sem dados",
+    "Situação da documentação": docSit(docs),
+    _t: t, _m: m, _e: e, _docs: docs
+  };
+}
+function turmaRow(t){
+  const ms = M.matByTurma ? (M.matByTurma.get(t.IDTurma)||[]) : [];
+  const rows = ms.map(alunoRow), ativos = rows.filter(r => r._m._ativo);
+  const cnt = s => ms.filter(m => m.StatusMatricula === s).length;
+  const concl = ativos.map(r => r["Conclusão no Moodle (%)"]).filter(v => v != null);
+  const aulas = M.aulasByTurma ? (M.aulasByTurma.get(t.IDTurma)||[]) : [];
+  const t0 = today0(), chTot = aulas.reduce((s,a) => s+a._ch, 0), chReal = aulas.filter(a => a._d && a._d < t0).reduce((s,a) => s+a._ch, 0);
+  const prox = aulas.find(a => a._d && a._d >= t0);
+  const dur = t._ini && t._fim ? Math.max(0, Math.min(1, (t0 - t._ini)/(t._fim - t._ini))) : null;
+  const sr = series(ms, monthsBack(12)), cur = sr[sr.length-1], prev = sr[sr.length-2];
+  const saidas = cnt("Cancelada") + cnt("Trancada") + cnt("Transferida");
+  return {
+    "Turma": t._nome, "Código da turma": t.IDTurma, "Curso": t._curso, "Categoria": t._cat, "Polo": t.Polo || "",
+    "Início": t._ini, "Fim": t._fim,
+    "Alunos ativos": ativos.length, "Trancadas": cnt("Trancada"), "Canceladas": cnt("Cancelada"), "Transferidas": cnt("Transferida"), "Concluídas": cnt("Concluída"), "Total de matrículas": ms.length,
+    "Retenção (%)": ms.length ? Math.round(ativos.length / (ativos.length + saidas || 1) * 1000)/10 : null,
+    "Evasão acumulada (%)": ms.length ? Math.round(saidas / ms.length * 1000)/10 : null,
+    "Ativos no mês anterior": prev ? prev.ativos : null,
+    "Variação de ativos no mês (%)": prev && prev.ativos ? Math.round((cur.ativos - prev.ativos)/prev.ativos*1000)/10 : null,
+    "Entradas no mês": cur.entradas, "Saídas no mês": cur.saidas, "Cancelamentos no mês": cur.cancel, "Trancamentos no mês": cur.tranc, "Transferências no mês": cur.transf,
+    "Evasão no mês (%)": cur.evasao == null ? null : Math.round(cur.evasao*10)/10,
+    "Conclusão média no Moodle (%)": concl.length ? Math.round(concl.reduce((s,v)=>s+v,0)/concl.length) : null,
+    "Ativos em risco ou sem acesso": ativos.filter(r => r["Status do engajamento"] === "Em risco" || r["Status do engajamento"] === "Sem acesso").length,
+    "Carga horária total": chTot || null, "Carga horária realizada": chTot ? chReal : null,
+    "Andamento do cronograma (%)": chTot ? Math.round(chReal/chTot*100) : null,
+    "Tempo de curso decorrido (%)": dur == null ? null : Math.round(dur*100),
+    "Próxima aula (data)": prox ? prox._d : null, "Próxima aula": prox ? prox.NomeDisciplina : "",
+    _t: t, _rows: rows, _ativos: ativos, _aulas: aulas, _sr: sr, _ms: ms
+  };
+}
+function buildDatasets(){
+  if(!ready("mat")) { M.ds = null; return; }
+  M.alunoRows = M.mats.map(alunoRow);
+  M.turmaRows = M.turmas.map(turmaRow);
+  M.turmaRowBy = new Map(M.turmaRows.map(r => [r["Código da turma"], r]));
+  const t0 = today0();
+  const eventos = M.events.map(e => { const mo = motivoDe(e) || {}; return {
+    "Data": e.d, "Mês": mKey(e.d), "Tipo de movimentação": e.tipo, "Aluno": (M.aluno && M.aluno.get(String(e.m.IDAluno).trim()) || {}).NomeCompleto || "ID "+e.m.IDAluno,
+    "Matrícula": e.m["IDMatrícula"], "Situação atual da matrícula": e.m.StatusMatricula || "", "Turma": e.t._nome, "Código da turma": e.t.IDTurma, "Curso": e.t._curso, "Categoria": e.t._cat, "Motivo": mo.motivo || "", "Detalhamento do motivo": mo.det || ""
+  }; });
+  const mensal = [];
+  const months24 = monthsBack(24);
+  M.turmaRows.forEach(r => series(r._ms, months24).forEach(s => mensal.push({
+    "Mês": mKey(s.mes), "Turma": r["Turma"], "Código da turma": r["Código da turma"], "Curso": r["Curso"], "Categoria": r["Categoria"],
+    "Ativos no início do mês": s.ativosIni, "Ativos no fim do mês": s.ativos, "Entradas": s.entradas, "Cancelamentos": s.cancel, "Trancamentos": s.tranc, "Transferências": s.transf, "Conclusões": s.concl, "Acessos expirados": s.expir,
+    "Saídas (cancel. + tranc. + transf.)": s.saidas, "Taxa de evasão do mês (%)": s.evasao == null ? null : Math.round(s.evasao*10)/10
+  })));
+  const solicit = [];
+  if(ready("mov")) D.mov.forEach(mv => { const m = M.matIdx.get(String(mv.Matricula||"").trim()); if(!m) return; const t = M.turma.get(m.IDTurma); solicit.push({
+    "Data da solicitação": mv._d, "Mês": mv._d ? mKey(mv._d) : "", "Aluno": mv.NomeCompleto || "", "Matrícula": m["IDMatrícula"],
+    "Turma": t._nome, "Código da turma": t.IDTurma, "Curso": t._curso, "Categoria": t._cat, "Tipo": mv.TipoMovimentacao || "", "Motivo": mv.Motivo || "", "Status": mv.StatusSolicitacao || "", "Responsável": mv.Responsavel || ""
+  }); });
+  const aulas = [];
+  if(M.aulasByTurma) M.aulasByTurma.forEach((l, tid) => { const t = M.turma.get(tid); l.forEach(a => aulas.push({
+    "Turma": t._nome, "Código da turma": tid, "Curso": t._curso, "Categoria": t._cat, "Disciplina": a.NomeDisciplina || "", "Carga horária": a._ch || null, "Tipo de conteúdo": a.TipoConteudo || "",
+    "Data": a._d, "Professores": a.Professores || "", "Situação": a._d && a._d < t0 ? "Realizada" : "Prevista"
+  })); });
+  M.ds = {
+    turmas: {label:"Turmas (uma linha por turma, situação atual e do mês corrente)", rows: M.turmaRows},
+    mensal: {label:"Evolução mensal por turma nos últimos 24 meses (uma linha por turma e mês; Mês no formato AAAA-MM)", rows: mensal},
+    movimentacoes: {label:"Movimentações efetivadas nas matrículas: entradas, cancelamentos, trancamentos, transferências, conclusões e acessos expirados (uma linha por evento; Mês AAAA-MM)", rows: eventos},
+    solicitacoes: {label:"Solicitações registradas na aba MOVIMENTACOES, com motivo e status, incluindo alunos retidos (uma linha por solicitação)", rows: solicit},
+    alunos: {label:"Alunos das turmas (uma linha por matrícula)", rows: M.alunoRows},
+    aulas: {label:"Aulas do cronograma (uma linha por aula)", rows: aulas}
+  };
+}
+
+/* ---------- roteamento ---------- */
+const ui = {cat:"Pós-graduação", curso:"", q:"", sortT:"ativos", rosterSort:"Aluno", rosterDir:1, rosterQ:"", rosterSit:"Ativa", janela:12, mes:""};
+function view(){
+  const h = (location.hash||"").replace(/^#/,"");
+  if(h.startsWith("turma-")) return {name:"turma", id:h.slice(6)};
+  return {name: ["visao-geral","movimentacoes","turmas","relatorios"].includes(h) ? h : "visao-geral"};
+}
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0,0); });
+
+function errorsFor(ks){
+  const e = ks.map(k => ST[k]).find(s => s && s.state === "error"); if(!e) return "";
+  return '<div class="notice err"><b>Não consegui ler parte da planilha.</b>'+esc(e.err.text)+' <button class="btn" type="button" data-act="retry">Tentar de novo</button></div>';
+}
+const loadingMsg = t => '<div class="loading"><span class="spin"></span>'+esc(t)+'</div>';
+
+function render(){
+  const v = view();
+  document.querySelectorAll("#tabs a").forEach(a => { if(a.dataset.v === v.name || (v.name==="turma" && a.dataset.v==="turmas")) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  if(mcpState === "waiting"){ main.innerHTML = loadingMsg("Conferindo seu acesso…"); return; }
+  if(mcpState === "denied"){ main.innerHTML = '<div class="panel" style="max-width:640px;margin:20px auto"><h2 style="font-size:20px">Seu login ainda não tem acesso ao Painel Acadêmico</h2><p>Você entrou como <b>'+esc(userEmail)+'</b>, mas esse e-mail não está na lista de pessoas autorizadas. Peça a liberação para a administração do portal.</p><a class="btn" href="../">Voltar ao portal</a></div>'; return; }
+  if(mcpState === "nolib"){ main.innerHTML = '<div class="notice err"><b>Não consegui carregar o portal.</b>Recarregue a página. Se continuar, confira a conexão com a internet.</div>'; return; }
+  const fid = document.activeElement && document.activeElement.id, caret = fid && document.activeElement.selectionStart;
+  if(v.name === "relatorios"){ if(!document.getElementById("rep-root")) main.innerHTML = vRelatorios(); refreshRepStatus(); }
+  else main.innerHTML = (v.name === "turmas" ? vTurmas() : v.name === "turma" ? vTurma(v.id) : v.name === "movimentacoes" ? vMov() : vVisao());
+  if(fid){ const el = document.getElementById(fid); if(el && el !== document.activeElement){ el.focus(); try{ if(caret != null) el.setSelectionRange(caret, caret); }catch(_){} } }
+}
+
+/* ---------- filtros ---------- */
+function scopeTurmas(){ return (M.turmaRows||[]).filter(r => (!ui.cat || r["Categoria"] === ui.cat) && (!ui.curso || r["Curso"] === ui.curso)); }
+function scopeMats(){ return scopeTurmas().flatMap(r => r._ms); }
+function catSeg(){
+  return '<div class="segctl" role="tablist" aria-label="Categoria">'+[["Pós-graduação","Pós-graduação"],["Formação","Formações"],["Wainer Play","Wainer Play"],["","Todas"]].map(([v,l]) => '<button type="button" role="tab" data-cat="'+esc(v)+'" aria-selected="'+(ui.cat===v)+'">'+esc(l)+'</button>').join("")+'</div>';
+}
+function filterBar(extra){
+  const cursos = [...new Set((M.turmas||[]).filter(t => !ui.cat || t._cat === ui.cat).map(t => t._curso))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  return '<div class="filters">'+catSeg()+(cursos.length > 1 ? '<select id="f-curso" aria-label="Curso"><option value="">Todos os cursos</option>'+cursos.map(c => '<option'+(c===ui.curso?' selected':'')+'>'+esc(c)+'</option>').join("")+'</select>' : '')+(extra||"")+'</div>';
+}
+function janelaSel(){ return '<select id="f-janela" aria-label="Período"><option value="6"'+(ui.janela===6?' selected':'')+'>Últimos 6 meses</option><option value="12"'+(ui.janela===12?' selected':'')+'>Últimos 12 meses</option><option value="24"'+(ui.janela===24?' selected':'')+'>Últimos 24 meses</option></select>'; }
+const scopeName = () => ui.curso || (ui.cat === "Formação" ? "Formações" : ui.cat || "Pós, formações e Wainer Play");
+
+/* ---------- gráficos ---------- */
+const MOV_C = {"Entradas":"var(--teal)","Cancelamentos":"var(--rose)","Trancamentos":"var(--amber)","Transferências":"var(--blue)","Conclusões e expirados":"var(--grey)"};
+const MAT_COLORS = {"Ativa":"var(--teal)","Trancada":"var(--amber)","Transferida":"var(--blue)","Cancelada":"var(--rose)","Concluída":"var(--grey)"};
+const ENG_COLORS = {"Ativo":"var(--teal)","Em risco":"var(--amber)","Sem acesso":"var(--rose)","Sem dados":"var(--grey)"};
+function seg(parts){
+  const tot = parts.reduce((s,p) => s+p.v, 0);
+  if(!tot) return '<div class="seg"></div>';
+  return '<div class="seg">'+parts.filter(p => p.v > 0).map(p => '<div style="width:'+(p.v/tot*100).toFixed(2)+'%;background:'+p.c+'" title="'+esc(p.l+': '+int(p.v)+' ('+pct(p.v,tot)+'%)')+'"></div>').join("")+'</div>';
+}
+const legend = obj => '<div class="legend">'+Object.entries(obj).map(([l,c]) => '<span><i style="background:'+c+'"></i>'+esc(l)+'</span>').join("")+'</div>';
+function niceMax(v){ if(v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v/p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+const fmtN = v => Number(v).toLocaleString("pt-BR",{maximumFractionDigits:1});
+/* linha/área com rótulos de valor */
+function lineChart(pts, o){
+  o = o || {}; const W = 720, H = o.h || 220, L = 44, Rr = 14, T = 18, B = 30;
+  const vals = pts.map(p => p.v).filter(v => v != null);
+  if(!vals.length) return '<div class="empty">Sem dados no período.</div>';
+  const mx = niceMax(Math.max(...vals) * 1.1), mn = o.zero === false ? Math.max(0, Math.floor(Math.min(...vals)*0.85)) : 0;
+  const x = i => L + (pts.length === 1 ? (W-L-Rr)/2 : i*(W-L-Rr)/(pts.length-1)), y = v => T + (H-T-B) * (1 - (v-mn)/((mx-mn)||1));
+  let s = '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.aria||"Gráfico")+'">';
+  for(let g=0; g<=4; g++){ const v = mn + (mx-mn)*g/4, yy = y(v); s += '<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+yy+'" y2="'+yy+'" class="grid-l"/><text x="'+(L-8)+'" y="'+(yy+4)+'" class="ax" text-anchor="end">'+esc(o.pct ? fmtN(v)+'%' : fmtN(v))+'</text>'; }
+  const seq = pts.map((p,i) => p.v == null ? null : [x(i), y(p.v)]).filter(Boolean);
+  if(o.area !== false && seq.length > 1) s += '<path d="M'+seq[0][0]+' '+y(mn)+' '+seq.map(q => 'L'+q[0]+' '+q[1]).join(' ')+' L'+seq[seq.length-1][0]+' '+y(mn)+' Z" fill="'+(o.color||'var(--accent)')+'" opacity=".12"/>';
+  if(o.avg != null){ const ya = y(o.avg); s += '<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+ya+'" y2="'+ya+'" stroke="var(--muted)" stroke-dasharray="5 5" stroke-width="1.5"/><text x="'+(W-Rr)+'" y="'+(ya-6)+'" class="ax" text-anchor="end">média '+esc(o.pct?fmtN(o.avg)+'%':fmtN(o.avg))+'</text>'; }
+  if(seq.length > 1) s += '<polyline points="'+seq.map(q => q.join(',')).join(' ')+'" fill="none" stroke="'+(o.color||'var(--accent)')+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  pts.forEach((p,i) => {
+    s += '<text x="'+x(i)+'" y="'+(H-8)+'" class="ax" text-anchor="middle">'+esc(p.label)+'</text>';
+    if(p.v == null) return;
+    s += '<g><title>'+esc(p.label+': '+(o.pct?fmtPct(p.v):int(p.v)))+'</title><circle cx="'+x(i)+'" cy="'+y(p.v)+'" r="'+(i===pts.length-1?5:3.5)+'" fill="var(--surface)" stroke="'+(o.color||'var(--accent)')+'" stroke-width="2.5"/>';
+    if(pts.length <= 13 || i === pts.length-1) s += '<text x="'+x(i)+'" y="'+(y(p.v)-10)+'" class="val" text-anchor="middle">'+esc(o.pct?fmtN(p.v)+'%':fmtN(p.v))+'</text>';
+    s += '</g>';
+  });
+  return s + '</svg>';
+}
+/* barras divergentes: entradas para cima, saídas para baixo */
+function flowChart(sr){
+  const W = 720, H = 250, L = 44, Rr = 14, T = 16, B = 30;
+  const up = sr.map(s => s.entradas), dn = sr.map(s => s.cancel + s.tranc + s.transf + s.concl + s.expir);
+  const mu = niceMax(Math.max(1, ...up)), md = niceMax(Math.max(1, ...dn));
+  const zero = T + (H-T-B) * mu/(mu+md), sc = (H-T-B)/(mu+md);
+  const bw = Math.min(34, (W-L-Rr)/sr.length*0.62), x = i => L + (i+0.5)*(W-L-Rr)/sr.length;
+  let s = '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Entradas e saídas por mês">';
+  s += '<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+zero+'" y2="'+zero+'" stroke="var(--line-strong)" stroke-width="1.5"/>';
+  s += '<text x="'+(L-8)+'" y="'+(T+8)+'" class="ax" text-anchor="end">'+fmtN(mu)+'</text><text x="'+(L-8)+'" y="'+(zero+4)+'" class="ax" text-anchor="end">0</text><text x="'+(L-8)+'" y="'+(H-B)+'" class="ax" text-anchor="end">'+fmtN(md)+'</text>';
+  sr.forEach((m,i) => {
+    const cx = x(i);
+    s += '<g><title>'+esc(mLong(m.mes)+'\nEntradas: '+m.entradas+'\nCancelamentos: '+m.cancel+'\nTrancamentos: '+m.tranc+'\nTransferências: '+m.transf+(m.concl?'\nConclusões: '+m.concl:'')+(m.expir?'\nAcessos expirados: '+m.expir:''))+'</title>';
+    if(m.entradas){ const h = m.entradas*sc; s += '<rect x="'+(cx-bw/2)+'" y="'+(zero-h)+'" width="'+bw+'" height="'+h+'" rx="4" fill="var(--teal)"/><text x="'+cx+'" y="'+(zero-h-5)+'" class="val" text-anchor="middle">'+m.entradas+'</text>'; }
+    let yy = zero; [[m.cancel,"var(--rose)"],[m.tranc,"var(--amber)"],[m.transf,"var(--blue)"],[m.concl+m.expir,"var(--grey)"]].forEach(([v,c]) => { if(!v) return; const h = v*sc; s += '<rect x="'+(cx-bw/2)+'" y="'+yy+'" width="'+bw+'" height="'+h+'" fill="'+c+'"/>'; yy += h; });
+    const out = m.cancel+m.tranc+m.transf+m.concl+m.expir; if(out) s += '<text x="'+cx+'" y="'+(yy+12)+'" class="val" text-anchor="middle">'+out+'</text>';
+    s += '<text x="'+cx+'" y="'+(H-8)+'" class="ax" text-anchor="middle">'+esc(m.label)+'</text></g>';
+  });
+  return s + '</svg>';
+}
+function spark(vals){
+  const v = vals.filter(x => x != null); if(v.length < 2) return '';
+  const W = 120, H = 32, mx = Math.max(...v), mn = Math.min(...v), r = mx-mn || 1;
+  const pts = vals.map((x,i) => [i*(W-4)/(vals.length-1)+2, H-3-((x-mn)/r)*(H-8)]);
+  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><polyline points="'+pts.map(p => p.join(',')).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/><circle cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="3" fill="var(--accent)"/></svg>';
+}
+function deltaTag(d, invert){
+  if(d == null || !isFinite(d)) return '<span class="dl">—</span>';
+  const good = invert ? d < 0 : d > 0, bad = invert ? d > 0 : d < 0;
+  return '<span class="dl '+(Math.abs(d) < 0.05 ? '' : good ? 'up' : bad ? 'down' : '')+'">'+(d > 0 ? '▲ ' : d < 0 ? '▼ ' : '')+fmtPct(Math.abs(d))+'</span>';
+}
+function turmaLabel(r){ return '<div class="lbl">'+(validId(r["Código da turma"]) ? '<button type="button" class="link-btn" data-go="turma-'+esc(r["Código da turma"])+'" title="'+esc(r["Turma"])+'">'+esc(r["Turma"])+'</button>' : '<span class="n">'+esc(r["Turma"])+'</span>')+'<small>'+esc(r["Curso"])+(r["Polo"]?' · '+esc(r["Polo"]):'')+'</small></div>'; }
+function engCounts(rows){ const c = {"Ativo":0,"Em risco":0,"Sem acesso":0,"Sem dados":0}; rows.forEach(r => { const b = r["Status do engajamento"]; c[b in c ? b : "Sem dados"]++; }); return c; }
+function build_needed(){ if(mcpState === "ok") KEYS.forEach(k => { if(!ST[k]) load(k); }); }
+
+/* ---------- Visão geral ---------- */
+function vVisao(){
+  build_needed();
+  let h = '<div class="head"><div><h1>Acompanhamento das turmas</h1><p>'+esc(scopeName())+' · '+esc(today0().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"}))+'</p></div>'+(M.turmas?filterBar(janelaSel()):'')+'</div>';
+  h += errorsFor(KEYS);
+  if(!ready("cursos","turmas","mat")) return h + loadingMsg("Lendo turmas e matrículas…");
+  const tr = scopeTurmas(), mats = scopeMats();
+  if(!tr.length) return h + '<div class="panel"><div class="empty">Nenhuma turma em andamento nesse filtro.</div></div>';
+  const sr = series(mats, monthsBack(ui.janela)), early = today0().getDate() <= 7, ci = sr.length - (early ? 2 : 1), cur = sr[ci], prev = sr[ci-1];
+  const mesNome = MES[cur.mes.getMonth()] + (early ? "" : " (até hoje)");
+  const ativosHoje = mats.filter(m => m._ativo).length;
+  const evs = sr.slice(0,ci).map(s => s.evasao).filter(v => v != null), evMed = evs.length ? evs.reduce((a,b)=>a+b,0)/evs.length : null;
+  const sol = (M.ds && M.ds.solicitacoes.rows || []).filter(x => tr.some(r => r["Código da turma"] === x["Código da turma"]) && x["Data da solicitação"] && mKey(x["Data da solicitação"]) === mKey(cur.mes));
+  const retidos = sol.filter(x => /retid/i.test(x["Status"])).length;
+  h += '<div class="kpis">'+
+    '<div class="kpi hero"><span>Alunos ativos agora</span><b>'+int(ativosHoje)+'</b><em>'+deltaTag(sr[sr.length-2] && sr[sr.length-2].ativos ? delta(ativosHoje, sr[sr.length-2].ativos) : null)+' vs. fim de '+esc(mLong(sr[sr.length-2].mes))+'</em></div>'+
+    '<div class="kpi"><span>Entradas em '+esc(mesNome)+'</span><b>'+int(cur.entradas)+'</b><em>mês anterior: '+int(prev?prev.entradas:0)+'</em></div>'+
+    '<div class="kpi '+(cur.saidas?'bad':'')+'"><span>Saídas em '+esc(mesNome)+'</span><b>'+int(cur.saidas)+'</b><em>'+int(cur.cancel)+' cancel. · '+int(cur.tranc)+' tranc. · '+int(cur.transf)+' transf.</em></div>'+
+    '<div class="kpi '+(cur.evasao!=null && evMed!=null && cur.evasao>evMed?'warn':'')+'"><span>Evasão em '+esc(mesNome)+'</span><b>'+fmtPct(cur.evasao)+'</b><em>média dos meses anteriores: '+fmtPct(evMed)+'</em></div>'+
+    '<div class="kpi"><span>Saldo em '+esc(mesNome)+'</span><b style="color:'+(cur.liquido<0?'var(--rose)':'var(--teal)')+'">'+(cur.liquido>0?'+':'')+int(cur.liquido)+'</b><em>entradas menos todas as saídas</em></div>'+
+    '<div class="kpi"><span>Retidos em '+esc(mesNome)+'</span><b>'+(ready("mov")?int(retidos):'…')+'</b><em>'+(ready("mov")?int(sol.length)+' solicitações registradas':'')+'</em></div>'+
+  '</div>';
+  h += '<div class="grid g2">';
+  h += '<section class="panel" id="evolucao-ativos"><h2>Alunos ativos no fim de cada mês</h2><p class="desc">Quantos alunos estavam com matrícula ativa ao fechar cada mês. O mês atual vai até hoje.</p>'+lineChart(sr.map(s => ({label:s.label, v:s.ativos})), {zero:false, aria:"Alunos ativos por mês"})+'</section>';
+  h += '<section class="panel" id="entradas-saidas"><h2>Entradas e saídas por mês</h2><p class="desc">Barras para cima são novas matrículas. Para baixo, as saídas por tipo. Passe o mouse para ver o detalhe.</p>'+legend(MOV_C)+flowChart(sr)+'</section>';
+  h += '<section class="panel" id="taxa-evasao"><h2>Taxa de evasão mensal</h2><p class="desc">Cancelamentos, trancamentos e transferências do mês divididos pelos ativos no início do mês.</p>'+lineChart(sr.map(s => ({label:s.label, v:s.evasao == null ? null : Math.round(s.evasao*10)/10})), {pct:true, color:"var(--rose)", avg:evMed == null ? null : Math.round(evMed*10)/10, aria:"Taxa de evasão mensal"})+'</section>';
+  // tabela mensal
+  h += '<section class="panel" id="tabela-mensal"><h2>Resumo mês a mês</h2><p class="desc">Os mesmos números em tabela, do mais recente para o mais antigo.</p><div class="tbl-wrap"><table><thead><tr><th>Mês</th><th class="num">Ativos</th><th class="num">Var.</th><th class="num">Entradas</th><th class="num">Cancel.</th><th class="num">Tranc.</th><th class="num">Transf.</th><th class="num">Evasão</th></tr></thead><tbody>'+
+    sr.slice().reverse().map((s,i,arr) => { const p = arr[i+1]; return '<tr><td><b>'+esc(mLong(s.mes))+'</b></td><td class="num">'+int(s.ativos)+'</td><td class="num">'+deltaTag(p && p.ativos ? delta(s.ativos, p.ativos) : null)+'</td><td class="num">'+int(s.entradas)+'</td><td class="num">'+int(s.cancel)+'</td><td class="num">'+int(s.tranc)+'</td><td class="num">'+int(s.transf)+'</td><td class="num"><b'+(s.evasao!=null&&evMed!=null&&s.evasao>evMed*1.5?' style="color:var(--rose)"':'')+'>'+fmtPct(s.evasao)+'</b></td></tr>'; }).join("")+'</tbody></table></div></section>';
+  h += '</div>';
+  // comparação por categoria
+  if(!ui.cat){
+    h += '<section class="panel mt" id="comparativo"><h2>Comparativo por categoria</h2><p class="desc">Situação atual e do mês corrente.</p><div class="tbl-wrap"><table><thead><tr><th>Categoria</th><th class="num">Turmas</th><th class="num">Ativos</th><th class="num">Var. no mês</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Evasão do mês</th><th class="num">Evasão média 12m</th></tr></thead><tbody>'+
+      CATS.map(c => { const trs = (M.turmaRows||[]).filter(r => r["Categoria"] === c); const s12 = series(trs.flatMap(r => r._ms), monthsBack(12)), a = s12[11], b = s12[10]; const ev = s12.slice(0,-1).map(x=>x.evasao).filter(v=>v!=null); return '<tr><td><button type="button" class="link-btn" data-cat="'+esc(c)+'">'+esc(c)+'</button></td><td class="num">'+int(trs.length)+'</td><td class="num"><b>'+int(trs.reduce((s,r)=>s+r["Alunos ativos"],0))+'</b></td><td class="num">'+deltaTag(b && b.ativos ? delta(a.ativos,b.ativos) : null)+'</td><td class="num">'+int(a.entradas)+'</td><td class="num">'+int(a.saidas)+'</td><td class="num">'+fmtPct(a.evasao)+'</td><td class="num">'+fmtPct(ev.length?ev.reduce((x,y)=>x+y,0)/ev.length:null)+'</td></tr>'; }).join("")+'</tbody></table></div></section>';
+  }
+  // andamento das turmas
+  h += '<section class="panel mt" id="andamento-turmas"><h2>Andamento das turmas</h2><p class="desc">Ativos de cada turma nos últimos 12 meses, variação no mês e evasão acumulada (saídas sobre o total de matrículas da turma).</p><div class="tbl-wrap"><table><thead><tr><th>Turma</th><th>Últimos 12 meses</th><th class="num">Ativos</th><th class="num">Var. no mês</th><th class="num">Entradas no mês</th><th class="num">Saídas no mês</th><th class="num">Retenção</th><th class="num">Evasão acum.</th></tr></thead><tbody>'+
+    tr.slice().sort((a,b)=>b["Alunos ativos"]-a["Alunos ativos"]).map(r => '<tr class="click" data-go="turma-'+esc(r["Código da turma"])+'"><td>'+turmaLabel(r).replace('class="lbl"','class="lbl" style="max-width:300px"')+'</td><td>'+spark(r._sr.map(s => s.ativos))+'</td><td class="num"><b>'+int(r["Alunos ativos"])+'</b></td><td class="num">'+deltaTag(r["Variação de ativos no mês (%)"])+'</td><td class="num">'+int(r["Entradas no mês"])+'</td><td class="num"'+(r["Saídas no mês"]?' style="color:var(--rose);font-weight:700"':'')+'>'+int(r["Saídas no mês"])+'</td><td class="num">'+fmtPct(r["Retenção (%)"])+'</td><td class="num">'+fmtPct(r["Evasão acumulada (%)"])+'</td></tr>').join("")+'</tbody></table></div></section>';
+  const semData = mats.filter(m => m._semData).length;
+  if(semData) h += '<p class="help">'+int(semData)+' matrícula(s) canceladas, trancadas ou transferidas não têm data da saída na planilha nem na aba MOVIMENTACOES. Elas ficam fora das contagens mensais.</p>';
+  return h;
+}
+
+/* ---------- Movimentações do mês ---------- */
+function vMov(){
+  build_needed();
+  const months = monthsBack(24), def = today0().getDate() <= 7 ? months[22] : months[23], sel = ui.mes ? months.find(m => mKey(m) === ui.mes) || def : def;
+  let h = '<div class="head"><div><h1>Movimentações de '+esc(mLong(sel))+(mKey(sel)===mKey(today0())?' <span class="muted" style="font-size:.55em;font-weight:600">até hoje</span>':'')+'</h1><p>'+esc(scopeName())+'</p></div>'+(M.turmas?filterBar('<select id="f-mes" aria-label="Mês">'+months.slice().reverse().map(m => '<option value="'+mKey(m)+'"'+(mKey(m)===mKey(sel)?' selected':'')+'>'+esc(mLong(m))+'</option>').join("")+'</select>'):'')+'</div>';
+  h += errorsFor(KEYS);
+  if(!ready("cursos","turmas","mat")) return h + loadingMsg("Lendo matrículas…");
+  const tr = scopeTurmas(), codes = new Set(tr.map(r => r["Código da turma"])), mats = scopeMats();
+  const idx = months.findIndex(m => mKey(m) === mKey(sel)), sr = series(mats, months.slice(Math.max(0, idx-12), idx+1)), cur = sr[sr.length-1], prev = sr[sr.length-2];
+  const evs = sr.slice(0,-1).map(s => s.evasao).filter(v => v != null), evMed = evs.length ? evs.reduce((a,b)=>a+b,0)/evs.length : null;
+  h += '<div class="kpis">'+
+    '<div class="kpi hero"><span>Ativos no fim do mês</span><b>'+int(cur.ativos)+'</b><em>'+deltaTag(prev && prev.ativos ? delta(cur.ativos, prev.ativos) : null)+' vs. mês anterior ('+int(prev?prev.ativos:0)+')</em></div>'+
+    '<div class="kpi"><span>Entradas</span><b>'+int(cur.entradas)+'</b><em>'+deltaTag(prev && prev.entradas ? delta(cur.entradas, prev.entradas) : null)+' vs. mês anterior</em></div>'+
+    '<div class="kpi '+(cur.cancel?'bad':'')+'"><span>Cancelamentos</span><b>'+int(cur.cancel)+'</b><em>'+fmtPct(cur.ativosIni ? cur.cancel/cur.ativosIni*100 : null)+' dos ativos</em></div>'+
+    '<div class="kpi '+(cur.tranc?'warn':'')+'"><span>Trancamentos</span><b>'+int(cur.tranc)+'</b><em>'+fmtPct(cur.ativosIni ? cur.tranc/cur.ativosIni*100 : null)+' dos ativos</em></div>'+
+    '<div class="kpi"><span>Transferências</span><b>'+int(cur.transf)+'</b><em>'+fmtPct(cur.ativosIni ? cur.transf/cur.ativosIni*100 : null)+' dos ativos</em></div>'+
+    '<div class="kpi '+(cur.evasao!=null&&evMed!=null&&cur.evasao>evMed?'warn':'')+'"><span>Taxa de evasão</span><b>'+fmtPct(cur.evasao)+'</b><em>média 12 meses antes: '+fmtPct(evMed)+'</em></div>'+
+  '</div>';
+  // por turma no mês
+  const k = mKey(sel);
+  const evM = (M.events||[]).filter(e => codes.has(e.t.IDTurma) && mKey(e.d) === k);
+  const byT = new Map(); evM.forEach(e => { const o = byT.get(e.t.IDTurma) || {Entrada:0,Cancelamento:0,Trancamento:0,"Transferência":0,out:0}; o[e.tipo] = (o[e.tipo]||0)+1; if(e.tipo !== "Entrada") o.out++; byT.set(e.t.IDTurma, o); });
+  const rowsT = tr.filter(r => byT.has(r["Código da turma"])).map(r => ({r, o:byT.get(r["Código da turma"]), ini: r._ms.filter(m => activeAt(m, addDays(sel,-1))).length})).sort((a,b)=>(b.o.Cancelamento+b.o.Trancamento+b.o["Transferência"])-(a.o.Cancelamento+a.o.Trancamento+a.o["Transferência"]) || b.o.Entrada-a.o.Entrada);
+  const mx = Math.max(1, ...rowsT.map(x => x.o.Entrada + x.o.Cancelamento + x.o.Trancamento + x.o["Transferência"]));
+  h += '<div class="grid g2"><section class="panel" id="mov-por-turma"><h2>Por turma no mês</h2><p class="desc">À direita, a evasão do mês em cada turma (saídas sobre ativos no início do mês).</p>'+legend({"Entradas":"var(--teal)","Cancelamentos":"var(--rose)","Trancamentos":"var(--amber)","Transferências":"var(--blue)"})+
+    (rowsT.length ? rowsT.map(x => { const tot = x.o.Entrada + x.o.Cancelamento + x.o.Trancamento + x.o["Transferência"], out = x.o.Cancelamento + x.o.Trancamento + x.o["Transferência"]; return '<div class="srow">'+turmaLabel(x.r)+'<div style="width:'+(tot/mx*100).toFixed(1)+'%">'+seg([{l:"Entradas",v:x.o.Entrada,c:"var(--teal)"},{l:"Cancelamentos",v:x.o.Cancelamento,c:"var(--rose)"},{l:"Trancamentos",v:x.o.Trancamento,c:"var(--amber)"},{l:"Transferências",v:x.o["Transferência"],c:"var(--blue)"}])+'</div><div class="v">'+(out?fmtPct(x.ini?out/x.ini*100:null):'—')+'<small>+'+int(x.o.Entrada)+' / −'+int(out)+'</small></div></div>'; }).join("") : '<div class="empty">Nenhuma movimentação nesse mês.</div>')+'</section>';
+  // motivos (solicitações)
+  const sol = (M.ds && M.ds.solicitacoes.rows || []).filter(x => codes.has(x["Código da turma"]) && x["Mês"] === k);
+  h += '<section class="panel" id="motivos-mes"><h2>Solicitações e motivos</h2><p class="desc">Registradas na aba MOVIMENTACOES neste mês.</p>';
+  if(!ready("mov")) h += loadingMsg("Lendo solicitações…");
+  else if(!sol.length) h += '<div class="empty">Nenhuma solicitação registrada nesse mês.</div>';
+  else {
+    const st = {}; sol.forEach(x => { const s = x["Status"] || "Sem status"; st[s] = (st[s]||0)+1; });
+    const ret = sol.filter(x => /retid/i.test(x["Status"])).length, efet = sol.filter(x => /efetiv/i.test(x["Status"])).length;
+    h += '<div class="mini-kpis"><div><b>'+int(sol.length)+'</b><span>solicitações</span></div><div><b>'+int(ret)+'</b><span>retidos</span></div><div><b>'+fmtPct(ret+efet ? ret/(ret+efet)*100 : null)+'</b><span>taxa de retenção</span></div></div>';
+    const mot = {}; sol.forEach(x => { const m = (x["Motivo"]||"Não informado").trim(); mot[m] = (mot[m]||0)+1; });
+    const top = Object.entries(mot).sort((a,b)=>b[1]-a[1]).slice(0,8), mm = Math.max(1,...top.map(x=>x[1]));
+    h += '<h3 class="sub-h">Motivos mais citados</h3>'+top.map(x => '<div class="srow" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 70px"><div class="lbl"><span class="n" title="'+esc(x[0])+'">'+esc(x[0])+'</span></div><div class="seg" style="background:transparent"><div style="width:'+(x[1]/mm*100).toFixed(1)+'%;background:var(--rose);border-radius:999px"></div></div><div class="v">'+int(x[1])+'<small>'+pct(x[1],sol.length)+'%</small></div></div>').join("");
+    h += '<h3 class="sub-h">Status</h3>'+legend(Object.fromEntries(Object.keys(st).map((s,i) => [s+' ('+st[s]+')', ["var(--rose)","var(--teal)","var(--amber)","var(--blue)","var(--grey)"][i%5]])))+seg(Object.keys(st).map((s,i) => ({l:s, v:st[s], c:["var(--rose)","var(--teal)","var(--amber)","var(--blue)","var(--grey)"][i%5]})));
+  }
+  h += '</section></div>';
+  // lista do mês
+  const all = evM.filter(e => e.tipo !== "Acesso expirado" || ui.cat === "Wainer Play");
+  const isOut = e => e.tipo === "Cancelamento" || e.tipo === "Trancamento" || e.tipo === "Transferência";
+  const TF = [["saidas","Saídas", all.filter(isOut).length],["Cancelamento","Cancelamentos", all.filter(e=>e.tipo==="Cancelamento").length],["Trancamento","Trancamentos", all.filter(e=>e.tipo==="Trancamento").length],["Transferência","Transferências", all.filter(e=>e.tipo==="Transferência").length],["Entrada","Entradas", all.filter(e=>e.tipo==="Entrada").length],["todas","Todas", all.length]];
+  const ft = ui.listTipo || "saidas";
+  const list = all.filter(e => ft === "todas" ? true : ft === "saidas" ? isOut(e) : e.tipo === ft).sort((a,b) => (isOut(b)-isOut(a)) || b.d-a.d);
+  const solBy = new Map(); sol.forEach(x => solBy.set(x["Matrícula"], x));
+  h += '<section class="panel mt" id="lista-mes"><h2>Movimentações do mês por aluno</h2><div class="segctl" style="margin:6px 0 12px">'+TF.map(([v,l,n]) => '<button type="button" data-ltipo="'+esc(v)+'" aria-selected="'+(ft===v)+'">'+esc(l)+' <span style="opacity:.7">'+int(n)+'</span></button>').join("")+'</div>';
+  h += list.length ? '<div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Tipo</th><th>Aluno</th><th>Turma</th><th>Motivo</th></tr></thead><tbody>'+list.slice(0,400).map(e => { return '<tr><td>'+esc(fmtD(e.d))+'</td><td>'+chipTipo(e.tipo)+'</td><td><b>'+esc((M.aluno && M.aluno.get(String(e.m.IDAluno).trim()) || {}).NomeCompleto || "ID "+e.m.IDAluno)+'</b><div class="small muted">'+esc(e.m["IDMatrícula"])+'</div></td><td><button type="button" class="link-btn" data-go="turma-'+esc(e.t.IDTurma)+'">'+esc(e.t._nome)+'</button><div class="small muted">'+esc(e.t._curso)+'</div></td><td class="small motivo">'+motivoCell(e)+'</td></tr>'; }).join("")+'</tbody></table></div>'+(list.length>400?'<p class="small muted">Mostrando 400. Gere um relatório para ver todas.</p>':'') : '<div class="empty">Nenhuma movimentação nesse mês.</div>';
+  return h + '</section>';
+}
+// Motivo de uma saída: solicitação do mesmo tipo mais próxima da data; senão, MotivoCancelamento da matrícula.
+function motivoDe(e){
+  if(e.tipo === "Entrada" || e.tipo === "Conclusão") return null;
+  const pref = norm(e.tipo).slice(0,5);
+  const sols = (M.movByMat && M.movByMat.get(e.m["IDMatrícula"]) || []).filter(x => x.Motivo || x.Detalhamento);
+  const same = sols.filter(x => norm(x.TipoMovimentacao).startsWith(pref));
+  const pool = same.length ? same : sols;
+  const best = pool.slice().sort((a,b) => Math.abs((a._d||0)-e.d) - Math.abs((b._d||0)-e.d))[0];
+  if(best) return {motivo: best.Motivo || "", det: best.Detalhamento || "", status: best.StatusSolicitacao || "", resp: best.Responsavel || ""};
+  if(e.m.MotivoCancelamento) return {motivo: e.m.MotivoCancelamento, det:"", status:"", resp:""};
+  return {motivo:"", det:"", status:"", resp:""};
+}
+function motivoCell(e){
+  const r = motivoDe(e); if(!r) return '<span class="muted">—</span>';
+  if(!r.motivo && !r.det) return '<span class="muted">Motivo não registrado</span>';
+  return '<b>'+esc(r.motivo || "Sem motivo")+'</b>'+(r.det?'<div class="det">'+esc(r.det)+'</div>':'')+(r.status||r.resp?'<div class="muted">'+esc([r.status, r.resp].filter(Boolean).join(" · "))+'</div>':'');
+}
+const chipTipo = t => '<span class="chip '+({"Entrada":"ok","Cancelamento":"bad","Trancamento":"warn","Transferência":"info"}[t]||"")+'">'+esc(t)+'</span>';
+
+/* ---------- Turmas ---------- */
+function vTurmas(){
+  build_needed();
+  let h = '<div class="head"><div><h1>Turmas</h1><p>'+esc(scopeName())+' · clique numa turma para ver a evolução mês a mês</p></div>'+(M.turmas?filterBar('<input id="f-q" type="search" placeholder="Buscar turma ou polo" value="'+esc(ui.q)+'"><select id="f-sort" aria-label="Ordenar"><option value="ativos"'+(ui.sortT==="ativos"?' selected':'')+'>Mais alunos ativos</option><option value="evasao"'+(ui.sortT==="evasao"?' selected':'')+'>Maior evasão acumulada</option><option value="mes"'+(ui.sortT==="mes"?' selected':'')+'>Mais saídas no mês</option><option value="nome"'+(ui.sortT==="nome"?' selected':'')+'>Curso e nome</option></select>'):'')+'</div>';
+  h += errorsFor(KEYS);
+  if(!ready("cursos","turmas","mat")) return h + loadingMsg("Lendo turmas e matrículas…");
+  const q = norm(ui.q);
+  let tr = scopeTurmas().filter(r => !q || norm(r["Turma"]+" "+r["Polo"]+" "+r["Código da turma"]+" "+r["Curso"]).includes(q));
+  const sorters = {nome:null, evasao:(a,b)=>(b["Evasão acumulada (%)"]||0)-(a["Evasão acumulada (%)"]||0), ativos:(a,b)=>b["Alunos ativos"]-a["Alunos ativos"], mes:(a,b)=>b["Saídas no mês"]-a["Saídas no mês"]};
+  if(sorters[ui.sortT]) tr = tr.slice().sort(sorters[ui.sortT]);
+  if(!tr.length) return h + '<div class="panel"><div class="empty">Nenhuma turma com esses filtros.</div></div>';
+  h += '<div class="cards">'+tr.map(r => {
+    const ms = r._ms, cnt = s => ms.filter(m => m.StatusMatricula === s).length;
+    return '<button type="button" class="card" data-go="turma-'+esc(r["Código da turma"])+'"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h3>'+esc(r["Turma"])+'</h3><div class="sub">'+esc(r["Curso"])+(r["Polo"]?' · '+esc(r["Polo"]):'')+'</div></div><span class="tag'+(r["Categoria"]==="Formação"?' form':r["Categoria"]==="Wainer Play"?' play':'')+'">'+esc(r["Categoria"]==="Pós-graduação"?"Pós":r["Categoria"])+'</span></div>'+
+      '<div class="card-main"><div><b>'+int(r["Alunos ativos"])+'</b><span>ativos '+deltaTag(r["Variação de ativos no mês (%)"])+'</span></div>'+spark(r._sr.map(s => s.ativos))+'</div>'+
+      seg(Object.keys(MAT_COLORS).map(s => ({l:s, v: s==="Ativa" ? r["Alunos ativos"] : cnt(s), c:MAT_COLORS[s]})))+
+      '<div class="nums"><div><b>'+fmtPct(r["Retenção (%)"],0)+'</b><span>retenção</span></div><div><b style="color:'+(r["Evasão acumulada (%)"]>15?'var(--rose)':'inherit')+'">'+fmtPct(r["Evasão acumulada (%)"],0)+'</b><span>evasão acum.</span></div><div><b>+'+int(r["Entradas no mês"])+' / <span style="color:'+(r["Saídas no mês"]?'var(--rose)':'inherit')+'">−'+int(r["Saídas no mês"])+'</span></b><span>no mês</span></div></div>'+
+      (r["Carga horária total"] ? '<div><div class="row" style="margin-bottom:5px"><span>Cronograma</span><span>'+r["Andamento do cronograma (%)"]+'% · '+int(r["Carga horária realizada"])+'/'+int(r["Carga horária total"])+'h</span></div><div class="prog"><div style="width:'+r["Andamento do cronograma (%)"]+'%"></div>'+(r["Tempo de curso decorrido (%)"]!=null?'<i style="left:'+r["Tempo de curso decorrido (%)"]+'%"></i>':'')+'</div></div>' : '')+
+    '</button>'; }).join("")+'</div>';
+  return h;
+}
+
+/* ---------- Turma ---------- */
+function vTurma(id){
+  build_needed();
+  let h = '<a href="#turmas" class="small" style="font-weight:700;text-decoration:none;color:var(--muted)">← Voltar para turmas</a>';
+  if(!ready("cursos","turmas","mat")) return h + errorsFor(KEYS) + loadingMsg("Lendo turma…");
+  const r = M.turmaRowBy.get(id);
+  if(!r) return h + '<div class="panel mt"><div class="empty">Esta turma não está entre as turmas acompanhadas (pós, formações e Wainer Play em andamento).</div></div>';
+  h += '<div class="head" style="margin-top:10px"><div><h1>'+esc(r["Turma"])+'</h1><p>'+esc(r["Curso"])+' · '+esc(r["Categoria"])+(r["Polo"]?' · '+esc(r["Polo"]):'')+(r["Início"]?' · '+esc(fmtD(r["Início"]))+(r["Fim"]?' a '+esc(fmtD(r["Fim"])):''):'')+'</p></div><div class="filters">'+janelaSel()+'<button class="btn" type="button" data-act="rep-turma" data-id="'+esc(id)+'">Gerar relatório desta turma</button></div></div>';
+  h += errorsFor(KEYS);
+  const n = r["Início"] ? Math.min(36, Math.max(3, (today0().getFullYear()-r["Início"].getFullYear())*12 + today0().getMonth()-r["Início"].getMonth() + 1)) : ui.janela;
+  const sr = series(r._ms, monthsBack(Math.min(n, ui.janela === 24 ? 36 : Math.max(ui.janela, Math.min(n, 24))))), cur = sr[sr.length-1], prev = sr[sr.length-2];
+  const evs = sr.slice(0,-1).map(s => s.evasao).filter(v => v != null), evMed = evs.length ? evs.reduce((a,b)=>a+b,0)/evs.length : null;
+  h += '<div class="kpis">'+
+    '<div class="kpi hero"><span>Alunos ativos</span><b>'+int(r["Alunos ativos"])+'</b><em>'+deltaTag(r["Variação de ativos no mês (%)"])+' no mês · '+int(r["Total de matrículas"])+' matrículas no total</em></div>'+
+    '<div class="kpi"><span>Retenção</span><b>'+fmtPct(r["Retenção (%)"])+'</b><em>ativos sobre ativos + saídas</em></div>'+
+    '<div class="kpi '+(r["Evasão acumulada (%)"]>15?'bad':'')+'"><span>Evasão acumulada</span><b>'+fmtPct(r["Evasão acumulada (%)"])+'</b><em>'+int(r["Canceladas"])+' cancel. · '+int(r["Trancadas"])+' tranc. · '+int(r["Transferidas"])+' transf.</em></div>'+
+    '<div class="kpi"><span>Mês atual</span><b>+'+int(cur.entradas)+' / −'+int(cur.saidas)+'</b><em>evasão '+fmtPct(cur.evasao)+' · média '+fmtPct(evMed)+'</em></div>'+
+    '<div class="kpi"><span>Conclusão média no Moodle</span><b>'+(r["Conclusão média no Moodle (%)"]==null?'—':r["Conclusão média no Moodle (%)"]+'%')+'</b><em>'+int(r["Ativos em risco ou sem acesso"])+' ativos em alerta</em></div>'+
+    '<div class="kpi"><span>Cronograma</span><b>'+(r["Andamento do cronograma (%)"]==null?'—':r["Andamento do cronograma (%)"]+'%')+'</b><em>'+(r["Carga horária total"]?int(r["Carga horária realizada"])+' de '+int(r["Carga horária total"])+'h · '+r["Tempo de curso decorrido (%)"]+'% do tempo':'sem cronograma')+'</em></div></div>';
+  h += '<div class="grid g2"><section class="panel" id="ativos-turma"><h2>Ativos no fim de cada mês</h2>'+lineChart(sr.map(s => ({label:s.label, v:s.ativos})), {zero:false, aria:"Ativos por mês"})+'</section>';
+  h += '<section class="panel" id="fluxo-turma"><h2>Entradas e saídas por mês</h2>'+legend(MOV_C)+flowChart(sr)+'</section>';
+  // composição e engajamento
+  const c = engCounts(r._ativos);
+  h += '<section class="panel" id="composicao-turma"><h2>Situação das matrículas</h2><p class="desc">Percentual sobre o total de '+int(r["Total de matrículas"])+' matrículas.</p>'+
+    Object.keys(MAT_COLORS).map(s => { const v = s === "Ativa" ? r["Alunos ativos"] : r._ms.filter(m => m.StatusMatricula === s).length; return '<div class="srow" style="grid-template-columns:120px minmax(0,1fr) 90px"><div class="lbl"><span class="n">'+esc(s==="Ativa"?"Ativos":s+"s")+'</span></div><div class="seg" style="background:var(--grey-soft)"><div style="width:'+pct(v, r["Total de matrículas"])+'%;background:'+MAT_COLORS[s]+';border-radius:999px"></div></div><div class="v">'+int(v)+'<small>'+pct(v, r["Total de matrículas"])+'%</small></div></div>'; }).join("")+
+    (ready("eng") ? '<h3 class="sub-h">Engajamento dos ativos no Moodle</h3>'+legend(ENG_COLORS)+seg(Object.keys(ENG_COLORS).map(k => ({l:k, v:c[k], c:ENG_COLORS[k]}))) : '')+'</section>';
+  // movimentações da turma
+  const evT = (M.events||[]).filter(e => e.t.IDTurma === id && e.tipo !== "Entrada").sort((a,b)=>b.d-a.d);
+  h += '<section class="panel" id="movs-turma"><h2>Saídas da turma</h2><p class="desc">Cancelamentos, trancamentos e transferências, das mais recentes para as mais antigas.</p>'+
+    (evT.length ? '<div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Tipo</th><th>Aluno</th><th>Motivo</th></tr></thead><tbody>'+evT.slice(0,60).map(e => '<tr><td>'+esc(fmtD(e.d))+'</td><td>'+chipTipo(e.tipo)+'</td><td>'+esc((M.aluno && M.aluno.get(String(e.m.IDAluno).trim()) || {}).NomeCompleto || "ID "+e.m.IDAluno)+'</td><td class="small motivo">'+motivoCell(e)+'</td></tr>').join("")+'</tbody></table></div>' : '<div class="empty">Nenhuma saída registrada.</div>')+'</section></div>';
+  // alunos
+  const sits = ["Ativa","Trancada","Cancelada","Transferida","Concluída"];
+  let list = r._rows.filter(x => (!ui.rosterSit || x["Situação da matrícula"] === ui.rosterSit) && (!ui.rosterQ || norm(x["Aluno"]+" "+x["E-mail"]).includes(norm(ui.rosterQ))));
+  const k = ui.rosterSort, dir = ui.rosterDir;
+  list = list.slice().sort((a,b) => { const A = a[k], B = b[k]; if(A == null && B == null) return 0; if(A == null) return 1; if(B == null) return -1; return (typeof A === "number" || A instanceof Date ? A-B : String(A).localeCompare(String(B),"pt-BR"))*dir; });
+  const th = (key,lbl,cls) => '<th class="sort'+(cls?' '+cls:'')+'" data-sort="'+esc(key)+'">'+esc(lbl)+(ui.rosterSort===key?(ui.rosterDir>0?' ↑':' ↓'):'')+'</th>';
+  h += '<section class="panel mt" id="alunos-turma"><h2>Alunos</h2><div class="filters" style="margin:8px 0 12px"><select id="f-rsit" aria-label="Situação"><option value="">Todas as situações</option>'+sits.map(s => '<option'+(s===ui.rosterSit?' selected':'')+'>'+s+'</option>').join("")+'</select><input id="f-rq" type="search" placeholder="Buscar aluno" value="'+esc(ui.rosterQ)+'"></div>';
+  h += list.length ? '<div class="tbl-wrap"><table><thead><tr>'+th("Aluno","Aluno")+th("Situação da matrícula","Matrícula")+th("Data de entrada","Entrada")+th("Data de saída","Saída")+th("Conclusão no Moodle (%)","Conclusão")+th("Dias sem acesso","Sem acesso","num")+th("Status do engajamento","Engajamento")+'</tr></thead><tbody>'+list.map(x =>
+    '<tr><td><b>'+esc(x["Aluno"])+'</b><div class="small muted">'+esc(x["Matrícula"])+(x["E-mail"]?' · '+esc(x["E-mail"]):'')+'</div></td><td>'+chipMat(x["Situação da matrícula"])+'</td><td>'+esc(fmtD(x["Data de entrada"]))+'</td><td>'+esc(fmtD(x["Data de saída"]))+'</td><td>'+(x["Conclusão no Moodle (%)"]==null?'<span class="small muted">—</span>':'<div class="mini"><div class="prog" style="height:8px"><div style="width:'+Math.min(100,x["Conclusão no Moodle (%)"])+'%"></div></div></div><div class="small" style="font-weight:700">'+x["Conclusão no Moodle (%)"]+'%</div>')+'</td><td class="num">'+(x["Dias sem acesso"]==null?'—':int(x["Dias sem acesso"])+' d')+'</td><td>'+chipEng(x["Status do engajamento"])+'</td></tr>').join("")+'</tbody></table></div>' : '<div class="empty">Nenhum aluno com esses filtros.</div>';
+  return h + '</section>';
+}
+const chipMat = s => '<span class="chip '+({"Ativa":"ok","Trancada":"warn","Cancelada":"bad","Transferida":"info"}[s]||"")+'">'+esc(s||"—")+'</span>';
+const chipEng = s => '<span class="chip '+({"Ativo":"ok","Em risco":"warn","Sem acesso":"bad"}[s]||"")+'">'+esc(s)+'</span>';
+
+/* ================================================================
+   GERADOR DE RELATÓRIOS
+   ================================================================ */
+const R = {spec:null, results:null, highlights:null, busy:false, step:"", err:"", id:"", cat:"", mes:""};
+const MOV_TIPOS = ["Cancelamento","Trancamento","Transferência"];
+const ALERTA = ["Em risco","Sem acesso"];
+function addCat(secs){ return secs.map(x => { const f = (x.filtros||[]).slice(); if(R.cat) f.push({campo:"Categoria", op:"igual", valor:R.cat}); return {...x, filtros:f}; }); }
+const PRONTOS = [
+  {id:"mov-mes", titulo:"Movimentações do mês", desc:"Entradas e saídas de cada turma no mês escolhido, com a lista de alunos que saíram e o motivo.", mes:true,
+   build: m => ({titulo:"Movimentações de "+mLong(new Date(+m.slice(0,4), +m.slice(5)-1, 1)), secoes:[
+     {titulo:"Saídas por turma e tipo", tipo:"resumo", dataset:"movimentacoes", filtros:[{campo:"Mês",op:"igual",valor:m},{campo:"Tipo de movimentação",op:"em",valor:MOV_TIPOS}], agrupar_por:["Turma","Tipo de movimentação"], metricas:[{nome:"Alunos",funcao:"contar"}], ordenar:[{campo:"Turma",direcao:"asc"}]},
+     {titulo:"Entradas por turma", tipo:"resumo", dataset:"movimentacoes", filtros:[{campo:"Mês",op:"igual",valor:m},{campo:"Tipo de movimentação",op:"igual",valor:"Entrada"}], agrupar_por:["Turma"], metricas:[{nome:"Entradas",funcao:"contar"}], grafico:{rotulo:"Turma", valor:"Entradas"}},
+     {titulo:"Alunos que saíram no mês", tipo:"tabela", dataset:"movimentacoes", filtros:[{campo:"Mês",op:"igual",valor:m},{campo:"Tipo de movimentação",op:"em",valor:MOV_TIPOS}], colunas:["Data","Tipo de movimentação","Aluno","Matrícula","Turma","Curso","Motivo","Detalhamento do motivo"], ordenar:[{campo:"Data",direcao:"asc"}]}
+   ]})},
+  {id:"evolucao", titulo:"Evolução mensal (12 meses)", desc:"Ativos no fim de cada mês, entradas, saídas e taxa de evasão mês a mês.",
+   build: () => ({titulo:"Evolução mensal dos últimos 12 meses", secoes:[
+     {titulo:"Mês a mês", tipo:"resumo", dataset:"mensal", filtros:[{campo:"Mês",op:"maior_igual",valor:mKey(monthsBack(12)[0])}], agrupar_por:["Mês"], metricas:[{nome:"Ativos no fim do mês",campo:"Ativos no fim do mês",funcao:"soma"},{nome:"Entradas",campo:"Entradas",funcao:"soma"},{nome:"Cancelamentos",campo:"Cancelamentos",funcao:"soma"},{nome:"Trancamentos",campo:"Trancamentos",funcao:"soma"},{nome:"Transferências",campo:"Transferências",funcao:"soma"},{nome:"Saídas",campo:"Saídas (cancel. + tranc. + transf.)",funcao:"soma"},{nome:"Ativos no início",campo:"Ativos no início do mês",funcao:"soma"}], ordenar:[{campo:"Mês",direcao:"asc"}], grafico:{rotulo:"Mês", valor:"Ativos no fim do mês"}},
+     {titulo:"Por categoria e mês", tipo:"resumo", dataset:"mensal", filtros:[{campo:"Mês",op:"maior_igual",valor:mKey(monthsBack(12)[0])}], agrupar_por:["Categoria","Mês"], metricas:[{nome:"Ativos no fim do mês",campo:"Ativos no fim do mês",funcao:"soma"},{nome:"Entradas",campo:"Entradas",funcao:"soma"},{nome:"Saídas",campo:"Saídas (cancel. + tranc. + transf.)",funcao:"soma"},{nome:"Ativos no início",campo:"Ativos no início do mês",funcao:"soma"}], ordenar:[{campo:"Categoria",direcao:"asc"},{campo:"Mês",direcao:"asc"}]}
+   ]})},
+  {id:"andamento", titulo:"Andamento das turmas", desc:"Ativos, variação no mês, retenção, evasão acumulada, engajamento e cronograma de cada turma.",
+   build: () => ({titulo:"Andamento das turmas em andamento", secoes:[
+     {titulo:"Alunos ativos por turma", tipo:"resumo", dataset:"turmas", agrupar_por:["Turma"], metricas:[{nome:"Alunos ativos",campo:"Alunos ativos",funcao:"soma"}], grafico:{rotulo:"Turma", valor:"Alunos ativos"}},
+     {titulo:"Indicadores por turma", tipo:"tabela", dataset:"turmas", colunas:["Turma","Curso","Categoria","Polo","Alunos ativos","Variação de ativos no mês (%)","Entradas no mês","Saídas no mês","Retenção (%)","Evasão acumulada (%)","Conclusão média no Moodle (%)","Ativos em risco ou sem acesso","Andamento do cronograma (%)"], ordenar:[{campo:"Alunos ativos",direcao:"desc"}]}
+   ]})},
+  {id:"risco", titulo:"Alunos em risco no Moodle", desc:"Alunos ativos em risco ou sem acesso, por turma, com contato e dias sem acesso.",
+   build: () => ({titulo:"Alunos ativos em risco ou sem acesso no Moodle", secoes:[
+     {titulo:"Alunos em alerta por turma", tipo:"resumo", dataset:"alunos", filtros:[{campo:"Situação da matrícula",op:"igual",valor:"Ativa"},{campo:"Status do engajamento",op:"em",valor:ALERTA}], agrupar_por:["Turma"], metricas:[{nome:"Alunos",funcao:"contar"},{nome:"Conclusão média (%)",campo:"Conclusão no Moodle (%)",funcao:"media"}], grafico:{rotulo:"Turma", valor:"Alunos"}},
+     {titulo:"Lista para contato", tipo:"tabela", dataset:"alunos", filtros:[{campo:"Situação da matrícula",op:"igual",valor:"Ativa"},{campo:"Status do engajamento",op:"em",valor:ALERTA}], colunas:["Aluno","E-mail","Telefone","Turma","Curso","Status do engajamento","Dias sem acesso","Conclusão no Moodle (%)"], ordenar:[{campo:"Dias sem acesso",direcao:"desc"}]}
+   ]})},
+  {id:"motivos", titulo:"Motivos de cancelamento e trancamento (6 meses)", desc:"Motivos mais citados nas solicitações e a lista com o status de cada uma.",
+   build: () => ({titulo:"Motivos de cancelamento e trancamento nos últimos 6 meses", secoes:[
+     {titulo:"Motivos mais citados", tipo:"resumo", dataset:"solicitacoes", filtros:[{campo:"Data da solicitação",op:"maior_igual",valor:"hoje-180"}], agrupar_por:["Motivo"], metricas:[{nome:"Solicitações",funcao:"contar"}], grafico:{rotulo:"Motivo", valor:"Solicitações"}, limite:15},
+     {titulo:"Por status", tipo:"resumo", dataset:"solicitacoes", filtros:[{campo:"Data da solicitação",op:"maior_igual",valor:"hoje-180"}], agrupar_por:["Tipo","Status"], metricas:[{nome:"Solicitações",funcao:"contar"}]},
+     {titulo:"Solicitações", tipo:"tabela", dataset:"solicitacoes", filtros:[{campo:"Data da solicitação",op:"maior_igual",valor:"hoje-180"}], colunas:["Data da solicitação","Aluno","Turma","Tipo","Motivo","Status","Responsável"], ordenar:[{campo:"Data da solicitação",direcao:"desc"}]}
+   ]})},
+  {id:"ativos", titulo:"Lista de alunos ativos", desc:"Todos os alunos com matrícula ativa, por turma, com contato e engajamento.",
+   build: () => ({titulo:"Alunos com matrícula ativa", secoes:[
+     {titulo:"Ativos por turma", tipo:"resumo", dataset:"alunos", filtros:[{campo:"Situação da matrícula",op:"igual",valor:"Ativa"}], agrupar_por:["Turma"], metricas:[{nome:"Alunos",funcao:"contar"}]},
+     {titulo:"Alunos", tipo:"tabela", dataset:"alunos", filtros:[{campo:"Situação da matrícula",op:"igual",valor:"Ativa"}], colunas:["Turma","Aluno","E-mail","Telefone","Cidade","UF","Data de entrada","Conclusão no Moodle (%)","Status do engajamento"], ordenar:[{campo:"Turma",direcao:"asc"},{campo:"Aluno",direcao:"asc"}]}
+   ]})}
+];
+function vRelatorios(){
+  build_needed();
+  const months = monthsBack(24).reverse(), def = today0().getDate() <= 7 ? months[1] : months[0];
+  if(!R.mes) R.mes = mKey(def);
+  return '<div id="rep-root"><div class="head"><div><h1>Relatórios</h1><p>Escolha um relatório, confira a prévia e baixe em Excel, PowerPoint ou PDF.</p></div></div>'+
+    '<div class="rep"><section class="panel"><h2>Qual relatório?</h2><div class="filters" style="margin:6px 0 12px"><select id="rep-cat" aria-label="Categoria"><option value="">Pós, formações e Wainer Play</option>'+CATS.map(c => '<option'+(R.cat===c?' selected':'')+'>'+esc(c)+'</option>').join("")+'</select><select id="rep-mes" aria-label="Mês">'+months.map(m => '<option value="'+mKey(m)+'"'+(mKey(m)===R.mes?' selected':'')+'>'+esc(mLong(m))+'</option>').join("")+'</select></div>'+
+    '<div class="rep-list">'+PRONTOS.map(r => '<button type="button" class="rep-card" data-rep="'+r.id+'" aria-pressed="'+(R.id===r.id)+'"><b>'+esc(r.titulo)+'</b><span>'+esc(r.desc)+(r.mes?' Usa o mês escolhido acima.':'')+'</span></button>').join("")+'</div>'+
+    '<div id="rep-status"></div></section>'+
+    '<aside class="panel"><h2>Formatos</h2><p class="desc">Escolha os arquivos que quer baixar.</p><div class="fmt">'+
+    '<label><input type="checkbox" id="fmt-xlsx" checked><span>Excel<small>Uma aba por seção, com filtros, pronta para trabalhar os dados</small></span></label>'+
+    '<label><input type="checkbox" id="fmt-pptx" checked><span>PowerPoint<small>Slides com a identidade Wainer, gráficos e tabelas</small></span></label>'+
+    '<label><input type="checkbox" id="fmt-pdf" checked><span>PDF<small>Documento para enviar ou imprimir</small></span></label></div></aside></div>'+
+    '<div id="rep-out"></div></div>';
+}
+function refreshRepStatus(){
+  const st = document.getElementById("rep-status"), out = document.getElementById("rep-out");
+  if(!st) return;
+  document.querySelectorAll("[data-rep]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.rep === R.id)));
+  let s = "";
+  if(!M.ds) s = errorsFor(KEYS) || loadingMsg("Carregando os dados…");
+  if(R.err) s += '<div class="notice err" style="margin-top:14px"><b>Não deu certo.</b>'+esc(R.err)+'</div>';
+  st.innerHTML = s;
+  out.innerHTML = R.results ? previewHTML() : "";
+}
+const PRONTO_TURMA = {id:"turma", build: () => { const r = M.turmaRowBy && M.turmaRowBy.get(R.turma); const nome = r ? r["Turma"] : R.turma, f = [{campo:"Código da turma", op:"igual", valor:R.turma}];
+  return {titulo:"Turma: "+nome, secoes:[
+    {titulo:"Evolução mensal (12 meses)", tipo:"resumo", dataset:"mensal", filtros:f.concat([{campo:"Mês",op:"maior_igual",valor:mKey(monthsBack(12)[0])}]), agrupar_por:["Mês"], metricas:[{nome:"Ativos no fim do mês",campo:"Ativos no fim do mês",funcao:"soma"},{nome:"Entradas",campo:"Entradas",funcao:"soma"},{nome:"Saídas",campo:"Saídas (cancel. + tranc. + transf.)",funcao:"soma"},{nome:"Ativos no início",campo:"Ativos no início do mês",funcao:"soma"}], ordenar:[{campo:"Mês",direcao:"asc"}], grafico:{rotulo:"Mês", valor:"Ativos no fim do mês"}},
+    {titulo:"Saídas nos últimos 3 meses", tipo:"tabela", dataset:"movimentacoes", filtros:f.concat([{campo:"Data",op:"maior_igual",valor:"hoje-92"},{campo:"Tipo de movimentação",op:"em",valor:MOV_TIPOS}]), colunas:["Data","Tipo de movimentação","Aluno","Motivo","Detalhamento do motivo"], ordenar:[{campo:"Data",direcao:"desc"}]},
+    {titulo:"Alunos", tipo:"tabela", dataset:"alunos", filtros:f, colunas:["Aluno","E-mail","Telefone","Situação da matrícula","Data de entrada","Data de saída","Conclusão no Moodle (%)","Dias sem acesso","Status do engajamento"], ordenar:[{campo:"Situação da matrícula",direcao:"asc"},{campo:"Aluno",direcao:"asc"}]}
+  ]}; }};
+function runPronto(){
+  const p = R.id === "turma" ? PRONTO_TURMA : PRONTOS.find(x => x.id === R.id); if(!p || !M.ds){ refreshRepStatus(); return; }
+  R.err = "";
+  try{
+    const spec = p.build(R.mes);
+    if(R.id !== "turma") spec.secoes = addCat(spec.secoes);
+    spec.subtitulo = (R.cat || "Pós, formações e Wainer Play")+" · gerado em "+new Date().toLocaleDateString("pt-BR");
+    R.spec = spec; R.results = spec.secoes.map(runSection);
+  }catch(e){ R.err = (e && e.message) || "Erro ao montar o relatório."; R.results = null; }
+  refreshRepStatus();
+}
+/* ----- execução local da especificação ----- */
+function relDate(v){
+  if(v instanceof Date) return v;
+  const s = String(v||"").trim(); const m = s.match(/^hoje\s*([+-]\s*\d+)?$/i);
+  if(m){ return addDays(today0(), m[1] ? parseInt(m[1].replace(/\s/g,""),10) : 0); }
+  return parseDate(s);
+}
+function cmpVal(a, b){
+  if(a instanceof Date){ const d = relDate(b); return d ? a - d : NaN; }
+  if(typeof a === "number"){ const n = typeof b === "number" ? b : num(b); return n == null ? NaN : a - n; }
+  return norm(a).localeCompare(norm(b));
+}
+function passes(row, f){
+  const v = row[f.campo], op = f.op, val = f.valor;
+  const empty = v == null || v === "";
+  switch(op){
+    case "vazio": return empty;
+    case "nao_vazio": return !empty;
+    case "igual": return !empty && (v instanceof Date ? cmpVal(v,val) === 0 : typeof v === "number" ? cmpVal(v,val) === 0 : norm(v) === norm(val));
+    case "diferente": return empty || (typeof v === "number" || v instanceof Date ? cmpVal(v,val) !== 0 : norm(v) !== norm(val));
+    case "contem": return !empty && norm(v).includes(norm(val));
+    case "em": return !empty && [].concat(val).some(x => norm(x) === norm(v));
+    case "nao_em": return empty || ![].concat(val).some(x => norm(x) === norm(v));
+    case "maior": return !empty && cmpVal(v,val) > 0;
+    case "maior_igual": return !empty && cmpVal(v,val) >= 0;
+    case "menor": return !empty && cmpVal(v,val) < 0;
+    case "menor_igual": return !empty && cmpVal(v,val) <= 0;
+    default: return true;
+  }
+}
+function sortRows(rows, ord, colsIdx){
+  if(!ord || !ord.length) return rows;
+  return rows.slice().sort((a,b) => {
+    for(const o of ord){
+      const i = colsIdx(o.campo); if(i < 0) continue;
+      const A = a[i], B = b[i], d = o.direcao === "desc" ? -1 : 1;
+      if(A == null && B == null) continue; if(A == null || A === "") return 1; if(B == null || B === "") return -1;
+      const c = A instanceof Date ? A - B : typeof A === "number" ? A - B : String(A).localeCompare(String(B), "pt-BR");
+      if(c) return c * d;
+    }
+    return 0;
+  });
+}
+function runSection(sec){
+  const ds = M.ds[sec.dataset]; if(!ds) return {titulo: sec.titulo, erro: "Conjunto de dados desconhecido: "+sec.dataset, colunas:[], linhas:[]};
+  const fields = new Set(Object.keys(ds.rows[0] || {}));
+  const avisos = [];
+  const filtros = (sec.filtros||[]).filter(f => { if(!fields.has(f.campo)){ avisos.push("filtro ignorado: campo "+f.campo+" não existe"); return false; } return true; });
+  let rows = ds.rows.filter(r => filtros.every(f => passes(r, f)));
+  if(sec.tipo === "resumo"){
+    const by = (sec.agrupar_por||[]).filter(f => fields.has(f));
+    const mets = (sec.metricas||[{nome:"Quantidade", funcao:"contar"}]).filter(m => m.funcao === "contar" || fields.has(m.campo));
+    const groups = new Map();
+    rows.forEach(r => { const k = JSON.stringify(by.map(f => r[f] instanceof Date ? fmtD(r[f]) : r[f] ?? "")); if(!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+    const colunas = by.concat(mets.map(m => m.nome || m.campo));
+    let linhas = [...groups.entries()].map(([k, list]) => JSON.parse(k).concat(mets.map(m => {
+      const vals = list.map(r => r[m.campo]).filter(v => v != null && v !== "");
+      const nums = vals.map(v => typeof v === "number" ? v : num(v)).filter(v => v != null);
+      switch(m.funcao){
+        case "contar": return m.campo ? vals.length : list.length;
+        case "contar_distintos": return new Set(vals.map(v => v instanceof Date ? +v : v)).size;
+        case "soma": return Math.round(nums.reduce((s,v)=>s+v,0)*100)/100;
+        case "media": return nums.length ? Math.round(nums.reduce((s,v)=>s+v,0)/nums.length*10)/10 : null;
+        case "minimo": return nums.length ? Math.min(...nums) : null;
+        case "maximo": return nums.length ? Math.max(...nums) : null;
+        default: return null;
+      }
+    })));
+    const iS = mets.findIndex(m => m.campo === "Saídas (cancel. + tranc. + transf.)" && m.funcao === "soma"), iA = mets.findIndex(m => m.campo === "Ativos no início do mês" && m.funcao === "soma");
+    if(iS >= 0 && iA >= 0){ colunas.push("Taxa de evasão (%)"); linhas.forEach(l => { const S = l[by.length+iS], A = l[by.length+iA]; l.push(A ? Math.round(S/A*1000)/10 : null); }); }
+    linhas = sortRows(linhas, sec.ordenar && sec.ordenar.length ? sec.ordenar : (by[0] === "Mês" ? [{campo:"Mês", direcao:"asc"}] : [{campo: colunas[colunas.length-1], direcao:"desc"}]), c => colunas.indexOf(c));
+    if(sec.limite) linhas = linhas.slice(0, sec.limite);
+    let grafico = null;
+    if(sec.grafico && colunas.includes(sec.grafico.valor)){
+      const li = colunas.indexOf(sec.grafico.rotulo) >= 0 ? colunas.indexOf(sec.grafico.rotulo) : 0, vi = colunas.indexOf(sec.grafico.valor);
+      grafico = {rotulo: colunas[li], valor: colunas[vi], pontos: linhas.slice(0, 20).map(l => [String(l[li] ?? ""), Number(l[vi]) || 0])};
+    }
+    return {titulo: sec.titulo, tipo: "resumo", colunas, linhas, grafico, total: rows.length, avisos};
+  }
+  let cols = (sec.colunas||[]).filter(c => fields.has(c));
+  if(!cols.length) cols = [...fields].filter(f => !f.startsWith("_")).slice(0, 8);
+  let linhas = rows.map(r => cols.map(c => r[c] ?? ""));
+  linhas = sortRows(linhas, sec.ordenar, c => cols.indexOf(c));
+  if(sec.limite) linhas = linhas.slice(0, sec.limite);
+  return {titulo: sec.titulo, tipo: "tabela", colunas: cols, linhas, total: rows.length, avisos};
+}
+const cellText = v => v instanceof Date ? fmtD(v) : v == null ? "" : typeof v === "number" ? v.toLocaleString("pt-BR") : String(v);
+
+/* ----- prévia ----- */
+function previewHTML(){
+  const s = R.spec; let h = '<section class="panel mt" id="previa"><div class="head" style="margin-bottom:6px"><div><h1 style="font-size:24px">'+esc(s.titulo||"Relatório")+'</h1>'+(s.subtitulo?'<p>'+esc(s.subtitulo)+'</p>':'')+'</div></div>';
+  if(s.observacao) h += '<div class="notice">'+esc(s.observacao)+'</div>';
+  if(R.highlights && R.highlights.length) h += '<div class="hl"><h3>Destaques</h3><ul>'+R.highlights.map(x => '<li>'+esc(x)+'</li>').join("")+'</ul></div>';
+  R.results.forEach((r,i) => {
+    h += '<div class="sec"><div class="sec-h"><div><h3>'+esc(r.titulo)+'</h3><div class="meta">'+(r.erro?esc(r.erro):(r.tipo==="resumo"?int(r.linhas.length)+' grupos · '+int(r.total)+' registros considerados':int(r.linhas.length)+' linhas'))+'</div></div><button class="x" type="button" data-act="rm-sec" data-i="'+i+'" title="Remover seção">Remover</button></div>';
+    if(r.avisos && r.avisos.length) h += '<p class="small muted">'+esc(r.avisos.join("; "))+'</p>';
+    if(r.grafico && r.grafico.pontos.length){ const mx = Math.max(1, ...r.grafico.pontos.map(p => p[1])); h += '<div style="margin:6px 0 12px">'+r.grafico.pontos.map(p => '<div class="srow" style="grid-template-columns:minmax(0,230px) minmax(0,1fr) 70px"><div class="lbl"><span class="n" title="'+esc(p[0])+'">'+esc(p[0]||"—")+'</span></div><div class="seg" style="background:transparent"><div style="width:'+(p[1]/mx*100).toFixed(1)+'%;background:linear-gradient(90deg,var(--accent),var(--teal));border-radius:999px"></div></div><div class="v">'+esc(cellText(p[1]))+'</div></div>').join("")+'</div>'; }
+    if(r.linhas.length) h += '<div class="tbl-wrap"><table><thead><tr>'+r.colunas.map(c => '<th>'+esc(c)+'</th>').join("")+'</tr></thead><tbody>'+r.linhas.slice(0,30).map(l => '<tr>'+l.map(v => '<td'+(typeof v==="number"?' class="num"':'')+'>'+esc(cellText(v))+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>'+(r.linhas.length>30?'<p class="small muted">Prévia com 30 de '+int(r.linhas.length)+' linhas. Os arquivos trazem tudo.</p>':'');
+    else if(!r.erro) h += '<div class="empty">Nenhum registro atende a esses filtros.</div>';
+    h += '</div>';
+  });
+  h += '<div class="dl-row"><button class="btn primary" type="button" data-act="dl">Baixar arquivos selecionados</button></div></section>';
+  return h;
+}
+
+/* ----- bibliotecas sob demanda ----- */
+const LIBS = {
+  xlsx: "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js",
+  pptx: "https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js",
+  jspdf: "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
+  autotable: "https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"
+};
+const libP = {};
+function lib(k){ return libP[k] || (libP[k] = new Promise((res, rej) => { const s = document.createElement("script"); s.src = LIBS[k]; s.onload = res; s.onerror = () => { delete libP[k]; rej(new Error("Não consegui carregar a biblioteca "+k)); }; document.head.appendChild(s); })); }
+const slug = s => norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60) || "relatorio";
+const stamp = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+let logoPng = null;
+function getLogo(color){
+  return new Promise(res => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 70 940 415" width="940" height="415"><g fill="none" stroke="'+color+'" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></g></svg>';
+    const t = setTimeout(() => res(null), 2500);
+    const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = 940; c.height = 415; c.getContext("2d").drawImage(img, 0, 0); try{ clearTimeout(t); res(c.toDataURL("image/png")); }catch(_){ res(null); } }; img.onerror = () => { clearTimeout(t); res(null); };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+}
+
+/* ----- Excel ----- */
+async function buildXlsx(){
+  await lib("xlsx"); const XLSX = window.XLSX; const wb = XLSX.utils.book_new();
+  const capa = [["Grupo Wainer · Painel Acadêmico"],[R.spec.titulo||"Relatório"],[R.spec.subtitulo||""],["Gerado em "+new Date().toLocaleString("pt-BR")],["Escopo: turmas em andamento de pós-graduação e formação"],[]];
+  if(R.spec.observacao) capa.push(["Observação: "+R.spec.observacao],[]);
+  if(R.highlights) { capa.push(["Destaques"]); R.highlights.forEach(x => capa.push(["• "+x])); capa.push([]); }
+  capa.push(["Seções"]); R.results.forEach((r,i) => capa.push([(i+1)+". "+r.titulo+" ("+r.linhas.length+" linhas)"]));
+  const ws0 = XLSX.utils.aoa_to_sheet(capa); ws0["!cols"] = [{wch:110}]; XLSX.utils.book_append_sheet(wb, ws0, "Resumo");
+  const used = new Set(["Resumo"]);
+  R.results.forEach((r,i) => {
+    let name = (String(i+1)+" "+r.titulo).replace(/[\\\/\?\*\[\]:]/g," ").slice(0,31).trim(); while(used.has(name)) name = name.slice(0,28)+" "+i; used.add(name);
+    const aoa = [r.colunas].concat(r.linhas.map(l => l.map(v => v == null ? "" : v)));
+    const ws = XLSX.utils.aoa_to_sheet(aoa, {cellDates:true, dateNF:"dd/mm/yyyy"});
+    ws["!cols"] = r.colunas.map((c,ci) => ({wch: Math.min(48, Math.max(String(c).length, ...r.linhas.slice(0,200).map(l => cellText(l[ci]).length)) + 2)}));
+    if(r.linhas.length) ws["!autofilter"] = {ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:r.linhas.length, c:r.colunas.length-1}})};
+    XLSX.utils.book_append_sheet(wb, ws, name);
+  });
+  return XLSX.write(wb, {type:"array", bookType:"xlsx"});
+}
+
+/* ----- PowerPoint ----- */
+async function buildPptx(){
+  await lib("pptx"); const pptx = new window.PptxGenJS(); pptx.layout = "LAYOUT_WIDE";
+  const NAVY = "002C45", NAVY2 = "04425F", HI = "8FD3EA", INK = "10202E", MUTED = "607080", ACC = "0B4A66", TEAL = "2A8794", LINE = "E1E7EC";
+  const logoW = await getLogo("#ffffff"), logoN = await getLogo("#0b4a66");
+  const H = "Montserrat", B = "Arial";
+  pptx.defineSlideMaster({title:"W", background:{color:"FFFFFF"}, objects:[{rect:{x:0,y:0,w:13.33,h:0.12,fill:{color:NAVY}}},{text:{text:"GRUPO WAINER · PAINEL ACADÊMICO", options:{x:0.5,y:7.0,w:8,h:0.3,fontFace:H,fontSize:8,color:MUTED,charSpacing:3}}}], slideNumber:{x:12.3,y:7.0,w:0.6,h:0.3,fontFace:B,fontSize:9,color:MUTED}});
+  // capa
+  const c = pptx.addSlide(); c.background = {color:NAVY};
+  c.addShape(pptx.ShapeType.rect, {x:0,y:0,w:13.33,h:7.5,fill:{color:NAVY2,transparency:60}});
+  if(logoW) c.addImage({data:logoW, x:0.8, y:1.0, w:2.4, h:1.06});
+  c.addText("GRUPO WAINER", {x:0.8,y:2.25,w:6,h:0.4,fontFace:H,fontSize:12,color:HI,charSpacing:8,bold:true});
+  c.addText(R.spec.titulo||"Relatório", {x:0.8,y:2.9,w:11.5,h:1.4,fontFace:H,fontSize:36,bold:true,color:"FFFFFF",valign:"top"});
+  if(R.spec.subtitulo) c.addText(R.spec.subtitulo, {x:0.8,y:4.35,w:11,h:0.8,fontFace:B,fontSize:16,color:"D7E4EC",valign:"top"});
+  c.addText("Turmas em andamento de pós-graduação e formação · "+today0().toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"}), {x:0.8,y:6.5,w:11,h:0.4,fontFace:B,fontSize:12,color:HI});
+  // destaques
+  if(R.highlights && R.highlights.length){
+    const s = pptx.addSlide({masterName:"W"});
+    s.addText("Destaques", {x:0.6,y:0.45,w:12,h:0.7,fontFace:H,fontSize:26,bold:true,color:INK});
+    s.addText(R.highlights.map(t => ({text:t, options:{bullet:{code:"25A0"}, paraSpaceAfter:12}})), {x:0.7,y:1.4,w:11.9,h:5.2,fontFace:B,fontSize:17,color:INK,valign:"top"});
+  }
+  if(R.spec.observacao){ const s = pptx.addSlide({masterName:"W"}); s.addText("Observação sobre os dados", {x:0.6,y:0.45,w:12,h:0.7,fontFace:H,fontSize:24,bold:true,color:INK}); s.addText(R.spec.observacao, {x:0.7,y:1.4,w:11.9,h:4,fontFace:B,fontSize:16,color:INK,valign:"top"}); }
+  R.results.forEach(r => {
+    // divisor
+    if(r.grafico && r.grafico.pontos.length){
+      const s = pptx.addSlide({masterName:"W"});
+      s.addText(r.titulo, {x:0.6,y:0.4,w:12,h:0.7,fontFace:H,fontSize:24,bold:true,color:INK});
+      s.addText(r.grafico.valor+" por "+r.grafico.rotulo.toLowerCase(), {x:0.6,y:1.05,w:12,h:0.4,fontFace:B,fontSize:13,color:MUTED});
+      const pts = r.grafico.pontos.slice(0,15).reverse();
+      s.addChart(pptx.ChartType.bar, [{name:r.grafico.valor, labels:pts.map(p => p[0].length > 48 ? p[0].slice(0,46)+"…" : p[0]), values:pts.map(p => p[1])}],
+        {x:0.6,y:1.6,w:12.1,h:5.2,barDir:"bar",chartColors:[TEAL],catAxisLabelFontFace:B,catAxisLabelFontSize:10,catAxisLabelColor:INK,valAxisHidden:true,valGridLine:{style:"none"},showValue:true,dataLabelFontSize:10,dataLabelColor:INK,dataLabelFormatCode:"#,##0.##",catAxisLineShow:false,barGapWidthPct:45});
+    }
+    if(!r.linhas.length){ const s = pptx.addSlide({masterName:"W"}); s.addText(r.titulo, {x:0.6,y:0.4,w:12,h:0.7,fontFace:H,fontSize:24,bold:true,color:INK}); s.addText("Nenhum registro atende a esses filtros.", {x:0.6,y:1.4,w:12,h:0.5,fontFace:B,fontSize:14,color:MUTED}); return; }
+    const maxCols = 7, cols = r.colunas.slice(0, maxCols), cut = r.colunas.length > maxCols;
+    const per = 12, pages = Math.ceil(r.linhas.length/per), maxPages = 8;
+    for(let p=0; p<Math.min(pages, maxPages); p++){
+      const s = pptx.addSlide({masterName:"W"});
+      s.addText(r.titulo+(pages>1?"  ("+(p+1)+"/"+Math.min(pages,maxPages)+")":""), {x:0.6,y:0.4,w:12,h:0.7,fontFace:H,fontSize:22,bold:true,color:INK});
+      const head = cols.map(c => ({text:c, options:{bold:true,color:"FFFFFF",fill:{color:ACC},fontFace:B,fontSize:10.5}}));
+      const body = r.linhas.slice(p*per, p*per+per).map((l,ri) => cols.map((c,ci) => ({text:cellText(l[ci]), options:{fontFace:B,fontSize:10,color:INK,fill:{color: ri%2 ? "F3F6F8" : "FFFFFF"}, align: typeof l[ci]==="number" ? "right" : "left"}})));
+      s.addTable([head].concat(body), {x:0.6,y:1.25,w:12.1,colW:cols.map(() => 12.1/cols.length),border:{type:"solid",pt:0.5,color:LINE},valign:"middle",rowH:0.36,autoPage:false});
+      if(p === Math.min(pages,maxPages)-1 && (cut || pages > maxPages)) s.addText((pages>maxPages?"Mostrando "+int(maxPages*per)+" de "+int(r.linhas.length)+" linhas. ":"")+(cut?"Algumas colunas ficaram de fora. ":"")+"A versão completa está no Excel.", {x:0.6,y:6.55,w:12,h:0.35,fontFace:B,fontSize:10,italic:true,color:MUTED});
+    }
+  });
+  // encerramento
+  const e = pptx.addSlide(); e.background = {color:NAVY}; if(logoW) e.addImage({data:logoW, x:5.47, y:2.6, w:2.4, h:1.06}); e.addText("GRUPO WAINER", {x:0,y:3.9,w:13.33,h:0.5,align:"center",fontFace:H,fontSize:14,color:HI,charSpacing:8,bold:true});
+  return await pptx.write({outputType:"arraybuffer"});
+}
+
+/* ----- PDF ----- */
+async function buildPdf(){
+  await lib("jspdf"); await lib("autotable");
+  const { jsPDF } = window.jspdf; const doc = new jsPDF({orientation:"landscape", unit:"pt", format:"a4"});
+  const W = doc.internal.pageSize.getWidth(), Hh = doc.internal.pageSize.getHeight(), M0 = 40;
+  const logoW = await getLogo("#ffffff");
+  const NAVY = [0,44,69], ACC = [11,74,102], TEAL = [42,135,148], INK = [16,32,46], MUTED = [96,112,128];
+  // capa / cabeçalho
+  doc.setFillColor(...NAVY); doc.rect(0,0,W,150,"F");
+  if(logoW) doc.addImage(logoW, "PNG", M0, 30, 90, 40);
+  doc.setTextColor(143,211,234); doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.text("GRUPO WAINER  ·  PAINEL ACADÊMICO", M0+110, 48);
+  doc.setTextColor(255,255,255); doc.setFontSize(22); doc.text(doc.splitTextToSize(R.spec.titulo||"Relatório", W-2*M0), M0, 100);
+  doc.setFont("helvetica","normal"); doc.setFontSize(10.5); doc.setTextColor(215,228,236);
+  doc.text((R.spec.subtitulo ? R.spec.subtitulo+"  ·  " : "")+"Gerado em "+new Date().toLocaleString("pt-BR"), M0, 136);
+  let y = 178;
+  const ensure = h => { if(y + h > Hh - 40){ doc.addPage(); y = 50; } };
+  const h2 = t => { ensure(40); doc.setFont("helvetica","bold"); doc.setFontSize(14); doc.setTextColor(...INK); doc.text(t, M0, y); y += 8; doc.setDrawColor(...TEAL); doc.setLineWidth(2); doc.line(M0, y, M0+36, y); y += 16; };
+  if(R.spec.observacao){ doc.setFont("helvetica","italic"); doc.setFontSize(10); doc.setTextColor(...MUTED); const t = doc.splitTextToSize("Observação: "+R.spec.observacao, W-2*M0); ensure(t.length*13); doc.text(t, M0, y); y += t.length*13 + 10; }
+  if(R.highlights && R.highlights.length){
+    h2("Destaques"); doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(...INK);
+    R.highlights.forEach(x => { const t = doc.splitTextToSize(x, W-2*M0-16); ensure(t.length*15+4); doc.setFillColor(...TEAL); doc.circle(M0+4, y-4, 2.2, "F"); doc.text(t, M0+14, y); y += t.length*15 + 4; });
+    y += 10;
+  }
+  R.results.forEach(r => {
+    h2(r.titulo);
+    doc.setFont("helvetica","normal"); doc.setFontSize(9.5); doc.setTextColor(...MUTED);
+    doc.text(r.tipo === "resumo" ? int(r.linhas.length)+" grupos · "+int(r.total)+" registros considerados" : int(r.linhas.length)+" linhas", M0, y); y += 14;
+    if(r.grafico && r.grafico.pontos.length){
+      const pts = r.grafico.pontos.slice(0,15), mx = Math.max(1, ...pts.map(p => p[1])), lw = 230, bw = W-2*M0-lw-60, rh = 16;
+      ensure(pts.length*rh + 10);
+      pts.forEach(p => {
+        doc.setFontSize(9); doc.setTextColor(...INK); const lbl = doc.splitTextToSize(p[0]||"—", lw-8)[0]; doc.text(lbl, M0, y+10);
+        doc.setFillColor(237,241,244); doc.roundedRect(M0+lw, y+2, bw, 10, 5, 5, "F");
+        doc.setFillColor(...TEAL); doc.roundedRect(M0+lw, y+2, Math.max(4, p[1]/mx*bw), 10, 5, 5, "F");
+        doc.setFont("helvetica","bold"); doc.text(cellText(p[1]), M0+lw+bw+8, y+11); doc.setFont("helvetica","normal");
+        y += rh;
+      });
+      y += 10;
+    }
+    if(r.linhas.length){
+      doc.autoTable({startY:y, head:[r.colunas], body:r.linhas.map(l => l.map(cellText)), margin:{left:M0,right:M0,bottom:40}, styles:{font:"helvetica",fontSize:8.5,cellPadding:4,textColor:INK,lineColor:[225,231,236],lineWidth:0.5,overflow:"linebreak"}, headStyles:{fillColor:ACC,textColor:255,fontStyle:"bold"}, alternateRowStyles:{fillColor:[243,246,248]},
+        didParseCell: d => { if(d.section === "body" && typeof r.linhas[d.row.index][d.column.index] === "number") d.cell.styles.halign = "right"; }});
+      y = doc.lastAutoTable.finalY + 24;
+    } else { doc.setFontSize(10); doc.setTextColor(...MUTED); doc.text("Nenhum registro atende a esses filtros.", M0, y+4); y += 26; }
+  });
+  const n = doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){ doc.setPage(i); doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(...MUTED); doc.text("Grupo Wainer · Painel Acadêmico · "+(R.spec.titulo||""), M0, Hh-20); doc.text(i+" / "+n, W-M0, Hh-20, {align:"right"}); }
+  return doc.output("arraybuffer");
+}
+
+function saveFile(name, data){
+  const blob = data instanceof Blob ? data : new Blob([data]);
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+async function downloadAll(btn){
+  if(!R.results) return;
+  const want = [["xlsx","fmt-xlsx",buildXlsx],["pptx","fmt-pptx",buildPptx],["pdf","fmt-pdf",buildPdf]].filter(x => { const el = document.getElementById(x[1]); return el && el.checked; });
+  if(!want.length){ toast("Escolha pelo menos um formato."); return; }
+  btn.disabled = true; const base = slug(R.spec.titulo)+"-"+stamp();
+  for(const [ext,,fn] of want){
+    btn.textContent = "Gerando "+ext.toUpperCase()+"…";
+    try{ saveFile(base+"."+ext, await fn()); await new Promise(r => setTimeout(r, 400)); }
+    catch(e){ toast("Não consegui gerar o "+ext.toUpperCase()+": "+((e && e.message) || "erro")); }
+  }
+  btn.disabled = false; btn.textContent = "Baixar arquivos selecionados";
+}
+
+/* ---------- eventos ---------- */
+let qT = null;
+main.addEventListener("change", e => {
+  const id = e.target.id, v = e.target.value;
+  if(id === "f-janela"){ ui.janela = +v; render(); }
+  if(id === "f-mes"){ ui.mes = v; render(); }
+  if(id === "f-curso"){ ui.curso = v; render(); }
+  if(id === "f-sort"){ ui.sortT = v; render(); }
+  if(id === "f-rsit"){ ui.rosterSit = v; render(); }
+  if(id === "rep-cat"){ R.cat = v; if(R.id) runPronto(); }
+  if(id === "rep-mes"){ R.mes = v; if(R.id) runPronto(); }
+});
+main.addEventListener("input", e => {
+  const id = e.target.id, v = e.target.value;
+  if(id === "f-q"){ ui.q = v; clearTimeout(qT); qT = setTimeout(render, 200); }
+  if(id === "f-rq"){ ui.rosterQ = v; clearTimeout(qT); qT = setTimeout(render, 200); }
+});
+main.addEventListener("click", e => {
+  const lt = e.target.closest("[data-ltipo]"); if(lt){ ui.listTipo = lt.dataset.ltipo; render(); return; }
+  const cb = e.target.closest("[data-cat]"); if(cb){ ui.cat = cb.dataset.cat; ui.curso = ""; render(); return; }
+  const go = e.target.closest("[data-go]"); if(go){ location.hash = go.dataset.go; return; }
+  const th = e.target.closest("th[data-sort]"); if(th){ const k = th.dataset.sort; if(ui.rosterSort === k) ui.rosterDir *= -1; else { ui.rosterSort = k; ui.rosterDir = /Dias|Conclusão/.test(k) ? -1 : 1; } render(); return; }
+  const rp = e.target.closest("[data-rep]"); if(rp){ R.id = rp.dataset.rep; runPronto(); const o = document.getElementById("rep-out"); if(o) setTimeout(() => o.scrollIntoView({behavior:"smooth", block:"start"}), 50); return; }
+  const act = e.target.closest("[data-act]"); if(!act) return;
+  const a = act.dataset.act;
+  if(a === "reload"){ location.reload(); return; }
+  if(a === "retry"){ Object.keys(ST).forEach(k => { if(ST[k].state === "error") delete ST[k]; }); build_needed(); render(); }
+  if(a === "rm-sec"){ const i = +act.dataset.i; R.results.splice(i,1); R.spec.secoes.splice(i,1); if(!R.results.length){ R.results = null; R.spec = null; } refreshRepStatus(); }
+  if(a === "dl") downloadAll(act);
+  if(a === "rep-turma"){ R.turma = act.dataset.id; R.id = "turma"; location.hash = "relatorios"; setTimeout(runPronto, 60); }
+  if(a === "logout"){ sb.auth.signOut().then(() => { location.href = "../"; }); }
+});
+document.getElementById("logout").addEventListener("click", () => { if(sb) sb.auth.signOut().finally(() => { location.href = "../"; }); });
+document.getElementById("refresh").addEventListener("click", async () => {
+  if(mcpState !== "ok") return; KEYS.forEach(k => delete ST[k]); render(); await Promise.all(KEYS.map(load)); toast("Dados recarregados.");
+});
+try{ const t = localStorage.getItem("wainer-acad-theme"); if(t) document.documentElement.setAttribute("data-theme", t); }catch(_){}
+document.getElementById("theme").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"), next = cur === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next); try{ localStorage.setItem("wainer-acad-theme", next); }catch(_){}
+});
+
+/* ---------- início ---------- */
+render();
+(async () => {
+  if(!sb){ mcpState = "nolib"; render(); return; }
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){ location.replace("../?volta="+encodeURIComponent("academico/"+location.hash)); return; }
+  userEmail = session.user.email || "";
+  const {data:eu} = await sb.from("portal_usuarios").select("email,ativo").maybeSingle();
+  if(!eu || eu.ativo === false){ mcpState = "denied"; render(); return; }
+  mcpState = "ok"; build_needed(); render(); sync();
+  sb.auth.onAuthStateChange((ev) => { if(ev === "SIGNED_OUT") location.href = "../"; });
+})();
+})();
+</script>
+</body>
+</html>
