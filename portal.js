@@ -43,7 +43,9 @@ const SETORES = [
   {id:"administrativo", nome:"Administrativo", desc:"Rotinas e documentos administrativos.", paginas:[]},
   {id:"integracoes", nome:"Integrações", desc:"Como os sistemas conversam: fluxos do n8n, origens, destinos, erros e pendências.", paginas:[
     {id:"integracoes.mapa", nome:"Mapa de integrações", href:"integracoes/", icon:"integracoes",
-     desc:"Sistemas ligados ao n8n, fluxos ativos e em preparação, e os erros e pendências das automações."}
+     desc:"Sistemas ligados ao n8n, fluxos ativos e em preparação, e os erros e pendências das automações."},
+    {id:"integracoes.mapeamento", nome:"Mapeamento (planilha do CORA)", href:"integracoes/#mapeamento", icon:"grid",
+     desc:"A aba INTEGRAÇÕES do CORA ao vivo: como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails."}
   ]}
 ];
 const CONFIG_PERM = {id:"config", nome:"Configurações gerais", desc:"Criar usuários, grupos e definir permissões."};

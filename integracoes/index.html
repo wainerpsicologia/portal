@@ -68,6 +68,44 @@ svg.mapa g.centro text{fill:#fff}
 .occ .e{color:var(--rose)} .occ .p{color:var(--amber,#9a5b12)} .occ .o{color:var(--teal,#3f7f2a)}
 .hint{font-size:13px;color:var(--muted);font-weight:600}
 @media (max-width:700px){.it{grid-template-columns:1fr}.st{justify-self:start;text-align:left}}
+.abas{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 22px}
+.abas a{padding:10px 16px;font-weight:700;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-1px;display:inline-flex;gap:8px;align-items:center}
+.abas a[aria-current="page"]{color:var(--accent);border-color:var(--accent)}
+.abas a svg{width:16px;height:16px}
+.cob{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.cb{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface-2);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.cb:hover{border-color:var(--accent)}
+.cb[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.cb b{display:flex;justify-content:space-between;font-size:14px}
+.cb b span{color:var(--muted);font-weight:700;font-size:12.5px}
+.cb .barra{height:6px;border-radius:99px;background:var(--line);margin:8px 0 6px;overflow:hidden}
+.cb .barra i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.cb small{font-size:12px;color:var(--muted);font-weight:600}
+.cb small.falta{color:var(--rose)}
+.tblw{overflow:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+table.mp{width:100%;border-collapse:collapse;font-size:13.5px;min-width:760px}
+table.mp th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:9px 10px;border-bottom:1px solid var(--line)}
+table.mp td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.mp tr.lin{cursor:pointer}
+table.mp tr.lin:hover td{background:var(--surface-2)}
+table.mp tr.off td{opacity:.55}
+.sis{display:flex;flex-wrap:wrap;gap:4px}
+.sis span{font-size:11.5px;font-weight:800;border-radius:7px;padding:2px 7px;border:1px solid transparent}
+.sis .ok{background:var(--teal-soft);color:var(--teal)}
+.sis .no{background:var(--rose-soft);color:var(--rose)}
+.sis .na{background:var(--surface-2);color:var(--muted);border-color:var(--line);opacity:.6}
+.sel{border:1px solid var(--line-strong);background:var(--surface);border-radius:12px;padding:9px 12px;font:inherit;color:inherit}
+dialog{border:1px solid var(--line);border-radius:22px;padding:0;background:var(--surface);color:var(--ink);width:min(760px,94vw);max-height:88vh}
+dialog::backdrop{background:rgba(4,20,30,.45)}
+dialog .dlg{padding:22px 24px;overflow:auto;max-height:88vh}
+dialog h2{font-size:20px;margin:0 0 2px}
+.grp{margin-top:16px}
+.grp h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.kv{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 14px;font-size:14px}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{margin:0;font-weight:600;word-break:break-word}
+.kv dd.vz{color:var(--muted);font-weight:500;font-style:italic}
+@media (max-width:600px){.kv{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -76,6 +114,7 @@ svg.mapa g.centro text{fill:#fff}
   <div class="who"><span id="who"></span><button type="button" id="b-sair">Sair</button></div>
 </div></header>
 <main id="main"><p>Carregando…</p></main>
+<dialog id="dlg-mp"></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js"></script>
@@ -154,12 +193,11 @@ function ocorrencias(){
     + '</tbody></table>';
 }
 
-function render(){
+function renderMapa(){
   const cont = {ativo:0, preparo:0, desligado:0, manual:0}; todos.forEach(i => cont[i.status]++);
   const q = st.q.toLowerCase();
   const passa = i => (st.filtro === "todos" || i.status === st.filtro) && (!st.sel || toca(i, st.sel)) && (!q || (i.nome + " " + i.desc + " " + i.de.concat(i.para).map(s => (SIS[s] || {}).nome).join(" ")).toLowerCase().includes(q));
-  let h = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#integracoes">Integrações</a><span>›</span><span>Mapa de integrações</span></nav>'
-    + '<h1>Mapa de integrações</h1><p>Como os sistemas da Wainer conversam hoje: o que entra, para onde vai, quando roda e o que ainda está em preparação. Retrato de ' + new Date(M.atualizado + "T12:00").toLocaleDateString("pt-BR") + '.</p>'
+  let h = abas() + '<h1>Mapa de integrações</h1><p>Como os sistemas da Wainer conversam hoje: o que entra, para onde vai, quando roda e o que ainda está em preparação. Retrato de ' + new Date(M.atualizado + "T12:00").toLocaleDateString("pt-BR") + '.</p>'
     + '<div class="kpis"><div class="kpi"><b>' + (M.sistemas.length - 1) + '</b><span>sistemas ligados ao n8n</span></div><div class="kpi"><b>' + cont.ativo + '</b><span>fluxos ativos</span></div><div class="kpi"><b>' + cont.preparo + '</b><span>em preparação</span></div><div class="kpi"><b>' + cont.desligado + '</b><span>desligados ou substituídos</span></div></div>'
     + '<section class="panel"><h2>Sistemas e ligações</h2><div class="mapwrap"><div>' + mapaSvg() + '</div>' + detalhe() + '</div></section>'
     + '<section class="panel"><h2>Erros e pendências das automações</h2><p>Da central de erros do Supabase, agrupado por fluxo. <span class="seg-d">'
@@ -178,13 +216,119 @@ function render(){
 }
 
 async function lerOcorrencias(){
-  st.occ = null; render();
+  st.occ = null; st.lendo = true; render();
   const {data, error} = await sb.rpc("portal_integracoes_ocorrencias", {p_dias: st.dias});
-  st.occ = error ? {erro: error.message} : {linhas: data || []};
+  st.occ = error ? {erro: error.message} : {linhas: data || []}; st.lendo = false;
   render();
 }
 
+/* ---------- aba Mapeamento (planilha INTEGRAÇÕES do CORA) ---------- */
+const PLANILHA = "https://docs.google.com/spreadsheets/d/1o0w4Gg5t8zJQM7oVum1Ol47XoS66ZkwUti2s9k1bdos/edit#gid=390053913";
+const GRUPOS = [
+  {id:"cora", nome:"CORA", chave:"IDCurso", cols:["IDCurso","IDTurma","IDEdicao","PrazoAcessoValor","PrazoAcessoUnidade"]},
+  {id:"pipedrive", nome:"Pipedrive", chave:"IDPipedrive", cols:["TítuloPipedrive","IDPipedrive"]},
+  {id:"moodle", nome:"Moodle", chave:"IDMoodle", cols:["IDMoodle","IDCoortesMoodle"]},
+  {id:"sophia", nome:"Sophia", chave:"IDTurmaSophia", cols:["IDTurmaSophia","TurmaSophia","SituacaoDeParaSophia"]},
+  {id:"omie", nome:"Omie", chave:"CodServicoOMIE", cols:["DepartamentoOMIE","ProjetoOMIE","CodServicoOMIE","IDServicoOMIE","CidadePrestacaoOMIE"]},
+  {id:"hotmart", nome:"Hotmart", chave:"IDProdutoHotmart", cols:["IDProdutoHotmart","NomesAlternativos","TipoOferta"], so: r => /hotmart/i.test(r.Origem || "")},
+  {id:"bot", nome:"BotConversa", chave:"EtiquetaGanhoBot", cols:["EtiquetaGanhoBot","EtiquetaPerdidoBot","EtiquetaGanhoTurmaBot","EtiquetaPerdidoTurmaBot"]},
+  {id:"rd", nome:"RD Station", chave:"TagGanhoRD", cols:["SegmentacaoGanhoRD","TagGanhoRD"]},
+  {id:"email", nome:"E-mail de liberação", chave:"IDModeloEmailLiberacao", cols:["IDModeloEmailLiberacao"]},
+  {id:"zapsign", nome:"ZapSign", chave:"ModeloZapSign", cols:["ModeloZapSign"]}
+];
+const ROTULO = {IDIntegracao:"ID da integração", "TítuloPipedrive":"Título no Pipedrive", IDPipedrive:"ID do produto no Pipedrive", IDCurso:"Curso (CORA)", IDTurma:"Turma (CORA)", IDEdicao:"Edição", PrazoAcessoValor:"Prazo de acesso", PrazoAcessoUnidade:"Unidade do prazo",
+  IDMoodle:"Cursos no Moodle", IDCoortesMoodle:"Coortes no Moodle", DepartamentoOMIE:"Departamento no Omie", ProjetoOMIE:"Projeto no Omie", CodServicoOMIE:"Código do serviço no Omie", IDServicoOMIE:"ID do serviço no Omie", CidadePrestacaoOMIE:"Cidade da prestação (Omie)",
+  IDTurmaSophia:"ID da turma no Sophia", TurmaSophia:"Turma no Sophia", SituacaoDeParaSophia:"De-para com o Sophia", IDProdutoHotmart:"ID do produto na Hotmart", NomesAlternativos:"Nomes alternativos", TipoOferta:"Tipo de oferta",
+  EtiquetaGanhoBot:"Etiqueta de ganho", EtiquetaPerdidoBot:"Etiqueta de perdido", EtiquetaGanhoTurmaBot:"Etiqueta de ganho da turma", EtiquetaPerdidoTurmaBot:"Etiqueta de perdido da turma",
+  SegmentacaoGanhoRD:"Segmentação de alunos no RD", TagGanhoRD:"Tag de aluno no RD", IDModeloEmailLiberacao:"Modelo do e-mail de liberação", ModeloZapSign:"Modelo no ZapSign", Origem:"Origem da venda", Ativo:"Ativo"};
+const rot = k => ROTULO[k] || k.replace(/([a-zà-ú])([A-Z])/g, "$1 $2");
+const mp = {linhas: null, erro: null, meta: null, q: "", origem: "", ativo: "ativos", falta: "", cols: []};
+const ativa = r => !/^n(ã|a)o$/i.test(String(r.Ativo || "").trim());
+const temCol = k => mp.cols.includes(k);
+function estado(g, r){ if(!temCol(g.chave)) return "na"; if(g.so && !g.so(r)) return "na"; return String(r[g.chave] || "").trim() ? "ok" : "no"; }
+
+async function lerMapeamento(){
+  mp.linhas = null; render();
+  let out = [], de = 0;
+  for(;;){
+    const {data, error} = await sb.from("cora_integracoes").select("dados").order("ordem").range(de, de + 999);
+    if(error){ mp.erro = error.message; render(); return; }
+    out = out.concat(data.map(x => x.dados)); if(data.length < 1000) break; de += 1000;
+  }
+  const {data: meta} = await sb.from("portal_sync_meta").select("atualizado_em,conferido_em").eq("fonte", "cora_integracoes").maybeSingle();
+  mp.linhas = out; mp.meta = meta; mp.erro = null;
+  const cs = new Set(); out.forEach(r => Object.keys(r).forEach(k => cs.add(k))); mp.cols = [...cs];
+  render();
+}
+function renderMapeamento(){
+  let h = abas() + '<div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1;min-width:260px"><h1>Mapeamento das integrações</h1><p>Espelho da aba INTEGRAÇÕES da planilha do CORA: como cada curso e turma se liga a cada sistema. Atualiza sozinho a cada 5 minutos'
+    + (mp.meta ? ' · última mudança em ' + new Date(mp.meta.atualizado_em).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) + ', conferido às ' + new Date(mp.meta.conferido_em).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}) : '') + '.</p></div>'
+    + '<div style="display:flex;gap:8px;margin-bottom:28px"><button class="chip" type="button" data-recarregar="1">Atualizar</button><a class="btn primary" href="' + PLANILHA + '" target="_blank" rel="noopener" style="text-decoration:none">Editar na planilha</a></div></div>';
+  if(mp.erro){ $("main").innerHTML = h + '<div class="empty">Não consegui ler o mapeamento: ' + esc(mp.erro) + '</div>'; return; }
+  if(!mp.linhas){ $("main").innerHTML = h + '<p class="hint">Carregando…</p>'; return; }
+  if(!mp.linhas.length){ $("main").innerHTML = h + '<div class="empty">O espelho ainda está vazio. Ele é preenchido pelo fluxo “PORTAL · Mapeamento de integrações” do n8n em até 5 minutos.</div>'; return; }
+  const base = mp.linhas.filter(r => mp.ativo === "todos" || (mp.ativo === "ativos" ? ativa(r) : !ativa(r)));
+  const origens = [...new Set(mp.linhas.map(r => r.Origem).filter(Boolean))].sort();
+  const ativas = mp.linhas.filter(ativa).length;
+  const gs = GRUPOS.filter(g => temCol(g.chave));
+  // cobertura
+  h += '<div class="kpis"><div class="kpi"><b>' + mp.linhas.length + '</b><span>linhas na aba INTEGRAÇÕES</span></div><div class="kpi"><b>' + ativas + '</b><span>ativas</span></div>'
+    + origens.slice(0, 3).map(o => '<div class="kpi"><b>' + mp.linhas.filter(r => r.Origem === o).length + '</b><span>vindas de ' + esc(o) + '</span></div>').join("") + '</div>';
+  h += '<section class="panel"><h2>Cobertura por sistema</h2><p>Quantas linhas ' + (mp.ativo === "ativos" ? "ativas " : "") + 'já têm o vínculo principal preenchido. Clique para ver só as que faltam.</p><div class="cob">'
+    + gs.map(g => { const ap = base.filter(r => estado(g, r) !== "na"); const ok = ap.filter(r => estado(g, r) === "ok").length; const pc = ap.length ? Math.round(ok / ap.length * 100) : 0;
+      return '<button class="cb" type="button" data-falta="' + g.id + '" aria-pressed="' + (mp.falta === g.id) + '"><b>' + esc(g.nome) + '<span>' + pc + '%</span></b><div class="barra"><i style="width:' + pc + '%"></i></div><small' + (ap.length - ok ? ' class="falta"' : '') + '>' + (ap.length - ok ? (ap.length - ok) + ' sem ' + esc(rot(g.chave).toLowerCase()) : 'Tudo preenchido') + '</small></button>'; }).join("")
+    + '</div></section>';
+  // filtros
+  const q = mp.q.toLowerCase();
+  const lista = base.filter(r => (!mp.origem || r.Origem === mp.origem) && (!mp.falta || estado(GRUPOS.find(g => g.id === mp.falta), r) === "no") && (!q || Object.values(r).join(" ").toLowerCase().includes(q)));
+  h += '<div class="bar"><input type="search" id="q-mp" placeholder="Buscar curso, turma, etiqueta, ID…" value="' + esc(mp.q) + '">'
+    + '<select class="sel" id="f-origem"><option value="">Todas as origens</option>' + origens.map(o => '<option' + (o === mp.origem ? ' selected' : '') + '>' + esc(o) + '</option>').join("") + '</select>'
+    + '<select class="sel" id="f-ativo"><option value="ativos"' + (mp.ativo === "ativos" ? " selected" : "") + '>Só ativas</option><option value="inativos"' + (mp.ativo === "inativos" ? " selected" : "") + '>Só inativas</option><option value="todos"' + (mp.ativo === "todos" ? " selected" : "") + '>Ativas e inativas</option></select>'
+    + (mp.falta ? '<button class="chip" type="button" data-falta="" aria-pressed="true">Faltando: ' + esc(GRUPOS.find(g => g.id === mp.falta).nome) + ' ✕</button>' : '') + '<span class="hint">' + lista.length + ' linhas</span></div>';
+  h += '<div class="tblw"><table class="mp"><thead><tr><th>ID</th><th>Curso / turma</th><th>Origem</th><th>Sistemas ligados</th></tr></thead><tbody>'
+    + lista.map(r => '<tr class="lin' + (ativa(r) ? '' : ' off') + '" data-id="' + esc(r.IDIntegracao) + '"><td><b>' + esc(r.IDIntegracao) + '</b></td><td><b>' + esc(r["TítuloPipedrive"] || r.IDCurso || "—") + '</b><div class="hint">' + esc([r.IDCurso, r.IDTurma].filter(Boolean).join(" · ")) + (ativa(r) ? '' : ' · inativa') + '</div></td><td>' + esc(r.Origem || "—") + '</td>'
+      + '<td><div class="sis">' + gs.map(g => { const e = estado(g, r); return '<span class="' + e + '" title="' + esc(g.nome + (e === "ok" ? ": " + r[g.chave] : e === "no" ? ": não preenchido" : ": não se aplica")) + '">' + esc(g.nome) + '</span>'; }).join("") + '</div></td></tr>').join("")
+    + (lista.length ? '' : '<tr><td colspan="4" class="hint">Nenhuma linha com esse filtro.</td></tr>') + '</tbody></table></div>';
+  $("main").innerHTML = h;
+  const qi = $("q-mp"); qi.addEventListener("input", () => { mp.q = qi.value; const pos = qi.selectionStart; render(); const n = $("q-mp"); n.focus(); n.setSelectionRange(pos, pos); });
+  $("f-origem").onchange = e => { mp.origem = e.target.value; render(); };
+  $("f-ativo").onchange = e => { mp.ativo = e.target.value; render(); };
+}
+function detalheLinha(id){
+  const r = (mp.linhas || []).find(x => x.IDIntegracao === id); if(!r) return;
+  const usadas = new Set(["IDIntegracao", "Origem", "Ativo"]);
+  const val = k => { const v = String(r[k] || "").trim(); return v ? '<dd>' + esc(v) + '</dd>' : '<dd class="vz">não preenchido</dd>'; };
+  let h = '<h2>' + esc(r["TítuloPipedrive"] || r.IDCurso || r.IDIntegracao) + '</h2><p class="hint" style="margin:0">' + esc(r.IDIntegracao) + ' · origem ' + esc(r.Origem || "—") + ' · ' + (ativa(r) ? "ativa" : "inativa") + '</p>';
+  GRUPOS.forEach(g => { const cs = g.cols.filter(temCol); if(!cs.length) return; cs.forEach(k => usadas.add(k)); const e = estado(g, r);
+    h += '<div class="grp"><h3>' + esc(g.nome) + ' <span class="sis"><span class="' + e + '">' + (e === "ok" ? "ligado" : e === "no" ? "faltando" : "não se aplica") + '</span></span></h3><dl class="kv">' + cs.map(k => '<dt>' + esc(rot(k)) + '</dt>' + val(k)).join("") + '</dl></div>'; });
+  const outras = mp.cols.filter(k => !usadas.has(k));
+  if(outras.length) h += '<div class="grp"><h3>Outras colunas</h3><dl class="kv">' + outras.map(k => '<dt>' + esc(rot(k)) + '</dt>' + val(k)).join("") + '</dl></div>';
+  h += '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><a class="btn" href="' + PLANILHA + '" target="_blank" rel="noopener" style="text-decoration:none">Editar na planilha</a><button class="btn primary" type="button" data-fechar="1">Fechar</button></div>';
+  $("dlg-mp").innerHTML = '<div class="dlg">' + h + '</div>'; $("dlg-mp").showModal();
+}
+
+/* ---------- abas ---------- */
+let EU = null;
+function abaAtual(){ const a = location.hash === "#mapeamento" ? "mapeamento" : "mapa"; const pode = k => EU && P.tem(EU.permissoes, k === "mapa" ? "integracoes.mapa" : "integracoes.mapeamento"); return pode(a) ? a : (pode("mapa") ? "mapa" : pode("mapeamento") ? "mapeamento" : null); }
+function abas(){
+  const pode = k => EU && P.tem(EU.permissoes, k);
+  return '<nav class="crumbs"><a href="../">Início</a><span>›</span><span>Integrações</span></nav><div class="abas">'
+    + (pode("integracoes.mapa") ? '<a href="#mapa"' + (abaAtual() === "mapa" ? ' aria-current="page"' : '') + '>' + P.icon("integracoes") + 'Mapa de integrações</a>' : '')
+    + (pode("integracoes.mapeamento") ? '<a href="#mapeamento"' + (abaAtual() === "mapeamento" ? ' aria-current="page"' : '') + '>' + P.icon("grid") + 'Mapeamento (planilha do CORA)</a>' : '') + '</div>';
+}
+function render(){
+  const a = abaAtual();
+  document.title = (a === "mapeamento" ? "Mapeamento das integrações" : "Mapa de integrações") + " · Portal Wainer";
+  if(a === "mapeamento"){ if(mp.linhas === null && !mp.erro && !mp.carregando){ mp.carregando = true; lerMapeamento().finally(() => mp.carregando = false); } renderMapeamento(); }
+  else { renderMapa(); if(st.occ === null && !st.lendo){ st.lendo = true; lerOcorrencias().finally(() => st.lendo = false); } }
+}
+window.addEventListener("hashchange", render);
+
 document.addEventListener("click", e => {
+  const lin = e.target.closest("tr.lin"); if(lin){ detalheLinha(lin.dataset.id); return; }
+  if(e.target.closest("[data-fechar]")){ $("dlg-mp").close(); return; }
+  const fa = e.target.closest("[data-falta]"); if(fa){ mp.falta = mp.falta === fa.dataset.falta ? "" : fa.dataset.falta; render(); return; }
+  if(e.target.closest("[data-recarregar]")){ mp.linhas = null; lerMapeamento(); return; }
   const g = e.target.closest("[data-s]"); if(g){ st.sel = st.sel === g.dataset.s ? null : g.dataset.s; render(); if(e.target.closest(".flow")) window.scrollTo({top:0, behavior:"smooth"}); return; }
   const f = e.target.closest("[data-f]"); if(f){ st.filtro = f.dataset.f; render(); return; }
   const d = e.target.closest("[data-dias]"); if(d){ st.dias = Number(d.dataset.dias); lerOcorrencias(); return; }
@@ -198,8 +342,9 @@ $("b-sair").addEventListener("click", async () => { await sb.auth.signOut(); loc
   if(!session){ location.replace("../?volta=" + encodeURIComponent("integracoes/")); return; }
   $("who").textContent = session.user.email || "";
   let eu = null; try{ eu = await P.eu(); }catch(_){}
-  if(!eu || !P.tem(eu.permissoes, "integracoes.mapa")){ $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui o Mapa de integrações. Peça a liberação a um supervisor em Configurações gerais. <a href="../">Voltar ao portal</a></p>'; return; }
-  render(); lerOcorrencias();
+  EU = eu;
+  if(!eu || !abaAtual()){ $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui as páginas de Integrações. Peça a liberação a um supervisor em Configurações gerais. <a href="../">Voltar ao portal</a></p>'; return; }
+  render();
 })();
 })();
 </script>
