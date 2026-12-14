@@ -116,12 +116,32 @@ function graficoAcumulado(){
   return '<div class="grafico"><h3>Faturamento acumulado no mês (consultoras, vendas conferidas)</h3>' + svg + '<div class="leg">' + nomes.map((n, k) => '<span><i style="background:' + cores[k % cores.length] + '"></i>' + esc(n) + '</span>').join("") + '</div></div>';
 }
 
+function graficoLinhas(){
+  const R = DADOS.R, lim = R.ritmo.atual ? R.ritmo.diasPassados : R.diario.length;
+  let a = 0, b = 0;
+  const pts = R.diario.slice(0, lim).map(d => { a += d.consultoras; b += d.site; return {c: a, s: b, t: a + b}; });
+  const series = [["Geral (consultoras + site)", "t", "#073f3e", 3], ["Consultoras", "c", "#21776a", 2.5], ["Site", "s", "#f1ab55", 2.5]];
+  const max = Math.max(1, ...pts.map(p => p.t));
+  const n = R.diario.length, W = 900, H = 280, pl = 74, pr = 16, pb = 26, pt = 14;
+  const x = i => pl + i * (W - pl - pr) / Math.max(1, n - 1), y = v => H - pb - v / max * (H - pb - pt);
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Faturamento acumulado no mês: geral, consultoras e site">';
+  for(let k = 0; k <= 4; k++){ const v = max * k / 4; svg += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="currentColor" opacity=".08"/><text x="' + (pl - 8) + '" y="' + (y(v) + 4) + '" font-size="11" text-anchor="end" fill="currentColor" opacity=".6">' + (v >= 1000 ? Math.round(v / 1000) + ' mil' : Math.round(v)) + '</text>'; }
+  R.diario.forEach((d, i) => { if(i % 5 === 0 || i === n - 1) svg += '<text x="' + x(i) + '" y="' + (H - 6) + '" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">' + (i + 1) + '</text>'; });
+  series.forEach(([rot, k, cor, w]) => {
+    svg += '<polyline fill="none" stroke="' + cor + '" stroke-width="' + w + '" stroke-linejoin="round" points="' + pts.map((p, i) => x(i) + "," + y(p[k])).join(" ") + '"/>';
+    if(pts.length){ const i = pts.length - 1; svg += '<circle cx="' + x(i) + '" cy="' + y(pts[i][k]) + '" r="4" fill="' + cor + '"><title>' + rot + ': ' + R$2(pts[i][k]) + '</title></circle>'; }
+  });
+  pts.forEach((p, i) => { svg += '<rect x="' + (x(i) - (W - pl - pr) / n / 2) + '" y="' + pt + '" width="' + ((W - pl - pr) / n) + '" height="' + (H - pb - pt) + '" fill="transparent"><title>Dia ' + (i + 1) + '\nGeral: ' + R$2(p.t) + '\nConsultoras: ' + R$2(p.c) + '\nSite: ' + R$2(p.s) + '</title></rect>'; });
+  svg += '</svg>';
+  const fim = pts[pts.length - 1] || {t: 0, c: 0, s: 0};
+  return '<div class="grafico"><h3>Evolução do faturamento no mês (acumulado por dia)</h3>' + svg + '<div class="leg">' + series.map(([rot, k, cor]) => '<span><i style="background:' + cor + '"></i>' + esc(rot) + ': <b>' + R$(fim[k]) + '</b></span>').join("") + '</div><p class="nota">Consultoras: vendas conferidas. Site: todas as vendas das abas “- SITE”, como na planilha. Passe o mouse sobre o gráfico para ver o valor de cada dia.</p></div>';
+}
 function telaEvolucao(){
   const R = DADOS.R, sem = R.semanas;
   const cab = sem.map(s => [s.rot + " (" + s.ini + "–" + s.fim + ")", r => R$(r.semanas[s.n - 1]), 1]);
   const tot = l => '<tr class="tot"><td>Total</td>' + sem.map((s, i) => '<td class="n">' + R$(l.reduce((t, r) => t + r.semanas[i], 0)) + '</td>').join("") + '<td class="n">' + R$(l.reduce((t, r) => t + r.semanas.reduce((a, b) => a + b, 0), 0)) + '</td></tr>';
   const linhas = l => l.filter(r => r.semanas.some(Boolean) || ["Pós-Graduação", "Formação em TCC", "EAD", "Wainer Play"].includes(r.grupo));
-  let h = '<h2 class="sec" style="margin-top:0">Evolução do faturamento · consultoras (conferidas)</h2>'
+  let h = graficoLinhas() + '<h2 class="sec">Evolução do faturamento · consultoras (conferidas)</h2>'
     + tabela([["Produto", r => '<b>' + esc(r.grupo) + '</b>']].concat(cab, [["Total", r => '<b>' + R$(r.semanas.reduce((a, b) => a + b, 0)) + '</b>', 1]]), linhas(R.evolucao.consultoras), tot(R.evolucao.consultoras))
     + '<h2 class="sec">Evolução do faturamento · site</h2>'
     + tabela([["Produto", r => '<b>' + esc(r.grupo) + '</b>']].concat(cab, [["Total", r => '<b>' + R$(r.semanas.reduce((a, b) => a + b, 0)) + '</b>', 1]]), linhas(R.evolucao.site), tot(R.evolucao.site));
