@@ -10,7 +10,7 @@ Portal interno do Grupo Wainer, publicado no GitHub Pages em https://wainerpsico
 - `integracoes/` — Mapa de integrações (setor Integrações). A lista de fluxos fica em `integracoes/dados.js`; erros e pendências vêm da central de erros do Supabase. A aba Projetos (`integracoes/projetos.js`) lê e grava direto nas tabelas `proj_*` do Supabase (editar exige `integracoes.projetos_editar`, `educacional.calendario`, `diretoria`).
 - `cora/` — CORA no portal (só leitura), incluindo o Calendário educacional (`cora/calendario.js`).
 - `vendas/` — Vendas do mês (Comercial; a Diretoria abre com `?de=diretoria`).
-- `clinica/` — Sistema da Clínica Wainer.
+- `clinica/` — Sistema da Clínica Wainer. `clinica/cadastro/` é o formulário público (sem login) para o paciente novo se cadastrar; grava pelo RPC `clin_formulario_cadastro` e o n8n leva o cliente para o Omie Wainer.
 - `cores.css`, `movel.css` — manual de cores e ajustes para celular (carregados em todas as páginas).
 - `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` — ícone do portal.
 - `portal.js` — catálogo de setores e páginas, regras de permissão e utilidades comuns.

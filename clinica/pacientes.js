@@ -22,10 +22,22 @@ CL.TELAS.pacientes = async el => {
     const {data, error} = await r; if(error) throw error; l = data || [];
   }
   const {count: nAtivos} = await sb.from("clin_pacientes").select("id", {count: "exact", head: true}).eq("status", "Ativo");
+  const form = await sb.from("clin_formulario_respostas").select("id,recebido_em,situacao,paciente_id,dados").is("conferido_em", null).order("recebido_em", {ascending: false}).limit(50);
+  const novos = form.error ? [] : (form.data || []);
   let h = '<div class="topo"><h1>Pacientes</h1>' + (CL.pode.editarPaciente ? '<button class="btn primary" type="button" data-novo-paciente>+ Cadastrar paciente</button>' : '') + '</div>'
     + '<p class="hint">' + CL.num(nAtivos || 0) + ' pacientes ativos. Busque pelo nome, CPF ou telefone para achar também os antigos.</p>'
     + '<div class="bar"><input type="search" id="pac-q" placeholder="Nome, CPF ou telefone" value="' + esc(S.q) + '">'
     + '<div class="chips">' + [["ativos", "Ativos"], CL.pode.fin ? ["pendencia", "Com conta em aberto"] : null, ["inativos", "Inativos"], ["todos", "Todos"]].filter(Boolean).map(([k, n]) => '<button type="button" class="chip" data-pf="' + k + '" aria-pressed="' + (S.filtro === k) + '">' + n + '</button>').join("") + '</div></div>';
+  const linkForm = location.origin + location.pathname.replace(/\/clinica\/.*$/, "/clinica/cadastro/");
+  h += '<section class="pac-form"><div class="pac-form-cab"><b>Formulário de cadastro</b><span class="hint">Link para o paciente preencher: <a href="' + esc(linkForm) + '" target="_blank" rel="noopener">' + esc(linkForm.replace(/^https?:\/\//, "")) + '</a></span>'
+    + '<button type="button" class="btn small" data-copiar-form="' + esc(linkForm) + '">Copiar link</button></div>'
+    + (novos.length ? CL.tabela([
+        ["Recebido", x => esc(CL.fd(x.recebido_em)) + '<br><small>' + esc(String(x.recebido_em).slice(11, 16)) + '</small>'],
+        ["Nome enviado", x => '<b>' + esc((x.dados || {}).nome || "—") + '</b>'],
+        ["O que aconteceu", x => x.situacao === "cadastrado" ? '<span class="pill v">Paciente novo cadastrado</span>' : '<span class="pill">CPF já tinha cadastro: confira os dados enviados</span>'],
+        ["", x => '<span class="acoes-l">' + (x.paciente_id ? '<button type="button" class="btn small" data-form-ver="' + x.id + '">Ver</button>' : '') + (CL.pode.editarPaciente ? '<button type="button" class="btn small ghost" data-form-ok="' + x.id + '">Conferido</button>' : '') + '</span>']
+      ], novos) : '<p class="hint" style="margin:6px 0 0">Nenhum cadastro novo para conferir.</p>') + '</section>';
+  CL._formNovos = novos;
   h += CL.tabela([
     ["Paciente", p => '<b>' + esc(p.nome) + '</b><br><small>' + esc(p.id) + '</small>'],
     ["Contato", p => esc(p.whatsapp || p.telefone || "—")],
@@ -38,6 +50,16 @@ CL.TELAS.pacientes = async el => {
   const qi = $("pac-q"); if(S._foco){ qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); }
   qi.oninput = () => { clearTimeout(S._t); S._t = setTimeout(() => { S.q = qi.value; S._foco = true; CL.render(); }, 300); };
 };
+
+/* ---------- formulário público: ver o que foi enviado ---------- */
+const ROT = [["nome", "Nome"], ["cpf", "CPF"], ["nascimento", "Nascimento"], ["whatsapp", "WhatsApp"], ["email", "E-mail"], ["responsavel", "Responsável"], ["tel_responsavel", "Telefone do responsável"],
+  ["cep", "CEP"], ["rua", "Rua"], ["numero", "Número"], ["complemento", "Complemento"], ["bairro", "Bairro"], ["cidade", "Cidade"], ["uf", "UF"], ["nf_nome", "Nota em nome de"], ["nf_cpf", "CPF da nota"], ["nf_email", "E-mail da nota"]];
+function verForm(id){
+  const x = (CL._formNovos || []).find(r => r.id === id); if(!x) return; const d = x.dados || {};
+  CL.abrir('<h2>Enviado pelo formulário</h2><p class="hint">' + esc(CL.fd(x.recebido_em)) + ' · ' + (x.situacao === "cadastrado" ? "virou um paciente novo (" + esc(x.paciente_id) + ")" : "o CPF já era do paciente " + esc(x.paciente_id) + ": nada foi alterado no cadastro dele. Copie o que estiver diferente.") + '</p>'
+    + CL.tabela([["Campo", r => esc(r[1])], ["Enviado", r => esc(d[r[0]] === undefined || d[r[0]] === "" ? "—" : String(d[r[0]]))]], ROT.filter(r => d[r[0]] !== undefined && d[r[0]] !== ""))
+    + '<div class="acoes"><button type="button" class="btn primary" data-paciente="' + esc(x.paciente_id) + '">Abrir paciente</button>' + (CL.pode.editarPaciente ? '<button type="button" class="btn" data-form-ok="' + x.id + '">Conferido</button>' : '') + '<button type="button" class="btn ghost" data-fechar>Fechar</button></div>');
+}
 
 /* ---------- ficha ---------- */
 const ab = {aba: "cadastro"};
@@ -71,7 +93,8 @@ CL.fichaPaciente = async (id, aba) => {
         + CL.campo("Vencimento do mensal (dia)", '<input name="dia_vencimento" type="number" min="1" max="28" placeholder="' + (CL.cad.cfg.dia_vencimento || 10) + '" value="' + esc(p.dia_vencimento || "") + '"' + dis + '>')
         + CL.campo("Valor da sessão (R$)", '<input name="valor_sessao" inputmode="decimal" placeholder="usa o valor por serviço" value="' + (p.valor_sessao !== null && p.valor_sessao !== undefined ? String(p.valor_sessao).replace(".", ",") : "") + '"' + dis + '>')
         + CL.campo("Código do cliente no Omie", I("codigo_omie")))
-      + bloco("user", "Responsável financeiro", CL.campo("Nome do responsável", I("responsavel")) + CL.campo("Telefone do responsável", I("tel_responsavel", ' inputmode="tel"')))
+      + bloco("user", "Responsável financeiro", CL.campo("Nome do responsável", I("responsavel")) + CL.campo("Telefone do responsável", I("tel_responsavel", ' inputmode="tel"'))
+        + CL.campo("Nota fiscal em nome de (se não for o paciente)", I("nf_nome"), 1) + CL.campo("CPF de quem recebe a nota", I("nf_cpf", ' inputmode="numeric"')) + CL.campo("E-mail para a nota", I("nf_email", ' type="email"')))
       + bloco("home", "Endereço", CL.campo("Rua, número e bairro", I("endereco"), 1) + CL.campo("Cidade", I("cidade")) + CL.campo("UF", I("uf", ' maxlength="2"')) + CL.campo("CEP", I("cep", ' inputmode="numeric"')))
       + bloco("note", "Observações administrativas", '<label class="larga"><span>Não é prontuário: só o que a recepção e o financeiro precisam saber.</span><textarea name="obs" rows="3"' + dis + '>' + esc(p.obs || "") + '</textarea></label>')
       + '<div class="acoes pac-rodape">' + (pode ? '<button class="btn primary" type="submit">' + (novo ? "Cadastrar paciente" : "Salvar cadastro") + '</button>' : '')
@@ -81,7 +104,8 @@ CL.fichaPaciente = async (id, aba) => {
       const o = {nome: f.nome, whatsapp: f.whatsapp || null, telefone: f.telefone || null, email: f.email || null, cpf: (f.cpf || "").replace(/\D/g, "") || null, nascimento: f.nascimento || null,
         profissional_ref: f.profissional_ref || null, cobranca: f.cobranca, dia_vencimento: f.dia_vencimento ? Number(f.dia_vencimento) : null, valor_sessao: CL.dinheiro(f.valor_sessao),
         responsavel: f.responsavel || null, tel_responsavel: f.tel_responsavel || null, endereco: f.endereco || null, cidade: f.cidade || null, uf: (f.uf || "").toUpperCase() || null, cep: f.cep || null,
-        codigo_omie: f.codigo_omie || null, status: f.status, obs: f.obs || null};
+        codigo_omie: f.codigo_omie || null, status: f.status, obs: f.obs || null,
+        nf_nome: f.nf_nome || null, nf_cpf: (f.nf_cpf || "").replace(/\D/g, "") || null, nf_email: f.nf_email || null};
       msg.textContent = "Salvando…";
       if(novo && o.cpf){ const d = await sb.from("clin_pacientes").select("id,nome").eq("cpf", o.cpf).limit(1); if(d.data && d.data.length && !confirm("Já existe " + d.data[0].nome + " (" + d.data[0].id + ") com esse CPF. Cadastrar mesmo assim?")){ msg.textContent = ""; return; } }
       const r = novo ? await sb.from("clin_pacientes").insert(o).select("id").single() : await sb.from("clin_pacientes").update(o).eq("id", p.id).select("id").single();
@@ -142,6 +166,11 @@ async function formValor(pac, v){
 document.addEventListener("click", e => {
   const t = e.target;
   const pf = t.closest("[data-pf]"); if(pf){ S.filtro = pf.dataset.pf; CL.render(); return; }
+  const cp = t.closest("[data-copiar-form]"); if(cp){ navigator.clipboard.writeText(cp.dataset.copiarForm).then(() => CL.toast("Link copiado")); return; }
+  const fv = t.closest("[data-form-ver]"); if(fv){ verForm(Number(fv.dataset.formVer)); return; }
+  const fo = t.closest("[data-form-ok]"); if(fo){ (async () => {
+    const r = await sb.from("clin_formulario_respostas").update({conferido_em: new Date().toISOString(), conferido_por: (CL.eu && (CL.eu.nome || CL.eu.email)) || null}).eq("id", Number(fo.dataset.formOk));
+    if(r.error){ alert(r.error.message); return; } CL.fechar(); CL.toast("Marcado como conferido"); CL.render(); })(); return; }
   if(t.closest("[data-novo-paciente]")){ ab.aba = "cadastro"; CL.fichaPaciente(null); return; }
   const pa = t.closest("[data-paciente]"); if(pa){ ab.aba = "cadastro"; CL.fichaPaciente(pa.dataset.paciente); return; }
   const a = t.closest("[data-pac-aba]"); if(a){ if(a.dataset.id) CL.fichaPaciente(a.dataset.id, a.dataset.pacAba); return; }
