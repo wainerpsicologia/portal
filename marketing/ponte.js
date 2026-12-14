@@ -31,8 +31,7 @@ const pronto = (async () => {
     const setorId = window.__modulo === 'comercial' ? 'comercial' : 'marketing', atual = window.__modulo === 'comercial' ? 'comercial.leads' : 'marketing.painel';
     const s = P.SETORES.find(x => x.id === setorId); const outras = s ? P.paginasVisiveis(perms, s).filter(p => p.id !== atual) : [];
     const box = document.createElement('div'); box.id = 'setorbox';
-    box.innerHTML = '<a class="sb-voltar" href="../">← Todos os setores</a>' + (outras.length ? '<div class="sb-t">Outras páginas de ' + P.esc(s.nome) + '</div>' + outras.map(p => '<a class="sb-l" href="../' + p.href + '">' + P.esc(p.nome) + '</a>').join('') : '')
-      + '<div class="sb-t">' + P.esc(s ? (s.paginas.find(p => p.id === atual) || {}).nome || '' : '') + '</div>';
+    box.innerHTML = '<a class="sb-voltar" href="../">← Todos os setores</a>' + (outras.length ? '<div class="sb-t">Outras páginas de ' + P.esc(s.nome) + '</div>' + outras.map(p => '<a class="sb-l" href="../' + p.href + '">' + P.esc(p.nome) + '</a>').join('') : '');
     nav.parentNode.insertBefore(box, nav);
     const st = document.createElement('style');
     st.textContent = '#setorbox{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}#setorbox a{color:rgba(255,255,255,.85);text-decoration:none;font-weight:700;font-size:13.5px;padding:7px 12px;border-radius:10px}#setorbox a:hover{background:rgba(255,255,255,.1);color:#fff}#setorbox .sb-voltar{color:var(--hi)}.foot .voltar{display:none}#setorbox .sb-t{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);margin:12px 12px 4px}';

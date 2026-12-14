@@ -344,9 +344,9 @@ code.etqn.g{background:var(--ok-soft);color:var(--ok)} code.etqn.p{background:va
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../config.js?v=202612111851"></script>
-<script src="../portal.js?v=202612111851"></script>
-<script src="ponte.js?v=202612111851"></script>
+<script src="../config.js?v=202612140927"></script>
+<script src="../portal.js?v=202612140927"></script>
+<script src="ponte.js?v=202612140927"></script>
 <script>(function(){
 'use strict';
 const PROJECT = 'OiSHBdSPwTtWHEkd';
@@ -449,7 +449,12 @@ const TODAS_VIEWS = [
   { id: 'catalogo', nome: 'Produtos e turmas', ic: 'lista', grp: 'Configuração' }
 ];
 /* No portal, a distribuição de leads fica no Comercial (marketing/?modulo=comercial) */
-const VIEWS = TODAS_VIEWS.filter(v => MODULO === 'comercial' ? DIST_IDS.includes(v.id) : !DIST_IDS.includes(v.id));
+/* No Comercial, cada aba da distribuição vira uma página do menu lateral (id "distribuicao/<aba>") */
+const DIST_SUB = [['acomp', 'Acompanhamento', 'geral'], ['decisoes', 'Registro de entradas', 'lista'], ['equipe', 'Consultoras e folgas', 'pessoas'], ['quem', 'Quem atende o quê', 'rodizio'], ['regras', 'Regras', 'nota'], ['posse', 'Prazo de posse', 'alerta'], ['excl', 'Campanhas exclusivas', 'etq'], ['doc', 'Como funciona', 'chat']];
+const VIEWS = MODULO === 'comercial'
+  ? TODAS_VIEWS.filter(v => v.id === 'consultoras').concat(DIST_SUB.map(([k, n, i]) => ({ id: 'distribuicao/' + k, nome: n, ic: i, grp: 'Distribuição de leads' })))
+  : TODAS_VIEWS.filter(v => !DIST_IDS.includes(v.id));
+const chaveView = () => view === 'distribuicao' ? 'distribuicao/' + S.dTab : view;
 let view = VIEWS[0].id;
 
 /* ---------- explicações dos dados (!) ---------- */
@@ -1544,7 +1549,7 @@ function vDistribuicao() {
   let h = '<div class="dtop"><span class="tag ' + (modo === 'ativo' ? 'ok' : 'warn') + '">' + (modo === 'ativo' ? 'Modo ativo: o bot distribui por estas regras' : 'Modo sombra: o bot ainda usa os fluxos antigos; aqui fica registrado o que estas regras fariam') + '</span>'
     + '<span class="help">Atualizado às ' + esc(dQuando(D.gerado_em)) + (dPode() ? '' : ' · só leitura: seu acesso não inclui alterar a distribuição') + '</span></div>';
   if (S.dPend) h += '<div class="banner info">' + esc(S.dPend.msg) + ' O n8n aplica em até 2 minutos e esta tela se atualiza sozinha.</div>';
-  h += '<div class="dtabs">' + D_TABS.map(t => '<button type="button" class="chip" data-dact="tab" data-v="' + t[0] + '" aria-pressed="' + (S.dTab === t[0]) + '">' + esc(t[1]) + '</button>').join('') + '</div>';
+  if (MODULO !== 'comercial') h += '<div class="dtabs">' + D_TABS.map(t => '<button type="button" class="chip" data-dact="tab" data-v="' + t[0] + '" aria-pressed="' + (S.dTab === t[0]) + '">' + esc(t[1]) + '</button>').join('') + '</div>';
   const f = { acomp: dAcomp, equipe: dEquipe, quem: dQuem, regras: dRegras, posse: dPosse, excl: dExcl, decisoes: dDecisoes, doc: dDoc }[S.dTab] || dAcomp;
   return h + f(D);
 }
@@ -1936,7 +1941,7 @@ $('#conteudo').addEventListener('change', e => {
 });
 $('#conteudo').addEventListener('click', e => {
   const b = e.target.closest('[data-dact]'); if (!b || b.disabled) return; const a = b.dataset.dact; const v = id => { const x = document.getElementById(id); return x ? x.value.trim() : ''; };
-  if (a === 'tab') { S.dTab = b.dataset.v; render(); }
+  if (a === 'tab') { if (MODULO === 'comercial') irPara('distribuicao/' + b.dataset.v); else { S.dTab = b.dataset.v; render(); } }
   else if (a === 'calmes') { const [y, m] = S.dCal.split('-').map(Number); const d = new Date(y, m - 1 + Number(b.dataset.v), 1); S.dCal = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); render(); }
   else if (a === 'calday') { const k = b.dataset.v, fds = b.dataset.fds === 'true'; const ex = dPausasAtuais()[k]; let estado;
     if (fds) estado = ex && !ex.desligado ? 'padrao' : 'ligado'; else estado = ex && ex.desligado ? 'padrao' : 'desligado';
@@ -2241,13 +2246,13 @@ const RENDER = { etiquetas: vEtiquetas, saldo: vSaldo, observacoes: vObservacoes
 S.sort = {};
 function montarNav() {
   let g = '', h = '';
-  VIEWS.forEach(v => { if (v.grp !== g) { g = v.grp; h += '<div class="grp">' + esc(g) + '</div>'; } h += '<button type="button" data-v="' + v.id + '"' + (v.id === view ? ' aria-current="page"' : '') + '>' + ic(I[v.ic]) + esc(v.nome) + '</button>'; });
+  VIEWS.forEach(v => { if (v.grp !== g) { g = v.grp; h += '<div class="grp">' + esc(g) + '</div>'; } h += '<button type="button" data-v="' + v.id + '"' + (v.id === chaveView() ? ' aria-current="page"' : '') + '>' + ic(I[v.ic]) + esc(v.nome) + '</button>'; });
   $('#nav').innerHTML = h;
 }
 function render() {
-  const v = VIEWS.find(x => x.id === view) || VIEWS[0];
+  const v = VIEWS.find(x => x.id === chaveView()) || VIEWS.find(x => x.id === view) || VIEWS[0];
   $('#titulo').textContent = v.nome;
-  document.querySelectorAll('#nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === view));
+  document.querySelectorAll('#nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === chaveView()));
   document.querySelectorAll('#periodo .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === P.tipo)));
   $('#dIni').value = P.ini; $('#dFim').value = P.fim;
   $('#periodo').style.display = view === 'mensal' || view === 'saldo' || view === 'observacoes' || view === 'catalogo' || view === 'distribuicao' ? 'none' : '';
@@ -2261,13 +2266,17 @@ function erroHtml(code) {
   const m = { needs_reauth: 'A conexão com o n8n expirou. Reconecte o n8n em claude.ai › Configurações › Conectores.', server_not_connected: 'O conector do n8n não está adicionado na sua conta. Adicione em claude.ai › Configurações › Conectores.', not_in_manifest: 'O acesso ao n8n foi recusado para esta página.', approval_required: 'Esta página precisa da sua aprovação para ler o n8n.', blocked_by_policy: 'A política da organização bloqueia esta leitura.', server_unavailable: 'Não consegui ler os dados agora. Tente atualizar em instantes.', selection_required: 'Escolha qual conector do n8n usar no aviso do Claude.', sem_mcp: 'Seu acesso ainda não inclui o Painel de Marketing. Peça a liberação a um supervisor em Configurações gerais do portal.' };
   return '<div class="banner warn">' + esc(m[code] || 'Não foi possível ler os dados agora (' + code + ').') + (code !== 'sem_mcp' ? ' <button class="btn" data-act="recarregar" type="button" style="margin-left:8px">Tentar de novo</button>' : '') + '</div>';
 }
-function irPara(v) { view = VIEWS.some(x => x.id === v) ? v : 'visao'; try { history.replaceState(null, '', '#' + view); } catch (e) {} document.body.classList.remove('menu'); scrollTo({ top: 0 }); render(); }
+function irPara(v) {
+  if (v === 'distribuicao') v = 'distribuicao/' + (S.dTab || 'acomp');
+  if (/^distribuicao\//.test(v) && VIEWS.some(x => x.id === v)) { view = 'distribuicao'; S.dTab = v.split('/')[1]; }
+  else view = VIEWS.some(x => x.id === v) ? v : VIEWS[0].id;
+  try { history.replaceState(null, '', '#' + chaveView()); } catch (e) {} document.body.classList.remove('menu'); scrollTo({ top: 0 }); render(); }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) irPara(b.dataset.v); });
 $('#burger').addEventListener('click', () => document.body.classList.toggle('menu'));
 $('#scrim').addEventListener('click', () => document.body.classList.remove('menu'));
 $('#periodo').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; definir(b.dataset.p); render(); });
 ['#dIni', '#dFim'].forEach(s => $(s).addEventListener('change', () => { if ($('#dIni').value && $('#dFim').value) { definir('custom', $('#dIni').value, $('#dFim').value); render(); } }));
-window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && v !== view) irPara(v); });
+window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && v !== chaveView()) irPara(v); });
 $('#conteudo').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
   if (a === 'igconta') { S.igConta = b.dataset.v; render(); }
@@ -2458,7 +2467,7 @@ estado = 'open'; document.body.classList.add('open'); document.body.classList.re
 
 /* ---------- início ---------- */
 definir('7d');
-const [h0, hSub] = location.hash.slice(1).split('/'); if (VIEWS.some(v => v.id === h0)) view = h0; if (hSub && D_TABS.some(t => t[0] === hSub)) S.dTab = hSub;
+{ const h0 = location.hash.slice(1); if (/^distribuicao(\/|$)/.test(h0) && MODULO === 'comercial') { view = 'distribuicao'; const sub = h0.split('/')[1]; if (sub && D_TABS.some(t => t[0] === sub)) S.dTab = sub; } else if (VIEWS.some(v => v.id === h0)) view = h0; }
 montarNav(); render();
 const dbPronto = (window.claude && window.claude.use) ? window.claude.use('db').then(d => { db = d || null; return db; }).catch(() => null) : Promise.resolve(null);
 dbPronto.then(() => { S.dbOk = true; if (view === 'observacoes' || view === 'saldo') render(); });
