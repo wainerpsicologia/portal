@@ -1,9 +1,9 @@
 /* Vendas do mês (Comercial). Dados: Supabase (vendas_v, vendas_metas, vendas_sync), copiados das planilhas "Vendas <mês> <ano>" pelo n8n. */
 (function(){
 "use strict";
-const P = window.Portal, sb = P.sb, esc = P.esc, C = window.VendasCalc;
+const P = window.Portal, sb = P.sb, esc = P.esc, C = window.VendasCalc, PV = window.VendasPainel;
 const $ = id => document.getElementById(id);
-const MENU = [["resumo", "Resumo do mês"], ["performance", "Performance das consultoras"], ["evolucao", "Evolução do mês"], ["lista", "Vendas e conferência"], ["metas", "Metas"], ["automacoes", "Automações e origem dos dados"]];
+const MENU = [["painel", "Painel de vendas"], ["resumo", "Resumo do mês"], ["performance", "Performance das consultoras"], ["evolucao", "Evolução do mês"], ["lista", "Vendas e conferência"], ["metas", "Metas"], ["automacoes", "Automações e origem dos dados"]];
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 let EU = null, PODE_CONF = false, PODE_METAS = false, CAD = {produtos: [], consultores: []}, SYNC = [], MES = null, DADOS = null, LEADS = null, shellFeito = false;
 const st = {q: "", f: {}, so: ""};
@@ -270,8 +270,8 @@ function telaAutomacoes(){
   return h;
 }
 
-function fichaVenda(id){
-  const v = DADOS.vendas.find(x => x.id === id); if(!v) return;
+function fichaVenda(id, obj){
+  const v = obj || (DADOS && DADOS.vendas.find(x => x.id === id)); if(!v) return;
   const campos = [["Data", fd(v.dia)], ["Aluno", v.aluno], ["Telefone", v.telefone], ["E-mail", v.email], ["Produto", v.grupo], ["Curso", v.curso], ["Canal", v.canal], ["Consultora", v.consultora],
     ["Valor", R$2(v.valor)], ["Matrícula", v.matricula ? R$2(v.matricula) : ""], ["Parcelas", v.parcelas], ["Valor da parcela", v.valor_parcela ? R$2(v.valor_parcela) : ""], ["Forma de pagamento", v.forma],
     ["Canal de venda", v.canal_venda], ["Origem", v.origem], ["Compra / recompra", v.compra], ["Criação do negócio", v.data_criacao], ["Tempo de venda", v.tempo_venda], ["Observações", v.obs],
@@ -281,10 +281,10 @@ function fichaVenda(id){
 }
 
 /* ---------- roteamento ---------- */
-const TELAS = {resumo: telaResumo, performance: telaPerformance, evolucao: telaEvolucao, lista: telaLista, metas: telaMetas, automacoes: telaAutomacoes};
+const TELAS = {painel: () => "", resumo: telaResumo, performance: telaPerformance, evolucao: telaEvolucao, lista: telaLista, metas: telaMetas, automacoes: telaAutomacoes};
 let atual = null;
 async function render(recarregar){
-  let id = location.hash.replace("#", "") || "resumo"; if(!TELAS[id]) id = "resumo";
+  let id = location.hash.replace("#", "") || "painel"; if(!TELAS[id]) id = "painel";
   if(id !== atual){ st.q = ""; st.f = {}; st.so = ""; }
   atual = id;
   const nav = {base: "../", eu: EU, setor: "comercial", pagina: "comercial.vendas", sub: MENU.map(([k, n]) => ({nome: n, href: "#" + k, atual: k === id}))};
@@ -297,16 +297,22 @@ async function render(recarregar){
   m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#comercial">Comercial</a><span>›</span><span>Vendas do mês</span></nav>'
     + '<div class="topo"><h1>' + esc(nome) + '</h1><div class="mesbox"><button type="button" data-mes="-1" aria-label="Mês anterior">‹</button><select class="sel" id="sel-mes">' + meses.map(x => '<option value="' + x + '"' + (x === MES ? " selected" : "") + '>' + nomeMes(x) + '</option>').join("") + '</select><button type="button" data-mes="1" aria-label="Próximo mês">›</button></div></div>'
     + '<div class="sync">' + (s ? 'Planilha <b>' + esc(s.planilha_nome || "") + '</b> · atualizada ' + new Date(s.lido_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) + (s.erro ? ' · <span class="mau-t">' + esc(s.erro) + '</span>' : '') : 'A planilha deste mês ainda não foi lida pelo n8n.') + '</div><div id="corpo"><p class="hint">Carregando…</p></div>';
-  try{
+  if(id === "painel"){
+    m.querySelector(".mesbox").style.display = "none";
+    $("corpo").previousElementSibling.textContent = "Todas as planilhas de vendas copiadas para o portal, com filtros de período, responsável, categoria e conferência.";
+    try{ await PV.carregar(sb, recarregar); PV.render($("corpo"), {esc}); }catch(e){ $("corpo").innerHTML = '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
+  } else try{
     if(recarregar || !DADOS || DADOS.mes !== MES){ await carregar(MES); DADOS.mes = MES; }
     $("corpo").innerHTML = TELAS[id]();
   }catch(e){ $("corpo").innerHTML = '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
-  const q = $("q"); if(q){ if(tinhaFoco){ q.focus(); if(pos !== null) q.setSelectionRange(pos, pos); } q.addEventListener("input", () => { clearTimeout(render.t); render.t = setTimeout(() => { st.q = q.value; render(); }, 200); }); }
+  const q = $("q"); if(q){ if(tinhaFoco){ q.focus(); if(pos !== null) q.setSelectionRange(pos, pos); } q.addEventListener("input", () => { clearTimeout(render.t); render.t = setTimeout(() => { if(atual === "painel"){ PV.S.q = q.value; PV.S.pag = 0; } else st.q = q.value; render(); }, 200); }); }
 }
 function trocarMes(novo){ MES = novo; try{ sessionStorage.setItem("vendas_mes", MES); }catch(_){} render(); }
 document.addEventListener("click", async e => {
   if(e.target.closest("[data-fechar]")){ $("dlg").close(); return; }
   const mb = e.target.closest("[data-mes]"); if(mb){ const [a, mm] = MES.split("-").map(Number); const d = new Date(a, mm - 1 + Number(mb.dataset.mes), 1); trocarMes(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")); return; }
+  const pv = e.target.closest("[data-pv]"); if(pv){ const a = pv.dataset.pv; if(a === "csv"){ PV.csv(); return; } if(a === "ant") PV.S.pag--; if(a === "prox") PV.S.pag++; await render(a === "atualizar"); return; }
+  const tpv = e.target.closest("[data-venda-pv]"); if(tpv){ fichaVenda(tpv.dataset.vendaPv, PV.S.todas.find(x => x.id === tpv.dataset.vendaPv)); return; }
   const nv = e.target.closest("[data-nova]"); if(nv){ formulario(nv.dataset.nova); return; }
   const ed = e.target.closest("[data-editar]"); if(ed){ const t = ed.dataset.editar, id = ed.dataset.id;
     const d = t === "meta" ? DADOS.defs.find(x => String(x.id) === id) : (t === "produto" ? CAD.produtos : CAD.consultores).find(x => String(x.id) === id); formulario(t, d); return; }
@@ -335,6 +341,7 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("change", e => {
   if(e.target.id === "sel-mes"){ trocarMes(e.target.value); return; }
+  const pf = e.target.closest("[data-pvf]"); if(pf){ PV.S[pf.dataset.pvf] = pf.value; PV.S.pag = 0; if(pf.dataset.pvf === "periodo" && pf.value === "custom" && !PV.S.de){ const d = new Date(); PV.S.de = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01"; PV.S.ate = d.toISOString().slice(0, 10); } render(); return; }
   const f = e.target.closest("[data-f]"); if(f){ st.f[f.dataset.f] = f.value; render(); }
 });
 window.addEventListener("hashchange", () => render());

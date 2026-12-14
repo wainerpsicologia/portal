@@ -192,6 +192,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td>14/12 09:40</td><td>Comercial: cada aba da Distribuição de leads (Acompanhamento, Registro de entradas, Consultoras e folgas, Quem atende o quê, Regras, Prazo de posse, Campanhas exclusivas, Como funciona) virou uma página do menu lateral, com endereço próprio (#distribuicao/&lt;aba&gt;).</td></tr>
 <tr><td>14/12 11:00</td><td>Comercial: página Vendas do mês (resumo/Quadro virtual, performance das consultoras, evolução, vendas e conferência, metas, automações). Estilos dos painéis em paineis.css (compartilhado com o CORA).</td></tr>
 <tr><td>14/12 10:40</td><td>Vendas do mês: cadastro de metas personalizadas, consultores e produtos; copiar metas do mês anterior; metas do portal substituem as do Quadro virtual.</td></tr>
+<tr><td>14/12 12:50</td><td>Vendas: Painel de vendas (vendas/painel.js), no formato do dashboard de vendas do comercial: filtros de período, responsável, categoria e conferência; valor vendido, ticket por canal, evolução, canais, comparativo mensal, vendedoras, equipe, cursos, detalhe e CSV. Fluxo de vendas: a rodada manual procura planilhas desde março/2023.</td></tr>
 </table>`}
   ]
 };

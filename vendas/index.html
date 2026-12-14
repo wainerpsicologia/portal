@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal.css?v=202612141023">
-<link rel="stylesheet" href="../paineis.css?v=202612141023">
+<link rel="stylesheet" href="../portal.css?v=202612141231">
+<link rel="stylesheet" href="../paineis.css?v=202612141231">
 <style>
 .topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
 .topo h1{margin:0}
@@ -54,17 +54,60 @@ table.dt td.pct{font-weight:800}
 .form-v .dois-c{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .msg-err{color:var(--rose);font-weight:700;font-size:13.5px;margin:12px 0 0}
 dialog form.dlg{max-width:620px}
+/* painel de vendas */
+.pv-acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.pv-filtros{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin:0 0 18px}
+.pv-filtros label{display:flex;flex-direction:column;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pv-filtros .sel{min-width:160px;text-transform:none;letter-spacing:0}
+.pv-faixa{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted)}
+.pv-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px}
+.pv-card{background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.pv-kpis .pv-card{padding:20px 22px;display:flex;flex-direction:column;gap:6px}
+.pv-kpis .pv-card>span{font-size:12.5px;font-weight:700;color:var(--muted)}
+.pv-kpis .pv-card>b{font-family:var(--display);font-size:32px;line-height:1.15;font-weight:800}
+.pv-kpis small{font-size:12px;color:var(--muted);font-weight:600}
+.pv-destaque{background:#073f3e!important;border-color:#073f3e!important;color:#fff}
+.pv-destaque>span,.pv-destaque small{color:rgba(255,255,255,.75)!important}.pv-destaque strong{color:#9ed86b}
+.pv-tk{border-top:1px solid var(--line);margin-top:8px;padding-top:4px}
+.pv-tk>div{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-weight:700}
+.pv-tk span small{display:block;font-weight:600}
+.pv-tk strong{font-size:16px}
+.pv-dois{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:18px}
+.pv-dois-b{grid-template-columns:1.1fr 1.5fr}
+.pv-pad{padding:18px 20px;margin-bottom:18px}
+.pv-dois .pv-pad{margin-bottom:0}
+.pv-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.pv-cab h3{margin:0 0 3px;font-size:15px}.pv-cab small{font-size:12px;color:var(--muted);font-weight:600}
+.pv-cab input{max-width:240px}
+.pv-chart{overflow-x:auto}.pv-chart svg{width:100%;height:auto;display:block}
+.pv-rod{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;margin-top:6px;font-size:12.5px;color:var(--muted);font-weight:600}.pv-rod b{color:var(--ink)}
+.pv-barra{margin:12px 0}.pv-barra>div{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}.pv-barra b{color:var(--ink)}
+.pv-barra i,.pv-vend i,.pv-curso i{display:block;height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.pv-barra em,.pv-vend em,.pv-curso i em{display:block;height:100%;background:#073f3e;border-radius:5px}
+.pv-vend{margin:14px 0}.pv-vend>div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:7px;font-size:13.5px}
+.pv-vend>div span{display:flex;gap:10px;align-items:center}.pv-vend>div em{font-style:normal;background:#fbe9cf;color:#9a5b12;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:700}
+.pv-vend i{height:14px}
+.pv-pess{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.pv-pess:last-child{border-bottom:0}
+.pv-pess>div{flex:1;min-width:0}.pv-pess b{font-size:13.5px}.pv-pess small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
+.pv-rank{width:14px;font-size:12px;color:var(--muted);font-weight:700}
+.pv-av{width:34px;height:34px;border-radius:99px;display:grid;place-items:center;font-size:12px;font-weight:800}
+.pv-val{text-align:right;font-weight:800;font-size:13.5px}
+.pv-curso{display:grid;grid-template-columns:1fr auto;gap:6px;margin:12px 0;font-size:13px}.pv-curso em{font-style:normal;color:var(--muted);font-weight:600}.pv-curso i{grid-column:1/3;height:6px}.pv-curso i em{background:#f1ab55}
+.pv-pag{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12.5px;color:var(--muted);font-weight:600}
+.vazio{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:1000px){.pv-kpis,.pv-dois,.pv-dois-b{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="../cores.css?v=202612141210">
+<link rel="stylesheet" href="../cores.css?v=202612141231">
 </head>
 <body>
 <main id="main"><p>Carregando…</p></main>
 <dialog id="dlg"></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../config.js?v=202612141023"></script>
-<script src="../portal.js?v=202612141200"></script>
-<script src="calc.js?v=202612141023"></script>
-<script src="app.js?v=202612141210"></script>
+<script src="../config.js?v=202612141231"></script>
+<script src="../portal.js?v=202612141231"></script>
+<script src="calc.js?v=202612141231"></script>
+<script src="painel.js?v=202612141231"></script>
+<script src="app.js?v=202612141231"></script>
 </body>
 </html>

@@ -30,7 +30,7 @@ const icon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const SETORES = [
   {id:"financeiro", nome:"Financeiro", desc:"Cobranças, conciliação, contratos e recebimentos.", paginas:[]},
   {id:"comercial", nome:"Comercial", desc:"Leads, funil de vendas e consultoras.", paginas:[
-    {id:"comercial.vendas", nome:"Vendas do mês", href:"vendas/#resumo", icon:"chart",
+    {id:"comercial.vendas", nome:"Vendas do mês", href:"vendas/#painel", icon:"chart",
      desc:"Resultado do mês por consultora, produto e site, com metas, performance, evolução semanal e conferência das vendas."},
     {id:"comercial.vendas_conferir", nome:"Conferir vendas", oculta:true, desc:"Marcar e desmarcar a conferência das vendas no portal."},
     {id:"comercial.vendas_metas", nome:"Cadastrar metas", oculta:true, desc:"Criar e alterar metas, consultores e produtos das Vendas do mês."},
