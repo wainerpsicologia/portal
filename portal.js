@@ -33,6 +33,7 @@ const SETORES = [
     {id:"comercial.vendas", nome:"Vendas do mês", href:"vendas/#resumo", icon:"chart",
      desc:"Resultado do mês por consultora, produto e site, com metas, performance, evolução semanal e conferência das vendas."},
     {id:"comercial.vendas_conferir", nome:"Conferir vendas", oculta:true, desc:"Marcar e desmarcar a conferência das vendas no portal."},
+    {id:"comercial.vendas_metas", nome:"Cadastrar metas", oculta:true, desc:"Criar e alterar metas, consultores e produtos das Vendas do mês."},
     {id:"comercial.leads", nome:"Distribuição de leads", href:"marketing/?modulo=comercial", icon:"comercial",
      desc:"Fila das consultoras, quem atende o quê, regras, prazo de posse, folgas e registro de entradas."},
     {id:"comercial.leads_alterar", nome:"Alterar a distribuição de leads", oculta:true,

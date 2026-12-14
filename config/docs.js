@@ -133,6 +133,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <li><b>Dados</b>: fluxo n8n <code>gbPWWvMaEPrsWE7S</code> (PORTAL · Vendas do mês) lê as planilhas dos últimos 3 meses a cada 15 min (o gatilho manual lê 14 meses) e grava pela RPC <code>vendas_substituir</code> (só quando muda) em <code>vendas</code> e <code>vendas_metas</code>; status em <code>vendas_sync</code>.</li>
 <li><b>Conferência</b>: <code>vendas_conferencia</code> (RPC <code>vendas_conferir</code>) vale por cima da caixinha da planilha; a view <code>vendas_v</code> junta as duas.</li>
 <li><b>Cálculos</b> (<code>vendas/calc.js</code>): consultoras só com vendas conferidas; individual = Pós + FTCC + EAD + Wainer Play + Raciocínio (+ Formação em TE); site soma todas as linhas das abas "- SITE"; semanas 1–7, 8–14, 15–21, 22–28, 29–fim; leads por consultora pela RPC <code>vendas_leads_mes</code> (dist_negocios).</li>
+<li><b>Metas</b>: cadastro no portal (permissão <code>comercial.vendas_metas</code>): <code>vendas_consultores</code>, <code>vendas_produtos</code> (grupo da planilha + "curso contém") e <code>vendas_metas_def</code> (mês, consultor ou equipe, produto ou todos, canal, valor ou nº de vendas). RPCs <code>vendas_cadastro_salvar</code>, <code>vendas_cadastro_excluir</code>, <code>vendas_metas_copiar</code>. Metas do portal valem por cima das do Quadro virtual do mesmo tipo.</li>
 <li><b>Etapa 2</b> (a fazer): trocar as 7 automações da Pluga (pasta "Planilha de vendas") por um fluxo n8n no ganho do Pipedrive gravando direto em <code>vendas</code> (fonte pipedrive).</li>
 </ul>`},
 {id:"visual", titulo:"Identidade visual", html:`
@@ -186,6 +187,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td>11/12 19:10</td><td>CORA no portal: códigos de curso e turma trocados pelos nomes do CORA (NomeCurso e NomeExibicao) em tabelas, filtros e fichas; fichas sem IDs técnicos (função camposCora).</td></tr>
 <tr><td>14/12 09:40</td><td>Comercial: cada aba da Distribuição de leads (Acompanhamento, Registro de entradas, Consultoras e folgas, Quem atende o quê, Regras, Prazo de posse, Campanhas exclusivas, Como funciona) virou uma página do menu lateral, com endereço próprio (#distribuicao/&lt;aba&gt;).</td></tr>
 <tr><td>14/12 11:00</td><td>Comercial: página Vendas do mês (resumo/Quadro virtual, performance das consultoras, evolução, vendas e conferência, metas, automações). Estilos dos painéis em paineis.css (compartilhado com o CORA).</td></tr>
+<tr><td>14/12 10:40</td><td>Vendas do mês: cadastro de metas personalizadas, consultores e produtos; copiar metas do mês anterior; metas do portal substituem as do Quadro virtual.</td></tr>
 </table>`}
   ]
 };

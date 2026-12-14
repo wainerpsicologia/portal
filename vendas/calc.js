@@ -19,12 +19,33 @@ function semanas(mes){
 }
 const semanaDe = (dia, sem) => { if(!dia) return null; const d = +String(dia).slice(8, 10); return sem.find(s => d >= s.ini && d <= s.fim) || null; };
 
-function calcular(vendas, metas, mes){
-  const meta = (tipo, chave) => { const x = metas.find(m => m.tipo === tipo && String(m.chave).toLowerCase() === String(chave).toLowerCase()); return x ? Number(x.meta) : null; };
+const normT = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+// venda entra numa meta cadastrada? (consultoras só conferidas; site sempre, como na planilha)
+function casa(v, d, prod){
+  if(d.canal !== "Todos" && v.canal !== d.canal) return false;
+  if(d.consultor && v.consultora !== d.consultor) return false;
+  if(prod){ if(v.grupo !== prod.grupo) return false; if(prod.curso_contem && !normT(v.curso).includes(normT(prod.curso_contem))) return false; }
+  return v.canal === "Site" || !!v.conferida;
+}
+function calcular(vendas, metas, mes, extra){
+  extra = extra || {}; const defs = extra.defs || [], produtos = extra.produtos || [], consultores = extra.consultores || [];
+  const prodDe = id => produtos.find(p => String(p.id) === String(id)) || null;
+  // metas cadastradas no portal valem por cima das metas do Quadro virtual da planilha
+  const porCima = (tipo, chave) => {
+    const g = tipo === "marketing" ? (MKT.find(m => m[0].toLowerCase() === String(chave).toLowerCase()) || [])[1] : chave;
+    const d = defs.find(d => { const pr = prodDe(d.produto_id);
+      if(tipo === "consultora") return d.consultor === chave && !pr && d.medida === "valor";
+      if(tipo === "inscricoes_pos") return d.consultor === chave && pr && pr.grupo === "Pós-Graduação" && !pr.curso_contem && d.medida === "quantidade";
+      if(tipo === "marketing") return !d.consultor && d.canal === "Site" && pr && pr.grupo === g && !pr.curso_contem && d.medida === "valor";
+      if(tipo === "evento_inscricoes") return !d.consultor && d.canal === "Site" && pr && pr.grupo === g && d.medida === "quantidade";
+      return false; });
+    return d ? Number(d.meta) : null;
+  };
+  const meta = (tipo, chave) => { const pc = porCima(tipo, chave); if(pc !== null) return pc; const x = metas.find(m => m.tipo === tipo && String(m.chave).toLowerCase() === String(chave).toLowerCase()); return x ? Number(x.meta) : null; };
   const cons = vendas.filter(v => v.canal === "Consultora");
   const consConf = cons.filter(v => v.conferida);
   const site = vendas.filter(v => v.canal === "Site");
-  const nomes = [...new Set(metas.filter(m => m.tipo === "consultora").map(m => m.chave).concat(cons.map(v => v.consultora).filter(Boolean)))];
+  const nomes = [...new Set(metas.filter(m => m.tipo === "consultora").map(m => m.chave).concat(consultores.filter(c => c.ativo).map(c => c.nome), defs.map(d => d.consultor).filter(Boolean), cons.map(v => v.consultora).filter(Boolean)))];
   const R = {mes, semanas: semanas(mes)};
 
   // metas individuais
@@ -77,6 +98,12 @@ function calcular(vendas, metas, mes){
   R.ritmo = {atual, diasPassados: atual ? hoje.getDate() : ult, diasMes: ult};
   R.ritmo.fator = R.ritmo.diasMes / Math.max(1, R.ritmo.diasPassados);
 
+  // metas cadastradas no portal (personalizadas)
+  R.metasDef = defs.map(d => { const pr = prodDe(d.produto_id); const l = vendas.filter(v => casa(v, d, pr));
+    const real = d.medida === "quantidade" ? l.length : soma(l);
+    return Object.assign({}, d, {produto: pr, realizado: real, vendas: l.length, pct: d.meta ? real / d.meta : null, falta: Math.max(0, Number(d.meta) - real)}); });
+  R.metaDe = meta;
+
   // diário acumulado
   const dias = Array.from({length: ult}, (_, i) => mes + "-" + String(i + 1).padStart(2, "0"));
   R.diario = dias.map(d => ({dia: d, consultoras: soma(consConf.filter(v => v.dia === d)), site: soma(site.filter(v => v.dia === d))}));
@@ -84,5 +111,5 @@ function calcular(vendas, metas, mes){
 }
 function contar(l, f){ const c = {}; l.forEach(x => { const k = f(x); c[k] = (c[k] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]); }
 
-window.VendasCalc = {calcular, semanas, CURSOS_POS, BREVES, MKT, soma, contar};
+window.VendasCalc = {calcular, semanas, CURSOS_POS, BREVES, MKT, soma, contar, casa};
 })();

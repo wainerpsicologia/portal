@@ -5,7 +5,7 @@ const P = window.Portal, sb = P.sb, esc = P.esc, C = window.VendasCalc;
 const $ = id => document.getElementById(id);
 const MENU = [["resumo", "Resumo do mês"], ["performance", "Performance das consultoras"], ["evolucao", "Evolução do mês"], ["lista", "Vendas e conferência"], ["metas", "Metas"], ["automacoes", "Automações e origem dos dados"]];
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-let EU = null, PODE_CONF = false, SYNC = [], MES = null, DADOS = null, LEADS = null, shellFeito = false;
+let EU = null, PODE_CONF = false, PODE_METAS = false, CAD = {produtos: [], consultores: []}, SYNC = [], MES = null, DADOS = null, LEADS = null, shellFeito = false;
 const st = {q: "", f: {}, so: ""};
 
 const R$ = n => n === null || n === undefined ? "—" : Number(n).toLocaleString("pt-BR", {style: "currency", currency: "BRL", maximumFractionDigits: Math.abs(n) >= 1000 ? 0 : 2});
@@ -28,13 +28,17 @@ const tabela = (cols, linhas, extra) => '<div class="tblw"><table class="dt"><th
 
 /* ---------- dados ---------- */
 async function carregar(mes){
-  const [v, m, l] = await Promise.all([
+  const [v, m, l, d, pr, co] = await Promise.all([
     sb.from("vendas_v").select("*").eq("mes", mes).order("dia", {ascending: true}).limit(5000),
     sb.from("vendas_metas").select("*").eq("mes", mes),
-    sb.rpc("vendas_leads_mes", {p_mes: mes})]);
+    sb.rpc("vendas_leads_mes", {p_mes: mes}),
+    sb.from("vendas_metas_def").select("*").eq("mes", mes).order("ordem").order("id"),
+    sb.from("vendas_produtos").select("*").order("ordem").order("nome"),
+    sb.from("vendas_consultores").select("*").order("ordem").order("nome")]);
   if(v.error) throw v.error;
-  DADOS = {vendas: v.data || [], metas: m.data || []};
-  DADOS.R = C.calcular(DADOS.vendas, DADOS.metas, mes);
+  CAD = {produtos: pr.data || [], consultores: co.data || []};
+  DADOS = {vendas: v.data || [], metas: m.data || [], defs: d.data || []};
+  DADOS.R = C.calcular(DADOS.vendas, DADOS.metas, mes, {defs: DADOS.defs, produtos: CAD.produtos, consultores: CAD.consultores});
   LEADS = l.error ? null : (l.data || []);
 }
 
@@ -74,6 +78,8 @@ function telaResumo(){
     R.marketing, '<tr class="tot"><td>Total</td><td class="n">' + R$(R.marketingTotal.meta) + '</td><td class="n">' + R$(R.marketingTotal.realizado) + '</td><td></td><td class="n">' + R$(R.marketingTotal.falta) + '</td></tr>')
     + '<p class="nota">Como na planilha, o site soma todas as vendas das abas "- SITE", conferidas ou não. Nas consultoras só entram as conferidas.</p>';
 
+  if(R.metasDef.length) h += '<h2 class="sec">Metas cadastradas no portal</h2>' + tabela([["Meta", d => '<b>' + esc(d.nome) + '</b><div class="hint">' + esc((d.consultor || "Toda a equipe") + " · " + (d.produto ? d.produto.nome : "Todos os produtos")) + '</div>'],
+    ["Meta", d => valorMeta(d, d.meta), 1], ["Realizado", d => '<b>' + valorMeta(d, d.realizado) + '</b>', 1], ["Atingido", d => (d.pct === null ? "—" : Math.round(d.pct * 100) + "%") + barra(d.realizado, Number(d.meta), R.ritmo), 1], ["Falta", d => valorMeta(d, d.falta), 1]], R.metasDef);
   if(R.eventos.length) h += '<h2 class="sec">Eventos e outras vendas do site</h2>' + tabela([["Evento / produto", e => '<b>' + esc(e.grupo) + '</b>'], ["Valor", e => R$(e.valor), 1], ["Inscrições", e => e.inscricoes + (e.meta ? ' <span class="hint">/ ' + e.meta + '</span>' : ''), 1]], R.eventos);
   return h;
 }
@@ -179,11 +185,65 @@ function telaLista(){
   return h;
 }
 
+const TIPOS_PLAN = {consultora: "Meta individual (R$)", inscricoes_pos: "Inscrições na Pós", marketing: "Marketing / site (R$)", evento_inscricoes: "Inscrições em eventos"};
+const GRUPOS_BASE = ["Pós-Graduação", "Formação em TCC", "Formação em TE", "EAD", "Wainer Play", "Raciocínio Clínico", "Jornada Acadêmica"];
+const valorMeta = (d, v) => d.medida === "quantidade" ? num(v) : R$2(v);
 function telaMetas(){
-  const ms = DADOS.metas;
-  const tipos = {consultora: "Meta individual (R$)", inscricoes_pos: "Inscrições na Pós", marketing: "Marketing / site (R$)", evento_inscricoes: "Inscrições em eventos"};
-  return '<p class="nota" style="margin-top:0">As metas vêm do Quadro virtual da planilha do mês. Para mudar, altere na planilha: o portal atualiza sozinho.</p>'
-    + tabela([["Tipo", m => esc(tipos[m.tipo] || m.tipo)], ["Para", m => '<b>' + esc(m.chave) + '</b>'], ["Meta", m => /inscri/.test(m.tipo) ? num(m.meta) : R$2(m.meta), 1]], ms.slice().sort((a, b) => a.tipo.localeCompare(b.tipo)));
+  const R = DADOS.R, defs = R.metasDef, prods = CAD.produtos, cons = CAD.consultores;
+  const acoes = (tipo, id) => PODE_METAS ? '<button class="chip" type="button" data-editar="' + tipo + '" data-id="' + id + '">Editar</button> <button class="chip" type="button" data-excluir="' + tipo + '" data-id="' + id + '">' + (tipo === "meta" ? "Excluir" : "Desativar") + '</button>' : '';
+  let h = '<div class="bar">' + (PODE_METAS ? '<button class="btn primary" type="button" data-nova="meta">+ Nova meta</button><button class="btn" type="button" data-copiar="1">Copiar metas do mês anterior</button>' : '')
+    + '<span class="hint">' + (PODE_METAS ? "Crie metas para uma consultora ou para a equipe toda, de um produto ou de todos, em valor (R$) ou em número de vendas." : "Só quem tem a permissão “Cadastrar metas” pode alterar.") + '</span></div>';
+  h += '<h2 class="sec">Metas cadastradas no portal · ' + esc(nomeMes(MES)) + '</h2>' + tabela([
+    ["Meta", d => '<b>' + esc(d.nome) + '</b>'], ["Para", d => esc(d.consultor || "Toda a equipe")], ["Produto", d => esc(d.produto ? d.produto.nome : "Todos os produtos")], ["Canal", d => esc({Todos: "Consultoras e site", Consultora: "Consultoras", Site: "Site"}[d.canal] || d.canal)],
+    ["Meta", d => valorMeta(d, d.meta), 1], ["Realizado", d => '<b>' + valorMeta(d, d.realizado) + '</b>', 1],
+    ["Atingido", d => '<span class="' + (d.pct >= 1 ? "ok-t" : "") + '">' + (d.pct === null ? "—" : Math.round(d.pct * 100) + "%") + '</span>' + barra(d.realizado, Number(d.meta), R.ritmo), 1], ["Falta", d => valorMeta(d, d.falta), 1], ["", d => acoes("meta", d.id)]], defs);
+  h += '<p class="nota">Metas do portal valem por cima das do Quadro virtual quando são do mesmo tipo: meta individual (consultora, todos os produtos, em R$), inscrições na Pós (consultora, Instituto de Pós-Graduação, nº de vendas), marketing (equipe, produto, canal Site, em R$) e inscrições em eventos (equipe, produto, Site, nº de vendas).</p>';
+  const usado = {}; ["consultora", "inscricoes_pos", "marketing", "evento_inscricoes"].forEach(t => DADOS.metas.filter(m => m.tipo === t).forEach(m => { usado[t + m.chave] = R.metaDe(t, m.chave) !== Number(m.meta); }));
+  h += '<h2 class="sec">Metas da planilha (Quadro virtual)</h2>' + tabela([["Tipo", m => esc(TIPOS_PLAN[m.tipo] || m.tipo)], ["Para", m => '<b>' + esc(m.chave) + '</b>'], ["Meta", m => /inscri/.test(m.tipo) ? num(m.meta) : R$2(m.meta), 1],
+    ["", m => usado[m.tipo + m.chave] ? '<span class="pill a">substituída por meta do portal</span>' : (PODE_METAS ? '<button class="chip" type="button" data-ajustar="' + esc(m.tipo) + '" data-chave="' + esc(m.chave) + '" data-meta="' + esc(m.meta) + '">Ajustar no portal</button>' : '')]],
+    DADOS.metas.slice().sort((a, b) => a.tipo.localeCompare(b.tipo)));
+  h += '<h2 class="sec">Consultores</h2>' + (PODE_METAS ? '<div class="bar"><button class="btn" type="button" data-nova="consultor">+ Novo consultor</button><span class="hint">O nome tem que ser igual ao da coluna “Consultor(a)” da planilha (só o primeiro nome).</span></div>' : '')
+    + tabela([["Nome na planilha", c => '<b>' + esc(c.nome) + '</b>'], ["Nome completo", c => esc(c.nome_completo || "")], ["Situação", c => c.ativo ? '<span class="pill v">Ativo</span>' : '<span class="pill">Inativo</span>'], ["", c => acoes("consultor", c.id)]], cons);
+  h += '<h2 class="sec">Produtos</h2>' + (PODE_METAS ? '<div class="bar"><button class="btn" type="button" data-nova="produto">+ Novo produto</button><span class="hint">Um produto junta as vendas de uma aba da planilha; dá para filtrar por um curso específico (ex.: só a Pós em TCC, ou um EAD).</span></div>' : '')
+    + tabela([["Produto", p => '<b>' + esc(p.nome) + '</b>'], ["Vendas da planilha", p => esc(p.grupo)], ["Só cursos que contêm", p => esc(p.curso_contem || "—")], ["Canal padrão", p => esc(p.canal)], ["Situação", p => p.ativo ? '<span class="pill v">Ativo</span>' : '<span class="pill">Inativo</span>'], ["", p => acoes("produto", p.id)]], prods);
+  return h;
+}
+function opcoes(lista, atual, vazio){ return (vazio ? '<option value="">' + esc(vazio) + '</option>' : '') + lista.map(([v, t]) => '<option value="' + esc(v) + '"' + (String(v) === String(atual ?? "") ? " selected" : "") + '>' + esc(t) + '</option>').join(""); }
+function formulario(tipo, d){
+  d = d || {};
+  let corpo = "";
+  if(tipo === "meta"){
+    corpo = '<label>Nome da meta<input name="nome" value="' + esc(d.nome || "") + '" placeholder="Ex.: Meta individual, Pós em TCC da Gabrielle, EAD no site"></label>'
+      + '<div class="dois-c"><label>Para quem<select name="consultor">' + opcoes(CAD.consultores.filter(c => c.ativo || c.nome === d.consultor).map(c => [c.nome, c.nome_completo || c.nome]), d.consultor, "Toda a equipe") + '</select></label>'
+      + '<label>Produto<select name="produto_id">' + opcoes(CAD.produtos.filter(p => p.ativo || String(p.id) === String(d.produto_id)).map(p => [p.id, p.nome]), d.produto_id, "Todos os produtos") + '</select></label></div>'
+      + '<div class="dois-c"><label>Canal<select name="canal">' + opcoes([["Todos", "Consultoras e site"], ["Consultora", "Só consultoras"], ["Site", "Só site"]], d.canal || "Todos") + '</select></label>'
+      + '<label>Medida<select name="medida">' + opcoes([["valor", "Valor vendido (R$)"], ["quantidade", "Número de vendas / inscrições"]], d.medida || "valor") + '</select></label></div>'
+      + '<label>Meta para ' + esc(nomeMes(MES)) + '<input name="meta" inputmode="decimal" required value="' + esc(d.meta ? String(d.meta).replace(".", ",") : "") + '" placeholder="Ex.: 168000 ou 35"></label>';
+  } else if(tipo === "consultor"){
+    corpo = '<label>Nome como aparece na planilha<input name="nome" required value="' + esc(d.nome || "") + '" placeholder="Ex.: Gabrielle"></label><label>Nome completo<input name="nome_completo" value="' + esc(d.nome_completo || "") + '"></label>'
+      + '<label class="chk"><input type="checkbox" name="ativo"' + (d.ativo === false ? "" : " checked") + '> Ativo (aparece nas metas e no resumo)</label>';
+  } else {
+    const grupos = [...new Set(GRUPOS_BASE.concat(CAD.produtos.map(p => p.grupo), DADOS.vendas.map(v => v.grupo)))].filter(Boolean);
+    corpo = '<label>Nome do produto<input name="nome" required value="' + esc(d.nome || "") + '" placeholder="Ex.: Pós em TCC, EAD Dialética"></label>'
+      + '<div class="dois-c"><label>Vendas da planilha (aba)<select name="grupo" required>' + opcoes(grupos.map(g => [g, g]), d.grupo) + '</select></label>'
+      + '<label>Canal padrão<select name="canal">' + opcoes([["Todos", "Consultoras e site"], ["Consultora", "Consultoras"], ["Site", "Site"]], d.canal || "Todos") + '</select></label></div>'
+      + '<label>Só cursos que contêm (opcional)<input name="curso_contem" value="' + esc(d.curso_contem || "") + '" placeholder="Ex.: Pós em TCC, Dialética"></label>'
+      + '<label class="chk"><input type="checkbox" name="ativo"' + (d.ativo === false ? "" : " checked") + '> Ativo</label>';
+  }
+  const tit = {meta: d.id ? "Editar meta" : "Nova meta", consultor: d.id ? "Editar consultor" : "Novo consultor", produto: d.id ? "Editar produto" : "Novo produto"}[tipo];
+  $("dlg").innerHTML = '<form class="dlg form-v" id="f-cad"><h2>' + tit + '</h2>' + corpo + '<p class="msg-err" id="f-erro" hidden></p><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn" type="button" data-fechar="1">Cancelar</button><button class="btn primary" type="submit">Salvar</button></div></form>';
+  $("dlg").showModal();
+  $("f-cad").onsubmit = async e => {
+    e.preventDefault(); const f = e.target, el = f.elements, b = f.querySelector("[type=submit]"); b.disabled = true;
+    const p = {id: d.id || null};
+    if(tipo === "meta") Object.assign(p, {mes: MES, nome: el.nome.value, consultor: el.consultor.value, produto_id: el.produto_id.value, canal: el.canal.value, medida: el.medida.value, meta: String(el.meta.value).replace(/[^0-9,.-]/g, "").replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".")});
+    else if(tipo === "consultor") Object.assign(p, {nome: el.nome.value, nome_completo: el.nome_completo.value, ativo: el.ativo.checked});
+    else Object.assign(p, {nome: el.nome.value, grupo: el.grupo.value, canal: el.canal.value, curso_contem: el.curso_contem.value, ativo: el.ativo.checked});
+    if(tipo === "meta" && !p.nome.trim()){ const c = p.consultor || "Equipe", pr = CAD.produtos.find(x => String(x.id) === String(p.produto_id)); p.nome = (pr ? pr.nome : "Faturamento") + " · " + c; }
+    const {error} = await sb.rpc("vendas_cadastro_salvar", {p_tipo: tipo, p});
+    if(error){ const m = $("f-erro"); m.hidden = false; m.textContent = "Não consegui salvar: " + error.message; b.disabled = false; return; }
+    $("dlg").close(); await render(true);
+  };
 }
 
 const PLUGA = [
@@ -247,6 +307,22 @@ function trocarMes(novo){ MES = novo; try{ sessionStorage.setItem("vendas_mes", 
 document.addEventListener("click", async e => {
   if(e.target.closest("[data-fechar]")){ $("dlg").close(); return; }
   const mb = e.target.closest("[data-mes]"); if(mb){ const [a, mm] = MES.split("-").map(Number); const d = new Date(a, mm - 1 + Number(mb.dataset.mes), 1); trocarMes(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")); return; }
+  const nv = e.target.closest("[data-nova]"); if(nv){ formulario(nv.dataset.nova); return; }
+  const ed = e.target.closest("[data-editar]"); if(ed){ const t = ed.dataset.editar, id = ed.dataset.id;
+    const d = t === "meta" ? DADOS.defs.find(x => String(x.id) === id) : (t === "produto" ? CAD.produtos : CAD.consultores).find(x => String(x.id) === id); formulario(t, d); return; }
+  const ex = e.target.closest("[data-excluir]"); if(ex){ const t = ex.dataset.excluir;
+    if(!confirm(t === "meta" ? "Excluir esta meta?" : "Desativar? Ele deixa de aparecer nas listas, mas o histórico continua.")) return;
+    const {error} = await sb.rpc("vendas_cadastro_excluir", {p_tipo: t, p_id: Number(ex.dataset.id)}); if(error){ alert("Não consegui: " + error.message); return; } await render(true); return; }
+  const cp = e.target.closest("[data-copiar]"); if(cp){ const [a, mm] = MES.split("-").map(Number); const d = new Date(a, mm - 2, 1); const de = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+    const {data, error} = await sb.rpc("vendas_metas_copiar", {p_de: de, p_para: MES}); if(error){ alert("Não consegui copiar: " + error.message); return; }
+    alert((data && data.copiadas ? data.copiadas : 0) + " meta(s) copiada(s) de " + nomeMes(de) + "."); await render(true); return; }
+  const aj = e.target.closest("[data-ajustar]"); if(aj){ const t = aj.dataset.ajustar, ch = aj.dataset.chave, mt = Number(aj.dataset.meta);
+    const prodG = g => CAD.produtos.find(p => p.grupo === g && !p.curso_contem);
+    const mk = {consultora: {nome: "Meta individual · " + ch, consultor: ch, medida: "valor", canal: "Todos"},
+      inscricoes_pos: {nome: "Inscrições na Pós · " + ch, consultor: ch, medida: "quantidade", canal: "Consultora", produto_id: (prodG("Pós-Graduação") || {}).id},
+      marketing: {nome: "Marketing · " + ch, medida: "valor", canal: "Site", produto_id: (prodG((C.MKT.find(m => m[0] === ch) || [])[1]) || {}).id},
+      evento_inscricoes: {nome: "Inscrições · " + ch, medida: "quantidade", canal: "Site", produto_id: (prodG(ch) || {}).id}}[t];
+    formulario("meta", Object.assign({meta: mt}, mk)); return; }
   const so = e.target.closest("[data-so]"); if(so){ st.so = st.so === so.dataset.so ? "" : so.dataset.so; render(); return; }
   const ck = e.target.closest("[data-conf]"); if(ck){
     if(!PODE_CONF){ e.preventDefault(); return; }
@@ -272,6 +348,7 @@ window.addEventListener("hashchange", () => render());
     $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui as Vendas do mês. Peça a liberação a um supervisor em Configurações gerais.</p>'; return;
   }
   PODE_CONF = P.tem(EU.permissoes, "comercial.vendas_conferir");
+  PODE_METAS = P.tem(EU.permissoes, "comercial.vendas_metas");
   const {data} = await sb.from("vendas_sync").select("mes,planilha_nome,linhas,lido_em,erro").order("mes", {ascending: false});
   SYNC = data || [];
   let salvo = null; try{ salvo = sessionStorage.getItem("vendas_mes"); }catch(_){}
