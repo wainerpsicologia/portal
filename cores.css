@@ -1,0 +1,115 @@
+/* Cores dos painéis do Portal Wainer.
+   A identidade Wainer (verdes, papel, Mona Sans) fica só na raiz: menu lateral, fundo, topo e botões principais.
+   Dentro do conteúdo dos painéis (.conteudo no menu comum, .main no Painel de Marketing) os dados usam
+   esta paleta mais viva, para cada número, gráfico e cartão se diferenciar. Carregar por último no <head>. */
+.conteudo, body > .main, .main{
+  --v-azul:#2f6fd8;   --v-azul-s:#e3ecfb;
+  --v-verde:#1f9d63;  --v-verde-s:#dff4e9;
+  --v-laranja:#f08a24;--v-laranja-s:#fdeedd;
+  --v-verm:#d9483b;   --v-verm-s:#fbe2df;
+  --v-roxo:#7c5cd6;   --v-roxo-s:#ece6fb;
+  --v-rosa:#e0598b;   --v-rosa-s:#fbe3ec;
+  --v-ciano:#1597a8;  --v-ciano-s:#dcf2f4;
+  --v-ouro:#d29a00;   --v-ouro-s:#fbf0cc;
+  --v-cinza:#8b96a3;  --v-cinza-s:#eceff2;
+  /* cores semânticas usadas pelos gráficos de todos os painéis */
+  --teal:var(--v-verde); --teal-soft:var(--v-verde-s);
+  --amber:#d9730d; --amber-soft:var(--v-laranja-s);
+  --rose:var(--v-verm); --rose-soft:var(--v-verm-s);
+  --blue:var(--v-azul); --blue-soft:var(--v-azul-s);
+  --grey:var(--v-cinza); --grey-soft:var(--v-cinza-s);
+  --sun:var(--v-laranja); --coral:var(--v-rosa);
+  /* paleta das séries do Painel de Marketing */
+  --c1:var(--v-azul); --c2:var(--v-verde); --c3:#4f46e5; --c4:var(--v-laranja); --c5:var(--v-verm);
+  --c6:var(--v-ciano); --c7:var(--v-ouro); --c8:var(--v-cinza); --c9:var(--v-rosa); --c10:var(--v-roxo);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .conteudo, :root:not([data-theme="light"]) .main{
+    --v-azul:#7aa7f5;   --v-azul-s:#16284a;
+    --v-verde:#5fd39b;  --v-verde-s:#123a2a;
+    --v-laranja:#f6a75a;--v-laranja-s:#3d2a14;
+    --v-verm:#f08479;   --v-verm-s:#3e1f1b;
+    --v-roxo:#a996ee;   --v-roxo-s:#251f42;
+    --v-rosa:#f08bb0;   --v-rosa-s:#3d1d2a;
+    --v-ciano:#5cc6d4;  --v-ciano-s:#10343a;
+    --v-ouro:#e8c14a;   --v-ouro-s:#3a3112;
+    --v-cinza:#9aa6b2;  --v-cinza-s:#1d2b33;
+    --amber:var(--v-laranja); --c3:#8b85f0;
+  }
+}
+:root[data-theme="dark"] .conteudo, :root[data-theme="dark"] .main{
+  --v-azul:#7aa7f5;   --v-azul-s:#16284a; --v-verde:#5fd39b; --v-verde-s:#123a2a; --v-laranja:#f6a75a; --v-laranja-s:#3d2a14;
+  --v-verm:#f08479;   --v-verm-s:#3e1f1b; --v-roxo:#a996ee;  --v-roxo-s:#251f42; --v-rosa:#f08bb0;    --v-rosa-s:#3d1d2a;
+  --v-ciano:#5cc6d4;  --v-ciano-s:#10343a; --v-ouro:#e8c14a;  --v-ouro-s:#3a3112; --v-cinza:#9aa6b2;   --v-cinza-s:#1d2b33;
+  --amber:var(--v-laranja); --c3:#8b85f0;
+}
+
+/* ---------- ciclo de cores: cada item de uma lista ganha uma cor (--k) ---------- */
+:is(.conteudo,.main) :is(.kpis > *, .cards > *, .grade > *, .nums > *, .mini-kpis > *, .widgets > *, .atalhos > *, .grid > *, .dois > *, .cob > *, .kpi-row > *):nth-child(8n+1){--k:var(--v-azul);--ks:var(--v-azul-s)}
+:is(.conteudo,.main) :is(.kpis > *, .cards > *, .grade > *, .nums > *, .mini-kpis > *, .widgets > *, .atalhos > *, .grid > *, .dois > *, .cob > *, .kpi-row > *):nth-child(8n+2){--k:var(--v-roxo);--ks:var(--v-roxo-s)}
+:is(.conteudo,.main) :is(.kpis > *, .cards > *, .grade > *, .nums > *, .mini-kpis > *, .widgets > *, .atalhos > *, .grid > *, .dois > *, .cob > *, .kpi-row > *):nth-child(8n+3){--k:var(--v-ciano);--ks:var(--v-ciano-s)}
+:is(.conteudo,.main) :is(.kpis > *, .cards > *, .grade > *, .nums > *, .mini-kpis > *, .widgets > *, .atalhos > *, .grid > *, .dois > *, .cob > *, .kpi-row > *):nth-child(8n+4){--k:var(--v-laranja);--ks:var(--v-laranja-s)}
+:is(.conteudo,.main) :is(.kpis > *, .cards > *, .grade > *, .nums > *, .mini-kpis > *, .widgets > *, .atalhos > *, .grid > *, .dois > *, .cob > *, .kpi-row > *):nth-child(8n+5){--k:var(--v-rosa);--ks:var(--v-rosa-s)}
+:is(.conteudo,.main) :is(.kpis > *, .cards > *, .grade > *, .nums > *, .mini-kpis > *, .widgets > *, .atalhos > *, .grid > *, .dois > *, .cob > *, .kpi-row > *):nth-child(8n+6){--k:var(--v-verde);--ks:var(--v-verde-s)}
+:is(.conteudo,.main) :is(.kpis > *, .cards > *, .grade > *, .nums > *, .mini-kpis > *, .widgets > *, .atalhos > *, .grid > *, .dois > *, .cob > *, .kpi-row > *):nth-child(8n+7){--k:var(--v-ouro);--ks:var(--v-ouro-s)}
+:is(.conteudo,.main) :is(.kpis > *, .cards > *, .grade > *, .nums > *, .mini-kpis > *, .widgets > *, .atalhos > *, .grid > *, .dois > *, .cob > *, .kpi-row > *):nth-child(8n+8){--k:#4f46e5;--ks:#e6e5fb}
+/* cores com significado vencem o ciclo */
+:is(.conteudo,.main) :is(.ok,.bom,.up){--k:var(--v-verde);--ks:var(--v-verde-s)}
+:is(.conteudo,.main) :is(.mau,.bad,.alerta,.erro,.down){--k:var(--v-verm);--ks:var(--v-verm-s)}
+:is(.conteudo,.main) :is(.warn,.atencao){--k:var(--v-laranja);--ks:var(--v-laranja-s)}
+
+/* ---------- números (KPIs) ---------- */
+:is(.conteudo,.main) .kpi{--tone:var(--k);background:linear-gradient(140deg,var(--ks,var(--surface)) 0%,var(--surface) 78%);border-color:color-mix(in srgb,var(--k,var(--line)) 22%,var(--line));border-top:4px solid var(--k,var(--line));position:relative;overflow:hidden}
+:is(.conteudo,.main) .kpi::after{content:"";position:absolute;right:-26px;top:-26px;width:84px;height:84px;border-radius:50%;background:var(--k);opacity:.08;pointer-events:none}
+:is(.conteudo,.main) .kpi :is(b,.v){color:var(--k,var(--ink))}
+:is(.conteudo,.main) .kpi > span:first-child,:is(.conteudo,.main) .kpi .l{color:color-mix(in srgb,var(--k,var(--muted)) 55%,var(--muted))}
+:is(.conteudo,.main) button.kpi:hover{border-color:var(--k)}
+:is(.conteudo,.main) .kpi[aria-pressed="true"]{background:var(--k);border-color:var(--k);box-shadow:0 10px 24px -14px var(--k)}
+:is(.conteudo,.main) .kpi[aria-pressed="true"] :is(b,span,small,em,.v,.l,.s){color:#fff}
+:is(.conteudo,.main) .num{background:linear-gradient(140deg,var(--ks,var(--surface-2)),var(--surface) 85%);border-color:color-mix(in srgb,var(--k,var(--line)) 25%,var(--line))}
+:is(.conteudo,.main) .num b,:is(.conteudo,.main) .mini-kpis b,:is(.conteudo,.main) .card-main b{color:var(--k,var(--ink))}
+
+/* ---------- cartões ---------- */
+:is(.conteudo,.main) :is(.cards,.grade) > :is(.card,button,a){border-top:4px solid var(--k,var(--line))}
+:is(.conteudo,.main) :is(.cards,.grade) > :is(.card,button,a):hover{border-color:var(--k);box-shadow:0 16px 34px -22px var(--k)}
+:is(.conteudo,.main) .card .nums b{color:var(--k,var(--ink))}
+:is(.conteudo,.main) .card .barra i:only-child,:is(.conteudo,.main) .card .prog div{background:linear-gradient(90deg,var(--k),color-mix(in srgb,var(--k) 55%,#fff))}
+
+/* ---------- painéis e widgets: um traço colorido no título ---------- */
+:is(.conteudo,.main) :is(.panel,.painel,.wd,section.panel){border-top:3px solid var(--k,var(--line))}
+:is(.conteudo,.main) :is(.panel > h2,.painel > h3,.wd .wh h2)::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--k,var(--accent));margin-right:8px;vertical-align:1px}
+:is(.conteudo,.main) .wd .wh .ic,:is(.conteudo,.main) .atalho .ic{background:var(--ks,var(--accent-soft));color:var(--k,var(--accent))}
+:is(.conteudo,.main) .atalho:hover{border-color:var(--k)}
+:is(.conteudo,.main) .wrow:nth-child(6n+1) .ic{background:var(--v-azul-s);color:var(--v-azul)}
+:is(.conteudo,.main) .wrow:nth-child(6n+2) .ic{background:var(--v-roxo-s);color:var(--v-roxo)}
+:is(.conteudo,.main) .wrow:nth-child(6n+3) .ic{background:var(--v-ciano-s);color:var(--v-ciano)}
+:is(.conteudo,.main) .wrow:nth-child(6n+4) .ic{background:var(--v-laranja-s);color:var(--v-laranja)}
+:is(.conteudo,.main) .wrow:nth-child(6n+5) .ic{background:var(--v-rosa-s);color:var(--v-rosa)}
+:is(.conteudo,.main) .wrow:nth-child(6n+6) .ic{background:var(--v-verde-s);color:var(--v-verde)}
+:is(.conteudo,.main) h2.sec{color:var(--v-azul)}
+
+/* ---------- barras horizontais: cada linha com uma cor ---------- */
+:is(.conteudo,.main) .hb:nth-child(8n+1) em,:is(.conteudo,.main) tr:nth-child(8n+1) .mini i{background:var(--v-azul)}
+:is(.conteudo,.main) .hb:nth-child(8n+2) em,:is(.conteudo,.main) tr:nth-child(8n+2) .mini i{background:var(--v-roxo)}
+:is(.conteudo,.main) .hb:nth-child(8n+3) em,:is(.conteudo,.main) tr:nth-child(8n+3) .mini i{background:var(--v-ciano)}
+:is(.conteudo,.main) .hb:nth-child(8n+4) em,:is(.conteudo,.main) tr:nth-child(8n+4) .mini i{background:var(--v-laranja)}
+:is(.conteudo,.main) .hb:nth-child(8n+5) em,:is(.conteudo,.main) tr:nth-child(8n+5) .mini i{background:var(--v-rosa)}
+:is(.conteudo,.main) .hb:nth-child(8n+6) em,:is(.conteudo,.main) tr:nth-child(8n+6) .mini i{background:var(--v-verde)}
+:is(.conteudo,.main) .hb:nth-child(8n+7) em,:is(.conteudo,.main) tr:nth-child(8n+7) .mini i{background:var(--v-ouro)}
+:is(.conteudo,.main) .hb:nth-child(8n+8) em,:is(.conteudo,.main) tr:nth-child(8n+8) .mini i{background:#4f46e5}
+:is(.conteudo,.main) .prog div{background:linear-gradient(90deg,var(--v-azul),var(--v-roxo))}
+:is(.conteudo,.main) .cb .barra i{background:linear-gradient(90deg,var(--k,var(--v-azul)),color-mix(in srgb,var(--k,var(--v-azul)) 55%,#fff))}
+
+/* ---------- etiquetas, chips e calendário ---------- */
+:is(.conteudo,.main) .tag{background:var(--v-azul-s);color:var(--v-azul)}
+:is(.conteudo,.main) .tag.form{background:var(--v-roxo-s);color:var(--v-roxo)}
+:is(.conteudo,.main) .chip[aria-pressed="true"]{background:var(--v-azul);border-color:var(--v-azul);color:#fff}
+:is(.conteudo,.main) .ev{background:var(--v-azul-s);color:var(--v-azul);border-left-color:var(--v-azul)}
+:is(.conteudo,.main) .ev.t1{background:var(--v-laranja-s);color:#b55e0a;border-color:var(--v-laranja)}
+:is(.conteudo,.main) .ev.t2{background:var(--v-rosa-s);color:#b8336a;border-color:var(--v-rosa)}
+:is(.conteudo,.main) .ev.t3{background:var(--v-verde-s);color:#167a4c;border-color:var(--v-verde)}
+:is(.conteudo,.main) .col:nth-child(6n+1){--k:var(--v-azul)} :is(.conteudo,.main) .col:nth-child(6n+2){--k:var(--v-roxo)}
+:is(.conteudo,.main) .col:nth-child(6n+3){--k:var(--v-ciano)} :is(.conteudo,.main) .col:nth-child(6n+4){--k:var(--v-laranja)}
+:is(.conteudo,.main) .col:nth-child(6n+5){--k:var(--v-rosa)} :is(.conteudo,.main) .col:nth-child(6n+6){--k:var(--v-verde)}
+:is(.conteudo,.main) .col{border-top:3px solid var(--k)} :is(.conteudo,.main) .col h3{color:var(--k)}
+:is(.conteudo,.main) table :is(th){background:color-mix(in srgb,var(--v-azul) 6%,var(--surface-2))}

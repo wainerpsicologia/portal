@@ -11,7 +11,7 @@ async function telaEngajamento(m){
   LISTA = lista; ABRIR = x => fichaAluno(x.IDAluno);
   // por turma: distribuição dos status
   const porT = {}; l.forEach(x => { (porT[x.IDTurma] = porT[x.IDTurma] || []).push(x); });
-  const cor = s => ({"Nunca acessou": "#b5523f", "Em risco": "#d77966", "Atenção": "#f1ab55", "Ativo": "#21776a", "Reta final": "#9ed86b", "Concluído": "#3f7f2a"}[s] || "#c9c3b5");
+  const cor = s => ({"Nunca acessou": "#d9483b", "Em risco": "#e0598b", "Atenção": "#f08a24", "Ativo": "#2f6fd8", "Reta final": "#7c5cd6", "Concluído": "#1f9d63"}[s] || "#8b96a3");
   const turmasHtml = Object.entries(porT).sort((a, b) => b[1].length - a[1].length).map(([t, xs]) => {
     const risco = xs.filter(x => /risco|nunca/i.test(x.StatusEngajamento || "")).length; const media = xs.reduce((s, x) => s + Number(x.PercentualConclusao || 0), 0) / xs.length;
     return '<tr class="lin-t" data-turma-f="' + esc(t) + '"><td><b>' + esc(turmaNome(t)) + '</b></td><td class="n">' + xs.length + '</td><td style="min-width:220px"><div class="barra" style="height:10px">' + sts.map(s => { const n = xs.filter(x => x.StatusEngajamento === s).length; return n ? '<i style="width:' + (n / xs.length * 100) + '%;background:' + cor(s) + '" title="' + esc(s) + ': ' + n + '"></i>' : ''; }).join("") + '</div></td><td class="n">' + Math.round(media) + '%</td><td class="n"' + (risco ? ' style="color:var(--rose);font-weight:800"' : '') + '>' + risco + '</td></tr>';

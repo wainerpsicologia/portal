@@ -144,7 +144,7 @@ async function etapasDe(){
   });
   return {porTipo, itens};
 }
-const CORES = ["#21776a", "#9ed86b", "#f1ab55", "#d77966", "#5b8fa8", "#3f7f2a", "#b46f93", "#6e5fa8", "#a9b3a6"];
+const CORES = ["#2f6fd8", "#7c5cd6", "#1597a8", "#f08a24", "#e0598b", "#1f9d63", "#d29a00", "#4f46e5", "#8b96a3"];
 async function telaProducao(m){
   const {porTipo, itens} = await etapasDe();
   const tipos = Object.keys(porTipo); if(!st.tipo || !porTipo[st.tipo]) st.tipo = tipos.includes("Pós-Graduação") ? "Pós-Graduação" : tipos[0];

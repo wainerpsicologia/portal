@@ -109,7 +109,7 @@ function telaPerformance(){
 function graficoAcumulado(){
   const R = DADOS.R, vs = DADOS.vendas.filter(v => v.canal === "Consultora" && v.conferida);
   const nomes = R.consultoras.filter(c => c.realizado).map(c => c.nome);
-  const cores = ["#21776a", "#f1ab55", "#d77966", "#5b8fa8", "#9ed86b", "#b46f93"];
+  const cores = ["#2f6fd8", "#f08a24", "#7c5cd6", "#1f9d63", "#e0598b", "#1597a8", "#d29a00", "#d9483b"];
   const dias = R.diario.map(d => d.dia); const lim = R.ritmo.atual ? R.ritmo.diasPassados : dias.length;
   const series = nomes.map(n => { let s = 0; return dias.slice(0, lim).map(d => (s += C.soma(vs.filter(v => v.consultora === n && v.dia === d)))); });
   const max = Math.max(1, ...series.map(s => s[s.length - 1] || 0), ...R.consultoras.map(c => c.meta || 0).filter(Boolean).slice(0, 1));
@@ -126,7 +126,7 @@ function graficoLinhas(){
   const R = DADOS.R, lim = R.ritmo.atual ? R.ritmo.diasPassados : R.diario.length;
   let a = 0, b = 0;
   const pts = R.diario.slice(0, lim).map(d => { a += d.consultoras; b += d.site; return {c: a, s: b, t: a + b}; });
-  const series = [["Geral (consultoras + site)", "t", "#073f3e", 3], ["Consultoras", "c", "#21776a", 2.5], ["Site", "s", "#f1ab55", 2.5]];
+  const series = [["Geral (consultoras + site)", "t", "#7c5cd6", 3], ["Consultoras", "c", "#2f6fd8", 2.5], ["Site", "s", "#f08a24", 2.5]];
   const max = Math.max(1, ...pts.map(p => p.t));
   const n = R.diario.length, W = 900, H = 280, pl = 74, pr = 16, pb = 26, pt = 14;
   const x = i => pl + i * (W - pl - pr) / Math.max(1, n - 1), y = v => H - pb - v / max * (H - pb - pt);
@@ -156,11 +156,11 @@ function telaEvolucao(){
   const W = 900, H = 200, pl = 10, bw = (W - pl * 2) / R.diario.length;
   let svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 20) + '" role="img" aria-label="Vendas por dia">';
   R.diario.forEach((d, i) => { const hc = d.consultoras / max * H, hs = d.site / max * H, xx = pl + i * bw + 2;
-    svg += '<rect x="' + xx + '" y="' + (H - hc) + '" width="' + (bw - 4) + '" height="' + hc + '" fill="#21776a" rx="2"><title>' + fd(d.dia) + ': consultoras ' + R$2(d.consultoras) + '</title></rect>'
-      + '<rect x="' + xx + '" y="' + (H - hc - hs) + '" width="' + (bw - 4) + '" height="' + hs + '" fill="#f1ab55" rx="2"><title>' + fd(d.dia) + ': site ' + R$2(d.site) + '</title></rect>'
+    svg += '<rect x="' + xx + '" y="' + (H - hc) + '" width="' + (bw - 4) + '" height="' + hc + '" fill="#2f6fd8" rx="2"><title>' + fd(d.dia) + ': consultoras ' + R$2(d.consultoras) + '</title></rect>'
+      + '<rect x="' + xx + '" y="' + (H - hc - hs) + '" width="' + (bw - 4) + '" height="' + hs + '" fill="#f08a24" rx="2"><title>' + fd(d.dia) + ': site ' + R$2(d.site) + '</title></rect>'
       + ((i % 5 === 0 || i === R.diario.length - 1) ? '<text x="' + (xx + bw / 2 - 2) + '" y="' + (H + 15) + '" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">' + (i + 1) + '</text>' : ''); });
   svg += '</svg>';
-  h += '<div class="grafico" style="margin-top:18px"><h3>Vendas por dia</h3>' + svg + '<div class="leg"><span><i style="background:#21776a"></i>Consultoras</span><span><i style="background:#f1ab55"></i>Site</span></div></div>';
+  h += '<div class="grafico" style="margin-top:18px"><h3>Vendas por dia</h3>' + svg + '<div class="leg"><span><i style="background:#2f6fd8"></i>Consultoras</span><span><i style="background:#f08a24"></i>Site</span></div></div>';
   return h;
 }
 
