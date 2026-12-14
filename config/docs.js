@@ -127,6 +127,14 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 </ul>
 <p>Arquivos: <code>core.js</code> (utilidades e ficha do aluno), <code>academica.js</code>, <code>alunos.js</code>, <code>acompanhamento.js</code>, <code>secretaria.js</code> (telas, registradas em <code>TELAS</code>) e <code>rotas.js</code> (seções, menu e eventos). Para uma tela nova: crie a função, registre em <code>TELAS</code> e acrescente o item na seção em <code>SECOES</code>.</p>
 <p>A antiga página <code>dados/</code> (cópia das tabelas do Supabase) foi removida em 11/12.</p>`},
+{id:"vendas", titulo:"Vendas do mês (vendas/)", html:`
+<p>Página do Comercial (permissão <code>comercial.vendas</code>; conferir vendas: <code>comercial.vendas_conferir</code>). Reproduz o Quadro virtual da planilha "Vendas &lt;mês&gt; &lt;ano&gt;" com seletor de mês.</p>
+<ul>
+<li><b>Dados</b>: fluxo n8n <code>gbPWWvMaEPrsWE7S</code> (PORTAL · Vendas do mês) lê as planilhas dos últimos 3 meses a cada 15 min (o gatilho manual lê 14 meses) e grava pela RPC <code>vendas_substituir</code> (só quando muda) em <code>vendas</code> e <code>vendas_metas</code>; status em <code>vendas_sync</code>.</li>
+<li><b>Conferência</b>: <code>vendas_conferencia</code> (RPC <code>vendas_conferir</code>) vale por cima da caixinha da planilha; a view <code>vendas_v</code> junta as duas.</li>
+<li><b>Cálculos</b> (<code>vendas/calc.js</code>): consultoras só com vendas conferidas; individual = Pós + FTCC + EAD + Wainer Play + Raciocínio (+ Formação em TE); site soma todas as linhas das abas "- SITE"; semanas 1–7, 8–14, 15–21, 22–28, 29–fim; leads por consultora pela RPC <code>vendas_leads_mes</code> (dist_negocios).</li>
+<li><b>Etapa 2</b> (a fazer): trocar as 7 automações da Pluga (pasta "Planilha de vendas") por um fluxo n8n no ganho do Pipedrive gravando direto em <code>vendas</code> (fonte pipedrive).</li>
+</ul>`},
 {id:"visual", titulo:"Identidade visual", html:`
 <p>Segue o <b>Refresh Visual Wainer (dez/2026)</b>: o verde como cor institucional.</p>
 <table><tr><th>Token</th><th>Cor</th><th>Uso</th></tr>
@@ -177,6 +185,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td>11/12 18:50</td><td>Início: visualizações "Entrada de leads" (RPC portal_entrada_leads: dist_entradas + dist_meta_leads, permissão comercial.leads ou marketing.painel) e "Novas matrículas" (RPC portal_novas_matriculas, educacional.alunos ou educacional.academico). Atualizam a cada 2 minutos. O painel do Comercial aceita #distribuicao/decisoes para abrir direto no Registro de entradas.</td></tr>
 <tr><td>11/12 19:10</td><td>CORA no portal: códigos de curso e turma trocados pelos nomes do CORA (NomeCurso e NomeExibicao) em tabelas, filtros e fichas; fichas sem IDs técnicos (função camposCora).</td></tr>
 <tr><td>14/12 09:40</td><td>Comercial: cada aba da Distribuição de leads (Acompanhamento, Registro de entradas, Consultoras e folgas, Quem atende o quê, Regras, Prazo de posse, Campanhas exclusivas, Como funciona) virou uma página do menu lateral, com endereço próprio (#distribuicao/&lt;aba&gt;).</td></tr>
+<tr><td>14/12 11:00</td><td>Comercial: página Vendas do mês (resumo/Quadro virtual, performance das consultoras, evolução, vendas e conferência, metas, automações). Estilos dos painéis em paineis.css (compartilhado com o CORA).</td></tr>
 </table>`}
   ]
 };
