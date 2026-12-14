@@ -24,6 +24,7 @@ const IC = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>',
   cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>',
+  clinica: '<path d="M12 20s-7-4.4-9.2-8.6A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 9.2 5.2C19 15.6 12 20 12 20z"/><path d="M8 12h2l1.2-2.5 1.6 5 1.2-2.5h2"/>',
   soon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 };
 const icon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (IC[k] || IC.soon) + '</svg>';
@@ -67,6 +68,18 @@ const SETORES = [
      desc:"Documentação dos alunos, e-mails do educacional e documentos legais do ZapSign."},
     {id:"educacional.faq", nome:"Ajuda e FAQ do CORA", href:"cora/#ajuda", icon:"bell",
      desc:"Passo a passo de tudo no CORA, com busca."}
+  ]},
+  {id:"clinica", nome:"Clínica", desc:"Agenda da clínica, pacientes, cobranças, faturamento e repasse dos psicólogos.", paginas:[
+    {id:"clinica.agenda", nome:"Agenda da clínica", href:"clinica/#agenda", icon:"cal",
+     desc:"Agenda por dia e semana de todos os profissionais: marcar, remarcar, confirmar e registrar o que aconteceu em cada sessão."},
+    {id:"clinica.minha_agenda", nome:"Minha agenda", href:"clinica/#minha", icon:"user",
+     desc:"Para o psicólogo: só as próprias sessões e pacientes, com o registro de realizada, falta ou desmarcada."},
+    {id:"clinica.pacientes", nome:"Pacientes", href:"clinica/#pacientes", icon:"user",
+     desc:"Cadastro dos pacientes, valores por serviço, histórico de sessões e contas em aberto."},
+    {id:"clinica.financeiro", nome:"Financeiro da clínica", href:"clinica/#painel", icon:"financeiro",
+     desc:"Resumo do mês, cobranças e recebimentos, faturamento mensal (nota fiscal / Omie) e repasse dos psicólogos."},
+    {id:"clinica.cadastros", nome:"Cadastros e configurações", href:"clinica/#cadastros", icon:"config",
+     desc:"Profissionais, serviços, salas, regras de repasse, disponibilidade, bloqueios e dados da cobrança."}
   ]},
   {id:"administrativo", nome:"Administrativo", desc:"Rotinas e documentos administrativos.", paginas:[]},
   {id:"integracoes", nome:"Integrações", desc:"Como os sistemas conversam: fluxos do n8n, origens, destinos, erros e pendências.", paginas:[
@@ -128,7 +141,7 @@ function primeiroNome(u){
 }
 
 /* setor de trabalho da pessoa (diferente das permissões) */
-const SETORES_PESSOA = [["financeiro","Financeiro"],["comercial","Comercial"],["marketing","Marketing"],["educacional","Educacional"],["administrativo","Administrativo"],["integracoes","Integrações e sistemas"],["diretoria","Diretoria"]];
+const SETORES_PESSOA = [["financeiro","Financeiro"],["comercial","Comercial"],["marketing","Marketing"],["educacional","Educacional"],["administrativo","Administrativo"],["integracoes","Integrações e sistemas"],["diretoria","Diretoria"],["clinica","Clínica"]];
 const nomeSetor = id => (SETORES_PESSOA.find(x => x[0] === id) || [null, ""])[1];
 function iniciais(u){ const n = ((u && (u.nome || u.email)) || "?").replace(/@.*/, "").replace(/[._]/g, " ").trim().split(/\s+/); return ((n[0] || "?")[0] + (n.length > 1 ? n[n.length - 1][0] : "")).toUpperCase(); }
 function avatar(u, tam){ tam = tam || 40; const st = 'width:'+tam+'px;height:'+tam+'px;font-size:'+Math.round(tam*.38)+'px';
