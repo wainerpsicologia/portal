@@ -344,9 +344,9 @@ code.etqn.g{background:var(--ok-soft);color:var(--ok)} code.etqn.p{background:va
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../config.js?v=202612140956"></script>
-<script src="../portal.js?v=202612140956"></script>
-<script src="ponte.js?v=202612140956"></script>
+<script src="../config.js?v=202612141020"></script>
+<script src="../portal.js?v=202612141020"></script>
+<script src="ponte.js?v=202612141020"></script>
 <script>(function(){
 'use strict';
 const PROJECT = 'OiSHBdSPwTtWHEkd';
@@ -2245,6 +2245,8 @@ const RENDER = { etiquetas: vEtiquetas, saldo: vSaldo, observacoes: vObservacoes
 /* ---------- navegação e render ---------- */
 S.sort = {};
 function montarNav() {
+  // No Comercial, o menu segue o padrão do portal: setor, páginas e as subpáginas da distribuição abaixo da página atual
+  if (MODULO === 'comercial' && window.__navSetor) { const h2 = window.__navSetor(VIEWS.map(v => ({ nome: v.nome, href: '#' + v.id, atual: v.id === chaveView() }))); if (h2) { $('#nav').innerHTML = h2; $('#nav').classList.add('portal-nav'); return; } }
   let g = '', h = '';
   VIEWS.forEach(v => { if (v.grp !== g) { g = v.grp; h += '<div class="grp">' + esc(g) + '</div>'; } h += '<button type="button" data-v="' + v.id + '"' + (v.id === chaveView() ? ' aria-current="page"' : '') + '>' + ic(I[v.ic]) + esc(v.nome) + '</button>'; });
   $('#nav').innerHTML = h;
@@ -2252,7 +2254,7 @@ function montarNav() {
 function render() {
   const v = VIEWS.find(x => x.id === chaveView()) || VIEWS.find(x => x.id === view) || VIEWS[0];
   $('#titulo').textContent = v.nome;
-  document.querySelectorAll('#nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === chaveView()));
+  if (MODULO === 'comercial' && window.__navSetor) montarNav(); else document.querySelectorAll('#nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === chaveView()));
   document.querySelectorAll('#periodo .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === P.tipo)));
   $('#dIni').value = P.ini; $('#dFim').value = P.fim;
   $('#periodo').style.display = view === 'mensal' || view === 'saldo' || view === 'observacoes' || view === 'catalogo' || view === 'distribuicao' ? 'none' : '';
@@ -2468,6 +2470,7 @@ estado = 'open'; document.body.classList.add('open'); document.body.classList.re
 /* ---------- início ---------- */
 definir('7d');
 { const h0 = location.hash.slice(1); if (/^distribuicao(\/|$)/.test(h0) && MODULO === 'comercial') { view = 'distribuicao'; const sub = h0.split('/')[1]; if (sub && D_TABS.some(t => t[0] === sub)) S.dTab = sub; } else if (VIEWS.some(v => v.id === h0)) view = h0; }
+window.__refazerNav = montarNav;
 montarNav(); render();
 const dbPronto = (window.claude && window.claude.use) ? window.claude.use('db').then(d => { db = d || null; return db; }).catch(() => null) : Promise.resolve(null);
 dbPronto.then(() => { S.dbOk = true; if (view === 'observacoes' || view === 'saldo') render(); });

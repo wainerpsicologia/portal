@@ -26,6 +26,21 @@ const pronto = (async () => {
   window.__podeDist = P.tem(perms, 'comercial.leads_alterar') || P.tem(perms, 'marketing.distribuicao');
   window.__podeVer = window.__modulo === 'comercial' ? P.tem(perms, 'comercial.leads') : P.tem(perms, 'marketing.painel');
   // menu do setor dentro da barra lateral do painel
+  if(window.__modulo === 'comercial'){
+    // menu igual ao do portal: Comercial › páginas, com as subpáginas da distribuição abaixo de "Distribuição de leads"
+    window.__navSetor = sub => P.navSetorHtml({base: '../', eu, setor: 'comercial', pagina: 'comercial.leads', sub});
+    const st = document.createElement('style');
+    st.textContent = '#nav.portal-nav a{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border-radius:11px;color:rgba(255,255,255,.86);text-decoration:none;font-weight:700;font-size:14px}'
+      + '#nav.portal-nav a:hover{background:rgba(255,255,255,.09);color:#fff}#nav.portal-nav a[aria-current="page"]{background:#fff;color:#073f3e;box-shadow:0 6px 18px -10px rgba(0,0,0,.5)}'
+      + '#nav.portal-nav svg{width:18px;height:18px;flex:none}#nav.portal-nav a.voltar{color:var(--hi,#9ed86b);font-size:13.5px}'
+      + '#nav.portal-nav .setor-t{display:flex;align-items:center;gap:10px;margin:10px 10px 6px;color:#fff;font-weight:800;font-size:17px}#nav.portal-nav .setor-t svg{width:20px;height:20px;color:var(--hi,#9ed86b)}'
+      + '#nav.portal-nav .sub{display:flex;flex-direction:column;margin:2px 0 6px 28px;border-left:1px solid rgba(255,255,255,.15);padding-left:8px}#nav.portal-nav .sub a{font-size:13.5px;padding:7px 10px;font-weight:600}'
+      + '.foot .voltar{display:none}';
+    document.head.appendChild(st);
+    const refazer = () => { try{ if(typeof window.__refazerNav === 'function') window.__refazerNav(); }catch(_){} };
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refazer); else refazer();
+    return eu;
+  }
   const montarSetor = () => {
     const side = document.getElementById('side'), nav = document.getElementById('nav'); if(!side || !nav || document.getElementById('setorbox')) return;
     const setorId = window.__modulo === 'comercial' ? 'comercial' : 'marketing', atual = window.__modulo === 'comercial' ? 'comercial.leads' : 'marketing.painel';
