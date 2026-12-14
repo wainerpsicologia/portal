@@ -59,7 +59,7 @@ CL.carregarCadastros = async () => {
 
 /* ---------- interface comum ---------- */
 CL.toast = msg => { let t = $("toast"); if(!t){ t = document.createElement("div"); t.id = "toast"; t.className = "toast"; document.body.appendChild(t); } t.textContent = msg; t.hidden = false; clearTimeout(CL.toast.t); CL.toast.t = setTimeout(() => t.hidden = true, 3500); };
-CL.abrir = html => { const d = $("dlg"); d.innerHTML = '<button type="button" class="dlg-x" data-fechar aria-label="Fechar">×</button><div class="dlg">' + html + '</div>';
+CL.abrir = html => { const d = $("dlg"); d.classList.add("gaveta"); d.innerHTML = '<button type="button" class="dlg-x" data-fechar aria-label="Fechar">×</button><div class="dlg">' + html + '</div>';
   if(!d._fora){ d._fora = true; d.addEventListener("click", e => { if(e.target === d) d.close(); }); } if(!d.open) d.showModal(); d.scrollTop = 0; return d; };
 CL.fechar = () => { const d = $("dlg"); if(d.open) d.close(); };
 CL.kpis = l => '<div class="kpis">' + l.filter(Boolean).map(k => '<div class="kpi' + (k.tom ? " " + k.tom : "") + '"><b>' + k.v + '</b><span>' + esc(k.n) + '</span>' + (k.d ? '<small>' + k.d + '</small>' : '') + '</div>').join("") + '</div>';

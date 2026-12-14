@@ -48,32 +48,33 @@ CL.fichaPaciente = async (id, aba) => {
   const novo = !p.id, pode = CL.pode.editarPaciente;
   const abas = novo ? [["cadastro", "Cadastro"]] : [["cadastro", "Cadastro"], ["valores", "Valores por serviço"], ["sessoes", "Sessões"], CL.pode.fin ? ["contas", "Contas e cobrança"] : null].filter(Boolean);
   if(!abas.some(a => a[0] === ab.aba)) ab.aba = "cadastro";
-  let h = '<h2>' + esc(p.nome || "Novo paciente") + '</h2>' + (novo ? '' : '<p class="hint" style="margin:0">' + esc(p.id + " · " + p.status + (p.cadastro ? " · cadastro em " + CL.fd(p.cadastro) : "")) + '</p>')
+  const fone = p.whatsapp || p.telefone;
+  const ini = String(p.nome || "?").trim().split(/\s+/); const sig = ((ini[0] || "?")[0] + (ini.length > 1 ? ini[ini.length - 1][0] : "")).toUpperCase();
+  let h = '<div class="pac-cab"><span class="pac-av">' + esc(novo ? "+" : sig) + '</span><div class="pac-tit"><h2>' + esc(p.nome || "Novo paciente") + '</h2>'
+    + (novo ? '<p class="hint" style="margin:0">Preencha pelo menos o nome e um contato.</p>' : '<div class="pac-tags"><span class="pill' + (p.status === "Ativo" ? " v" : "") + '">' + esc(p.status) + '</span><span class="pill">' + (p.cobranca === "mensal" ? "Cobrança mensal" : "Cobrança por sessão") + '</span>'
+      + (p.profissional_ref ? '<span class="pill">' + esc(CL.curto(CL.pro(p.profissional_ref).nome)) + '</span>' : '') + '<span class="pac-id">' + esc(p.id) + (p.cadastro ? " · desde " + CL.fd(p.cadastro) : "") + '</span></div>') + '</div></div>'
+    + (novo ? '' : '<div class="pac-rap">' + (fone ? '<a class="btn small" target="_blank" rel="noopener" href="https://wa.me/' + CL.tel(fone) + '">WhatsApp</a>' : '') + (p.email ? '<a class="btn small" href="mailto:' + esc(p.email) + '">E-mail</a>' : '')
+      + (CL.pode.agenda ? '<button class="btn small" type="button" data-nova-sessao="' + esc(p.id) + '">Marcar sessão</button>' : '') + '</div>')
     + '<div class="seg abas">' + abas.map(([k, n]) => '<button type="button" data-pac-aba="' + k + '" data-id="' + esc(p.id || "") + '" aria-pressed="' + (ab.aba === k) + '">' + n + '</button>').join("") + '</div><div id="pac-corpo"></div>';
   CL.abrir(h);
   const c = $("pac-corpo");
   if(ab.aba === "cadastro"){
     const dis = pode ? "" : " disabled";
-    c.innerHTML = '<form id="f-pac" class="form-g">'
-      + CL.campo("Nome completo", '<input name="nome" required value="' + esc(p.nome || "") + '"' + dis + '>', 1)
-      + CL.campo("WhatsApp", '<input name="whatsapp" inputmode="tel" value="' + esc(p.whatsapp || "") + '"' + dis + '>')
-      + CL.campo("Telefone", '<input name="telefone" inputmode="tel" value="' + esc(p.telefone || "") + '"' + dis + '>')
-      + CL.campo("E-mail", '<input name="email" type="email" value="' + esc(p.email || "") + '"' + dis + '>')
-      + CL.campo("CPF (para recibo e nota)", '<input name="cpf" inputmode="numeric" value="' + esc(p.cpf || "") + '"' + dis + '>')
-      + CL.campo("Nascimento", '<input name="nascimento" type="date" value="' + esc(p.nascimento || "") + '"' + dis + '>')
-      + CL.campo("Psicólogo de referência", '<select name="profissional_ref"' + dis + '>' + CL.opts(CL.cad.pros.filter(x => x.status === "Ativo" || x.id === p.profissional_ref).map(x => [x.id, x.nome]), p.profissional_ref || "", "—") + '</select>')
-      + CL.campo("Cobrança", '<select name="cobranca"' + dis + '>' + CL.opts([["sessao", "Por sessão (vence no dia)"], ["mensal", "Mensal (soma o mês)"]], p.cobranca) + '</select>')
-      + CL.campo("Vencimento do mensal (dia)", '<input name="dia_vencimento" type="number" min="1" max="28" placeholder="' + (CL.cad.cfg.dia_vencimento || 10) + '" value="' + esc(p.dia_vencimento || "") + '"' + dis + '>')
-      + CL.campo("Valor da sessão (R$)", '<input name="valor_sessao" inputmode="decimal" placeholder="usa o valor por serviço" value="' + (p.valor_sessao !== null && p.valor_sessao !== undefined ? String(p.valor_sessao).replace(".", ",") : "") + '"' + dis + '>')
-      + CL.campo("Responsável financeiro", '<input name="responsavel" value="' + esc(p.responsavel || "") + '"' + dis + '>')
-      + CL.campo("Telefone do responsável", '<input name="tel_responsavel" value="' + esc(p.tel_responsavel || "") + '"' + dis + '>')
-      + CL.campo("Endereço", '<input name="endereco" value="' + esc(p.endereco || "") + '"' + dis + '>', 1)
-      + CL.campo("Cidade", '<input name="cidade" value="' + esc(p.cidade || "") + '"' + dis + '>') + CL.campo("UF", '<input name="uf" maxlength="2" value="' + esc(p.uf || "") + '"' + dis + '>') + CL.campo("CEP", '<input name="cep" value="' + esc(p.cep || "") + '"' + dis + '>')
-      + CL.campo("Código do cliente no Omie", '<input name="codigo_omie" value="' + esc(p.codigo_omie || "") + '"' + dis + '>')
-      + CL.campo("Situação", '<select name="status"' + dis + '>' + CL.opts(["Ativo", "Inativo", "Alta"], p.status) + '</select>')
-      + CL.campo("Observações administrativas (não é prontuário)", '<textarea name="obs" rows="3"' + dis + '>' + esc(p.obs || "") + '</textarea>', 1)
-      + '<div class="acoes larga">' + (pode ? '<button class="btn primary" type="submit">' + (novo ? "Cadastrar" : "Salvar cadastro") + '</button>' : '')
-      + (!novo && CL.pode.agenda ? '<button class="btn" type="button" data-nova-sessao="' + esc(p.id) + '">Marcar sessão</button>' : '')
+    const I = (n, extra) => '<input name="' + n + '" value="' + esc(p[n] == null ? "" : p[n]) + '"' + (extra || "") + dis + '>';
+    const bloco = (ic, tit, html) => '<section class="pac-bloco"><h3>' + CL.P.icon(ic) + esc(tit) + '</h3><div class="form-g">' + html + '</div></section>';
+    c.innerHTML = '<form id="f-pac">'
+      + bloco("user", "Identificação", CL.campo("Nome completo", I("nome", " required"), 1) + CL.campo("CPF (para recibo e nota)", I("cpf", ' inputmode="numeric"')) + CL.campo("Nascimento", I("nascimento", ' type="date"'))
+        + CL.campo("Situação", '<select name="status"' + dis + '>' + CL.opts(["Ativo", "Inativo", "Alta"], p.status) + '</select>'))
+      + bloco("bell", "Contato", CL.campo("WhatsApp", I("whatsapp", ' inputmode="tel"')) + CL.campo("Telefone", I("telefone", ' inputmode="tel"')) + CL.campo("E-mail", I("email", ' type="email"'), 1))
+      + bloco("clinica", "Atendimento", CL.campo("Psicólogo de referência", '<select name="profissional_ref"' + dis + '>' + CL.opts(CL.cad.pros.filter(x => x.status === "Ativo" || x.id === p.profissional_ref).map(x => [x.id, x.nome]), p.profissional_ref || "", "—") + '</select>', 1))
+      + bloco("financeiro", "Cobrança", CL.campo("Forma de cobrança", '<select name="cobranca"' + dis + '>' + CL.opts([["sessao", "Por sessão (vence no dia)"], ["mensal", "Mensal (soma o mês)"]], p.cobranca) + '</select>')
+        + CL.campo("Vencimento do mensal (dia)", '<input name="dia_vencimento" type="number" min="1" max="28" placeholder="' + (CL.cad.cfg.dia_vencimento || 10) + '" value="' + esc(p.dia_vencimento || "") + '"' + dis + '>')
+        + CL.campo("Valor da sessão (R$)", '<input name="valor_sessao" inputmode="decimal" placeholder="usa o valor por serviço" value="' + (p.valor_sessao !== null && p.valor_sessao !== undefined ? String(p.valor_sessao).replace(".", ",") : "") + '"' + dis + '>')
+        + CL.campo("Código do cliente no Omie", I("codigo_omie")))
+      + bloco("user", "Responsável financeiro", CL.campo("Nome do responsável", I("responsavel")) + CL.campo("Telefone do responsável", I("tel_responsavel", ' inputmode="tel"')))
+      + bloco("home", "Endereço", CL.campo("Rua, número e bairro", I("endereco"), 1) + CL.campo("Cidade", I("cidade")) + CL.campo("UF", I("uf", ' maxlength="2"')) + CL.campo("CEP", I("cep", ' inputmode="numeric"')))
+      + bloco("note", "Observações administrativas", '<label class="larga"><span>Não é prontuário: só o que a recepção e o financeiro precisam saber.</span><textarea name="obs" rows="3"' + dis + '>' + esc(p.obs || "") + '</textarea></label>')
+      + '<div class="acoes pac-rodape">' + (pode ? '<button class="btn primary" type="submit">' + (novo ? "Cadastrar paciente" : "Salvar cadastro") + '</button>' : '')
       + '<button class="btn ghost" type="button" data-fechar>Fechar</button><span class="msg" id="fp-msg"></span></div></form>';
     if(pode) $("f-pac").onsubmit = async ev => {
       ev.preventDefault(); const f = CL.lerForm(ev.target), msg = $("fp-msg");
