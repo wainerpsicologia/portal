@@ -46,6 +46,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td><code>*</code></td><td>Tudo.</td></tr>
 <tr><td><code>financeiro</code>, <code>comercial</code>, <code>marketing</code>, <code>educacional</code>, <code>administrativo</code>, <code>integracoes</code></td><td>O setor inteiro, inclusive páginas futuras.</td></tr>
 <tr><td><code>educacional.academico</code></td><td>Painel Acadêmico e as tabelas acadêmicas.</td></tr>
+<tr><td><code>diretoria</code>, <code>diretoria.vendas</code>, <code>diretoria.academico</code></td><td>Área Diretoria: atalhos para Vendas do mês e Painel Acadêmico (abrem com <code>?de=diretoria</code>, menu da Diretoria). Dão leitura aos mesmos dados de <code>comercial.vendas</code> e <code>educacional.academico</code>: a expansão está em <code>portal_permissoes()</code> no Supabase e em <code>ALIAS</code> no portal.js. Não dão conferência nem cadastro de metas.</td></tr>
 <tr><td><code>educacional.calendario</code></td><td>Calendário educacional (cora/#calendario): eventos por dia com checklist de preparo e conflitos, e a visão do mês. Lê só a aba CALENDARIO_GERAL de <code>cora_abas</code>, mais cursos e turmas.</td></tr>
 <tr><td><code>marketing.painel</code></td><td>Painel de Marketing (leitura e anotações).</td></tr>
 <tr><td><code>comercial.leads</code></td><td>Distribuição de leads (no Comercial; abre <code>marketing/?modulo=comercial</code>).</td></tr>

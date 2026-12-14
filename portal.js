@@ -5,6 +5,7 @@ const CFG = window.PORTAL_CONFIG || {};
 const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey);
 
 const IC = {
+  diretoria: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
   financeiro: '<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
   comercial: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
   marketing: '<path d="M3 11v2a2 2 0 0 0 2 2h2l5 4V5L7 9H5a2 2 0 0 0-2 2z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
@@ -29,6 +30,12 @@ const icon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 
 /* Para adicionar uma página nova: inclua em "paginas" do setor com id "setor.pagina". */
 const SETORES = [
+  {id:"diretoria", nome:"Diretoria", desc:"Atalhos da diretoria para os principais painéis: vendas do comercial e acadêmico.", paginas:[
+    {id:"diretoria.vendas", nome:"Vendas do mês", href:"vendas/?de=diretoria", icon:"chart",
+     desc:"O painel de vendas do Comercial: resultado do mês por consultora, produto e site, metas e evolução."},
+    {id:"diretoria.academico", nome:"Painel Acadêmico", href:"academico/?de=diretoria", icon:"educacional",
+     desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução e relatórios."}
+  ]},
   {id:"financeiro", nome:"Financeiro", desc:"Cobranças, conciliação, contratos e recebimentos.", paginas:[]},
   {id:"comercial", nome:"Comercial", desc:"Leads, funil de vendas e consultoras.", paginas:[
     {id:"comercial.vendas", nome:"Vendas do mês", href:"vendas/#painel", icon:"chart",
@@ -74,8 +81,11 @@ const SETORES = [
 ];
 const CONFIG_PERM = {id:"config", nome:"Configurações gerais", desc:"Criar usuários, grupos e definir permissões."};
 
+/* páginas da Diretoria abrem os mesmos painéis de outros setores (a mesma regra está em portal_permissoes no Supabase) */
+const ALIAS = {"comercial.vendas": "diretoria.vendas", "educacional.academico": "diretoria.academico"};
 function tem(perms, key){
   perms = perms || [];
+  if(ALIAS[key] && (perms.includes(ALIAS[key]) || perms.includes("diretoria"))) return true;
   if(perms.includes("*") || perms.includes(key)) return true;
   const setor = key.split(".")[0];
   if(perms.includes(setor)) return true;
@@ -191,5 +201,5 @@ function shellAtualizar(mud){
   const n = document.getElementById("shell-nav"); if(n) n.innerHTML = navSetorHtml(SHELL);
 }
 
-window.Portal = {sb, SETORES, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml};
+window.Portal = {sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml};
 })();

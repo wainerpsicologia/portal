@@ -249,7 +249,7 @@ body.com-shell > .shell > .conteudo > header.top{display:block}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612141231"></script>
-<script src="../portal.js?v=202612141310"></script>
+<script src="../portal.js?v=202612141325"></script>
 <script>
 (function(){
 "use strict";
@@ -1204,7 +1204,7 @@ render();
   const {data:pode, error:ePode} = await sb.rpc("portal_tem", {p: "educacional.academico"});
   if(ePode || pode !== true){ mcpState = "denied"; render(); return; }
   mcpState = "ok";
-  try{ const eu = await Portal.eu(); Portal.shell({base: "../", eu, setor: "educacional", pagina: "educacional.academico", sub: ABAS_MENU.map(([k, n]) => ({nome: n, href: "#" + k}))}); }catch(_){}
+  try{ const eu = await Portal.eu(); const dir = new URLSearchParams(location.search).get("de") === "diretoria"; Portal.shell({base: "../", eu, setor: dir ? "diretoria" : "educacional", pagina: dir ? "diretoria.academico" : "educacional.academico", sub: ABAS_MENU.map(([k, n]) => ({nome: n, href: "#" + k}))}); }catch(_){}
   build_needed(); render(); sync();
   sb.auth.onAuthStateChange((ev) => { if(ev === "SIGNED_OUT") location.href = "../"; });
 })();

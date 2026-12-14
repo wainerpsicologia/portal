@@ -3,6 +3,7 @@
 "use strict";
 const P = window.Portal, sb = P.sb, esc = P.esc, C = window.VendasCalc, PV = window.VendasPainel;
 const $ = id => document.getElementById(id);
+const DIR = new URLSearchParams(location.search).get("de") === "diretoria"; // aberto pela área Diretoria
 const MENU = [["painel", "Painel de vendas"], ["resumo", "Resumo do mês"], ["performance", "Performance das consultoras"], ["evolucao", "Evolução do mês"], ["lista", "Vendas e conferência"], ["metas", "Metas"], ["automacoes", "Automações e origem dos dados"]];
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 let EU = null, PODE_CONF = false, PODE_METAS = false, CAD = {produtos: [], consultores: []}, SYNC = [], MES = null, DADOS = null, LEADS = null, shellFeito = false;
@@ -287,7 +288,7 @@ async function render(recarregar){
   let id = location.hash.replace("#", "") || "painel"; if(!TELAS[id]) id = "painel";
   if(id !== atual){ st.q = ""; st.f = {}; st.so = ""; }
   atual = id;
-  const nav = {base: "../", eu: EU, setor: "comercial", pagina: "comercial.vendas", sub: MENU.map(([k, n]) => ({nome: n, href: "#" + k, atual: k === id}))};
+  const nav = {base: "../", eu: EU, setor: DIR ? "diretoria" : "comercial", pagina: DIR ? "diretoria.vendas" : "comercial.vendas", sub: MENU.map(([k, n]) => ({nome: n, href: "#" + k, atual: k === id}))};
   if(!shellFeito){ P.shell(nav); shellFeito = true; } else P.shellAtualizar(nav);
   const nome = MENU.find(x => x[0] === id)[1]; document.title = nome + " · Vendas · Portal Wainer";
   const meses = [...new Set(SYNC.map(s => s.mes).concat([mesAtual()]))].sort().reverse();
@@ -351,7 +352,7 @@ window.addEventListener("hashchange", () => render());
   if(!session){ location.replace("../?volta=" + encodeURIComponent("vendas/" + location.hash)); return; }
   try{ EU = await P.eu(); }catch(_){}
   if(!EU || !P.tem(EU.permissoes, "comercial.vendas")){
-    P.shell({base: "../", eu: EU, setor: "comercial", pagina: "comercial.vendas"});
+    P.shell({base: "../", eu: EU, setor: DIR ? "diretoria" : "comercial", pagina: DIR ? "diretoria.vendas" : "comercial.vendas"});
     $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui as Vendas do mês. Peça a liberação a um supervisor em Configurações gerais.</p>'; return;
   }
   PODE_CONF = P.tem(EU.permissoes, "comercial.vendas_conferir");
