@@ -6,17 +6,13 @@
 "use strict";
 
 /* cores por área (cada projeto ganha a cor da sua área) */
-const AREAS = {
-  "Financeiro": ["#2f6fd8", "#e3ecfb"], "Educacional": ["#7c5cd6", "#ece6fb"], "Marketing": ["#e0598b", "#fbe3ec"],
-  "Comercial": ["#f08a24", "#fdeedd"], "Tecnologia": ["#1597a8", "#dcf2f4"], "Clínica": ["#3f9d4a", "#e2f3e2"],
-  "Administrativo": ["#8a6a3c", "#f1e9dc"], "Direção": ["#073f3e", "#dcebe7"]
-};
-const COR_EXTRA = [["#c2453a", "#f8e1de"], ["#5b6bd6", "#e5e8fb"], ["#2b8a6e", "#dcf1e9"], ["#b5852a", "#f6ecd6"]];
+const AREAS = {}; /* manual de cores: área não tem cor própria; todas em Verde Wainer */
+const COR_EXTRA = [["var(--marca)", "var(--marca-suave)"]];
 const STATUS = {
-  "Em andamento": ["#1f9d63", "#dff4e9", "▶"], "Aguardando retorno": ["#d98a12", "#fcefd9", "⏳"], "Apenas apoio": ["#5b6bd6", "#e5e8fb", "🤝"],
-  "Pausado": ["#8b96a3", "#eceff2", "⏸"], "A fazer": ["#2f6fd8", "#e3ecfb", "○"], "Concluído": ["#3f7f2a", "#e6f3da", "✓"], "Cancelado": ["#b5523f", "#f6e1da", "✕"]
+  "Em andamento": ["var(--marca)", "var(--marca-suave)", "▶"], "Aguardando retorno": ["var(--atencao-texto)", "var(--atencao-suave)", "⏳"], "Apenas apoio": ["var(--texto-suave)", "var(--superficie-2)", "🤝"],
+  "Pausado": ["var(--texto-suave)", "var(--superficie-2)", "⏸"], "A fazer": ["var(--texto)", "var(--superficie-2)", "○"], "Concluído": ["var(--ok)", "var(--ok-suave)", "✓"], "Cancelado": ["var(--critico-texto)", "var(--critico-suave)", "✕"]
 };
-const PRIO = {"Crítica": ["#c2453a", 4], "Alta": ["#f08a24", 3], "Média": ["#d9b400", 2], "Baixa": ["#5fa3c7", 1]};
+const PRIO = {"Crítica": ["var(--critico)", 4], "Alta": ["var(--atencao)", 3], "Média": ["var(--texto-suave)", 2], "Baixa": ["var(--dado-outros)", 1]};
 
 const pj = {dados: null, erro: null, meta: null, area: "", status: "", q: "", pessoa: "", aberto: null, carregando: false};
 let P, esc, PODE = false, MAIN = null, ABAS_HTML = "";
@@ -26,7 +22,7 @@ const fmt = d => d ? d.toLocaleDateString("pt-BR", {day: "2-digit", month: "shor
 const dias = d => d ? Math.round((d - hoje()) / 864e5) : null;
 const sim = v => /^(true|verdadeiro|sim|1|x)$/i.test(String(v || "").trim());
 function corArea(a){ if(AREAS[a]) return AREAS[a]; let h = 0; for(const c of String(a || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COR_EXTRA[h % COR_EXTRA.length]; }
-const stCor = s => STATUS[s] || ["#4f6b66", "#eceff2", "•"];
+const stCor = s => STATUS[s] || ["var(--texto-suave)", "var(--superficie-2)", "•"];
 
 /* ---------- dados ---------- */
 async function tudo(t, ordem){ let out = [], de = 0; for(;;){ let q = P.sb.from(t).select("*").range(de, de + 999); if(ordem) q = q.order(ordem); const {data, error} = await q; if(error) throw error; out = out.concat(data); if(data.length < 1000) return out; de += 1000; } }
@@ -83,7 +79,7 @@ const nomeP = id => (pj.dados.pessoas[id] || {}).nome || id || "Sem responsável
 function anel(pct, cor, tam){
   tam = tam || 64; const r = tam / 2 - 6, c = 2 * Math.PI * r;
   return '<svg class="pj-anel" width="' + tam + '" height="' + tam + '" viewBox="0 0 ' + tam + ' ' + tam + '"><circle cx="' + tam / 2 + '" cy="' + tam / 2 + '" r="' + r + '" stroke="currentColor" stroke-opacity=".14" stroke-width="7" fill="none"/>'
-    + '<circle cx="' + tam / 2 + '" cy="' + tam / 2 + '" r="' + r + '" stroke="' + cor + '" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="' + (c * pct / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 ' + tam / 2 + ' ' + tam / 2 + ')"/>'
+    + '<circle cx="' + tam / 2 + '" cy="' + tam / 2 + '" r="' + r + '" style="stroke:' + cor + '" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="' + (c * pct / 100).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 ' + tam / 2 + ' ' + tam / 2 + ')"/>'
     + '<text x="50%" y="50%" dy=".35em" text-anchor="middle">' + pct + '%</text></svg>';
 }
 function prazoTag(d, feita){
@@ -96,7 +92,7 @@ function prazoTag(d, feita){
   return '<span class="pj-dt">' + fmt(d) + '</span>';
 }
 const pillSt = s => { const c = stCor(s); return '<span class="pj-st" style="color:' + c[0] + ';background:' + c[1] + '">' + c[2] + ' ' + esc(s) + '</span>'; };
-const pillPr = p => p ? '<span class="pj-pr" style="--c:' + ((PRIO[p] || ["#8b96a3"])[0]) + '"><i></i>' + esc(p) + '</span>' : '';
+const pillPr = p => p ? '<span class="pj-pr" style="--c:' + ((PRIO[p] || ["var(--dado-outros)"])[0]) + '"><i></i>' + esc(p) + '</span>' : '';
 
 /* ---------- tela ---------- */
 const doPessoa = p => p.coord === pj.pessoa || p.sup === pj.pessoa || p.tarefas.some(t => t.resp === pj.pessoa) || Object.values(p.papeis).some(l => l.includes(pj.pessoa));
@@ -166,7 +162,7 @@ function render(main, abasHtml){
   const carga = {}; abertas.filter(doFiltro).forEach(t => { const k = t.resp || ""; const c = carga[k] = carga[k] || {ab: 0, at: 0}; c.ab++; if(t.atrasada) c.at++; });
   const mx = Math.max(1, ...Object.values(carga).map(c => c.ab));
   h += '<section class="panel"><h2>Equipe</h2><p>Tarefas abertas por responsável; o vermelho é a parte em atraso. Clique para filtrar.</p><div class="pj-eq">'
-    + Object.entries(carga).sort((a, b) => b[1].ab - a[1].ab).map(([id, c]) => '<button type="button" class="pj-eqi" data-pj-pessoa="' + esc(id) + '" aria-pressed="' + (pj.pessoa === id) + '">' + (id ? pessoa(id, 34) : '<span class="pj-av" style="width:34px;height:34px;background:#8b96a3">?</span>')
+    + Object.entries(carga).sort((a, b) => b[1].ab - a[1].ab).map(([id, c]) => '<button type="button" class="pj-eqi" data-pj-pessoa="' + esc(id) + '" aria-pressed="' + (pj.pessoa === id) + '">' + (id ? pessoa(id, 34) : '<span class="pj-av" style="width:34px;height:34px;background:var(--dado-outros)">?</span>')
       + '<div><b>' + esc(nomeP(id)) + '</b><small>' + esc((D.pessoas[id] || {}).funcao || "") + '</small><div class="pj-cg"><i style="width:' + ((c.ab - c.at) / mx * 100) + '%"></i><i class="r" style="width:' + (c.at / mx * 100) + '%"></i></div></div><span class="n">' + c.ab + (c.at ? '<small>' + c.at + ' atras.</small>' : '') + '</span></button>').join("")
     + '</div></section></div>';
   if(D.hist.length) h += '<section class="panel"><h2>Movimentações recentes</h2><ul class="pj-hist">' + D.hist.slice(0, 14).map(x => '<li><time>' + (x.quando ? x.quando.toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : "") + (x.autor ? ' · ' + esc(String(x.autor).split("@")[0]) : '') + '</time>' + esc(x.txt) + '</li>').join("") + '</ul></section>';

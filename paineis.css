@@ -50,9 +50,9 @@ dialog h2{font-size:21px;margin:0 0 2px}
 .cal .dia.hoje .d{background:var(--accent);color:#fff;border-radius:999px;padding:0 7px}
 .cal .d{font-size:12px;font-weight:800;align-self:flex-start}
 .ev{font-size:11.5px;font-weight:700;border-radius:7px;padding:2px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--accent-soft);color:var(--accent);border-left:3px solid var(--accent)}
-.ev.t1{background:#fbe9cf;color:#9a5b12;border-color:#f1ab55}
-.ev.t2{background:#f6e1da;color:#b5523f;border-color:#d77966}
-.ev.t3{background:#e6f3da;color:#3f7f2a;border-color:#9ed86b}
+.ev.t1{background:var(--atencao-suave);color:var(--atencao-texto);border-color:var(--atencao)}
+.ev.t2{background:var(--critico-suave);color:var(--critico-texto);border-color:var(--critico)}
+.ev.t3{background:var(--ok-suave);color:var(--ok);border-color:var(--crescimento)}
 .ev.mais{background:none;border:0;color:var(--muted)}
 /* kanban */
 .kb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:12px;overflow-x:auto;padding-bottom:8px}

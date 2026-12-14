@@ -3,13 +3,12 @@
    Visão "Por dia": eventos agrupados por data em cartões, com tipo, horário, suporte, plantão,
    professor, checklist de preparo e aviso de conflito de agenda. A visão "Mês" é a agenda em grade (telaAgenda). */
 "use strict";
-const CAL_TIPOS = {
-  "live": ["#2f6fd8", "#e3ecfb"], "live inaugural": ["#2f6fd8", "#e3ecfb"], "aula gravada": ["#7c5cd6", "#ece6fb"], "avaliação": ["#f08a24", "#fdeedd"],
-  "prática": ["#1597a8", "#dcf2f4"], "prática online": ["#1597a8", "#dcf2f4"], "prática presencial": ["#0f7c8a", "#dcf2f4"], "supervisão": ["#e0598b", "#fbe3ec"],
-  "recuperação": ["#d9483b", "#fbe2df"], "workshop": ["#d29a00", "#fbf0cc"], "aula internacional": ["#d29a00", "#fbf0cc"],
-  "desenvolvimento terapêutico": ["#1f9d63", "#dff4e9"], "trabalho de conclusão": ["#4f46e5", "#e6e5fb"]
+const CAL_TIPOS = { /* manual de cores: aulas em Verde Wainer, práticas neutras, avaliações em atenção, recuperação em crítico */
+  "live": ["var(--marca)", "var(--marca-suave)"], "live inaugural": ["var(--marca)", "var(--marca-suave)"], "aula gravada": ["var(--marca)", "var(--marca-suave)"], "aula internacional": ["var(--marca)", "var(--marca-suave)"], "workshop": ["var(--marca)", "var(--marca-suave)"],
+  "prática": ["var(--texto)", "var(--superficie-2)"], "prática online": ["var(--texto)", "var(--superficie-2)"], "prática presencial": ["var(--texto)", "var(--superficie-2)"], "supervisão": ["var(--texto)", "var(--superficie-2)"], "desenvolvimento terapêutico": ["var(--texto)", "var(--superficie-2)"],
+  "avaliação": ["var(--atencao-texto)", "var(--atencao-suave)"], "trabalho de conclusão": ["var(--atencao-texto)", "var(--atencao-suave)"], "recuperação": ["var(--critico-texto)", "var(--critico-suave)"]
 };
-const calTipo = e => CAL_TIPOS[String(e.TipoEvento || "").trim().toLowerCase()] || ["#8b96a3", "#eceff2"];
+const calTipo = e => CAL_TIPOS[String(e.TipoEvento || "").trim().toLowerCase()] || ["var(--texto-suave)", "var(--superficie-2)"];
 const CAL_CHECK = [["OrientacoesProfessor", "Orientação"], ["Links/ProgMoodle", "Links Moodle"], ["LembreteAntecipado", "Lembrete antecipado"], ["LembreteVespera", "Lembrete véspera"], ["GravacaoMoodle", "Gravação"], ["PesquisaSatisfacao", "Pesquisa"]];
 const DIAS_SEM = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 const hm = s => { const m = String(s || "").match(/^(\d{1,2}):(\d{2})/); return m ? m[1].padStart(2, "0") + ":" + m[2] : ""; };
@@ -22,7 +21,7 @@ const okVal = v => /^(ok|sim|feito|feita|conclu|true|verdadeiro|enviad|realizad|
 const naoSeAplica = v => { const t = String(v || "").trim(); return !t || t === "-" || /^n\/?a$|não se aplica/i.test(t); };
 function checklist(e){ return CAL_CHECK.filter(([k]) => !naoSeAplica(e[k])).map(([k, n]) => [n, okVal(e[k])]); }
 function iniciaisProf(nome){ const p = limpa(nome).split(" ").filter(x => x.length > 2 || /^[A-ZÁ-Ú]/.test(x)); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); }
-function corDia(d){ const n = Math.round((d - hoje) / 864e5); if(n < 0) return ["#8b96a3", "passado"]; if(n === 0) return ["#1f9d63", "hoje"]; if(n === 1) return ["#d29a00", "amanhã"]; if(n <= 7) return ["#f08a24", "em " + n + " dias"]; return ["#2f6fd8", "em " + n + " dias"]; }
+function corDia(d){ const n = Math.round((d - hoje) / 864e5); if(n < 0) return ["var(--texto-suave)", "passado"]; if(n === 0) return ["var(--marca)", "hoje"]; if(n <= 7) return ["var(--atencao-texto)", n === 1 ? "amanhã" : "em " + n + " dias"]; return ["var(--texto-suave)", "em " + n + " dias"]; }
 
 /* conflitos: mesmo professor no mesmo dia com horários que se cruzam (ou duas atividades de dia inteiro do mesmo tipo),
    e a mesma turma com dois eventos ao vivo no mesmo horário */
