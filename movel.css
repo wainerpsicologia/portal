@@ -1,0 +1,45 @@
+/* Portal Wainer no celular. Carregado por último em todas as páginas.
+   Tabelas com 4 colunas ou mais viram cartões (cada célula com o nome da coluna, que o portal.js preenche em data-label). */
+@media (max-width:640px){
+  .conteudo main, body.com-shell .conteudo > main{padding:18px 14px 56px}
+  h1{font-size:clamp(26px,7.5vw,34px)!important;line-height:1.12}
+
+  /* tabelas → cartões */
+  table.cartoes, table.cartoes tbody, table.cartoes tfoot, table.cartoes tr, table.cartoes td{display:block;width:100%;min-width:0!important}
+  table.cartoes thead{display:none}
+  table.cartoes{border-collapse:separate}
+  table.cartoes tr{padding:10px 14px;border-bottom:1px solid var(--linha)}
+  table.cartoes tbody tr:last-child{border-bottom:0}
+  table.cartoes tfoot tr, table.cartoes tr.tot{background:var(--superficie-2);border-top:1px solid var(--linha)}
+  table.cartoes td{position:relative;padding:3px 0 3px calc(38% + 10px)!important;min-height:22px;border:0!important;text-align:left!important;white-space:normal!important;word-break:break-word}
+  table.cartoes td::before{content:attr(data-label);position:absolute;left:0;top:6px;width:38%;font-size:11px;line-height:1.3;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--texto-suave)}
+  table.cartoes td[data-label=""], table.cartoes td[colspan]{padding-left:0!important}
+  table.cartoes td[data-label=""]::before, table.cartoes td[colspan]::before{display:none}
+  table.cartoes td:first-child{font-size:15px}
+  table.cartoes td > *{max-width:100%}
+  table.cartoes td button{white-space:nowrap}
+  table.cartoes tr.lin:hover td{background:none}
+  .tblw, .tbl-wrap{overflow:visible}
+
+  /* cabeçalhos e barras de filtro quebram linha */
+  .cal-h, .pv-cab, .bar, .topo, .mesbox, .pj-head, .pj-acoes{flex-wrap:wrap}
+  .pv-cab input, .bar input[type=search]{max-width:none;width:100%;flex:1 1 100%;min-width:0}
+  .cal-h h2{min-width:0;flex:1 1 auto;font-size:18px}
+  .sel{max-width:100%}
+  .mesbox select{flex:1;min-width:0}
+
+  /* gráficos largos rolam na horizontal em vez de encolher o texto */
+  .grafico, .pv-chart{overflow-x:auto}
+  .grafico svg, .pv-chart svg{min-width:600px}
+
+  /* agenda do mês: 7 colunas mais baixas */
+  .cal .dia{min-height:64px;padding:3px}
+  .cal .dow{padding:6px 2px;font-size:10px;text-align:center}
+  .ev{font-size:10px;padding:1px 3px;border-left-width:2px}
+
+  /* fichas e janelas */
+  dialog{width:100vw;max-width:100vw;max-height:94vh;border-radius:18px 18px 0 0;margin:auto auto 0}
+  dialog .dlg{padding:18px 16px}
+  .kv{grid-template-columns:1fr;gap:2px}
+  .kv dd{margin-bottom:8px}
+}

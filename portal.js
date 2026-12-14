@@ -201,5 +201,23 @@ function shellAtualizar(mud){
   const n = document.getElementById("shell-nav"); if(n) n.innerHTML = navSetorHtml(SHELL);
 }
 
+/* celular: tabelas com 4 colunas ou mais viram cartões (movel.css); cada célula ganha o nome da coluna */
+function cartoesTabelas(){
+  document.querySelectorAll("table").forEach(t => {
+    if(t.classList.contains("sem-cartao")) return;
+    const ths = [...t.querySelectorAll(":scope > thead > tr:last-child > th")];
+    if(ths.length < 4){ t.classList.remove("cartoes"); return; }
+    const rot = []; ths.forEach(th => { const n = +th.colSpan || 1; for(let k = 0; k < n; k++) rot.push(th.textContent.replace(/\s+/g, " ").trim()); });
+    t.classList.add("cartoes");
+    t.querySelectorAll(":scope > tbody > tr, :scope > tfoot > tr").forEach(tr => {
+      let i = 0; [...tr.children].forEach(td => { const l = rot[i] || ""; if(td.getAttribute("data-label") !== l) td.setAttribute("data-label", l); i += +td.colSpan || 1; });
+    });
+  });
+}
+let cartoesPend = false;
+const cartoesObs = new MutationObserver(() => { if(cartoesPend) return; cartoesPend = true; requestAnimationFrame(() => { cartoesPend = false; cartoesTabelas(); }); });
+if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, subtree: true}); });
+else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, subtree: true}); }
+
 window.Portal = {sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml};
 })();

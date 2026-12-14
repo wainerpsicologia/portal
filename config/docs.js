@@ -178,6 +178,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td>11/12 13:04</td><td>Portal criado: login + Painel Acadêmico lendo o Supabase; fluxo PORTAL · Planilha do CORA → Supabase.</td></tr>
 <tr><td>11/12 13:18</td><td>Menu por setores, Configurações gerais com usuários, grupos e permissões; Edge Function portal-admin.</td></tr>
 <tr><td>11/12 13:21</td><td>Domínio portal.wainerpsicologia.com.br (CNAME).</td></tr>
+<tr><td>14/12 14:30</td><td>Celular: <code>movel.css</code> em todas as páginas; tabelas com 4 colunas ou mais viram cartões (o portal.js põe o nome da coluna em cada célula); filtros e cabeçalhos quebram linha; gráficos largos rolam na horizontal; fichas abrem de baixo, em tela cheia.</td></tr>
 <tr><td>14/12 13:40</td><td>Manual de cores: paleta reduzida a 24 cores com função (neutros, marca, status, dados); fim do ciclo de cores nos cartões e barras; séries fixas nos gráficos.</td></tr>
 <tr><td>11/12 13:59</td><td>Refresh visual: paleta verde, Mona Sans e Noto Serif.</td></tr>
 <tr><td>11/12 14:11</td><td>Painel de Marketing e Mapa de integrações; fluxo PORTAL · Painel de Marketing → Supabase.</td></tr>
