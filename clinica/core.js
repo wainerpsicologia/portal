@@ -27,6 +27,10 @@ CL.min = s => { const [h, m] = String(s || "0:0").split(":").map(Number); return
 CL.hhmm = n => String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
 CL.norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 CL.tel = s => { const d = String(s || "").replace(/\D/g, ""); if(!d) return ""; return d.length <= 11 ? "55" + d : d; };
+CL.cpfOk = c => { c = String(c || "").replace(/\D/g, ""); if(c.length >= 7 && c.length < 11) c = c.padStart(11, "0"); if(!/^\d{11}$/.test(c) || /^(\d)\1{10}$/.test(c)) return false;
+  let s = 0; for(let i = 0; i < 9; i++) s += +c[i] * (10 - i); const d1 = (s * 10) % 11 % 10;
+  s = 0; for(let i = 0; i < 10; i++) s += +c[i] * (11 - i); const d2 = (s * 10) % 11 % 10; return d1 === +c[9] && d2 === +c[10]; };
+CL.cpfFmt = c => { c = String(c || "").replace(/\D/g, ""); return c.length === 11 ? c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : c; };
 CL.erro = e => (e && (e.message || e.error_description)) || String(e);
 
 /* ---------- situação da sessão ---------- */

@@ -85,7 +85,7 @@ CL.fichaPaciente = async (id, aba) => {
     const I = (n, extra) => '<input name="' + n + '" value="' + esc(p[n] == null ? "" : p[n]) + '"' + (extra || "") + dis + '>';
     const bloco = (ic, tit, html) => '<section class="pac-bloco"><h3>' + CL.P.icon(ic) + esc(tit) + '</h3><div class="form-g">' + html + '</div></section>';
     c.innerHTML = '<form id="f-pac">'
-      + bloco("user", "Identificação", CL.campo("Nome completo", I("nome", " required"), 1) + CL.campo("CPF (para recibo e nota)", I("cpf", ' inputmode="numeric"')) + CL.campo("Nascimento", I("nascimento", ' type="date"'))
+      + bloco("user", "Identificação", CL.campo("Nome completo", I("nome", " required"), 1) + CL.campo("CPF (para recibo e nota)", '<input name="cpf" value="' + esc(CL.cpfFmt(p.cpf)) + '" inputmode="numeric" data-cpf' + dis + '>') + CL.campo("Nascimento", I("nascimento", ' type="date"'))
         + CL.campo("Situação", '<select name="status"' + dis + '>' + CL.opts(["Ativo", "Inativo", "Alta"], p.status) + '</select>'))
       + bloco("bell", "Contato", CL.campo("WhatsApp", I("whatsapp", ' inputmode="tel"')) + CL.campo("Telefone", I("telefone", ' inputmode="tel"')) + CL.campo("E-mail", I("email", ' type="email"'), 1))
       + bloco("clinica", "Atendimento", CL.campo("Psicólogo de referência", '<select name="profissional_ref"' + dis + '>' + CL.opts(CL.cad.pros.filter(x => x.status === "Ativo" || x.id === p.profissional_ref).map(x => [x.id, x.nome]), p.profissional_ref || "", "—") + '</select>', 1))
@@ -94,18 +94,28 @@ CL.fichaPaciente = async (id, aba) => {
         + CL.campo("Valor da sessão (R$)", '<input name="valor_sessao" inputmode="decimal" placeholder="usa o valor por serviço" value="' + (p.valor_sessao !== null && p.valor_sessao !== undefined ? String(p.valor_sessao).replace(".", ",") : "") + '"' + dis + '>')
         + CL.campo("Código do cliente no Omie", I("codigo_omie")))
       + bloco("user", "Responsável financeiro", CL.campo("Nome do responsável", I("responsavel")) + CL.campo("Telefone do responsável", I("tel_responsavel", ' inputmode="tel"'))
-        + CL.campo("Nota fiscal em nome de (se não for o paciente)", I("nf_nome"), 1) + CL.campo("CPF de quem recebe a nota", I("nf_cpf", ' inputmode="numeric"')) + CL.campo("E-mail para a nota", I("nf_email", ' type="email"')))
+        + CL.campo("Nota fiscal em nome de (se não for o paciente)", I("nf_nome"), 1) + CL.campo("CPF de quem recebe a nota", '<input name="nf_cpf" value="' + esc(CL.cpfFmt(p.nf_cpf)) + '" inputmode="numeric" data-cpf' + dis + '>') + CL.campo("E-mail para a nota", I("nf_email", ' type="email"')))
       + bloco("home", "Endereço", CL.campo("Rua, número e bairro", I("endereco"), 1) + CL.campo("Cidade", I("cidade")) + CL.campo("UF", I("uf", ' maxlength="2"')) + CL.campo("CEP", I("cep", ' inputmode="numeric"')))
       + bloco("note", "Observações administrativas", '<label class="larga"><span>Não é prontuário: só o que a recepção e o financeiro precisam saber.</span><textarea name="obs" rows="3"' + dis + '>' + esc(p.obs || "") + '</textarea></label>')
       + '<div class="acoes pac-rodape">' + (pode ? '<button class="btn primary" type="submit">' + (novo ? "Cadastrar paciente" : "Salvar cadastro") + '</button>' : '')
       + '<button class="btn ghost" type="button" data-fechar>Fechar</button><span class="msg" id="fp-msg"></span></div></form>';
+    if(pode) $("f-pac").querySelectorAll("[data-cpf]").forEach(i => i.addEventListener("blur", () => {
+      const d = i.value.replace(/\D/g, ""); if(!d){ i.removeAttribute("aria-invalid"); return; }
+      const ok = CL.cpfOk(d); i.toggleAttribute("aria-invalid", !ok); if(ok) i.value = CL.cpfFmt(d.padStart(11, "0"));
+      $("fp-msg").textContent = ok ? "" : "CPF inválido: confira os números.";
+    }));
     if(pode) $("f-pac").onsubmit = async ev => {
       ev.preventDefault(); const f = CL.lerForm(ev.target), msg = $("fp-msg");
-      const o = {nome: f.nome, whatsapp: f.whatsapp || null, telefone: f.telefone || null, email: f.email || null, cpf: (f.cpf || "").replace(/\D/g, "") || null, nascimento: f.nascimento || null,
+      const o = {nome: f.nome, whatsapp: f.whatsapp || null, telefone: f.telefone || null, email: f.email || null, cpf: (f.cpf || "").replace(/\D/g, "").replace(/^(\d{7,10})$/, m => m.padStart(11, "0")) || null, nascimento: f.nascimento || null,
         profissional_ref: f.profissional_ref || null, cobranca: f.cobranca, dia_vencimento: f.dia_vencimento ? Number(f.dia_vencimento) : null, valor_sessao: CL.dinheiro(f.valor_sessao),
         responsavel: f.responsavel || null, tel_responsavel: f.tel_responsavel || null, endereco: f.endereco || null, cidade: f.cidade || null, uf: (f.uf || "").toUpperCase() || null, cep: f.cep || null,
         codigo_omie: f.codigo_omie || null, status: f.status, obs: f.obs || null,
         nf_nome: f.nf_nome || null, nf_cpf: (f.nf_cpf || "").replace(/\D/g, "") || null, nf_email: f.nf_email || null};
+      const fCpf = ev.target.querySelector('[name=cpf]'), fNf = ev.target.querySelector('[name=nf_cpf]');
+      [fCpf, fNf].forEach(i => i && i.removeAttribute("aria-invalid"));
+      if(o.cpf && !CL.cpfOk(o.cpf)){ msg.textContent = "CPF inválido: confira os números."; fCpf.setAttribute("aria-invalid", "true"); fCpf.focus(); return; }
+      if(o.nf_cpf && !CL.cpfOk(o.nf_cpf)){ msg.textContent = "CPF de quem recebe a nota inválido: confira os números."; fNf.setAttribute("aria-invalid", "true"); fNf.focus(); return; }
+      if(o.nf_nome && !o.nf_cpf){ msg.textContent = "Informe o CPF de quem recebe a nota."; fNf.focus(); return; }
       msg.textContent = "Salvando…";
       if(novo && o.cpf){ const d = await sb.from("clin_pacientes").select("id,nome").eq("cpf", o.cpf).limit(1); if(d.data && d.data.length && !confirm("Já existe " + d.data[0].nome + " (" + d.data[0].id + ") com esse CPF. Cadastrar mesmo assim?")){ msg.textContent = ""; return; } }
       const r = novo ? await sb.from("clin_pacientes").insert(o).select("id").single() : await sb.from("clin_pacientes").update(o).eq("id", p.id).select("id").single();
