@@ -24,7 +24,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td><code>config/</code></td><td>Configurações gerais: usuários, grupos e esta documentação (<code>config/docs.js</code>).</td></tr>
 <tr><td><code>academico/</code></td><td>Painel Acadêmico (turmas de Pós, Formações e Wainer Play; movimentações; relatórios Excel/PowerPoint/PDF).</td></tr>
 <tr><td><code>marketing/</code></td><td>Painel de Marketing (cópia adaptada do artefato “Portal de Marketing · Wainer”). <code>ponte.js</code> liga o painel ao Supabase.</td></tr>
-<tr><td><code>integracoes/</code></td><td>Mapa de integrações (<code>dados.js</code> é a lista de fluxos) e a aba Mapeamento (planilha INTEGRAÇÕES do CORA).</td></tr>
+<tr><td><code>integracoes/</code></td><td>Mapa de integrações (<code>dados.js</code> é a lista de fluxos), a aba Mapeamento (planilha INTEGRAÇÕES do CORA) e a aba Projetos (<code>projetos.js</code>, planilha Wainer_Conecta_Base_Online).</td></tr>
 <tr><td><code>CNAME</code></td><td>Domínio próprio do GitHub Pages. Não apagar.</td></tr>
 <tr><td><code>README.md</code></td><td>Resumo para quem abre o repositório.</td></tr>
 </table>`},
@@ -51,6 +51,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td><code>comercial.leads_alterar</code></td><td>Alterar a distribuição de leads (página oculta no menu, só permissão). Substituiu <code>marketing.distribuicao</code>, que ainda é aceita.</td></tr>
 <tr><td><code>integracoes.mapa</code></td><td>Mapa de integrações e central de erros.</td></tr>
 <tr><td><code>integracoes.mapeamento</code></td><td>Aba Mapeamento (planilha INTEGRAÇÕES).</td></tr>
+<tr><td><code>integracoes.projetos</code></td><td>Aba Projetos (carteira do Wainer Conecta).</td></tr>
 <tr><td><code>config</code></td><td>Configurações gerais (usuários, grupos, documentação).</td></tr></table>
 <p><b>Regra</b> (igual no banco e no navegador): a pessoa tem <code>p</code> se tiver <code>*</code>, ou <code>p</code>, ou o setor de <code>p</code> (parte antes do ponto). No banco: <code>portal_tem(p)</code>; no navegador: <code>Portal.tem(perms, p)</code>. O navegador só esconde; quem bloqueia de verdade é o banco.</p>
 <p><b>Grupos iniciais:</b> Supervisores (<code>*</code>), Integrações, Equipe — editáveis e com criação de novos em Configurações gerais. O portal impede que alguém tire de si mesmo a permissão <code>config</code>.</p>
@@ -65,6 +66,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td><code>mkt_espelho</code> (fonte, ordem, dados jsonb) + <code>mkt_espelho_meta</code></td><td>Espelho das 8 tabelas de dados do n8n do marketing: dia, painel, posts, redes, dispRes, artes, stories, dist.</td><td>Leitura com <code>marketing.painel</code>. Escrita pela função <code>mkt_espelho_substituir</code> (só service role).</td></tr>
 <tr><td><code>mkt_docs</code> (colecao, id, dados)</td><td>Anotações de campanha, observações e configurações do painel de marketing (substitui o banco do artefato).</td><td>Leitura e escrita com <code>marketing.painel</code>.</td></tr>
 <tr><td><code>mkt_pedidos</code></td><td>Pedidos de alteração da distribuição feitos no portal; o n8n repassa para a tabela <code>distribuicao_pedidos</code> do n8n e marca <code>enviado</code>.</td><td>Inserir/ler com <code>comercial.leads_alterar</code>.</td></tr>
+<tr><td><code>conecta_espelho</code> (aba, linhas, atualizado_em)</td><td>Espelho das abas PROJETOS, FASES, ATIVIDADES, EQUIPE, PARTICIPANTES, ANOTACOES e HISTORICO da planilha Wainer_Conecta_Base_Online (uma linha por aba, linhas em jsonb). Meta em <code>portal_sync_meta</code> (fonte <code>conecta_projetos</code>).</td><td>Leitura com <code>integracoes.projetos</code>. Escrita por <code>conecta_substituir</code>.</td></tr>
 <tr><td><code>cora_integracoes</code> (id, ordem, dados) + <code>portal_sync_meta</code></td><td>Espelho da aba INTEGRAÇÕES (todas as colunas em jsonb, então colunas novas aparecem sozinhas).</td><td>Leitura com <code>integracoes.mapeamento</code>. Escrita por <code>cora_integracoes_substituir</code>.</td></tr>
 <tr><td><code>erros_automacoes</code>, <code>notificacoes</code></td><td>Já existiam (central de erros e avisos do CORA). O portal lê só por funções.</td><td>Sem acesso direto do navegador.</td></tr>
 </table>
@@ -81,6 +83,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td><code>portal_resumo_academico()</code></td><td>Ativos por categoria nas turmas em andamento, entradas e solicitações do mês (exige <code>educacional.academico</code>).</td></tr>
 <tr><td><code>portal_integracoes_ocorrencias(p_dias)</code></td><td>Erros, pendências e concluídos por fluxo na central de erros (exige <code>integracoes.mapa</code>).</td></tr>
 <tr><td><code>mkt_espelho_substituir(p_fonte, p_rows)</code></td><td>Troca o espelho de uma fonte do marketing numa transação; não grava se o conteúdo (md5) não mudou. Só service role.</td></tr>
+<tr><td><code>conecta_substituir(p)</code></td><td>Recebe {ABA: [linhas]} e regrava <code>conecta_espelho</code> só se mudou (hash). Só service role.</td></tr>
 <tr><td><code>cora_integracoes_substituir(p_rows)</code></td><td>O mesmo para a aba INTEGRAÇÕES. Só service role.</td></tr>
 </table>
 <p><b>Edge Function <code>portal-admin</code></b> (verify_jwt ligado). Confere <code>portal_tem('config')</code> com o token de quem chamou e só então usa a service role, que existe apenas no servidor. Ações: <code>listar_logins</code>, <code>criar</code> (cria login confirmado e a linha em portal_usuarios com grupo, extras, setor, cargo, foto), <code>senha</code> (define nova senha), <code>remover</code> (apaga login e linha; não deixa remover a si mesmo). O código-fonte fica no próprio Supabase (Edge Functions › portal-admin).</p>`},
@@ -90,6 +93,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <table><tr><th>Fluxo</th><th>ID</th><th>Quando</th><th>O que faz</th></tr>
 <tr><td>PORTAL · Planilha do CORA → Supabase</td><td><code>QDqpCIaS9t9BrHS6</code></td><td>A cada hora</td><td>Lê CURSOS, TURMAS, ALUNOS, MATRICULAS, MOVIMENTACOES, CRONOGRAMAS e DOCUMENTACAO_MOODLE, converte datas e faz upsert em lotes de 1000. Falha se algum lote der erro.</td></tr>
 <tr><td>PORTAL · Painel de Marketing → Supabase</td><td><code>iRHk7PIgOQgVLk7I</code></td><td>A cada 2 min</td><td>Copia a distribuição a cada execução e as demais fontes a cada 10 min (só grava se mudou). Identifica a tabela pelas colunas de cada linha. Repassa <code>mkt_pedidos</code> pendentes para a tabela de dados <code>distribuicao_pedidos</code> do n8n.</td></tr>
+<tr><td>PORTAL · Projetos Wainer Conecta</td><td><code>MZJTUq4V5A2IyEsC</code></td><td>A cada 5 min</td><td>Lê as abas da planilha Wainer_Conecta_Base_Online e grava em <code>conecta_espelho</code>.</td></tr>
 <tr><td>PORTAL · Mapeamento de integrações</td><td><code>Ldo5YNz3YbnZc7hD</code></td><td>A cada 5 min</td><td>Lê a aba INTEGRAÇÕES e grava em <code>cora_integracoes</code>.</td></tr>
 </table>
 <p>Tabelas de dados do n8n espelhadas no marketing (projeto <code>OiSHBdSPwTtWHEkd</code>): central_dia, central_painel, central_instagram_posts, central_redes_sociais_diario, central_disparos_resumo, central_artes, central_ig_stories, distribuicao_painel. Os IDs estão em <code>marketing/ponte.js</code>.</p>`},

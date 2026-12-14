@@ -63,7 +63,9 @@ const SETORES = [
     {id:"integracoes.mapa", nome:"Mapa de integrações", href:"integracoes/", icon:"integracoes",
      desc:"Sistemas ligados ao n8n, fluxos ativos e em preparação, e os erros e pendências das automações."},
     {id:"integracoes.mapeamento", nome:"Mapeamento (planilha do CORA)", href:"integracoes/#mapeamento", icon:"grid",
-     desc:"A aba INTEGRAÇÕES do CORA ao vivo: como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails."}
+     desc:"A aba INTEGRAÇÕES do CORA ao vivo: como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails."},
+    {id:"integracoes.projetos", nome:"Projetos", href:"integracoes/#projetos", icon:"chart",
+     desc:"Carteira de projetos do Wainer Conecta: andamento, fases, tarefas, prazos, atrasos e carga da equipe."}
   ]}
 ];
 const CONFIG_PERM = {id:"config", nome:"Configurações gerais", desc:"Criar usuários, grupos e definir permissões."};
