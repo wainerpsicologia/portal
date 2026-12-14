@@ -1,7 +1,7 @@
 /* Documentação técnica do Portal Wainer — para quem desenvolve e mantém o portal.
    Atualize este arquivo a cada mudança relevante (seção "Histórico" no fim). */
 window.DOCS_TECNICA = {
-  atualizado: "2026-12-11",
+  atualizado: "2026-12-14",
   secoes: [
 {id:"visao", titulo:"Visão geral e arquitetura", html:`
 <p>O Portal Wainer é um site estático (HTML, CSS e JavaScript puros, sem etapa de build) publicado no <b>GitHub Pages</b>. Toda a parte de dados, login e permissões fica no <b>Supabase</b> (projeto “Wainer Integrações”). Os dados chegam ao Supabase pelos fluxos do <b>n8n</b>, que leem a planilha do CORA, as tabelas de dados do n8n e os sistemas externos.</p>
@@ -25,6 +25,11 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td><code>academico/</code></td><td>Painel Acadêmico (turmas de Pós, Formações e Wainer Play; movimentações; relatórios Excel/PowerPoint/PDF).</td></tr>
 <tr><td><code>marketing/</code></td><td>Painel de Marketing (cópia adaptada do artefato “Portal de Marketing · Wainer”). <code>ponte.js</code> liga o painel ao Supabase.</td></tr>
 <tr><td><code>integracoes/</code></td><td>Mapa de integrações (<code>dados.js</code> é a lista de fluxos), a aba Mapeamento (planilha INTEGRAÇÕES do CORA) e a aba Projetos (<code>projetos.js</code>, editável, tabelas <code>proj_*</code>).</td></tr>
+<tr><td><code>cora/</code></td><td>CORA no portal (só leitura): Gestão acadêmica, Calendário educacional (<code>calendario.js</code> + <code>calendario.css</code>), Gestão de alunos, Acompanhamento e certificação, Secretaria acadêmica e Ajuda/FAQ.</td></tr>
+<tr><td><code>vendas/</code></td><td>Vendas do mês do Comercial (também aberta pela Diretoria com <code>?de=diretoria</code>).</td></tr>
+<tr><td><code>clinica/</code></td><td>Sistema da Clínica Wainer (agenda, pacientes, financeiro, repasse e cadastros).</td></tr>
+<tr><td><code>shell.css</code>, <code>paineis.css</code>, <code>cores.css</code>, <code>movel.css</code></td><td>Menu lateral comum; componentes dos painéis; manual de cores (carregado por último); ajustes para celular.</td></tr>
+<tr><td><code>favicon.svg</code>, <code>favicon-32.png</code>, <code>apple-touch-icon.png</code></td><td>Ícone do portal (W da Wainer). Ligado no <code>&lt;head&gt;</code> de todas as páginas; para trocar, substitua os arquivos e suba o <code>?v=</code>.</td></tr>
 <tr><td><code>CNAME</code></td><td>Domínio próprio do GitHub Pages. Não apagar.</td></tr>
 <tr><td><code>README.md</code></td><td>Resumo para quem abre o repositório.</td></tr>
 </table>`},
@@ -85,6 +90,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td><code>portal_meus_avisos(p_limite)</code> / <code>portal_marcar_aviso_lido(p_id)</code></td><td>Avisos do CORA da própria pessoa (tabela notificacoes).</td></tr>
 <tr><td><code>portal_resumo_academico()</code></td><td>Ativos por categoria nas turmas em andamento, entradas e solicitações do mês (exige <code>educacional.academico</code>).</td></tr>
 <tr><td><code>portal_integracoes_ocorrencias(p_dias)</code></td><td>Erros, pendências e concluídos por fluxo na central de erros (exige <code>integracoes.mapa</code>).</td></tr>
+<tr><td><code>portal_fotos_equipe()</code></td><td>Login (parte antes do @), nome e foto dos usuários ativos, para mostrar o suporte no Calendário educacional. Exige <code>educacional.calendario</code> ou <code>educacional.cora</code>; não devolve e-mail nem permissões.</td></tr>
 <tr><td><code>mkt_espelho_substituir(p_fonte, p_rows)</code></td><td>Troca o espelho de uma fonte do marketing numa transação; não grava se o conteúdo (md5) não mudou. Só service role.</td></tr>
 <tr><td><code>cora_integracoes_substituir(p_rows)</code></td><td>O mesmo para a aba INTEGRAÇÕES. Só service role.</td></tr>
 </table>
@@ -95,8 +101,11 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <table><tr><th>Fluxo</th><th>ID</th><th>Quando</th><th>O que faz</th></tr>
 <tr><td>PORTAL · Planilha do CORA → Supabase</td><td><code>QDqpCIaS9t9BrHS6</code></td><td>A cada hora</td><td>Lê CURSOS, TURMAS, ALUNOS, MATRICULAS, MOVIMENTACOES, CRONOGRAMAS e DOCUMENTACAO_MOODLE, converte datas e faz upsert em lotes de 1000. Falha se algum lote der erro.</td></tr>
 <tr><td>PORTAL · Painel de Marketing → Supabase</td><td><code>iRHk7PIgOQgVLk7I</code></td><td>A cada 2 min</td><td>Copia a distribuição a cada execução e as demais fontes a cada 10 min (só grava se mudou). Identifica a tabela pelas colunas de cada linha. Repassa <code>mkt_pedidos</code> pendentes para a tabela de dados <code>distribuicao_pedidos</code> do n8n.</td></tr>
+<tr><td>PORTAL · CORA acadêmico (abas)</td><td><code>UTdLSjY8xNVubXZ9</code></td><td>A cada 10 min</td><td>Copia abas da planilha do CORA (CALENDARIO_GERAL, PEDAGOGICO, PROFESSORES, EDIÇÕES, COORTES_MOODLE e outras) para <code>cora_abas</code> (aba, ordem, dados jsonb).</td></tr>
+<tr><td>PORTAL · Vendas do mês</td><td><code>gbPWWvMaEPrsWE7S</code></td><td>A cada 15 min</td><td>Lê as planilhas "Vendas &lt;mês&gt; &lt;ano&gt;" e grava em <code>vendas</code> e <code>vendas_metas</code>.</td></tr>
 <tr><td>PORTAL · Mapeamento de integrações</td><td><code>Ldo5YNz3YbnZc7hD</code></td><td>A cada 5 min</td><td>Lê a aba INTEGRAÇÕES e grava em <code>cora_integracoes</code>.</td></tr>
 </table>
+<p>O fluxo "PORTAL · Projetos Wainer Conecta" (<code>MZJTUq4V5A2IyEsC</code>) foi arquivado em 14/12: a aba Projetos deixou de ler a planilha e passou a ter base própria (<code>proj_*</code>).</p>
 <p>Tabelas de dados do n8n espelhadas no marketing (projeto <code>OiSHBdSPwTtWHEkd</code>): central_dia, central_painel, central_instagram_posts, central_redes_sociais_diario, central_disparos_resumo, central_artes, central_ig_stories, distribuicao_painel. Os IDs estão em <code>marketing/ponte.js</code>.</p>`},
 
 {id:"paginas", titulo:"Páginas: como cada uma funciona", html:`
@@ -110,7 +119,10 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <p>O código original do artefato roda sem alteração de lógica; <code>ponte.js</code> cria um <code>window.claude.use()</code> falso que entrega: <code>mcp</code> (lê <code>mkt_espelho</code> no lugar das tabelas do n8n e grava pedidos em <code>mkt_pedidos</code>), <code>db</code> (documentos em <code>mkt_docs</code>, com atualização a cada 60 s), <code>user</code> e <code>downloads</code> (nulo; usa download do navegador). Tela de abertura desligada.</p>
 <p><b>Cores:</b> seguem o manual <i>Portal Wainer</i> (sistema de design no Claude). Regra: cor serve para dizer algo, não para enfeitar. <code>cores.css</code>, carregado por último em todas as páginas, define 24 cores com nome: neutros (<code>--fundo</code>, <code>--superficie</code>, <code>--texto</code>…), marca (<code>--origem</code>, <code>--marca</code>, a única cor de clique), status (<code>--ok</code>, <code>--atencao</code>, <code>--critico</code>, com versões <code>-suave</code> e <code>-texto</code>) e dados (<code>--dado-1</code> a <code>--dado-5</code> e <code>--dado-outros</code>). Séries fixas: Consultoras <code>--dado-1</code>, Site <code>--dado-2</code>, Geral <code>--dado-3</code>. As variáveis antigas apontam para esses tokens. Nenhum #hex escrito direto nas páginas e scripts.</p>
 <h4>Integrações (integracoes/)</h4>
-<p>Aba Mapa: lista de fluxos em <code>integracoes/dados.js</code> (editar à mão quando um fluxo entra ou sai) + central de erros ao vivo. Aba Mapeamento: <code>cora_integracoes</code>, com cobertura por sistema definida em <code>GRUPOS</code> no próprio arquivo (sistema → coluna-chave).</p>`},
+<p>Aba Mapa: lista de fluxos em <code>integracoes/dados.js</code> (editar à mão quando um fluxo entra ou sai) + central de erros ao vivo. Aba Mapeamento: <code>cora_integracoes</code>, com cobertura por sistema definida em <code>GRUPOS</code> no próprio arquivo (sistema → coluna-chave).</p>
+<p>Aba <b>Projetos</b> (<code>integracoes/projetos.js</code>, <code>#projetos</code>): gestão de projetos da Wainer com base própria nas tabelas <code>proj_*</code> (projeto › fases › tarefas, pessoas, papéis e histórico). Quem tem <code>integracoes.projetos_editar</code> cria e edita projetos, fases e tarefas, marca o quadradinho de concluída (o gatilho grava <code>concluida_em</code> e tira o "agora"), cadastra pessoas e vê tudo em "Movimentações recentes" (<code>proj_historico</code>, com o e-mail de quem mudou). Os números do topo filtram por pessoa (linha "Ver os números de"), área, status e busca. A importação veio do app antigo Wainer Conecta (Apps Script + planilha Wainer_Conecta_Base_Online), que ficou fora de uso.</p>
+<h4>Diretoria</h4>
+<p>Setor com dois atalhos: Vendas do mês (<code>vendas/?de=diretoria</code>) e Painel Acadêmico (<code>academico/?de=diretoria</code>). O parâmetro <code>de=diretoria</code> só troca o menu lateral para o da Diretoria; os dados e as regras são os mesmos. Grupo "Diretoria" criado com a permissão <code>diretoria</code>.</p>`},
 
 {id:"novo", titulo:"Como criar um painel novo", html:`
 <ol>
@@ -126,6 +138,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <p>Reconstrução do CORA dentro do portal, <b>só leitura</b> por enquanto. Cada seção do CORA é uma página do setor Educacional (permissão entre parênteses), e os itens de cada seção aparecem como subitens no menu lateral.</p>
 <ul>
 <li><b>Gestão acadêmica</b> (<code>educacional.cora</code>): painel de turmas, turmas, cursos, catálogo, cronogramas, agenda do time, professores, pedagógico, acompanhamento e kanban da produção. Lê <code>turmas</code>, <code>cursos</code>, <code>cronogramas</code> e a tabela <code>cora_abas</code> (abas da planilha, fluxo PORTAL · CORA acadêmico a cada 10 min).</li>
+<li><b>Calendário educacional</b> (<code>educacional.calendario</code>): "Calendário por dia" (<code>#calendario</code>) agrupa os eventos de CALENDARIO_GERAL por data, com lateral de meses, cores por tipo de evento, foto do suporte (<code>portal_fotos_equipe</code>, casando o login do campo Suporte com o e-mail do portal), checklist de preparo (OrientacoesProfessor, Links/ProgMoodle, LembreteAntecipado, LembreteVespera, GravacaoMoodle, PesquisaSatisfacao; "-" = não se aplica) e aviso de conflito de agenda (mesmo professor no mesmo dia com horários que se cruzam, ou duas atividades de dia inteiro do mesmo tipo; mesma turma no mesmo horário; a mesma sessão com o mesmo título e horário para turmas juntas não conta). "Calendário do mês" (<code>#agenda</code>) é a grade mensal. A Agenda do time saiu da Gestão acadêmica.</li>
 <li><b>Gestão de alunos</b> (<code>educacional.alunos</code>): busca de alunos (RPC <code>cora_buscar_alunos</code>, sem acento, por nome, CPF, e-mail ou telefone) com ficha completa; matrículas do mês com comparação ao mês anterior; movimentações com série de 12 meses, motivos e taxa de retenção; trancados e cancelados.</li>
 <li><b>Acompanhamento e certificação</b> (<code>educacional.acompanhamento</code>): engajamento do Moodle por turma; certificação das pós e especializações (entrada + 365 dias, cruzada com documentação e Moodle); documentação.</li>
 <li><b>Secretaria acadêmica</b> (<code>educacional.secretaria</code>): documentação, e-mails enviados e erros, documentos do ZapSign.</li>
@@ -170,6 +183,10 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <li>Toda tabela nova começa com RLS ligado e sem política; só depois acrescente políticas com <code>portal_tem()</code>.</li>
 <li>Funções que leem dados sensíveis devem ser <code>security definer</code>, com <code>search_path</code> fixo e checagem de permissão dentro, e <code>revoke</code> de <code>anon</code>.</li>
 <li>Service role só no n8n e na Edge Function.</li>
+<li><b>Views:</b> sempre <code>security_invoker = true</code> e sem <code>grant</code> para <code>anon</code>. Em 14/12 a view <code>vw_alunos_endereco_omie</code> (nome, CPF e endereço de 14.585 alunos) estava aberta para a chave pública e foi fechada; só o n8n a usa.</li>
+<li><b>Funções chamadas pelo n8n</b> (ex.: <code>fp_inicio</code>, <code>fp_novos</code>, <code>fp_resultado</code>): <code>revoke execute ... from anon, authenticated, public</code>. O n8n entra com a service role e não é afetado.</li>
+<li><b>Políticas RLS:</b> chame as funções de permissão dentro de <code>select</code>, assim: <code>using ((select portal_tem('setor.pagina')))</code>. Sem o <code>select</code>, o Postgres confere a permissão a cada linha (1.000 matrículas levavam 0,74 s; com o <code>select</code>, 3 ms). As 128 políticas foram convertidas em 14/12; cópia das anteriores em <code>backup_policies_20261214</code>.</li>
+<li>Chaves de APIs (Moodle, BotConversa etc.) só em credenciais do n8n, nunca escritas em nós de código.</li>
 <li>Tokens (GitHub, APIs) nunca pelo chat: só nas telas de configuração de cada serviço.</li>
 <li>O Supabase bloqueia <code>DELETE</code> sem <code>WHERE</code> vindo da API; funções que limpam tabelas precisam de uma condição.</li>
 </ul>`},
@@ -178,6 +195,9 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <ul>
 <li>Views do banco agora usam <code>security_invoker</code> (respeitam o RLS das tabelas). Se algum fluxo externo lia essas views com a chave pública, ele deixa de ver os dados — use a service role.</li>
 <li><b>Marketing:</b> anotações e observações feitas na versão do Claude não foram migradas para <code>mkt_docs</code>.</li>
+<li><b>Chave do Moodle no código:</b> o token de acesso total está escrito em nós de código de fluxos do Moodle (ex.: "MOODLE · Vincular ID de alunos novos", <code>dLXWGFvILANgwh5V</code>). O fluxo novo <code>o6rhka4y996Tjeqp</code> já usa credencial; falta criar no n8n a credencial "Moodle - Acesso total" (Query Auth, <code>wstoken</code>), trocar os demais fluxos e gerar um token novo no Moodle.</li>
+<li><b>Supabase Auth:</b> ligar a proteção contra senhas vazadas. 59 funções sem <code>search_path</code> fixo (aviso do Supabase). Tabelas de backup de alunos de 03 e 08/12 podem ser apagadas quando não forem mais necessárias.</li>
+<li><b>Calendário educacional:</b> o CORA não tem foto dos professores; o login do suporte "thayna.alves" difere do portal ("thayna.oliveira") e é casado pelo primeiro nome.</li>
 <li><b>Mapa de integrações</b> é um retrato manual (<code>dados.js</code>); não lê o n8n ao vivo.</li>
 <li>Os fluxos do portal estão no projeto pessoal do n8n, fora das pastas numeradas.</li>
 <li>Painel Acadêmico e Portal CORA que existem como artefatos no Claude continuam separados e na identidade antiga.</li>
@@ -192,6 +212,15 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td>14/12 15:30</td><td>Clínica no portal: agenda (dia/semana, lote, sem registro), minha agenda do psicólogo, pacientes, cobranças e recebimentos, faturamento mensal, repasse e cadastros; dados importados do AppSheet da Clínica.</td></tr>
 <tr><td>14/12 14:30</td><td>Celular: <code>movel.css</code> em todas as páginas; tabelas com 4 colunas ou mais viram cartões (o portal.js põe o nome da coluna em cada célula); filtros e cabeçalhos quebram linha; gráficos largos rolam na horizontal; fichas abrem de baixo, em tela cheia.</td></tr>
 <tr><td>14/12 13:40</td><td>Manual de cores: paleta reduzida a 24 cores com função (neutros, marca, status, dados); fim do ciclo de cores nos cartões e barras; séries fixas nos gráficos.</td></tr>
+<tr><td>14/12 11:20</td><td>Integrações: aba Projetos, com a carteira do Wainer Conecta.</td></tr>
+<tr><td>14/12 11:35</td><td>Projetos editável com base própria no Supabase (<code>proj_*</code>, permissão <code>integracoes.projetos_editar</code>); app antigo e fluxo de cópia desligados; revisão marcou 27 tarefas já executadas; projeto "Atualização do site da Wainer" criado.</td></tr>
+<tr><td>14/12 11:40</td><td>Projetos: números filtráveis por pessoa.</td></tr>
+<tr><td>14/12 13:12</td><td>Educacional: seção Calendário educacional (por dia e mês), permissão <code>educacional.calendario</code>.</td></tr>
+<tr><td>14/12 13:22</td><td>Área Diretoria com atalhos para Vendas do mês e Painel Acadêmico; grupo Diretoria; <code>portal_permissoes()</code> e <code>ALIAS</code> no portal.js.</td></tr>
+<tr><td>14/12 14:20</td><td>Segurança: fechado o acesso público à view <code>vw_alunos_endereco_omie</code> e às funções <code>fp_*</code> e <code>rls_auto_enable</code>.</td></tr>
+<tr><td>14/12 14:40</td><td>Desempenho: as 128 políticas RLS passaram a conferir a permissão uma vez por consulta (<code>(select portal_tem(...))</code>).</td></tr>
+<tr><td>14/12 14:51</td><td>Favicon com o W da Wainer em todas as páginas.</td></tr>
+<tr><td>14/12 14:54</td><td>Calendário educacional: foto do suporte nos cartões (<code>portal_fotos_equipe</code>).</td></tr>
 <tr><td>11/12 13:59</td><td>Refresh visual: paleta verde, Mona Sans e Noto Serif.</td></tr>
 <tr><td>11/12 14:11</td><td>Painel de Marketing e Mapa de integrações; fluxo PORTAL · Painel de Marketing → Supabase.</td></tr>
 <tr><td>11/12 14:14–14:16</td><td>Marketing abre direto o painel; sem tela de entrada.</td></tr>

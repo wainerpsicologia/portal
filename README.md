@@ -7,8 +7,12 @@ Portal interno do Grupo Wainer, publicado no GitHub Pages em https://wainerpsico
 - `config/` — Configurações gerais: usuários, grupos, permissões e a documentação técnica para desenvolvedores (`config/docs.js`, mantenha atualizada).
 - `academico/` — Painel Acadêmico (setor Educacional).
 - `marketing/` — Painel de Marketing (setor Marketing). `ponte.js` liga o painel ao Supabase: lê o espelho `mkt_espelho` (copiado do n8n a cada 2 min pelo fluxo "PORTAL · Painel de Marketing → Supabase"), guarda anotações em `mkt_docs` e envia alterações da distribuição para `mkt_pedidos`.
-- `dados/` — Bases de dados: todas as tabelas do Supabase organizadas como o CORA (`dados/catalogo.js`).
-- `integracoes/` — Mapa de integrações (setor Integrações). A lista de fluxos fica em `integracoes/dados.js`; erros e pendências vêm da central de erros do Supabase. A aba Projetos (`integracoes/projetos.js`) lê e grava direto nas tabelas `proj_*` do Supabase (editar exige `integracoes.projetos_editar`).
+- `integracoes/` — Mapa de integrações (setor Integrações). A lista de fluxos fica em `integracoes/dados.js`; erros e pendências vêm da central de erros do Supabase. A aba Projetos (`integracoes/projetos.js`) lê e grava direto nas tabelas `proj_*` do Supabase (editar exige `integracoes.projetos_editar`, `educacional.calendario`, `diretoria`).
+- `cora/` — CORA no portal (só leitura), incluindo o Calendário educacional (`cora/calendario.js`).
+- `vendas/` — Vendas do mês (Comercial; a Diretoria abre com `?de=diretoria`).
+- `clinica/` — Sistema da Clínica Wainer.
+- `cores.css`, `movel.css` — manual de cores e ajustes para celular (carregados em todas as páginas).
+- `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` — ícone do portal.
 - `portal.js` — catálogo de setores e páginas, regras de permissão e utilidades comuns.
 - `portal.css` — visual comum.
 - `config.js` — endereço do Supabase e chave pública (anon). Não coloque chaves secretas aqui.
@@ -16,7 +20,7 @@ Portal interno do Grupo Wainer, publicado no GitHub Pages em https://wainerpsico
 ## Permissões
 Cada usuário tem um grupo (Supervisores, Integrações, Equipe ou outro criado no portal) e, se precisar, permissões extras.
 Chaves de permissão: `*` (tudo), o id do setor (ex.: `educacional`, vale para o setor inteiro),
-o id da página (ex.: `educacional.academico`, `marketing.painel`, `integracoes.mapa`, `integracoes.projetos`, `integracoes.projetos_editar`), `marketing.distribuicao` (alterar a distribuição de leads) e `config` (Configurações gerais).
+o id da página (ex.: `educacional.academico`, `marketing.painel`, `integracoes.mapa`, `integracoes.projetos`, `integracoes.projetos_editar`, `educacional.calendario`, `diretoria`), `marketing.distribuicao` (alterar a distribuição de leads) e `config` (Configurações gerais).
 
 A proteção dos dados fica no Supabase (RLS): as tabelas acadêmicas só respondem para quem tem
 `educacional.academico`. Criar login e trocar senha passa pela Edge Function `portal-admin`,
@@ -26,3 +30,8 @@ que confere se quem pediu tem `config`.
 1. Crie a pasta do painel (ex.: `financeiro/cobrancas/index.html`).
 2. Em `portal.js`, inclua a página em `paginas` do setor, com id `setor.pagina`.
 3. No Supabase, as tabelas do painel devem usar a política `portal_tem('setor.pagina')`.
+
+## Segurança e desempenho
+- Políticas RLS chamam as funções de permissão dentro de `select` (`using ((select portal_tem('x')))`), para a permissão ser conferida uma vez por consulta.
+- Views com `security_invoker = true` e sem acesso para `anon`; funções usadas só pelo n8n sem `execute` para `anon`/`authenticated`.
+- Detalhes completos em Configurações gerais › Documentação técnica (`config/docs.js`).
