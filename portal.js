@@ -22,6 +22,7 @@ const IC = {
   alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>',
   soon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 };
 const icon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (IC[k] || IC.soon) + '</svg>';
@@ -49,6 +50,8 @@ const SETORES = [
      desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução mensal e relatórios."},
     {id:"educacional.cora", nome:"Gestão acadêmica", href:"cora/#painel", icon:"grid",
      desc:"Painel de turmas, cursos, catálogo, cronogramas, agenda do time, professores, pedagógico e produção."},
+    {id:"educacional.calendario", nome:"Calendário educacional", href:"cora/#calendario", icon:"cal",
+     desc:"Aulas, lives, avaliações e práticas de todas as turmas por dia, com suporte, plantão, checklist de preparo e conflitos de agenda."},
     {id:"educacional.alunos", nome:"Gestão de alunos", href:"cora/#alunos", icon:"user",
      desc:"Busca de alunos com a ficha completa, matrículas do mês, movimentações, trancados e cancelados."},
     {id:"educacional.acompanhamento", nome:"Acompanhamento e certificação", href:"cora/#engajamento", icon:"chart",

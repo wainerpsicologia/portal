@@ -2,7 +2,7 @@
 let atual = null;
 const secaoDe = k => SECOES.find(s => s.itens.some(i => i[0] === k));
 const podeSecao = s => EU && P.tem(EU.permissoes, s.pagina);
-const DESC = {academica: "Gestão acadêmica do CORA, lida da planilha a cada 10 minutos.", alunos: "Alunos, matrículas e movimentações do CORA.", acompanhamento: "Engajamento no Moodle, certificação e documentação das turmas.", secretaria: "Documentação, e-mails e documentos legais.", ajuda: "Passo a passo do CORA, com busca."};
+const DESC = {academica: "Gestão acadêmica do CORA, lida da planilha a cada 10 minutos.", calendario: "Aulas, lives, avaliações e práticas de todas as turmas, do calendário geral do CORA (atualiza a cada 10 minutos).", alunos: "Alunos, matrículas e movimentações do CORA.", acompanhamento: "Engajamento no Moodle, certificação e documentação das turmas.", secretaria: "Documentação, e-mails e documentos legais.", ajuda: "Passo a passo do CORA, com busca."};
 async function render(manterBusca){
   let id = location.hash.replace("#", "") || "painel"; if(!TELAS[id] || !secaoDe(id)) id = "painel";
   let sec = secaoDe(id);
