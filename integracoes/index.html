@@ -185,6 +185,9 @@ dialog.pj-form{width:min(640px,94vw)}
 .pj-x{border:0;background:var(--surface-2);border-radius:8px;cursor:pointer;color:var(--muted)}
 .pj-fb{display:flex;gap:8px;margin-top:18px;align-items:center}.pj-del{color:#c2453a;border-color:#e9b9b2}
 .pj-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#c2453a;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:99;transition:.25s}.pj-toast.on{opacity:1;transform:translate(-50%,0)}
+.pj-quem{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}.pj-quem-t{font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.pj-pc{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 12px 3px 3px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;transition:.15s}
+.pj-pc:hover{border-color:var(--accent)}.pj-pc[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 6px 16px -8px var(--brand)}.pj-pc .pj-av{border-width:0}
 </style>
 </head>
 <body>
@@ -199,7 +202,7 @@ dialog.pj-form{width:min(640px,94vw)}
 <script src="../config.js?v=202612141023"></script>
 <script src="../portal.js?v=202612141200"></script>
 <script src="dados.js?v=202612141023"></script>
-<script src="projetos.js?v=202612141200"></script>
+<script src="projetos.js?v=202612141235"></script>
 <script>
 (function(){
 "use strict";

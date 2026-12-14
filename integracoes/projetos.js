@@ -99,10 +99,11 @@ const pillSt = s => { const c = stCor(s); return '<span class="pj-st" style="col
 const pillPr = p => p ? '<span class="pj-pr" style="--c:' + ((PRIO[p] || ["#8b96a3"])[0]) + '"><i></i>' + esc(p) + '</span>' : '';
 
 /* ---------- tela ---------- */
+const doPessoa = p => p.coord === pj.pessoa || p.sup === pj.pessoa || p.tarefas.some(t => t.resp === pj.pessoa) || Object.values(p.papeis).some(l => l.includes(pj.pessoa));
 function filtrados(){
   const q = pj.q.toLowerCase();
   return pj.dados.projetos.filter(p => (!pj.area || p.area === pj.area) && (!pj.status || p.status === pj.status)
-    && (!pj.pessoa || p.coord === pj.pessoa || p.sup === pj.pessoa || p.tarefas.some(t => t.resp === pj.pessoa) || Object.values(p.papeis).some(l => l.includes(pj.pessoa)))
+    && (!pj.pessoa || doPessoa(p))
     && (!q || (p.nome + " " + p.desc + " " + p.area + " " + p.tarefas.map(t => t.nome).join(" ")).toLowerCase().includes(q)));
 }
 function cardProjeto(p){
@@ -123,23 +124,32 @@ function render(main, abasHtml){
   if(pj.erro){ main.innerHTML = h + '<div class="empty">Não consegui ler os projetos: ' + esc(pj.erro) + '</div>'; return; }
   if(!pj.dados){ main.innerHTML = h + '<p class="hint">Carregando…</p>'; if(!pj.carregando) ler().then(() => render(main, abasHtml)); return; }
   const D = pj.dados;
-  const and = D.projetos.filter(p => p.status === "Em andamento").length;
-  const abertas = D.ativs.filter(t => !t.feita), atras = abertas.filter(t => t.atrasada), semana = abertas.filter(t => t.prazo && dias(t.prazo) >= 0 && dias(t.prazo) <= 7);
-  const feitas = D.ativs.length - abertas.length;
+  // pessoas que aparecem nos projetos (para o filtro dos números)
+  const gente = [...new Set(D.projetos.flatMap(p => [p.coord, p.sup].concat(p.tarefas.map(t => t.resp), ...Object.values(p.papeis))).filter(x => x && D.pessoas[x]))]
+    .sort((a, b) => D.ativs.filter(t => t.resp === b && !t.feita).length - D.ativs.filter(t => t.resp === a && !t.feita).length || nomeP(a).localeCompare(nomeP(b)));
+  h += '<div class="pj-quem"><span class="pj-quem-t">Ver os números de</span><button type="button" class="pj-pc" data-pj-pessoa="" aria-pressed="' + (!pj.pessoa) + '"><span class="pj-av" style="width:26px;height:26px;background:var(--brand)">✦</span>Todos</button>'
+    + gente.map(id => { const pn = nomeP(id).split(" ")[0], rep = gente.filter(x => nomeP(x).split(" ")[0] === pn).length > 1;
+      return '<button type="button" class="pj-pc" data-pj-pessoa="' + esc(id) + '" aria-pressed="' + (pj.pessoa === id) + '">' + pessoa(id, 26) + esc(rep ? nomeP(id) : pn) + '</button>'; }).join("") + '</div>';
+  // os números seguem os filtros de pessoa, área, status e busca
+  const listaK = filtrados(), visK = new Set(listaK.map(p => p.id));
+  const tk = D.ativs.filter(t => visK.has(t.proj) && (!pj.pessoa || t.resp === pj.pessoa));
+  const and = listaK.filter(p => p.status === "Em andamento").length;
+  const abertasK = tk.filter(t => !t.feita), atrasK = abertasK.filter(t => t.atrasada), semanaK = abertasK.filter(t => t.prazo && dias(t.prazo) >= 0 && dias(t.prazo) <= 7);
+  const feitasK = tk.length - abertasK.length;
+  const quem = pj.pessoa ? nomeP(pj.pessoa) : "";
   h += '<div class="pj-kpis">'
-    + '<div class="pj-k k1"><span>Projetos</span><b>' + D.projetos.length + '</b><small>' + and + ' em andamento</small></div>'
-    + '<div class="pj-k k2"><span>Tarefas concluídas</span><b>' + feitas + '</b><small>de ' + D.ativs.length + ' · ' + (D.ativs.length ? Math.round(feitas / D.ativs.length * 100) : 0) + '%</small></div>'
-    + '<div class="pj-k k3"><span>Vencem em 7 dias</span><b>' + semana.length + '</b><small>tarefas abertas</small></div>'
-    + '<div class="pj-k k4"><span>Em atraso</span><b>' + atras.length + '</b><small>pedem atenção</small></div></div>';
-  const porSt = {}; D.projetos.forEach(p => porSt[p.status] = (porSt[p.status] || 0) + 1);
+    + '<div class="pj-k k1"><span>' + (quem ? 'Projetos com ' + esc(quem) : 'Projetos') + '</span><b>' + listaK.length + '</b><small>' + and + ' em andamento</small></div>'
+    + '<div class="pj-k k2"><span>Tarefas concluídas' + (quem ? ' · ' + esc(quem) : '') + '</span><b>' + feitasK + '</b><small>de ' + tk.length + ' · ' + (tk.length ? Math.round(feitasK / tk.length * 100) : 0) + '%</small></div>'
+    + '<div class="pj-k k3"><span>Vencem em 7 dias' + (quem ? ' · ' + esc(quem) : '') + '</span><b>' + semanaK.length + '</b><small>tarefas abertas</small></div>'
+    + '<div class="pj-k k4"><span>Em atraso' + (quem ? ' · ' + esc(quem) : '') + '</span><b>' + atrasK.length + '</b><small>' + (abertasK.length ? abertasK.length + ' abertas no total' : 'pedem atenção') + '</small></div></div>';
+  const abertas = D.ativs.filter(t => !t.feita);
+  const porSt = {}; D.projetos.filter(p => !pj.pessoa || doPessoa(p)).forEach(p => porSt[p.status] = (porSt[p.status] || 0) + 1);
   h += '<div class="pj-stbar">' + Object.entries(porSt).map(([s, n]) => '<i style="flex:' + n + ';background:' + stCor(s)[0] + '" title="' + esc(s) + ': ' + n + '"></i>').join("") + '</div>'
     + '<div class="pj-stleg">' + Object.entries(porSt).map(([s, n]) => '<button type="button" class="pj-lg" data-pj-st="' + esc(s) + '" aria-pressed="' + (pj.status === s) + '"><i style="background:' + stCor(s)[0] + '"></i>' + esc(s) + ' <b>' + n + '</b></button>').join("") + '</div>';
   const areas = [...new Set(D.projetos.map(p => p.area))].sort();
-  const gente = [...new Set(D.projetos.flatMap(p => [p.coord, p.sup].concat(p.tarefas.map(t => t.resp))).filter(x => x && D.pessoas[x]))].sort((a, b) => nomeP(a).localeCompare(nomeP(b)));
   h += '<div class="bar pj-bar"><input type="search" id="pj-q" placeholder="Buscar projeto ou tarefa" value="' + esc(pj.q) + '">'
     + '<button type="button" class="pj-ch" data-pj-area="" aria-pressed="' + (!pj.area) + '">Todas as áreas</button>'
     + areas.map(a => { const [c, s] = corArea(a); return '<button type="button" class="pj-ch" data-pj-area="' + esc(a) + '" aria-pressed="' + (pj.area === a) + '" style="--c:' + c + ';--s:' + s + '">' + esc(a) + '</button>'; }).join("")
-    + '<select class="sel" id="pj-pessoa"><option value="">Todas as pessoas</option>' + gente.map(id => '<option value="' + esc(id) + '"' + (pj.pessoa === id ? ' selected' : '') + '>' + esc(nomeP(id)) + '</option>').join("") + '</select>'
     + (pj.status ? '<button class="chip" type="button" data-pj-st="" aria-pressed="true">' + esc(pj.status) + ' ✕</button>' : '') + '</div>';
   const lista = filtrados();
   h += '<div class="pj-grid">' + (lista.map(cardProjeto).join("") || '<div class="empty">Nenhum projeto com esse filtro.</div>') + '</div>';
@@ -162,7 +172,6 @@ function render(main, abasHtml){
   if(D.hist.length) h += '<section class="panel"><h2>Movimentações recentes</h2><ul class="pj-hist">' + D.hist.slice(0, 14).map(x => '<li><time>' + (x.quando ? x.quando.toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : "") + (x.autor ? ' · ' + esc(String(x.autor).split("@")[0]) : '') + '</time>' + esc(x.txt) + '</li>').join("") + '</ul></section>';
   main.innerHTML = h;
   const qi = document.getElementById("pj-q"); qi.addEventListener("input", () => { pj.q = qi.value; const pos = qi.selectionStart; render(main, abasHtml); const n = document.getElementById("pj-q"); n.focus(); n.setSelectionRange(pos, pos); });
-  document.getElementById("pj-pessoa").onchange = e => { pj.pessoa = e.target.value; render(main, abasHtml); };
 }
 
 /* ---------- detalhe do projeto (com edição) ---------- */
