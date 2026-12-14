@@ -166,6 +166,25 @@ dialog .pj-dh{display:flex;gap:16px;justify-content:space-between;align-items:fl
 .pj-tasks li.r .pj-ck{border-color:#e66b5b}.pj-tasks li.atual{background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:10px}
 .pj-agora{display:inline-block;background:var(--c);color:#fff;border-radius:6px;padding:0 6px;font-size:11px;font-weight:800;vertical-align:1px}
 .pj-nt summary{font-size:12px;font-weight:700;color:var(--accent);cursor:pointer;margin-top:3px}.pj-nt pre{white-space:pre-wrap;font-family:var(--font);font-size:12.5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0 0}
+.pj-ed{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.pj-ed.fase{margin:0 12px 4px 48px}
+.pj-eb{border:1px dashed var(--line-strong);background:var(--surface);color:var(--accent);border-radius:9px;padding:4px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.pj-eb:hover{border-style:solid;border-color:var(--accent)}
+button.pj-ck{cursor:pointer;background:var(--surface);padding:0;font:inherit;font-size:12px;font-weight:900;color:#fff}button.pj-ck:hover{border-color:#1f9d63;box-shadow:0 0 0 3px #dff4e9}
+.pj-tasks li.ok button.pj-ck{background:#1f9d63}
+.pj-ck.mini{width:18px;height:18px;align-self:center}.pj-tl li{grid-template-columns:auto minmax(0,1fr) auto}.pj-tl li>i{width:6px}
+.pj-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.pj-lk{cursor:pointer}.pj-lk:hover{color:var(--accent);text-decoration:underline}
+.pj-add{grid-template-columns:22px minmax(0,1fr)!important}.pj-add .pj-ck{border-style:dashed;color:var(--muted);background:none}.pj-add input{border:0;background:transparent;font:inherit;font-size:13.5px;padding:2px 0;width:100%;outline:none}.pj-add input:focus{border-bottom:2px solid var(--c)}
+dialog.pj-form{width:min(640px,94vw)}
+.pj-fg{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-top:14px}
+.pj-f{display:grid;gap:4px;font-size:13px}.pj-f.larg{grid-column:1/-1}.pj-f>span{font-weight:700;color:var(--muted)}
+.pj-f input,.pj-f select,.pj-f textarea,.pj-prt select,.pj-pl input,.pj-pl select{border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px;background:var(--surface);font:inherit;color:inherit;width:100%}
+.pj-chk{display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:600}
+.pj-prt{display:grid;grid-template-columns:1fr 160px 32px;gap:6px;margin-bottom:6px}
+.pj-pl{display:grid;grid-template-columns:1.2fr 1fr 150px 1fr auto;gap:6px;margin-bottom:6px;align-items:center}
+@media (max-width:640px){.pj-fg{grid-template-columns:1fr}.pj-pl{grid-template-columns:1fr 1fr}}
+.pj-x{border:0;background:var(--surface-2);border-radius:8px;cursor:pointer;color:var(--muted)}
+.pj-fb{display:flex;gap:8px;margin-top:18px;align-items:center}.pj-del{color:#c2453a;border-color:#e9b9b2}
+.pj-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:#c2453a;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:99;transition:.25s}.pj-toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -178,9 +197,9 @@ dialog .pj-dh{display:flex;gap:16px;justify-content:space-between;align-items:fl
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612141023"></script>
-<script src="../portal.js?v=202612141130"></script>
+<script src="../portal.js?v=202612141200"></script>
 <script src="dados.js?v=202612141023"></script>
-<script src="projetos.js?v=202612141130"></script>
+<script src="projetos.js?v=202612141200"></script>
 <script>
 (function(){
 "use strict";
@@ -382,7 +401,7 @@ function render(){
   const o = {setor: "integracoes", pagina: ABAS.find(x => x[0] === a)[1]};
   if(!document.body.classList.contains("com-shell")) P.shell(Object.assign({base: "../", eu: EU}, o)); else P.shellAtualizar(o);
   document.title = ({mapeamento: "Mapeamento das integrações", projetos: "Projetos", mapa: "Mapa de integrações"})[a] + " · Portal Wainer";
-  if(a === "projetos"){ window.ProjetosAba.render($("main"), abas()); return; }
+  if(a === "projetos"){ window.ProjetosAba.render($("main"), abas(), EU); return; }
   if(a === "mapeamento"){ if(mp.linhas === null && !mp.erro && !mp.carregando){ mp.carregando = true; lerMapeamento().finally(() => mp.carregando = false); } renderMapeamento(); }
   else { renderMapa(); if(st.occ === null && !st.lendo){ st.lendo = true; lerOcorrencias().finally(() => st.lendo = false); } }
 }

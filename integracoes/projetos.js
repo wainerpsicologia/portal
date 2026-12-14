@@ -1,9 +1,9 @@
-/* Aba Projetos (Integrações): espelho da planilha Wainer_Conecta_Base_Online, a mesma do app Wainer Conecta · Projetos.
-   O fluxo n8n "PORTAL · Projetos Wainer Conecta" copia as abas para conecta_espelho a cada 5 min. Só leitura. */
+/* Aba Projetos (Integrações): gestão de projetos da Wainer, lida e gravada direto no Supabase
+   (proj_projetos, proj_fases, proj_atividades, proj_pessoas, proj_participantes, proj_historico).
+   Ler exige integracoes.projetos; criar, alterar e apagar exige integracoes.projetos_editar.
+   Substitui o app antigo Wainer Conecta (planilha Wainer_Conecta_Base_Online), que ficou desligado em 14/12/2026. */
 (function(){
 "use strict";
-const APP = "https://script.google.com/a/macros/wainerpsicologia.com.br/s/AKfycbyHozLk6kuVLXoJ2yFzndqOgseLSXDNkRKir5SWJBm3kKRasS5AzLlaeNEPGxKSMkA/exec";
-const PLANILHA = "https://docs.google.com/spreadsheets/d/1uxg8wVTnfI5qXaXV5Caw7oN0hMyi1mzY4BeXWBKUx6I/edit";
 
 /* cores por área (cada projeto ganha a cor da sua área) */
 const AREAS = {
@@ -19,7 +19,7 @@ const STATUS = {
 const PRIO = {"Crítica": ["#c2453a", 4], "Alta": ["#f08a24", 3], "Média": ["#d9b400", 2], "Baixa": ["#5fa3c7", 1]};
 
 const pj = {dados: null, erro: null, meta: null, area: "", status: "", q: "", pessoa: "", aberto: null, carregando: false};
-let P, esc;
+let P, esc, PODE = false, MAIN = null, ABAS_HTML = "";
 const hoje = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const data = s => { if(!s) return null; const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/) || String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})/); if(!m) return null; return m[1].length === 4 ? new Date(+m[1], m[2] - 1, +m[3]) : new Date(+m[3], m[2] - 1, +m[1]); };
 const fmt = d => d ? d.toLocaleDateString("pt-BR", {day: "2-digit", month: "short"}).replace(".", "") : "sem prazo";
@@ -29,32 +29,47 @@ function corArea(a){ if(AREAS[a]) return AREAS[a]; let h = 0; for(const c of Str
 const stCor = s => STATUS[s] || ["#4f6b66", "#eceff2", "•"];
 
 /* ---------- dados ---------- */
+async function tudo(t, ordem){ let out = [], de = 0; for(;;){ let q = P.sb.from(t).select("*").range(de, de + 999); if(ordem) q = q.order(ordem); const {data, error} = await q; if(error) throw error; out = out.concat(data); if(data.length < 1000) return out; de += 1000; } }
 async function ler(){
   pj.carregando = true; pj.erro = null;
-  const {data: rows, error} = await P.sb.from("conecta_espelho").select("aba,linhas");
-  if(error){ pj.erro = error.message; pj.carregando = false; return; }
-  const {data: meta} = await P.sb.from("portal_sync_meta").select("atualizado_em,conferido_em").eq("fonte", "conecta_projetos").maybeSingle();
-  const A = {}; (rows || []).forEach(r => A[r.aba] = r.linhas || []);
-  pj.meta = meta; pj.dados = montar(A); pj.carregando = false;
+  try{
+    const [pes, pro, fas, atv, par, his] = await Promise.all([tudo("proj_pessoas", "nome"), tudo("proj_projetos", "ordem"), tudo("proj_fases", "ordem"), tudo("proj_atividades", "ordem"), tudo("proj_participantes"),
+      P.sb.from("proj_historico").select("*").order("quando", {ascending: false}).limit(40).then(r => { if(r.error) throw r.error; return r.data; })]);
+    pj.dados = montar(pes, pro, fas, atv, par, his);
+  }catch(e){ pj.erro = e.message || String(e); }
+  pj.carregando = false;
 }
-function montar(A){
-  const pessoas = {}; (A.EQUIPE || []).forEach(p => pessoas[p.IDPessoa] = {id: p.IDPessoa, nome: p.Nome || p.IDPessoa, vinculo: p["Vínculo"], funcao: p["Função"], foto: p.FotoURL});
+function montar(pes, pro, fas, atv, par, his){
+  const pessoas = {}; pes.forEach(p => pessoas[p.id] = {id: p.id, nome: p.nome, vinculo: p.vinculo, funcao: p.funcao, foto: p.foto_url, ativo: p.ativo});
   const H = hoje();
-  const ativs = (A.ATIVIDADES || []).map(t => { const pr = data(t.PrazoAtividade), feita = sim(t["Concluída"]);
-    return {id: t.IDAtividade, proj: t.IDProjeto, fase: t.IDFase, nome: t.Atividade, resp: t["IDResponsável"], prio: t.Prioridade, prazo: pr, feita, atual: sim(t.Atual), notas: t["Anotações"], ordem: +t.OrdemAtividade || 0, atrasada: !feita && pr && pr < H}; });
-  const fases = (A.FASES || []).map(f => ({id: f.IDFase, proj: f.IDProjeto, nome: f.NomeFase, desc: f["Descrição"], status: f.Status, prazo: data(f.PrazoFase), ordem: +f.OrdemFase || 0}));
-  const parts = A.PARTICIPANTES || [];
-  const projetos = (A.PROJETOS || []).map(p => {
-    const ts = ativs.filter(t => t.proj === p.IDProjeto), fe = ts.filter(t => t.feita).length;
-    const fs = fases.filter(f => f.proj === p.IDProjeto).sort((a, b) => a.ordem - b.ordem).map(f => { const tf = ts.filter(t => t.fase === f.id).sort((a, b) => a.ordem - b.ordem); return Object.assign(f, {tarefas: tf, feitas: tf.filter(t => t.feita).length, atrasadas: tf.filter(t => t.atrasada).length}); });
-    const papeis = {}; parts.filter(x => x.IDProjeto === p.IDProjeto).forEach(x => (papeis[x.PapelNoProjeto] = papeis[x.PapelNoProjeto] || []).includes(x.IDPessoa) || papeis[x.PapelNoProjeto].push(x.IDPessoa));
-    return {id: p.IDProjeto, nome: p.Nome, desc: p["Descrição"], area: p["Área"] || "Sem área", status: p.Status || "A fazer", prio: p.Prioridade, inicio: data(p["DataInício"]), prazo: data(p.PrazoGeral),
-      coord: p.IDCoordenador, sup: p.IDSupervisor, ordem: +p.OrdemKanban || 0, fases: fs, tarefas: ts, feitas: fe, total: ts.length, pct: ts.length ? Math.round(fe / ts.length * 100) : 0,
-      atrasadas: ts.filter(t => t.atrasada).length, atual: ts.find(t => t.atual && !t.feita), papeis};
+  const ativs = atv.map(t => { const pr = data(t.prazo);
+    return {id: t.id, proj: t.projeto_id, fase: t.fase_id, nome: t.nome, resp: t.responsavel, prio: t.prioridade, inicio: data(t.inicio), prazo: pr, feita: t.concluida, feitaEm: t.concluida_em, atual: t.atual, notas: t.notas, ordem: t.ordem || 0, atrasada: !t.concluida && pr && pr < H, raw: t}; });
+  const fases = fas.map(f => ({id: f.id, proj: f.projeto_id, nome: f.nome, desc: f.descricao, status: f.status, prazo: data(f.prazo), ordem: f.ordem || 0, raw: f}));
+  const projetos = pro.map(p => {
+    const ts = ativs.filter(t => t.proj === p.id), fe = ts.filter(t => t.feita).length;
+    const fs = fases.filter(f => f.proj === p.id).sort((a, b) => a.ordem - b.ordem).map(f => { const tf = ts.filter(t => t.fase === f.id).sort((a, b) => a.ordem - b.ordem); return Object.assign(f, {tarefas: tf, feitas: tf.filter(t => t.feita).length, atrasadas: tf.filter(t => t.atrasada).length}); });
+    const soltas = ts.filter(t => !t.fase || !fs.some(f => f.id === t.fase));
+    if(soltas.length) fs.push({id: "", proj: p.id, nome: "Sem fase", tarefas: soltas, feitas: soltas.filter(t => t.feita).length, atrasadas: soltas.filter(t => t.atrasada).length, ordem: 9999, virtual: true});
+    const papeis = {}; par.filter(x => x.projeto_id === p.id).forEach(x => (papeis[x.papel] = papeis[x.papel] || []).includes(x.pessoa_id) || papeis[x.papel].push(x.pessoa_id));
+    return {id: p.id, nome: p.nome, desc: p.descricao, area: p.area || "Sem área", status: p.status || "A fazer", prio: p.prioridade, inicio: data(p.inicio), prazo: data(p.prazo),
+      coord: p.coordenador, sup: p.supervisor, ordem: p.ordem || 0, fases: fs, tarefas: ts, feitas: fe, total: ts.length, pct: ts.length ? Math.round(fe / ts.length * 100) : 0,
+      atrasadas: ts.filter(t => t.atrasada).length, atual: ts.find(t => t.atual && !t.feita), papeis, raw: p};
   }).sort((a, b) => a.ordem - b.ordem);
-  const hist = (A.HISTORICO || []).map(h => ({quando: h.DataHoraISO ? new Date(h.DataHoraISO) : null, txt: h["DescriçãoEvento"]})).filter(h => h.txt).sort((a, b) => (b.quando || 0) - (a.quando || 0));
+  const hist = his.map(h => ({quando: h.quando ? new Date(h.quando) : null, txt: h.descricao, autor: h.autor}));
   return {projetos, pessoas, ativs, hist};
 }
+
+/* ---------- gravação ---------- */
+async function gravar(fn, evento, projId){
+  try{
+    const r = await fn(); if(r && r.error) throw r.error;
+    if(evento) await P.sb.from("proj_historico").insert({descricao: evento, projeto_id: projId || null});
+    await ler(); redesenhar(); return true;
+  }catch(e){ aviso("Não consegui salvar: " + (e.message || e)); await ler(); redesenhar(); return false; }
+}
+function aviso(t){ let el = document.getElementById("pj-toast"); if(!el){ el = document.createElement("div"); el.id = "pj-toast"; el.className = "pj-toast"; document.body.appendChild(el); } el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 3500); }
+const iso = v => v ? v : null;
+const nv = v => (v == null || String(v).trim() === "") ? null : String(v).trim();
 
 /* ---------- pedaços visuais ---------- */
 function pessoa(id, tam){
@@ -100,14 +115,14 @@ function cardProjeto(p){
     + (p.atual ? '<div class="pj-atual"><small>Agora</small>' + esc(p.atual.nome) + '</div>' : '')
     + '<div class="pj-card-pe">' + pillSt(p.status) + '<span class="pj-gente">' + pessoa(p.coord, 26) + (p.sup && p.sup !== p.coord ? pessoa(p.sup, 26) : '') + '</span>' + prazoTag(p.prazo) + '</div></button>';
 }
+function redesenhar(){ if(MAIN && document.body.contains(MAIN) && location.hash === "#projetos") render(MAIN, ABAS_HTML); if(pj.aberto && document.getElementById("dlg-mp").open) detalhe(pj.aberto); }
 function render(main, abasHtml){
-  let h = abasHtml + '<div class="pj-head"><div><h1>Projetos</h1><p>Carteira de projetos da Wainer, da mesma base do app Wainer Conecta · Projetos. Atualiza sozinho a cada 5 minutos'
-    + (pj.meta ? ' · última mudança em ' + new Date(pj.meta.atualizado_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : '') + '.</p></div>'
-    + '<div class="pj-acoes"><button class="chip" type="button" data-pj-recarregar="1">Atualizar</button><a class="btn" href="' + PLANILHA + '" target="_blank" rel="noopener">Planilha</a><a class="btn primary" href="' + APP + '" target="_blank" rel="noopener">Abrir o app de projetos</a></div></div>';
+  MAIN = main; ABAS_HTML = abasHtml;
+  let h = abasHtml + '<div class="pj-head"><div><h1>Projetos</h1><p>Carteira de projetos da Wainer: fases, tarefas, prazos e quem faz o quê. ' + (PODE ? 'Clique num projeto para editar e marcar as tarefas.' : 'Você pode ver; para editar, peça a permissão "Editar projetos".') + '</p></div>'
+    + '<div class="pj-acoes"><button class="chip" type="button" data-pj-recarregar="1">Atualizar</button>' + (PODE ? '<button class="btn" type="button" data-pj-pessoas="1">Pessoas</button><button class="btn primary" type="button" data-pj-novo="1">+ Novo projeto</button>' : '') + '</div></div>';
   if(pj.erro){ main.innerHTML = h + '<div class="empty">Não consegui ler os projetos: ' + esc(pj.erro) + '</div>'; return; }
   if(!pj.dados){ main.innerHTML = h + '<p class="hint">Carregando…</p>'; if(!pj.carregando) ler().then(() => render(main, abasHtml)); return; }
-  if(!pj.dados.projetos.length){ main.innerHTML = h + '<div class="empty">O espelho ainda está vazio. Ele é preenchido pelo fluxo “PORTAL · Projetos Wainer Conecta” do n8n em até 5 minutos.</div>'; return; }
-  const D = pj.dados, H = hoje();
+  const D = pj.dados;
   const and = D.projetos.filter(p => p.status === "Em andamento").length;
   const abertas = D.ativs.filter(t => !t.feita), atras = abertas.filter(t => t.atrasada), semana = abertas.filter(t => t.prazo && dias(t.prazo) >= 0 && dias(t.prazo) <= 7);
   const feitas = D.ativs.length - abertas.length;
@@ -116,11 +131,9 @@ function render(main, abasHtml){
     + '<div class="pj-k k2"><span>Tarefas concluídas</span><b>' + feitas + '</b><small>de ' + D.ativs.length + ' · ' + (D.ativs.length ? Math.round(feitas / D.ativs.length * 100) : 0) + '%</small></div>'
     + '<div class="pj-k k3"><span>Vencem em 7 dias</span><b>' + semana.length + '</b><small>tarefas abertas</small></div>'
     + '<div class="pj-k k4"><span>Em atraso</span><b>' + atras.length + '</b><small>pedem atenção</small></div></div>';
-  // status em barra empilhada
   const porSt = {}; D.projetos.forEach(p => porSt[p.status] = (porSt[p.status] || 0) + 1);
   h += '<div class="pj-stbar">' + Object.entries(porSt).map(([s, n]) => '<i style="flex:' + n + ';background:' + stCor(s)[0] + '" title="' + esc(s) + ': ' + n + '"></i>').join("") + '</div>'
     + '<div class="pj-stleg">' + Object.entries(porSt).map(([s, n]) => '<button type="button" class="pj-lg" data-pj-st="' + esc(s) + '" aria-pressed="' + (pj.status === s) + '"><i style="background:' + stCor(s)[0] + '"></i>' + esc(s) + ' <b>' + n + '</b></button>').join("") + '</div>';
-  // filtros
   const areas = [...new Set(D.projetos.map(p => p.area))].sort();
   const gente = [...new Set(D.projetos.flatMap(p => [p.coord, p.sup].concat(p.tarefas.map(t => t.resp))).filter(x => x && D.pessoas[x]))].sort((a, b) => nomeP(a).localeCompare(nomeP(b)));
   h += '<div class="bar pj-bar"><input type="search" id="pj-q" placeholder="Buscar projeto ou tarefa" value="' + esc(pj.q) + '">'
@@ -130,49 +143,166 @@ function render(main, abasHtml){
     + (pj.status ? '<button class="chip" type="button" data-pj-st="" aria-pressed="true">' + esc(pj.status) + ' ✕</button>' : '') + '</div>';
   const lista = filtrados();
   h += '<div class="pj-grid">' + (lista.map(cardProjeto).join("") || '<div class="empty">Nenhum projeto com esse filtro.</div>') + '</div>';
-  // prazos e equipe
   const visIds = new Set(lista.map(p => p.id));
   const doFiltro = t => visIds.has(t.proj) && (!pj.pessoa || t.resp === pj.pessoa);
   const prox = abertas.filter(doFiltro).filter(t => t.prazo).sort((a, b) => a.prazo - b.prazo);
   const linhaT = t => { const p = D.projetos.find(x => x.id === t.proj) || {}; const c = corArea(p.area)[0];
-    return '<li class="' + (t.atrasada ? 'r' : '') + '"><i style="background:' + c + '"></i><div><b>' + esc(t.nome) + '</b><small>' + esc(p.nome || "") + ' · ' + esc(nomeP(t.resp)) + '</small></div>' + prazoTag(t.prazo) + '</li>'; };
+    return '<li class="' + (t.atrasada ? 'r' : '') + '">' + (PODE ? '<button type="button" class="pj-ck mini" data-pj-ck="' + esc(t.id) + '" title="Marcar como concluída" aria-label="Marcar como concluída"></button>' : '<i style="background:' + c + '"></i>')
+      + '<div><b>' + esc(t.nome) + '</b><small><span class="pj-dot" style="background:' + c + '"></span>' + esc(p.nome || "") + ' · ' + esc(nomeP(t.resp)) + '</small></div>' + prazoTag(t.prazo) + '</li>'; };
   const atrasF = prox.filter(t => t.atrasada), breve = prox.filter(t => !t.atrasada).slice(0, 12);
-  h += '<div class="pj-dois"><section class="panel"><h2>Prazos</h2><p>Tarefas abertas com prazo, das mais urgentes para as próximas.</p>'
+  h += '<div class="pj-dois"><section class="panel"><h2>Prazos</h2><p>Tarefas abertas com prazo, das mais urgentes para as próximas.' + (PODE ? ' Marque o quadrado para concluir.' : '') + '</p>'
     + (atrasF.length ? '<h3 class="pj-sub r">Atrasadas (' + atrasF.length + ')</h3><ul class="pj-tl">' + atrasF.slice(0, 8).map(linhaT).join("") + '</ul>' + (atrasF.length > 8 ? '<p class="hint">+' + (atrasF.length - 8) + ' atrasadas. Abra um projeto para ver todas.</p>' : '') : '')
     + '<h3 class="pj-sub g">Próximas</h3><ul class="pj-tl">' + (breve.map(linhaT).join("") || '<li class="hint">Nenhuma tarefa com prazo à frente.</li>') + '</ul></section>';
-  // carga por pessoa
   const carga = {}; abertas.filter(doFiltro).forEach(t => { const k = t.resp || ""; const c = carga[k] = carga[k] || {ab: 0, at: 0}; c.ab++; if(t.atrasada) c.at++; });
   const mx = Math.max(1, ...Object.values(carga).map(c => c.ab));
   h += '<section class="panel"><h2>Equipe</h2><p>Tarefas abertas por responsável; o vermelho é a parte em atraso. Clique para filtrar.</p><div class="pj-eq">'
     + Object.entries(carga).sort((a, b) => b[1].ab - a[1].ab).map(([id, c]) => '<button type="button" class="pj-eqi" data-pj-pessoa="' + esc(id) + '" aria-pressed="' + (pj.pessoa === id) + '">' + (id ? pessoa(id, 34) : '<span class="pj-av" style="width:34px;height:34px;background:#8b96a3">?</span>')
       + '<div><b>' + esc(nomeP(id)) + '</b><small>' + esc((D.pessoas[id] || {}).funcao || "") + '</small><div class="pj-cg"><i style="width:' + ((c.ab - c.at) / mx * 100) + '%"></i><i class="r" style="width:' + (c.at / mx * 100) + '%"></i></div></div><span class="n">' + c.ab + (c.at ? '<small>' + c.at + ' atras.</small>' : '') + '</span></button>').join("")
     + '</div></section></div>';
-  // histórico
-  if(D.hist.length) h += '<section class="panel"><h2>Movimentações recentes</h2><ul class="pj-hist">' + D.hist.slice(0, 12).map(x => '<li><time>' + (x.quando ? x.quando.toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : "") + '</time>' + esc(x.txt) + '</li>').join("") + '</ul></section>';
+  if(D.hist.length) h += '<section class="panel"><h2>Movimentações recentes</h2><ul class="pj-hist">' + D.hist.slice(0, 14).map(x => '<li><time>' + (x.quando ? x.quando.toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : "") + (x.autor ? ' · ' + esc(String(x.autor).split("@")[0]) : '') + '</time>' + esc(x.txt) + '</li>').join("") + '</ul></section>';
   main.innerHTML = h;
   const qi = document.getElementById("pj-q"); qi.addEventListener("input", () => { pj.q = qi.value; const pos = qi.selectionStart; render(main, abasHtml); const n = document.getElementById("pj-q"); n.focus(); n.setSelectionRange(pos, pos); });
   document.getElementById("pj-pessoa").onchange = e => { pj.pessoa = e.target.value; render(main, abasHtml); };
 }
 
+/* ---------- detalhe do projeto (com edição) ---------- */
 function detalhe(id){
-  const p = pj.dados.projetos.find(x => x.id === id); if(!p) return;
-  const [c, s] = corArea(p.area); const dlg = document.getElementById("dlg-mp");
+  const p = pj.dados.projetos.find(x => x.id === id); const dlg = document.getElementById("dlg-mp");
+  if(!p){ if(dlg.open) dlg.close(); pj.aberto = null; return; }
+  pj.aberto = id;
+  const [c, s] = corArea(p.area);
+  const scroll = dlg.querySelector(".dlg") ? dlg.querySelector(".dlg").scrollTop : 0;
+  const abertas = new Set([...dlg.querySelectorAll(".pj-fases>details[open]")].map(d => d.dataset.fase));
+  const primeira = !dlg.open;
   const papeis = Object.entries(p.papeis).map(([papel, ids]) => '<div class="pj-papel"><small>' + esc(papel) + '</small><span>' + ids.map(i => pessoa(i, 26) + '<em>' + esc(nomeP(i)) + '</em>').join("") + '</span></div>').join("");
+  const ed = PODE;
   let h = '<div class="pj-dh" style="--c:' + c + ';--s:' + s + '"><div><span class="pj-area">' + esc(p.area) + '</span><h2>' + esc(p.nome) + '</h2><p>' + esc(p.desc || "") + '</p>'
-    + '<div class="pj-dtags">' + pillSt(p.status) + pillPr(p.prio) + '<span class="pj-dt">início ' + fmt(p.inicio) + '</span>' + prazoTag(p.prazo) + '</div></div>' + anel(p.pct, c, 84) + '</div>'
+    + '<div class="pj-dtags">' + pillSt(p.status) + pillPr(p.prio) + '<span class="pj-dt">início ' + fmt(p.inicio) + '</span>' + prazoTag(p.prazo) + '</div>'
+    + (ed ? '<div class="pj-ed"><button type="button" class="pj-eb" data-pj-editproj="' + esc(p.id) + '">✎ Editar projeto</button><button type="button" class="pj-eb" data-pj-novafase="' + esc(p.id) + '">+ Fase</button></div>' : '')
+    + '</div>' + anel(p.pct, c, 84) + '</div>'
     + (papeis ? '<div class="pj-papeis">' + papeis + '</div>' : '')
     + '<div class="pj-fases">' + p.fases.map((f, i) => { const pc = f.tarefas.length ? Math.round(f.feitas / f.tarefas.length * 100) : 0;
-      return '<details' + (pc < 100 && (f.atrasadas || f.tarefas.some(t => t.atual)) ? ' open' : '') + ' style="--c:' + c + '"><summary><span class="pj-fn">' + (i + 1) + '</span><div><b>' + esc(f.nome) + '</b><div class="pj-barra fina"><i style="width:' + pc + '%"></i></div></div>'
-        + '<span class="pj-fx">' + f.feitas + '/' + f.tarefas.length + (f.atrasadas ? ' · <em>' + f.atrasadas + ' atras.</em>' : '') + '</span>' + prazoTag(f.prazo, pc === 100) + '</summary>'
+      const aberta = primeira ? (pc < 100 && (f.atrasadas || f.tarefas.some(t => t.atual))) : abertas.has(f.id);
+      return '<details data-fase="' + esc(f.id) + '"' + (aberta ? ' open' : '') + ' style="--c:' + c + '"><summary><span class="pj-fn">' + (f.virtual ? '·' : i + 1) + '</span><div><b>' + esc(f.nome) + '</b><div class="pj-barra fina"><i style="width:' + pc + '%"></i></div></div>'
+        + '<span class="pj-fx">' + f.feitas + '/' + f.tarefas.length + (f.atrasadas ? ' · <em>' + f.atrasadas + ' atras.</em>' : '') + '</span>' + prazoTag(f.prazo, pc === 100 && f.tarefas.length) + '</summary>'
         + (f.desc ? '<p class="pj-fd">' + esc(f.desc) + '</p>' : '')
-        + '<ul class="pj-tasks">' + f.tarefas.map(t => '<li class="' + (t.feita ? 'ok' : t.atrasada ? 'r' : '') + (t.atual ? ' atual' : '') + '"><span class="pj-ck">' + (t.feita ? '✓' : '') + '</span><div><b>' + esc(t.nome) + '</b>'
-          + (t.atual ? ' <span class="pj-agora">agora</span>' : '') + '<small>' + (t.resp ? esc(nomeP(t.resp)) : 'sem responsável') + (t.prio ? ' · ' + esc(t.prio) : '') + '</small>'
-          + (t.notas ? '<details class="pj-nt"><summary>Anotações</summary><pre>' + esc(t.notas) + '</pre></details>' : '') + '</div>' + prazoTag(t.prazo, t.feita) + '</li>').join("") + '</ul></details>'; }).join("") + '</div>'
-    + '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><a class="btn" href="' + APP + '" target="_blank" rel="noopener" style="text-decoration:none">Editar no app de projetos</a><button class="btn primary" type="button" data-fechar="1">Fechar</button></div>';
-  dlg.innerHTML = '<div class="dlg">' + h + '</div>'; dlg.showModal();
+        + (ed && !f.virtual ? '<div class="pj-ed fase"><button type="button" class="pj-eb" data-pj-editfase="' + esc(f.id) + '">✎ Editar fase</button></div>' : '')
+        + '<ul class="pj-tasks">' + f.tarefas.map(t => '<li class="' + (t.feita ? 'ok' : t.atrasada ? 'r' : '') + (t.atual ? ' atual' : '') + '">'
+          + (ed ? '<button type="button" class="pj-ck" data-pj-ck="' + esc(t.id) + '" aria-label="' + (t.feita ? 'Desmarcar' : 'Marcar como concluída') + '" title="' + (t.feita ? 'Desmarcar' : 'Marcar como concluída') + '">' + (t.feita ? '✓' : '') + '</button>' : '<span class="pj-ck">' + (t.feita ? '✓' : '') + '</span>')
+          + '<div><b' + (ed ? ' class="pj-lk" data-pj-edittask="' + esc(t.id) + '" role="button" tabindex="0" title="Editar tarefa"' : '') + '>' + esc(t.nome) + '</b>'
+          + (t.atual ? ' <span class="pj-agora">agora</span>' : '') + '<small>' + (t.resp ? esc(nomeP(t.resp)) : 'sem responsável') + (t.prio ? ' · ' + esc(t.prio) : '') + (t.feita && t.feitaEm ? ' · concluída em ' + new Date(t.feitaEm).toLocaleDateString("pt-BR") : '') + '</small>'
+          + (t.notas ? '<details class="pj-nt"><summary>Anotações</summary><pre>' + esc(t.notas) + '</pre></details>' : '') + '</div>' + prazoTag(t.prazo, t.feita) + '</li>').join("")
+        + (ed ? '<li class="pj-add"><span class="pj-ck">+</span><input type="text" placeholder="Nova tarefa nesta fase (Enter para salvar)" data-pj-addtask="' + esc(f.id) + '" data-proj="' + esc(p.id) + '"></li>' : '') + '</ul></details>'; }).join("")
+    + (!p.fases.length ? '<div class="empty">Ainda não há fases.' + (ed ? ' Use “+ Fase” para começar.' : '') + '</div>' : '') + '</div>'
+    + '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><button class="btn primary" type="button" data-fechar="1">Fechar</button></div>';
+  dlg.innerHTML = '<div class="dlg">' + h + '</div>';
+  if(!dlg.open) dlg.showModal();
+  dlg.querySelector(".dlg").scrollTop = scroll;
 }
 
+/* ---------- formulários ---------- */
+function formDlg(){ let d = document.getElementById("dlg-pj-form"); if(!d){ d = document.createElement("dialog"); d.id = "dlg-pj-form"; d.className = "pj-form"; document.body.appendChild(d); } return d; }
+const opts = (lista, sel, vazio) => (vazio != null ? '<option value="">' + esc(vazio) + '</option>' : '') + lista.map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(v) + '"' + (String(sel ?? "") === String(v) ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join("");
+const gentes = () => Object.values(pj.dados.pessoas).filter(p => p.ativo !== false).sort((a, b) => a.nome.localeCompare(b.nome)).map(p => [p.id, p.nome + (p.funcao ? " · " + p.funcao : "")]);
+const dstr = d => d ? d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") : "";
+function abrirForm(titulo, corpo, salvar, apagar){
+  const d = formDlg();
+  d.innerHTML = '<form method="dialog" class="dlg"><h2>' + esc(titulo) + '</h2><div class="pj-fg">' + corpo + '</div><div class="pj-fb">' + (apagar ? '<button type="button" class="btn pj-del" data-acao="apagar">Apagar</button>' : '') + '<span style="flex:1"></span><button type="button" class="btn" data-acao="cancelar">Cancelar</button><button type="submit" class="btn primary">Salvar</button></div></form>';
+  const f = d.querySelector("form");
+  f.onsubmit = async e => { e.preventDefault(); const v = Object.fromEntries(new FormData(f).entries()); f.querySelectorAll("input[type=checkbox]").forEach(c => v[c.name] = c.checked); const b = f.querySelector("[type=submit]"); b.disabled = true; b.textContent = "Salvando…"; if(await salvar(v, f)) d.close(); else { b.disabled = false; b.textContent = "Salvar"; } };
+  f.querySelector("[data-acao=cancelar]").onclick = () => d.close();
+  const ap = f.querySelector("[data-acao=apagar]"); if(ap) ap.onclick = async () => { if(ap.dataset.ok){ if(await apagar()) d.close(); } else { ap.dataset.ok = 1; ap.textContent = "Clique de novo para apagar"; } };
+  d.showModal(); const pri = f.querySelector("input,textarea,select"); if(pri) pri.focus();
+}
+const campo = (rot, html, larg) => '<label class="pj-f' + (larg ? ' larg' : '') + '"><span>' + esc(rot) + '</span>' + html + '</label>';
+
+function formProjeto(id){
+  const p = id ? pj.dados.projetos.find(x => x.id === id) : null;
+  const areas = [...new Set(Object.keys(AREAS).concat(pj.dados.projetos.map(x => x.area)).filter(a => a && a !== "Sem área"))].sort();
+  const parts = p ? Object.entries(p.papeis).flatMap(([papel, ids]) => ids.map(i => [i, papel])) : [];
+  const linhaPart = (i, papel) => '<div class="pj-prt"><select name="_pp">' + opts(gentes(), i, "Pessoa") + '</select><select name="_pr">' + opts(["Coordenação", "Supervisão", "Apoio técnico", "Operação"], papel) + '</select><button type="button" class="pj-x" data-rm="1" aria-label="Tirar">✕</button></div>';
+  const corpo = campo("Nome", '<input name="nome" required value="' + esc(p ? p.nome : "") + '">', 1)
+    + campo("Descrição", '<textarea name="descricao" rows="3">' + esc(p ? p.desc || "" : "") + '</textarea>', 1)
+    + campo("Área", '<input name="area" list="pj-areas" value="' + esc(p && p.area !== "Sem área" ? p.area : "") + '"><datalist id="pj-areas">' + areas.map(a => '<option value="' + esc(a) + '">').join("") + '</datalist>')
+    + campo("Status", '<select name="status">' + opts(Object.keys(STATUS), p ? p.status : "A fazer") + '</select>')
+    + campo("Prioridade", '<select name="prioridade">' + opts(Object.keys(PRIO), p ? p.prio : "Média") + '</select>')
+    + campo("Início", '<input type="date" name="inicio" value="' + dstr(p && p.inicio) + '">')
+    + campo("Prazo", '<input type="date" name="prazo" value="' + dstr(p && p.prazo) + '">')
+    + campo("Coordenação", '<select name="coordenador">' + opts(gentes(), p ? p.coord : "", "—") + '</select>')
+    + campo("Supervisão", '<select name="supervisor">' + opts(gentes(), p ? p.sup : "", "—") + '</select>')
+    + '<div class="pj-f larg"><span>Equipe do projeto</span><div id="pj-prts">' + parts.map(x => linhaPart(x[0], x[1])).join("") + '</div><button type="button" class="pj-eb" id="pj-addprt">+ Pessoa</button></div>';
+  abrirForm(p ? "Editar projeto" : "Novo projeto", corpo, async (v, f) => {
+    const row = {nome: nv(v.nome), descricao: nv(v.descricao), area: nv(v.area), status: v.status, prioridade: v.prioridade, inicio: iso(v.inicio), prazo: iso(v.prazo), coordenador: nv(v.coordenador), supervisor: nv(v.supervisor)};
+    const pp = [...f.querySelectorAll(".pj-prt")].map(l => [l.querySelector("[name=_pp]").value, l.querySelector("[name=_pr]").value]).filter(x => x[0]);
+    return gravar(async () => {
+      let pid = id;
+      if(p){ const r = await P.sb.from("proj_projetos").update(row).eq("id", id); if(r.error) throw r.error; }
+      else { row.ordem = Math.max(0, ...pj.dados.projetos.map(x => x.ordem)) + 1; const r = await P.sb.from("proj_projetos").insert(row).select("id").single(); if(r.error) throw r.error; pid = r.data.id; pj.aberto = pid; }
+      const r1 = await P.sb.from("proj_participantes").delete().eq("projeto_id", pid); if(r1.error) throw r1.error;
+      const uniq = [...new Map(pp.map(x => [x.join("|"), {projeto_id: pid, pessoa_id: x[0], papel: x[1]}])).values()];
+      if(uniq.length){ const r2 = await P.sb.from("proj_participantes").insert(uniq); if(r2.error) throw r2.error; }
+      if(!p) setTimeout(() => detalhe(pid), 50);
+    }, (p ? "Projeto editado · " : "Projeto criado · ") + row.nome, id);
+  }, p ? () => gravar(() => P.sb.from("proj_projetos").delete().eq("id", id), "Projeto apagado · " + p.nome) : null);
+  const d = formDlg();
+  d.querySelector("#pj-addprt").onclick = () => d.querySelector("#pj-prts").insertAdjacentHTML("beforeend", linhaPart("", "Operação"));
+  d.addEventListener("click", e => { if(e.target.closest("[data-rm]")) e.target.closest(".pj-prt").remove(); });
+}
+function formFase(projId, faseId){
+  const p = pj.dados.projetos.find(x => x.id === projId); const f = faseId ? p.fases.find(x => x.id === faseId) : null;
+  const corpo = campo("Nome da fase", '<input name="nome" required value="' + esc(f ? f.nome : "") + '">', 1)
+    + campo("Descrição / objetivo", '<textarea name="descricao" rows="3">' + esc(f ? f.desc || "" : "") + '</textarea>', 1)
+    + campo("Prazo", '<input type="date" name="prazo" value="' + dstr(f && f.prazo) + '">')
+    + campo("Ordem", '<input type="number" name="ordem" value="' + (f ? f.ordem : (Math.max(0, ...p.fases.filter(x => !x.virtual).map(x => x.ordem)) + 1)) + '">');
+  abrirForm(f ? "Editar fase" : "Nova fase · " + p.nome, corpo, v => {
+    const row = {nome: nv(v.nome), descricao: nv(v.descricao), prazo: iso(v.prazo), ordem: +v.ordem || 0};
+    return gravar(() => f ? P.sb.from("proj_fases").update(row).eq("id", faseId) : P.sb.from("proj_fases").insert(Object.assign({projeto_id: projId}, row)), (f ? "Fase editada · " : "Fase criada · ") + row.nome + " · " + p.nome, projId);
+  }, f ? () => gravar(() => P.sb.from("proj_fases").delete().eq("id", faseId), "Fase apagada (com as tarefas) · " + f.nome + " · " + p.nome, projId) : null);
+}
+function formTarefa(tid){
+  const t = pj.dados.ativs.find(x => x.id === tid); if(!t) return; const p = pj.dados.projetos.find(x => x.id === t.proj);
+  const corpo = campo("Tarefa", '<input name="nome" required value="' + esc(t.nome) + '">', 1)
+    + campo("Responsável", '<select name="responsavel">' + opts(gentes(), t.resp, "Sem responsável") + '</select>')
+    + campo("Prioridade", '<select name="prioridade">' + opts(Object.keys(PRIO), t.prio || "Média") + '</select>')
+    + campo("Início", '<input type="date" name="inicio" value="' + dstr(t.inicio) + '">')
+    + campo("Prazo", '<input type="date" name="prazo" value="' + dstr(t.prazo) + '">')
+    + campo("Fase", '<select name="fase_id">' + opts(p.fases.filter(x => !x.virtual).map(x => [x.id, x.nome]), t.fase) + '</select>', 1)
+    + campo("Anotações", '<textarea name="notas" rows="5">' + esc(t.notas || "") + '</textarea>', 1)
+    + '<label class="pj-chk"><input type="checkbox" name="concluida"' + (t.feita ? ' checked' : '') + '> Concluída</label><label class="pj-chk"><input type="checkbox" name="atual"' + (t.atual ? ' checked' : '') + '> É a tarefa de agora do projeto</label>';
+  abrirForm("Editar tarefa", corpo, v => {
+    const row = {nome: nv(v.nome), responsavel: nv(v.responsavel), prioridade: v.prioridade, inicio: iso(v.inicio), prazo: iso(v.prazo), fase_id: nv(v.fase_id), notas: nv(v.notas), concluida: !!v.concluida, atual: !!v.atual && !v.concluida};
+    return gravar(async () => {
+      if(row.atual && !t.atual){ const r = await P.sb.from("proj_atividades").update({atual: false}).eq("projeto_id", t.proj).eq("atual", true); if(r.error) throw r.error; }
+      return P.sb.from("proj_atividades").update(row).eq("id", tid);
+    }, (row.concluida && !t.feita ? "Concluída · " : "Tarefa editada · ") + row.nome + " · " + p.nome, t.proj);
+  }, () => gravar(() => P.sb.from("proj_atividades").delete().eq("id", tid), "Tarefa apagada · " + t.nome + " · " + p.nome, t.proj));
+}
+function formPessoas(){
+  const L = Object.values(pj.dados.pessoas).sort((a, b) => a.nome.localeCompare(b.nome));
+  const linha = p => '<div class="pj-pl" data-id="' + esc(p ? p.id : "") + '"><input name="n" placeholder="Nome" value="' + esc(p ? p.nome : "") + '"><input name="f" placeholder="Função / setor" value="' + esc(p ? p.funcao || "" : "") + '"><select name="v">' + opts(["Wainer", "Consultoria externa"], p ? p.vinculo || "Wainer" : "Wainer") + '</select><input name="u" placeholder="Endereço da foto (opcional)" value="' + esc(p ? p.foto || "" : "") + '"><label class="pj-chk"><input type="checkbox" name="a"' + (!p || p.ativo !== false ? ' checked' : '') + '> ativa</label></div>';
+  abrirForm("Pessoas dos projetos", '<div class="pj-f larg"><span>Quem desmarcar “ativa” some das listas de responsável, mas continua nas tarefas antigas.</span><div id="pj-pls">' + L.map(linha).join("") + '</div><button type="button" class="pj-eb" id="pj-addpl">+ Pessoa</button></div>', (v, f) => {
+    const rows = [...f.querySelectorAll(".pj-pl")].map(l => ({id: l.dataset.id || undefined, nome: nv(l.querySelector("[name=n]").value), funcao: nv(l.querySelector("[name=f]").value), vinculo: l.querySelector("[name=v]").value, foto_url: nv(l.querySelector("[name=u]").value), ativo: l.querySelector("[name=a]").checked})).filter(r => r.nome);
+    const velhas = rows.filter(r => r.id), novas = rows.filter(r => !r.id).map(r => { delete r.id; return r; });
+    return gravar(async () => { if(velhas.length){ const r = await P.sb.from("proj_pessoas").upsert(velhas); if(r.error) throw r.error; } if(novas.length){ const r = await P.sb.from("proj_pessoas").insert(novas); if(r.error) throw r.error; } }, novas.length ? "Pessoas cadastradas · " + novas.map(r => r.nome).join(", ") : null);
+  });
+  formDlg().querySelector("#pj-addpl").onclick = () => { formDlg().querySelector("#pj-pls").insertAdjacentHTML("beforeend", linha(null)); };
+}
+async function marcar(tid){
+  const t = pj.dados.ativs.find(x => x.id === tid); if(!t) return; const p = pj.dados.projetos.find(x => x.id === t.proj) || {};
+  t.feita = !t.feita; redesenharRapido();
+  await gravar(() => P.sb.from("proj_atividades").update({concluida: t.feita}).eq("id", tid), (t.feita ? "Concluída · " : "Reaberta · ") + t.nome + " · " + (p.nome || ""), t.proj);
+}
+function redesenharRapido(){ document.querySelectorAll("[data-pj-ck]").forEach(b => { const t = pj.dados.ativs.find(x => x.id === b.dataset.pjCk); if(t) b.textContent = t.feita ? "✓" : ""; }); }
+
 function clique(e, rerender){
+  const ck = e.target.closest("[data-pj-ck]"); if(ck){ if(PODE) marcar(ck.dataset.pjCk); return true; }
+  const et = e.target.closest("[data-pj-edittask]"); if(et){ formTarefa(et.dataset.pjEdittask); return true; }
+  const ep = e.target.closest("[data-pj-editproj]"); if(ep){ formProjeto(ep.dataset.pjEditproj); return true; }
+  const nf = e.target.closest("[data-pj-novafase]"); if(nf){ formFase(nf.dataset.pjNovafase); return true; }
+  const ef = e.target.closest("[data-pj-editfase]"); if(ef){ e.preventDefault(); formFase(pj.aberto, ef.dataset.pjEditfase); return true; }
+  if(e.target.closest("[data-pj-novo]")){ formProjeto(null); return true; }
+  if(e.target.closest("[data-pj-pessoas]")){ formPessoas(); return true; }
+  if(e.target.closest(".pj-nt summary, .pj-add input")) return true;
   const c = e.target.closest("[data-pj]"); if(c){ detalhe(c.dataset.pj); return true; }
   const a = e.target.closest("[data-pj-area]"); if(a){ pj.area = a.dataset.pjArea; rerender(); return true; }
   const s = e.target.closest("[data-pj-st]"); if(s){ pj.status = pj.status === s.dataset.pjSt ? "" : s.dataset.pjSt; rerender(); return true; }
@@ -180,9 +310,20 @@ function clique(e, rerender){
   if(e.target.closest("[data-pj-recarregar]")){ pj.dados = null; rerender(); return true; }
   return false;
 }
+document.addEventListener("keydown", async e => {
+  const inp = e.target.closest && e.target.closest("[data-pj-addtask]");
+  if(inp && e.key === "Enter"){ e.preventDefault(); const nome = inp.value.trim(); if(!nome || !PODE) return; inp.disabled = true;
+    const f = inp.dataset.pjAddtask || null, proj = inp.dataset.proj; const p = pj.dados.projetos.find(x => x.id === proj);
+    const ordem = Math.max(0, ...p.tarefas.filter(t => (t.fase || "") === (f || "")).map(t => t.ordem)) + 1;
+    await gravar(() => P.sb.from("proj_atividades").insert({projeto_id: proj, fase_id: f, nome, ordem}), "Tarefa criada · " + nome + " · " + p.nome, proj);
+    setTimeout(() => { const n = document.querySelector('[data-pj-addtask="' + (f || "") + '"]'); if(n) n.focus(); }, 30);
+    return; }
+  const lk = e.target.closest && e.target.closest("[data-pj-edittask]"); if(lk && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); formTarefa(lk.dataset.pjEdittask); }
+});
+document.addEventListener("close", e => { if(e.target && e.target.id === "dlg-mp") pj.aberto = null; }, true);
 
 window.ProjetosAba = {
-  render(main, abasHtml){ P = window.Portal; esc = P.esc; render(main, abasHtml); },
+  render(main, abasHtml, eu){ P = window.Portal; esc = P.esc; PODE = !!(eu && P.tem(eu.permissoes, "integracoes.projetos_editar")); render(main, abasHtml); },
   clique
 };
 })();
