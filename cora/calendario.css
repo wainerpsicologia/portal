@@ -38,3 +38,7 @@
 .ce-zoom{color:var(--marca);text-decoration:none}.ce-zoom:hover{text-decoration:underline}
 .ce-st{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:700;color:var(--muted)}
 @media (max-width:900px){.cr{grid-template-columns:1fr}.cr-rail{position:static;flex-direction:row;overflow-x:auto;max-height:none}.cr-rail button{white-space:nowrap}.cr-ano{display:none}.cr-cards{grid-template-columns:1fr}}
+.ce-sups{display:flex;flex:none}
+.ce-sups .ce-foto+.ce-foto{margin-left:-12px}
+.ce-foto{width:42px;height:42px;border-radius:50%;object-fit:cover;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--c);display:inline-grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex:none;background:var(--surface-2)}
+.ce-foto.nenhum{box-shadow:0 0 0 2px var(--line-strong);color:var(--muted);background:var(--surface-2);border-style:dashed}

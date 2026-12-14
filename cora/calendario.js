@@ -16,6 +16,20 @@ const minutos = s => { const m = String(s || "").match(/^(\d{1,2}):(\d{2})/); re
 const diaInteiro = e => /^sim|true|verdadeiro/i.test(e.EventoDiaInteiro || "") || (!hm(e.HoraInicio) || hm(e.HoraInicio) === "00:00") && (!hm(e.HoraFim) || hm(e.HoraFim) === "00:00");
 const pessoaLogin = s => String(s || "").trim() ? String(s).trim().split(/[.\s_]+/).filter(Boolean).map(p => p[0].toUpperCase() + p.slice(1)).join(" ") : "";
 const limpa = s => String(s || "").replace(/\s+/g, " ").trim();
+/* suporte: logins separados por vírgula; nome e foto vêm dos usuários do portal (portal_fotos_equipe) */
+let FOTOS = null;
+async function carregarFotos(){ if(FOTOS) return FOTOS; FOTOS = {}; try{ const {data} = await sb.rpc("portal_fotos_equipe"); (data || []).forEach(x => FOTOS[x.login] = x); }catch(_){} return FOTOS; }
+const suportes = e => String(e.Suporte || "").split(/[,;\/]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+function infoSuporte(login){
+  const f = FOTOS || {};
+  let x = f[login];
+  if(!x){ const pn = login.split(/[._]/)[0]; const cands = Object.values(f).filter(y => y.login.split(/[._]/)[0] === pn); if(cands.length === 1) x = cands[0]; }
+  return {login, nome: (x && x.nome) || pessoaLogin(login), foto: x && x.foto_url};
+}
+const COR_SUP = ["var(--dado-1)", "var(--dado-2)", "var(--dado-3)", "var(--dado-4)", "var(--dado-5)"];
+function avatarSup(i){ const n = i.nome || "?", ini = n.split(" ").filter(Boolean).map(p => p[0]).slice(0, 2).join("").toUpperCase();
+  let h = 0; for(const c of i.login) h = (h * 31 + c.charCodeAt(0)) >>> 0; const cor = COR_SUP[h % COR_SUP.length];
+  return i.foto ? '<img class="ce-foto" src="' + esc(i.foto) + '" alt="" title="Suporte: ' + esc(n) + '">' : '<span class="ce-foto ini" style="background:' + cor + '" title="Suporte: ' + esc(n) + '">' + esc(ini) + '</span>'; }
 const profs = e => limpa(e.Professor).split(/\s*(?:,|;|\be\b|\/)\s*/i).map(limpa).filter(x => x.length > 2);
 const okVal = v => /^(ok|sim|feito|feita|conclu|true|verdadeiro|enviad|realizad|pront)/i.test(String(v || "").trim());
 const naoSeAplica = v => { const t = String(v || "").trim(); return !t || t === "-" || /^n\/?a$|não se aplica/i.test(t); };
@@ -47,11 +61,11 @@ function marcarConflitos(evs){
 function cardEvento(e, conf, corD){
   const [c, s] = calTipo(e), ck = checklist(e), feitos = ck.filter(x => x[1]).length, cf = conf.get(e.IDEvento);
   const d = dataBR(e.DataEvento), quando = diaInteiro(e) ? "Dia inteiro" : [hm(e.HoraInicio), hm(e.HoraFim)].filter(Boolean).join(" – ");
-  const sup = pessoaLogin(e.Suporte) || limpa(e.LoginResponsavel), plantao = [hm(e.PlantaoInicio), hm(e.PlantaoFim)].filter(Boolean).join(" às ");
+  const sups = suportes(e).map(infoSuporte), sup = sups.map(x => x.nome).join(", ") || limpa(e.LoginResponsavel), plantao = [hm(e.PlantaoInicio), hm(e.PlantaoFim)].filter(Boolean).join(" às ");
   const pr = profs(e), zoom = /^https?:/.test(e.LinkZoom || "") ? e.LinkZoom : "";
   const turma = e.IDTurma ? turmaNome(e.IDTurma) : (e.IDTurmasVinculadas ? String(e.IDTurmasVinculadas).split(/[,;]\s*/).map(turmaNome).join(", ") : "");
   return '<article class="ce" style="--c:' + c + ';--s:' + s + ';--d:' + corD + '" data-ev="' + esc(e.IDEvento) + '" tabindex="0">'
-    + '<div class="ce-top">' + (pr.length ? '<span class="ce-av" title="' + esc(pr.join(", ")) + '">' + esc(iniciaisProf(pr[0])) + (pr.length > 1 ? '<i>+' + (pr.length - 1) + '</i>' : '') + '</span>' : '')
+    + '<div class="ce-top"><span class="ce-sups' + (sups.length ? '' : ' vazio') + '">' + (sups.length ? sups.map(avatarSup).join("") : '<span class="ce-foto nenhum" title="Sem suporte definido">?</span>') + '</span>'
     + '<div><div class="ce-l1"><span class="ce-tipo">' + esc(limpa(e.TipoEvento) || "Evento") + '</span><span>' + esc(d ? DIAS_SEM[d.getDay()] : "") + '</span><b>' + esc(quando || "Horário a definir") + '</b></div>'
     + '<div class="ce-l2">👤 Suporte: ' + esc(sup || "—") + (plantao ? ' · Plantão: ' + esc(plantao) : '') + (e.Modalidade ? ' · ' + esc(limpa(e.Modalidade)) : '') + '</div></div></div>'
     + '<h3>' + esc(limpa(e.TituloEvento) || limpa(e.TipoEvento) || "Evento") + '</h3>'
@@ -68,9 +82,10 @@ async function telaCalendario(m){
   const em7 = new Date(hoje); em7.setDate(em7.getDate() + 7);
   // filtros
   const pessoas = [...new Set(cal.flatMap(profs))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  const suportes = [...new Set(cal.map(e => pessoaLogin(e.Suporte)).filter(Boolean))].sort();
+  await carregarFotos();
+  const listaSup = [...new Set(cal.flatMap(e => suportes(e).map(l => infoSuporte(l).nome)))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const base = cal.filter(e => dataBR(e.DataEvento) && (!st.f.curso || e.IDCurso === st.f.curso) && (!st.f.turma || e.IDTurma === st.f.turma || String(e.IDTurmasVinculadas || "").includes(st.f.turma))
-    && (!st.f.tipoev || limpa(e.TipoEvento) === st.f.tipoev) && (!st.f.prof || profs(e).includes(st.f.prof)) && (!st.f.sup || pessoaLogin(e.Suporte) === st.f.sup) && busca(e, st.q));
+    && (!st.f.tipoev || limpa(e.TipoEvento) === st.f.tipoev) && (!st.f.prof || profs(e).includes(st.f.prof)) && (!st.f.sup || suportes(e).some(l => infoSuporte(l).nome === st.f.sup)) && busca(e, st.q));
   const fut = base.filter(e => dataBR(e.DataEvento) >= hoje);
   const pend = e => checklist(e).some(x => !x[1]);
   const k = {hoje: fut.filter(e => dataBR(e.DataEvento).getTime() === hoje.getTime()), semana: fut.filter(e => dataBR(e.DataEvento) <= em7),
@@ -95,7 +110,7 @@ async function telaCalendario(m){
       return sep + '<button type="button" data-calmes="' + kk + '" aria-pressed="' + (mesSel === kk && !st.filtro) + '"' + (d.getFullYear() === hoje.getFullYear() && d.getMonth() === hoje.getMonth() ? ' class="atual"' : '') + '>' + (s => s[0].toUpperCase() + s.slice(1))(d.toLocaleDateString("pt-BR", {month: "long"})) + (n ? ' <b>' + n + '</b>' : '') + '</button>'; }).join("") + '</nav>';
   const filtros = '<div class="bar"><input type="search" id="q" placeholder="Buscar evento, disciplina, professor" value="' + esc(st.q) + '">'
     + selecao("curso", "Curso", unicos(cal, "IDCurso"), st.f.curso) + selecao("turma", "Turma", unicos(cal, "IDTurma"), st.f.turma)
-    + selecao("tipoev", "Tipo", [...new Set(cal.map(e => limpa(e.TipoEvento)).filter(Boolean))], st.f.tipoev) + selecao("prof", "Professor", pessoas, st.f.prof) + selecao("sup", "Suporte", suportes, st.f.sup) + '</div>'
+    + selecao("tipoev", "Tipo", [...new Set(cal.map(e => limpa(e.TipoEvento)).filter(Boolean))], st.f.tipoev) + selecao("prof", "Professor", pessoas, st.f.prof) + selecao("sup", "Suporte", listaSup, st.f.sup) + '</div>'
     + '<div class="cr-leg">' + Object.entries({"Live": "live", "Aula gravada": "aula gravada", "Avaliação": "avaliação", "Prática": "prática", "Supervisão": "supervisão", "Recuperação": "recuperação", "Desenv. terapêutico": "desenvolvimento terapêutico", "Workshop / internacional": "workshop"}).map(([n, t]) => '<span><i style="background:' + CAL_TIPOS[t][0] + '"></i>' + n + '</span>').join("") + '</div>';
   let corpo = '';
   if(!grupos.length) corpo = '<div class="vazio-grande"><b>Nenhum evento nesse período.</b>Troque o mês na lateral ou limpe os filtros.</div>';
