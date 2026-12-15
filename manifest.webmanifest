@@ -1,0 +1,22 @@
+{
+  "name": "Portal Wainer",
+  "short_name": "Wainer",
+  "description": "Portal interno do Grupo Wainer: painéis, notificações e mensagens da equipe.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3ede2",
+  "theme_color": "#073f3e",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Mensagens", "url": "./?mensagens=1", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "Notificações", "url": "./?avisos=1", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+  ]
+}

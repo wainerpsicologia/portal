@@ -12,7 +12,8 @@ Portal interno do Grupo Wainer, publicado no GitHub Pages em https://wainerpsico
 - `vendas/` — Vendas do mês (Comercial; a Diretoria abre com `?de=diretoria`).
 - `financeiro/` — Painel Financeiro: Caixa Wainer (`caixa/`) e Contas a Receber (`receber/`), vindos dos artefatos. `ponte.js` liga os dois ao Supabase (`fin_docs`, `fin_espelho`, `fin_pedidos`); o Omie chega pelo fluxo "PORTAL · Caixa Wainer" e os títulos vencidos pelo CORA (`fin_receber_titulos`).
 - `clinica/` — Sistema da Clínica Wainer. `clinica/cadastro/` é o formulário público (sem login) para o paciente novo se cadastrar; grava pelo RPC `clin_formulario_cadastro` e o n8n leva o cliente para o Omie Wainer.
-- `avisos.js` — Notificações entre pessoas e Mensagens (chat interno) em todas as páginas: botão Mensagens e sino da barra comum, gaveta lateral, tempo real pelo Supabase Realtime. Tabelas `portal_notificacoes`, `chat_conversas`, `chat_membros`, `chat_mensagens`.
+- `avisos.js` — Notificações entre pessoas e Mensagens (chat estilo WhatsApp, em janelas) em todas as páginas: busca, fotos e arquivos (bucket privado `chat`), responder, apagar, vistos, digitando, online, som e ativação do push. Tabelas `portal_notificacoes`, `chat_conversas`, `chat_membros`, `chat_mensagens`, `portal_push`.
+- `manifest.webmanifest`, `sw.js`, `icon-*.png` — app instalável (ícone na tela inicial) e notificações push. O push sai da Edge Function `portal-push` (código em `supabase/functions/portal-push`), chamada pelo banco a cada mensagem ou notificação nova.
 - `cores.css`, `movel.css` — manual de cores e ajustes para celular (carregados em todas as páginas).
 - `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` — ícone do portal.
 - `portal.js` — catálogo de setores e páginas, regras de permissão e utilidades comuns.
