@@ -190,8 +190,8 @@ details.more summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(-
 @keyframes vin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .scrim{display:none}
 @media (max-width:900px){
-  .side{transform:translateX(-102%);box-shadow:0 0 40px rgba(0,0,0,.4)}
-  body.menu .side{transform:none}
+  .side{transform:translateX(-102%)}
+  body.menu .side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.4)}
   body.menu .scrim{display:block;position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.35)}
   .main{margin-left:0}
   .ibtn.burger{display:grid}
@@ -311,6 +311,52 @@ code.etqn.g{background:var(--ok-soft);color:var(--ok)} code.etqn.p{background:va
 .foot .voltar:hover{text-decoration:underline}
 .foot .sair{background:none;border:1px solid var(--brand-line);color:var(--on-brand);border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer;margin-bottom:10px}
 .foot span{display:block}
+
+/* ---------- celular: cartões compactos e listas longas ---------- */
+.mais-w{display:none}
+@media (max-width:640px){
+  #conteudo .view{gap:14px}
+  #conteudo .panel{padding:14px 14px;gap:12px;border-radius:14px}
+  #conteudo .panel .ph h3{font-size:16px}
+  #conteudo .panel .ph p{font-size:12.5px}
+  #conteudo .kpis{grid-template-columns:1fr 1fr;gap:8px}
+  #conteudo .kpi{padding:11px 12px 11px 14px;gap:3px}
+  #conteudo .kpi .l{font-size:10px;letter-spacing:.05em}
+  #conteudo .kpi .v{font-size:22px}
+  #conteudo .kpi .s{font-size:11.5px}
+  #conteudo .dtop{gap:6px}
+  #conteudo .dtop .help{font-size:12px}
+  #conteudo .periodo, #conteudo .dtabs{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;margin:0 -14px;padding-left:14px;padding-right:14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  #conteudo .periodo::-webkit-scrollbar, #conteudo .dtabs::-webkit-scrollbar{display:none}
+  #conteudo .periodo .chip, #conteudo .dtabs .chip{flex:none}
+  #conteudo .tbl{border:0;border-radius:0;margin:0 -14px}
+  #conteudo .insights{grid-template-columns:1fr}
+  #conteudo .ins{padding:10px 12px}
+  /* cartão: campos em duas colunas, rótulo em cima do valor */
+  #conteudo table.cartoes tr{display:grid!important;grid-template-columns:1fr 1fr;gap:8px 14px;padding:12px 14px}
+  #conteudo table.cartoes td{padding:0!important;min-height:0;font-size:13.5px}
+  #conteudo table.cartoes td::before{position:static;display:block;width:auto;font-size:10px;letter-spacing:.05em;margin-bottom:1px}
+  #conteudo table.cartoes td.lg, #conteudo table.cartoes td[data-label=""], #conteudo table.cartoes td[colspan]{grid-column:1/-1}
+  #conteudo table.cartoes td.cab{grid-column:1/-1;font-size:15px}
+  #conteudo table.cartoes td.cab::before{display:none}
+  #conteudo table.cartoes td.vz{display:none}
+  #conteudo table.cartoes td .btn{width:100%}
+  #conteudo table.cartoes td .dnum{width:100%;max-width:110px}
+  #conteudo table.cartoes tr.mais-oc{display:none!important}
+  .mais-w{display:flex;justify-content:center;padding:10px 0 2px}
+  .mais-w .btn{width:100%}
+  #conteudo .dcards, #conteudo .dform, #conteudo .destaques, #conteudo .top3, #conteudo .obscols, #conteudo .etqgrid{grid-template-columns:1fr}
+  #conteudo .dcard .acoes input{max-width:none;flex:1}
+  #conteudo input, #conteudo select, #conteudo .dtxt{max-width:100%}
+  #conteudo table.cartoes td::before{font-family:var(--body)}
+  #conteudo .pcal{gap:4px!important}
+  #conteudo .pcal button{padding:5px 0!important;font-size:13px!important}
+  #conteudo .pcal .pl{display:none}
+  #conteudo .pcal .pc{font-size:10px;display:inline}
+  #conteudo table.dmatriz th, #conteudo table.dmatriz td{padding:7px 8px;font-size:12.5px}
+  #conteudo table.dmatriz th{font-size:10px;letter-spacing:.03em}
+}
+.pcal .pc{display:none}
 </style>
 <link rel="stylesheet" href="../cores.css?v=202612141550">
 <link rel="stylesheet" href="../movel.css?v=202612141550">
@@ -1599,7 +1645,7 @@ function dAcomp(D) {
   const dias = {}; (D.por_dia || []).filter(x => x.grupo === S.dGrupo).forEach(x => { (dias[x.dia] = dias[x.dia] || {})[x.owner_id] = x.n; });
   const ks = Object.keys(dias).sort().reverse().slice(0, 10);
   if (ks.length) {
-    let td = '<div class="tbl"><table><thead><tr><th>Dia</th>' + cons.map(c => '<th class="n">' + esc(c.nome_bot) + '</th>').join('') + '</tr></thead><tbody>';
+    let td = '<div class="tbl"><table class="sem-cartao dmatriz"><thead><tr><th>Dia</th>' + cons.map(c => '<th class="n">' + esc(c.nome_bot) + '</th>').join('') + '</tr></thead><tbody>';
     ks.forEach(k => { td += '<tr><td>' + esc(dDia(k)) + '</td>' + cons.map(c => '<td class="n">' + num(dias[k][c.pipedrive_user_id] || 0) + '</td>').join('') + '</tr>'; });
     h += dPainel('Por dia · ' + (GRUPO_NOME[S.dGrupo] || S.dGrupo), 'Negócios do Funil Novo pela data de distribuição (ou de criação), com o dono atual.', td + '</tbody></table></div>');
   }
@@ -1844,7 +1890,7 @@ function dPosseNovos(D) {
   const nomeMes = ini.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
   const iso = d => ano + '-' + String(mes).padStart(2, '0') + '-' + String(d).padStart(2, '0');
   const ativo = k => { const p = pausas[k]; if (p) return !p.desligado; const w = new Date(k + 'T12:00:00').getDay(); return w !== 0 && w !== 6; };
-  let cal = '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:560px">' + ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(n => '<div class="help" style="text-align:center;font-weight:600">' + n + '</div>').join('');
+  let cal = '<div class="pcal" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:560px">' + ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map(n => '<div class="help" style="text-align:center;font-weight:600">' + n + '</div>').join('');
   const off = (ini.getDay() + 6) % 7; for (let i = 0; i < off; i++) cal += '<div></div>';
   let nOff = 0;
   for (let d = 1; d <= dias; d++) {
@@ -1852,7 +1898,7 @@ function dPosseNovos(D) {
     if (!a) nOff++;
     const bg = a ? (p ? 'color-mix(in srgb, var(--ok) 22%, transparent)' : 'var(--surface, transparent)') : (p ? 'color-mix(in srgb, var(--bad) 22%, transparent)' : 'color-mix(in srgb, var(--muted) 14%, transparent)');
     const tit = a ? (p ? 'Ligado (exceção de fim de semana)' : 'Prazo correndo') : (p ? 'Desligado' + (p.motivo ? ': ' + p.motivo : '') : 'Fim de semana: desligado');
-    cal += '<button type="button" data-dact="calday" data-v="' + k + '" data-fds="' + fds + '" title="' + esc(tit) + ' · clique para trocar"' + dDis() + ' style="border:1px solid ' + (k === hj ? 'var(--accent)' : 'var(--line)') + ';border-radius:8px;padding:6px 0;background:' + bg + ';cursor:pointer;text-align:center;font:inherit;color:inherit"><b>' + d + '</b><br><span style="font-size:11px">' + (a ? 'ligado' : 'desligado') + (p && p.pend ? '…' : '') + '</span></button>';
+    cal += '<button type="button" data-dact="calday" data-v="' + k + '" data-fds="' + fds + '" title="' + esc(tit) + ' · clique para trocar"' + dDis() + ' style="border:1px solid ' + (k === hj ? 'var(--accent)' : 'var(--line)') + ';border-radius:8px;padding:6px 0;background:' + bg + ';cursor:pointer;text-align:center;font:inherit;color:inherit"><b>' + d + '</b><br><span class="pl" style="font-size:11px">' + (a ? 'ligado' : 'desligado') + (p && p.pend ? '…' : '') + '</span><span class="pc">' + (a ? 'lig.' : 'desl.') + (p && p.pend ? '…' : '') + '</span></button>';
   }
   cal += '</div>';
   const nav = '<div class="ctrl"><button type="button" class="btn" data-dact="calmes" data-v="-1">‹</button><b style="text-transform:capitalize;min-width:150px;text-align:center">' + esc(nomeMes) + '</b><button type="button" class="btn" data-dact="calmes" data-v="1">›</button><span class="help">' + num(nOff) + ' dias com prazo desligado neste mês</span></div>';
@@ -2497,6 +2543,47 @@ if (window.claude && window.claude.use) {
     try { db.collection('observacoes').onSnapshot(sn => { S.obs = (sn.docs || []).map(x => Object.assign({}, typeof x.data === 'function' ? x.data() : x.data, { id: x.id })); S.obsPronto = true; if (view !== 'observacoes') return; const ae = document.activeElement; if (ae && ae.closest && ae.closest('[data-of]')) atualizarObs(); else render(); }, () => { S.obsPronto = true; atualizarObs(); }); } catch (e) { S.obsPronto = true; } });
 }
 $('#btnSair') && $('#btnSair').addEventListener('click', () => { window.Portal.sb.auth.signOut().finally(() => { location.href = '../'; }); });
+})();
+</script>
+<script>
+/* celular: deixa os cartões das tabelas mais compactos e encurta listas longas (mostrar mais) */
+(function(){
+  const CAB = /^(consultora|nome|contato|produto|negócio|negocio|formulário|formulario|campanha|lead|pessoa|dia|quando|hora)$/i;
+  const VER = {}; const PASSO = 10;
+  const mq = matchMedia('(max-width:640px)');
+  function ajustar(){
+    const box = document.getElementById('conteudo'); if(!box) return;
+    box.querySelectorAll('.mais-w').forEach(b => b.remove());
+    box.querySelectorAll('tr.mais-oc').forEach(tr => tr.classList.remove('mais-oc'));
+    if(!mq.matches) return;
+    box.querySelectorAll('table.cartoes').forEach(t => {
+      t.querySelectorAll(':scope > tbody > tr').forEach(tr => {
+        const tds = [...tr.children];
+        tds.forEach((td, i) => {
+          const tx = td.textContent.replace(/\s+/g, ' ').trim();
+          td.classList.toggle('vz', !td.querySelector('button,input,select,a') && (tx === '' || tx === '—'));
+          td.classList.toggle('cab', i === 0 && CAB.test(td.getAttribute('data-label') || ''));
+          td.classList.toggle('lg', i > 0 && tx.length > 26 || !!td.querySelector('.dtxt,textarea'));
+        });
+      });
+      const rows = [...t.querySelectorAll(':scope > tbody > tr')];
+      if(rows.length <= PASSO + 3) return;
+      const pn = t.closest('.panel'); const k = (pn && pn.querySelector('h3') ? pn.querySelector('h3').textContent : '') + '|' + location.hash;
+      const n = Math.max(PASSO, VER[k] || PASSO);
+      if(n >= rows.length) return;
+      rows.slice(n).forEach(tr => tr.classList.add('mais-oc'));
+      const w = document.createElement('div'); w.className = 'mais-w';
+      const resto = rows.length - n;
+      w.innerHTML = '<button type="button" class="btn">Mostrar mais ' + Math.min(20, resto) + ' (faltam ' + resto + ' de ' + rows.length + ')</button>';
+      w.firstChild.onclick = () => { VER[k] = n + 20; ajustar(); };
+      (t.closest('.tbl') || t).after(w);
+    });
+  }
+  let pend = false;
+  const agendar = () => { if(pend) return; pend = true; setTimeout(() => { pend = false; obs.disconnect(); ajustar(); ligar(); }, 30); };
+  const obs = new MutationObserver(agendar);
+  function ligar(){ const box = document.getElementById('conteudo'); if(box) obs.observe(box, {childList: true, subtree: true}); }
+  ligar(); mq.addEventListener('change', agendar); agendar();
 })();
 </script>
 </body>
