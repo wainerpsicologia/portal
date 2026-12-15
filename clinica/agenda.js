@@ -133,21 +133,34 @@ const legenda = () => '<div class="leg-st">' + [["hora", "st-ag", "Agendada"], [
     .map(([i, c, t]) => '<span class="leg-i"><span class="ag-st ' + c + '">' + ic(i) + '</span>' + t + '</span>').join("")
   + '<span class="leg-i">' + ic("online") + 'online</span><span class="leg-i">' + ic("repetir") + 'repete toda semana</span><span class="leg-i"><span class="leg-disp"></span>horário de atendimento</span><span class="leg-i"><span class="leg-bloq"></span>fechado</span></div>';
 
+/* ---------- quem aparece na "Minha agenda" ----------
+   O psicólogo vê a própria. Quem tem agenda ou cadastros (recepção, supervisão, testes) pode escolher "Ver como" qualquer profissional. */
+const podeVerComo = () => CL.pode.agenda || CL.pode.cad;
+let verComo = null; try{ verComo = sessionStorage.getItem("clin_ver_como"); }catch(_){}
+const euMinha = () => {
+  if(podeVerComo()){ const p = verComo && CL.cad.pros.find(x => x.id === verComo); if(p) return p; if(CL.euPro) return CL.euPro; return CL.prosAtivos()[0] || null; }
+  return CL.euPro;
+};
+CL.euMinha = euMinha;
+
 /* ---------- tela: agenda (todos ou só o meu) ---------- */
 async function telaAgenda(el, minha){
-  if(minha && !CL.euPro){ el.innerHTML = '<h1>Minha agenda</h1><div class="empty">Seu e-mail de login (' + esc(CL.eu.email) + ') não está ligado a nenhum profissional da clínica. Peça para a recepção preencher o "E-mail de login no portal" no seu cadastro em Cadastros e configurações › Profissionais.</div>'; return; }
+  const eu = minha ? euMinha() : null;
+  if(minha && !eu){ el.innerHTML = '<h1>Minha agenda</h1><div class="empty">Seu e-mail de login (' + esc(CL.eu.email) + ') não está ligado a nenhum profissional da clínica. Peça para a recepção preencher o "E-mail de login no portal" no seu cadastro em Cadastros e configurações › Profissionais.</div>'; return; }
   const ativos = CL.prosAtivos();
-  const selPros = minha ? [CL.euPro.id] : (A.pros && A.pros.length ? A.pros : ativos.map(p => p.id));
+  const selPros = minha ? [eu.id] : (A.pros && A.pros.length ? A.pros : ativos.map(p => p.id));
   const de = A.modo === "dia" ? A.data : CL.segunda(A.data), ate = A.modo === "dia" ? A.data : CL.addDias(de, 6);
-  const [evs, bl, visoes, dispR] = await Promise.all([sessoes(de, ate, minha ? [CL.euPro.id] : (A.pros && A.pros.length ? A.pros : null)), bloqueios(de, ate), barraVisoes(A.modo, minha),
+  const [evs, bl, visoes, dispR] = await Promise.all([sessoes(de, ate, minha ? [eu.id] : (A.pros && A.pros.length ? A.pros : null)), bloqueios(de, ate), barraVisoes(A.modo, minha),
     sb.from("clin_disponibilidade").select("profissional_id,dia_semana,inicio,fim").eq("ativa", true).in("profissional_id", selPros)]);
   const disp = dispR.data || [];
   const dispDo = (pro, data) => pro ? disp.filter(x => x.profissional_id === pro && Number(x.dia_semana) === CL.dt(data).getDay()).map(x => [CL.min(x.inicio), CL.min(x.fim)]) : [];
   const vivos = evs.filter(s => s.status !== "Desmarcado");
   const titulo = A.modo === "dia" ? CL.DIAS[CL.dt(A.data).getDay()] + ", " + CL.fd(A.data) : "Semana de " + CL.fdc(de) + " a " + CL.fdc(ate);
   let h = '<div class="topo"><h1>' + (minha ? "Minha agenda" : "Agenda da clínica") + '</h1>'
-    + '<div class="acoes-l">' + (minha ? '<button class="btn btn-ic" type="button" data-pro-ficha="' + esc(CL.euPro.id) + '" data-aba="horarios">' + ic("hora") + 'Meus horários</button><button class="btn btn-ic" type="button" data-fechar-horario="' + esc(CL.euPro.id) + '">' + ic("desm") + 'Fechar horário</button><button class="btn btn-ic ghost" type="button" data-pro-ficha="' + esc(CL.euPro.id) + '">' + ic("pro") + 'Meu perfil</button>' : '')
+    + '<div class="acoes-l">' + (minha ? '<button class="btn btn-ic" type="button" data-pro-ficha="' + esc(eu.id) + '" data-aba="horarios">' + ic("hora") + 'Meus horários</button><button class="btn btn-ic" type="button" data-fechar-horario="' + esc(eu.id) + '">' + ic("desm") + 'Fechar horário</button><button class="btn btn-ic ghost" type="button" data-pro-ficha="' + esc(eu.id) + '">' + ic("pro") + 'Meu perfil</button>' : '')
     + (CL.pode.agenda && !minha ? '<button class="btn primary btn-ic" type="button" data-nova-sessao="">' + ic("mais") + 'Marcar sessão</button>' : '') + '</div></div>'
+    + (minha && podeVerComo() ? '<div class="ver-como">' + ic("pac") + '<span>Ver como</span><select id="ag-ver-como" class="sel">' + CL.opts(CL.prosAtivos().map(p => [p.id, p.nome]), eu.id) + '</select>'
+      + '<small>Você está vendo a "Minha agenda" de ' + esc(CL.curto(eu.nome)) + ', como ' + (eu === CL.euPro ? "você vê" : "esse profissional vê ao entrar no portal") + '.</small></div>' : '')
     + visoes
     + '<div class="ag-barra"><div class="ag-nav"><button type="button" class="btn btn-ic" data-ag-mover="-1" aria-label="Anterior">' + ic("esq") + '</button><button type="button" class="btn" data-ag-hoje>Hoje</button><button type="button" class="btn btn-ic" data-ag-mover="1" aria-label="Próximo">' + ic("dir") + '</button>'
     + '<input type="date" class="sel" id="ag-data" value="' + A.data + '"><b class="ag-tit">' + esc(titulo) + '</b></div></div>';
@@ -212,7 +225,7 @@ CL.fichaSessao = async id => {
   const {data: s, error} = await sb.from("clin_sessoes").select(SEL).eq("id", id).maybeSingle();
   if(error || !s){ alert("Não encontrei a sessão: " + CL.erro(error)); return; }
   CL._sessao = s;
-  const meu = CL.euPro && s.profissional_id === CL.euPro.id;
+  const meu = (CL.euPro && s.profissional_id === CL.euPro.id) || (CL.rota().r === "minha" && euMinha() && euMinha().id === s.profissional_id);
   const podeSt = CL.pode.agenda || (CL.pode.minha && meu);
   let mov = [];
   if(CL.pode.agenda || CL.pode.fin || CL.pode.pacientes){ const r = await sb.from("clin_movimentacoes").select("*").eq("sessao_id", id).order("em", {ascending: false}).limit(30); mov = r.data || []; }
@@ -428,9 +441,9 @@ document.addEventListener("click", async e => {
   }
   const ev = t.closest(".ag-ev"); if(ev){ CL.fichaSessao(ev.dataset.sessao); return; }
   const col = t.closest(".ag-col");
-  if(col && !t.closest(".ag-bloq") && CL.rota().r === "minha" && CL.euPro){
+  if(col && !t.closest(".ag-bloq") && CL.rota().r === "minha" && euMinha()){
     const r = col.getBoundingClientRect(), mm = Math.floor(((e.clientY - r.top) / PXMIN + HI()) / 30) * 30;
-    CL.formFechar(CL.euPro.id, {data: col.dataset.slotData, hora: CL.hhmm(Math.max(HI(), Math.min(HF() - 30, mm)))}); return;
+    CL.formFechar(euMinha().id, {data: col.dataset.slotData, hora: CL.hhmm(Math.max(HI(), Math.min(HF() - 30, mm)))}); return;
   }
   const fh = t.closest("[data-fechar-horario]"); if(fh){ CL.formFechar(fh.dataset.fecharHorario, {data: fh.dataset.data || A.data, hora: fh.dataset.hora || ""}); return; }
   if(col && !t.closest(".ag-bloq") && CL.pode.agenda && CL.rota().r === "agenda"){
@@ -477,6 +490,7 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("change", e => {
   if(e.target.id === "ag-data" && e.target.value){ A.data = e.target.value; CL.render(); return; }
+  if(e.target.id === "ag-ver-como"){ verComo = e.target.value; try{ sessionStorage.setItem("clin_ver_como", verComo); }catch(_){} CL.render(); return; }
   const l = e.target.closest("[data-l]"); if(l){ A.lista[l.dataset.l] = l.value; A.lista.sel.clear(); CL.render(); }
 });
 })();

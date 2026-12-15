@@ -358,3 +358,10 @@ a.btn-zap.small{padding:5px 10px}
 .sd-x:hover{background:var(--critico-suave);color:var(--critico-texto)}
 .fech-h{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
 #f-fech .opc-curta{margin-top:10px}
+
+/* "Ver como" na Minha agenda (recepção, supervisão e testes) */
+.ver-como{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;border:1px dashed var(--cl-borda);border-radius:14px;padding:8px 12px;margin:8px 0 2px;background:var(--superficie)}
+.ver-como>span{font-weight:800;font-size:13px}
+.ver-como .ic{color:var(--cl-neutro)}
+.ver-como select{max-width:280px}
+.ver-como small{flex:1 1 260px;color:var(--texto-suave);font-size:12.5px}
