@@ -483,7 +483,7 @@ if(document.readyState === "loading") document.addEventListener("DOMContentLoade
 else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, subtree: true}); }
 
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
-(function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612152000"); s.defer = true; document.head.appendChild(s); })();
+(function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612152400"); s.defer = true; document.head.appendChild(s); })();
 
 window.Portal = {sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();

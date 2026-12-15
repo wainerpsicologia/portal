@@ -400,15 +400,18 @@ async function conferirPush(){
   if(!pushSuportado() || Notification.permission !== "granted") return;
   const r = await registrarSW(); if(!r) return;
   try{
-    const s = await r.pushManager.getSubscription();
-    if(s){ PUSH_ATIVO = true; const j = s.toJSON(); sb.rpc("portal_push_registrar", {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_agente: navigator.userAgent}); }
+    let s = await r.pushManager.getSubscription();
+    // permissão já dada: inscreve sozinho, sem perguntar de novo
+    if(!s){ await navigator.serviceWorker.ready; s = await r.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64(CFG.vapidPublica)}); }
+    if(s){ PUSH_ATIVO = true; const j = s.toJSON(); await sb.rpc("portal_push_registrar", {p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_agente: navigator.userAgent}); marcarOferta("feito"); }
   }catch(_){}
 }
 async function ativarPush(){
   PUSH_ERRO = "";
   try{
     if(!pushSuportado()) throw new Error(ehIOS() && !instalado() ? "No iPhone, instale o app primeiro (Compartilhar › Adicionar à Tela de Início)." : "Este navegador não recebe notificações.");
-    const perm = await Notification.requestPermission();
+    const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+    marcarOferta(perm === "granted" ? "feito" : "recusado");
     if(perm !== "granted") throw new Error("As notificações estão bloqueadas para o portal. Libere nas configurações do navegador e tente de novo.");
     const r = await registrarSW(); if(!r) throw new Error("Não consegui preparar o app neste navegador.");
     await navigator.serviceWorker.ready;
@@ -420,7 +423,6 @@ async function ativarPush(){
     PUSH_ATIVO = true;
     await sb.rpc("portal_push_testar");
     toast("Notificações ativadas", "Um aviso de teste chega neste aparelho em alguns segundos.");
-    try{ localStorage.setItem("portal-push-oferta", "feito"); }catch(_){}
   }catch(err){ PUSH_ERRO = err.message || String(err); }
   redesenharPush();
 }
@@ -432,7 +434,7 @@ function htmlPush(){
   let h = "";
   if(!PUSH_ATIVO){
     if(ehIOS() && !instalado()) h += '<div class="av-push">' + IC.cel + '<div class="av-tx"><b>Receba os avisos no iPhone</b>No Safari, toque em Compartilhar › "Adicionar à Tela de Início" e abra o portal pelo ícone Wainer. Depois ative as notificações aqui.</div></div>';
-    else if(pushSuportado() && Notification.permission !== "denied") h += '<div class="av-push">' + IC.sino + '<div class="av-tx"><b>Avisos com o portal fechado</b>Mensagens e notificações neste ' + (celular() ? "celular" : "computador") + ', com som.</div><button type="button" class="av-btn pri" data-ac="push">Ativar</button></div>';
+    else if(pushSuportado() && Notification.permission === "default" && ofertaVista() !== "recusado") h += '<div class="av-push">' + IC.sino + '<div class="av-tx"><b>Avisos com o portal fechado</b>Mensagens e notificações neste ' + (celular() ? "celular" : "computador") + ', com som.</div><button type="button" class="av-btn pri" data-ac="push">Ativar</button></div>';
   }
   if(INSTALAR && !instalado()) h += '<div class="av-push">' + IC.cel + '<div class="av-tx"><b>Instale o Portal Wainer</b>Ícone na tela inicial e abre como app.</div><button type="button" class="av-btn pri" data-ac="instalar">Instalar</button></div>';
   if(PUSH_ERRO) h += '<p class="av-err">' + esc(PUSH_ERRO) + '</p>';
@@ -452,16 +454,18 @@ async function acaoPush(a){
   if(a === "instalar" && INSTALAR){ INSTALAR.prompt(); const r = await INSTALAR.userChoice.catch(() => null); INSTALAR = null; if(r && r.outcome === "accepted") toast("Portal instalado", "Procure o ícone Wainer na tela inicial."); redesenharPush(); }
 }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALAR = e; redesenharPush(); });
+function ofertaVista(){ try{ return localStorage.getItem("portal-push-oferta"); }catch(_){ return null; } }
+function marcarOferta(v){ try{ localStorage.setItem("portal-push-oferta", v); }catch(_){} }
 function ofertaPush(){
-  // uma vez por aparelho: convida a ativar os avisos
-  let v = null; try{ v = localStorage.getItem("portal-push-oferta"); }catch(_){}
-  if(v || PUSH_ATIVO || !pushSuportado() || Notification.permission === "denied") return;
+  // uma única vez por aparelho, e só se o navegador ainda não perguntou
+  if(ofertaVista() || PUSH_ATIVO || !pushSuportado() || Notification.permission !== "default") return;
   setTimeout(() => {
-    if(PUSH_ATIVO) return;
+    if(PUSH_ATIVO || ofertaVista() || Notification.permission !== "default" || document.querySelector(".av-toast.oferta")) return;
+    marcarOferta("mostrada");
     const t = document.createElement("div"); t.className = "av-toast oferta"; t.style.cursor = "default";
     t.innerHTML = '<b>Receber mensagens e notificações do portal ' + (celular() ? "no celular" : "neste computador") + '?</b>Avisa com som, mesmo com o portal fechado.<div class="av-bar" style="margin-top:8px"><span class="av-sp"></span><button type="button" class="av-btn">Agora não</button><button type="button" class="av-btn pri">Ativar</button></div>';
     const [nao, sim] = t.querySelectorAll("button");
-    nao.onclick = () => { t.remove(); try{ localStorage.setItem("portal-push-oferta", "depois"); }catch(_){} };
+    nao.onclick = () => { t.remove(); marcarOferta("recusado"); };
     sim.onclick = () => { t.remove(); ativarPush(); };
     document.body.appendChild(t);
   }, 4000);
