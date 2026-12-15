@@ -154,7 +154,7 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=202612141550"></script>
-<script src="portal.js?v=202612141550"></script>
+<script src="portal.js?v=202612151915"></script>
 <script>
 (function(){
 "use strict";
@@ -440,6 +440,7 @@ async function enter(session){
   if(volta && /^(academico|config|marketing|integracoes|cora)\//.test(volta)){ location.replace(volta); return; }
   try{ ME = await P.eu(); }catch(e){ ME = null; }
   show("home"); render();
+  if(!document.querySelector("#v-home .pt-ferr")) P.ferramentas({mount: document.querySelector("#v-home .topbar"), base: "", eu: ME});
 }
 $("f-login").addEventListener("submit", async e => {
   e.preventDefault();

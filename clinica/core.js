@@ -147,6 +147,13 @@ CL.iniciar = async () => {
   CL.pode = {agenda: P.tem(perms, "clinica.agenda"), minha: P.tem(perms, "clinica.minha_agenda"), pacientes: P.tem(perms, "clinica.pacientes"), fin: P.tem(perms, "clinica.financeiro"), cad: P.tem(perms, "clinica.cadastros")};
   CL.pode.verPaciente = CL.pode.agenda || CL.pode.pacientes || CL.pode.fin;
   CL.pode.editarPaciente = CL.pode.verPaciente;
+  /* busca rápida do portal (Ctrl K): pacientes por nome, código ou CPF */
+  if(CL.pode.verPaciente && P.busca) P.busca.fonte({grupo: "Pacientes", ic: "user", min: 2, buscar: async q => {
+    const t = q.replace(/[%,()*]/g, " ").trim(), dig = t.replace(/\D/g, "");
+    const f = ["nome.ilike.%" + t + "%", "id.ilike.%" + t + "%"]; if(dig.length >= 3) f.push("cpf.ilike.%" + dig + "%");
+    const {data} = await sb.from("clin_pacientes").select("id,nome,status").or(f.join(",")).order("nome").limit(8);
+    return (data || []).map(p => ({t: p.nome, sub: [p.status, p.id].filter(Boolean).join(" · "), go: () => CL.fichaPaciente(p.id)}));
+  }});
   if(!Object.values(CL.pode).some(Boolean)){
     P.shell({base: "../", eu: CL.eu, setor: "clinica"});
     $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui a Clínica. Peça a liberação a um supervisor em Configurações gerais.</p>'; return;

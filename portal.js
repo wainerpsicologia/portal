@@ -25,8 +25,27 @@ const IC = {
   out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>',
   cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>',
   clinica: '<path d="M12 20s-7-4.4-9.2-8.6A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 9.2 5.2C19 15.6 12 20 12 20z"/><path d="M8 12h2l1.2-2.5 1.6 5 1.2-2.5h2"/>',
-  soon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+  soon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  busca: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  lua: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  sol: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  seta: '<path d="M7 17L17 7M9 7h8v8"/>'
 };
+
+/* ---------- tema claro/escuro: um só para o portal inteiro ----------
+   Vale para todas as páginas, inclusive as que tinham botão próprio (Marketing, Acadêmico, Caixa e Contas a Receber). */
+const TEMA_CHAVES = ["portal-tema", "wainerlist-mode", "mkt-tema", "wainer-acad-theme"];
+function temaSalvo(){ try{ for(const k of TEMA_CHAVES){ const v = localStorage.getItem(k); if(v === "dark" || v === "light") return v; } }catch(_){} return null; }
+function temaAtual(){ return document.documentElement.getAttribute("data-theme") || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); }
+function temaAplicar(t, salvar){
+  const h = document.documentElement; h.setAttribute("data-theme", t); if(h.hasAttribute("data-mode")) h.setAttribute("data-mode", t);
+  if(salvar) try{ TEMA_CHAVES.forEach(k => localStorage.setItem(k, t)); }catch(_){}
+  document.querySelectorAll("[data-pt-tema]").forEach(b => { const e = t === "dark"; b.innerHTML = icon(e ? "sol" : "lua"); b.title = e ? "Modo claro" : "Modo escuro"; b.setAttribute("aria-label", e ? "Voltar ao modo claro" : "Ativar modo escuro"); });
+  window.dispatchEvent(new CustomEvent("portal-tema", {detail: t}));
+}
+(function(){ const t = temaSalvo(); if(t){ document.documentElement.setAttribute("data-theme", t); try{ TEMA_CHAVES.forEach(k => localStorage.setItem(k, t)); }catch(_){} } })();
+function temaAlternar(){ temaAplicar(temaAtual() === "dark" ? "light" : "dark", true); }
 const icon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (IC[k] || IC.soon) + '</svg>';
 
 /* Para adicionar uma página nova: inclua em "paginas" do setor com id "setor.pagina". */
@@ -204,6 +223,7 @@ function shell(o){
   const tb = document.createElement("div"); tb.className = "topbar";
   tb.innerHTML = '<button type="button" id="shell-menu" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Portal Wainer</b>';
   cont.prepend(tb);
+  ferramentas({mount: tb, base, eu: o.eu});
   const side = document.createElement("aside"); side.className = "side"; side.id = "shell-side"; side.setAttribute("aria-label", "Menu do portal");
   const eu = o.eu || {};
   side.innerHTML = '<a class="marca" href="' + base + '"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>Portal</b></span></a>'
@@ -223,6 +243,217 @@ function shellAtualizar(mud){
   const n = document.getElementById("shell-nav"); if(n) n.innerHTML = navSetorHtml(SHELL);
 }
 
+
+/* ---------- barra de ferramentas: Buscar (Ctrl K), notificações e modo escuro ----------
+   Portal.ferramentas({mount, base, eu}) coloca os três botões em mount. O shell já chama sozinho.
+   Portal.busca.fonte({grupo, min, buscar(q) → lista ou Promise}) acrescenta resultados da página (ex.: pacientes na Clínica).
+   Cada resultado: {t: título, sub, ic, href ou go()}. */
+const FERR = {base: "", eu: null, fontes: [], montado: false, avisos: [], aberto: false};
+const nrm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
+const CSS_FERR = `
+.pt-ferr{display:flex;align-items:center;gap:10px;margin-left:auto}
+.pt-ferr button{font:inherit;cursor:pointer}
+.pt-busca{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px 0 14px;border-radius:14px;border:1px solid var(--linha);background:var(--superficie);color:var(--texto);font-weight:700;font-size:14.5px}
+.pt-busca svg{width:17px;height:17px}
+.pt-busca kbd,.pt-cmd kbd{font:700 11.5px/1 inherit;font-family:inherit;padding:5px 7px;border-radius:7px;background:var(--superficie-2);border:1px solid var(--linha);color:var(--texto-suave)}
+.pt-ib{position:relative;width:40px;height:40px;display:grid;place-items:center;border-radius:14px;border:1px solid var(--linha);background:var(--superficie);color:var(--texto);padding:0}
+.pt-ib svg{width:18px;height:18px}
+.pt-busca:hover,.pt-ib:hover{border-color:var(--marca)}
+.pt-busca:focus-visible,.pt-ib:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
+.pt-bdg{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--critico);color:var(--superficie);font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 2px var(--fundo)}
+.pt-sino-w{position:relative}
+.pt-pop{position:absolute;right:0;top:calc(100% + 8px);width:min(390px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--superficie);color:var(--texto);border:1px solid var(--linha);border-radius:16px;box-shadow:0 18px 48px -18px rgba(0,0,0,.35);z-index:70;overflow:hidden;text-align:left}
+.pt-pop header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--linha)}
+.pt-pop header b{font-family:var(--display,inherit);font-size:15px}
+.pt-pop .pt-lk{border:0;background:none;color:var(--marca);font-weight:700;font-size:13px;padding:4px}
+.pt-pop .pt-l{overflow:auto;padding:6px}
+.pt-av{display:flex;gap:10px;padding:10px;border-radius:12px;align-items:flex-start}
+.pt-av:hover{background:var(--superficie-2)}
+.pt-av .pt-dot{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none;background:var(--marca)}
+.pt-av.lida .pt-dot{background:transparent}
+.pt-av.lida{color:var(--texto-suave)}
+.pt-av .pt-tx{flex:1;min-width:0}
+.pt-av b{display:block;font-size:14px;overflow-wrap:anywhere}
+.pt-av p{margin:3px 0 0;font-size:13px;color:var(--texto-suave);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pt-av small{display:block;margin-top:4px;font-size:12px;color:var(--texto-suave)}
+.pt-av a{color:var(--marca);font-weight:700;text-decoration:none}
+.pt-av .pt-ok{flex:none;width:30px;height:30px;border-radius:9px;border:1px solid var(--linha);background:var(--superficie);color:var(--texto-suave);display:grid;place-items:center;padding:0}
+.pt-av .pt-ok svg{width:15px;height:15px}
+.pt-av .pt-ok:hover{color:var(--marca);border-color:var(--marca)}
+.pt-vazio{padding:26px 16px;text-align:center;color:var(--texto-suave);font-size:14px}
+.pt-pop footer{padding:10px 16px;border-top:1px solid var(--linha);font-size:12.5px;color:var(--texto-suave)}
+.pt-cmd{border:0;padding:0;width:min(640px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 80px));margin:10vh auto auto;border-radius:18px;background:var(--superficie);color:var(--texto);box-shadow:0 30px 80px -20px rgba(0,0,0,.45);overflow:hidden}
+.pt-cmd[open]{display:flex;flex-direction:column}
+.pt-cmd::backdrop{background:rgba(4,20,30,.45)}
+.pt-cmd .pt-in{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--linha)}
+.pt-cmd .pt-in svg{width:19px;height:19px;color:var(--texto-suave);flex:none}
+.pt-cmd input{flex:1;min-width:0;border:0!important;outline:0!important;box-shadow:none!important;background:none!important;height:auto;color:var(--texto);font:inherit;font-size:16px;padding:4px 0}
+.pt-cmd .pt-res{overflow:auto;padding:6px 8px 10px}
+.pt-cmd .pt-g{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--texto-suave);padding:12px 10px 5px}
+.pt-cmd .pt-i{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:var(--texto);text-align:left;padding:9px 10px;border-radius:11px;font:inherit}
+.pt-cmd .pt-i[aria-selected="true"]{background:var(--superficie-2);box-shadow:inset 3px 0 0 var(--marca)}
+.pt-cmd .pt-i .pt-ic{width:32px;height:32px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--superficie-2);color:var(--texto-suave)}
+.pt-cmd .pt-i[aria-selected="true"] .pt-ic{background:var(--superficie);color:var(--marca)}
+.pt-cmd .pt-i .pt-ic svg{width:17px;height:17px}
+.pt-cmd .pt-i .pt-t{flex:1;min-width:0;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-cmd .pt-i .pt-s{font-size:12.5px;color:var(--texto-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.pt-cmd .pt-nada{padding:22px 12px;color:var(--texto-suave);text-align:center}
+.pt-cmd footer{display:flex;gap:16px;padding:10px 16px;border-top:1px solid var(--linha);font-size:12px;color:var(--texto-suave)}
+.pt-cmd footer kbd{margin-right:4px}
+@media (min-width:901px){
+  .conteudo > .topbar.pt-tem{display:flex;align-items:center;padding:16px clamp(16px,3.5vw,44px) 0;background:none;color:var(--texto)}
+  .conteudo > .topbar.pt-tem > button:not(.pt-ib):not(.pt-busca),.conteudo > .topbar.pt-tem > b{display:none}
+  .conteudo > .topbar.pt-tem + main{padding-top:10px}
+}
+@media (max-width:900px){
+  .topbar .pt-ferr{gap:8px}
+  .topbar .pt-busca{width:38px;height:38px;padding:0;justify-content:center;border-radius:10px;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit}
+  .topbar .pt-busca span,.topbar .pt-busca kbd{display:none}
+  .topbar .pt-ib{width:38px;height:38px;border-radius:10px;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit}
+  .pt-busca span,.pt-busca kbd{display:none}
+  .pt-busca{width:40px;padding:0;justify-content:center}
+  .pt-pop{position:fixed;left:12px;right:12px;top:62px;width:auto}
+  .topbar .pt-pop .pt-lk{width:auto;height:auto;border:0;background:none;color:var(--marca);white-space:nowrap}
+  .topbar .pt-pop .pt-ok{width:30px;height:30px;border:1px solid var(--linha);background:var(--superficie);color:var(--texto-suave);border-radius:9px}
+  .pt-cmd{margin-top:12px}
+}`;
+function ferrCss(){ if(document.getElementById("pt-ferr-css")) return; const st = document.createElement("style"); st.id = "pt-ferr-css"; st.textContent = CSS_FERR; document.head.appendChild(st); }
+
+function ir(href){ if(/^https?:/i.test(href)){ window.open(href, "_blank", "noopener"); return; } location.href = href; }
+function itensFixos(){
+  const base = FERR.base, eu = FERR.eu || {}, perms = (eu.ativo && eu.permissoes) || [], l = [];
+  l.push({g: "Ir para", t: "Início", sub: "Meu início no portal", ic: "home", href: base || "./"});
+  if(SHELL && SHELL.sub) SHELL.sub.forEach(x => l.push({g: "Nesta página", t: x.nome, ic: "chart", href: x.href}));
+  setoresVisiveis(perms).forEach(s => {
+    const pags = paginasVisiveis(perms, s);
+    pags.forEach(p => l.push({g: "Páginas", t: p.nome, sub: s.nome, kw: p.desc + " " + s.nome, ic: p.icon || "chart", href: base + p.href}));
+    if(pags.length) l.push({g: "Setores", t: s.nome, sub: pags.length + (pags.length > 1 ? " páginas" : " página"), kw: s.desc, ic: s.id, href: base + "#" + s.id, so: true});
+  });
+  if(tem(perms, "config")) l.push({g: "Páginas", t: CONFIG_PERM.nome, sub: "Administração", kw: CONFIG_PERM.desc + " usuários grupos permissões documentação", ic: "config", href: base + "config/"});
+  const esc2 = temaAtual() === "dark";
+  l.push({g: "Ações", t: esc2 ? "Voltar ao modo claro" : "Ativar modo escuro", kw: "tema escuro claro dark noturno", ic: esc2 ? "sol" : "lua", go: temaAlternar, so: true});
+  l.push({g: "Ações", t: "Ver notificações", kw: "avisos sino", ic: "bell", go: () => sinoAbrir(true), so: true});
+  l.push({g: "Ações", t: "Sair do portal", kw: "logout desconectar", ic: "out", go: async () => { await sb.auth.signOut(); location.href = base || "./"; }, so: true});
+  return l;
+}
+let CMD = null;
+function cmdMontar(){
+  if(CMD) return CMD;
+  const d = document.createElement("dialog"); d.className = "pt-cmd"; d.setAttribute("aria-label", "Busca rápida");
+  d.innerHTML = '<div class="pt-in">' + icon("busca") + '<input type="text" placeholder="Buscar páginas, setores e ações" aria-label="Buscar" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="pt-res" role="listbox"></div><footer><span><kbd>↑</kbd><kbd>↓</kbd>navegar</span><span><kbd>Enter</kbd>abrir</span><span><kbd>Esc</kbd>fechar</span></footer>';
+  document.body.appendChild(d);
+  const q = d.querySelector("input"), L = d.querySelector(".pt-res");
+  let cur = [], sel = 0, extra = [], vez = 0, tmr = null;
+  const pinta = () => {
+    const s = nrm(q.value.trim()), ws = s.split(/\s+/).filter(Boolean);
+    const palavras = it => nrm(it.t + " " + (it.sub || "") + " " + (it.kw || "") + " " + it.g).split(/[^a-z0-9]+/).filter(Boolean);
+    const fixos = itensFixos().filter(it => { if(!ws.length) return !it.so; const p = palavras(it); return ws.every(w => p.some(x => x.startsWith(w))); });
+    if(ws.length) fixos.sort((a, b) => (nrm(a.t).startsWith(s) ? 0 : 1) - (nrm(b.t).startsWith(s) ? 0 : 1));
+    cur = extra.concat(fixos).slice(0, 60); sel = Math.min(sel, Math.max(0, cur.length - 1));
+    if(!cur.length){ L.innerHTML = '<div class="pt-nada">' + (FERR.buscando ? "Procurando…" : 'Nada encontrado para "' + esc(q.value) + '".') + '</div>'; return; }
+    let g = null, h = "";
+    cur.forEach((it, i) => { if(it.g !== g){ g = it.g; h += '<div class="pt-g">' + esc(g) + '</div>'; }
+      h += '<button type="button" class="pt-i" role="option" data-i="' + i + '" aria-selected="' + (i === sel) + '"><span class="pt-ic">' + icon(it.ic) + '</span><span class="pt-t">' + esc(it.t) + '</span>' + (it.sub ? '<span class="pt-s">' + esc(it.sub) + '</span>' : '') + '</button>'; });
+    if(FERR.buscando) h += '<div class="pt-nada">Procurando…</div>';
+    L.innerHTML = h;
+  };
+  const marca = () => L.querySelectorAll(".pt-i").forEach((b, i) => { b.setAttribute("aria-selected", String(i === sel)); if(i === sel) b.scrollIntoView({block: "nearest"}); });
+  const fecha = () => { try{ d.close(); }catch(_){ d.removeAttribute("open"); } };
+  const roda = i => { const it = cur[i]; if(!it) return; fecha(); setTimeout(() => { if(it.go) it.go(); else if(it.href) ir(it.href); }, 20); };
+  const buscarFontes = () => {
+    const termo = q.value.trim(), minha = ++vez; extra = [];
+    const fs = FERR.fontes.filter(f => termo.length >= (f.min || 2));
+    if(!fs.length){ FERR.buscando = false; pinta(); return; }
+    FERR.buscando = true; pinta();
+    Promise.all(fs.map(f => Promise.resolve().then(() => f.buscar(termo)).then(r => (r || []).map(x => Object.assign({g: f.grupo, ic: f.ic || "user"}, x))).catch(e => { console.error(e); return []; })))
+      .then(rs => { if(minha !== vez) return; extra = rs.flat(); FERR.buscando = false; sel = 0; pinta(); });
+  };
+  q.addEventListener("input", () => { sel = 0; extra = []; clearTimeout(tmr); FERR.buscando = FERR.fontes.some(f => q.value.trim().length >= (f.min || 2)); pinta(); tmr = setTimeout(buscarFontes, 250); });
+  q.addEventListener("keydown", e => {
+    if(e.key === "ArrowDown"){ e.preventDefault(); sel = Math.min(cur.length - 1, sel + 1); marca(); }
+    else if(e.key === "ArrowUp"){ e.preventDefault(); sel = Math.max(0, sel - 1); marca(); }
+    else if(e.key === "Enter"){ e.preventDefault(); roda(sel); }
+  });
+  L.addEventListener("click", e => { const b = e.target.closest(".pt-i"); if(b) roda(+b.dataset.i); });
+  L.addEventListener("mousemove", e => { const b = e.target.closest(".pt-i"); if(b && +b.dataset.i !== sel){ sel = +b.dataset.i; marca(); } });
+  d.addEventListener("click", e => { if(e.target === d) fecha(); });
+  CMD = {abrir(){ if(d.open) return; q.value = ""; sel = 0; extra = []; FERR.buscando = false; pinta(); try{ d.showModal(); }catch(_){ d.setAttribute("open", ""); } q.focus(); }, fechar: fecha, d};
+  return CMD;
+}
+function buscaAbrir(){ cmdMontar().abrir(); }
+
+/* notificações: avisos do CORA da própria pessoa (tabela notificacoes) */
+const quando = s => { const d = new Date(s), m = (Date.now() - d) / 60000; if(m < 1) return "agora"; if(m < 60) return "há " + Math.round(m) + " min"; if(m < 1440) return "há " + Math.round(m / 60) + " h"; return d.toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}); };
+function sinoPintar(){
+  const n = FERR.avisos.filter(a => !a.lida).length;
+  document.querySelectorAll("[data-pt-sino]").forEach(b => { const bd = b.querySelector(".pt-bdg"); bd.hidden = !n; bd.textContent = n >= 20 ? "20+" : n; b.setAttribute("aria-label", n ? "Notificações: " + n + (n > 1 ? " não lidas" : " não lida") : "Notificações"); });
+  const pop = document.querySelector(".pt-pop:not([hidden])"); if(!pop) return;
+  const l = FERR.avisos;
+  pop.innerHTML = '<header><b>Notificações</b>' + (n ? '<button type="button" class="pt-lk" data-pt-todas>Marcar todas como lidas</button>' : '') + '</header>'
+    + '<div class="pt-l">' + (FERR.erroAvisos ? '<div class="pt-vazio">Não consegui ler suas notificações.</div>' : !l.length ? '<div class="pt-vazio">Nenhuma notificação para você. Tudo em dia.</div>'
+    : l.map(a => '<div class="pt-av' + (a.lida ? ' lida' : '') + '"><span class="pt-dot"></span><div class="pt-tx"><b>' + esc(a.titulo || a.tipo || "Aviso") + '</b>' + (a.mensagem ? '<p>' + esc(a.mensagem) + '</p>' : '')
+      + '<small>' + esc([a.tipo, quando(a.criada_em)].filter(Boolean).join(" · ")) + (a.link ? ' · <a href="' + esc(a.link) + '" target="_blank" rel="noopener" data-pt-abrir="' + esc(a.id) + '">Abrir</a>' : '') + '</small></div>'
+      + (a.lida ? '' : '<button type="button" class="pt-ok" data-pt-lida="' + esc(a.id) + '" title="Marcar como lida" aria-label="Marcar como lida">' + icon("check") + '</button>') + '</div>').join("")) + '</div>'
+    + '<footer>Avisos do CORA e das automações enviados para ' + esc((FERR.eu && FERR.eu.email) || "você") + '.</footer>';
+}
+async function avisosCarregar(){
+  const {data, error} = await sb.rpc("portal_meus_avisos", {p_limite: 20});
+  FERR.erroAvisos = !!error; FERR.avisos = Array.isArray(data) ? data : []; sinoPintar();
+}
+async function avisoLido(id){
+  const a = FERR.avisos.find(x => x.id === id); if(!a || a.lida) return; a.lida = true; sinoPintar();
+  const {error} = await sb.rpc("portal_marcar_aviso_lido", {p_id: id}); if(error){ a.lida = false; sinoPintar(); }
+}
+async function avisosTodos(){
+  FERR.avisos.forEach(a => a.lida = true); sinoPintar();
+  const {error} = await sb.rpc("portal_marcar_avisos_lidos"); if(error) avisosCarregar();
+}
+function sinoAbrir(abrir){
+  const pop = document.querySelector(".pt-pop"); if(!pop) return;
+  const b = pop.parentNode.querySelector("[data-pt-sino]");
+  const vai = abrir == null ? pop.hidden : abrir;
+  document.querySelectorAll(".pt-pop").forEach(p => p.hidden = true); document.querySelectorAll("[data-pt-sino]").forEach(x => x.setAttribute("aria-expanded", "false"));
+  if(!vai) return;
+  pop.hidden = false; b.setAttribute("aria-expanded", "true"); sinoPintar(); avisosCarregar();
+}
+
+function ferramentas(o){
+  o = o || {}; ferrCss();
+  if(o.base != null) FERR.base = o.base; if(o.eu) FERR.eu = o.eu;
+  if(!FERR.eu) eu().then(u => { if(u) FERR.eu = u; }).catch(() => {});
+  const box = document.createElement("div"); box.className = "pt-ferr";
+  box.innerHTML = '<button type="button" class="pt-busca" data-pt-busca title="Busca rápida (' + (MAC ? "⌘ K" : "Ctrl K") + ')" aria-label="Buscar no portal">' + icon("busca") + '<span>Buscar</span><kbd>' + (MAC ? "⌘ K" : "Ctrl K") + '</kbd></button>'
+    + '<div class="pt-sino-w"><button type="button" class="pt-ib" data-pt-sino aria-haspopup="true" aria-expanded="false" title="Notificações" aria-label="Notificações">' + icon("bell") + '<span class="pt-bdg" hidden></span></button><div class="pt-pop" hidden></div></div>'
+    + '<button type="button" class="pt-ib" data-pt-tema></button>';
+  if(o.antes) o.mount.insertBefore(box, o.antes); else o.mount.appendChild(box);
+  if(o.mount.classList.contains("topbar")) o.mount.classList.add("pt-tem");
+  box.querySelector("[data-pt-busca]").onclick = e => { e.stopPropagation(); buscaAbrir(); };
+  box.querySelector("[data-pt-sino]").onclick = e => { e.stopPropagation(); sinoAbrir(); };
+  box.querySelector("[data-pt-tema]").onclick = e => { e.stopPropagation(); temaAlternar(); };
+  box.querySelector(".pt-pop").addEventListener("click", e => {
+    e.stopPropagation();
+    const l = e.target.closest("[data-pt-lida]"); if(l){ avisoLido(l.dataset.ptLida); return; }
+    const a = e.target.closest("[data-pt-abrir]"); if(a){ avisoLido(a.dataset.ptAbrir); return; }
+    if(e.target.closest("[data-pt-todas]")) avisosTodos();
+  });
+  const bt = box.querySelector("[data-pt-tema]"), esc3 = temaAtual() === "dark";
+  bt.innerHTML = icon(esc3 ? "sol" : "lua"); bt.title = esc3 ? "Modo claro" : "Modo escuro"; bt.setAttribute("aria-label", esc3 ? "Voltar ao modo claro" : "Ativar modo escuro");
+  if(!FERR.montado){
+    FERR.montado = true;
+    document.addEventListener("keydown", e => {
+      if((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")){ e.preventDefault(); const c = cmdMontar(); c.d.open ? c.fechar() : c.abrir(); }
+      else if(e.key === "Escape") sinoAbrir(false);
+    });
+    document.addEventListener("click", e => { if(!e.target.closest(".pt-sino-w")) sinoAbrir(false); });
+    avisosCarregar();
+    setInterval(() => { if(document.visibilityState === "visible") avisosCarregar(); }, 180000);
+    document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") avisosCarregar(); });
+  }
+  return box;
+}
+const busca = {fonte(f){ FERR.fontes.push(f); }, abrir: buscaAbrir};
+
 /* celular: tabelas com 4 colunas ou mais viram cartões (movel.css); cada célula ganha o nome da coluna */
 function cartoesTabelas(){
   document.querySelectorAll("table").forEach(t => {
@@ -241,5 +472,5 @@ const cartoesObs = new MutationObserver(() => { if(cartoesPend) return; cartoesP
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, subtree: true}); });
 else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, subtree: true}); }
 
-window.Portal = {sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml};
+window.Portal = {sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();
