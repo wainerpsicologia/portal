@@ -62,6 +62,8 @@ const SETORES = [
      desc:"Saldos dos bancos, contas a pagar, previsão, fechamento do mês pelo Omie e apresentação mensal."},
     {id:"financeiro.receber", nome:"Contas a Receber", href:"financeiro/receber/", icon:"note",
      desc:"Cobrança dos alunos: títulos vencidos do CORA (Sophia, Asaas e Pagar.me), fila, acordos, trancamentos e taxa de inadimplência."},
+    {id:"financeiro.titulos", nome:"Títulos a receber", href:"financeiro/titulos/", icon:"chart",
+     desc:"Todos os títulos em aberto, vencidos e a vencer: CORA (Sophia, Asaas, Pagar.me) e Omie das 4 empresas, por origem e por mês."},
     {id:"financeiro.caixa_admin", nome:"Administrar o Caixa Wainer", oculta:true,
      desc:"Dono do Caixa: equipe e módulos de cada pessoa, cópia de segurança e restauração."},
     {id:"financeiro.receber_admin", nome:"Administrar o Contas a Receber", oculta:true,

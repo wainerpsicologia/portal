@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Títulos a receber · Financeiro · Portal Wainer</title>
+<link rel="icon" href="../../favicon.svg?v=1" type="image/svg+xml">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#073f3e">
+<link rel="icon" href="../../favicon-32.png?v=1" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../portal.css?v=202612152400">
+<link rel="stylesheet" href="../../paineis.css?v=202612141550">
+<style>
+.topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.topo h1{margin:0}
+.sync{font-size:12.5px;color:var(--muted);font-weight:600;margin:4px 0 16px}
+.sync b{color:var(--ink)}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.filtros input[type=search]{flex:1 1 240px;min-width:200px}
+.filtros input,.filtros select{border:1px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:8px 10px;font:inherit;color:var(--ink)}
+.filtros label.tg{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.btn{border:1px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--accent)}
+.sit{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:800}
+.sit.v{background:var(--rose-soft,#f6e1da);color:var(--rose,#a8473a)}
+.sit.a{background:var(--accent-soft);color:var(--accent)}
+.org{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+td small{display:block;color:var(--muted);font-size:12px}
+.mais{display:flex;justify-content:center;gap:10px;align-items:center;margin:12px 0 30px;font-size:13px;color:var(--muted);font-weight:600}
+.hb button{all:unset;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb button:hover{text-decoration:underline}
+.hb button[aria-pressed="true"]{color:var(--accent);font-weight:800}
+.nota{font-size:12.5px;color:var(--muted);margin:-6px 0 14px}
+.sync,.nota,#tot{font-family:"Mona Sans","Segoe UI",system-ui,sans-serif}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.kpi b{font-size:24px;white-space:nowrap}
+.filtros label.tg{flex-direction:row!important;margin:0;white-space:nowrap}
+.filtros label.tg input[type=checkbox]{width:auto;margin:0}
+.sit{white-space:nowrap}
+</style>
+</head>
+<body>
+<main id="main"><p>Carregando…</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../../config.js?v=202612152300"></script>
+<script src="../../portal.js?v=202612152500"></script>
+<script>
+(async () => {
+"use strict";
+const P = window.Portal, sb = P.sb, $ = id => document.getElementById(id), esc = P.esc;
+const {data:{session}} = await sb.auth.getSession();
+if(!session){ location.replace('../../?volta=' + encodeURIComponent('financeiro/titulos/')); return; }
+let EU = null; try{ EU = await P.eu(); }catch(_){}
+const perms = (EU && EU.ativo && EU.permissoes) || [];
+P.shell({base: '../../', eu: EU, setor: 'financeiro', pagina: 'financeiro.titulos'});
+const main = $('main');
+if(!P.tem(perms, 'financeiro.titulos') && !P.tem(perms, 'financeiro.receber')){
+  main.innerHTML = '<h1>Títulos a receber</h1><p class="vazio">Você ainda não tem a permissão Financeiro › Títulos a receber. Peça a quem administra o portal em Configurações gerais.</p>'; return;
+}
+const brl = v => (Number(v) || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+const brl0 = v => (Number(v) || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL', maximumFractionDigits: 0});
+const dt = d => d ? String(d).slice(0, 10).split('-').reverse().join('/') : '—';
+const mesNome = m => { if(m === '0000-00') return 'Vencidos'; const [a, b] = m.split('-'); return ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+b - 1] + '/' + a.slice(2); };
+const F = {escopo: true, est: false, busca: '', origem: '', situacao: '', de: '', ate: '', pag: 0};
+const POR = 200;
+
+main.innerHTML = `
+<div class="topo"><div><h1>Títulos a receber</h1></div>
+  <div style="display:flex;gap:8px"><button class="btn" id="b-csv" type="button">Baixar planilha (CSV)</button></div></div>
+<p class="sync" id="sync">Lendo…</p>
+<p class="nota">Tudo o que está em aberto: títulos do CORA (Sophia, Asaas, Pagar.me e demais origens) e contas a receber do Omie das 4 empresas. Nada precisa ser importado: o CORA é atualizado pelas integrações e o Omie é lido de hora em hora nos dias úteis.</p>
+<div class="kpis" id="kpis"></div>
+<div class="dois"><div class="painel"><h3>Por origem</h3><div id="g-origem"></div></div><div class="painel"><h3>Por mês de vencimento</h3><div id="g-mes"></div></div></div>
+<div class="filtros">
+  <input type="search" id="f-busca" placeholder="Buscar por nome, CPF, turma, descrição…">
+  <select id="f-sit"><option value="">Vencidos e a vencer</option><option value="Vencido">Só vencidos</option><option value="A vencer">Só a vencer</option></select>
+  <label class="tg">De <input type="date" id="f-de"></label><label class="tg">até <input type="date" id="f-ate"></label>
+  <label class="tg"><input type="checkbox" id="f-esc" checked>Só turmas em andamento</label>
+  <label class="tg"><input type="checkbox" id="f-est">Mostrar previsões estimadas do Omie</label>
+  <button class="btn" id="f-limpar" type="button">Limpar</button>
+</div>
+<p class="sync" id="tot"></p>
+<div class="tblw"><table class="dt"><thead><tr><th>Vencimento</th><th>Situação</th><th>Cliente</th><th>Turma / departamento</th><th>Descrição</th><th>Origem</th><th class="n">Valor</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="mais" id="mais"></div>`;
+
+function args(extra){ return Object.assign({p_escopo: F.escopo, p_estimativas: F.est, p_busca: F.busca, p_origem: F.origem, p_situacao: F.situacao, p_de: F.de || null, p_ate: F.ate || null, p_limite: POR, p_offset: F.pag * POR}, extra || {}); }
+
+async function resumo(){
+  const {data, error} = await sb.rpc('fin_titulos_resumo', {p_escopo: F.escopo, p_estimativas: F.est});
+  if(error){ $('sync').textContent = 'Não consegui ler os títulos: ' + error.message; return; }
+  const r = data, a = r.atualizado || {};
+  const hora = t => t ? new Date(t).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'}) : '—';
+  $('sync').innerHTML = 'CORA atualizado em <b>' + hora(a.cora) + '</b> · Omie lido em <b>' + hora(a.omie) + '</b>';
+  $('kpis').innerHTML = [
+    ['', 'Total em aberto', r.total],
+    ['Vencido', 'Vencidos', r.vencido, 'mau'],
+    ['30d', 'A vencer em 30 dias', r.avencer30, 'atencao']
+  ].map(([k, l, x, c]) => `<button type="button" class="kpi ${c || ''}" data-k="${k}" aria-pressed="${(k === 'Vencido' && F.situacao === 'Vencido') || (k === '' && !F.situacao && !F.ate)}"><span>${l}</span><b>${brl0(x.v)}</b><small>${(x.n || 0).toLocaleString('pt-BR')} títulos</small></button>`).join('');
+  $('kpis').querySelectorAll('.kpi').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; F.pag = 0;
+    if(k === 'Vencido'){ F.situacao = 'Vencido'; F.de = F.ate = ''; }
+    else if(k === '30d'){ F.situacao = 'A vencer'; const h = new Date(); F.de = h.toISOString().slice(0, 10); h.setDate(h.getDate() + 30); F.ate = h.toISOString().slice(0, 10); }
+    else { F.situacao = ''; F.de = F.ate = ''; }
+    sincFiltros(); lista(); resumo();
+  });
+  const om = (r.por_origem || []).sort((x, y) => y.v - x.v), mx = Math.max(1, ...om.map(o => o.v));
+  $('g-origem').innerHTML = om.map(o => `<div class="hb"><button type="button" data-o="${esc(o.origem)}" aria-pressed="${F.origem === o.origem}" title="${esc(o.origem)}">${esc(o.origem)}</button><i><em style="width:${Math.max(2, o.v / mx * 100)}%"></em></i><b>${brl0(o.v)}</b></div>`).join('') || '<p class="vazio">Nada em aberto.</p>';
+  $('g-origem').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { F.origem = F.origem === b.dataset.o ? '' : b.dataset.o; F.pag = 0; lista(); resumo(); });
+  const ms = (r.por_mes || []).slice(0, 16), mm = Math.max(1, ...ms.map(o => o.v));
+  $('g-mes').innerHTML = ms.map(o => `<div class="hb"><span>${mesNome(o.mes)}</span><i><em style="width:${Math.max(2, o.v / mm * 100)}%${o.mes === '0000-00' ? ';background:var(--rose,#a8473a)' : ''}"></em></i><b>${brl0(o.v)}</b></div>`).join('') || '<p class="vazio">Nada em aberto.</p>';
+  document.querySelectorAll('#g-origem .hb, #g-mes .hb').forEach(h => h.style.gridTemplateColumns = 'minmax(0,200px) 1fr 110px');
+}
+
+async function lista(){
+  $('tb').innerHTML = '<tr><td colspan="7">Carregando…</td></tr>';
+  const {data, error} = await sb.rpc('fin_titulos_lista', args());
+  if(error){ $('tb').innerHTML = '<tr><td colspan="7">Não consegui ler: ' + esc(error.message) + '</td></tr>'; return; }
+  const ls = data.linhas || [];
+  $('tot').innerHTML = '<b>' + (data.n || 0).toLocaleString('pt-BR') + '</b> títulos · <b>' + brl(data.v) + '</b>' + (F.origem ? ' · origem ' + esc(F.origem) + ' <button class="btn" id="tira-o" type="button" style="padding:2px 8px">tirar</button>' : '');
+  if($('tira-o')) $('tira-o').onclick = () => { F.origem = ''; F.pag = 0; lista(); resumo(); };
+  $('tb').innerHTML = ls.map(t => `<tr${t.situacao === 'Vencido' ? '' : ''}><td>${dt(t.venc)}</td><td><span class="sit ${t.situacao === 'Vencido' ? 'v' : 'a'}">${t.situacao}</span>${t.estimativa ? '<small>estimativa</small>' : ''}</td>
+    <td><b>${esc(t.nome || '—')}</b><small>${esc([t.cpf, t.tel].filter(Boolean).join(' · '))}</small></td><td>${esc(t.grupo || '')}</td><td>${esc(t.descricao || '')}</td>
+    <td class="org">${esc(t.origem)}<small>${esc(t.id)}</small></td><td class="n">${brl(t.valor)}</td></tr>`).join('') || '<tr><td colspan="7" class="vazio">Nenhum título com esses filtros.</td></tr>';
+  const pags = Math.ceil((data.n || 0) / POR);
+  $('mais').innerHTML = pags > 1 ? `<button class="btn" id="p-ant" type="button" ${F.pag ? '' : 'disabled'}>Anteriores</button>Página ${F.pag + 1} de ${pags}<button class="btn" id="p-prox" type="button" ${F.pag + 1 < pags ? '' : 'disabled'}>Próximos</button>` : '';
+  if($('p-ant')) $('p-ant').onclick = () => { F.pag--; lista(); window.scrollTo({top: $('tot').offsetTop - 20}); };
+  if($('p-prox')) $('p-prox').onclick = () => { F.pag++; lista(); window.scrollTo({top: $('tot').offsetTop - 20}); };
+}
+
+function sincFiltros(){ $('f-busca').value = F.busca; $('f-sit').value = F.situacao; $('f-de').value = F.de; $('f-ate').value = F.ate; $('f-esc').checked = F.escopo; $('f-est').checked = F.est; }
+let tm = null;
+$('f-busca').oninput = () => { clearTimeout(tm); tm = setTimeout(() => { F.busca = $('f-busca').value.trim(); F.pag = 0; lista(); }, 350); };
+$('f-sit').onchange = () => { F.situacao = $('f-sit').value; F.pag = 0; lista(); resumo(); };
+$('f-de').onchange = () => { F.de = $('f-de').value; F.pag = 0; lista(); };
+$('f-ate').onchange = () => { F.ate = $('f-ate').value; F.pag = 0; lista(); };
+$('f-esc').onchange = () => { F.escopo = $('f-esc').checked; F.pag = 0; lista(); resumo(); };
+$('f-est').onchange = () => { F.est = $('f-est').checked; F.pag = 0; lista(); resumo(); };
+$('f-limpar').onclick = () => { Object.assign(F, {busca: '', origem: '', situacao: '', de: '', ate: '', pag: 0}); sincFiltros(); lista(); resumo(); };
+
+$('b-csv').onclick = async () => {
+  const b = $('b-csv'); b.disabled = true; b.textContent = 'Preparando…';
+  try{
+    let todas = [], off = 0;
+    for(;;){ const {data, error} = await sb.rpc('fin_titulos_lista', args({p_limite: 2000, p_offset: off})); if(error) throw error; todas = todas.concat(data.linhas || []); if((data.linhas || []).length < 2000) break; off += 2000; }
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const csv = ['Vencimento;Situação;Cliente;CPF;Telefone;Turma/departamento;Descrição;Origem;Empresa;Título;Valor']
+      .concat(todas.map(t => [dt(t.venc), t.situacao + (t.estimativa ? ' (estimativa)' : ''), t.nome, t.cpf, t.tel, t.grupo, t.descricao, t.origem, t.empresa, t.id, String(t.valor).replace('.', ',')].map(q).join(';'))).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], {type: 'text/csv'})); a.download = 'Titulos a receber ' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+  }catch(e){ alert('Não consegui gerar a planilha: ' + (e.message || e)); }
+  finally{ b.disabled = false; b.textContent = 'Baixar planilha (CSV)'; }
+};
+
+resumo(); lista();
+})();
+</script>
+</body>
+</html>
