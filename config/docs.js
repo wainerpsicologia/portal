@@ -214,6 +214,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td>11/12 13:04</td><td>Portal criado: login + Painel Acadêmico lendo o Supabase; fluxo PORTAL · Planilha do CORA → Supabase.</td></tr>
 <tr><td>11/12 13:18</td><td>Menu por setores, Configurações gerais com usuários, grupos e permissões; Edge Function portal-admin.</td></tr>
 <tr><td>11/12 13:21</td><td>Domínio portal.wainerpsicologia.com.br (CNAME).</td></tr>
+<tr><td>15/12 18:00</td><td>Clínica: ficha do paciente com Identificação e endereço, Contato, responsável financeiro só quando precisa e o resto recolhido; salvar fecha a janela; envio do formulário abre direto a janela do paciente (com as diferenças e "Usar os dados enviados"); ações de WhatsApp, e-mail e marcar sessão em cartões; menos verde na Clínica (seleção e ícones em cinza, confirmada em cinza).</td></tr>
 <tr><td>15/12 17:10</td><td>Clínica: agenda com visualizações na própria tela, ícones, confirmação da sessão pelo WhatsApp e formulário de marcar sessão visual (horários livres, botões de serviço, duração, atendimento e sala).</td></tr>
 <tr><td>15/12 12:30</td><td>Clínica: valores por serviço com um só ativo por serviço, histórico, desativar e reativar; sem exclusão.</td></tr>
 <tr><td>14/12 17:30</td><td>Clínica: validador de CPF no cadastro do paciente (ficha, formulário público e banco); CPFs antigos sem o zero da frente corrigidos.</td></tr>
