@@ -103,7 +103,7 @@ document.addEventListener("click", e => {
 /* ---------- rotas ---------- */
 /* id da rota → página do menu (permissão) e sub-itens */
 const PAGINAS = {
-  agenda: {id: "clinica.agenda", nome: "Agenda da clínica", sub: [["agenda", "Agenda"], ["lista", "Lista e registro em lote"], ["pendencias", "Sem registro"]]},
+  agenda: {id: "clinica.agenda", nome: "Agenda da clínica", sub: []}, // dia, semana, lista e sem registro ficam na própria tela da agenda
   minha: {id: "clinica.minha_agenda", nome: "Minha agenda", sub: []},
   pacientes: {id: "clinica.pacientes", nome: "Pacientes", sub: []},
   financeiro: {id: "clinica.financeiro", nome: "Financeiro da clínica", sub: [["painel", "Resumo do mês"], ["cobrancas", "Cobranças"], ["recebimentos", "Recebimentos"], ["faturamento", "Faturamento mensal"], ["repasses", "Repasse dos psicólogos"]]},

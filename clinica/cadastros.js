@@ -92,13 +92,15 @@ async function telaConfig(el){
     + CL.campo("Agenda começa às", '<input name="hora_ini" type="time" value="' + esc(c.hora_ini || "07:00") + '">') + CL.campo("Agenda termina às", '<input name="hora_fim" type="time" value="' + esc(c.hora_fim || "21:00") + '">')
     + CL.campo("Mensagem de cobrança", '<textarea name="mensagem" rows="4">' + esc(c.mensagem || "") + '</textarea>', 1)
     + '<p class="hint larga">Na mensagem, [NOME], [VALOR], [REFERÊNCIA], [PIX] e [CONTATOS] são preenchidos sozinhos.</p>'
+    + CL.campo("Mensagem de confirmação da sessão (WhatsApp)", '<textarea name="msg_confirmacao" rows="5" placeholder="' + esc(CL.MSG_CONFIRMACAO) + '">' + esc(c.msg_confirmacao || "") + '</textarea>', 1)
+    + '<p class="hint larga">Em branco, vale o texto de exemplo. [NOME] é quem recebe a mensagem (o paciente ou o responsável), [PACIENTE], [PROFISSIONAL], [QUANDO] (hoje, amanhã ou o dia), [HORA] e [LOCAL] (presencial e sala, ou online) são preenchidos sozinhos.</p>'
     + '<label class="chk larga"><input type="checkbox" name="falta_sem_aviso_cobra"' + (c.falta_sem_aviso_cobra !== false ? ' checked' : '') + '> <span>Falta sem aviso é cobrada do paciente</span></label>'
     + '<label class="chk larga"><input type="checkbox" name="falta_sem_aviso_repasse"' + (c.falta_sem_aviso_repasse !== false ? ' checked' : '') + '> <span>Faltas sem aviso pagas entram no repasse do psicólogo</span></label>'
     + (pode ? '<div class="acoes larga"><button class="btn primary" type="submit">Salvar</button><span class="msg" id="cfg-msg"></span></div>' : '<p class="hint larga">Só quem tem "Cadastros e configurações" altera.</p>') + '</form>'
     + (c.importado_em ? '<p class="nota">Dados importados do AppSheet da Clínica em ' + new Date(c.importado_em).toLocaleString("pt-BR") + '.</p>' : '');
   if(pode) $("f-cfg").onsubmit = async ev => {
     ev.preventDefault(); const f = CL.lerForm(ev.target);
-    const d = Object.assign({}, c, {pix: f.pix, contatos: f.contatos, dia_vencimento: Number(f.dia_vencimento) || 10, duracao: Number(f.duracao) || 50, hora_ini: f.hora_ini, hora_fim: f.hora_fim, mensagem: f.mensagem, falta_sem_aviso_cobra: f.falta_sem_aviso_cobra, falta_sem_aviso_repasse: f.falta_sem_aviso_repasse});
+    const d = Object.assign({}, c, {pix: f.pix, contatos: f.contatos, dia_vencimento: Number(f.dia_vencimento) || 10, duracao: Number(f.duracao) || 50, hora_ini: f.hora_ini, hora_fim: f.hora_fim, mensagem: f.mensagem, msg_confirmacao: f.msg_confirmacao || "", falta_sem_aviso_cobra: f.falta_sem_aviso_cobra, falta_sem_aviso_repasse: f.falta_sem_aviso_repasse});
     const {error} = await sb.from("clin_config").update({dados: d, atualizado_em: new Date().toISOString(), atualizado_por: CL.eu.email}).eq("id", 1);
     if(error){ $("cfg-msg").textContent = error.message; return; } CL.cad.cfg = d; CL.toast("Configurações salvas");
   };
