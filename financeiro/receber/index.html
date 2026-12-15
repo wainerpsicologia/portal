@@ -13,9 +13,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../../config.js?v=202612151800"></script>
-<script src="../../portal.js?v=202612151930"></script>
-<script src="../ponte.js?v=202612151800"></script>
+<script src="../../config.js?v=202612152200"></script>
+<script src="../../portal.js?v=202612152200"></script>
+<script src="../ponte.js?v=202612152200"></script>
 </head>
 <body>
 
@@ -1201,12 +1201,12 @@ details>summary{padding-block:6px;cursor:pointer}
   <!-- IMPORTAR -->
   <div class="view" id="v-imp" hidden>
     <section class="card"><div class="ch"><h3>Títulos em aberto</h3><span class="chip plain" id="i-last"></span></div>
-      <p class="help">Envie a planilha de boletos em aberto exportada do sistema de cobrança (.xlsx, .xls ou .csv). Cada importação substitui a lista atual: quem não aparece mais é considerado <b>regularizado</b>, e o histórico de contatos e acordos de cada aluno é mantido.</p>
-      <div class="acts"><button class="btn primary" type="button" id="i-cora">Puxar do CORA</button><label class="btn" style="cursor:pointer">Escolher planilha<input type="file" id="i-file" accept=".xlsx,.xls,.csv" hidden></label><span class="help" id="i-file-n"></span></div><p class="help" id="i-cora-h">O botão <b>Puxar do CORA</b> traz os títulos vencidos e não pagos das turmas em andamento direto do CORA, que já reúne o Sophia, o Asaas e o Pagar.me. A planilha continua aceita.</p><label class="tgl" id="i-auto-l"><input type="checkbox" id="i-auto">Atualizar sozinho todo dia com o CORA (na primeira abertura do dia por um administrador)</label>
+      <p class="help">Os títulos chegam do CORA e do Omie, sem planilha. Cada atualização substitui a lista atual: quem não aparece mais é considerado <b>regularizado</b>, e o histórico de contatos e acordos de cada aluno é mantido.</p>
+      <div class="acts"><button class="btn primary" type="button" id="i-cora">Puxar do CORA e do Omie</button><label class="btn" style="cursor:pointer">Escolher planilha<input type="file" id="i-file" accept=".xlsx,.xls,.csv" hidden></label><span class="help" id="i-file-n"></span></div><p class="help" id="i-cora-h">O botão <b>Puxar do CORA e do Omie</b> traz os títulos vencidos e não pagos das turmas em andamento: os do CORA (que já reúne o Sophia, o Asaas e o Pagar.me) e os títulos atrasados dos cursos no Omie, sem repetir o mesmo título. Não é preciso planilha.</p><label class="tgl" id="i-auto-l"><input type="checkbox" id="i-auto">Atualizar sozinho todo dia com o CORA e o Omie (na primeira abertura do dia por um administrador)</label>
       <div class="imprev" id="i-prev" hidden></div>
     </section>
     <section class="card"><div class="ch"><h3>Alunos ativos</h3><span class="chip plain" id="a-last"></span></div>
-      <p class="help">Base usada no cálculo da taxa de inadimplência: alunos ativos por curso e turma (arquivo .csv com as colunas IDCurso, Turma | Polo e Alunos Ativos). Desmarque os cursos que não entram no índice, como eventos.</p>
+      <p class="help">Base usada no cálculo da taxa de inadimplência: alunos ativos por curso e turma, lidos das matrículas ativas do CORA. Desmarque os cursos que não entram no índice, como eventos.</p>
       <div class="acts"><button class="btn primary" type="button" id="a-cora">Puxar do CORA</button><label class="btn" style="cursor:pointer">Escolher arquivo<input type="file" id="a-file" accept=".csv,.xlsx,.xls" hidden></label></div>
       <div class="mtable" id="a-tab"></div>
     </section>
@@ -2127,8 +2127,8 @@ kCmdInit({hint:'alunos',mount:document.querySelector('.band .tools'),items:()=>{
 </script>
 
 </body></html>
-<script src="../receber-cora.js?v=202612151800"></script>
-<link rel="stylesheet" href="../../cores.css?v=202612151800">
-<link rel="stylesheet" href="../fin.css?v=202612151800">
+<script src="../receber-cora.js?v=202612152200"></script>
+<link rel="stylesheet" href="../../cores.css?v=202612152200">
+<link rel="stylesheet" href="../fin.css?v=202612152200">
 </body>
 </html>

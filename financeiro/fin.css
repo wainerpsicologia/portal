@@ -88,3 +88,9 @@ html[data-painel] .phead .fresh:hover{color:var(--texto);background:var(--superf
   .rail.psb .psb-pags, .rail.psb .psb-sub{display:contents}
   html[data-painel] .band .portalbtn{display:inline-flex!important}
 }
+
+/* Caixa: extratos vêm do Omie, sem importação de OFX */
+html[data-painel="caixa"] #ofx-open, html[data-painel="caixa"] #ofx{display:none!important}
+
+/* Contas a Receber: títulos e alunos ativos vêm do CORA e do Omie, sem planilha */
+html[data-painel="receber"] label.btn:has(#i-file), html[data-painel="receber"] label.btn:has(#a-file){display:none!important}

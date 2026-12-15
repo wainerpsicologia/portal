@@ -13,9 +13,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../../config.js?v=202612151800"></script>
-<script src="../../portal.js?v=202612151930"></script>
-<script src="../ponte.js?v=202612151800"></script>
+<script src="../../config.js?v=202612152200"></script>
+<script src="../../portal.js?v=202612152200"></script>
+<script src="../ponte.js?v=202612152200"></script>
 </head>
 <body>
 
@@ -1456,7 +1456,7 @@ details.fold>summary{padding-block:6px;margin-block:-6px}
       <div class="impgh"><h3>Extratos bancários</h3><span class="chip plain" id="fr-ext"></span><span class="muted sm">usados no Dia a dia</span></div>
   <div class="impsub" id="v-ext">
     <section class="cpanel">
-      <div class="chead" style="margin:0"><div><h3>Arquivos OFX</h3><p class="help" style="margin:4px 0 0">Importe os extratos em OFX exportados pelo internet banking. Pode mandar vários de uma vez e de bancos diferentes. O saldo vem do próprio extrato.</p></div><button class="btn primary" type="button" id="ofx-open">Importar extratos</button></div>
+      <div class="chead" style="margin:0"><div><h3>Contas lidas do Omie</h3><p class="help" style="margin:4px 0 0">Os saldos e os lançamentos de cada conta chegam sozinhos do Omie das 4 empresas (dias úteis, de hora em hora, e na hora em que alguém clica em Atualizar agora). Não é preciso importar extratos. Os números são os do Omie: o que ainda não foi conciliado pelo BPO aparece como está no Omie.</p></div><button class="btn primary" type="button" id="ofx-open">Importar extratos</button></div>
     </section>
     <section class="panel" id="ofx" hidden>
       <div class="bar-row"><div><h2>Importar extratos OFX</h2><p class="help">No internet banking, procure por "Exportar extrato", formato OFX (às vezes chamado de Money). Se o período enviado já existir, os lançamentos dele são atualizados.</p></div><button class="btn" type="button" id="ofx-cancel">Cancelar</button></div>
@@ -2141,7 +2141,7 @@ $('ofx-save').onclick=async()=>{if(!ofxDraft||!ofxDraft.length)return;const bt=$
     toast('Extratos salvos');logAct('Importou extratos: '+Object.keys(groups).map(k=>{const a=accs.find(x=>x.id===k);return a?(a.label||bankLabel(a)):bankLabel(groups[k][0])}).join(', '));ofxShow(false);dDay=null;setTab('dia')}
   catch(e){toast('Não foi possível salvar. Tente de novo.')}finally{bt.disabled=false;bt.textContent='Salvar extratos'}};
 function renderExt(accs){const box=$('acc-list');box.textContent='';
-  if(!accs.length){box.appendChild(el('div','empty','Nenhuma conta ainda. Importe o primeiro extrato OFX acima.'));return}
+  if(!accs.length){box.appendChild(el('div','empty','Nenhuma conta ainda. As contas aparecem aqui depois da primeira leitura do Omie.'));return}
   accs.forEach(a=>{const r=el('div','accrow');const info=el('div','accinfo');
     const inp=el('input');inp.type='text';inp.value=a.label||bankLabel(a);inp.setAttribute('aria-label','Nome da conta');inp.className='accname';
     inp.onchange=()=>{const v=inp.value.trim();if(v&&v!==a.label)write(()=>db.doc('banks/'+a.id).update({label:v}),'Nome atualizado').then(ok=>{if(ok)logAct('Renomeou a conta bancária '+(a.label||bankLabel(a))+' para '+v)})};
@@ -2722,8 +2722,8 @@ function renderPag(accs){const today=todayIso();if($('pg-st'))$('pg-st').value=p
   const tot=pSum(day),paid=pSum(day.filter(p=>p.paid)),open=Math.round((tot-paid)*100)/100,nP=day.filter(p=>p.paid).length,lateT=pSum(late);
   const f=payForecast(accs,pgEmp,F,T);let fk;
   if(T<today)fk={l:'Saldo que fica',v:'—',sub:'A previsão vale para hoje e os próximos dias'};
-  else if(f.none)fk={l:'Saldo que fica',v:'—',sub:pgEmp==='all'?'Importe os extratos para ver a previsão':'Indique as contas da '+pgEmp+' em Configurações'};
-  else if(f.nobal)fk={l:'Saldo que fica',v:'—',sub:'Algum extrato não traz saldo'};
+  else if(f.none)fk={l:'Saldo que fica',v:'—',sub:pgEmp==='all'?'As contas chegam do Omie na próxima leitura':'Indique as contas da '+pgEmp+' em Configurações'};
+  else if(f.nobal)fk={l:'Saldo que fica',v:'—',sub:'Alguma conta do Omie veio sem saldo'};
   else fk={l:per?(F===T?'Saldo após as contas de '+brs(T):'Saldo após as contas do período'):T===today?'Saldo que fica hoje':'Saldo após as contas de '+brs(T),v:money(f.v),cls:f.v<0?'neg':'',sub:'Extratos (até '+brs(f.last)+') '+money(f.base)+(f.late?' − '+money(Math.round((f.due-f.late)*100)/100)+' a pagar − '+money(f.late)+' em atraso':' − '+money(f.due)+' a pagar')+(per&&F!==T?' no período':' no dia'),d:f.v<0?{txt:'▼ Saldo negativo',good:false}:null};
   kstrip($('pg-kpis'),[{l:per?'A pagar no período':pgDay===today?'A pagar hoje':'A pagar no dia',v:money(tot),sub:day.length+(day.length===1?' conta':' contas')},
     {l:'Já pago',v:money(paid),sub:nP+(nP===1?' conta paga':' contas pagas')},
@@ -2935,7 +2935,7 @@ function saveCos(list,msg){const prev=payCos();return write(()=>db.doc('cashcfg/
 function renderCos(){const box=$('co-list');box.textContent='';const cos=payCos();
   cos.forEach(c=>{const used=pays.some(p=>p.empresa===c)||bankMeta.some(m=>m.empresa===c);const ch=el('span','cochip');ch.appendChild(el('span',null,c));const x=el('button','cox','×');x.type='button';x.setAttribute('aria-label','Remover '+c);
     if(used){x.disabled=true;x.title='Em uso em contas a pagar ou contas bancárias'}else x.title='Remover '+c;x.onclick=()=>saveCos(cos.filter(k=>k!==c),'Empresa removida');ch.appendChild(x);box.appendChild(ch)});
-  const ab=$('co-accs');ab.textContent='';const accs=bankAccounts();if(!accs.length){ab.appendChild(el('p','help','Nenhuma conta bancária ainda. Importe os extratos em Importar dados.'));return}
+  const ab=$('co-accs');ab.textContent='';const accs=bankAccounts();if(!accs.length){ab.appendChild(el('p','help','Nenhuma conta bancária ainda. Elas chegam do Omie na próxima leitura.'));return}
   accs.forEach(a=>{const r=el('div','accrow'),info=el('div','accinfo');info.append(el('b',null,a.label||bankLabel(a)),el('span','meta',bankLabel(a)+(a.empresa?'':acctEmp(a)?' · empresa reconhecida pelo nome':' · sem empresa')));
     const lab=el('label','accemp','Empresa');const es=el('select');es.setAttribute('aria-label','Empresa da conta '+(a.label||bankLabel(a)));[['','Não definida']].concat(cos.map(c=>[c,c])).forEach(([v,l])=>{const o=el('option',null,l);o.value=v;es.appendChild(o)});es.value=acctEmp(a)||'';
     es.onchange=()=>write(()=>db.doc('banks/'+a.id).update({empresa:es.value||null}),'Empresa da conta atualizada').then(ok=>{if(ok)logAct('Ligou a conta '+(a.label||bankLabel(a))+' à empresa '+(es.value||'(nenhuma)'))});lab.appendChild(es);
@@ -2988,9 +2988,8 @@ const MANUAL_CX=[
   {h:'Pela planilha (alternativa)'},
   {ol:['No Omie, exporte em .xlsx ou .csv o relatório com **todas as contas pagas e recebidas** do período.','Clique em **Importar planilha completa** (ou **Substituir base**) e escolha o arquivo. O sistema reconhece as colunas sozinho.','Confira o que foi reconhecido e compare o resultado de cada mês com a linha "Total geral" do relatório do Omie por data de pagamento.','Clique em **Substituir base**.']},
   {ul:['O painel usa sempre **uma única planilha completa**. Cada importação substitui toda a base anterior, por isso envie sempre o período inteiro.','Se algo não bater, abra **Algo não bateu? Ajustar colunas manualmente**. A opção **Ignorar transferências entre contas** vem marcada, como no relatório do Omie.']},
-  {h:'Extratos bancários (usados no Dia a dia)'},
-  {ol:['No internet banking, procure por "Exportar extrato" no formato **OFX** (às vezes chamado de Money).','Clique em **Importar extratos** e escolha os arquivos. Pode enviar vários de uma vez e de bancos diferentes.','Confira o resumo e clique em **Salvar extratos**.']},
-  {ul:['Se o período enviado já existir, os lançamentos daquelas datas são substituídos pelos novos. Não há duplicação.','O **saldo vem do próprio extrato**. Os saldos dos outros dias são recalculados a partir dele e dos lançamentos.','Contas com **aplicação automática** (ContaMax, Invest Fácil e similares): o dinheiro aplicado continua contando no saldo, e aplicações e resgates não entram como entrada ou saída.','**Bradesco Wainer** pode ficar alguns centavos acima do app do banco: o extrato do Bradesco soma um rendimento do Invest Fácil que ainda não caiu. É normal e não é divergência. No **Santander LMW**, quando o ContaMax resgata mais do que foi aplicado no período, o painel entende que a diferença já estava aplicada antes e não deixa o saldo cair por isso. Se quiser acertar o centavo, digite o saldo do app no campo opcional **Saldo no banco** ao importar: diferenças de até R$ 5,00 são acertadas sozinhas ao salvar.','Em **Contas** (quadro recolhível), é possível renomear cada conta clicando no nome, ver os **avisos da última importação** e remover uma conta.','**Conta bancária nova**: não é preciso cadastrar à mão. Importe o primeiro extrato OFX dela: o sistema reconhece banco, agência e número, cria a conta e ela aparece em **Configurações › Empresas e contas bancárias**, onde você escolhe a empresa e informa o limite do cheque especial.']}]},
+  {h:'Contas e saldos (usados no Dia a dia)'},
+  {ul:['Os saldos e os lançamentos de cada conta chegam **sozinhos do Omie** das 4 empresas: nos dias úteis de hora em hora e na hora em que alguém clica em **Atualizar agora**. Não é preciso importar extratos.','Entram as contas que o Omie põe no resumo executivo (contas correntes, aplicações, caixinhas, adquirentes e carteiras). Os lançamentos são os realizados no Omie, conciliados ou não. Os previstos ficam de fora.','O **saldo** é o saldo atual realizado do Omie. Se o BPO ainda não conciliou um movimento, o número fica como está no Omie e pode diferir do app do banco.','Em **Configurações › Empresas e contas bancárias** você escolhe a empresa de cada conta e informa o limite do cheque especial. Nome, empresa e limite que você ajustar continuam valendo nas próximas leituras.']}]},
  {id:'saldos',t:'Dia a dia › Saldos e movimentação',b:[
   {ul:['Clique em **Filtros** para escolher **Um dia** ou **Período** (De / Até e **Aplicar**) e a conta. As setas ‹ › ao lado do botão vão para o dia anterior ou o próximo com movimento.','O seletor **Todas as contas** permite olhar uma conta só.','O resumo mostra o **saldo atual** (conforme o último extrato), as entradas, as saídas e o saldo inicial do dia ou do período.','**Saldo nos últimos 30 dias**: linha do total e de cada conta.','**Por conta**: saldo de cada conta, entradas, saídas e saldo no início. Quando há aplicação automática, aparece a divisão entre conta corrente e aplicação.','**Cheque especial disponível**: aparece em cada conta com limite cadastrado e no quadro do saldo atual (soma de todas). É o limite menos o que está em uso: com a conta negativa, o disponível diminui; quando o saldo volta a ficar positivo, o limite volta inteiro. O valor fica **amarelo** quando sobra pouco e **vermelho** quando está quase acabando. O limite de cada conta é informado em Configurações.','Os saldos aparecem em **verde** quando positivos e em **vermelho** quando negativos.','**Maiores recebimentos** e **Maiores pagamentos**: clique em um nome para filtrar a lista de lançamentos.','**Lançamentos**: lista completa, com busca por descrição ou conta.']}]},
  {id:'pagar',t:'Dia a dia › Contas a pagar',b:[
@@ -3632,7 +3631,7 @@ addEventListener('resize',moveTind);
 })();
 </script>
 </body></html>
-<link rel="stylesheet" href="../../cores.css?v=202612151800">
-<link rel="stylesheet" href="../fin.css?v=202612151800">
+<link rel="stylesheet" href="../../cores.css?v=202612152200">
+<link rel="stylesheet" href="../fin.css?v=202612152200">
 </body>
 </html>

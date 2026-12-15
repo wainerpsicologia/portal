@@ -21,17 +21,17 @@ async function titulosCora(){
 async function puxarTitulos(auto){
   const b = $('i-cora');
   if(!ehAdm()){ toast('Só quem administra o Contas a Receber pode importar.'); return false; }
-  b.disabled = true; $('i-file-n').textContent = 'Buscando no CORA os títulos vencidos e não pagos…';
+  b.disabled = true; $('i-file-n').textContent = 'Buscando no CORA e no Omie os títulos vencidos e não pagos…';
   try{
     const rows = await titulosCora();
-    if(!rows.length){ $('i-file-n').textContent = 'O CORA não devolveu nenhum título vencido.'; return false; }
-    impDraft = {file: 'CORA (Sophia, Asaas e Pagar.me) · ' + quando(), rows, skipped: 0, ref: hoje().slice(0, 7), origem: 'cora'};
-    $('i-file-n').textContent = rows.length + ' títulos lidos do CORA. Confira o resumo e salve.';
+    if(!rows.length){ $('i-file-n').textContent = 'Nenhum título vencido no CORA nem no Omie.'; return false; }
+    impDraft = {file: 'CORA e Omie · ' + quando(), rows, skipped: 0, ref: hoje().slice(0, 7), origem: 'cora'};
+    $('i-file-n').textContent = rows.length + ' títulos lidos do CORA e do Omie. Confira o resumo e salve.';
     drawImpPrev();
     if(auto) await saveImport();
     return true;
   }catch(e){
-    $('i-file-n').textContent = 'Não consegui ler o CORA agora: ' + (e && e.message || 'erro') + '. Tente de novo ou use a planilha.';
+    $('i-file-n').textContent = 'Não consegui ler o CORA e o Omie agora: ' + (e && e.message || 'erro') + '. Tente de novo ou use a planilha.';
     return false;
   }finally{ b.disabled = false; }
 }
