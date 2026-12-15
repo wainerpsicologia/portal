@@ -124,14 +124,21 @@ CL.fichaPaciente = async (id, aba) => {
     };
   }
   if(ab.aba === "valores"){
-    const {data} = await sb.from("clin_valores").select("*").eq("paciente_id", p.id).order("ativo", {ascending: false}).order("inicio", {ascending: false});
+    const {data} = await sb.from("clin_valores").select("*").eq("paciente_id", p.id).order("ativo", {ascending: false}).order("inicio", {ascending: false, nullsFirst: false});
     const podeV = CL.pode.pacientes || CL.pode.fin;
-    c.innerHTML = '<p class="hint">O valor de cada sessão vem daqui (pelo serviço e pela vigência). Sem valor aqui, vale o "Valor da sessão" do cadastro e depois o valor padrão do serviço.</p>'
-      + CL.tabela([["Serviço", v => esc(v.servico_id ? CL.serv(v.servico_id).nome : "Todos")], ["Valor", v => '<b>' + CL.R$(v.valor) + '</b>', 1], ["Vigência", v => (v.inicio ? CL.fd(v.inicio) : "sempre") + (v.fim ? " a " + CL.fd(v.fim) : "")],
-        ["Situação", v => v.ativo ? '<span class="pill v">Ativo</span>' : '<span class="pill">Inativo</span>'], ["", v => podeV ? '<button type="button" class="btn small" data-valor="' + esc(v.id) + '" data-pac="' + esc(p.id) + '">Editar</button>' : '']],
-        data || [], "Nenhum valor cadastrado.")
-      + (podeV ? '<div class="acoes"><button type="button" class="btn primary" data-valor="" data-pac="' + esc(p.id) + '">+ Valor por serviço</button></div>' : '');
-    CL._valores = data || [];
+    const l = data || [], ativos = l.filter(v => v.ativo), hist = l.filter(v => !v.ativo);
+    const vig = v => (v.inicio ? "desde " + CL.fd(v.inicio) : "desde o início") + (v.fim ? " até " + CL.fd(v.fim) : "");
+    c.innerHTML = '<p class="hint">Cada serviço tem um só valor ativo. Para mudar o valor, cadastre um novo a partir de uma data: o anterior vai para o histórico sozinho, e as sessões de antes continuam com o valor da época.</p>'
+      + '<h3 class="sub">Valores ativos</h3>'
+      + CL.tabela([["Serviço", v => esc(CL.nomeValor(v))], ["Valor", v => '<b>' + CL.R$(v.valor) + '</b>', 1], ["Vigência", v => vig(v)],
+        ["", v => podeV ? '<span class="acoes-l"><button type="button" class="btn small" data-valor="' + esc(v.id) + '" data-pac="' + esc(p.id) + '">Mudar valor</button><button type="button" class="btn small ghost" data-valor-on="0" data-id="' + esc(v.id) + '" data-pac="' + esc(p.id) + '">Desativar</button></span>' : '']],
+        ativos, "Nenhum valor ativo.")
+      + (podeV ? '<div class="acoes"><button type="button" class="btn primary" data-valor="" data-pac="' + esc(p.id) + '">+ Valor por serviço</button></div>' : '')
+      + '<h3 class="sub">Histórico</h3>'
+      + CL.tabela([["Serviço", v => esc(CL.nomeValor(v))], ["Valor", v => CL.R$(v.valor), 1], ["Vigência", v => vig(v)],
+        ["", v => podeV ? '<button type="button" class="btn small ghost" data-valor-on="1" data-id="' + esc(v.id) + '" data-pac="' + esc(p.id) + '">Reativar</button>' : '']],
+        hist, "Nenhum valor no histórico.");
+    CL._valores = l;
   }
   if(ab.aba === "sessoes"){
     const {data} = await sb.from("clin_sessoes").select("id,data,inicio,fim,profissional_id,servico_id,status,valor_cobrado,modalidade").eq("paciente_id", p.id).order("data", {ascending: false}).limit(200);
@@ -153,24 +160,40 @@ CL.fichaPaciente = async (id, aba) => {
   }
 };
 
-/* valor por serviço */
+/* valor por serviço: só um ativo por serviço; mudar o valor = novo valor a partir de uma data (o anterior vai para o histórico) */
+CL.nomeValor = v => v.servico_id ? CL.serv(v.servico_id).nome : (v.produto_original ? v.produto_original + " (sem serviço ligado)" : "Todos os serviços");
 async function formValor(pac, v){
-  v = v || {ativo: true};
-  CL.abrir('<h2>' + (v.id ? "Editar valor" : "Novo valor por serviço") + '</h2><form id="f-valor" class="form-g">'
-    + CL.campo("Serviço", '<select name="servico_id">' + CL.opts(CL.cad.servs.map(x => [x.id, x.nome]), v.servico_id || "", "Todos os serviços") + '</select>')
-    + CL.campo("Valor (R$)", '<input name="valor" required inputmode="decimal" value="' + (v.valor !== undefined && v.valor !== null ? String(v.valor).replace(".", ",") : "") + '">')
-    + CL.campo("Vale a partir de", '<input type="date" name="inicio" value="' + esc(v.inicio || "") + '">') + CL.campo("Até", '<input type="date" name="fim" value="' + esc(v.fim || "") + '">')
-    + '<label class="chk"><input type="checkbox" name="ativo"' + (v.ativo ? ' checked' : '') + '> <span>Ativo</span></label>'
-    + '<div class="acoes larga"><button class="btn primary" type="submit">Salvar</button>' + (v.id ? '<button class="btn ghost mau" type="button" id="fv-del">Excluir</button>' : '') + '<button class="btn ghost" type="button" data-voltar-pac="' + esc(pac) + '">Voltar</button><span class="msg" id="fv-msg"></span></div></form>');
+  const mudar = !!(v && v.id);
+  CL.abrir('<h2>' + (mudar ? "Mudar valor" : "Novo valor por serviço") + '</h2>'
+    + (mudar ? '<p class="hint">' + esc(CL.nomeValor(v)) + ': hoje ' + CL.R$(v.valor) + '. O valor atual vai para o histórico, com fim no dia anterior ao início do novo.</p>' : '<p class="hint">Se o serviço já tiver um valor ativo, ele vai para o histórico.</p>')
+    + '<form id="f-valor" class="form-g">'
+    + (mudar ? '' : CL.campo("Serviço", '<select name="servico_id">' + CL.opts(CL.cad.servs.filter(x => x.status === "Ativo").map(x => [x.id, x.nome]), "", "Todos os serviços") + '</select>'))
+    + CL.campo(mudar ? "Novo valor (R$)" : "Valor (R$)", '<input name="valor" required inputmode="decimal" autofocus>')
+    + CL.campo("Vale a partir de", '<input type="date" name="inicio" required value="' + CL.hoje() + '">')
+    + '<div class="acoes larga"><button class="btn primary" type="submit">Salvar</button><button class="btn ghost" type="button" data-voltar-pac="' + esc(pac) + '">Voltar</button><span class="msg" id="fv-msg"></span></div></form>');
   $("f-valor").onsubmit = async ev => {
-    ev.preventDefault(); const f = CL.lerForm(ev.target);
-    const o = {paciente_id: pac, servico_id: f.servico_id || null, valor: CL.dinheiro(f.valor), inicio: f.inicio || null, fim: f.fim || null, ativo: f.ativo, fonte: v.fonte || "Portal"};
-    if(o.valor === null){ $("fv-msg").textContent = "Informe o valor."; return; }
-    const r = v.id ? await sb.from("clin_valores").update(o).eq("id", v.id) : await sb.from("clin_valores").insert(o);
-    if(r.error){ $("fv-msg").textContent = r.error.message; return; }
+    ev.preventDefault(); const f = CL.lerForm(ev.target), msg = $("fv-msg");
+    const o = {paciente_id: pac, servico_id: mudar ? v.servico_id : (f.servico_id || null), produto_original: mudar ? v.produto_original : null,
+      valor: CL.dinheiro(f.valor), inicio: f.inicio || CL.hoje(), ativo: true, fonte: "Portal"};
+    if(o.valor === null){ msg.textContent = "Informe o valor."; return; }
+    const corrigir = mudar && v.inicio && o.inicio === v.inicio; // mesma data de início: é correção do valor, não um valor novo
+    if(mudar && v.inicio && o.inicio < v.inicio){ msg.textContent = "O novo valor precisa começar a partir de " + CL.fd(v.inicio) + "."; return; }
+    msg.textContent = "Salvando…";
+    const r = corrigir ? await sb.from("clin_valores").update({valor: o.valor}).eq("id", v.id) : await sb.from("clin_valores").insert(o);
+    if(r.error){ msg.textContent = r.error.message; return; }
     CL.toast("Valor salvo"); CL.fichaPaciente(pac, "valores");
   };
-  if(v.id) $("fv-del").onclick = async () => { if(!confirm("Excluir este valor?")) return; const r = await sb.from("clin_valores").delete().eq("id", v.id); if(r.error){ alert(r.error.message); return; } CL.fichaPaciente(pac, "valores"); };
+}
+async function ligarValor(pac, id, on){
+  const v = (CL._valores || []).find(x => x.id === id); if(!v) return;
+  if(on){ const atual = (CL._valores || []).find(x => x.ativo && x.servico_id === v.servico_id && (v.servico_id || x.produto_original === v.produto_original));
+    if(!confirm("Reativar " + CL.R$(v.valor) + " para " + CL.nomeValor(v) + " a partir de hoje?" + (atual ? "\nO valor ativo hoje (" + CL.R$(atual.valor) + ") vai para o histórico." : ""))) return; }
+  else if(!confirm("Desativar " + CL.R$(v.valor) + " para " + CL.nomeValor(v) + "? Ele fica no histórico.")) return;
+  // reativar cria um valor novo a partir de hoje, igual ao antigo, para não mexer na vigência guardada no histórico
+  const r = on ? await sb.from("clin_valores").insert({paciente_id: pac, servico_id: v.servico_id, produto_original: v.produto_original, valor: v.valor, inicio: CL.hoje(), ativo: true, fonte: "Portal (reativado de " + v.id + ")"})
+               : await sb.from("clin_valores").update({ativo: false}).eq("id", id);
+  if(r.error){ alert(r.error.message); return; }
+  CL.toast(on ? "Valor reativado" : "Valor desativado"); CL.fichaPaciente(pac, "valores");
 }
 
 document.addEventListener("click", e => {
@@ -184,6 +207,7 @@ document.addEventListener("click", e => {
   if(t.closest("[data-novo-paciente]")){ ab.aba = "cadastro"; CL.fichaPaciente(null); return; }
   const pa = t.closest("[data-paciente]"); if(pa){ ab.aba = "cadastro"; CL.fichaPaciente(pa.dataset.paciente); return; }
   const a = t.closest("[data-pac-aba]"); if(a){ if(a.dataset.id) CL.fichaPaciente(a.dataset.id, a.dataset.pacAba); return; }
+  const vo = t.closest("[data-valor-on]"); if(vo){ ligarValor(vo.dataset.pac, vo.dataset.id, vo.dataset.valorOn === "1"); return; }
   const vl = t.closest("[data-valor]"); if(vl){ formValor(vl.dataset.pac, (CL._valores || []).find(x => x.id === vl.dataset.valor)); return; }
   const vp = t.closest("[data-voltar-pac]"); if(vp){ CL.fichaPaciente(vp.dataset.voltarPac, "valores"); return; }
   const sf = t.closest("[data-sessao-f]"); if(sf){ CL.fichaSessao(sf.dataset.sessaoF); return; }
