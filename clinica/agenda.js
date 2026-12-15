@@ -272,7 +272,7 @@ CL.formSessao = async (s, preset) => {
   const novo = !s.id;
   const F = {
     pro: s.profissional_id || preset.pro || (A.pros && A.pros.length === 1 ? A.pros[0] : ""),
-    serv: s.servico_id || preset.serv || (CL.cad.servs.find(x => x.status === "Ativo") || {}).id || "",
+    serv: s.servico_id || preset.serv || (CL.cad.servs.find(x => x.status === "Ativo" && /^consulta psicologia$/i.test(x.nome)) || CL.cad.servs.find(x => x.status === "Ativo") || {}).id || "",
     data: s.data || preset.data || A.data,
     hora: CL.hm(s.inicio) || preset.hora || "",
     mod: s.modalidade || "Presencial", sala: s.sala_id || ""
@@ -312,11 +312,27 @@ CL.formSessao = async (s, preset) => {
     $("fs-resumo").innerHTML = '<b>' + esc(pac || "Paciente?") + '</b><span>' + ic("cal") + esc(f.data.value ? CL.DIAS[CL.dt(f.data.value).getDay()].slice(0, 3) + " " + CL.fdc(f.data.value) : "dia?") + '</span><span>' + ic("hora") + (ini !== null ? CL.hhmm(ini) + "–" + CL.hhmm(ini + d) : "horário?") + '</span>'
       + '<span>' + ic(f.modalidade.value === "Online" ? "online" : "presencial") + esc(f.modalidade.value === "Online" ? "online" : (f.sala_id.value ? CL.sala(f.sala_id.value).nome : "presencial")) + '</span>' + (rep > 1 ? '<span>' + ic("repetir") + rep + 'x</span>' : '');
   };
+  let valoresPac = [], pacValores = null, auto = null;
+  const valoresDoPaciente = async (escolher) => { // valores ativos do paciente: aparecem nos botões de serviço
+    const pac = $("pac-id") ? $("pac-id").value : "";
+    f.querySelectorAll('[data-opc="serv"] .opc-b').forEach(b => { const t = b.querySelector(".opc-val"); if(t) t.remove(); b.classList.remove("tem-valor"); });
+    if(!pac){ valoresPac = []; pacValores = null; return; }
+    if(pacValores !== pac){ const {data} = await sb.from("clin_valores").select("servico_id,valor").eq("paciente_id", pac).eq("ativo", true); valoresPac = (data || []).filter(v => v.servico_id); pacValores = pac; }
+    valoresPac.forEach(v => { const b = f.querySelector('[data-opc="serv"] .opc-b[data-v="' + v.servico_id + '"]'); if(b){ b.classList.add("tem-valor"); b.querySelector("span").insertAdjacentHTML("beforeend", '<small class="opc-val">' + CL.R$(v.valor) + ' do paciente</small>'); } });
+    // paciente novo escolhido: se o serviço marcado não tem valor e o paciente tem valor em outro serviço, troca para ele
+    if(escolher && novo && valoresPac.length && !valoresPac.some(v => v.servico_id === f.servico_id.value)){
+      const v = valoresPac[0], b = f.querySelector('[data-opc="serv"] .opc-b[data-v="' + v.servico_id + '"]'); if(b) b.click();
+    }
+  };
   const valorAuto = async () => {
     const pac = $("pac-id") ? $("pac-id").value : ""; const el = $("fs-auto"); if(!el) return;
-    if(!pac || !f.servico_id.value || !f.data.value){ el.textContent = ""; return; }
+    auto = null; el.classList.remove("sem-valor");
+    if(!pac || !f.servico_id.value || !f.data.value){ el.textContent = pac ? "" : "Escolha o paciente para ver o valor."; return; }
     const {data, error} = await sb.rpc("clin_valor_tabela", {p_pac: pac, p_ser: f.servico_id.value, p_data: f.data.value});
-    el.textContent = error || data === null ? "" : "Automático: " + CL.R$(data) + (f.valor.value ? " (você digitou outro valor)" : "");
+    if(error){ el.textContent = ""; return; }
+    auto = data;
+    if(data === null){ el.classList.add("sem-valor"); el.textContent = "Este paciente não tem valor para " + CL.serv(f.servico_id.value).nome + " e o serviço não tem valor padrão. Digite o valor ou escolha outro serviço" + (valoresPac.length ? " (os que têm valor estão marcados)." : "."); return; }
+    el.textContent = "Automático: " + CL.R$(data) + (f.valor.value ? " (você digitou outro valor)" : "");
   };
   const livres = async () => {
     const box = $("fs-livres"); if(!box) return;
@@ -351,15 +367,16 @@ CL.formSessao = async (s, preset) => {
   f.inicio.oninput = () => { f.querySelectorAll(".slot").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.slot === f.inicio.value))); resumo(); };
   f.valor.oninput = valorAuto;
   if(f.repetir){ f.repetir.onchange = resumo; f.ate.onchange = resumo; }
-  CL.aoEscolherPaciente = () => { valorAuto(); resumo(); };
-  $("pac-busca") && $("pac-busca").addEventListener("input", resumo);
-  livres(); valorAuto(); resumo();
+  CL.aoEscolherPaciente = async () => { await valoresDoPaciente(true); valorAuto(); resumo(); };
+  $("pac-busca") && $("pac-busca").addEventListener("input", () => { valoresDoPaciente(false); valorAuto(); resumo(); });
+  livres(); valoresDoPaciente(!s.id).then(valorAuto); resumo();
 
   f.onsubmit = async ev => {
     ev.preventDefault(); const o = CL.lerForm(ev.target), msg = $("fs-msg");
     if(!o.paciente_id){ msg.textContent = "Escolha o paciente na lista."; return; }
     if(!o.profissional_id){ msg.textContent = "Escolha o profissional."; return; }
     if(!o.inicio){ msg.textContent = "Escolha o horário."; return; }
+    if(novo && auto === null && CL.dinheiro(o.valor) === null){ msg.textContent = "Esta sessão ficaria sem valor: digite o valor ou escolha o serviço que tem valor para o paciente."; f.valor.focus(); return; }
     const ini = CL.min(o.inicio), fim = CL.hhmm(ini + (Number(o.dur) || 50));
     const base = {paciente_id: o.paciente_id, profissional_id: o.profissional_id, servico_id: o.servico_id || null, inicio: o.inicio, fim, modalidade: o.modalidade, sala_id: o.modalidade === "Online" ? null : (o.sala_id || null), obs: o.obs || null};
     const v = CL.dinheiro(o.valor); if(v !== null) base.valor_cobrado = v;

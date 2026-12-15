@@ -244,3 +244,8 @@ a.btn-zap.small{padding:5px 10px}
 }
 .ses-form label.ses-hora,.ses-form label.ses-rep{flex-direction:row;align-items:center}
 .ses-form label.ses-rep{color:var(--texto);font-size:13.5px}
+
+/* valores do paciente nos botões de serviço */
+.opc-b .opc-val{color:var(--ok);font-weight:800}
+.opc-b.tem-valor{border-color:color-mix(in srgb,var(--ok) 55%,var(--linha))}
+.ses-auto.sem-valor{color:var(--critico-texto);display:block;margin-top:2px;line-height:1.35}
