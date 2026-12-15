@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Trazer dados dos artefatos · Financeiro · Portal Wainer</title>
+<link rel="icon" href="../../favicon.svg?v=1" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../portal.css?v=202612151800">
+<link rel="stylesheet" href="../../paineis.css?v=202612151800">
+<style>
+.caixa-imp{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px;max-width:760px;display:flex;flex-direction:column;gap:12px}
+.caixa-imp p{margin:0;line-height:1.55}
+.caixa-imp .linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.caixa-imp label.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}
+.btn-p{border:0;background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14.5px}
+.btn-p:disabled{opacity:.5;cursor:default}
+.barra{height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.log{font-size:13.5px;color:var(--muted);font-weight:600;white-space:pre-line}
+.erro{color:var(--rose);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <h1>Trazer dados dos artefatos</h1>
+  <p class="log" style="margin:6px 0 18px">Uso único: leva para o portal os dados que estavam no Caixa Wainer e no Contas a Receber do Claude (contas a pagar, extratos, importações, anexos, equipe, alunos em cobrança, contatos, acordos e histórico).</p>
+  <section class="caixa-imp" id="box">
+    <p>Escolha os arquivos <b>Dados Caixa Wainer para o portal.json.gz</b> e <b>Dados Contas a Receber para o portal.json.gz</b>. Pode escolher os dois de uma vez.</p>
+    <label class="chk"><input type="checkbox" id="manter" checked>Não substituir o que já foi alterado no portal</label>
+    <div class="linha"><label class="btn-p" style="cursor:pointer">Escolher arquivos<input type="file" id="arq" accept=".gz,.json" multiple hidden></label><span class="log" id="nomes"></span></div>
+    <div class="barra"><i id="bar"></i></div>
+    <p class="log" id="log"></p>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../../config.js?v=202612151800"></script>
+<script src="../../portal.js?v=202612151800"></script>
+<script>
+(async () => {
+  const P = window.Portal, sb = P.sb, $ = id => document.getElementById(id);
+  const {data:{session}} = await sb.auth.getSession();
+  if(!session){ location.replace('../../?volta=' + encodeURIComponent('financeiro/importar/')); return; }
+  let eu = null; try{ eu = await P.eu(); }catch(_){}
+  const perms = (eu && eu.ativo && eu.permissoes) || [];
+  P.shell({base: '../../', eu, setor: 'financeiro', pagina: ''});
+  const pode = { caixa: P.tem(perms, 'financeiro.caixa_admin'), receber: P.tem(perms, 'financeiro.receber_admin') };
+  if(!pode.caixa && !pode.receber){ $('box').innerHTML = '<p class="erro">Só quem administra o Caixa Wainer ou o Contas a Receber pode trazer os dados.</p>'; return; }
+  const log = t => { $('log').textContent += t + '\n'; };
+  async function ler(f){
+    let txt;
+    if(/\.gz$/i.test(f.name)){ const s = f.stream().pipeThrough(new DecompressionStream('gzip')); txt = await new Response(s).text(); }
+    else txt = await f.text();
+    const j = JSON.parse(txt);
+    if(!j || j.app !== 'portal-financeiro' || !Array.isArray(j.docs)) throw new Error('Este arquivo não é um arquivo de dados do Painel Financeiro.');
+    return j;
+  }
+  $('arq').onchange = async () => {
+    const fs = [...$('arq').files]; $('arq').value = ''; if(!fs.length) return;
+    $('log').textContent = ''; $('nomes').textContent = fs.map(f => f.name).join(', ');
+    const manter = $('manter').checked;
+    try{
+      const lotes = [];
+      for(const f of fs){
+        const j = await ler(f);
+        if(!pode[j.painel]){ log('Sem permissão para ' + (j.painel === 'caixa' ? 'o Caixa Wainer' : 'o Contas a Receber') + ': ' + f.name + ' foi ignorado.'); continue; }
+        log((j.painel === 'caixa' ? 'Caixa Wainer' : 'Contas a Receber') + ': ' + j.docs.length + ' registros no arquivo.');
+        let atual = [], tam = 0;
+        for(const d of j.docs){
+          const r = {painel: j.painel, colecao: d.colecao, id: d.id, dados: d.dados, atualizado_por: 'importação dos artefatos', atualizado_em: d.atualizado_em || new Date().toISOString()};
+          const t = JSON.stringify(r).length;
+          if(atual.length && (tam + t > 1500000 || atual.length >= 200)){ lotes.push(atual); atual = []; tam = 0; }
+          atual.push(r); tam += t;
+        }
+        if(atual.length) lotes.push(atual);
+      }
+      let feitos = 0, total = lotes.reduce((s, l) => s + l.length, 0);
+      for(const l of lotes){
+        for(let tent = 0; ; tent++){
+          const {error} = await sb.from('fin_docs').upsert(l, {onConflict: 'painel,colecao,id', ignoreDuplicates: manter});
+          if(!error) break;
+          if(tent >= 2) throw new Error(error.message);
+          await new Promise(r => setTimeout(r, 1500));
+        }
+        feitos += l.length; $('bar').style.width = Math.round(feitos / Math.max(1, total) * 100) + '%';
+      }
+      log('Pronto: ' + feitos + ' registros levados para o portal.' + (manter ? ' O que já existia no portal foi mantido.' : ''));
+    }catch(e){ log('Parou no meio: ' + (e && e.message || e) + '. Pode escolher os arquivos de novo: o que já entrou não é duplicado.'); }
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 /* Documentação técnica do Portal Wainer — para quem desenvolve e mantém o portal.
    Atualize este arquivo a cada mudança relevante (seção "Histórico" no fim). */
 window.DOCS_TECNICA = {
-  atualizado: "2026-12-14",
+  atualizado: "2026-12-15",
   secoes: [
 {id:"visao", titulo:"Visão geral e arquitetura", html:`
 <p>O Portal Wainer é um site estático (HTML, CSS e JavaScript puros, sem etapa de build) publicado no <b>GitHub Pages</b>. Toda a parte de dados, login e permissões fica no <b>Supabase</b> (projeto “Wainer Integrações”). Os dados chegam ao Supabase pelos fluxos do <b>n8n</b>, que leem a planilha do CORA, as tabelas de dados do n8n e os sistemas externos.</p>
@@ -28,6 +28,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td><code>cora/</code></td><td>CORA no portal (só leitura): Gestão acadêmica, Calendário educacional (<code>calendario.js</code> + <code>calendario.css</code>), Gestão de alunos, Acompanhamento e certificação, Secretaria acadêmica e Ajuda/FAQ.</td></tr>
 <tr><td><code>vendas/</code></td><td>Vendas do mês do Comercial (também aberta pela Diretoria com <code>?de=diretoria</code>).</td></tr>
 <tr><td><code>clinica/</code></td><td>Sistema da Clínica Wainer (agenda, pacientes, financeiro, repasse e cadastros).</td></tr>
+<tr><td><code>financeiro/</code></td><td>Painel Financeiro: <code>caixa/</code> (Caixa Wainer) e <code>receber/</code> (Contas a Receber), cópias dos artefatos do Claude com a identidade do portal. <code>ponte.js</code> liga os dois ao Supabase, <code>fin.css</code> aplica a identidade, <code>receber-cora.js</code> puxa títulos e alunos ativos do CORA, <code>importar/</code> trouxe os dados dos artefatos (uso único).</td></tr>
 <tr><td><code>shell.css</code>, <code>paineis.css</code>, <code>cores.css</code>, <code>movel.css</code></td><td>Menu lateral comum; componentes dos painéis; manual de cores (carregado por último); ajustes para celular.</td></tr>
 <tr><td><code>favicon.svg</code>, <code>favicon-32.png</code>, <code>apple-touch-icon.png</code></td><td>Ícone do portal (W da Wainer). Ligado no <code>&lt;head&gt;</code> de todas as páginas; para trocar, substitua os arquivos e suba o <code>?v=</code>.</td></tr>
 <tr><td><code>CNAME</code></td><td>Domínio próprio do GitHub Pages. Não apagar.</td></tr>
@@ -155,6 +156,17 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <li><b>Metas</b>: cadastro no portal (permissão <code>comercial.vendas_metas</code>): <code>vendas_consultores</code>, <code>vendas_produtos</code> (grupo da planilha + "curso contém") e <code>vendas_metas_def</code> (mês, consultor ou equipe, produto ou todos, canal, valor ou nº de vendas). RPCs <code>vendas_cadastro_salvar</code>, <code>vendas_cadastro_excluir</code>, <code>vendas_metas_copiar</code>. Metas do portal valem por cima das do Quadro virtual do mesmo tipo.</li>
 <li><b>Etapa 2</b> (a fazer): trocar as 7 automações da Pluga (pasta "Planilha de vendas") por um fluxo n8n no ganho do Pipedrive gravando direto em <code>vendas</code> (fonte pipedrive).</li>
 </ul>`},
+{id:"financeiro", titulo:"Financeiro (financeiro/)", html:`
+<p>O <b>Caixa Wainer</b> e o <b>Contas a Receber</b> nasceram como artefatos do Claude. No portal o HTML e o JavaScript deles são os mesmos (organização das telas igual), e a ponte <code>financeiro/ponte.js</code> atende a interface <code>window.claude.use(...)</code> que eles usam. As páginas são geradas a partir do HTML do artefato: cabeçalho do portal, scripts (supabase-js, <code>config.js</code>, <code>portal.js</code>, <code>ponte.js</code>) antes do código do painel e <code>cores.css</code> + <code>fin.css</code> no fim. O <code>&lt;html data-painel="caixa|receber"&gt;</code> diz qual painel é.</p>
+<ul>
+<li><b>Dados:</b> <code>fin_docs</code> (painel, colecao, id, dados jsonb) guarda as mesmas coleções do artefato. Caixa: cash, cashrows, cashcfg, banks, banktx, payables, auditlog, notifs, attfiles (anexos em partes), omie, blobs (anexos antigos do artefato, servidos no lugar de <code>/_blob/&lt;id&gt;</code>). Contas a Receber: access, titles, imports, cfg, alunos, contatos, auditlog. RLS: <code>fin_pode(painel)</code> = <code>financeiro.caixa</code> ou <code>financeiro.receber</code>. <code>update()</code> usa o RPC <code>fin_doc_atualizar</code>. A ponte confere a cada 20 s se a coleção mudou (contagem + último <code>atualizado_em</code>) e só então relê.</li>
+<li><b>Permissões:</b> <code>financeiro.caixa</code>, <code>financeiro.receber</code> (abrir e usar), <code>financeiro.caixa_admin</code> e <code>financeiro.receber_admin</code> (ocultas: "dono" do painel, igual ao dono do artefato). Dentro de cada painel continuam valendo a equipe e os módulos de cada pessoa (Configurações do painel). Quem já estava na equipe do artefato é reconhecido pelo e-mail e mantém o mesmo id (histórico e responsáveis seguem).</li>
+<li><b>Omie no Caixa:</b> o fluxo <code>CAIXA · Omie → Caixa Wainer</code> continua lendo o Omie das 4 empresas de hora em hora nos dias úteis. O fluxo <code>PORTAL · Caixa Wainer (Omie → Supabase e pedidos, a cada 2 min)</code> copia a foto do Omie e o fechamento do mês para <code>fin_espelho</code> (fontes <code>omie_snapshot</code> e <code>omie_fechamento</code>, gravadas pelo RPC <code>fin_espelho_gravar</code>, só service role). "Atualizar agora" no painel grava em <code>fin_pedidos</code>; o fluxo marca como enviado e roda a leitura do Omie antes de copiar.</li>
+<li><b>CORA no Contas a Receber:</b> "Puxar do CORA" chama <code>fin_receber_titulos()</code> (títulos A receber/Vencido já vencidos, das turmas do escopo do app, de todas as origens: Sophia, Asaas e Pagar.me) no mesmo formato de linha da planilha, e segue a mesma importação (regularizados, histórico mantido). <code>fin_receber_ativos()</code> traz as matrículas Ativa por curso e turma. Com "Atualizar sozinho todo dia" (<code>cfg/auto</code>) a primeira abertura do dia por um administrador puxa e salva sozinha.</li>
+<li><b>Exportações e anexos:</b> downloads saem direto no navegador. Anexos novos do Caixa vão em partes para <code>attfiles</code> (o painel faz isso sozinho quando o armazenamento de arquivos recusa).</li>
+<li><b>Regerar as páginas</b> a partir de uma versão nova do artefato: trocar o corpo do HTML mantendo o cabeçalho, os scripts e as substituições de textos que falavam do Claude (ver o topo de cada <code>index.html</code>).</li>
+</ul>`},
+
 {id:"clinica", titulo:"Clínica (clinica/)", html:`
 <p>O sistema da Clínica Wainer dentro do portal. Substitui o AppSheet "Wainer Clínica" (planilha <b>Clínica Wainer - App Sheet</b>) e junta a lógica do artefato "Clínica Wainer" (cobrança por sessão ou mensal, recebimentos, mensagem de cobrança no WhatsApp, repasse pelo dia do pagamento) com a do AppSheet (valores por paciente/serviço, regras de repasse por profissional e serviço com vigência, faturamento mensal para nota no Omie).</p>
 <ul>
@@ -215,6 +227,7 @@ Planilha do CORA / tabelas do n8n / APIs ──(fluxos do n8n, chave de serviço
 <tr><td>11/12 13:04</td><td>Portal criado: login + Painel Acadêmico lendo o Supabase; fluxo PORTAL · Planilha do CORA → Supabase.</td></tr>
 <tr><td>11/12 13:18</td><td>Menu por setores, Configurações gerais com usuários, grupos e permissões; Edge Function portal-admin.</td></tr>
 <tr><td>11/12 13:21</td><td>Domínio portal.wainerpsicologia.com.br (CNAME).</td></tr>
+<tr><td>15/12 20:00</td><td>Financeiro: Caixa Wainer e Contas a Receber no portal (fin_docs, fin_espelho, fin_pedidos), espelho do Omie pelo n8n e importação dos títulos e alunos ativos direto do CORA.</td></tr>
 <tr><td>15/12 18:40</td><td>Clínica: "Ver como" na Minha agenda para quem tem agenda ou cadastros (recepção, supervisão e testes), escolhendo o profissional.</td></tr>
 <tr><td>15/12 18:30</td><td>Clínica: status da sessão em ícone na agenda; perfil do profissional (dados, horários de atendimento, horários fechados e repasse); psicólogo marca os próprios horários e fecha horários pela Minha agenda; horário de atendimento destacado na grade.</td></tr>
 <tr><td>15/12 18:00</td><td>Clínica: ficha do paciente com Identificação e endereço, Contato, responsável financeiro só quando precisa e o resto recolhido; salvar fecha a janela; envio do formulário abre direto a janela do paciente (com as diferenças e "Usar os dados enviados"); ações de WhatsApp, e-mail e marcar sessão em cartões; menos verde na Clínica (seleção e ícones em cinza, confirmada em cinza).</td></tr>

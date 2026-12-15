@@ -1,0 +1,90 @@
+/* Painel Financeiro (Caixa Wainer e Contas a Receber): identidade do portal sobre a estrutura original dos painéis.
+   Carregado por último. Não muda a organização das telas: troca cores, fontes e transforma o menu lateral
+   do painel no menu do portal (Financeiro › páginas, com as seções do painel como submenu). */
+
+/* ---------- tokens: os nomes dos painéis apontam para o manual de cores do portal ---------- */
+html:root[data-painel], html:root[data-painel][data-mode]{
+  --brand:#073f3e; --brand-2:#21776a; --brand-hi:#9ed86b; --on-brand:#ffffff; --on-brand-dim:rgba(255,255,255,.74); --brand-line:rgba(255,255,255,.14);
+  --bg:var(--fundo); --surface:var(--superficie); --sunken:var(--superficie-2); --field:var(--superficie); --hover:var(--superficie-2);
+  --fg:var(--texto); --muted:var(--texto-suave); --line:var(--linha); --line-strong:#cfc5b2; --box:#cfc5b2;
+  --accent:var(--marca); --accent-hover:var(--origem); --accent-soft:var(--marca-suave); --on-accent:var(--sobre-marca);
+  --ok:#21776a; --ok-soft:#e6f3da; --warn:#9a5b12; --warn-soft:#fbe9cf; --bad:#a8473a; --bad-soft:#f6e1da;
+  --info:#2f6f8f; --info-soft:#e1edf2; --p2:#c27a2c; --p2-soft:#fbe9cf;
+  --shadow:rgba(7,63,62,.08); --shadow-strong:rgba(7,63,62,.18); --toast-fg:#ffffff;
+  --display:"Mona Sans","Segoe UI",system-ui,sans-serif; --body:"Mona Sans","Segoe UI",system-ui,sans-serif; --serif:"Noto Serif",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+html:root[data-painel][data-mode="dark"]{
+  --brand:#031f1e; --brand-2:#0b4a44; --line-strong:#1e5450; --box:#1e5450; --accent-hover:#8fd8c6;
+  --ok:#5fbfab; --ok-soft:#143f2f; --warn:#f1ab55; --warn-soft:#3d2e17; --bad:#e8917f; --bad-soft:#3e2420;
+  --info:#8cbdd3; --info-soft:#123744; --p2:#f6b968; --p2-soft:#3d2e17;
+  --shadow:rgba(0,0,0,.3); --shadow-strong:rgba(0,0,0,.5); --toast-fg:#04211f;
+}
+html[data-painel] body{font-family:var(--body);background:var(--bg);color:var(--fg)}
+html[data-painel] h1, html[data-painel] h2, html[data-painel] h3{font-family:var(--display)}
+
+/* ---------- faixa do título: sem fundo colorido, como as páginas do portal ---------- */
+html[data-painel] .band{background:none;box-shadow:none;color:var(--fg);
+  --on-brand:var(--texto); --on-brand-dim:var(--texto-suave); --brand-hi:var(--marca); --brand-line:var(--linha)}
+html[data-painel] .band::before, html[data-painel] .band::after{display:none}
+html[data-painel] .band .mark{display:none}
+html[data-painel] .band .eyebrow{color:var(--marca);letter-spacing:.16em}
+html[data-painel] .band h1{color:var(--texto);font-weight:800;letter-spacing:-.015em}
+html[data-painel] .band .themebtn, html[data-painel] .band .kcmdbtn{background:var(--superficie);border:1px solid var(--linha);color:var(--texto);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-painel] .band .themebtn:hover, html[data-painel] .band .kcmdbtn:hover{background:var(--superficie-2);border-color:var(--marca)}
+html[data-painel] .band .kcmdbtn kbd{background:var(--superficie-2);color:var(--texto-suave);border-color:var(--linha)}
+html[data-painel] .band .tab[aria-selected="true"]{color:var(--texto)}
+html[data-painel] .band .tind{box-shadow:none}
+html[data-painel] .band .status{color:var(--texto-suave)}
+html[data-painel] .phead .fresh{border-color:var(--linha);background:var(--superficie);color:var(--texto-suave)}
+html[data-painel] .phead .fresh:hover{color:var(--texto);background:var(--superficie-2)}
+
+/* ---------- menu lateral = menu do portal ---------- */
+@media (min-width:621px){
+  html[data-painel]{--railw:272px;--railx:272px}
+  html[data-painel] body, html[data-painel].railopen body{padding-left:272px}
+  html[data-painel] .rail.psb{width:272px;padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px));gap:4px;overflow:auto;
+    background:radial-gradient(90% 40% at 0% 100%,rgba(158,216,107,.22) 0%,rgba(158,216,107,0) 70%),linear-gradient(180deg,#21776a 0%,#073f3e 55%);color:#fff;
+    --on-brand:#fff; --on-brand-dim:rgba(255,255,255,.86)}
+  html[data-painel] .rail.psb .railtg, html[data-painel] .rail.psb .railsep, html[data-painel] .railbk{display:none!important}
+  html[data-painel] .band .portalbtn{display:none!important}
+}
+.rail.psb .psb-topo{display:flex;flex-direction:column;gap:6px}
+.rail.psb .marca{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;padding:4px 8px 14px}
+.rail.psb .marca svg{width:40px;flex:none}
+.rail.psb .marca .gw{font-family:var(--display);font-weight:600;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#9ed86b;display:block}
+.rail.psb .marca b{font-family:var(--display);font-size:15px}
+.rail.psb .me{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#fff;text-decoration:none;margin-bottom:6px}
+.rail.psb .me:hover{background:rgba(255,255,255,.14)}
+.rail.psb .me .t{min-width:0}
+.rail.psb .me b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail.psb .me small{display:block;font-size:12px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail.psb .avatar{display:inline-grid;place-items:center;flex:none;border-radius:50%;object-fit:cover;background:#9ed86b;color:#073f3e;font-family:var(--display);font-weight:800}
+.rail.psb a.voltar, .rail.psb .psb-pags > a, .rail.psb .psb-pe a, .rail.psb .psb-pe button{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border-radius:11px;color:rgba(255,255,255,.86);text-decoration:none;font-weight:600;font-size:14.5px;border:0;background:none;cursor:pointer;font-family:var(--body);text-align:left}
+.rail.psb a.voltar{color:#9ed86b;font-weight:700;font-size:13.5px}
+.rail.psb .psb-pags > a:hover, .rail.psb .psb-pe a:hover, .rail.psb .psb-pe button:hover, .rail.psb a.voltar:hover{background:rgba(255,255,255,.09);color:#fff}
+.rail.psb .psb-pags > a[aria-current="page"]{background:#fff;color:#073f3e;box-shadow:0 6px 18px -10px rgba(0,0,0,.5)}
+.rail.psb svg{width:18px;height:18px;flex:none}
+.rail.psb .marca svg{width:40px;height:auto}
+.rail.psb .setor-t{display:flex;align-items:center;gap:10px;margin:10px 10px 6px;color:#fff;font-family:var(--display);font-weight:700;font-size:17px}
+.rail.psb .setor-t svg{width:20px;height:20px;color:#9ed86b}
+.rail.psb .psb-pags{display:flex;flex-direction:column;gap:2px}
+@media (min-width:621px){
+.rail.psb .psb-sub{margin:2px 0 6px 28px;border-left:1px solid rgba(255,255,255,.15);padding-left:8px}
+.rail.psb .psb-sub .mainnav{display:flex!important;flex-direction:column;align-items:stretch;gap:1px;margin:0!important;padding:0;background:none;border:0;box-shadow:none;position:static}
+.rail.psb .psb-sub .nvi{display:flex;justify-content:flex-start;align-items:center;gap:10px;width:100%;height:auto;min-height:36px;padding:7px 10px!important;border-radius:10px;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.82);white-space:nowrap;overflow:visible;position:relative}
+.rail.psb .psb-sub .nvi svg{width:16px;height:16px}
+.rail.psb .psb-sub .nvi .nlbl{display:inline!important;opacity:1!important}
+.rail.psb .psb-sub .nvi:hover{background:rgba(255,255,255,.09);color:#fff}
+.rail.psb .psb-sub .nvi[aria-current="page"]{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.rail.psb .psb-sub .nvi .nbdg{position:static!important;margin-left:auto}
+.rail.psb .psb-sub .nvi .ndot{position:static!important;margin-left:auto}
+}
+.rail.psb .psb-pe{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:14px}
+
+/* celular: o menu do painel fica embaixo (como no painel original) e o portal num botão na faixa */
+@media (max-width:620px){
+  .rail.psb .psb-topo, .rail.psb .psb-pags > a, .rail.psb .psb-pe{display:none}
+  .rail.psb .psb-pags, .rail.psb .psb-sub{display:contents}
+  html[data-painel] .band .portalbtn{display:inline-flex!important}
+}

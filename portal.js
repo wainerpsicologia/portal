@@ -37,7 +37,16 @@ const SETORES = [
     {id:"diretoria.academico", nome:"Painel Acadêmico", href:"academico/?de=diretoria", icon:"educacional",
      desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução e relatórios."}
   ]},
-  {id:"financeiro", nome:"Financeiro", desc:"Cobranças, conciliação, contratos e recebimentos.", paginas:[]},
+  {id:"financeiro", nome:"Financeiro", desc:"Caixa, contas a pagar, fechamento pelo Omie e cobrança dos alunos.", paginas:[
+    {id:"financeiro.caixa", nome:"Caixa Wainer", href:"financeiro/caixa/", icon:"financeiro",
+     desc:"Saldos dos bancos, contas a pagar, previsão, fechamento do mês pelo Omie e apresentação mensal."},
+    {id:"financeiro.receber", nome:"Contas a Receber", href:"financeiro/receber/", icon:"note",
+     desc:"Cobrança dos alunos: títulos vencidos do CORA (Sophia, Asaas e Pagar.me), fila, acordos, trancamentos e taxa de inadimplência."},
+    {id:"financeiro.caixa_admin", nome:"Administrar o Caixa Wainer", oculta:true,
+     desc:"Dono do Caixa: equipe e módulos de cada pessoa, cópia de segurança e restauração."},
+    {id:"financeiro.receber_admin", nome:"Administrar o Contas a Receber", oculta:true,
+     desc:"Administrador do Contas a Receber em qualquer cadastro: equipe, importações e cópia de segurança."}
+  ]},
   {id:"comercial", nome:"Comercial", desc:"Leads, funil de vendas e consultoras.", paginas:[
     {id:"comercial.vendas", nome:"Vendas do mês", href:"vendas/#painel", icon:"chart",
      desc:"Resultado do mês por consultora, produto e site, com metas, performance, evolução semanal e conferência das vendas."},

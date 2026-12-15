@@ -7,9 +7,10 @@ Portal interno do Grupo Wainer, publicado no GitHub Pages em https://wainerpsico
 - `config/` — Configurações gerais: usuários, grupos, permissões e a documentação técnica para desenvolvedores (`config/docs.js`, mantenha atualizada).
 - `academico/` — Painel Acadêmico (setor Educacional).
 - `marketing/` — Painel de Marketing (setor Marketing). `ponte.js` liga o painel ao Supabase: lê o espelho `mkt_espelho` (copiado do n8n a cada 2 min pelo fluxo "PORTAL · Painel de Marketing → Supabase"), guarda anotações em `mkt_docs` e envia alterações da distribuição para `mkt_pedidos`.
-- `integracoes/` — Mapa de integrações (setor Integrações). A lista de fluxos fica em `integracoes/dados.js`; erros e pendências vêm da central de erros do Supabase. A aba Projetos (`integracoes/projetos.js`) lê e grava direto nas tabelas `proj_*` do Supabase (editar exige `integracoes.projetos_editar`, `educacional.calendario`, `diretoria`).
+- `integracoes/` — Mapa de integrações (setor Integrações). A lista de fluxos fica em `integracoes/dados.js`; erros e pendências vêm da central de erros do Supabase. A aba Projetos (`integracoes/projetos.js`) lê e grava direto nas tabelas `proj_*` do Supabase (editar exige `integracoes.projetos_editar`, `educacional.calendario`, `diretoria`, `financeiro.caixa`, `financeiro.receber`, `financeiro.caixa_admin`, `financeiro.receber_admin`).
 - `cora/` — CORA no portal (só leitura), incluindo o Calendário educacional (`cora/calendario.js`).
 - `vendas/` — Vendas do mês (Comercial; a Diretoria abre com `?de=diretoria`).
+- `financeiro/` — Painel Financeiro: Caixa Wainer (`caixa/`) e Contas a Receber (`receber/`), vindos dos artefatos. `ponte.js` liga os dois ao Supabase (`fin_docs`, `fin_espelho`, `fin_pedidos`); o Omie chega pelo fluxo "PORTAL · Caixa Wainer" e os títulos vencidos pelo CORA (`fin_receber_titulos`).
 - `clinica/` — Sistema da Clínica Wainer. `clinica/cadastro/` é o formulário público (sem login) para o paciente novo se cadastrar; grava pelo RPC `clin_formulario_cadastro` e o n8n leva o cliente para o Omie Wainer.
 - `cores.css`, `movel.css` — manual de cores e ajustes para celular (carregados em todas as páginas).
 - `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` — ícone do portal.
