@@ -30,7 +30,8 @@ const IC = {
   lua: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   sol: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  seta: '<path d="M7 17L17 7M9 7h8v8"/>'
+  seta: '<path d="M7 17L17 7M9 7h8v8"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/>'
 };
 
 /* ---------- tema claro/escuro: um só para o portal inteiro ----------
@@ -385,28 +386,32 @@ function buscaAbrir(){ cmdMontar().abrir(); }
 
 /* notificações: avisos do CORA da própria pessoa (tabela notificacoes) */
 const quando = s => { const d = new Date(s), m = (Date.now() - d) / 60000; if(m < 1) return "agora"; if(m < 60) return "há " + Math.round(m) + " min"; if(m < 1440) return "há " + Math.round(m / 60) + " h"; return d.toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}); };
+/* avisos da equipe (notificações entre pessoas, avisos.js) entram na mesma lista, com id "p<número>" */
+const equipe = () => (window.PortalAvisos && window.PortalAvisos.recebidas()) || [];
+function sinoLista(){ return equipe().concat(FERR.avisos).sort((a, b) => String(b.criada_em).localeCompare(String(a.criada_em))); }
 function sinoPintar(){
-  const n = FERR.avisos.filter(a => !a.lida).length;
+  const n = sinoLista().filter(a => !a.lida).length;
   document.querySelectorAll("[data-pt-sino]").forEach(b => { const bd = b.querySelector(".pt-bdg"); bd.hidden = !n; bd.textContent = n >= 20 ? "20+" : n; b.setAttribute("aria-label", n ? "Notificações: " + n + (n > 1 ? " não lidas" : " não lida") : "Notificações"); });
   const pop = document.querySelector(".pt-pop:not([hidden])"); if(!pop) return;
-  const l = FERR.avisos;
-  pop.innerHTML = '<header><b>Notificações</b>' + (n ? '<button type="button" class="pt-lk" data-pt-todas>Marcar todas como lidas</button>' : '') + '</header>'
+  const l = sinoLista().slice(0, 40);
+  pop.innerHTML = '<header><b>Notificações</b><span style="display:flex;gap:4px">' + (window.PortalAvisos ? '<button type="button" class="pt-lk" data-pt-notificar>+ Notificar alguém</button>' : '') + (n ? '<button type="button" class="pt-lk" data-pt-todas>Marcar todas como lidas</button>' : '') + '</span></header>'
     + '<div class="pt-l">' + (FERR.erroAvisos ? '<div class="pt-vazio">Não consegui ler suas notificações.</div>' : !l.length ? '<div class="pt-vazio">Nenhuma notificação para você. Tudo em dia.</div>'
     : l.map(a => '<div class="pt-av' + (a.lida ? ' lida' : '') + '"><span class="pt-dot"></span><div class="pt-tx"><b>' + esc(a.titulo || a.tipo || "Aviso") + '</b>' + (a.mensagem ? '<p>' + esc(a.mensagem) + '</p>' : '')
       + '<small>' + esc([a.tipo, quando(a.criada_em)].filter(Boolean).join(" · ")) + (a.link ? ' · <a href="' + esc(a.link) + '" target="_blank" rel="noopener" data-pt-abrir="' + esc(a.id) + '">Abrir</a>' : '') + '</small></div>'
       + (a.lida ? '' : '<button type="button" class="pt-ok" data-pt-lida="' + esc(a.id) + '" title="Marcar como lida" aria-label="Marcar como lida">' + icon("check") + '</button>') + '</div>').join("")) + '</div>'
-    + '<footer>Avisos do CORA e das automações enviados para ' + esc((FERR.eu && FERR.eu.email) || "você") + '.</footer>';
+    + '<footer>Avisos da equipe, do CORA e das automações para ' + esc((FERR.eu && FERR.eu.email) || "você") + '.' + (window.PortalAvisos ? ' <button type="button" class="pt-lk" data-pt-vertodas>Ver todas e enviadas</button>' : '') + '</footer>';
 }
 async function avisosCarregar(){
   const {data, error} = await sb.rpc("portal_meus_avisos", {p_limite: 20});
   FERR.erroAvisos = !!error; FERR.avisos = Array.isArray(data) ? data : []; sinoPintar();
 }
 async function avisoLido(id){
+  if(/^p\d+$/.test(String(id))){ if(window.PortalAvisos) await window.PortalAvisos.lida(+String(id).slice(1)); return; }
   const a = FERR.avisos.find(x => x.id === id); if(!a || a.lida) return; a.lida = true; sinoPintar();
   const {error} = await sb.rpc("portal_marcar_aviso_lido", {p_id: id}); if(error){ a.lida = false; sinoPintar(); }
 }
 async function avisosTodos(){
-  FERR.avisos.forEach(a => a.lida = true); sinoPintar();
+  FERR.avisos.forEach(a => a.lida = true); if(window.PortalAvisos) window.PortalAvisos.todasLidas(); sinoPintar();
   const {error} = await sb.rpc("portal_marcar_avisos_lidos"); if(error) avisosCarregar();
 }
 function sinoAbrir(abrir){
@@ -425,17 +430,22 @@ function ferramentas(o){
   const box = document.createElement("div"); box.className = "pt-ferr";
   box.innerHTML = '<button type="button" class="pt-busca" data-pt-busca title="Busca rápida (' + (MAC ? "⌘ K" : "Ctrl K") + ')" aria-label="Buscar no portal">' + icon("busca") + '<span>Buscar</span><kbd>' + (MAC ? "⌘ K" : "Ctrl K") + '</kbd></button>'
     + '<div class="pt-sino-w"><button type="button" class="pt-ib" data-pt-sino aria-haspopup="true" aria-expanded="false" title="Notificações" aria-label="Notificações">' + icon("bell") + '<span class="pt-bdg" hidden></span></button><div class="pt-pop" hidden></div></div>'
+    + '<button type="button" class="pt-ib" data-pt-chat title="Mensagens" aria-label="Mensagens">' + icon("chat") + '<span class="pt-bdg" data-av-b="chat" hidden></span></button>'
     + '<button type="button" class="pt-ib" data-pt-tema></button>';
   if(o.antes) o.mount.insertBefore(box, o.antes); else o.mount.appendChild(box);
   if(o.mount.classList.contains("topbar")) o.mount.classList.add("pt-tem");
   box.querySelector("[data-pt-busca]").onclick = e => { e.stopPropagation(); buscaAbrir(); };
   box.querySelector("[data-pt-sino]").onclick = e => { e.stopPropagation(); sinoAbrir(); };
   box.querySelector("[data-pt-tema]").onclick = e => { e.stopPropagation(); temaAlternar(); };
+  box.querySelector("[data-pt-chat]").onclick = e => { e.stopPropagation(); sinoAbrir(false); if(window.PortalAvisos) window.PortalAvisos.abrir("chat"); };
+  if(window.PortalAvisos) window.PortalAvisos.contadores();
   box.querySelector(".pt-pop").addEventListener("click", e => {
     e.stopPropagation();
     const l = e.target.closest("[data-pt-lida]"); if(l){ avisoLido(l.dataset.ptLida); return; }
     const a = e.target.closest("[data-pt-abrir]"); if(a){ avisoLido(a.dataset.ptAbrir); return; }
     if(e.target.closest("[data-pt-todas]")) avisosTodos();
+    if(e.target.closest("[data-pt-notificar]") && window.PortalAvisos){ sinoAbrir(false); window.PortalAvisos.abrir("notif", null, "nova"); }
+    if(e.target.closest("[data-pt-vertodas]") && window.PortalAvisos){ sinoAbrir(false); window.PortalAvisos.abrir("notif"); }
   });
   const bt = box.querySelector("[data-pt-tema]"), esc3 = temaAtual() === "dark";
   bt.innerHTML = icon(esc3 ? "sol" : "lua"); bt.title = esc3 ? "Modo claro" : "Modo escuro"; bt.setAttribute("aria-label", esc3 ? "Voltar ao modo claro" : "Ativar modo escuro");
@@ -472,5 +482,8 @@ const cartoesObs = new MutationObserver(() => { if(cartoesPend) return; cartoesP
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, subtree: true}); });
 else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, subtree: true}); }
 
-window.Portal = {sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
+/* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
+(function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612151930"); s.defer = true; document.head.appendChild(s); })();
+
+window.Portal = {sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();

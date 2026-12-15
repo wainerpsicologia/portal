@@ -12,6 +12,7 @@ Portal interno do Grupo Wainer, publicado no GitHub Pages em https://wainerpsico
 - `vendas/` — Vendas do mês (Comercial; a Diretoria abre com `?de=diretoria`).
 - `financeiro/` — Painel Financeiro: Caixa Wainer (`caixa/`) e Contas a Receber (`receber/`), vindos dos artefatos. `ponte.js` liga os dois ao Supabase (`fin_docs`, `fin_espelho`, `fin_pedidos`); o Omie chega pelo fluxo "PORTAL · Caixa Wainer" e os títulos vencidos pelo CORA (`fin_receber_titulos`).
 - `clinica/` — Sistema da Clínica Wainer. `clinica/cadastro/` é o formulário público (sem login) para o paciente novo se cadastrar; grava pelo RPC `clin_formulario_cadastro` e o n8n leva o cliente para o Omie Wainer.
+- `avisos.js` — Notificações entre pessoas e Mensagens (chat interno) em todas as páginas: botão Mensagens e sino da barra comum, gaveta lateral, tempo real pelo Supabase Realtime. Tabelas `portal_notificacoes`, `chat_conversas`, `chat_membros`, `chat_mensagens`.
 - `cores.css`, `movel.css` — manual de cores e ajustes para celular (carregados em todas as páginas).
 - `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` — ícone do portal.
 - `portal.js` — catálogo de setores e páginas, regras de permissão e utilidades comuns.
