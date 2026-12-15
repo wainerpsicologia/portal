@@ -43,16 +43,19 @@ CL.TELAS.cadastros = async (el, rota) => {
   const {data, error} = await sb.from(c.tabela).select("*").order(c.ordem, {ascending: !c.desc}).limit(2000); if(error) throw error;
   let l = (data || []); const todos = l.length; if(c.filtro) l = l.filter(c.filtro);
   CL._cad = {k, l: data || []};
-  let h = '<div class="topo"><h1>' + esc(c.nome) + '</h1>' + (pode ? '<button type="button" class="btn primary" data-cad-novo="' + k + '">+ Cadastrar</button>' : '') + '</div>'
+  let h = '<div class="topo"><h1>' + esc(c.nome) + '</h1>' + (pode ? '<button type="button" class="btn primary" ' + (k === "profissionais" ? 'data-pro-novo>+ Novo profissional' : 'data-cad-novo="' + k + '">+ Cadastrar') + '</button>' : '') + '</div>'
+    + (k === "profissionais" ? '<p class="hint">Clique num profissional para abrir o perfil: dados, horários de atendimento, horários fechados e repasse.</p>' : '')
     + (c.nota ? '<p class="hint">' + esc(c.nota) + '</p>' : '')
     + (c.filtro ? '<p class="hint">' + l.length + ' de ' + todos + ' · <a href="#" data-cad-inativos>' + (CAD._inativos ? "esconder inativos" : "mostrar inativos") + '</a></p>' : '')
-    + CL.tabela(c.colunas, l.map(x => Object.assign({_attr: pode ? ' class="lin" data-cad-ed="' + esc(x.id) + '"' : ''}, x)), "Nada cadastrado.");
+    + CL.tabela(c.colunas, l.map(x => Object.assign({_attr: k === "profissionais" ? ' class="lin" data-pro-ficha="' + esc(x.id) + '"' : pode ? ' class="lin" data-cad-ed="' + esc(x.id) + '"' : ''}, x)), "Nada cadastrado.");
   if(k === "profissionais" && CL.euPro === null && CL.eu) h += '<p class="nota">Para o psicólogo ver a própria agenda em "Minha agenda", o e-mail de login dele no portal precisa estar no "E-mail" ou no "E-mail de login no portal" do cadastro.</p>';
   el.innerHTML = h;
 };
 
-async function formCad(k, x){
-  const c = CAD[k], novo = !x; x = x || {ativo: true, ativa: true, status: (c.campos.find(f => f[0] === "status") || [])[4] ? c.campos.find(f => f[0] === "status")[4][0] : undefined, dia_inteiro: true, tipo: k === "regras" ? "Percentual" : k === "bloqueios" ? "Profissional" : undefined, online: true, presencial: true, atende_online: true, atende_presencial: true};
+CL.formCad = (k, x, preset) => formCad(k, x, preset);
+async function formCad(k, x, preset){
+  const c = CAD[k], novo = !x; const volta = (x && x.profissional_id && k === "regras") || (preset && preset.profissional_id) ? (x || preset).profissional_id : null; x = x || {ativo: true, ativa: true, status: (c.campos.find(f => f[0] === "status") || [])[4] ? c.campos.find(f => f[0] === "status")[4][0] : undefined, dia_inteiro: true, tipo: k === "regras" ? "Percentual" : k === "bloqueios" ? "Profissional" : undefined, online: true, presencial: true, atende_online: true, atende_presencial: true};
+  if(novo && preset) Object.assign(x, preset);
   let dados = null;
   if(k === "profissionais" && !novo && (CL.pode.fin || CL.pode.cad)){ const r = await sb.from("clin_profissionais_dados").select("*").eq("profissional_id", x.id).maybeSingle(); dados = r.data || {}; }
   const val = f => { const v = x[f[0]]; if(v === null || v === undefined) return ""; if(f[2] === "p") return String(Math.round(Number(v) * 10000) / 100).replace(".", ","); if(f[2] === "r") return String(v).replace(".", ","); if(f[2] === "h") return CL.hm(v); return String(v); };
@@ -76,7 +79,7 @@ async function formCad(k, x){
     if(r.error){ $("fc-msg").textContent = r.error.message; return; }
     if(dados){ const d = {profissional_id: r.data.id}; ["cpf", "pix", "logradouro", "numero", "complemento", "bairro", "cidade", "uf", "cep"].forEach(n => d[n] = f["d_" + n] || null);
       const r2 = await sb.from("clin_profissionais_dados").upsert(d); if(r2.error){ $("fc-msg").textContent = r2.error.message; return; } }
-    CL.fechar(); CL.toast("Salvo"); CL.render(true);
+    CL.toast("Salvo"); if(volta && CL.fichaPro){ await CL.carregarCadastros(); CL.fichaPro(volta, "repasse"); } else { CL.fechar(); CL.render(true); }
   };
   const del = $("fc-del"); if(del) del.onclick = async () => { if(!confirm("Excluir este cadastro?")) return; const r = await sb.from(c.tabela).delete().eq("id", x.id); if(r.error){ alert(r.error.message); return; } CL.fechar(); CL.render(true); };
 }

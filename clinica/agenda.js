@@ -98,12 +98,15 @@ function lanes(evs){ // coloca sessões que se cruzam lado a lado
   evs.forEach(e => e._lanes = fins.length);
   return evs;
 }
-const marcas = s => (s.status === "Confirmado" ? ic("conf") : "") + (s.status === "Agendado" && pedidoEnviado(s) ? '<span class="ag-mk" title="Confirmação pedida pelo WhatsApp">' + ic("enviado") + '</span>' : "") + (s.modalidade === "Online" ? ic("online") : "") + (s.serie_id ? ic("repetir") : "");
+const marcas = s => (s.modalidade === "Online" ? ic("online") : "") + (s.serie_id ? ic("repetir") : "");
+const ST_VIS = s => s.status === "Agendado" ? (pedidoEnviado(s) ? ["enviado", "st-pe", "Confirmação pedida pelo WhatsApp"] : ["hora", "st-ag", "Agendada, ainda sem confirmação"])
+  : ({"Confirmado": ["conf", "st-co", "Confirmada"], "Realizado": ["ok", "st-re", "Realizada"], "Falta sem aviso": ["falta", "st-fs", "Falta sem aviso"], "Falta justificada": ["just", "st-fj", "Falta justificada"], "Desmarcado": ["desm", "st-de", "Desmarcada"]}[s.status] || ["hora", "st-ag", s.status]);
+const stIcone = s => { const [i, cls, t] = ST_VIS(s); return '<span class="ag-st ' + cls + '" title="' + esc(t) + '" aria-label="' + esc(t) + '">' + ic(i) + '</span>'; };
 function bloco(s, mostrarPro){
   const top = (CL.min(s.inicio) - HI()) * PXMIN, h = Math.max(22, (CL.min(s.fim) - CL.min(s.inicio)) * PXMIN - 2);
   const w = 100 / (s._lanes || 1), l = (s._lane || 0) * w;
   return '<button type="button" class="ag-ev ' + CL.stCls(s.status) + (s.modalidade === "Online" ? " online" : "") + '" data-sessao="' + esc(s.id) + '" style="top:' + top + 'px;height:' + h + 'px;left:calc(' + l + '% + 2px);width:calc(' + w + '% - 4px)" title="' + esc(CL.hm(s.inicio) + "–" + CL.hm(s.fim) + " · " + nomePac(s) + " · " + s.status + (s.confirmacao ? " · " + s.confirmacao : "")) + '">'
-    + '<b><span class="ag-ics">' + marcas(s) + '</span>' + esc(CL.curto(nomePac(s))) + '</b><small>' + esc(CL.hm(s.inicio) + (mostrarPro ? " · " + CL.curto(CL.pro(s.profissional_id).nome) : "") + (s.modalidade === "Online" ? " · online" : s.sala_id ? " · " + CL.sala(s.sala_id).nome : "")) + '</small></button>';
+    + stIcone(s) + '<b><span class="ag-ics">' + marcas(s) + '</span>' + esc(CL.curto(nomePac(s))) + '</b><small>' + esc(CL.hm(s.inicio) + (mostrarPro ? " · " + CL.curto(CL.pro(s.profissional_id).nome) : "") + (s.modalidade === "Online" ? " · online" : s.sala_id ? " · " + CL.sala(s.sala_id).nome : "")) + '</small></button>';
 }
 function blocoBloq(b){
   const ini = b.dia_inteiro || !b.inicio ? HI() : Math.max(HI(), CL.min(b.inicio)), fim = b.dia_inteiro || !b.fim ? HF() : Math.min(HF(), CL.min(b.fim));
@@ -112,21 +115,23 @@ function blocoBloq(b){
 function grade(colunas){ // colunas: [{titulo, sub, eventos, bloqs, data, pro}]
   const hi = HI(), hf = HF(), alt = (hf - hi) * PXMIN, agora = new Date(), minAgora = agora.getHours() * 60 + agora.getMinutes();
   let horas = ''; for(let m = Math.ceil(hi / 60) * 60; m < hf; m += 60) horas += '<div class="ag-h" style="top:' + (m - hi) * PXMIN + 'px"><b>' + CL.hhmm(m) + '</b></div>';
-  return '<div class="ag-wrap"><div class="ag-cab"><div class="ag-hcol"></div>' + colunas.map(c => '<div class="ag-ct">' + c.titulo + (c.sub ? '<small>' + c.sub + '</small>' : '') + '</div>').join("") + '</div>'
+  return '<div class="ag-wrap"><div class="ag-cab"><div class="ag-hcol"></div>' + colunas.map(c => '<div class="ag-ct">' + (c.proLink ? '<button type="button" class="ag-ct-b" data-pro-ficha="' + esc(c.pro) + '" data-aba="horarios" title="Perfil e horários">' + c.titulo + '</button>' : c.titulo) + (c.sub ? '<small>' + c.sub + '</small>' : '') + '</div>').join("") + '</div>'
     + '<div class="ag-corpo"><div class="ag-hcol" style="height:' + alt + 'px">' + horas + '</div>'
-    + colunas.map(c => '<div class="ag-col' + (c.data === CL.hoje() ? ' hoje' : '') + '" style="height:' + alt + 'px" data-slot-data="' + esc(c.data) + '" data-slot-pro="' + esc(c.pro || "") + '">' + horas.replace(/<b>.*?<\/b>/g, '')
+    + colunas.map(c => '<div class="ag-col' + (c.data === CL.hoje() ? ' hoje' : '') + (c.temDisp ? ' com-disp' : '') + '" style="height:' + alt + 'px" data-slot-data="' + esc(c.data) + '" data-slot-pro="' + esc(c.pro || "") + '">' + horas.replace(/<b>.*?<\/b>/g, '')
       + (c.data === CL.hoje() && minAgora > hi && minAgora < hf ? '<div class="ag-agora" style="top:' + (minAgora - hi) * PXMIN + 'px"></div>' : '')
+      + (c.disp || []).map(([a, b]) => '<div class="ag-disp" style="top:' + (Math.max(a, hi) - hi) * PXMIN + 'px;height:' + (Math.min(b, hf) - Math.max(a, hi)) * PXMIN + 'px"></div>').join("")
       + (c.bloqs || []).map(blocoBloq).join("") + lanes(c.eventos).map(s => bloco(s, c.mostrarPro)).join("") + '</div>').join("")
     + '</div></div>';
 }
 function semanaLista(cols){ // semana com vários profissionais: cartões por dia, em ordem de horário
   return '<div class="ag-sem">' + cols.map(c => '<div class="ag-sd' + (c.data === CL.hoje() ? ' hoje' : '') + '"><div class="ag-ct">' + c.titulo + '<small>' + c.sub + '</small></div>'
-    + (c.eventos.length ? c.eventos.sort((a, b) => CL.min(a.inicio) - CL.min(b.inicio)).map(s => '<button type="button" class="ag-ev ag-card ' + CL.stCls(s.status) + (s.modalidade === "Online" ? " online" : "") + '" data-sessao="' + esc(s.id) + '"><b><span class="ag-ics">' + marcas(s) + '</span>' + esc(CL.hm(s.inicio) + " · " + CL.curto(nomePac(s))) + '</b><small>' + esc(CL.curto(CL.pro(s.profissional_id).nome) + (s.modalidade === "Online" ? " · online" : s.sala_id ? " · " + CL.sala(s.sala_id).nome : "")) + '</small></button>').join("") : '<div class="vazio">Livre</div>')
+    + (c.eventos.length ? c.eventos.sort((a, b) => CL.min(a.inicio) - CL.min(b.inicio)).map(s => '<button type="button" class="ag-ev ag-card ' + CL.stCls(s.status) + (s.modalidade === "Online" ? " online" : "") + '" data-sessao="' + esc(s.id) + '">' + stIcone(s) + '<b><span class="ag-ics">' + marcas(s) + '</span>' + esc(CL.hm(s.inicio) + " · " + CL.curto(nomePac(s))) + '</b><small>' + esc(CL.curto(CL.pro(s.profissional_id).nome) + (s.modalidade === "Online" ? " · online" : s.sala_id ? " · " + CL.sala(s.sala_id).nome : "")) + '</small></button>').join("") : '<div class="vazio">Livre</div>')
     + '</div>').join("") + '</div><p class="hint">Escolha um profissional nos botões acima para ver a semana dele em grade de horários.</p>';
 }
 const bloqsDo = (bl, data, pro) => bl.filter(b => b.data_ini <= data && b.data_fim >= data && (b.tipo === "Geral" || (b.tipo === "Profissional" && (!pro || b.profissional_id === pro))));
-const legenda = () => '<div class="leg-st">' + CL.STATUS.filter(s => s !== "Desmarcado").map(s => '<span class="chip-st ' + CL.stCls(s) + '">' + ic(ST_IC[s]) + esc(s) + '</span>').join("")
-  + '<span class="chip-st online-l">' + ic("online") + 'online</span><span class="chip-st online-l">' + ic("enviado") + 'confirmação pedida</span><span class="chip-st online-l">' + ic("repetir") + 'repete toda semana</span></div>';
+const legenda = () => '<div class="leg-st">' + [["hora", "st-ag", "Agendada"], ["enviado", "st-pe", "Confirmação pedida"], ["conf", "st-co", "Confirmada"], ["ok", "st-re", "Realizada"], ["falta", "st-fs", "Falta sem aviso"], ["just", "st-fj", "Falta justificada"]]
+    .map(([i, c, t]) => '<span class="leg-i"><span class="ag-st ' + c + '">' + ic(i) + '</span>' + t + '</span>').join("")
+  + '<span class="leg-i">' + ic("online") + 'online</span><span class="leg-i">' + ic("repetir") + 'repete toda semana</span><span class="leg-i"><span class="leg-disp"></span>horário de atendimento</span><span class="leg-i"><span class="leg-bloq"></span>fechado</span></div>';
 
 /* ---------- tela: agenda (todos ou só o meu) ---------- */
 async function telaAgenda(el, minha){
@@ -134,11 +139,15 @@ async function telaAgenda(el, minha){
   const ativos = CL.prosAtivos();
   const selPros = minha ? [CL.euPro.id] : (A.pros && A.pros.length ? A.pros : ativos.map(p => p.id));
   const de = A.modo === "dia" ? A.data : CL.segunda(A.data), ate = A.modo === "dia" ? A.data : CL.addDias(de, 6);
-  const [evs, bl, visoes] = await Promise.all([sessoes(de, ate, minha ? [CL.euPro.id] : (A.pros && A.pros.length ? A.pros : null)), bloqueios(de, ate), barraVisoes(A.modo, minha)]);
+  const [evs, bl, visoes, dispR] = await Promise.all([sessoes(de, ate, minha ? [CL.euPro.id] : (A.pros && A.pros.length ? A.pros : null)), bloqueios(de, ate), barraVisoes(A.modo, minha),
+    sb.from("clin_disponibilidade").select("profissional_id,dia_semana,inicio,fim").eq("ativa", true).in("profissional_id", selPros)]);
+  const disp = dispR.data || [];
+  const dispDo = (pro, data) => pro ? disp.filter(x => x.profissional_id === pro && Number(x.dia_semana) === CL.dt(data).getDay()).map(x => [CL.min(x.inicio), CL.min(x.fim)]) : [];
   const vivos = evs.filter(s => s.status !== "Desmarcado");
   const titulo = A.modo === "dia" ? CL.DIAS[CL.dt(A.data).getDay()] + ", " + CL.fd(A.data) : "Semana de " + CL.fdc(de) + " a " + CL.fdc(ate);
   let h = '<div class="topo"><h1>' + (minha ? "Minha agenda" : "Agenda da clínica") + '</h1>'
-    + (CL.pode.agenda && !minha ? '<button class="btn primary btn-ic" type="button" data-nova-sessao="">' + ic("mais") + 'Marcar sessão</button>' : '') + '</div>'
+    + '<div class="acoes-l">' + (minha ? '<button class="btn btn-ic" type="button" data-pro-ficha="' + esc(CL.euPro.id) + '" data-aba="horarios">' + ic("hora") + 'Meus horários</button><button class="btn btn-ic" type="button" data-fechar-horario="' + esc(CL.euPro.id) + '">' + ic("desm") + 'Fechar horário</button><button class="btn btn-ic ghost" type="button" data-pro-ficha="' + esc(CL.euPro.id) + '">' + ic("pro") + 'Meu perfil</button>' : '')
+    + (CL.pode.agenda && !minha ? '<button class="btn primary btn-ic" type="button" data-nova-sessao="">' + ic("mais") + 'Marcar sessão</button>' : '') + '</div></div>'
     + visoes
     + '<div class="ag-barra"><div class="ag-nav"><button type="button" class="btn btn-ic" data-ag-mover="-1" aria-label="Anterior">' + ic("esq") + '</button><button type="button" class="btn" data-ag-hoje>Hoje</button><button type="button" class="btn btn-ic" data-ag-mover="1" aria-label="Próximo">' + ic("dir") + '</button>'
     + '<input type="date" class="sel" id="ag-data" value="' + A.data + '"><b class="ag-tit">' + esc(titulo) + '</b></div></div>';
@@ -151,11 +160,12 @@ async function telaAgenda(el, minha){
       .map(([i, v, t]) => '<span class="ag-rs">' + ic(i) + '<b>' + v + '</b> ' + t + '</span>').join("")
     + (evs.length - vivos.length ? '<span class="ag-rs suave">' + ic("desm") + '<b>' + (evs.length - vivos.length) + '</b> desmarcadas (fora da grade)</span>' : '') + '</div>';
   let cols;
-  if(A.modo === "dia") cols = selPros.map(id => ({titulo: esc(CL.curto(CL.pro(id).nome)), data: A.data, pro: id, eventos: vivos.filter(s => s.profissional_id === id), bloqs: bloqsDo(bl, A.data, id)}));
-  else { cols = []; for(let i = 0; i < 7; i++){ const d = CL.addDias(de, i); const evd = vivos.filter(s => s.data === d); if(i >= 5 && !evd.length) continue; cols.push({titulo: CL.DIAS[CL.dt(d).getDay()].slice(0, 3), sub: CL.fdc(d), data: d, pro: selPros.length === 1 ? selPros[0] : "", eventos: evd, mostrarPro: selPros.length > 1, bloqs: bloqsDo(bl, d, selPros.length === 1 ? selPros[0] : null)}); } }
+  if(A.modo === "dia") cols = selPros.map(id => ({titulo: esc(CL.curto(CL.pro(id).nome)), data: A.data, pro: id, proLink: true, eventos: vivos.filter(s => s.profissional_id === id), bloqs: bloqsDo(bl, A.data, id), disp: dispDo(id, A.data), temDisp: disp.some(x => x.profissional_id === id)}));
+  else { cols = []; const um = selPros.length === 1 ? selPros[0] : ""; for(let i = 0; i < 7; i++){ const d = CL.addDias(de, i); const evd = vivos.filter(s => s.data === d); if(i >= 5 && !evd.length && !dispDo(um, d).length) continue; cols.push({titulo: CL.DIAS[CL.dt(d).getDay()].slice(0, 3), sub: CL.fdc(d), data: d, pro: um, eventos: evd, mostrarPro: selPros.length > 1, bloqs: bloqsDo(bl, d, um || null), disp: dispDo(um, d), temDisp: !!um && disp.some(x => x.profissional_id === um)}); } }
   if(A.modo === "semana" && selPros.length > 1) h += semanaLista(cols);
   else h += cols.length ? grade(cols) : '<div class="empty">Nenhum profissional ativo selecionado.</div>';
-  h += '<p class="hint">Clique num horário vazio para marcar' + (CL.pode.agenda ? '' : ' (só a recepção marca)') + ', ou numa sessão para ver, pedir a confirmação pelo WhatsApp e registrar o que aconteceu.</p>' + legenda();
+  h += '<p class="hint">' + (minha ? 'Clique num horário vazio para fechá-lo (folga, almoço, compromisso) ou numa sessão para ver os detalhes. Em "Meus horários" você marca os dias e horas em que atende.'
+    : 'Clique num horário vazio para marcar' + (CL.pode.agenda ? '' : ' (só a recepção marca)') + ', numa sessão para ver e pedir a confirmação pelo WhatsApp, ou no nome do profissional para ver o perfil e os horários dele.') + '</p>' + legenda();
   el.innerHTML = h;
 }
 CL.TELAS.agenda = el => telaAgenda(el, false);
@@ -285,6 +295,7 @@ CL.formSessao = async (s, preset) => {
   const bloco = (i, t, html) => '<section class="pac-bloco">' + '<h3>' + ic(i) + esc(t) + '</h3>' + html + '</section>';
   const opcoes = (nome, l, sel) => '<div class="opc" data-opc="' + nome + '">' + l.map(([v, n, i, sub]) => '<button type="button" class="opc-b" data-v="' + esc(v) + '" aria-pressed="' + (String(v) === String(sel)) + '">' + (i ? ic(i) : '') + '<span>' + esc(n) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></button>').join("") + '</div>';
   const h = '<div class="ses-cab"><div class="ses-data ses-novo">' + ic(novo ? "mais" : "editar") + '</div><div><h2>' + (novo ? "Marcar sessão" : "Editar ou remarcar") + '</h2><p class="hint" style="margin:0">' + (novo ? "Escolha o paciente, o horário e como vai ser o atendimento." : esc(s.id)) + '</p></div></div>'
+    + (novo && F.pro && preset.hora ? '<button type="button" class="pac-add" data-fechar-horario="' + esc(F.pro) + '" data-data="' + esc(F.data) + '" data-hora="' + esc(F.hora) + '">' + ic("desm") + 'Fechar este horário de ' + esc(CL.curto(CL.pro(F.pro).nome)) + ' <small>em vez de marcar sessão</small></button>' : '')
     + '<form id="f-sessao" class="ses-form">'
     + bloco("pac", "Paciente e profissional", '<div class="form-g">' + CL.campo("Paciente", CL.seletorPaciente(s.paciente_id || preset.pac, nomeP), 1)
       + CL.campo("Profissional", '<select name="profissional_id" id="fs-pro" required>' + CL.opts(CL.cad.pros.filter(p => p.status === "Ativo" || p.id === F.pro).map(p => [p.id, p.nome]), F.pro, "Escolha o profissional") + '</select>', 1) + '</div>')
@@ -417,6 +428,11 @@ document.addEventListener("click", async e => {
   }
   const ev = t.closest(".ag-ev"); if(ev){ CL.fichaSessao(ev.dataset.sessao); return; }
   const col = t.closest(".ag-col");
+  if(col && !t.closest(".ag-bloq") && CL.rota().r === "minha" && CL.euPro){
+    const r = col.getBoundingClientRect(), mm = Math.floor(((e.clientY - r.top) / PXMIN + HI()) / 30) * 30;
+    CL.formFechar(CL.euPro.id, {data: col.dataset.slotData, hora: CL.hhmm(Math.max(HI(), Math.min(HF() - 30, mm)))}); return;
+  }
+  const fh = t.closest("[data-fechar-horario]"); if(fh){ CL.formFechar(fh.dataset.fecharHorario, {data: fh.dataset.data || A.data, hora: fh.dataset.hora || ""}); return; }
   if(col && !t.closest(".ag-bloq") && CL.pode.agenda && CL.rota().r === "agenda"){
     const r = col.getBoundingClientRect(), mm = Math.floor(((e.clientY - r.top) / PXMIN + HI()) / 30) * 30;
     const hora = CL.hhmm(Math.max(HI(), Math.min(HF() - 30, mm)));

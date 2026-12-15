@@ -316,3 +316,45 @@ a.btn-zap.small{padding:5px 10px}
 .pac-dif small{flex:0 0 140px;color:var(--texto-suave);font-weight:700}
 .pac-dif s{color:var(--texto-suave)}
 @media (max-width:640px){ .pac-mais .form-g{grid-template-columns:1fr} }
+
+/* status da sessão em ícone (no bloco da agenda) */
+.ag-ev{padding-right:26px}
+.ag-st{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:999px;display:grid;place-items:center;background:var(--superficie-2);color:var(--texto-suave);border:1px solid var(--linha)}
+.ag-st .ic{width:12px;height:12px;stroke-width:2.5}
+.ag-st.st-co{background:var(--texto);color:var(--superficie);border-color:var(--texto)}
+.ag-st.st-re{background:var(--ok);color:var(--sobre-marca);border-color:var(--ok)}
+.ag-st.st-fs{background:var(--critico);color:#fff;border-color:var(--critico)}
+.ag-st.st-fj{background:var(--atencao-suave);color:var(--atencao-texto);border-color:var(--atencao)}
+.ag-st.st-pe{background:var(--atencao-suave);color:var(--atencao-texto);border-color:var(--atencao)}
+.ag-st.st-ag{background:var(--superficie);color:var(--texto-suave)}
+.ag-ev.ag-card{position:relative}
+.leg-st{align-items:center}
+.leg-i{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--texto-suave);margin-right:6px}
+.leg-i .ag-st{position:static}
+.leg-i>.ic{width:14px;height:14px}
+.leg-disp,.leg-bloq{width:18px;height:12px;border-radius:4px;border:1px solid var(--linha)}
+.leg-disp{background:var(--superficie)}
+.leg-bloq{background:repeating-linear-gradient(135deg,var(--superficie-2),var(--superficie-2) 3px,var(--linha) 3px,var(--linha) 5px)}
+
+/* horários de atendimento na grade: fora deles fica apagado */
+.ag-col.com-disp{background:color-mix(in srgb,var(--superficie-2) 70%,var(--linha))}
+.ag-disp{position:absolute;left:0;right:0;background:var(--superficie);z-index:0;pointer-events:none;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+.ag-col .ag-h{z-index:1}
+.ag-ct-b{border:0;background:none;font:inherit;font-weight:800;color:inherit;cursor:pointer;padding:2px 6px;border-radius:8px}
+.ag-ct-b:hover{background:var(--superficie-2);text-decoration:underline}
+
+/* perfil do profissional: semana de atendimento */
+.sem-disp{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}
+.sd-dia{display:flex;gap:12px;align-items:center;background:var(--superficie);border:1px solid var(--linha);border-radius:12px;padding:8px 12px}
+.sd-dia>b{flex:0 0 74px;font-size:13.5px}
+.sd-dia.vazio{background:var(--superficie-2)}
+.sd-dia.vazio>b{color:var(--texto-suave)}
+.sd-faixas{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sd-faixa{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--cl-borda);border-radius:999px;padding:4px 6px 4px 10px;font-weight:700;font-size:13px}
+.sd-faixa small{font-weight:600;color:var(--texto-suave)}
+.sd-faixa .ic{width:14px;height:14px;color:var(--cl-neutro)}
+.sd-faixa.off{opacity:.5}
+.sd-x{border:0;background:var(--superficie-2);width:20px;height:20px;border-radius:999px;cursor:pointer;color:var(--texto-suave);font-size:14px;line-height:1}
+.sd-x:hover{background:var(--critico-suave);color:var(--critico-texto)}
+.fech-h{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+#f-fech .opc-curta{margin-top:10px}
