@@ -32,7 +32,7 @@
 .btn-cl{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700}
 .btn-cl:hover{background:rgba(255,255,255,.18)}
 .btn-cl svg{width:16px;height:16px}
-.widgets{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.widgets{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;grid-auto-flow:row dense;align-items:start}
 .wd{grid-column:span 6;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 20px;min-width:0}
 .wd.larga{grid-column:span 12}
 .ferr-sec{margin-top:28px}
@@ -130,6 +130,46 @@ a.ag-it:hover{background:var(--accent-soft)}
 .wd.min{padding-top:12px;padding-bottom:12px;align-self:start}
 .wd.min .wh{margin-bottom:0}
 .wd.min .wbody{display:none}
+
+/* agenda em quadro médio estreito: calendário em cima, lista embaixo */
+.wd{container-type:inline-size}
+@container (max-width:600px){ .ag{grid-template-columns:minmax(0,1fr)!important} }
+/* ---------- versão resumida no tamanho pequeno: só o principal ---------- */
+@media (min-width:761px){
+  .wd.t-p .wh h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+  .wd.t-p .wh small{display:none}
+  .wd.t-p .wh{flex-wrap:nowrap}
+  .wd.t-p .meta, .wd.t-p .chips-w, .wd.t-p .hint{display:none}
+  /* listas: no máximo 4 itens, uma linha cada */
+  .wd.t-p .lista .li:nth-child(n+5){display:none}
+  .wd.t-p .lista .li{padding:7px 0}
+  .wd.t-p .lista .li > div{min-width:0}
+  .wd.t-p .lista .li b, .wd.t-p .lista .li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  /* números: dois por linha, menores */
+  .wd.t-p .nums{grid-template-columns:1fr 1fr;gap:8px}
+  .wd.t-p .num{padding:9px 10px}
+  .wd.t-p .num b{font-size:22px}
+  .wd.t-p .num span{font-size:12px;line-height:1.3;display:block}
+  .wd.t-p .nums .num:nth-child(n+5){display:none}
+  /* atalhos: lista de nomes */
+  .wd.t-p .atalhos{grid-template-columns:1fr!important;gap:4px}
+  .wd.t-p .atalho{flex-direction:row;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;min-height:0}
+  .wd.t-p .atalho .ic{width:26px;height:26px;flex:none}
+  .wd.t-p .atalho small{display:none}
+  .wd.t-p .atalho b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* agenda: sem o calendário do mês; só o dia escolhido, com até 5 compromissos a fazer */
+  .wd.t-p .ag{grid-template-columns:minmax(0,1fr)!important;gap:8px}
+  .wd.t-p .ag-cal{display:none}
+  .wd.t-p .ag-lt{flex-wrap:nowrap}
+  .wd.t-p .ag-lado h3{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .wd.t-p .ag-novo{height:30px;padding:0 10px;font-size:0;flex:none} .wd.t-p .ag-novo::before{content:"+ Novo";font-size:12.5px}
+  .wd.t-p .ag-it.feito{display:none}
+  .wd.t-p .ag-lista > .ag-it:nth-child(n+6){display:none}
+  .wd.t-p .ag-st, .wd.t-p .ag-ic{display:none}
+  .wd.t-p .ag-it{padding:7px 10px}
+  .wd.t-p .ag-lado h3.ag-at{margin:10px 0 0;font-size:13px}
+  .wd.t-p .ag-lado h3.ag-at + .ag-lista{display:none}
+}
 
 .wd .wh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .wd .wh .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
