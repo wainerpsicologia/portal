@@ -35,6 +35,20 @@
 .widgets{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
 .wd{grid-column:span 6;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 20px;min-width:0}
 .wd.larga{grid-column:span 12}
+.ferr-sec{margin-top:28px}
+.ferr-cab{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+.ferr-cab h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0}
+.ferr-cab h2 svg{width:19px;height:19px;color:var(--accent)}
+.ferr-cab small{font-size:13px;color:var(--muted);font-weight:600}
+.ferr-card{position:relative;display:flex}
+.ferr-card > .atalho{flex:1}
+.ferr-ic{background:var(--surface)!important;border:1px solid var(--line)}
+.ferr-ic img{border-radius:5px}
+.ferr-card.ed > .atalho{padding-right:40px}
+.ferr-edit{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
+.ferr-edit svg{width:14px;height:14px}
+.ferr-edit:hover{color:var(--ink);border-color:var(--accent)}
+
 .ag{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
 .ag-top{display:flex;align-items:center;gap:6px;margin-bottom:8px}
 .ag-top b{flex:1;text-align:center;font-size:15px}
@@ -250,7 +264,7 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=202612152300"></script>
-<script src="portal.js?v=202612152300"></script>
+<script src="portal.js?v=202612160110"></script>
 <script>
 (function(){
 "use strict";
@@ -313,7 +327,7 @@ async function salvarPrefs(imediato){
 /* ---------- menu lateral ---------- */
 function montarMenu(){
   $("b-me").innerHTML = P.avatar(ME, 42) + '<span class="t"><b>' + esc((ME && ME.nome) || "Meu perfil") + '</b><small>' + esc([ME && ME.cargo, ME && P.nomeSetor(ME.setor)].filter(Boolean).join(" · ") || (ME && ME.email) || "") + '</small></span>';
-  const id = location.hash.replace(/^#\/?/, "");
+  const id = location.hash.replace(/^#\/?/, "").split("/")[0];
   const setorAtual = P.setoresVisiveis(perms()).find(s => s.id === id);
   if(setorAtual){ $("nav").innerHTML = P.navSetorHtml({base: "", voltarHref: "#", eu: ME, setor: setorAtual.id}); $("b-pers-side").innerHTML = P.icon("edit") + "Personalizar início"; $("b-sair").innerHTML = P.icon("out") + "Sair"; return; }
   let h = '<a href="#" ' + (!id ? 'aria-current="page"' : '') + '>' + P.icon("home") + 'Início</a>' + '<div class="nav-t">Setores</div>';
@@ -338,14 +352,17 @@ function render(){
     m.innerHTML = '<div class="hero"><div><h1>Acesso ainda não liberado</h1><p>Você entrou como ' + esc(($("email") && $("email").value) || "") + ', mas ainda não tem nenhuma área liberada. Peça a um supervisor para incluir você em um grupo em Configurações gerais.</p></div></div>';
     return;
   }
-  const id = location.hash.replace(/^#\/?/, "");
+  const [id, subId] = location.hash.replace(/^#\/?/, "").split("/");
   const setor = P.SETORES.find(s => s.id === id);
   if(setor && P.tem(perms(), setor.id)){
-    if(setor.direto){ const dir = P.paginasVisiveis(perms(), setor).find(p => p.id === setor.direto); if(dir){ location.replace(dir.href); return; } }
+    if(setor.direto && subId !== "ferramentas"){ const dir = P.paginasVisiveis(perms(), setor).find(p => p.id === setor.direto); if(dir){ location.replace(dir.href); return; } }
     const pags = P.paginasVisiveis(perms(), setor);
     m.innerHTML = '<nav class="crumbs"><a href="#">Início</a><span>›</span><span>' + esc(setor.nome) + '</span></nav><h1>' + esc(setor.nome) + '</h1><p>' + esc(setor.desc) + '</p>'
-      + (pags.length ? '<div class="atalhos">' + pags.map(atalhoHtml).join("") + '</div>' : '<div class="empty">Ainda não há painéis neste setor. Quando forem criados, eles aparecem aqui e no menu.</div>');
-    document.title = setor.nome + " · Portal Wainer"; return;
+      + (pags.length ? '<div class="atalhos">' + pags.map(atalhoHtml).join("") + '</div>' : '<div class="empty">Ainda não há painéis neste setor. Quando forem criados, eles aparecem aqui e no menu.</div>')
+      + '<section class="ferr-sec" id="ferr-sec"><div class="ferr-cab"><h2>' + P.icon("link") + 'Ferramentas do setor</h2><small>Sistemas de fora que o ' + esc(setor.nome) + ' usa no dia a dia. Também aparecem no menu lateral.</small></div><div id="ferr-lista"><p class="vazio">Carregando…</p></div></section>';
+    document.title = setor.nome + " · Portal Wainer";
+    ferrSetor(setor); if(subId === "ferramentas") setTimeout(() => { const f = $("ferr-sec"); if(f) f.scrollIntoView({behavior: "smooth"}); }, 150);
+    return;
   }
   document.title = "Portal Wainer";
   PREF = lerPrefs();
@@ -521,6 +538,40 @@ document.addEventListener("click", async e => {
   if(b.dataset.agMes !== undefined){ const n = +b.dataset.agMes; AG.mes = n === 0 ? new Date(agHoje().getFullYear(), agHoje().getMonth(), 1) : new Date(AG.mes.getFullYear(), AG.mes.getMonth() + n, 1); AG.dia = n === 0 ? agIso(agHoje()) : agIso(AG.mes); AG.itens = null; pintaAgenda(); agendaCarregar(); return; }
   if(b.dataset.agTipo){ AG.off[b.dataset.agTipo] = !AG.off[b.dataset.agTipo]; pintaAgenda(); return; }
   if(b.dataset.agNovo) agNovo();
+});
+
+
+/* ---------- ferramentas do setor (portal_ferramentas): links para sistemas de fora ---------- */
+const ferrPodeEditar = id => P.tem(perms(), id) || P.tem(perms(), "config");
+async function ferrSetor(setor, forcar){
+  const box = $("ferr-lista"); if(!box) return;
+  const l = (await P.ferramentasSetor(forcar)).filter(x => x.setor === setor.id), ed = ferrPodeEditar(setor.id);
+  box.innerHTML = '<div class="atalhos">' + l.map(x => '<div class="ferr-card' + (ed ? ' ed' : '') + '"><a class="atalho" href="' + esc(x.url) + '" target="_blank" rel="noopener"><span class="ic ferr-ic">' + P.ferrIcone(x.url, 22) + '</span><b>' + esc(x.nome) + '</b><small>' + esc((() => { try{ return new URL(x.url).hostname.replace(/^www\./, ""); }catch(_){ return x.url; } })()) + ' ↗</small></a>'
+      + (ed ? '<button type="button" class="ferr-edit" data-ferr-edit="' + esc(x.id) + '" aria-label="Editar ou remover ' + esc(x.nome) + '">' + P.icon("edit") + '</button>' : '') + '</div>').join("")
+    + (ed ? '<button class="atalho add" type="button" data-ferr-novo="' + esc(setor.id) + '">+ Adicionar ferramenta</button>' : '') + '</div>'
+    + (!l.length && !ed ? '<p class="vazio">Nenhuma ferramenta cadastrada neste setor ainda.</p>' : '');
+  box._lista = l;
+}
+function ferrDialogo(setorId, x){
+  abrir('<h2>' + (x ? 'Editar ferramenta' : 'Nova ferramenta') + '</h2><label>Nome<input name="nome" required maxlength="60" value="' + esc(x ? x.nome : "") + '" placeholder="Ex.: Moodle"></label>'
+    + '<label>Link<input name="url" type="url" required value="' + esc(x ? x.url : "https://") + '" placeholder="https://"></label><label>Posição na lista<input name="ordem" type="number" value="' + esc(x ? x.ordem : 100) + '"></label>'
+    + '<p class="hint" style="margin:0">Todo mundo que entra no setor vê esta ferramenta no menu e na página do setor.</p><div class="msg" id="msg-ferr" hidden></div><div class="foot">' + (x ? '<button class="btn" type="button" data-ferr-del="' + esc(x.id) + '" style="margin-right:auto;color:var(--rose)">Remover</button>' : '') + '<button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Salvar</button></div>',
+    async f => {
+      const d = {setor: setorId, nome: f.elements.nome.value.trim(), url: f.elements.url.value.trim(), ordem: Number(f.elements.ordem.value) || 100};
+      const r = x ? await sb.from("portal_ferramentas").update(d).eq("id", x.id) : await sb.from("portal_ferramentas").insert(d);
+      if(r.error){ const m = $("msg-ferr"); m.hidden = false; m.className = "msg err"; m.textContent = "Não consegui salvar: " + r.error.message; return false; }
+      toast("Ferramenta salva."); const s = P.SETORES.find(z => z.id === setorId); await ferrSetor(s, true); P.ferrPintarNav();
+    });
+}
+document.addEventListener("click", async e => {
+  const n = e.target.closest("[data-ferr-novo]"); if(n){ ferrDialogo(n.dataset.ferrNovo); return; }
+  const ed = e.target.closest("[data-ferr-edit]"), dl = e.target.closest("[data-ferr-del]"); if(!ed && !dl) return;
+  const l = ($("ferr-lista") || {})._lista || [], x = l.find(y => y.id === (ed || dl).dataset[ed ? "ferrEdit" : "ferrDel"]); if(!x) return;
+  if(ed){ ferrDialogo(x.setor, x); return; }
+  if(!confirm("Remover " + x.nome + " das ferramentas do setor?")) return;
+  if($("dlg").open) $("dlg").close();
+  const {error} = await sb.from("portal_ferramentas").delete().eq("id", x.id); if(error){ toast("Não consegui remover."); return; }
+  toast("Removida."); await ferrSetor(P.SETORES.find(z => z.id === x.setor), true); P.ferrPintarNav();
 });
 
 /* ---------- janelas: perfil e personalizar ---------- */

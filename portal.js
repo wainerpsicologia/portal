@@ -232,8 +232,29 @@ function navSetorHtml(o){
   const pags = paginasVisiveis(perms, s);
   let gp = null;
   h += pags.map(p => { const at = p.id === o.pagina; let t = ''; if(p.grupo && p.grupo !== gp && pags.some(x => x.grupo && x.grupo !== p.grupo)){ gp = p.grupo; t = '<div class="nav-t pag-t">' + esc(p.grupo) + '</div>'; } return t + '<a href="' + base + p.href + '"' + (at ? ' aria-current="page"' : '') + '>' + icon(p.icon || "chart") + esc(p.nome) + '</a>' + (at ? subHtml() : ''); }).join("") || '<span class="vazio" style="padding:8px 10px;color:rgba(255,255,255,.6)">Ainda não há páginas neste setor.</span>';
+  // ferramentas do setor (links de fora), preenchidas depois de ler portal_ferramentas
+  h += '<div class="ferr-nav" data-ferr-setor="' + esc(s.id) + '" data-ferr-base="' + esc(base) + '" data-ferr-edita="' + (tem(perms, s.id) || tem(perms, "config") ? 1 : 0) + '"></div>';
+  setTimeout(ferrPintarNav, 0);
   return h;
 }
+/* ---------- ferramentas de cada setor (portal_ferramentas) ---------- */
+let FERRS = null;
+function ferrLista(forcar){ if(!FERRS || forcar) FERRS = sb.from("portal_ferramentas").select("id,setor,nome,url,ordem").order("ordem").order("nome").then(r => r.data || [], () => []); return FERRS; }
+const ferrHost = u => { try{ return new URL(u).hostname; }catch(_){ return ""; } };
+const ferrIcone = (u, t) => '<img class="ferr-fav" src="https://www.google.com/s2/favicons?sz=64&domain=' + encodeURIComponent(ferrHost(u)) + '" alt="" width="' + (t || 18) + '" height="' + (t || 18) + '" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
+const FERR_CSS = '.ferr-nav{margin-top:6px}.nav a.ferr-a{gap:10px}.nav .ferr-fav{width:18px;height:18px;border-radius:5px;background:#fff;padding:1px;box-sizing:border-box;flex:none}.nav .ferr-ext{width:13px!important;height:13px!important;margin-left:auto;opacity:.5}.nav a.ferr-ed{font-size:12.5px;opacity:.75;padding-top:6px;padding-bottom:6px}.nav a.ferr-ed svg{width:14px;height:14px}';
+async function ferrPintarNav(){
+  const caixas = document.querySelectorAll("[data-ferr-setor]"); if(!caixas.length) return;
+  if(!document.getElementById("ferr-css")){ const st = document.createElement("style"); st.id = "ferr-css"; st.textContent = FERR_CSS; document.head.appendChild(st); }
+  const l = await ferrLista();
+  caixas.forEach(c => {
+    const id = c.dataset.ferrSetor, its = l.filter(x => x.setor === id), ed = c.dataset.ferrEdita === "1";
+    if(!its.length && !ed){ c.innerHTML = ""; return; }
+    c.innerHTML = '<div class="nav-t">Ferramentas</div>' + its.map(x => '<a href="' + esc(x.url) + '" target="_blank" rel="noopener" class="ferr-a">' + ferrIcone(x.url) + '<span>' + esc(x.nome) + '</span><svg class="ferr-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a>').join("")
+      + (ed ? '<a class="ferr-ed" href="' + esc(c.dataset.ferrBase || "./") + '#' + esc(id) + '/ferramentas">' + icon("edit") + (its.length ? 'Editar ferramentas' : 'Adicionar ferramentas') + '</a>' : '');
+  });
+}
+
 /* barra do topo (celular): menu, marca e ferramentas. A mesma em todas as páginas. */
 const MARCA_SVG = '<svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="44" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg>';
 function topoHtml(idMenu, base){ return '<button type="button" id="' + idMenu + '" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="tb-marca" href="' + (base || "./") + '" aria-label="Ir para o início">' + MARCA_SVG + '<b>Portal Wainer</b></a>'; }
@@ -507,5 +528,5 @@ else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, sub
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
 (function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612152400"); s.defer = true; document.head.appendChild(s); })();
 
-window.Portal = {topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
+window.Portal = {ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();
