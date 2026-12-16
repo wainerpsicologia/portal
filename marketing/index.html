@@ -401,7 +401,7 @@ body.com-shell .conteudo > .topbar.pt-tem + .app{margin-top:0}
   .lmi .tag{font-size:10.5px;padding:1px 7px}
 }
 </style>
-<link rel="stylesheet" href="../shell.css?v=202612152230">
+<link rel="stylesheet" href="../shell.css?v=202612152245">
 <link rel="stylesheet" href="../cores.css?v=202612141550">
 <link rel="stylesheet" href="../movel.css?v=202612141550">
 </head>
@@ -446,7 +446,7 @@ body.com-shell .conteudo > .topbar.pt-tem + .app{margin-top:0}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612152300"></script>
-<script src="../portal.js?v=202612152230"></script>
+<script src="../portal.js?v=202612152245"></script>
 <script src="ponte.js?v=202612152230"></script>
 <script>(function(){
 'use strict';
@@ -551,12 +551,15 @@ const TODAS_VIEWS = [
 ];
 /* No portal, a distribuição de leads fica no Comercial (marketing/?modulo=comercial) */
 /* No Comercial, cada aba da distribuição vira uma página do menu lateral (id "distribuicao/<aba>") */
-const DIST_SUB = [['acomp', 'Acompanhamento', 'geral'], ['decisoes', 'Registro de entradas', 'lista'], ['equipe', 'Consultoras e folgas', 'pessoas'], ['quem', 'Quem atende o quê', 'rodizio'], ['regras', 'Regras', 'nota'], ['posse', 'Prazo de posse', 'alerta'], ['excl', 'Campanhas exclusivas', 'etq'], ['doc', 'Como funciona', 'chat']];
+const DIST_SUB = [['acomp', 'Painel do dia', 'geral'], ['decisoes', 'Leads recebidos', 'lista'], ['equipe', 'Consultoras e folgas', 'pessoas'], ['quem', 'Quem atende o quê', 'rodizio'], ['regras', 'Regras da fila', 'nota'], ['posse', 'Prazo de posse', 'alerta'], ['excl', 'Campanhas exclusivas', 'etq'], ['doc', 'Como funciona', 'chat']];
+/* menu do Controle do Bot: agrupado pelo que a pessoa quer fazer */
+const DIST_GRUPO = { acomp: 'Acompanhar', decisoes: 'Acompanhar', equipe: 'Equipe', quem: 'Equipe', regras: 'Regras do bot', posse: 'Regras do bot', excl: 'Regras do bot', doc: 'Ajuda' };
 const VIEWS = MODULO === 'comercial'
-  ? TODAS_VIEWS.filter(v => v.id === 'consultoras').concat(DIST_SUB.map(([k, n, i]) => ({ id: 'distribuicao/' + k, nome: n, ic: i, grp: 'Controle do Bot' })))
+  ? (() => { const d = DIST_SUB.map(([k, n, i]) => ({ id: 'distribuicao/' + k, nome: n, ic: i, grp: DIST_GRUPO[k] })); const c = Object.assign({}, TODAS_VIEWS.find(v => v.id === 'consultoras'), { nome: 'Desempenho das consultoras', grp: 'Acompanhar' }); return [d[0], d[1], c].concat(d.slice(2)); })()
   : TODAS_VIEWS.filter(v => !DIST_IDS.includes(v.id));
 const chaveView = () => view === 'distribuicao' ? 'distribuicao/' + S.dTab : view;
 let view = VIEWS[0].id;
+if (/^distribuicao\//.test(view)) { S.dTab = view.split('/')[1]; view = 'distribuicao'; }
 
 /* ---------- explicações dos dados (!) ---------- */
 let CTX = 'visao';
@@ -1608,7 +1611,7 @@ const EXTRA = { instagram: extraInstagram, email: extraEmail, visao: vVendasCana
 const T_PED = 'keEDiSJLJVqRXtQL';
 S.dist = {}; S.dTab = 'acomp'; S.dGrupo = 'pos'; S.dPend = null; S.dEd = { pesos: {}, cfg: {}, prod: {}, prazo: {} };
 const PD_URL = 'https://wainerpsicologiacognitiva.pipedrive.com/deal/';
-const D_TABS = [['acomp', 'Acompanhamento'], ['decisoes', 'Registro de entradas'], ['equipe', 'Consultoras e folgas'], ['quem', 'Quem atende o quê'], ['regras', 'Regras'], ['posse', 'Prazo de posse'], ['excl', 'Campanhas exclusivas'], ['doc', 'Como funciona']];
+const D_TABS = [['acomp', 'Painel do dia'], ['decisoes', 'Leads recebidos'], ['equipe', 'Consultoras e folgas'], ['quem', 'Quem atende o quê'], ['regras', 'Regras'], ['posse', 'Prazo de posse'], ['excl', 'Campanhas exclusivas'], ['doc', 'Como funciona']];
 S.dReg = { per: 'hoje', cons: 'todas', bot: 'todos' };
 const GRUPO_NOME = { pos: 'Pós-graduações', ftcc: 'Formação em TCC', ead: 'Extensão / EAD', wainer_play: 'Wainer Play', fte: 'Formação em TE', raciocinio: 'Raciocínio Clínico', eventos: 'Eventos', desconhecido: 'Produto desconhecido' };
 const REGRA_NOME = { manual: 'Encaminhamento manual', manual_externa: 'Manual (fora do rodízio)', mensal: 'Igualar no mês', fila: 'Fila 1 para 1', exclusiva: 'Campanha exclusiva', negocio_aberto: 'Já tinha negócio aberto', sem_consultora: 'Sem consultora' };
@@ -1862,7 +1865,7 @@ function dDoc(D) {
   let h = '<div class="banner info">Esta página explica como funciona a distribuição de leads de ponta a ponta: do lead que chega no WhatsApp até a consultora, o rodízio, o prazo de posse e onde cada coisa fica registrada. Os números entre parênteses mostram a configuração de agora.</div>';
   h += dPainel('1. O caminho de um lead', '', ul([
     '<b>O lead chama no WhatsApp</b> pelo bot <b>Central</b> (site, LPs, e-mail, Instagram, quem chama direto) ou pelo bot <b>Disparos</b> (respostas às campanhas de disparo).',
-    '<b>Formulários da Meta (Lead Ads):</b> o n8n lê os formulários ligados em Acompanhamento a cada 2 minutos. O lead espera ' + ((D.meta || {}).espera_min || 30) + ' minutos: se chamar no WhatsApp nesse tempo, segue o caminho do bot; se não chamar, a fila <b>Pós · Meta Lead Ads</b> escolhe a consultora e o negócio é criado em Novos leads com Origem do Lead = Meta, e-mail e as respostas do formulário na anotação.',
+    '<b>Formulários da Meta (Lead Ads):</b> o n8n lê os formulários ligados no Painel do dia a cada 2 minutos. O lead espera ' + ((D.meta || {}).espera_min || 30) + ' minutos: se chamar no WhatsApp nesse tempo, segue o caminho do bot; se não chamar, a fila <b>Pós · Meta Lead Ads</b> escolhe a consultora e o negócio é criado em Novos leads com Origem do Lead = Meta, e-mail e as respostas do formulário na anotação.',
     '<b>O filtro de produto</b> (Y3 na Central, Y2 nos Disparos) descobre o curso e preenche o Título do Negócio.',
     '<b>O fluxo Y4 · Distribuição nova (n8n)</b> pergunta ao n8n quem deve atender. O n8n lê quem está ONLINE nos bots, aplica as regras deste portal e devolve o nome da consultora no campo <i>Quem vai atender</i>.',
     '<b>A Fila de atendentes</b> (Y6 na Central, Y4 nos Disparos) passa a conversa para a consultora, manda a mensagem “Prontinho, a consultora vai te chamar por aqui” e cria ou atualiza o negócio no Pipedrive.',
@@ -1879,7 +1882,7 @@ function dDoc(D) {
     '<b>Pós-graduações · Meta Lead Ads</b>: terceira fila, desde 11/12, só com os leads dos formulários da Meta que não chamaram no WhatsApp durante a espera. Usa o ONLINE/OFFLINE da Central.',
     'Em cada fila as consultoras recebem uma de cada vez, em rodadas (Gabrielle → Amanda → Eduarda → Maria → …). Ninguém recebe dois seguidos enquanto as outras não receberem.',
     '<b>Outros produtos</b> (Formação em TCC, EAD, TE, Wainer Play, Raciocínio): fila 1 para 1 própria de cada produto.',
-    'A aba Acompanhamento mostra, em <b>Fila agora</b>, quem recebeu o último lead e quem são as próximas.',
+    'O Painel do dia mostra, em <b>Fila agora</b>, quem recebeu o último lead e quem são as próximas.',
     '<b>Folga:</b> na aba Consultoras e folgas, “Dar folga” tira a consultora de todas as filas até a data escolhida e a marca OFFLINE nos dois bots.'
   ]));
   h += dPainel('4. Prazo de posse dos Novos leads', 'Situação agora: ' + (P.executar ? 'ligado' : 'desligado') + '.', pp('A consultora tem <b>' + horas + ' horas</b> para tirar o lead da etapa <b>Novos leads</b> no Pipedrive. Se não tirar, o lead vai para outra consultora.') + ul([
@@ -1894,17 +1897,17 @@ function dDoc(D) {
   ]));
   h += dPainel('5. Quando a dona muda no Pipedrive', '', pp('Sempre que a dona de um negócio aberto do Funil Novo muda no Pipedrive (pela redistribuição ou manualmente), o n8n passa a conversa no BotConversa para a nova consultora, nos dois bots, em até 2 minutos.'));
   h += dPainel('6. Onde fica cada registro', '', ul([
-    '<b>Registro de entradas</b> (esta área): todos os leads do dia lidos das planilhas a cada 5 minutos, com bot, produto, origem, campanha e para quem foi.',
+    '<b>Leads recebidos</b> (esta área): todos os leads do dia lidos das planilhas a cada 5 minutos, com bot, produto, origem, campanha e para quem foi.',
     '<b>Planilha Atendimentos setores</b>, aba Comercial: entradas do bot Central.',
     '<b>Planilha Entrada de bots</b>, aba Entrada Leads API: entradas do bot Disparos.',
     '<b>Pipedrive</b>, Funil Novo: os negócios, a dona atual e as anotações de redistribuição.',
-    'As contagens do mês no Acompanhamento usam a dona atual no Pipedrive, então trocas manuais e redistribuições já entram.'
+    'As contagens do mês no Painel do dia usam a dona atual no Pipedrive, então trocas manuais e redistribuições já entram.'
   ]));
   h += dPainel('7. As automações no n8n', 'Pasta 13 · Distribuição de leads.', ul([
     '<b>Escolher consultora (webhook do bot)</b>: chamado pelo fluxo Y4 dos dois bots a cada lead.',
     '<b>Espelho do Pipedrive, pedidos do portal e painel</b> (a cada 2 min): aplica o que é salvo neste portal, copia os negócios do Pipedrive, lê ONLINE/OFFLINE dos bots e atualiza esta tela.',
     '<b>Reatribuir conversa no BotConversa quando muda a dona</b> (a cada 2 min).',
-    '<b>Entradas do dia das planilhas</b> (a cada 5 min): alimenta o Registro de entradas.',
+    '<b>Entradas do dia das planilhas</b> (a cada 5 min): alimenta os Leads recebidos.',
     '<b>Prazo de posse de Novos leads (redistribuir)</b> (a cada 10 min): só age com a redistribuição ligada e em dia com prazo ligado.'
   ]));
   h += dPainel('8. Perguntas rápidas', '', ul([
@@ -1912,7 +1915,7 @@ function dDoc(D) {
     '<b>Feriado ou dia sem atendimento?</b> Prazo de posse → clique no dia no calendário para desligar o prazo.',
     '<b>Uma consultora não deve receber um produto?</b> Quem atende o quê → peso 0 naquele produto.',
     '<b>Uma campanha é só de uma consultora?</b> Campanhas exclusivas → cadastre a campanha (nome igual à Suborigem ou à etiqueta).',
-    '<b>Quer conferir para quem foi um lead?</b> Registro de entradas, filtrando por dia, bot e consultora.'
+    '<b>Quer conferir para quem foi um lead?</b> Leads recebidos, filtrando por dia, bot e consultora.'
   ]));
   return h;
 }
@@ -2040,7 +2043,7 @@ function dDecisoesFila(D) {
     t += '<tr><td>' + esc(dQuando(d.em)) + '</td><td>' + esc(d.origem === 'disparos' ? 'Disparos' : d.origem === 'central' ? 'Central' : d.origem === 'meta' ? 'Meta Lead Ads' : (d.origem || '—')) + '</td><td>' + (d.fone_fim ? '<span class="help">final ' + esc(d.fone_fim) + '</span>' : '—') + '</td><td>' + esc(d.titulo || d.produto || '—') + '</td><td>' + esc(d.campanha || '—') + '</td><td>' + esc(REGRA_NOME[d.regra] || d.regra || '—') + (d.modo === 'sombra' ? ' <span class="tag plain">sombra</span>' : '') + '</td><td>' + (d.consultora ? '<b>' + esc(d.consultora) + '</b>' : '<span class="tag bad">ninguém</span>') + '</td><td>' + (d.deal_id ? '<a href="' + PD_URL + encodeURIComponent(d.deal_id) + '" target="_blank" rel="noopener">' + esc(d.dono_real || 'ver negócio') + '</a>' + (dif ? ' <span class="tag warn">diferente</span>' : '') : '<span class="help">aguardando negócio</span>') + '</td></tr>'; });
   const lm = '<div class="lm">' + l.map(d => { const dif = d.dono_real && d.consultora && d.dono_real !== d.consultora; return lmItem({ hora: esc(dQuando(d.em)), titulo: d.consultora ? esc(d.consultora) : '<span class="tag bad">ninguém</span>', dir: esc(REGRA_NOME[d.regra] || d.regra || ''), sub: esc(d.titulo || d.produto || '—'), meta: lmJunta([esc(d.origem === 'disparos' ? 'Disparos' : d.origem === 'central' ? 'Central' : d.origem === 'meta' ? 'Meta' : (d.origem || '')), d.campanha ? esc(d.campanha) : '', d.fone_fim ? 'final ' + esc(d.fone_fim) : '', d.deal_id ? '<a href="' + PD_URL + encodeURIComponent(d.deal_id) + '" target="_blank" rel="noopener">Pipedrive: ' + esc(d.dono_real || 'ver') + '</a>' + (dif ? ' <span class="tag warn">diferente</span>' : '') : '']) }); }).join('') + '</div>';
   t = t.replace('<div class="tbl">', '<div class="tbl so-pc">');
-  return h + dPainel('Registro de entradas', 'Cada lead que passou pela fila nova, do mais recente para o mais antigo (até as 200 últimas). Atualiza a cada 2 minutos. "Dono no Pipedrive" aparece quando o negócio é encontrado; "diferente" indica que o negócio está com outra pessoa.', l.length ? t + '</tbody></table></div>' + lm : '<div class="empty">Nenhuma entrada com esses filtros.</div>');
+  return h + dPainel('Decisões da fila nova', 'Cada lead que passou pela fila nova, do mais recente para o mais antigo (até as 200 últimas). Atualiza a cada 2 minutos. "Dono no Pipedrive" aparece quando o negócio é encontrado; "diferente" indica que o negócio está com outra pessoa.', l.length ? t + '</tbody></table></div>' + lm : '<div class="empty">Nenhuma entrada com esses filtros.</div>');
 }
 $('#conteudo').addEventListener('change', e => {
   const s = e.target.closest('[data-dchg]'); if (!s) return; const t = s.dataset.dchg;
@@ -2354,7 +2357,7 @@ function vEtiquetas() {
 const RENDER = { etiquetas: vEtiquetas, saldo: vSaldo, observacoes: vObservacoes, distribuicao: vDistribuicao, sites: vSites, catalogo: vCatalogo, comercial: vComercial, mktvendas: vMarketingVendas, mensal: vMensal, visao: vVisao, instagram: vInstagram, meta: vMeta, google: vGoogle, funil: vFunil, disparos: vDisparos, site: vSite, email: vEmail, consultoras: vConsultoras, atendimento: vAtendimento, inconsistencias: vInconsistencias, relatorios: vRelatorios };
 /* ---------- navegação e render ---------- */
 S.sort = {};
-function subNav() { return VIEWS.map(v => ({ nome: v.nome, href: '#' + v.id, atual: v.id === chaveView(), grupo: MODULO === 'comercial' ? (v.grp === 'Controle do Bot' ? v.grp : '') : v.grp })); }
+function subNav() { return VIEWS.map(v => ({ nome: v.nome, href: '#' + v.id, atual: v.id === chaveView(), grupo: v.grp, svg: ic(I[v.ic]) })); }
 window.__subNav = subNav;
 function montarNav() {
   // Com o menu do portal (estrutura comum), as páginas do painel são o submenu da página atual
@@ -2383,7 +2386,9 @@ function erroHtml(code) {
 function irPara(v) {
   if (v === 'distribuicao') v = 'distribuicao/' + (S.dTab || 'acomp');
   if (/^distribuicao\//.test(v) && VIEWS.some(x => x.id === v)) { view = 'distribuicao'; S.dTab = v.split('/')[1]; }
-  else view = VIEWS.some(x => x.id === v) ? v : VIEWS[0].id;
+  else if (VIEWS.some(x => x.id === v)) view = v;
+  else if (/^distribuicao\//.test(VIEWS[0].id)) { view = 'distribuicao'; S.dTab = VIEWS[0].id.split('/')[1]; }
+  else view = VIEWS[0].id;
   try { history.replaceState(null, '', '#' + chaveView()); } catch (e) {} document.body.classList.remove('menu'); scrollTo({ top: 0 }); render(); }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) irPara(b.dataset.v); });
 $('#burger').addEventListener('click', () => document.body.classList.toggle('menu'));

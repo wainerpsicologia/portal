@@ -202,7 +202,7 @@ async function enviarFoto(file, pasta){
 let SHELL = null;
 function navSetorHtml(o){
   const base = o.base || "", perms = (o.eu && o.eu.ativo && o.eu.permissoes) || [];
-  const subHtml = it => { if(!(o.sub && o.sub.length)) return ''; let g = null; return '<div class="sub">' + o.sub.map(x => { let t = ''; if(x.grupo && x.grupo !== g){ g = x.grupo; t = '<div class="sub-t">' + esc(g) + '</div>'; } return t + '<a href="' + esc(x.href) + '"' + (x.atual ? ' aria-current="page"' : '') + '>' + esc(x.nome) + '</a>'; }).join("") + '</div>'; };
+  const subHtml = it => { if(!(o.sub && o.sub.length)) return ''; let g = null; return '<div class="sub">' + o.sub.map(x => { let t = ''; if(x.grupo && x.grupo !== g){ g = x.grupo; t = '<div class="sub-t">' + esc(g) + '</div>'; } return t + '<a href="' + esc(x.href) + '"' + (x.atual ? ' aria-current="page"' : '') + '>' + (x.svg || (x.ic ? icon(x.ic) : '')) + esc(x.nome) + '</a>'; }).join("") + '</div>'; };
   let h = '<a class="voltar" href="' + (o.voltarHref || base || "./") + '">' + icon("home") + 'Todos os setores</a>';
   if(o.admin){
     h += '<div class="setor-t">' + icon("config") + 'Administração</div><a href="' + base + 'config/" aria-current="page">' + icon("config") + esc(CONFIG_PERM.nome) + '</a>' + subHtml();

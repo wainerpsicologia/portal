@@ -20,7 +20,9 @@
 .nav .chev{margin-left:auto;width:14px;height:14px;transition:transform .2s}
 .nav .grp[aria-expanded="true"] .chev{transform:rotate(90deg)}
 .nav .sub{display:flex;flex-direction:column;margin:2px 0 6px 28px;border-left:1px solid rgba(255,255,255,.15);padding-left:8px}
-.nav .sub a{font-size:13.5px;padding:7px 10px;font-weight:600}
+.nav .sub a{font-size:13.5px;padding:7px 10px;font-weight:600;gap:9px}
+.nav .sub a svg{width:15px;height:15px;opacity:.75}
+.nav .sub a[aria-current="page"] svg{opacity:1}
 .nav .sub .vazio{font-size:12.5px;color:rgba(255,255,255,.55);padding:6px 10px}
 .side .pe{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:14px}
 .topbar{display:none}
@@ -52,5 +54,6 @@ body.com-shell > .shell > .conteudo > header.top{display:none}
 body.com-shell .conteudo > main{margin:0;max-width:1320px}
 a.me{text-decoration:none}
 
-.nav .sub .sub-t{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);padding:10px 10px 3px}
+.nav .sub .sub-t{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--hi);opacity:.8;padding:12px 10px 3px}
+.nav .sub .sub-t:first-child{padding-top:4px}
 @media (max-width:370px){ .topbar .tb-marca b{display:none} }
