@@ -202,7 +202,7 @@ async function enviarFoto(file, pasta){
 let SHELL = null;
 function navSetorHtml(o){
   const base = o.base || "", perms = (o.eu && o.eu.ativo && o.eu.permissoes) || [];
-  const subHtml = it => (o.sub && o.sub.length) ? '<div class="sub">' + o.sub.map(x => '<a href="' + esc(x.href) + '"' + (x.atual ? ' aria-current="page"' : '') + '>' + esc(x.nome) + '</a>').join("") + '</div>' : '';
+  const subHtml = it => { if(!(o.sub && o.sub.length)) return ''; let g = null; return '<div class="sub">' + o.sub.map(x => { let t = ''; if(x.grupo && x.grupo !== g){ g = x.grupo; t = '<div class="sub-t">' + esc(g) + '</div>'; } return t + '<a href="' + esc(x.href) + '"' + (x.atual ? ' aria-current="page"' : '') + '>' + esc(x.nome) + '</a>'; }).join("") + '</div>'; };
   let h = '<a class="voltar" href="' + (o.voltarHref || base || "./") + '">' + icon("home") + 'Todos os setores</a>';
   if(o.admin){
     h += '<div class="setor-t">' + icon("config") + 'Administração</div><a href="' + base + 'config/" aria-current="page">' + icon("config") + esc(CONFIG_PERM.nome) + '</a>' + subHtml();
@@ -218,13 +218,16 @@ function navSetorHtml(o){
   h += pags.map(p => { const at = p.id === o.pagina; return '<a href="' + base + p.href + '"' + (at ? ' aria-current="page"' : '') + '>' + icon(p.icon || "chart") + esc(p.nome) + '</a>' + (at ? subHtml() : ''); }).join("") || '<span class="vazio" style="padding:8px 10px;color:rgba(255,255,255,.6)">Ainda não há páginas neste setor.</span>';
   return h;
 }
+/* barra do topo (celular): menu, marca e ferramentas. A mesma em todas as páginas. */
+const MARCA_SVG = '<svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="44" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg>';
+function topoHtml(idMenu, base){ return '<button type="button" id="' + idMenu + '" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="tb-marca" href="' + (base || "./") + '" aria-label="Ir para o início">' + MARCA_SVG + '<b>Portal Wainer</b></a>'; }
 function shell(o){
   SHELL = o; const base = o.base || "";
   document.body.classList.add("com-shell");
   const cont = document.createElement("div"); cont.className = "conteudo";
   [...document.body.childNodes].forEach(n => { if(n.nodeType === 1 && (["SCRIPT","DIALOG","STYLE","LINK"].includes(n.tagName) || n.classList.contains("toast") || n.classList.contains("shell"))) return; cont.appendChild(n); });
   const tb = document.createElement("div"); tb.className = "topbar";
-  tb.innerHTML = '<button type="button" id="shell-menu" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Portal Wainer</b>';
+  tb.innerHTML = topoHtml("shell-menu", base);
   cont.prepend(tb);
   ferramentas({mount: tb, base, eu: o.eu});
   const side = document.createElement("aside"); side.className = "side"; side.id = "shell-side"; side.setAttribute("aria-label", "Menu do portal");
@@ -306,17 +309,18 @@ const CSS_FERR = `
 .pt-cmd footer kbd{margin-right:4px}
 @media (min-width:901px){
   .conteudo > .topbar.pt-tem{display:flex;align-items:center;padding:16px clamp(16px,3.5vw,44px) 0;background:none;color:var(--texto)}
-  .conteudo > .topbar.pt-tem > button:not(.pt-ib):not(.pt-busca),.conteudo > .topbar.pt-tem > b{display:none}
+  .conteudo > .topbar.pt-tem > button:not(.pt-ib):not(.pt-busca),.conteudo > .topbar.pt-tem > b,.conteudo > .topbar.pt-tem > .tb-marca{display:none}
   .conteudo > .topbar.pt-tem + main{padding-top:10px}
 }
 @media (max-width:900px){
-  .topbar .pt-ferr{gap:8px}
-  .topbar .pt-busca{width:38px;height:38px;padding:0;justify-content:center;border-radius:10px;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit}
+  .topbar .pt-ferr{gap:6px;flex:none}
+  .topbar .pt-busca{width:36px;height:36px;padding:0;justify-content:center;border-radius:10px;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit}
   .topbar .pt-busca span,.topbar .pt-busca kbd{display:none}
-  .topbar .pt-ib{width:38px;height:38px;border-radius:10px;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit}
+  .topbar .pt-ib{width:36px;height:36px;border-radius:10px;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit}
+  .topbar .pt-ib svg,.topbar .pt-busca svg{width:17px;height:17px}
   .pt-busca span,.pt-busca kbd{display:none}
   .pt-busca{width:40px;padding:0;justify-content:center}
-  .pt-pop{position:fixed;left:12px;right:12px;top:62px;width:auto}
+  .pt-pop{position:fixed;left:12px;right:12px;top:calc(60px + env(safe-area-inset-top,0px));width:auto}
   .topbar .pt-pop .pt-lk{width:auto;height:auto;border:0;background:none;color:var(--marca);white-space:nowrap}
   .topbar .pt-pop .pt-ok{width:30px;height:30px;border:1px solid var(--linha);background:var(--superficie);color:var(--texto-suave);border-radius:9px}
   .pt-cmd{margin-top:12px}
@@ -487,5 +491,5 @@ else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, sub
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
 (function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612152400"); s.defer = true; document.head.appendChild(s); })();
 
-window.Portal = {sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
+window.Portal = {topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();

@@ -275,6 +275,20 @@ function montarMenu(){
     document.getElementById('psb-sair').onclick = async () => { await sb.auth.signOut(); location.href = '../../'; };
     document.documentElement.classList.remove('railopen');
     const pb = document.querySelector('.band .portalbtn'); if(pb){ pb.href = '../../'; pb.removeAttribute('target'); }
+    // barra do topo e ferramentas comuns do portal (iguais às outras páginas)
+    if(!document.querySelector('.pt-topo')){
+      const tb = document.createElement('div'); tb.className = 'topbar pt-topo';
+      tb.innerHTML = P.topoHtml('pt-menu', '../../');
+      const band = document.querySelector('.band'); (band || document.body.firstElementChild).before(tb);
+      P.ferramentas({mount: tb, base: '../../', eu});
+      document.querySelectorAll('.av-float').forEach(x => x.remove());
+      tb.querySelector('#pt-menu').onclick = e => { e.stopPropagation(); document.body.classList.toggle('pt-gaveta'); };
+      document.addEventListener('click', e => { if(document.body.classList.contains('pt-gaveta') && !e.target.closest('.rail')) document.body.classList.remove('pt-gaveta'); });
+      rail.addEventListener('click', e => { if(e.target.closest('a,.nvi')) document.body.classList.remove('pt-gaveta'); });
+    }
+    // título com o caminho, como nas outras páginas
+    const ey = document.querySelector('.band .eyebrow'), pg = pags.find(p => p.id === PAG);
+    if(ey) ey.innerHTML = '<a href="../../">Início</a><span>›</span><a href="../../#financeiro">Financeiro</a><span>›</span><span>' + P.esc(pg ? pg.nome : '') + '</span>';
   };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fazer); else fazer();
 }

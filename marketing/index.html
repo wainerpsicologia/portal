@@ -357,7 +357,33 @@ code.etqn.g{background:var(--ok-soft);color:var(--ok)} code.etqn.p{background:va
   #conteudo table.dmatriz th{font-size:10px;letter-spacing:.03em}
 }
 .pcal .pc{display:none}
+
+/* ---------- estrutura comum do portal (menu lateral, barra do topo e rodapé do menu vêm do portal.js) ---------- */
+body.com-shell #side, body.com-shell #scrim, body.com-shell #burger{display:none!important}
+body.com-shell .shell > .side{width:auto;gap:6px;z-index:40}
+@media (max-width:900px){ body.com-shell .shell > .side{width:min(300px,86vw)} }
+body.com-shell .shell > .side::after{display:none}
+body.com-shell .app{display:block;min-height:0}
+body.com-shell .main{margin-left:0}
+body.com-shell .top{position:static;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:0}
+body.com-shell .top .in{max-width:1320px;margin:0;padding:22px clamp(16px,3.5vw,44px) 4px}
+body.com-shell .top .pt-ferr{display:none}
+body.com-shell .top h1{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.015em;flex:1 1 100%}
+body.com-shell .top .eyebrow{text-transform:none;letter-spacing:0;font-size:13px;font-weight:700;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+body.com-shell .top .eyebrow a{color:var(--accent);text-decoration:none}
+body.com-shell .wrap{max-width:1320px;margin:0;padding:14px clamp(16px,3.5vw,44px) 72px}
+body.com-shell .conteudo > .topbar.pt-tem + .app{margin-top:0}
+@media (max-width:640px){
+  body.com-shell .top .in{padding:16px 14px 0;gap:8px 10px}
+  body.com-shell .top h1{font-size:24px;min-width:0}
+  body.com-shell .top .periodo{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px;max-width:100vw;flex:1 1 100%}
+  body.com-shell .top .periodo::-webkit-scrollbar{display:none}
+  body.com-shell .top .periodo .chip{flex:none}
+  body.com-shell .top .periodo .datas{flex:none;display:flex;align-items:center;gap:6px}
+  body.com-shell .wrap{padding:12px 14px 56px}
+}
 </style>
+<link rel="stylesheet" href="../shell.css?v=202612152230">
 <link rel="stylesheet" href="../cores.css?v=202612141550">
 <link rel="stylesheet" href="../movel.css?v=202612141550">
 </head>
@@ -402,8 +428,8 @@ code.etqn.g{background:var(--ok-soft);color:var(--ok)} code.etqn.p{background:va
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612152300"></script>
-<script src="../portal.js?v=202612152400"></script>
-<script src="ponte.js?v=202612141550"></script>
+<script src="../portal.js?v=202612152230"></script>
+<script src="ponte.js?v=202612152230"></script>
 <script>(function(){
 'use strict';
 const PROJECT = 'OiSHBdSPwTtWHEkd';
@@ -2301,9 +2327,11 @@ function vEtiquetas() {
 const RENDER = { etiquetas: vEtiquetas, saldo: vSaldo, observacoes: vObservacoes, distribuicao: vDistribuicao, sites: vSites, catalogo: vCatalogo, comercial: vComercial, mktvendas: vMarketingVendas, mensal: vMensal, visao: vVisao, instagram: vInstagram, meta: vMeta, google: vGoogle, funil: vFunil, disparos: vDisparos, site: vSite, email: vEmail, consultoras: vConsultoras, atendimento: vAtendimento, inconsistencias: vInconsistencias, relatorios: vRelatorios };
 /* ---------- navegação e render ---------- */
 S.sort = {};
+function subNav() { return VIEWS.map(v => ({ nome: v.nome, href: '#' + v.id, atual: v.id === chaveView(), grupo: MODULO === 'comercial' ? (v.grp === 'Distribuição de leads' ? v.grp : '') : v.grp })); }
+window.__subNav = subNav;
 function montarNav() {
-  // No Comercial, o menu segue o padrão do portal: setor, páginas e as subpáginas da distribuição abaixo da página atual
-  if (MODULO === 'comercial' && window.__navSetor) { const h2 = window.__navSetor(VIEWS.map(v => ({ nome: v.nome, href: '#' + v.id, atual: v.id === chaveView() }))); if (h2) { $('#nav').innerHTML = h2; $('#nav').classList.add('portal-nav'); return; } }
+  // Com o menu do portal (estrutura comum), as páginas do painel são o submenu da página atual
+  if (document.body.classList.contains('com-shell') && window.Portal) { window.Portal.shellAtualizar({ sub: subNav() }); return; }
   let g = '', h = '';
   VIEWS.forEach(v => { if (v.grp !== g) { g = v.grp; h += '<div class="grp">' + esc(g) + '</div>'; } h += '<button type="button" data-v="' + v.id + '"' + (v.id === chaveView() ? ' aria-current="page"' : '') + '>' + ic(I[v.ic]) + esc(v.nome) + '</button>'; });
   $('#nav').innerHTML = h;
@@ -2311,7 +2339,7 @@ function montarNav() {
 function render() {
   const v = VIEWS.find(x => x.id === chaveView()) || VIEWS.find(x => x.id === view) || VIEWS[0];
   $('#titulo').textContent = v.nome;
-  if (MODULO === 'comercial' && window.__navSetor) montarNav(); else document.querySelectorAll('#nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === chaveView()));
+  if (document.body.classList.contains('com-shell')) montarNav(); else document.querySelectorAll('#nav button').forEach(b => b.toggleAttribute('aria-current', b.dataset.v === chaveView()));
   document.querySelectorAll('#periodo .chip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === P.tipo)));
   $('#dIni').value = P.ini; $('#dFim').value = P.fim;
   $('#periodo').style.display = view === 'mensal' || view === 'saldo' || view === 'observacoes' || view === 'catalogo' || view === 'distribuicao' ? 'none' : '';

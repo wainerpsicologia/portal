@@ -25,34 +25,16 @@ const pronto = (async () => {
   const perms = (eu && eu.ativo && eu.permissoes) || [];
   window.__podeDist = P.tem(perms, 'comercial.leads_alterar') || P.tem(perms, 'marketing.distribuicao');
   window.__podeVer = window.__modulo === 'comercial' ? P.tem(perms, 'comercial.leads') : P.tem(perms, 'marketing.painel');
-  // menu do setor dentro da barra lateral do painel
-  if(window.__modulo === 'comercial'){
-    // menu igual ao do portal: Comercial › páginas, com as subpáginas da distribuição abaixo de "Distribuição de leads"
-    window.__navSetor = sub => P.navSetorHtml({base: '../', eu, setor: 'comercial', pagina: 'comercial.leads', sub});
-    const st = document.createElement('style');
-    st.textContent = '#nav.portal-nav a{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border-radius:11px;color:rgba(255,255,255,.86);text-decoration:none;font-weight:700;font-size:14px}'
-      + '#nav.portal-nav a:hover{background:rgba(255,255,255,.09);color:#fff}#nav.portal-nav a[aria-current="page"]{background:#fff;color:#073f3e;box-shadow:0 6px 18px -10px rgba(0,0,0,.5)}'
-      + '#nav.portal-nav svg{width:18px;height:18px;flex:none}#nav.portal-nav a.voltar{color:var(--hi,#9ed86b);font-size:13.5px}'
-      + '#nav.portal-nav .setor-t{display:flex;align-items:center;gap:10px;margin:10px 10px 6px;color:#fff;font-weight:800;font-size:17px}#nav.portal-nav .setor-t svg{width:20px;height:20px;color:var(--hi,#9ed86b)}'
-      + '#nav.portal-nav .sub{display:flex;flex-direction:column;margin:2px 0 6px 28px;border-left:1px solid rgba(255,255,255,.15);padding-left:8px}#nav.portal-nav .sub a{font-size:13.5px;padding:7px 10px;font-weight:600}'
-      + '.foot .voltar{display:none}';
-    document.head.appendChild(st);
-    const refazer = () => { try{ if(typeof window.__refazerNav === 'function') window.__refazerNav(); }catch(_){} };
-    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refazer); else refazer();
-    return eu;
-  }
-  const montarSetor = () => {
-    const side = document.getElementById('side'), nav = document.getElementById('nav'); if(!side || !nav || document.getElementById('setorbox')) return;
-    const setorId = window.__modulo === 'comercial' ? 'comercial' : 'marketing', atual = window.__modulo === 'comercial' ? 'comercial.leads' : 'marketing.painel';
-    const s = P.SETORES.find(x => x.id === setorId); const outras = s ? P.paginasVisiveis(perms, s).filter(p => p.id !== atual) : [];
-    const box = document.createElement('div'); box.id = 'setorbox';
-    box.innerHTML = '<a class="sb-voltar" href="../">← Todos os setores</a>' + (outras.length ? '<div class="sb-t">Outras páginas de ' + P.esc(s.nome) + '</div>' + outras.map(p => '<a class="sb-l" href="../' + p.href + '">' + P.esc(p.nome) + '</a>').join('') : '');
-    nav.parentNode.insertBefore(box, nav);
-    const st = document.createElement('style');
-    st.textContent = '#setorbox{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}#setorbox a{color:rgba(255,255,255,.85);text-decoration:none;font-weight:700;font-size:13.5px;padding:7px 12px;border-radius:10px}#setorbox a:hover{background:rgba(255,255,255,.1);color:#fff}#setorbox .sb-voltar{color:var(--hi)}.foot .voltar{display:none}#setorbox .sb-t{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);margin:12px 12px 4px}';
-    document.head.appendChild(st);
+  // estrutura comum do portal: menu lateral (setor › páginas › submenu do painel), barra do topo e rodapé do menu
+  const com = window.__modulo === 'comercial';
+  const montar = () => {
+    if(document.body.classList.contains('com-shell')) return;
+    const sub = typeof window.__subNav === 'function' ? window.__subNav() : [];
+    P.shell({base: '../', eu, setor: com ? 'comercial' : 'marketing', pagina: com ? 'comercial.leads' : 'marketing.painel', sub});
+    const e = document.getElementById('eyebrow');
+    if(e) e.innerHTML = '<a href="../">Início</a><span>›</span><a href="../#' + (com ? 'comercial' : 'marketing') + '">' + (com ? 'Comercial' : 'Marketing') + '</a><span>›</span><span>' + (com ? 'Distribuição de leads' : 'Painel de Marketing') + '</span>';
   };
-  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montarSetor); else montarSetor();
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();
   return eu;
 })();
 

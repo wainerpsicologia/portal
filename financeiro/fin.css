@@ -69,7 +69,7 @@ html[data-painel] .phead .fresh:hover{color:var(--texto);background:var(--superf
 .rail.psb .setor-t{display:flex;align-items:center;gap:10px;margin:10px 10px 6px;color:#fff;font-family:var(--display);font-weight:700;font-size:17px}
 .rail.psb .setor-t svg{width:20px;height:20px;color:#9ed86b}
 .rail.psb .psb-pags{display:flex;flex-direction:column;gap:2px}
-@media (min-width:621px){
+/* submenu vertical (computador e gaveta do celular) */
 .rail.psb .psb-sub{margin:2px 0 6px 28px;border-left:1px solid rgba(255,255,255,.15);padding-left:8px}
 .rail.psb .psb-sub .mainnav{display:flex!important;flex-direction:column;align-items:stretch;gap:1px;margin:0!important;padding:0;background:none;border:0;box-shadow:none;position:static}
 .rail.psb .psb-sub .nvi{display:flex;justify-content:flex-start;align-items:center;gap:10px;width:100%;height:auto;min-height:36px;padding:7px 10px!important;border-radius:10px;font-size:13.5px;font-weight:600;color:rgba(255,255,255,.82);white-space:nowrap;overflow:visible;position:relative}
@@ -79,18 +79,42 @@ html[data-painel] .phead .fresh:hover{color:var(--texto);background:var(--superf
 .rail.psb .psb-sub .nvi[aria-current="page"]{background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
 .rail.psb .psb-sub .nvi .nbdg{position:static!important;margin-left:auto}
 .rail.psb .psb-sub .nvi .ndot{position:static!important;margin-left:auto}
-}
 .rail.psb .psb-pe{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:14px}
 
-/* celular: o menu do painel fica embaixo (como no painel original) e o portal num botão na faixa */
+/* ---------- estrutura comum do portal ----------
+   Barra do topo igual à das outras páginas (menu, marca, Buscar, notificações, mensagens e tema).
+   No computador ela mostra só as ferramentas, no alto à direita; no celular o menu lateral vira gaveta (sem barra embaixo). */
+html[data-painel] .band .themebtn, html[data-painel] .band .kcmdbtn, html[data-painel] .band .portalbtn{display:none!important}
+.topbar.pt-topo{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:nowrap;padding:16px clamp(16px,3.5vw,44px) 0;background:none;color:var(--texto)}
+.topbar.pt-topo > button, .topbar.pt-topo > .tb-marca{display:none}
+.topbar.pt-topo .pt-ferr{margin-left:auto}
 @media (max-width:620px){
-  .rail.psb .psb-topo, .rail.psb .psb-pags > a, .rail.psb .psb-pe{display:none}
-  .rail.psb .psb-pags, .rail.psb .psb-sub{display:contents}
-  html[data-painel] .band .portalbtn{display:inline-flex!important}
+  .topbar.pt-topo{position:sticky;top:0;z-index:50;justify-content:flex-start;min-height:56px;padding:calc(9px + env(safe-area-inset-top,0px)) 12px 9px;color:#fff;background:linear-gradient(120deg,#21776a,#073f3e);box-shadow:0 6px 18px -14px rgba(0,0,0,.6)}
+  .topbar.pt-topo > button{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;padding:0}
+  .topbar.pt-topo > button svg{width:18px;height:18px}
+  .topbar.pt-topo > .tb-marca{display:flex;align-items:center;gap:8px;min-width:0;flex:1;color:#fff;text-decoration:none}
+  .topbar.pt-topo > .tb-marca svg{width:28px;height:auto;flex:none;color:#9ed86b}
+  .topbar.pt-topo > .tb-marca b{font-family:var(--display);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* menu lateral do portal em gaveta */
+  html[data-painel] .rail.psb{display:flex!important;flex-direction:column;position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:60;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px));gap:4px;overflow:auto;
+    background:radial-gradient(90% 40% at 0% 100%,rgba(158,216,107,.22) 0%,rgba(158,216,107,0) 70%),linear-gradient(180deg,#21776a 0%,#073f3e 55%);color:#fff;transform:translateX(-102%);transition:transform .3s cubic-bezier(.16,1,.3,1)}
+  html[data-painel] body.pt-gaveta .rail.psb{transform:none;box-shadow:0 0 0 100vmax rgba(4,20,30,.45)}
+  html[data-painel] .rail.psb .railtg, html[data-painel] .rail.psb .railsep, html[data-painel] .railbk{display:none!important}
+  html[data-painel] .rail.psb .psb-sub .mainnav{position:static!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;justify-content:flex-start}
+  html[data-painel] .rail.psb .psb-sub .nvi{flex-direction:row;max-width:none;flex:none;font-size:13.5px;color:rgba(255,255,255,.82)}
+  html[data-painel] body{padding-bottom:0}
+  html[data-painel] .toast{bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+  /* a faixa do título fica só com o título da página */
+  html[data-painel] .band .topbar .tools{display:none!important}
+  html[data-painel] .band .eyebrow{display:flex!important}
 }
+html[data-painel] .band .eyebrow{text-transform:none;letter-spacing:0;font-size:13px;font-weight:700;gap:8px;align-items:center;color:var(--texto-suave)}
+html[data-painel] .band .eyebrow a{color:var(--marca);text-decoration:none}
 
 /* Caixa: extratos vêm do Omie, sem importação de OFX */
 html[data-painel="caixa"] #ofx-open, html[data-painel="caixa"] #ofx{display:none!important}
 
 /* Contas a Receber: títulos e alunos ativos vêm do CORA e do Omie, sem planilha */
 html[data-painel="receber"] label.btn:has(#i-file), html[data-painel="receber"] label.btn:has(#a-file){display:none!important}
+html[data-painel] .band .eyebrow{display:flex}
+html[data-painel] .band h1{font-size:clamp(24px,3vw,32px)!important;line-height:1.15}

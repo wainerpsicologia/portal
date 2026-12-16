@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../portal.css?v=202612152400">
+<link rel="stylesheet" href="../../portal.css?v=202612152230">
 <link rel="stylesheet" href="../../paineis.css?v=202612141550">
 <style>
 .topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
@@ -48,7 +48,7 @@ td small{display:block;color:var(--muted);font-size:12px}
 <main id="main"><p>Carregando…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../../config.js?v=202612152300"></script>
-<script src="../../portal.js?v=202612152500"></script>
+<script src="../../portal.js?v=202612152230"></script>
 <script>
 (async () => {
 "use strict";
@@ -70,7 +70,7 @@ const F = {escopo: true, est: false, busca: '', origem: '', situacao: '', de: ''
 const POR = 200;
 
 main.innerHTML = `
-<div class="topo"><div><h1>Títulos a receber</h1></div>
+<div class="topo"><div><nav class="crumbs"><a href="../../">Início</a><span>›</span><a href="../../#financeiro">Financeiro</a><span>›</span><span>Títulos a receber</span></nav><h1>Títulos a receber</h1></div>
   <div style="display:flex;gap:8px"><button class="btn" id="b-csv" type="button">Baixar planilha (CSV)</button></div></div>
 <p class="sync" id="sync">Lendo…</p>
 <p class="nota">Tudo o que está em aberto: títulos do CORA (Sophia, Asaas, Pagar.me e demais origens) e contas a receber do Omie das 4 empresas. Nada precisa ser importado: o CORA é atualizado pelas integrações e o Omie é lido de hora em hora nos dias úteis.</p>
