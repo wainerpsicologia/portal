@@ -30,7 +30,8 @@ async function carregarAluno(id){
   tits.concat(quit).forEach(t => { if(vistos.has(t.IDTitulo)) return; vistos.add(t.IDTitulo); titulos.push(t); });
   titulos.sort((a, b) => String(b.DataVencimento || "").localeCompare(String(a.DataVencimento || "")));
   mats.sort((x, y) => String(y.DataEntrada || "").localeCompare(String(x.DataEntrada || "")));
-  return {a: al || {IDAluno: id}, mats, movs, eng, engc, docM, contr, titulos, reneg, docs, ems, lib};
+  const ind = await sb.rpc("aluno_indicadores", {p_id: id}).then(r => r.error ? null : r.data, () => null);
+  return {a: al || {IDAluno: id}, mats, movs, eng, engc, docM, contr, titulos, reneg, docs, ems, lib, ind};
 }
 
 /* eventos da linha do tempo */
@@ -81,7 +82,7 @@ function abaTempo(A){
 
 function abaMatriculas(A){
   if(!A.mats.length) return '<div class="empty">Nenhuma matrícula no CORA.</div>';
-  return '<div class="mcards">' + A.mats.map(m => {
+  return resumoMatriculas(A) + '<div class="mcards">' + A.mats.map(m => {
     const id = idMat(m), c = A.contr.find(x => x["IDMatrícula"] === id) || A.contr.find(x => x.IDTurma === m.IDTurma && x.IDCurso === m.IDCurso);
     const e = A.eng.find(x => x["IDMatrícula"] === id) || A.eng.find(x => x.IDTurma === m.IDTurma);
     const d = A.docM.find(x => x["IDMatrícula"] === id) || A.docM.find(x => x.IDTurma === m.IDTurma);
@@ -102,6 +103,7 @@ function abaFinanceiro(A){
   if(!podeT("fin")) return '<div class="empty">Seu acesso não inclui o financeiro do aluno (contratos e parcelas). Peça a liberação de Financeiro › Títulos a receber ou Educacional › Secretaria.</div>';
   const s = k => A.contr.reduce((t, c) => t + Number(c[k] || 0), 0);
   let h = kpis([{n: "Comprado", v: moeda(s("ValorContratado"))}, {n: "Pago", v: moeda(s("ValorRecebido")), tom: "ok"}, {n: "Em aberto", v: moeda(s("ValorEmAberto"))}, {n: "Vencido", v: moeda(s("ValorVencido")), tom: s("ValorVencido") > 0 ? "mau" : ""}]);
+  h += pontualidade(A) + vencProximas(A);
   h += '<h2 class="sec">Compras (' + A.contr.length + ')</h2>' + (A.contr.length ? tabelaHtml([["Curso", c => '<b>' + esc(c.ItemVendido || cursoNome(c.IDCurso)) + '</b><div class="hint">' + esc(turmaNome(c.IDTurma) || "") + '</div>'], ["Venda", c => esc([c.DataVenda ? fds(c.DataVenda) : "", c.ConsultorVenda, c.CanalVenda].filter(Boolean).join(" · ") || "—")], ["Situação", c => pill(c.SituacaoFinanceira || c.StatusContrato)], ["Valor", c => moeda(c.ValorContratado) + (c.QuantidadeParcelas ? '<div class="hint">' + c.QuantidadeParcelas + 'x</div>' : ''), 1], ["Pago", c => moeda(c.ValorRecebido), 1], ["Aberto", c => moeda(c.ValorEmAberto), 1], ["Vencido", c => Number(c.ValorVencido) > 0 ? '<b class="mau-t">' + moeda(c.ValorVencido) + '</b>' : moeda(c.ValorVencido), 1], ["Gateways", c => esc(c.GatewaysUtilizados || "")]], A.contr) : '<div class="empty">Nenhuma compra registrada.</div>');
   const f = ALU.filtroF, ab = t => !t.DataRecebimento && !/baixad|estorn|renegoc|recebid/i.test(t.SituacaoOriginal || "");
   const l = A.titulos.filter(t => f === "todos" || (f === "abertos" ? ab(t) : f === "vencidos" ? /vencid/i.test(t.SituacaoOriginal || "") : !!t.DataRecebimento));
@@ -114,7 +116,7 @@ function abaFinanceiro(A){
 }
 
 function abaMoodle(A){
-  const a = A.a; let h = '<dl class="kv2 solto">' + [["Usuário", a.UsuarioMoodle], ["E-mail no Moodle", a.EmailMoodle], ["ID no Moodle", a.IDMoodleUsuario], ["Sincronização", a.StatusSyncMoodle]].filter(([, v]) => v).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>';
+  const a = A.a; let h = progressoTurma(A) + '<h2 class="sec">Moodle</h2><dl class="kv2 solto">' + [["Usuário", a.UsuarioMoodle], ["E-mail no Moodle", a.EmailMoodle], ["ID no Moodle", a.IDMoodleUsuario], ["Sincronização", a.StatusSyncMoodle]].filter(([, v]) => v).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>';
   h += '<h2 class="sec">Engajamento por turma</h2>' + (A.eng.length ? tabelaHtml([["Turma", e => esc(turmaNome(e.IDTurma))], ["Situação", e => pill(e.StatusEngajamento)], ["Conclusão", e => e.PercentualConclusao != null ? Math.round(e.PercentualConclusao) + "%" : "—", 1], ["Média da turma", e => e.MediaTurma != null ? Math.round(e.MediaTurma) + "%" : "—", 1], ["Atividades", e => num(e.AtividadesConcluidas) + " / " + num(e.AtividadesTotal), 1], ["Último acesso", e => fds(e.UltimoAcesso)], ["Dias sem acesso", e => esc(e.DiasSemAcesso ?? ""), 1]], A.eng) : '<div class="empty">Sem dados de engajamento.</div>');
   if(A.engc.length) h += '<h2 class="sec">Por curso do Moodle</h2>' + tabelaHtml([["Curso no Moodle", e => esc(e.NomeCursoMoodle || "")], ["Situação", e => pill(e.CursoConcluido ? "Concluído" : e.StatusEngajamento)], ["Conclusão", e => e.PercentualConclusao != null ? Math.round(e.PercentualConclusao) + "%" : "—", 1], ["Último acesso", e => fds(e.UltimoAcesso)]], A.engc);
   h += '<h2 class="sec">Documentação</h2>' + (A.docM.length ? tabelaHtml([["Turma", d => esc(turmaNome(d.IDTurma))], ["Situação", d => pill(d.StatusDoc)], ["Tentativa", d => esc(d.Tentativa ?? ""), 1], ["Envio", d => fds(d.DataEnvio)], ["Avaliação", d => fds(d.DataAvaliacao)], ["Comentário", d => esc(d.Comentario || "")], ["", d => d.LinkMoodle ? '<a href="' + esc(d.LinkMoodle) + '" target="_blank" rel="noopener">abrir ↗</a>' : ""]], A.docM) : '<div class="empty">Nenhuma documentação enviada.</div>');
@@ -133,18 +135,18 @@ function abaDados(A){
   const a = A.a, tel = (d, n) => [d ? "(" + d + ")" : "", n].filter(Boolean).join(" ");
   const end = [[a["Endereço"], a["Número"]].filter(Boolean).join(", "), a.Complemento, a.Bairro, [a.Cidade, a.Estado].filter(Boolean).join(" / "), a.CEP, a["País"]].filter(Boolean).join(" · ");
   const kv = [["Nome", a.NomeCompleto], ["CPF", fCPF(a.CPF)], ["RG", a.RG], ["Nascimento", a.DataNasc ? fds(a.DataNasc) + (idade(a.DataNasc) ? " (" + idade(a.DataNasc) + ")" : "") : ""], ["Sexo", a.Sexo], ["Estado civil", a.EstCivil], ["E-mail", a.Email], ["Telefone", tel(a["DDD Telefone"], a.Telefone)], ["Telefone 2", tel(a["DDD Telefone 2"], a["Telefone 2"])], ["Endereço", end], ["Código no CORA", a.IDAluno], ["Cadastro atualizado", a.updated_at ? fds(String(a.updated_at).slice(0, 10)) : ""]];
-  return '<dl class="kv2 solto">' + kv.filter(([, v]) => v && String(v).trim()).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>';
+  return '<dl class="kv2 solto">' + kv.filter(([, v]) => v && String(v).trim()).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>' + qualidadeCadastro(A);
 }
 
-const ABAS_ALU = [["tempo", "Linha do tempo"], ["matriculas", "Matrículas"], ["financeiro", "Financeiro"], ["moodle", "Moodle"], ["comunicacao", "Documentos e e-mails"], ["dados", "Dados pessoais"]];
+const ABAS_ALU = [["score", "Score", "gauge"], ["tempo", "Linha do tempo", "soon"], ["matriculas", "Matrículas", "educacional"], ["financeiro", "Financeiro", "wallet"], ["moodle", "Engajamento", "activity"], ["comunicacao", "Documentos e e-mails", "mail"], ["dados", "Dados pessoais", "user"]];
 function pintarAluno(){
   const A = ALU.dados, box = $("alu-corpo"); if(!A || !box) return;
   document.querySelectorAll("[data-alu-aba]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.aluAba === ALU.aba)));
-  box.innerHTML = ({tempo: abaTempo, matriculas: abaMatriculas, financeiro: abaFinanceiro, moodle: abaMoodle, comunicacao: abaComunicacao, dados: abaDados})[ALU.aba](A);
+  box.innerHTML = ({score: abaScore, tempo: abaTempo, matriculas: abaMatriculas, financeiro: abaFinanceiro, moodle: abaMoodle, comunicacao: abaComunicacao, dados: abaDados})[ALU.aba](A);
 }
 
 async function paginaAluno(m, id){
-  if(ALU.id !== id){ ALU.id = id; ALU.aba = "tempo"; ALU.filtroT = "tudo"; ALU.filtroF = "abertos"; ALU.dados = null; }
+  if(ALU.id !== id){ ALU.id = id; ALU.aba = "score"; ALU.filtroT = "tudo"; ALU.filtroF = "abertos"; ALU.dados = null; }
   m.insertAdjacentHTML("beforeend", '<div id="alu"><p class="hint">Carregando a ficha…</p></div>');
   const A = ALU.dados || (ALU.dados = await carregarAluno(id));
   const a = A.a, nome = a.NomeCompleto || "Aluno " + id;
@@ -160,8 +162,8 @@ async function paginaAluno(m, id){
   const fone = so((a["DDD Telefone"] || "") + (a.Telefone || ""));
   const chips = [desde ? "Aluno desde " + mesAno(desde) : "", A.mats.length ? ativas + " de " + A.mats.length + " matrícula" + (A.mats.length > 1 ? "s" : "") + " ativa" + (ativas === 1 ? "" : "s") : "Sem matrículas", podeT("fin") && A.contr.length ? (venc > 0 ? "<b class='mau-t'>" + moeda(venc) + " vencido</b>" : "Financeiro em dia") : "", ultimo ? "Moodle: " + fd(ultimo) : ""].filter(Boolean);
   $("alu").innerHTML = '<section class="alu-topo"><span class="alu-av">' + esc(P.iniciais({nome})) + '</span><div class="alu-id"><div class="alu-ch">' + chips.map(c => '<span>' + c + '</span>').join("") + '</div>'
-    + '<div class="alu-ct">' + (a.CPF ? '<span>CPF ' + esc(fCPF(a.CPF)) + '</span>' : '') + (a.Email ? '<a href="mailto:' + esc(a.Email) + '">' + esc(a.Email) + '</a>' : '') + (fone.length >= 10 ? '<a href="https://wa.me/55' + fone + '" target="_blank" rel="noopener">WhatsApp ' + esc("(" + (a["DDD Telefone"] || "") + ") " + (a.Telefone || "")) + '</a>' : '') + (a.Cidade ? '<span>' + esc([a.Cidade, a.Estado].filter(Boolean).join(" / ")) + '</span>' : '') + '</div></div></section>'
-    + '<nav class="alu-abas">' + ABAS_ALU.map(([k, n]) => '<button type="button" class="chip" data-alu-aba="' + k + '" aria-pressed="' + (ALU.aba === k) + '">' + n + '</button>').join("") + '</nav><div id="alu-corpo"></div>';
+    + '<div class="alu-ct">' + (a.CPF ? '<span>CPF ' + esc(fCPF(a.CPF)) + '</span>' : '') + (a.Email ? '<a href="mailto:' + esc(a.Email) + '">' + esc(a.Email) + '</a>' : '') + (fone.length >= 10 ? '<a href="https://wa.me/55' + fone + '" target="_blank" rel="noopener">WhatsApp ' + esc("(" + (a["DDD Telefone"] || "") + ") " + (a.Telefone || "")) + '</a>' : '') + (a.Cidade ? '<span>' + esc([a.Cidade, a.Estado].filter(Boolean).join(" / ")) + '</span>' : '') + '</div></div>' + selosAluno(A) + '</section>'
+    + '<nav class="alu-abas" aria-label="Seções da ficha">' + ABAS_ALU.map(([k, n, ic]) => '<button type="button" class="alu-aba" data-alu-aba="' + k + '" aria-pressed="' + (ALU.aba === k) + '">' + P.icon(ic) + n + '</button>').join("") + '</nav><div id="alu-corpo"></div>';
   pintarAluno();
 }
 document.addEventListener("click", e => {
@@ -169,3 +171,86 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-alu-ft]"); if(t){ ALU.filtroT = t.dataset.aluFt; pintarAluno(); return; }
   const f = e.target.closest("[data-alu-ff]"); if(f){ ALU.filtroF = f.dataset.aluFf; pintarAluno(); return; }
 });
+
+
+/* ---------- Score Wainer e nível da jornada na ficha (RPC aluno_indicadores) ---------- */
+const PIL_IC = {adim: "coins", eng: "activity", rel: "heart", est: "shield"};
+const tomNota = n => n > 800 ? "ok" : n > 600 ? "ok" : n > 300 ? "at" : "cr";
+const faixaTom = f => /excel|bom/i.test(f) ? "ok" : /aten/i.test(f) ? "at" : "cr";
+function selosAluno(A){
+  const I = A.ind; if(!I) return '';
+  const nv = I.nivel || {}, N = nv.nivel ? NIVEIS[nv.nivel] : null;
+  return '<div class="alu-selos">'
+    + (N ? '<a class="selo-nivel' + (nv.nivel === 6 ? ' top' : '') + '" href="#jornada" title="Ver os níveis da jornada"><span class="sn-ic">' + P.icon(N.ic) + '</span><span><small>Nível ' + nv.nivel + ' ' + (nv.nivel > 1 ? estrelas(nv.grau) : '') + (nv.nivel === 6 ? ' · Premium' : '') + '</small><b>' + esc(N.nome.replace("Premium · ", "")) + (nv.trilha ? ' · Trilha completa' : '') + '</b></span></a>' : '')
+    + '<button type="button" class="selo-score" data-alu-aba="score"><span>' + P.icon("gauge") + I.score + '</span><b>Score · ' + esc(I.faixa) + '</b></button></div>';
+}
+function leituraSetor(I){
+  const p = id => (I.pilares || []).find(x => x.id === id);
+  const ad = p("adim"), en = p("eng"), re = p("rel"), ex = ad && ad.extra || {};
+  const fin = !ad ? "Sem parcelas nos últimos 24 meses." : (ad.nota > 800 ? "Boa pagadora" : ad.nota > 600 ? "Paga com atrasos curtos" : "Atenção ao pagamento") + (ex.vencidas ? ". Cobrar " + ex.vencidas + (ex.vencidas > 1 ? " parcelas vencidas" : " parcela vencida") + " (" + moeda(ex.valor_vencido) + ")." : ", sem nada vencido.");
+  const edu = !en ? "Sem matrícula ativa com acompanhamento no Moodle." : en.nota > 600 ? "Engajamento bom na matrícula ativa." : en.nota > 300 ? "Risco de evasão moderado: acompanhar progresso e documentação." : "Risco de evasão alto: contato do educacional recomendado.";
+  const N = I.nivel && I.nivel.nivel ? NIVEIS[I.nivel.nivel] : null;
+  const com = (re && re.nota > 800 ? "Alta chance de recompra. " : re && re.nota > 500 ? "Chance média de recompra. " : "Cliente ainda no começo da relação. ") + (N ? "Próximo passo da jornada: " + N.prox : "");
+  return [["FINANCEIRO", "wallet", fin], ["EDUCACIONAL", "educacional", edu], ["COMERCIAL E MARKETING", "comercial", com]];
+}
+function abaScore(A){
+  const I = A.ind;
+  if(!I) return '<div class="empty">Não consegui calcular o score deste aluno agora. Confira se o seu acesso inclui Educacional › Alunos.</div>';
+  const pil = I.pilares || [], cores = {adim: "var(--dado-1)", eng: "var(--dado-2)", rel: "var(--dado-3)", est: "var(--dado-4)"};
+  const perfil = {pos: "Pós-Graduação (matrícula ativa)", formacao: "Formação (matrícula ativa)", ead: "Cursos online e eventos (sem pós ou formação ativa)"}[I.perfil] || I.perfil;
+  let h = '<div class="sc-topo"><section class="sc-card"><span class="sc-rot">' + P.icon("gauge") + 'Score Wainer</span><div class="sc-num"><b>' + I.score + '</b><span>/ 1000</span></div>'
+    + '<div class="sc-fx"><span class="sc-tag">' + esc(I.faixa) + '</span><span>faixas: 0–300 risco alto · 301–600 atenção · 601–800 bom · 801–1000 excelente</span></div>'
+    + '<i class="sc-bar"><em style="width:' + I.score / 10 + '%"></em></i><p>Perfil de cálculo: <b>' + esc(perfil) + '</b>. Calculado agora, a cada abertura da ficha.</p></section>'
+    + '<section class="painel sc-comp"><h3 class="tit-ic">' + P.icon("pie") + 'Como chegamos aos ' + I.score + ' pontos</h3><div class="sc-pilha" role="img" aria-label="' + esc(pil.map(x => x.nome + " " + x.pontos + " pontos").join(", ")) + '">' + pil.map(x => '<i style="width:' + x.pontos / 10 + '%;background:' + cores[x.id] + '"></i>').join("") + '</div>'
+    + '<div class="sc-leg">' + pil.map(x => '<div><i style="background:' + cores[x.id] + '"></i><span><b>' + esc(x.nome) + '</b><small>nota ' + x.nota + ' × peso ' + x.peso_efetivo + '% = <b>' + x.pontos + ' pts</b></small></span></div>').join("") + '</div>'
+    + (pil.length < 4 ? '<p class="hint">Pilar sem dados para este aluno saiu da conta; os outros dividiram o peso.</p>' : '<p class="hint">Os pesos mudam com o tipo de cliente: no EAD e no Wainer Play a adimplência pesa 5% e o engajamento 45%.</p>') + '</section></div>';
+  h += '<div class="sc-pilares">' + pil.map(x => '<section class="painel sc-pil"><header><span class="sc-pic" style="background:' + cores[x.id] + '">' + P.icon(PIL_IC[x.id]) + '</span><div><h3>' + esc(x.nome) + '</h3><small>' + esc(x.fonte) + '</small></div><span class="pill ' + ({ok: "v", at: "a", cr: "r"})[tomNota(x.nota)] + '">' + (x.nota > 800 ? "Excelente" : x.nota > 600 ? "Bom" : x.nota > 300 ? "Atenção" : "Risco") + '</span></header>'
+    + '<div class="sc-pn"><b>' + x.nota + '</b><span>/ 1000 · peso ' + x.peso_efetivo + '% · ' + x.pontos + ' pts no score</span></div>'
+    + (x.subs || []).map(s => '<div class="sc-sub"><div><span>' + esc(s.nome) + ' <small>(' + s.peso + '%)</small></span><b>' + Math.round(s.nota) + '</b></div><i><em class="' + tomNota(s.nota) + '" style="width:' + s.nota / 10 + '%"></em></i></div>').join("")
+    + '<div class="sc-mot"><span class="jn-rot">' + P.icon("target") + ' O que pesou</span>' + (x.motivos || []).map(mo => '<div class="' + (mo.s === "+" ? "mais" : mo.s === "−" ? "menos" : "") + '"><b aria-hidden="true">' + esc(mo.s) + '</b><span>' + esc(mo.t) + '</span></div>').join("") + '</div></section>').join("") + '</div>';
+  h += '<section class="painel"><h3 class="tit-ic">' + P.icon("compass") + 'Leitura por setor</h3><div class="sc-setores">' + leituraSetor(I).map(([r, ic, t]) => '<div><span class="jn-rot">' + P.icon(ic) + ' ' + r + '</span><p>' + esc(t) + '</p></div>').join("") + '</div></section>';
+  // nível e carteira
+  const nv = I.nivel || {}, N = nv.nivel ? NIVEIS[nv.nivel] : null, c = nv.carteira || {};
+  if(N) h += '<section class="painel"><h3 class="tit-ic">' + P.icon("stairs") + 'Jornada: Nível ' + nv.nivel + ' ' + (nv.nivel > 1 ? estrelas(nv.grau) : '') + ' · ' + esc(N.nome) + (nv.trilha ? ' · Trilha completa' : '') + '</h3>'
+    + '<div class="sc-cart">' + CARTEIRA.filter(([k]) => k !== "cortesia" || c.cortesia).map(([k, n, ic, sub]) => '<div class="' + (c[k] ? "" : "zero") + '"><span class="jn-rot">' + P.icon(ic) + ' ' + esc(n) + '</span><b>' + (c[k] || 0) + '</b><small>' + esc(sub) + '</small></div>').join("") + '</div>'
+    + '<p class="hint">' + P.icon("target") + ' Próximo passo: ' + esc(N.prox) + ' <a href="#jornada">Ver todos os níveis</a></p></section>';
+  return h;
+}
+
+/* ---------- complementos das outras abas ---------- */
+function resumoMatriculas(A){
+  const st = k => A.mats.filter(m => new RegExp(k, "i").test(m.StatusMatricula || "")).length, c = (A.ind && A.ind.nivel && A.ind.nivel.carteira) || null;
+  return kpis([{n: "Ativas", v: st("ativ"), tom: st("ativ") ? "ok" : ""}, {n: "Concluídas", v: st("conclu")}, {n: "Canceladas ou trancadas", v: st("cancel") + st("tranc"), tom: st("cancel") + st("tranc") ? "atencao" : ""}].concat(c ? [{n: "Por tipo", v: [c.te ? c.te + " TE" : "", c.pos ? c.pos + " pós" : "", c.formacoes ? c.formacoes + " formação" + (c.formacoes > 1 ? "ões" : "") : "", c.cursos ? c.cursos + " curso" + (c.cursos > 1 ? "s" : "") + " online" : "", c.eventos ? c.eventos + " evento" + (c.eventos > 1 ? "s" : "") : ""].filter(Boolean).join(" · ") || "—"}] : []));
+}
+function pontualidade(A){
+  const ad = A.ind && (A.ind.pilares || []).find(x => x.id === "adim"); if(!ad || !ad.extra || !ad.extra.pagas) return '';
+  const x = ad.extra, t = x.pagas, pc = v => (v / t * 100);
+  return '<div class="painel sc-pont"><h3 class="tit-ic">' + P.icon("soon") + 'Pontualidade nos últimos 24 meses</h3><div class="sc-pilha" role="img" aria-label="' + t + ' parcelas: ' + x.em_dia + ' em dia, ' + x.ate5 + ' com 1 a 5 dias de atraso, ' + x.ate15 + ' com 6 a 15, ' + x.mais15 + ' com mais de 15">'
+    + '<i style="width:' + pc(x.em_dia) + '%;background:var(--ok)"></i><i style="width:' + pc(x.ate5) + '%;background:var(--atencao)"></i><i style="width:' + pc(x.ate15) + '%;background:var(--critico)"></i><i style="width:' + pc(x.mais15) + '%;background:var(--critico-texto)"></i></div>'
+    + '<p class="hint">' + x.em_dia + ' em dia · ' + x.ate5 + ' com 1–5 dias · ' + x.ate15 + ' com 6–15 dias' + (x.mais15 ? ' · ' + x.mais15 + ' com mais de 15' : '') + ' (de ' + t + ' parcelas pagas)</p></div>';
+}
+function vencProximas(A){
+  const ab = A.titulos.filter(t => !t.DataRecebimento && /vencid|a receber/i.test(t.SituacaoOriginal || ""));
+  const venc = ab.filter(t => /vencid/i.test(t.SituacaoOriginal || "")).sort((a, b) => String(a.DataVencimento).localeCompare(String(b.DataVencimento)));
+  const prox = ab.filter(t => !/vencid/i.test(t.SituacaoOriginal || "") && dt(t.DataVencimento) >= hoje).sort((a, b) => String(a.DataVencimento).localeCompare(String(b.DataVencimento))).slice(0, 4);
+  if(!venc.length && !prox.length) return '';
+  const nomeT = t => { const m = A.mats.find(x => idMat(x) === t["IDMatrícula"]); return m ? cursoNome(m.IDCurso) : (t.Descricao || "Parcela"); };
+  const lin = (t, d) => '<div class="vp-l"><div><b>' + esc(nomeT(t)) + '</b><small>' + (d ? 'venceu em ' : '') + fds(t.DataVencimento) + '</small></div><div class="n"><b>' + moeda(t.ValorPrevisto) + '</b>' + (d ? '<small class="mau-t">' + Math.round((hoje - dt(t.DataVencimento)) / 864e5) + ' dias de atraso</small>' : '') + '</div></div>';
+  return '<div class="dois"><div class="painel"><h3 class="tit-ic' + (venc.length ? ' cr' : '') + '">' + P.icon("alert") + 'Vencidas (' + venc.length + ')</h3>' + (venc.length ? venc.map(t => lin(t, true)).join("") : '<p class="hint">Nada vencido.</p>') + '</div>'
+    + '<div class="painel"><h3 class="tit-ic">' + P.icon("cal") + 'Próximas parcelas</h3>' + (prox.length ? prox.map(t => lin(t, false)).join("") : '<p class="hint">Nenhuma parcela a vencer.</p>') + '</div></div>';
+}
+function progressoTurma(A){
+  const at = A.eng.filter(e => A.mats.some(m => idMat(m) === e["IDMatrícula"] && /ativ/i.test(m.StatusMatricula || "")));
+  if(!at.length) return '';
+  return at.map(e => { const p = Math.round(e.PercentualConclusao || 0), t = Math.round(e.MediaTurma || 0), d = A.docM.find(x => x["IDMatrícula"] === e["IDMatrícula"]);
+    return '<section class="painel eg-prog"><header><div><span class="jn-rot">' + P.icon("educacional") + ' Matrícula ativa</span><h3>' + esc(cursoNome(e.IDCurso)) + '</h3><small>' + esc(turmaNome(e.IDTurma)) + (e.DataSync ? ' · sincronizado em ' + fds(e.DataSync) : '') + '</small></div>' + (p >= t ? '<span class="pill v">No ritmo da turma</span>' : '<span class="pill a">Abaixo da turma</span>') + '</header>'
+      + '<div class="kpis"><div class="kpi"><b>' + num(e.AtividadesConcluidas) + '<small> de ' + num(e.AtividadesTotal) + '</small></b><span>atividades concluídas</span></div><div class="kpi' + ((e.DiasSemAcesso || 0) > 15 ? ' atencao' : '') + '"><b>' + (e.UltimoAcesso ? fds(e.UltimoAcesso).slice(0, 5) : "—") + '</b><span>último acesso · ' + esc(e.DiasSemAcesso ?? "—") + ' dias</span></div>' + (d ? '<div class="kpi' + (/pendente/i.test(d.StatusDoc || "") ? ' mau' : /aprovad/i.test(d.StatusDoc || "") ? ' ok' : '') + '"><b>' + esc(d.StatusDoc || "—") + '</b><span>documentação</span></div>' : '') + '</div>'
+      + '<div class="eg-bar"><span>Aluno</span><i><em class="' + (p >= t ? "ok" : "at") + '" style="width:' + Math.min(100, p) + '%"></em></i><b>' + p + '%</b></div><div class="eg-bar"><span>Média da turma</span><i><em style="width:' + Math.min(100, t) + '%;background:var(--dado-3)"></em></i><b>' + t + '%</b></div>'
+      + (p < t && e.AtividadesTotal ? '<p class="hint">Para chegar à média da turma faltam cerca de ' + Math.max(0, Math.round(e.AtividadesTotal * t / 100) - (e.AtividadesConcluidas || 0)) + ' atividades.</p>' : '') + '</section>'; }).join("");
+}
+function qualidadeCadastro(A){
+  const a = A.a, cpf = so(a.CPF).length === 11, itens = [["CPF válido", cpf], ["CEP e endereço", !!(a.CEP && a["Endereço"])], ["Telefone", !!a.Telefone], ["Data de nascimento", !!a.DataNasc], ["Usuário do Moodle vinculado", !!a.IDMoodleUsuario]];
+  const div = A.contr.filter(c => /diverg/i.test(c.StatusContrato || "")).length, ok = itens.filter(x => x[1]).length;
+  return '<section class="painel"><h3 class="tit-ic">' + P.icon("check") + 'Qualidade do cadastro <span class="pill ' + (ok === 5 && !div ? "v" : "a") + '">' + ok + ' de 5 ok</span></h3><div class="qc">' + itens.map(([n, v]) => '<div class="' + (v ? "sim" : "nao") + '"><b aria-hidden="true">' + (v ? "✓" : "!") + '</b>' + esc(n) + (v ? '' : ': faltando') + '</div>').join("")
+    + (div ? '<div class="nao"><b aria-hidden="true">!</b>' + div + ' contrato(s) com divergência (ver Financeiro)</div>' : '') + '</div><p class="hint">Este bloco alimenta o pilar Estabilidade do score.</p></section>';
+}
