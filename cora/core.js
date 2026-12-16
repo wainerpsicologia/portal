@@ -6,8 +6,9 @@ const $ = id => document.getElementById(id);
 const SECOES = [
   {id: "academica", pagina: "educacional.cora", nome: "Turmas e cursos", itens: [
     ["painel", "Painel de turmas", "Turmas"], ["turmas", "Turmas", "Turmas"], ["cronogramas", "Cronogramas", "Turmas"], ["professores", "Professores", "Turmas"],
-    ["cursos", "Cursos", "Cursos"], ["catalogo", "Catálogo de disciplinas", "Cursos"],
-    ["pedagogico", "Projetos pedagógicos", "Produção"], ["producao", "Acompanhamento da produção", "Produção"], ["kanban", "Kanban da produção", "Produção"]]},
+    ["cursos", "Cursos", "Cursos"], ["catalogo", "Catálogo de disciplinas", "Cursos"]]},
+  {id: "pedagogico", pagina: "educacional.pedagogico", nome: "Pedagógico", itens: [
+    ["ped-projetos", "Projetos"], ["ped-producao", "Produção (kanban)"], ["ped-gravacoes", "Agenda de gravações"]]},
   {id: "calendario", pagina: "educacional.calendario", nome: "Calendário", itens: [
     ["calendario", "Por dia"], ["agenda", "Mês inteiro"]]},
   {id: "alunos", pagina: "educacional.alunos", nome: "Alunos", itens: [

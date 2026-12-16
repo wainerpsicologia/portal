@@ -2,9 +2,10 @@
 let atual = null;
 const secaoDe = k => SECOES.find(s => s.itens.some(i => i[0] === k));
 const podeSecao = s => EU && P.tem(EU.permissoes, s.pagina);
-const DESC = {academica: "Gestão acadêmica do CORA, lida da planilha a cada 10 minutos.", calendario: "Aulas, lives, avaliações e práticas de todas as turmas, do calendário geral do CORA (atualiza a cada 10 minutos).", alunos: "Alunos, matrículas e movimentações do CORA.", acompanhamento: "Engajamento no Moodle, certificação e documentação das turmas.", secretaria: "Documentação, e-mails e documentos legais.", ajuda: "Passo a passo do CORA, com busca."};
+const DESC = {academica: "Gestão acadêmica do CORA, lida da planilha a cada 10 minutos.", pedagogico: "Projetos pedagógicos de cada curso, da orientação ao lançamento, e a agenda de gravações do estúdio.", calendario: "Aulas, lives, avaliações e práticas de todas as turmas, do calendário geral do CORA (atualiza a cada 10 minutos).", alunos: "Alunos, matrículas e movimentações do CORA.", acompanhamento: "Engajamento no Moodle, certificação e documentação das turmas.", secretaria: "Documentação, e-mails e documentos legais.", ajuda: "Passo a passo do CORA, com busca."};
 async function render(manterBusca){
   let id = decodeURIComponent(location.hash.replace("#", "")) || "painel";
+  const velho = {pedagogico: "ped-projetos", producao: "ped-producao", kanban: "ped-producao", gravacoes: "ped-gravacoes"}[id]; if(velho){ history.replaceState(null, "", "#" + velho); id = velho; }
   const idAluno = /^aluno\//.test(id) ? id.slice(6) : null; if(idAluno) id = "alunos";
   const idTurma = /^turma\//.test(id) ? id.slice(6) : null; if(idTurma) id = "painel";
   if(!TELAS[id] || !secaoDe(id)) id = "painel";
@@ -18,7 +19,7 @@ async function render(manterBusca){
   const nome = sec.itens.find(x => x[0] === tela)[1]; document.title = nome + " · " + sec.nome + " · Portal Wainer";
   const m = $("main");
   m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#educacional">Educacional</a><span>›</span><span>' + esc(sec.nome) + '</span></nav><h1>' + esc(nome) + '</h1><p>' + esc(DESC[sec.id] || "") + '</p>'
-    + '<div class="aviso"><b>Somente leitura.</b> Cadastros e alterações continuam sendo feitos no CORA enquanto o portal é testado.</div>';
+    + (sec.id === "pedagogico" ? '' : '<div class="aviso"><b>Somente leitura.</b> Cadastros e alterações continuam sendo feitos no CORA enquanto o portal é testado.</div>');
   const pos = $("q") ? $("q").selectionStart : null;
   try{ await Promise.all([tabela("turmas"), tabela("cursos")]); }catch(_){}
   if(idTurma && sec.id === "academica"){ m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#educacional">Educacional</a><span>›</span><a href="#painel">Painel de turmas</a><span>›</span><span>Análise da turma</span></nav>';

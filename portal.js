@@ -105,9 +105,13 @@ const SETORES = [
     {id:"educacional.academico", nome:"Painel Acadêmico", grupo:"Visão geral", href:"academico/", icon:"chart",
      desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução mensal e relatórios."},
     {id:"educacional.cora", nome:"Turmas e cursos", grupo:"Gestão",  href:"cora/#painel", icon:"grid",
-     desc:"Painel de turmas, cursos, catálogo, cronogramas, agenda do time, professores, pedagógico e produção."},
+     desc:"Painel de turmas, cursos, catálogo, cronogramas, agenda do time e professores."},
     {id:"educacional.alunos", nome:"Alunos", grupo:"Gestão", href:"cora/#alunos", icon:"user",
      desc:"Busca de alunos com a ficha completa, matrículas do mês, movimentações, trancados e cancelados."},
+    {id:"educacional.pedagogico", nome:"Pedagógico", grupo:"Gestão", href:"cora/#ped-projetos", icon:"stairs",
+     desc:"Projetos pedagógicos (da orientação ao lançamento), kanban da produção e a agenda de gravações do estúdio, ligada ao Google Agenda."},
+    {id:"educacional.pedagogico_editar", nome:"Editar projetos pedagógicos", oculta:true, desc:"Criar e alterar projetos, marcar etapas da produção e mudar a situação."},
+    {id:"educacional.gravacoes_editar", nome:"Marcar e editar gravações", oculta:true, desc:"Agenda de gravações: marcar, reagendar, confirmar e cancelar gravações (vão para o Google Agenda do estúdio)."},
     {id:"educacional.calendario", nome:"Calendário", grupo:"Gestão", href:"cora/#calendario", icon:"cal",
      desc:"Aulas, lives, avaliações e práticas de todas as turmas por dia, com suporte, plantão, checklist de preparo e conflitos de agenda."},
     {id:"educacional.acompanhamento", nome:"Engajamento e certificação", grupo:"Gestão", href:"cora/#engajamento", icon:"chart",
@@ -684,6 +688,6 @@ window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLi
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612161420", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612161930", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();

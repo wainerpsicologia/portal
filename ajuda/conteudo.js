@@ -97,6 +97,7 @@ educacional: {
     "educacional.academico": ["Ativos por turma de Pós, Formação e Wainer Play", "Movimentações e saídas do mês", "Evolução mês a mês e relatórios"],
     "educacional.cora": ["Painel de turmas com score médio da turma", "Análise completa de cada turma: educacional, financeiro e movimentações", "Cursos, catálogo, cronogramas, professores e produção"],
     "educacional.alunos": ["Busca de alunos e ficha completa (score, nível, matrículas, financeiro, engajamento)", "Panorama da base por nível da jornada", "Matrículas do mês, movimentações, trancados e cancelados"],
+    "educacional.pedagogico": ["Projetos pedagógicos de Pós, Formação, Extensão e Wainer Play, com etapas, prazos e histórico", "Kanban da produção com Concluir etapa", "Agenda de gravações do estúdio (semana, mês e lista), com choque de horário e Reagendar", "Gravações sincronizadas com o Google Agenda do estúdio"],
     "educacional.calendario": ["Aulas, lives, avaliações e práticas por dia", "Suporte e plantão de cada evento", "Checklist de preparo e conflitos de agenda"],
     "educacional.acompanhamento": ["Engajamento no Moodle por turma e aluno", "Quem já pode certificar", "Documentação das turmas"],
     "educacional.secretaria": ["Documentos dos alunos", "E-mails do educacional", "Contratos assinados no ZapSign"],
@@ -113,12 +114,28 @@ educacional: {
       ["gauge", "Veja o Score e o nível", "No topo da ficha: a nota de 0 a 1000 e o nível da jornada (1 a 6, com estrelas)."],
       ["activity", "Percorra as abas", "Score, Linha do tempo, Matrículas, Financeiro, Engajamento, Documentos e Dados pessoais."],
       ["clock", "Recalcule se precisar", "O score é recalculado toda madrugada; \"Recalcular agora\" atualiza na hora."]]},
+    {t: "Marcar uma gravação no estúdio", ic: "cal", passos: [
+      ["stairs", "Abra a Agenda de gravações", "Educacional › Pedagógico › Agenda de gravações."],
+      ["edit", "Clique em + Marcar gravação", "Ou em “+ marcar” no dia da semana. Escolha o projeto, a data e o horário (Manhã, Tarde ou Integral)."],
+      ["cal", "Mais de um dia?", "Escreva os outros dias em “Outros dias da mesma gravação” (ex.: 21/12/2026, 22/12/2026)."],
+      ["alert", "Veja o aviso de choque", "Se o estúdio ou o professor já estiver ocupado nesse horário, o portal avisa antes de salvar."],
+      ["check", "Marque", "A gravação entra na agenda do portal e no Google Agenda do estúdio."]]},
+    {t: "Acompanhar a produção de uma disciplina", ic: "stairs", passos: [
+      ["stairs", "Abra Pedagógico › Projetos", "Use os filtros de tipo, curso e situação ou busque pelo professor."],
+      ["note", "Abra o projeto", "A ficha mostra as etapas, as gravações, os dados e o histórico."],
+      ["check", "Marque a etapa concluída", "Clique na etapa para marcar como feita hoje. A etapa Gravação se marca sozinha quando todas as gravações ficam realizadas."],
+      ["chat", "Anote os contatos", "Na aba Histórico, registre e-mails, combinados e pendências com o professor."]]},
     {t: "Preparar as aulas da semana", ic: "cal", passos: [
       ["cal", "Abra o Calendário", "Educacional › Calendário › Mês inteiro."],
       ["users", "Confira suporte e plantão", "Cada evento mostra quem está escalado."],
       ["check", "Siga o checklist", "Marque o preparo de cada aula e veja os conflitos de agenda."]]}
   ],
   faq: [
+    ["Onde ficam agora os projetos pedagógicos e a agenda de gravações?", "No portal: Educacional › Pedagógico. A planilha \"Gerenciamento dos projetos pedagógicos\" e o Pedagógico do CORA ficam só para consulta."],
+    ["Como mudo a data de uma gravação?", "Abra a gravação e clique em Reagendar. A data antiga fica no histórico como \"Reagendada\" e sai do Google Agenda do estúdio; a nova entra no lugar."],
+    ["A gravação aparece no Google Agenda do estúdio?", "Sim, na agenda agendaestudio@wainerpsicologia.com.br. O \"G\" no cartão mostra que já foi. Mudanças feitas direto no Google não voltam para o portal: mude sempre pelo portal."],
+    ["Quem pode marcar gravações e mexer nos projetos?", "Quem tem as permissões \"Marcar e editar gravações\" e \"Editar projetos pedagógicos\" (Configurações gerais › Grupos). Os outros só veem."],
+    ["O que é \"Já passaram sem confirmar\"?", "Gravações com data passada que ainda estão como Agendada. Marque como Realizada ou Reagende, para a produção andar."],
     ["Como o Score Wainer é calculado?", "Junta quatro pilares: adimplência, engajamento, relacionamento e estabilidade, com pesos que mudam pelo tipo de aluno. A explicação completa está em Diretoria › Score e níveis."],
     ["O que significam os níveis e as estrelas?", "O nível é o produto mais avançado que o aluno comprou (1 cortesia até 6 Formação em TE). As estrelas (★ a ★★★) contam quantos produtos ele tem dentro do nível."],
     ["Posso alterar dados do aluno pelo portal?", "Ainda não. O portal é somente leitura: cadastros e alterações continuam sendo feitos no CORA."],
