@@ -32,7 +32,7 @@
 .btn-cl{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700}
 .btn-cl:hover{background:rgba(255,255,255,.18)}
 .btn-cl svg{width:16px;height:16px}
-.widgets{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;grid-auto-flow:row dense;align-items:start}
+.widgets{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
 .wd{grid-column:span 6;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 20px;min-width:0}
 .wd.larga{grid-column:span 12}
 .ferr-sec{margin-top:28px}
@@ -118,15 +118,23 @@ a.ag-it:hover{background:var(--accent-soft)}
 @media (max-width:1100px){.wd.estreita{grid-column:span 6}}
 @media (max-width:760px){.wd,.wd.estreita{grid-column:span 12}}
 /* tamanhos e recolher */
-.wd.t-p{grid-column:span 4} .wd.t-m{grid-column:span 6} .wd.t-g{grid-column:span 12}
+.wd{grid-column:span var(--span,6);position:relative;display:flex;flex-direction:column}
 @media (max-width:1100px){.wd.t-p{grid-column:span 6}}
-@media (max-width:760px){.wd.t-p,.wd.t-m,.wd.t-g{grid-column:span 12} .wtam{display:none!important}}
+@media (max-width:760px){.wd{grid-column:span 12!important;height:auto!important} .wres,.wgrip{display:none!important}}
+.wd.alt .wbody{flex:1;min-height:0;overflow:auto}
 .wctl{display:inline-flex;gap:4px;margin-left:8px;flex:none}
 .wd .wh small:empty + .wctl{margin-left:auto}
 .wb{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
 .wb:hover{color:var(--accent);border-color:var(--accent)}
 .wb svg{width:16px;height:16px}
-@media (hover:hover){.wd .wtam{opacity:0;transition:opacity .15s}.wd:hover .wtam,.wd .wtam:focus-visible{opacity:1}}
+.wgrip{border:0;background:none;color:var(--muted);width:18px;height:30px;margin:0 -4px 0 -10px;padding:0;cursor:grab;display:grid;place-items:center;touch-action:none;flex:none}
+.wgrip svg{width:14px;height:14px}
+.wres{position:absolute;right:4px;bottom:4px;width:18px;height:18px;cursor:nwse-resize;touch-action:none;border-radius:4px;
+  background:linear-gradient(135deg,transparent 50%,var(--line-strong) 50%,var(--line-strong) 58%,transparent 58%,transparent 70%,var(--line-strong) 70%,var(--line-strong) 78%,transparent 78%)}
+@media (hover:hover){.wd .wgrip,.wd .wres{opacity:0;transition:opacity .15s}.wd:hover .wgrip,.wd:hover .wres,.wd.redim .wres{opacity:1}}
+.wd.arrastando{outline:2px dashed var(--accent);outline-offset:3px;opacity:.85;z-index:3}
+.wd.redim{outline:2px solid var(--accent-soft);user-select:none}
+body.w-arrastando, body.w-arrastando *{cursor:grabbing!important;user-select:none}
 .wd.min{padding-top:12px;padding-bottom:12px;align-self:start}
 .wd.min .wh{margin-bottom:0}
 .wd.min .wbody{display:none}
@@ -360,28 +368,66 @@ const WIDGETS = [
   {id:"notas", nome:"Bloco de notas", desc:"Anotações rápidas, só suas.", icon:"note", larg:""}
 ];
 const wDisp = () => WIDGETS.filter(w => !w.perm || [].concat(w.perm).some(x => P.tem(perms(), x)));
-/* tamanho e recolher de cada visualização do início (salvos nas preferências da pessoa) */
-const TAMS = [["p", "Pequeno", "1/3 da largura"], ["m", "Médio", "metade da largura"], ["g", "Grande", "largura inteira"]];
-const wTam = w => ((PREF.tam || {})[w.id]) || (w.larg === "larga" ? "g" : w.larg === "estreita" ? "p" : "m");
-const wMin = id => (PREF.min || []).includes(id);
-const ICW = {p: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="6" height="14" rx="1.5"/><rect x="11" y="5" width="10" height="14" rx="1.5" opacity=".25"/></svg>',
-  m: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="9" height="14" rx="1.5"/><rect x="14" y="5" width="7" height="14" rx="1.5" opacity=".25"/></svg>',
-  g: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1.5"/></svg>',
+/* tamanho, lugar e recolher de cada visualização do início (salvos nas preferências da pessoa)
+   - arrastar pela alça ⋮⋮ do título muda o lugar
+   - arrastar o canto de baixo à direita muda a largura (de 3 a 12 colunas) e a altura; duplo clique volta a altura automática
+   - com 4 colunas ou menos o quadro mostra a versão resumida */
+const ICW = {grip: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
   menos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>',
   mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>'};
+const wCfg = w => { const v = (PREF.tam || {})[w.id]; if(v && typeof v === "object") return v; const c = v === "p" ? 4 : v === "m" ? 6 : v === "g" ? 12 : (w.larg === "larga" ? 12 : w.larg === "estreita" ? 4 : 6); return {c, h: 0}; };
+const wTam = w => wCfg(w).c;
+const wMin = id => (PREF.min || []).includes(id);
+const wClasse = w => "wd" + (wTam(w) <= 4 ? " t-p" : "") + (wMin(w.id) ? " min" : "") + (wCfg(w).h ? " alt" : "");
+const wEstilo = w => { const c = wCfg(w); return "--span:" + c.c + (c.h && !wMin(w.id) ? ";height:" + c.h + "px" : ""); };
 function wCtl(id, t, mn){
-  const prox = TAMS[(TAMS.findIndex(x => x[0] === t) + 1) % 3];
-  return '<span class="wctl"><button type="button" class="wb wtam" data-wtam="' + id + '" title="Tamanho: ' + TAMS.find(x => x[0] === t)[1] + '. Clique para ' + prox[1].toLowerCase() + ' (' + prox[2] + ')" aria-label="Mudar o tamanho">' + ICW[t] + '</button>'
-    + '<button type="button" class="wb" data-wmin="' + id + '" title="' + (mn ? 'Mostrar' : 'Recolher') + '" aria-label="' + (mn ? 'Mostrar' : 'Recolher') + '" aria-expanded="' + !mn + '">' + (mn ? ICW.mais : ICW.menos) + '</button></span>';
+  return '<span class="wctl"><button type="button" class="wb" data-wmin="' + id + '" title="' + (mn ? 'Mostrar' : 'Recolher') + '" aria-label="' + (mn ? 'Mostrar' : 'Recolher') + '" aria-expanded="' + !mn + '">' + (mn ? ICW.mais : ICW.menos) + '</button></span>';
 }
+function wAplicar(sec, w){ sec.className = wClasse(w); sec.setAttribute("style", wEstilo(w)); }
+function wGuardar(id, cfg){ PREF.tam = Object.assign({}, PREF.tam || {}, {[id]: cfg}); salvarPrefs(); }
 document.addEventListener("click", e => {
-  const bt = e.target.closest("[data-wtam],[data-wmin]"); if(!bt) return;
-  const id = bt.dataset.wtam || bt.dataset.wmin, sec = document.getElementById("w-" + id), w = WIDGETS.find(x => x.id === id); if(!sec || !w) return;
-  if(bt.dataset.wtam){ const n = TAMS[(TAMS.findIndex(x => x[0] === wTam(w)) + 1) % 3][0]; PREF.tam = Object.assign({}, PREF.tam || {}, {[id]: n}); }
-  else { const l = (PREF.min || []).filter(x => x !== id); if(!wMin(id)) l.push(id); PREF.min = l; }
-  const t = wTam(w), mn = wMin(id);
-  sec.className = "wd t-" + t + (mn ? " min" : ""); sec.querySelector(".wctl").outerHTML = wCtl(id, t, mn);
+  const bt = e.target.closest("[data-wmin]"); if(!bt) return;
+  const id = bt.dataset.wmin, sec = document.getElementById("w-" + id), w = WIDGETS.find(x => x.id === id); if(!sec || !w) return;
+  const l = (PREF.min || []).filter(x => x !== id); if(!wMin(id)) l.push(id); PREF.min = l;
+  wAplicar(sec, w); sec.querySelector(".wctl").outerHTML = wCtl(id, 0, wMin(id));
   salvarPrefs();
+});
+// mudar o tamanho pelo canto
+document.addEventListener("pointerdown", e => {
+  const h = e.target.closest(".wres"); if(!h) return;
+  const sec = h.closest(".wd"), grid = sec.parentElement, w = WIDGETS.find(x => x.id === sec.dataset.wid); if(!w) return;
+  e.preventDefault();
+  const gap = parseFloat(getComputedStyle(grid).columnGap) || 16, colW = (grid.clientWidth - 11 * gap) / 12;
+  const r0 = sec.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, cfg0 = wCfg(w);
+  let cfg = Object.assign({}, cfg0); sec.classList.add("redim");
+  const mover = ev => {
+    const c = Math.max(3, Math.min(12, Math.round((r0.width + ev.clientX - x0 + gap) / (colW + gap))));
+    const dy = ev.clientY - y0; const hgt = Math.abs(dy) > 6 || cfg0.h ? Math.max(140, Math.round(r0.height + dy)) : 0;
+    cfg = {c, h: wMin(w.id) ? cfg0.h : hgt}; PREF.tam = Object.assign({}, PREF.tam || {}, {[w.id]: cfg}); wAplicar(sec, w); sec.classList.add("redim");
+  };
+  const fim = () => { window.removeEventListener("pointermove", mover); window.removeEventListener("pointerup", fim); window.removeEventListener("pointercancel", fim); sec.classList.remove("redim"); wGuardar(w.id, cfg); };
+  window.addEventListener("pointermove", mover); window.addEventListener("pointerup", fim); window.addEventListener("pointercancel", fim);
+});
+document.addEventListener("dblclick", e => {
+  const h = e.target.closest(".wres"); if(!h) return;
+  const sec = h.closest(".wd"), w = WIDGETS.find(x => x.id === sec.dataset.wid); if(!w) return;
+  const cfg = Object.assign({}, wCfg(w), {h: 0}); PREF.tam = Object.assign({}, PREF.tam || {}, {[w.id]: cfg}); wAplicar(sec, w); wGuardar(w.id, cfg);
+});
+// mudar de lugar arrastando a alça do título
+document.addEventListener("pointerdown", e => {
+  const g = e.target.closest(".wgrip"); if(!g) return;
+  const sec = g.closest(".wd"), grid = sec.parentElement; e.preventDefault();
+  sec.classList.add("arrastando"); document.body.classList.add("w-arrastando");
+  const mover = ev => {
+    const alvo = document.elementsFromPoint(ev.clientX, ev.clientY).map(el => el.closest && el.closest(".widgets > .wd")).find(el => el && el !== sec);
+    if(!alvo) return;
+    const r = alvo.getBoundingClientRect(), depois = (ev.clientY > r.top + r.height / 2) || (ev.clientY > r.top && ev.clientX > r.left + r.width / 2 && ev.clientY > r.top + r.height * .25);
+    if(depois){ if(alvo.nextSibling !== sec) grid.insertBefore(sec, alvo.nextSibling); } else if(alvo.previousSibling !== sec) grid.insertBefore(sec, alvo);
+  };
+  const fim = () => { window.removeEventListener("pointermove", mover); window.removeEventListener("pointerup", fim); window.removeEventListener("pointercancel", fim); sec.classList.remove("arrastando"); document.body.classList.remove("w-arrastando");
+    const ordem = [...grid.querySelectorAll(":scope > .wd[data-wid]")].map(x => x.dataset.wid);
+    if(ordem.join() !== PREF.widgets.join()){ PREF.widgets = ordem; salvarPrefs(); } };
+  window.addEventListener("pointermove", mover); window.addEventListener("pointerup", fim); window.addEventListener("pointercancel", fim);
 });
 function prefsPadrao(){
   const pags = todasPaginas().map(p => p.id);
@@ -464,7 +510,7 @@ function render(){
     + '<div><h1>' + saudacao() + ', ' + esc(P.primeiroNome(ME)) + '</h1><p>' + esc(hoje.charAt(0).toUpperCase() + hoje.slice(1)) + (ME.cargo || ME.setor ? ' · ' + esc([ME.cargo, P.nomeSetor(ME.setor)].filter(Boolean).join(", ")) : '') + '</p></div>'
     + '<div class="acoes"><button class="btn-cl" type="button" data-acao="personalizar">' + P.icon("edit") + 'Personalizar</button><button class="btn-cl" type="button" data-acao="perfil">' + P.icon("user") + 'Meu perfil</button></div></section>';
   h += '<div class="widgets">' + PREF.widgets.map(wid => { const w = WIDGETS.find(x => x.id === wid); const t = wTam(w), mn = wMin(w.id);
-      return '<section class="wd t-' + t + (mn ? ' min' : '') + '" id="w-' + w.id + '"><div class="wh"><span class="ic">' + P.icon(w.icon) + '</span><h2>' + esc(w.nome) + '</h2><small id="wm-' + w.id + '"></small>' + wCtl(w.id, t, mn) + '</div><div class="wbody" id="wc-' + w.id + '">' + corpo(w.id) + '</div></section>'; }).join("")
+      return '<section class="' + wClasse(w) + '" id="w-' + w.id + '" style="' + wEstilo(w) + '" data-wid="' + w.id + '"><div class="wh"><button type="button" class="wgrip" aria-label="Arrastar para mudar de lugar" title="Arraste para mudar de lugar">' + ICW.grip + '</button><span class="ic">' + P.icon(w.icon) + '</span><h2>' + esc(w.nome) + '</h2><small id="wm-' + w.id + '"></small>' + wCtl(w.id, t, mn) + '</div><div class="wbody" id="wc-' + w.id + '">' + corpo(w.id) + '</div><span class="wres" title="Arraste para mudar o tamanho (duplo clique: altura automática)" aria-hidden="true"></span></section>'; }).join("")
     + (PREF.widgets.length ? '' : '<section class="wd larga"><p class="vazio">Sua página inicial está vazia. Use “Personalizar” para escolher o que aparece aqui.</p></section>') + '</div>';
   m.innerHTML = h;
   carregarAsync();
