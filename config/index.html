@@ -146,9 +146,9 @@ details.gcard[open] .gchev{transform:rotate(90deg)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612152300"></script>
-<script src="../portal.js?v=202612162030"></script>
+<script src="../portal.js?v=202612161600"></script>
 <script src="emails.js?v=202612161440"></script>
-<script src="docs.js?v=202612162030"></script>
+<script src="docs.js?v=202612161600"></script>
 <script>
 (function(){
 "use strict";
@@ -172,7 +172,7 @@ function arvore(nome, sel){
   P.SETORES.forEach(s => {
     const sOn = all || sel.has(s.id);
     h += box(s.id, s.nome + " — setor inteiro", "", all, sOn);
-    s.paginas.filter(p => !p.perm && !p.ajuda).forEach(p => { h += box(p.id, p.nome, "sub", all || sel.has(s.id), sOn || sel.has(p.id)); });
+    s.paginas.filter(p => !p.perm && !p.ajuda && !p.geral).forEach(p => { h += box(p.id, p.nome, "sub", all || sel.has(s.id), sOn || sel.has(p.id)); });
   });
   h += '<hr>' + box("config", P.CONFIG_PERM.nome + " (usuários e permissões)", "", all, all || sel.has("config"));
   h += box(P.ARQ_PERM.id, P.ARQ_PERM.nome + " (supervisor)", "", all, all || sel.has(P.ARQ_PERM.id));
@@ -306,7 +306,7 @@ function catalogoHtml(){
     h += '<tr><td><b>' + esc(S.nome) + '</b></td><td><code>' + esc(S.id) + '</code> (setor inteiro)</td><td><code>#' + esc(S.id) + '</code></td><td>' + esc(S.desc || "") + '</td></tr>';
     (S.paginas || []).forEach(p => {
       const visao = p.visao && S.visoes ? " · visão " + ((S.visoes.find(v => v[0] === p.visao) || [, p.visao])[1]) : "";
-      const marca = p.oculta ? ' <i>(só permissão, fora do menu)</i>' : p.ajuda ? ' <i>(aparece para quem vê outra página do setor)</i>' : '';
+      const marca = p.oculta ? ' <i>(só permissão, fora do menu)</i>' : p.ajuda || p.geral ? ' <i>(aparece para quem vê outra página do setor)</i>' : '';
       h += '<tr><td>' + esc(p.nome) + marca + (p.grupo ? '<br><small>' + esc(p.grupo) + visao + '</small>' : (visao ? '<br><small>' + esc(visao.slice(3)) + '</small>' : '')) + '</td><td><code>' + esc(p.perm || p.id) + '</code>' + (p.perm ? '<br><small>página ' + esc(p.id) + '</small>' : '') + '</td><td>' + (p.href ? '<code>' + esc(p.href) + '</code>' : '—') + '</td><td>' + esc(p.desc || "") + '</td></tr>';
     });
   });
@@ -329,7 +329,7 @@ async function manuaisDeUso(){
     const A = AJ[S.id]; if(!A) return;
     let h = '<p>' + mdb(A.intro || "") + '</p>';
     if((A.comecar || []).length) h += '<h4>Por onde começar</h4><ol>' + A.comecar.map(([, t, d]) => '<li><b>' + esc(t) + '</b>: ' + mdb(d) + '</li>').join("") + '</ol>';
-    const pags = (S.paginas || []).filter(p => !p.oculta && !p.ajuda);
+    const pags = (S.paginas || []).filter(p => !p.oculta && !p.ajuda && !p.geral);
     if(pags.length) h += '<h4>Páginas</h4><table><tr><th>Página</th><th>O que dá para fazer</th></tr>' + pags.map(p => '<tr><td><b>' + esc(p.nome) + '</b></td><td>' + ((A.paginas || {})[p.id] ? '<ul>' + A.paginas[p.id].map(i => '<li>' + mdb(i) + '</li>').join("") + '</ul>' : esc(p.desc || "")) + '</td></tr>').join("") + '</table>';
     (A.guias || []).forEach(g => { h += '<h4>Passo a passo: ' + esc(g.t) + '</h4><ol>' + g.passos.map(([, t, d]) => '<li><b>' + esc(t) + '</b>: ' + mdb(d) + '</li>').join("") + '</ol>'; });
     if((A.faq || []).length) h += '<h4>Perguntas frequentes</h4>' + A.faq.map(([q, r]) => '<p><b>' + esc(q) + '</b><br>' + mdb(r) + '</p>').join("");

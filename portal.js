@@ -35,6 +35,7 @@ const IC = {
   sol: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   seta: '<path d="M7 17L17 7M9 7h8v8"/>',
+  baixar: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   chat: '<path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/>',
   gauge: '<path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-6"/>',
   gem: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21 8 9l4-6 4 6"/>',
@@ -80,6 +81,8 @@ const SETORES = [
     {id:"comercial.leads_alterar", nome:"Alterar a distribuição de leads", oculta:true,
      desc:"Permite mudar consultoras, pesos, regras, prazos e folgas da distribuição."},
     {id:"comercial.mural", nome:"Publicar avisos do setor no mural", oculta:true, desc:"Supervisor do setor: publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início, só para quem é do setor."},
+    {id:"comercial.relatorios_listas", geral:true, nome:"Pesquisar e exportar", href:"relatorios/#comercial", icon:"busca",
+     desc:"Pesquise na base de dados com filtros, escolha as colunas e baixe a lista em planilha. Dá para salvar e compartilhar o relatório."},
     {id:"comercial.manual", ajuda:true, nome:"Manual e dúvidas", href:"ajuda/#comercial", icon:"book",
      desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
   ]},
@@ -118,6 +121,8 @@ const SETORES = [
      desc:"Engajamento no Moodle, quem já pode certificar e documentação das turmas."},
     {id:"educacional.secretaria", nome:"Secretaria", grupo:"Gestão", href:"cora/#docs-secretaria", icon:"note",
      desc:"Documentação dos alunos, e-mails do educacional e documentos legais do ZapSign."},
+    {id:"educacional.relatorios_listas", geral:true, nome:"Pesquisar e exportar", grupo:"Gestão", href:"relatorios/#educacional", icon:"busca",
+     desc:"Pesquise na base de dados com filtros, escolha as colunas e baixe a lista em planilha. Dá para salvar e compartilhar o relatório."},
     {id:"educacional.faq", nome:"Ajuda do CORA", grupo:"Ajuda", href:"cora/#ajuda", icon:"bell",
      desc:"Passo a passo de tudo no CORA, com busca."},
     {id:"educacional.mural", nome:"Publicar avisos do setor no mural", oculta:true, desc:"Supervisor do setor: publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início, só para quem é do setor."},
@@ -143,6 +148,8 @@ const SETORES = [
     {id:"clinica.cadastros", nome:"Cadastros e configurações", visao:"equipe", grupo:"Configuração", href:"clinica/#cadastros", icon:"config",
      desc:"Profissionais, serviços, salas, regras de repasse, disponibilidade, bloqueios e dados da cobrança."},
     {id:"clinica.mural", nome:"Publicar avisos do setor no mural", oculta:true, desc:"Supervisor do setor: publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início, só para quem é do setor."},
+    {id:"clinica.relatorios_listas", geral:true, nome:"Pesquisar e exportar", visao:"equipe", href:"relatorios/#clinica", icon:"busca",
+     desc:"Pesquise na base de dados com filtros, escolha as colunas e baixe a lista em planilha. Dá para salvar e compartilhar o relatório."},
     {id:"clinica.manual", ajuda:true, nome:"Manual e dúvidas", grupo:"Ajuda", href:"ajuda/#clinica", icon:"book",
      desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
   ], visoes:[["psicologo", "Psicólogo", "user"], ["equipe", "Equipe", "users"]]},
@@ -158,6 +165,8 @@ const SETORES = [
     {id:"financeiro.receber_admin", nome:"Administrar o Contas a Receber", oculta:true,
      desc:"Administrador do Contas a Receber em qualquer cadastro: equipe, importações e cópia de segurança."},
     {id:"financeiro.mural", nome:"Publicar avisos do setor no mural", oculta:true, desc:"Supervisor do setor: publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início, só para quem é do setor."},
+    {id:"financeiro.relatorios_listas", geral:true, nome:"Pesquisar e exportar", href:"relatorios/#financeiro", icon:"busca",
+     desc:"Pesquise na base de dados com filtros, escolha as colunas e baixe a lista em planilha. Dá para salvar e compartilhar o relatório."},
     {id:"financeiro.manual", ajuda:true, nome:"Manual e dúvidas", href:"ajuda/#financeiro", icon:"book",
      desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
   ]},
@@ -171,6 +180,8 @@ const SETORES = [
     {id:"diretoria.score", perm:"diretoria.painel", nome:"Score e níveis", href:"diretoria/#score", icon:"gauge",
      desc:"Manual de como o Score Wainer (0 a 1000) e o nível da jornada (1 a 6) de cada aluno são calculados."},
     {id:"diretoria.mural", nome:"Publicar avisos para a empresa toda", oculta:true, desc:"Publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início para todas as pessoas do portal."},
+    {id:"diretoria.relatorios_listas", geral:true, nome:"Pesquisar e exportar", href:"relatorios/#diretoria", icon:"busca",
+     desc:"Pesquise na base de dados com filtros, escolha as colunas e baixe a lista em planilha. Dá para salvar e compartilhar o relatório."},
     {id:"diretoria.manual", ajuda:true, nome:"Manual e dúvidas", href:"ajuda/#diretoria", icon:"book",
      desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
   ]},
@@ -206,8 +217,8 @@ function tem(perms, key){
 function setoresVisiveis(perms){ return SETORES.filter(s => tem(perms, s.id) && s.paginas.some(p => !p.oculta)); }
 function paginasTodas(perms, setor){
   // "Manual e dúvidas" aparece para quem vê qualquer outra página do setor
-  const outras = setor.paginas.filter(p => !p.oculta && !p.ajuda && tem(perms, p.perm || p.id));
-  return setor.paginas.filter(p => !p.oculta && (p.ajuda ? outras.some(x => x.href) : tem(perms, p.perm || p.id)));
+  const outras = setor.paginas.filter(p => !p.oculta && !p.ajuda && !p.geral && tem(perms, p.perm || p.id));
+  return setor.paginas.filter(p => !p.oculta && (p.ajuda || p.geral ? outras.some(x => x.href) : tem(perms, p.perm || p.id)));
 }
 /* setores com mais de uma visão (Clínica: Psicólogo e Equipe). Quem tem as duas escolhe; a escolha fica guardada neste aparelho. */
 function visoesDe(perms, setor){ if(!setor.visoes) return []; const t = paginasTodas(perms, setor); return setor.visoes.filter(v => t.some(p => p.visao === v[0])); }
