@@ -148,7 +148,9 @@ const SETORES = [
     {id:"diretoria.vendas", nome:"Vendas do mês", href:"vendas/?de=diretoria", icon:"chart",
      desc:"O painel de vendas do Comercial: resultado do mês por consultora, produto e site, metas e evolução."},
     {id:"diretoria.academico", nome:"Painel Acadêmico", href:"academico/?de=diretoria", icon:"educacional",
-     desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução e relatórios."}
+     desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução e relatórios."},
+    {id:"diretoria.score", perm:"diretoria.painel", nome:"Score e níveis", href:"diretoria/#score", icon:"gauge",
+     desc:"Manual de como o Score Wainer (0 a 1000) e o nível da jornada (1 a 6) de cada aluno são calculados."}
   ]},
   {id:"administrativo", nome:"Administrativo", desc:"Rotinas e documentos administrativos.", paginas:[]},
   {id:"integracoes", nome:"Integrações", desc:"Como os sistemas conversam: fluxos do n8n, origens, destinos, erros e pendências.", paginas:[

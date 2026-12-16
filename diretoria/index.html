@@ -81,6 +81,7 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
 .cc>summary span{flex:1;display:flex;flex-direction:column}.cc>summary b{font-size:15px}.cc>summary small{font-size:12.5px;color:var(--muted);font-weight:600}
 .cc>summary::after{content:"Abrir";font-size:13px;font-weight:800;color:var(--marca);flex:none}
 .cc[open]>summary::after{content:"Fechar"}
+.cc.so>summary{display:none}.cc.so>.cc-corpo{border-top:0}
 .cc-corpo{padding:4px 18px 18px;border-top:1px solid var(--line)}
 .cc-corpo h3{display:flex;align-items:center;gap:8px;font-size:17px;margin:18px 0 6px}.cc-corpo h3 svg{width:19px;height:19px;color:var(--marca)}
 .cc-corpo p{margin:6px 0;font-size:14px;line-height:1.55}
@@ -110,7 +111,7 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612152300"></script>
-<script src="../portal.js?v=202612161250"></script>
+<script src="../portal.js?v=202612161330"></script>
 <script>
 "use strict";
 /* Painel da Diretoria: indicadores de vendas e educacionais em gráficos (RPC diretoria_indicadores). */
@@ -180,7 +181,25 @@ function kpi(rot, val, sub, dest, barra){ return '<div class="dr-k' + (dest ? ' 
 const delta = (a, b) => { if(!b) return ''; const d = Math.round((a - b) / b * 100); return '<span class="' + (d >= 0 ? 'up' : 'down') + '">' + (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d) + '%</span>'; };
 const sec = (ic, t, s) => '<div class="dr-sec"><span class="ic">' + P.icon(ic) + '</span><h2>' + t + '</h2>' + (s ? '<small>' + s + '</small>' : '') + '</div>';
 
+/* página "Score e níveis" (#score): só o manual, aberto */
+function telaScore(){
+  const m = $("main");
+  m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#diretoria">Diretoria</a><span>›</span><span>Score e níveis</span></nav>'
+    + '<h1>Score e níveis</h1><p>Como o portal calcula o Score Wainer e o nível da jornada de cada aluno. Os números aparecem na ficha do aluno, na busca de alunos e no Painel da Diretoria.</p>'
+    + comoCalcula().replace('<details class="cc" id="como-calcula">', '<details class="cc so" id="como-calcula" open>');
+  document.title = "Score e níveis · Diretoria · Portal Wainer";
+}
+const ehScore = () => location.hash === "#score";
+let ultimaTela = null;
+async function abrir(){
+  const sc = ehScore();
+  P.shellAtualizar({pagina: sc ? "diretoria.score" : "diretoria.painel"});
+  if(sc) telaScore(); else { if(ultimaTela !== "painel"){ $("main").innerHTML = '<p class="hint">Carregando…</p>'; } await render(); }
+  ultimaTela = sc ? "score" : "painel";
+}
+addEventListener("hashchange", () => { abrir().catch(e => { $("main").innerHTML = '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }); scrollTo(0, 0); });
 async function render(){
+  if(ehScore()) return telaScore();
   const m = $("main");
   const {data: D, error} = await sb.rpc("diretoria_indicadores");
   if(error){ m.innerHTML = '<h1>Painel da Diretoria</h1><div class="empty">' + (/permiss/.test(error.message) ? 'Seu acesso ainda não inclui o Painel da Diretoria. Peça a liberação a um supervisor em Configurações gerais.' : 'Não consegui carregar: ' + esc(error.message)) + '</div>'; return; }
@@ -235,9 +254,9 @@ async function render(){
     + tabela(["Mês", "Cancelamentos", "Trancamentos"], sai.map(r => [mesLongo(r.mes), num(r.cancel), num(r.tranc)])) + '</section>'
     + '<section class="dr-p"><h3>Matrículas ativas por tipo</h3><div class="sub">' + num(E.matriculas_ativas) + ' matrículas ativas hoje</div>'
     + pilha((E.ativos_categoria || []).map((x, i) => ({nome: x.cat, n: x.n, cor: {"Pós e Especialização": C[2], "Formação em TE": C[4], "Outras formações": C[0], "Cursos online": C[1]}[x.cat] || C[5]}))) + '</section>'
-    + '<section class="dr-p"><h3>Alunos por nível da jornada</h3><div class="sub">Toda a base, pelo produto mais avançado · <a href="../cora/#jornada">ver níveis</a></div>'
+    + '<section class="dr-p"><h3>Alunos por nível da jornada</h3><div class="sub">Toda a base, pelo produto mais avançado · <a href="../cora/#jornada">ver níveis</a> · <a href="#score">como é calculado</a></div>'
     + hbarras((E.niveis || []).map(n => ({nome: n.nivel + " · " + ["", "Primeiro contato", "Eventos", "Cursos online", "Em formação", "Especialista", "Formação em TE"][n.nivel], valor: n.n, cor: n.nivel === 6 ? "var(--dado-3)" : C[0]})), {fmt: num}) + '</section>'
-    + '<section class="dr-p"><h3>Score dos alunos ativos</h3><div class="sub">Score Wainer (0 a 1000) de quem tem matrícula ativa</div>'
+    + '<section class="dr-p"><h3>Score dos alunos ativos</h3><div class="sub">Score Wainer (0 a 1000) de quem tem matrícula ativa · <a href="#score">como é calculado</a></div>'
     + pilha(["Excelente", "Bom", "Atenção", "Risco alto"].map((f, i) => ({nome: f, n: (E.faixas || {})[f] || 0, cor: ["var(--dado-3)", "var(--dado-1)", "var(--atencao)", "var(--critico)"][i]}))) + '</section>'
     + '</div>' + comoCalcula()
     + '<p class="hint">Vendas: planilhas "Vendas &lt;mês&gt;" (as consultoras contam na meta só depois de conferidas, como no painel de Vendas). Educacional: CORA no Supabase; níveis e score atualizados toda madrugada.</p>';
@@ -289,8 +308,8 @@ let larg = innerWidth < 700; addEventListener("resize", () => { if((innerWidth <
   const {data: {session}} = await sb.auth.getSession();
   if(!session){ location.replace("../?volta=" + encodeURIComponent("diretoria/")); return; }
   let eu = null; try{ eu = await P.eu(); }catch(_){}
-  P.shell({base: "../", eu, setor: "diretoria", pagina: "diretoria.painel", sub: []});
-  try{ await render(); }catch(e){ $("main").innerHTML = '<h1>Painel da Diretoria</h1><div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
+  P.shell({base: "../", eu, setor: "diretoria", pagina: ehScore() ? "diretoria.score" : "diretoria.painel", sub: []});
+  try{ await abrir(); }catch(e){ $("main").innerHTML = '<h1>Painel da Diretoria</h1><div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
 })();
 </script>
 </body>
