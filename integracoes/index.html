@@ -212,6 +212,7 @@ dialog.pj-form{width:min(640px,94vw)}
 <script src="../config.js?v=202612152300"></script>
 <script src="../portal.js?v=202612161330"></script>
 <script src="dados.js?v=202612141550"></script>
+<script src="projetos.js?v=202612161140"></script>
 <script>
 (function(){
 "use strict";
@@ -413,14 +414,14 @@ function render(){
   const o = {setor: "integracoes", pagina: ABAS.find(x => x[0] === a)[1]};
   if(!document.body.classList.contains("com-shell")) P.shell(Object.assign({base: "../", eu: EU}, o)); else P.shellAtualizar(o);
   document.title = ({mapeamento: "Mapeamento das integrações", projetos: "Projetos", mapa: "Mapa de integrações"})[a] + " · Portal Wainer";
-  if(a === "projetos"){ window.ProjetosAba.render($("main"), abas(), EU); return; }
+  if(a === "projetos"){ if(!window.ProjetosAba){ $("main").innerHTML = abas() + '<p>Não foi possível carregar a aba Projetos. Recarregue a página.</p>'; return; } window.ProjetosAba.render($("main"), abas(), EU); return; }
   if(a === "mapeamento"){ if(mp.linhas === null && !mp.erro && !mp.carregando){ mp.carregando = true; lerMapeamento().finally(() => mp.carregando = false); } renderMapeamento(); }
   else { renderMapa(); if(st.occ === null && !st.lendo){ st.lendo = true; lerOcorrencias().finally(() => st.lendo = false); } }
 }
 window.addEventListener("hashchange", render);
 
 document.addEventListener("click", e => {
-  if(abaAtual() === "projetos" && !e.target.closest("[data-fechar]") && window.ProjetosAba.clique(e, render)) return;
+  if(abaAtual() === "projetos" && window.ProjetosAba && !e.target.closest("[data-fechar]") && window.ProjetosAba.clique(e, render)) return;
   const lin = e.target.closest("tr.lin"); if(lin){ detalheLinha(lin.dataset.id); return; }
   if(e.target.closest("[data-fechar]")){ $("dlg-mp").close(); return; }
   const fa = e.target.closest("[data-falta]"); if(fa){ mp.falta = mp.falta === fa.dataset.falta ? "" : fa.dataset.falta; render(); return; }
