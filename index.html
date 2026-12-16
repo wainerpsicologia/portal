@@ -35,6 +35,47 @@
 .widgets{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
 .wd{grid-column:span 6;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 20px;min-width:0}
 .wd.larga{grid-column:span 12}
+.ag{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+.ag-top{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.ag-top b{flex:1;text-align:center;font-size:15px}
+.ag-nav,.ag-hoje{border:1px solid var(--line);background:var(--surface);border-radius:10px;height:34px;min-width:34px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.ag-hoje{padding:0 12px;font-size:13px}
+.ag-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.ag-dw{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:center;padding:2px 0 4px}
+.ag-d{position:relative;aspect-ratio:1/0.72;border:1px solid transparent;background:var(--surface-2);border-radius:10px;font:inherit;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+.ag-d .n{font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.ag-d.fora{opacity:.45}
+.ag-d.hoje .n{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:0 7px}
+.ag-d.sel{border-color:var(--accent);background:var(--accent-soft)}
+.ag-d.atr{box-shadow:inset 0 -3px 0 var(--critico)}
+.ag-d .pts{display:flex;gap:3px}
+.ag-d .pts i{width:6px;height:6px;border-radius:99px}
+.ag-d small{position:absolute;top:3px;right:6px;font-size:10px;font-weight:800;color:var(--muted)}
+.ag-leg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ag-lg{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
+.ag-lg i{width:9px;height:9px;border-radius:99px;background:var(--c)}
+.ag-lg b{color:var(--ink)}
+.ag-lg.off{opacity:.45;text-decoration:line-through}
+.ag-lt{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ag-lado h3{margin:0;font-size:15px}
+.ag-novo{border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:10px;height:34px;padding:0 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.ag-novo:hover{background:var(--accent-soft)}
+.ag-lado h3.ag-at{display:flex;align-items:center;gap:6px;margin:16px 0 8px;color:var(--rose);text-transform:none}
+.ag-lado h3.ag-at svg{width:16px;height:16px}
+.ag-lista{display:flex;flex-direction:column;gap:6px}
+.ag-it{display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:12px;padding:8px 10px;text-decoration:none;color:var(--ink);border-left:4px solid var(--c)}
+a.ag-it:hover{background:var(--accent-soft)}
+.ag-it.feito{opacity:.6}
+.ag-ic{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--ink)}
+.ag-ic svg{width:15px;height:15px}
+.ag-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.ag-tx b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-tx small{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-st{flex:none;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--surface);color:var(--muted)}
+.ag-st.mau{background:var(--rose-soft);color:var(--rose)} .ag-st.ok{background:var(--teal-soft);color:var(--teal)}
+.ag-del{flex:none;border:0;background:none;font-size:18px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
+@media (max-width:900px){.ag{grid-template-columns:1fr}}
+
 .wd.estreita{grid-column:span 4}
 @media (max-width:1100px){.wd.estreita{grid-column:span 6}}
 @media (max-width:760px){.wd,.wd.estreita{grid-column:span 12}}
@@ -206,6 +247,7 @@ const perms = () => (ME && ME.ativo && ME.permissoes) || [];
 /* ---------- visualizações disponíveis ---------- */
 const WIDGETS = [
   {id:"atalhos", nome:"Meus atalhos", desc:"Painéis do portal e links que você mais usa.", icon:"grid", larg:"larga"},
+  {id:"agenda", nome:"Minha agenda", desc:"Calendário do mês com tudo que é seu: tarefas e prazos, aulas, sessões da clínica, compromissos e Google Agenda.", icon:"cal", larg:"larga"},
   {id:"avisos", nome:"Meus avisos do CORA", desc:"Tarefas, chamados, aulas e erros que o CORA mandou para você.", icon:"bell", larg:""},
   {id:"academico", nome:"Resumo acadêmico", desc:"Alunos ativos nas turmas em andamento e movimentações do mês.", icon:"educacional", larg:"", perm:"educacional.academico"},
   {id:"leads", nome:"Entrada de leads", desc:"Leads que chegaram hoje: por bot, por consultora e os mais recentes.", icon:"comercial", larg:"", perm:["comercial.leads", "marketing.painel"]},
@@ -308,10 +350,12 @@ function corpo(id){
     const pags = s ? P.paginasVisiveis(perms(), s) : [];
     return '<p class="vazio" style="margin-top:0">' + esc(P.nomeSetor(ME.setor)) + '</p>' + (pags.length ? '<div class="atalhos">' + pags.map(atalhoHtml).join("") + '</div>' : '<p class="vazio">Ainda não há painéis do seu setor no portal.</p>');
   }
+  if(id === "agenda") return agendaHtml();
   return cache[id] || '<p class="vazio">Carregando…</p>';
 }
 async function carregarAsync(){
   const tem = id => PREF.widgets.includes(id);
+  if(tem("agenda")) agendaCarregar();
   if(tem("avisos")) sb.rpc("portal_meus_avisos", {p_limite: 6}).then(({data, error}) => { if(!Array.isArray(data)) data = [];
     let h;
     if(error) h = '<p class="vazio">Não consegui ler seus avisos.</p>';
@@ -375,6 +419,87 @@ async function carregarAsync(){
   });
 }
 function pinta(id, html, meta){ const c = $("wc-" + id); if(c) c.innerHTML = html; const mm = $("wm-" + id); if(mm) mm.textContent = meta || ""; }
+
+
+/* ---------- Minha agenda (RPC portal_minha_agenda: projetos, tarefas do CORA, aulas, clínica, compromissos e Google Agenda) ---------- */
+const AG_TIPOS = {
+  projeto: {n: "Projetos", c: "var(--dado-1)", ic: "chart"},
+  tarefa: {n: "Tarefas do CORA", c: "var(--dado-2)", ic: "check"},
+  evento: {n: "Aulas e eventos", c: "var(--dado-3)", ic: "educacional"},
+  clinica: {n: "Clínica", c: "var(--dado-4)", ic: "clinica"},
+  pessoal: {n: "Meus compromissos", c: "var(--dado-5)", ic: "user"},
+  google: {n: "Google Agenda", c: "var(--dado-outros)", ic: "cal"}
+};
+const agIso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const agHoje = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const AG = {mes: new Date(agHoje().getFullYear(), agHoje().getMonth(), 1), dia: agIso(agHoje()), itens: null, atras: null, erro: null, off: {}};
+function agGrade(){ const ini = new Date(AG.mes); ini.setDate(1 - ((ini.getDay() + 6) % 7)); const fim = new Date(AG.mes.getFullYear(), AG.mes.getMonth() + 1, 0); fim.setDate(fim.getDate() + (7 - ((fim.getDay() + 6) % 7) - 1)); return [ini, fim]; }
+async function agendaCarregar(){
+  const [ini, fim] = agGrade(), hoje = agHoje(), ontem = new Date(hoje), ano = new Date(hoje); ontem.setDate(ontem.getDate() - 1); ano.setFullYear(ano.getFullYear() - 1);
+  const pedidos = [sb.rpc("portal_minha_agenda", {p_ini: agIso(ini), p_fim: agIso(fim)})];
+  if(AG.atras === null) pedidos.push(sb.rpc("portal_minha_agenda", {p_ini: agIso(ano), p_fim: agIso(ontem)}));
+  const [r, ra] = await Promise.all(pedidos);
+  AG.erro = r.error ? r.error.message : null; AG.itens = r.data || [];
+  if(ra) AG.atras = (ra.data || []).filter(x => x.status === "Atrasada");
+  pintaAgenda();
+}
+function pintaAgenda(){ const c = $("wc-agenda"); if(c) c.innerHTML = agendaHtml(); const n = (AG.atras || []).length; const mm = $("wm-agenda"); if(mm) mm.textContent = n ? n + (n > 1 ? " atrasadas" : " atrasada") : ""; }
+function agItem(x, comData){
+  const t = AG_TIPOS[x.tipo] || AG_TIPOS.pessoal, d = x.data ? new Date(x.data + "T12:00") : null;
+  const quando = [comData && d ? d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"}) : "", x.hora ? x.hora + (x.hora_fim ? "–" + x.hora_fim : "") : (comData ? "" : "dia todo")].filter(Boolean).join(" · ");
+  const tom = x.status === "Atrasada" ? "mau" : x.feito ? "ok" : "";
+  const tag = x.link ? 'a href="' + esc(x.link) + '"' + (x.tipo === "google" ? ' target="_blank" rel="noopener"' : '') : 'div';
+  return '<' + tag + ' class="ag-it' + (x.feito ? ' feito' : '') + '" style="--c:' + t.c + '"><span class="ag-ic">' + P.icon(t.ic) + '</span><span class="ag-tx"><b>' + esc(x.titulo || "(sem título)") + '</b><small>' + esc([quando, x.sub].filter(Boolean).join(" · ")) + '</small></span>'
+    + (x.status ? '<span class="ag-st ' + tom + '">' + esc(x.status) + '</span>' : '')
+    + (x.tipo === "pessoal" ? '<button type="button" class="ag-del" data-ag-del="' + esc(x.id) + '" aria-label="Apagar compromisso">×</button>' : '') + '</' + tag.split(" ")[0] + '>';
+}
+function agendaHtml(){
+  if(AG.itens === null) return '<p class="vazio">Carregando sua agenda…</p>';
+  if(AG.erro) return '<p class="vazio">Não consegui ler sua agenda: ' + esc(AG.erro) + '</p>';
+  const [ini, fim] = agGrade(), hojeIso = agIso(agHoje());
+  const vis = AG.itens.filter(x => !AG.off[x.tipo]);
+  const porDia = {}; vis.forEach(x => (porDia[x.data] = porDia[x.data] || []).push(x));
+  let g = '';
+  for(let d = new Date(ini); d <= fim; d.setDate(d.getDate() + 1)){
+    const k = agIso(d), l = porDia[k] || [], fora = d.getMonth() !== AG.mes.getMonth();
+    const tipos = [...new Set(l.map(x => x.tipo))].slice(0, 4), atr = l.some(x => x.status === "Atrasada");
+    g += '<button type="button" class="ag-d' + (fora ? ' fora' : '') + (k === hojeIso ? ' hoje' : '') + (k === AG.dia ? ' sel' : '') + (atr ? ' atr' : '') + '" data-ag-dia="' + k + '" aria-label="' + d.toLocaleDateString("pt-BR", {day: "numeric", month: "long"}) + ': ' + l.length + ' itens"><span class="n">' + d.getDate() + '</span>'
+      + (l.length ? '<span class="pts">' + tipos.map(tp => '<i style="background:' + (AG_TIPOS[tp] || {}).c + '"></i>').join("") + '</span>' + (l.length > 1 ? '<small>' + l.length + '</small>' : '') : '') + '</button>';
+  }
+  const doMes = AG.itens.filter(x => new Date(x.data + "T12:00").getMonth() === AG.mes.getMonth());
+  const cont = {}; doMes.forEach(x => cont[x.tipo] = (cont[x.tipo] || 0) + 1);
+  const leg = Object.keys(AG_TIPOS).filter(k => cont[k] || k === "pessoal" || k === "google").map(k => '<button type="button" class="ag-lg' + (AG.off[k] ? ' off' : '') + '" data-ag-tipo="' + k + '" style="--c:' + AG_TIPOS[k].c + '"><i></i>' + AG_TIPOS[k].n + ' <b>' + (cont[k] || 0) + '</b></button>').join("");
+  const dSel = new Date(AG.dia + "T12:00"), lista = (porDia[AG.dia] || []).slice().sort((a, b) => String(a.hora || "").localeCompare(String(b.hora || "")));
+  const mesNome = AG.mes.toLocaleDateString("pt-BR", {month: "long", year: "numeric"});
+  const atras = (AG.atras || []).filter(x => !AG.off[x.tipo]);
+  return '<div class="ag">'
+    + '<div class="ag-cal"><div class="ag-top"><button type="button" class="ag-nav" data-ag-mes="-1" aria-label="Mês anterior">‹</button><b>' + esc(mesNome.charAt(0).toUpperCase() + mesNome.slice(1)) + '</b><button type="button" class="ag-nav" data-ag-mes="1" aria-label="Próximo mês">›</button><button type="button" class="ag-hoje" data-ag-mes="0">Hoje</button></div>'
+    + '<div class="ag-g">' + ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"].map(x => '<span class="ag-dw">' + x + '</span>').join("") + g + '</div>'
+    + '<div class="ag-leg">' + leg + '</div></div>'
+    + '<div class="ag-lado"><div class="ag-lt"><h3>' + esc((t => t.charAt(0).toUpperCase() + t.slice(1))(dSel.toLocaleDateString("pt-BR", {weekday: "long", day: "numeric", month: "long"}))) + '</h3><button type="button" class="ag-novo" data-ag-novo="1">+ Novo compromisso</button></div>'
+    + (lista.length ? '<div class="ag-lista">' + lista.map(x => agItem(x, false)).join("") + '</div>' : '<p class="vazio">Nada marcado neste dia.</p>')
+    + (atras.length ? '<h3 class="ag-at">' + P.icon("alert") + 'Atrasadas (' + atras.length + ')</h3><div class="ag-lista">' + atras.slice(0, 6).map(x => agItem(x, true)).join("") + '</div>' + (atras.length > 6 ? '<p class="vazio">E mais ' + (atras.length - 6) + '.</p>' : '') : '')
+    + '</div></div>';
+}
+function agNovo(){
+  abrir('<h2>Novo compromisso</h2><label>O quê<input name="titulo" required maxlength="140" placeholder="Ex.: Reunião com o financeiro"></label>'
+    + '<div class="two"><label>Data<input name="data" type="date" required value="' + esc(AG.dia) + '"></label><label>Início<input name="hi" type="time"></label></div><div class="two"><label>Fim<input name="hf" type="time"></label><label>Observação<input name="notas" maxlength="200"></label></div>'
+    + '<p class="hint" style="margin:0">Só você vê seus compromissos.</p><div class="msg" id="msg-ag" hidden></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Salvar</button></div>',
+    async f => {
+      const v = n => f.elements[n].value || null;
+      const {error} = await sb.from("portal_agenda").insert({titulo: v("titulo"), data: v("data"), hora_inicio: v("hi"), hora_fim: v("hf"), notas: v("notas")});
+      if(error){ const m = $("msg-ag"); m.hidden = false; m.className = "msg err"; m.textContent = "Não consegui salvar: " + error.message; return false; }
+      AG.dia = v("data"); const d = new Date(AG.dia + "T12:00"); AG.mes = new Date(d.getFullYear(), d.getMonth(), 1); toast("Compromisso salvo."); agendaCarregar();
+    });
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-ag-dia],[data-ag-mes],[data-ag-tipo],[data-ag-novo],[data-ag-del]"); if(!b) return;
+  if(b.dataset.agDel){ e.preventDefault(); e.stopPropagation(); if(!confirm("Apagar este compromisso?")) return; const {error} = await sb.from("portal_agenda").delete().eq("id", b.dataset.agDel); if(error) toast("Não consegui apagar."); else agendaCarregar(); return; }
+  if(b.dataset.agDia){ AG.dia = b.dataset.agDia; const d = new Date(AG.dia + "T12:00"); if(d.getMonth() !== AG.mes.getMonth()){ AG.mes = new Date(d.getFullYear(), d.getMonth(), 1); AG.itens = null; pintaAgenda(); agendaCarregar(); } else pintaAgenda(); return; }
+  if(b.dataset.agMes !== undefined){ const n = +b.dataset.agMes; AG.mes = n === 0 ? new Date(agHoje().getFullYear(), agHoje().getMonth(), 1) : new Date(AG.mes.getFullYear(), AG.mes.getMonth() + n, 1); AG.dia = n === 0 ? agIso(agHoje()) : agIso(AG.mes); AG.itens = null; pintaAgenda(); agendaCarregar(); return; }
+  if(b.dataset.agTipo){ AG.off[b.dataset.agTipo] = !AG.off[b.dataset.agTipo]; pintaAgenda(); return; }
+  if(b.dataset.agNovo) agNovo();
+});
 
 /* ---------- janelas: perfil e personalizar ---------- */
 function abrir(html, onOk){
