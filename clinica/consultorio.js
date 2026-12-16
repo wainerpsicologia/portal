@@ -54,9 +54,9 @@ function cabecalho(p, sub, prefs){
   let h = '<div class="mc-cab"><div class="mc-av">' + esc(primeiro(p.nome).charAt(0) + (String(p.nome).trim().split(/\s+/).slice(-1)[0] || "").charAt(0).toUpperCase()) + '</div>'
     + '<div class="mc-tit"><h1>' + (sub ? esc(SUBS.find(s => s[0] === sub)[1]) : 'Olá, ' + esc(primeiro(p.nome))) + '</h1>'
     + '<p>' + (sub ? 'Minha agenda · ' + esc(CL.curto(p.nome)) : CL.DIAS[CL.dt(CL.hoje()).getDay()] + ', ' + CL.fd(CL.hoje()) + ' · ' + esc(p.especialidade || p.conselho || "Psicólogo")) + '</p></div>'
-    + '<a class="mc-vaga ' + st[0] + '" href="#minha/horarios">' + ic(st[1]) + '<span>' + st[2] + '</span></a></div>';
-  if(podeVerComo()) h += '<div class="ver-como">' + ic("olho") + '<span>Ver como</span><select id="mc-ver-como" class="sel">' + CL.opts(CL.prosAtivos().filter(psicologo).map(x => [x.id, x.nome]), p.id) + '</select>'
-    + '<small>' + (CL.euPro && CL.euPro.id === p.id ? 'Esta é a sua área.' : 'Você está vendo a área de ' + esc(CL.curto(p.nome)) + ' exatamente como ' + (/a$/i.test(primeiro(p.nome)) ? 'ela' : 'ele') + ' vê ao entrar no portal. Compromissos particulares do Google não aparecem para você.') + '</small></div>';
+    + '<div class="mc-dir">'
+    + (podeVerComo() ? '<label class="ver-como2" title="' + esc(CL.euPro && CL.euPro.id === p.id ? 'Esta é a sua área.' : 'Você está vendo a área de ' + CL.curto(p.nome) + ' exatamente como ' + (/a$/i.test(primeiro(p.nome)) ? 'ela' : 'ele') + ' vê ao entrar no portal. Compromissos particulares do Google não aparecem para você.') + '">' + ic("olho") + '<span>Ver como</span><select id="mc-ver-como" class="sel">' + CL.opts(CL.prosAtivos().filter(psicologo).map(x => [x.id, x.nome]), p.id) + '</select></label>' : '')
+    + '<a class="mc-vaga ' + st[0] + '" href="#minha/horarios" title="' + st[2] + '">' + ic(st[1]) + '<span>' + st[2] + '</span></a></div></div>';
   h += '<nav class="mc-abas">' + SUBS.map(([k, n, i]) => '<a href="#minha' + (k ? "/" + k : "") + '" aria-current="' + (k === sub ? "page" : "false") + '">' + ic(i) + '<span>' + n + '</span></a>').join("") + '</nav>';
   return h;
 }

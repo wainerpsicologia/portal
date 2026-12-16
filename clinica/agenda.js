@@ -168,20 +168,22 @@ async function telaAgenda(el, minha){
   const dispDo = (pro, data) => pro ? disp.filter(x => x.profissional_id === pro && Number(x.dia_semana) === CL.dt(data).getDay()).map(x => [CL.min(x.inicio), CL.min(x.fim)]) : [];
   const vivos = evs.filter(s => s.status !== "Desmarcado");
   const titulo = A.modo === "dia" ? CL.DIAS[CL.dt(A.data).getDay()] + ", " + CL.fd(A.data) : "Semana de " + CL.fdc(de) + " a " + CL.fdc(ate);
-  let h = '<div class="topo">' + (minha ? '' : '<h1>Agenda da clínica</h1>')
-    + '<div class="acoes-l">' + (minha ? '<button class="btn btn-ic" type="button" data-pro-ficha="' + esc(eu.id) + '" data-aba="horarios">' + ic("hora") + 'Meus horários</button><button class="btn btn-ic" type="button" data-fechar-horario="' + esc(eu.id) + '">' + ic("desm") + 'Fechar horário</button><button class="btn btn-ic ghost" type="button" data-pro-ficha="' + esc(eu.id) + '">' + ic("pro") + 'Meu perfil</button>' : '')
-    + (CL.pode.agenda && !minha ? '<button class="btn primary btn-ic" type="button" data-nova-sessao="">' + ic("mais") + 'Marcar sessão</button>' : '') + '</div></div>'
-    + visoes
-    + '<div class="ag-barra"><div class="ag-nav"><button type="button" class="btn btn-ic" data-ag-mover="-1" aria-label="Anterior">' + ic("esq") + '</button><button type="button" class="btn" data-ag-hoje>Hoje</button><button type="button" class="btn btn-ic" data-ag-mover="1" aria-label="Próximo">' + ic("dir") + '</button>'
-    + '<input type="date" class="sel" id="ag-data" value="' + A.data + '"><b class="ag-tit">' + esc(titulo) + '</b></div></div>';
+  // barra única: Dia/Semana · ‹ Hoje › · data (toque abre o calendário) · ações à direita
+  const acoes = minha
+    ? '<button class="btn btn-ic" type="button" data-pro-ficha="' + esc(eu.id) + '" data-aba="horarios" title="Dias e horas em que você atende">' + ic("hora") + '<span>Meus horários</span></button><button class="btn btn-ic" type="button" data-fechar-horario="' + esc(eu.id) + '" title="Folga, almoço ou compromisso">' + ic("desm") + '<span>Fechar horário</span></button><button class="btn btn-ic ghost" type="button" data-pro-ficha="' + esc(eu.id) + '" title="Meu perfil">' + ic("pro") + '<span>Perfil</span></button>'
+    : (CL.pode.agenda ? '<button class="btn primary btn-ic" type="button" data-nova-sessao="">' + ic("mais") + '<span>Marcar sessão</span></button>' : '');
+  let h = (minha ? '' : '<h1 class="ag-h1">Agenda da clínica</h1>')
+    + '<div class="ag-tb">' + visoes
+    + '<div class="ag-nav"><button type="button" class="btn btn-ic" data-ag-mover="-1" aria-label="Anterior">' + ic("esq") + '</button><button type="button" class="btn" data-ag-hoje>Hoje</button><button type="button" class="btn btn-ic" data-ag-mover="1" aria-label="Próximo">' + ic("dir") + '</button>'
+    + '<label class="ag-data" title="Escolher a data" onclick="var i=this.querySelector(\'input\');try{i.showPicker()}catch(e){}"><b class="ag-tit">' + esc(titulo) + '</b>' + ic("cal") + '<input type="date" id="ag-data" value="' + A.data + '" aria-label="Escolher a data"></label></div>'
+    + (acoes ? '<div class="ag-acoes">' + acoes + '</div>' : '') + '</div>';
   if(!minha) h += '<div class="chips ag-pros"><button type="button" class="chip" data-ag-pro="*" aria-pressed="' + !(A.pros && A.pros.length) + '">Todos os ativos</button>'
     + ativos.map(p => '<button type="button" class="chip" data-ag-pro="' + esc(p.id) + '" aria-pressed="' + !!(A.pros && A.pros.includes(p.id)) + '"' + vagaTit(p.id) + '>' + vagaIc(p.id) + esc(CL.curto(p.nome)) + (A.pros && A.pros.length ? '' : ' <em>' + vivos.filter(s => s.profissional_id === p.id).length + '</em>') + '</button>').join("") + '</div>';
   const n = st => vivos.filter(s => st.includes(s.status)).length;
   const aConf = vivos.filter(s => s.status === "Agendado" && s.data >= CL.hoje()).length;
-  h += '<div class="ag-resumo">'
-    + [["cal", vivos.length, "sessões"], ["conf", n(["Confirmado"]), "confirmadas"], ["zap", aConf, "a confirmar"], ["ok", n(["Realizado"]), "realizadas"], ["falta", n(["Falta sem aviso"]), "faltas sem aviso"]]
-      .map(([i, v, t]) => '<span class="ag-rs">' + ic(i) + '<b>' + v + '</b> ' + t + '</span>').join("")
-    + (evs.length - vivos.length ? '<span class="ag-rs suave">' + ic("desm") + '<b>' + (evs.length - vivos.length) + '</b> desmarcadas (fora da grade)</span>' : '') + '</div>';
+  // resumo numa linha só de texto; mostra só o que tem (sessões sempre)
+  const rs = [[vivos.length, vivos.length === 1 ? "sessão" : "sessões", true], [n(["Confirmado"]), "confirmadas"], [aConf, "a confirmar"], [n(["Realizado"]), "realizadas"], [n(["Falta sem aviso"]), "faltas sem aviso"], [evs.length - vivos.length, "desmarcadas"]].filter(x => x[2] || x[0]);
+  h += '<p class="ag-resumo2">' + rs.map(([v, t]) => '<b>' + v + '</b> ' + t).join('<span>·</span>') + '</p>';
   let cols;
   if(A.modo === "dia") cols = selPros.map(id => ({titulo: esc(CL.curto(CL.pro(id).nome)), data: A.data, pro: id, proLink: true, eventos: vivos.filter(s => s.profissional_id === id), bloqs: bloqsDo(bl, A.data, id), goo: gooDo(A.data, id), disp: dispDo(id, A.data), temDisp: disp.some(x => x.profissional_id === id)}));
   else { cols = []; const um = selPros.length === 1 ? selPros[0] : ""; for(let i = 0; i < 7; i++){ const d = CL.addDias(de, i); const evd = vivos.filter(s => s.data === d); if(i >= 5 && !evd.length && !dispDo(um, d).length) continue; cols.push({titulo: CL.DIAS[CL.dt(d).getDay()].slice(0, 3), sub: CL.fdc(d), data: d, pro: um, eventos: evd, mostrarPro: selPros.length > 1, bloqs: bloqsDo(bl, d, um || null), goo: um ? gooDo(d, um) : [], disp: dispDo(um, d), temDisp: !!um && disp.some(x => x.profissional_id === um)}); } }

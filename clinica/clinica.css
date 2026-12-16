@@ -525,3 +525,55 @@ a.mc-kpi:hover{border-color:var(--marca)}
 .sec2 .ic{width:16px;height:16px;vertical-align:-3px;color:var(--marca)}
 @media (max-width:640px){.mc-pk{grid-template-columns:repeat(2,minmax(0,1fr))}.mc-pc{padding:9px 10px;gap:9px}.mc-pc-av{width:34px;height:34px;font-size:12px}
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chips .chip{flex:none}}
+
+/* ---------- agenda: topo compacto (cabeçalho numa linha, uma barra de ferramentas, resumo em texto) ---------- */
+.mc-cab{flex-wrap:nowrap;gap:12px;margin-bottom:2px}
+.mc-av{width:40px;height:40px;font-size:15px}
+.mc-tit h1{font-size:clamp(24px,3vw,30px)!important;line-height:1.1}
+.mc-tit p{font-size:13px;margin-top:1px}
+.mc-dir{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.ver-como2{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--cl-borda);border-radius:12px;padding:3px 4px 3px 10px;background:var(--superficie);font-size:12.5px;font-weight:800;cursor:help}
+.ver-como2 .ic{width:15px;height:15px;color:var(--cl-neutro)}
+.ver-como2 select{border:0;background:var(--superficie-2);padding:5px 8px;border-radius:9px;font-size:13.5px;max-width:190px}
+.mc-vaga{padding:6px 12px;font-size:12.5px}
+.ag-h1{margin:0 0 6px}
+.ag-tb{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:10px 0 6px}
+.ag-tb .ag-visoes{margin:0;padding:3px;border-radius:12px;gap:2px}
+.ag-tb .ag-visoes button{padding:6px 12px;font-size:13.5px;border-radius:9px;gap:6px}
+.ag-tb .ag-visoes button .ic{width:15px;height:15px}
+.ag-tb .ag-nav{gap:4px;flex-wrap:nowrap}
+.ag-tb .ag-nav .btn{padding:6px 10px;border-radius:10px}
+.ag-data{position:relative;display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding:5px 10px;border-radius:10px;cursor:pointer}
+.ag-data:hover{background:var(--superficie)}
+.ag-data .ag-tit{margin:0!important;font-size:17px;white-space:nowrap}
+.ag-data .ic{width:16px;height:16px;color:var(--cl-neutro)}
+.ag-data input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.ag-acoes{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.ag-acoes .btn{padding:7px 12px;font-size:13.5px;border-radius:10px;gap:6px}
+.ag-acoes .btn .ic{width:16px;height:16px}
+.ag-resumo2{margin:0 0 10px;font-size:13px;color:var(--texto-suave);display:flex;flex-wrap:wrap;gap:4px 8px}
+.ag-resumo2 b{color:var(--texto)}
+.ag-resumo2 span{opacity:.5}
+@media (max-width:640px){
+  .mc-cab{flex-wrap:wrap}
+  .mc-dir{width:100%;justify-content:space-between;margin:4px 0 0}
+  .ver-como2{flex:1;min-width:0} .ver-como2 select{flex:1;min-width:0;max-width:none}
+  .mc-vaga span{display:none} .mc-vaga{padding:7px}
+  .ag-tb{gap:6px;margin:6px 0 4px}
+  .ag-tb .ag-visoes{width:auto}
+  .ag-tb .ag-visoes button{flex:none;padding:5px 10px;font-size:13px}
+  .ag-tb .ag-nav{order:3;width:100%}
+  .ag-data{margin-left:auto;padding:4px 6px} .ag-data .ag-tit{font-size:15px!important}
+  .ag-acoes{margin-left:auto;gap:4px}
+  .ag-acoes .btn span{display:none} .ag-acoes .btn{padding:7px 9px}
+  .ag-acoes .btn.primary span{display:inline}
+  .ag-resumo2{font-size:12px;margin-bottom:6px}
+}
+.ag-data .ag-tit{width:auto}
+label.ver-como2, label.ag-data{display:inline-flex!important;flex-direction:row!important;align-items:center!important;text-align:left;margin-bottom:0}
+label.ver-como2 > span{font-size:12.5px;font-weight:800;color:var(--texto);margin:0}
+@media (max-width:640px){
+  .ag-tb .ag-visoes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+  .ag-tb .ag-visoes::-webkit-scrollbar{display:none}
+}
+.mc-abas{display:none!important} /* as mesmas páginas já estão no menu lateral */
