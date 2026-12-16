@@ -204,12 +204,15 @@ function pintarFaq(){
   const sem = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(), q = sem(Q.trim());
   const l = A.faq.filter(([p, r]) => !q || sem(p + " " + r).includes(q));
   const marca = t => { let s = md(t); if(!q) return s; const re = new RegExp("(" + Q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"); return s.replace(re, "<mark>$1</mark>"); };
-  box.innerHTML = l.length ? l.map(([p, r]) => '<details' + (q && l.length <= 3 ? ' open' : '') + '><summary><span class="q">?</span><span>' + marca(p) + '</span></summary><p>' + marca(r) + '</p></details>').join("") : '<div class="aj-vazio">Nenhuma pergunta com "' + esc(Q) + '". Tente outra palavra ou mande sua dúvida pelo chat.</div>';
+  box.innerHTML = l.length ? l.map(([p, r], i) => '<details name="aj-faq"' + (q && i === 0 ? ' open' : '') + '><summary><span class="q">?</span><span>' + marca(p) + '</span></summary><p>' + marca(r) + '</p></details>').join("") : '<div class="aj-vazio">Nenhuma pergunta com "' + esc(Q) + '". Tente outra palavra ou mande sua dúvida pelo chat.</div>';
 }
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-guia]"); if(g){ GUIA = +g.dataset.guia; pintarGuia(); return; }
   const ir = e.target.closest("[data-ir]"); if(ir){ e.preventDefault(); const s = $("aj-" + ir.dataset.ir); if(s) s.scrollIntoView({behavior: "smooth", block: "start"}); return; }
 });
+// uma pergunta aberta por vez (também nos navegadores sem suporte a <details name>)
+document.addEventListener("toggle", e => { const d = e.target; if(!(d instanceof HTMLDetailsElement) || !d.open || !d.closest(".aj-faq")) return;
+  d.closest(".aj-faq").querySelectorAll("details[open]").forEach(x => { if(x !== d) x.open = false; }); }, true);
 document.addEventListener("input", e => { if(e.target.id === "aj-q"){ Q = e.target.value; pintarFaq(); } });
 window.addEventListener("hashchange", () => { GUIA = 0; Q = ""; render(); scrollTo(0, 0); });
 
