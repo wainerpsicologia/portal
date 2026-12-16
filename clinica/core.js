@@ -105,7 +105,7 @@ document.addEventListener("click", e => {
 /* id da rota → página do menu (permissão) e sub-itens */
 const PAGINAS = {
   agenda: {id: "clinica.agenda", nome: "Agenda da clínica", sub: []}, // dia, semana, lista e sem registro ficam na própria tela da agenda
-  minha: {id: "clinica.minha_agenda", nome: "Minha agenda", sub: [["minha", "Início", "Minha agenda"], ["minha/agenda", "Agenda", "Minha agenda"], ["minha/pacientes", "Meus pacientes", "Minha agenda"], ["minha/horarios", "Horários e vagas", "Minha agenda"], ["minha/repasses", "Meus repasses", "Minha agenda"], ["minha/google", "Google Agenda", "Minha agenda"]]},
+  minha: {id: "clinica.minha_agenda", nome: "Minha agenda", sub: []}, // cada seção da área do psicólogo é uma página do menu (visão Psicólogo)
   pacientes: {id: "clinica.pacientes", nome: "Pacientes", sub: []},
   financeiro: {id: "clinica.financeiro", nome: "Financeiro da clínica", sub: [["painel", "Resumo do mês", "Mês"], ["faturamento", "Faturamento (nota fiscal)", "Mês"], ["cobrancas", "Cobranças", "Pacientes"], ["recebimentos", "Recebimentos", "Pacientes"], ["repasses", "Repasse dos psicólogos", "Equipe"]]},
   cadastros: {id: "clinica.cadastros", nome: "Cadastros e configurações", sub: [["cadastros", "Profissionais", "Equipe"], ["cadastros/disponibilidade", "Horários disponíveis", "Equipe"], ["cadastros/bloqueios", "Bloqueios de agenda", "Equipe"], ["cadastros/regras", "Regras de repasse", "Equipe"], ["cadastros/servicos", "Serviços", "Clínica"], ["cadastros/salas", "Salas", "Clínica"], ["cadastros/config", "Cobrança e agenda", "Clínica"]]}
@@ -128,11 +128,16 @@ CL.render = async (recarregar) => {
   }
   const pag = PAGINAS[pg];
   const sub = pag.sub.filter(([k]) => !soRegras || k === "cadastros/regras").map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === h || (k === r && !h.includes("/"))}));
-  const nav = {base: "../", eu: CL.eu, setor: "clinica", pagina: pag.id, sub};
+  const minhaSub = pg === "minha" ? CL.rota().sub : "";
+  const nav = {base: "../", eu: CL.eu, setor: "clinica", pagina: minhaSub ? "clinica.minha." + minhaSub : pag.id, sub};
+  // a visão do menu (Psicólogo ou Equipe) acompanha a página aberta
+  if(P.visaoMudar){ const perms = (CL.eu && CL.eu.permissoes) || [], setor = P.SETORES.find(x => x.id === "clinica");
+    if(setor && P.visoesDe(perms, setor).length > 1) P.visaoMudar("clinica", pg === "minha" ? "psicologo" : "equipe"); }
   if(!shellFeito){ P.shell(nav); shellFeito = true; } else P.shellAtualizar(nav);
   const tela = CL.TELAS[r];
   const atual = pag.sub.find(([k]) => k === h) || pag.sub.find(([k]) => k === r);
-  document.title = (atual ? atual[1] : pag.nome) + " · Clínica · Portal Wainer";
+  const nomeMinha = minhaSub && CL.MINHA_SUBS ? (CL.MINHA_SUBS.find(x => x[0] === minhaSub) || [])[1] : "";
+  document.title = (nomeMinha || (atual ? atual[1] : pag.nome)) + " · Clínica · Portal Wainer";
   const m = $("main");
   m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#clinica">Clínica</a><span>›</span><span>' + esc(pag.nome) + '</span></nav><div id="corpo"><p class="hint">Carregando…</p></div>';
   try{ if(recarregar) await CL.carregarCadastros(); await tela($("corpo"), CL.rota()); }

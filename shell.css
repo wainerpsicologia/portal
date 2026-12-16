@@ -63,3 +63,14 @@ a.me{text-decoration:none}
 html{overflow-x:hidden}
 @supports (overflow:clip){ html, body{overflow-x:clip} }
 body{max-width:100%}
+
+/* seletor de visão do setor (Clínica: Psicólogo | Equipe) */
+.visao-sel{display:flex;gap:3px;padding:3px;border-radius:12px;background:var(--superficie-2);border:1px solid var(--linha);width:fit-content;max-width:100%}
+.visao-sel button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;border-radius:9px;padding:7px 14px;font:inherit;font-weight:700;font-size:14px;color:var(--texto-suave);cursor:pointer}
+.visao-sel button svg{width:16px;height:16px}
+.visao-sel button[aria-pressed="true"]{background:var(--superficie);color:var(--marca);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.nav .visao-sel{margin:2px 10px 10px;width:auto;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+.nav .visao-sel button{flex:1;justify-content:center;color:rgba(255,255,255,.75);padding:6px 8px;font-size:13px}
+.nav .visao-sel button[aria-pressed="true"]{background:#fff;color:var(--origem,#073f3e)}
+.setor-visao{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 16px}
+.setor-visao small{color:var(--texto-suave);font-size:13px}

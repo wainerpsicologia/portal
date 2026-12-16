@@ -16,6 +16,9 @@ const IC = {
   chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
   home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  google: '<path d="M20.5 12.2c0-.7-.1-1.3-.2-1.9H12v3.6h4.8a4.2 4.2 0 0 1-1.8 2.7"/><path d="M15 16.6A6.5 6.5 0 0 1 5.8 14M5.8 10A6.5 6.5 0 0 1 16 7.3"/><path d="M20.3 10.3A8.5 8.5 0 1 1 18 6"/>',
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
@@ -108,17 +111,24 @@ const SETORES = [
      desc:"Passo a passo de tudo no CORA, com busca."}
   ]},
   {id:"clinica", nome:"Clínica", desc:"Agenda da clínica, pacientes, cobranças, faturamento e repasse dos psicólogos.", paginas:[
-    {id:"clinica.agenda", nome:"Agenda da clínica", grupo:"Agenda", href:"clinica/#agenda", icon:"cal",
-     desc:"Agenda por dia e semana de todos os profissionais: marcar, remarcar, confirmar e registrar o que aconteceu em cada sessão."},
-    {id:"clinica.minha_agenda", nome:"Minha agenda", grupo:"Agenda", href:"clinica/#minha", icon:"user",
+    /* visão Psicólogo: a área de cada psicólogo (consultorio.js) */
+    {id:"clinica.minha_agenda", nome:"Meu dia", visao:"psicologo", href:"clinica/#minha", icon:"home",
      desc:"Só para os psicólogos da clínica: o dia, os próximos atendimentos, os próprios pacientes, horários e vagas para novos, repasses e a Google Agenda."},
-    {id:"clinica.pacientes", nome:"Pacientes", grupo:"Atendimento", href:"clinica/#pacientes", icon:"user",
+    {id:"clinica.minha.agenda", perm:"clinica.minha_agenda", nome:"Minha agenda", visao:"psicologo", href:"clinica/#minha/agenda", icon:"cal", desc:"Sessões do dia e da semana, com os compromissos do Google."},
+    {id:"clinica.minha.pacientes", perm:"clinica.minha_agenda", nome:"Meus pacientes", visao:"psicologo", href:"clinica/#minha/pacientes", icon:"users", desc:"Pacientes no seu nome ou que atenderam com você, com os detalhes de cada um."},
+    {id:"clinica.minha.horarios", perm:"clinica.minha_agenda", nome:"Horários e vagas", visao:"psicologo", href:"clinica/#minha/horarios", icon:"clock", desc:"Se aceita novos pacientes, horários de atendimento e horários fechados."},
+    {id:"clinica.minha.repasses", perm:"clinica.minha_agenda", nome:"Meus repasses", visao:"psicologo", href:"clinica/#minha/repasses", icon:"wallet", desc:"O que vai receber: atendido, pago pelo paciente, fechado e recebido."},
+    {id:"clinica.minha.google", perm:"clinica.minha_agenda", nome:"Google Agenda", visao:"psicologo", href:"clinica/#minha/google", icon:"google", desc:"Conectar a Google Agenda e escolher o que aparece no portal."},
+    /* visão Equipe: recepção, financeiro e gestão da clínica */
+    {id:"clinica.agenda", nome:"Agenda da clínica", visao:"equipe", grupo:"Agenda", href:"clinica/#agenda", icon:"cal",
+     desc:"Agenda por dia e semana de todos os profissionais: marcar, remarcar, confirmar e registrar o que aconteceu em cada sessão."},
+    {id:"clinica.pacientes", nome:"Pacientes", visao:"equipe", grupo:"Atendimento", href:"clinica/#pacientes", icon:"user",
      desc:"Cadastro dos pacientes, valores por serviço, histórico de sessões e contas em aberto."},
-    {id:"clinica.financeiro", nome:"Financeiro da clínica", grupo:"Atendimento", href:"clinica/#painel", icon:"financeiro",
+    {id:"clinica.financeiro", nome:"Financeiro da clínica", visao:"equipe", grupo:"Atendimento", href:"clinica/#painel", icon:"financeiro",
      desc:"Resumo do mês, cobranças e recebimentos, faturamento mensal (nota fiscal / Omie) e repasse dos psicólogos."},
-    {id:"clinica.cadastros", nome:"Cadastros e configurações", grupo:"Configuração", href:"clinica/#cadastros", icon:"config",
+    {id:"clinica.cadastros", nome:"Cadastros e configurações", visao:"equipe", grupo:"Configuração", href:"clinica/#cadastros", icon:"config",
      desc:"Profissionais, serviços, salas, regras de repasse, disponibilidade, bloqueios e dados da cobrança."}
-  ]},
+  ], visoes:[["psicologo", "Psicólogo", "user"], ["equipe", "Equipe", "users"]]},
   {id:"financeiro", nome:"Financeiro", desc:"Caixa, contas a pagar, fechamento pelo Omie e cobrança dos alunos.", paginas:[
     {id:"financeiro.caixa", nome:"Caixa Wainer", href:"financeiro/caixa/", icon:"financeiro",
      desc:"Saldos dos bancos, contas a pagar, previsão, fechamento do mês pelo Omie e apresentação mensal."},
@@ -164,7 +174,31 @@ function tem(perms, key){
   return false;
 }
 function setoresVisiveis(perms){ return SETORES.filter(s => tem(perms, s.id) && s.paginas.some(p => !p.oculta)); }
-function paginasVisiveis(perms, setor){ return setor.paginas.filter(p => !p.oculta && tem(perms, p.perm || p.id)); }
+function paginasTodas(perms, setor){ return setor.paginas.filter(p => !p.oculta && tem(perms, p.perm || p.id)); }
+/* setores com mais de uma visão (Clínica: Psicólogo e Equipe). Quem tem as duas escolhe; a escolha fica guardada neste aparelho. */
+function visoesDe(perms, setor){ if(!setor.visoes) return []; const t = paginasTodas(perms, setor); return setor.visoes.filter(v => t.some(p => p.visao === v[0])); }
+function visaoAtual(perms, setor){
+  const vs = visoesDe(perms, setor); if(!vs.length) return null; if(vs.length === 1) return vs[0][0];
+  let v = null; try{ v = localStorage.getItem("portal_visao_" + setor.id); }catch(_){}
+  if(vs.some(x => x[0] === v)) return v;
+  return perms.includes(setor.paginas.find(p => p.visao === vs[0][0]).perm || setor.paginas.find(p => p.visao === vs[0][0]).id) ? vs[0][0] : vs[vs.length - 1][0];
+}
+function visaoMudar(setorId, v){ try{ localStorage.setItem("portal_visao_" + setorId, v); }catch(_){} }
+function paginasVisiveis(perms, setor){ const t = paginasTodas(perms, setor), v = visaoAtual(perms, setor); return v ? t.filter(p => !p.visao || p.visao === v) : t; }
+function visaoSeletorHtml(perms, setor, base){
+  const vs = visoesDe(perms, setor); if(vs.length < 2) return '';
+  const v = visaoAtual(perms, setor);
+  return '<div class="visao-sel" role="group" aria-label="Visão">' + vs.map(([k, n, i]) => '<button type="button" data-portal-visao="' + k + '" data-setor="' + esc(setor.id) + '" data-base="' + esc(base || "") + '" aria-pressed="' + (k === v) + '">' + icon(i) + esc(n) + '</button>').join("") + '</div>';
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-portal-visao]"); if(!b) return;
+  const s = SETORES.find(x => x.id === b.dataset.setor); if(!s) return;
+  visaoMudar(s.id, b.dataset.portalVisao);
+  if(b.dataset.ficar){ window.dispatchEvent(new CustomEvent("portal-visao", {detail: {setor: s.id, visao: b.dataset.portalVisao}})); return; }
+  let perms = []; try{ perms = (SHELL && SHELL.eu && SHELL.eu.permissoes) || []; }catch(_){}
+  const p = s.paginas.find(x => x.visao === b.dataset.portalVisao && (!perms.length || tem(perms, x.perm || x.id)));
+  if(p) location.href = (b.dataset.base || "") + p.href;
+});
 
 /* rótulo legível de uma permissão */
 function rotulo(key){
@@ -240,7 +274,7 @@ function navSetorHtml(o){
     h = '<a href="' + (base || "./") + '">' + icon("home") + 'Início</a>' + '<div class="nav-t">Setores</div>';
     return h + setoresVisiveis(perms).map(x => '<a href="' + base + '#' + x.id + '">' + icon(x.id) + esc(x.nome) + '</a>').join("");
   }
-  h += '<div class="setor-t">' + icon(s.id) + esc(s.nome) + '</div>';
+  h += '<div class="setor-t">' + icon(s.id) + esc(s.nome) + '</div>' + visaoSeletorHtml(perms, s, base);
   const pags = paginasVisiveis(perms, s);
   let gp = null;
   h += pags.map(p => { const at = p.id === o.pagina; let t = ''; if(p.grupo && p.grupo !== gp && pags.some(x => x.grupo && x.grupo !== p.grupo)){ gp = p.grupo; t = '<div class="nav-t pag-t">' + esc(p.grupo) + '</div>'; } return t + '<a href="' + base + p.href + '"' + (at ? ' aria-current="page"' : '') + '>' + icon(p.icon || "chart") + esc(p.nome) + '</a>' + (at ? subHtml() : ''); }).join("") || '<span class="vazio" style="padding:8px 10px;color:rgba(255,255,255,.6)">Ainda não há páginas neste setor.</span>';
@@ -540,5 +574,5 @@ else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, sub
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
 (function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612152400"); s.defer = true; document.head.appendChild(s); })();
 
-window.Portal = {ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
+window.Portal = {ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();
