@@ -37,7 +37,7 @@ function cartao(a, i){
     + '<span class="mu-pe">' + selo + stats + '<em>' + esc(quanto(a.fim)) + '</em></span></button>';
 }
 function pintar(){
-  const box = M.box; if(!box) return;
+  const box = M.box; if(!box || !box.isConnected){ pintarFaixa(); return; }
   const l = M.avisos, n = l.filter(pendente).length;
   let h = '<div class="mu-cab"><h2>' + P.icon("bell") + 'Mural de avisos' + (n ? '<span class="mu-n">' + n + ' pedindo sua ação</span>' : '') + '</h2>'
     + '<span class="mu-acoes">' + (podePublicar() ? '<button type="button" class="mu-bt" data-mu-meus>' + P.icon("note") + 'Meus avisos</button><button type="button" class="mu-bt pri" data-mu-novo>' + P.icon("edit") + 'Novo aviso</button>' : '') + '</span></div>';
@@ -45,6 +45,18 @@ function pintar(){
   else if(!l.length) h += '<p class="mu-vazio">' + P.icon("bell") + (podePublicar() ? 'Nenhum aviso no ar. Use “Novo aviso” para falar com a empresa ou com o seu setor.' : 'Nenhum aviso no momento. Os avisos da empresa e do seu setor aparecem aqui.') + '</p>';
   else h += '<div class="mu-grade">' + l.map(cartao).join("") + '</div>';
   box.innerHTML = h;
+  pintarFaixa();
+}
+/* faixa na página do setor: avisos ativos daquele setor + botão para ver */
+function pintarFaixa(){
+  const el = M.faixa; if(!el || !el.isConnected) return;
+  const l = M.avisos.filter(a => a.publico !== "empresa" && a.setor === M.faixaSetor).sort((x, y) => pendente(y) - pendente(x));
+  if(!l.length){ el.hidden = true; el.innerHTML = ""; return; }
+  const n = l.filter(pendente).length, a = l[0];
+  el.hidden = false; el.className = "mu-faixa" + (n ? " pend" : "");
+  el.innerHTML = '<span class="mu-fic">' + P.icon("bell") + '</span><span class="mu-ftx"><b>' + (l.length === 1 ? '1 aviso ativo' : l.length + ' avisos ativos') + ' para o setor' + (n ? ' · ' + n + ' pedindo sua ação' : '') + '</b><small>' + esc(a.titulo) + (l.length > 1 ? ' e mais ' + (l.length - 1) : '') + '</small></span>'
+    + '<button type="button" class="mu-bt pri" data-mu="' + esc(a.id) + '">' + P.icon("seta") + (l.length > 1 ? 'Ver avisos' : 'Ver aviso') + '</button>';
+  M.faixaLista = l.map(x => x.id);
 }
 
 /* ---------- abrir um aviso ---------- */
@@ -52,6 +64,7 @@ async function abrir(id){
   const a = M.avisos.find(x => x.id === id) || (M.meus || []).find(x => x.id === id); if(!a) return;
   if(!(a.eu && a.eu.visto)){ sb.rpc("mural_responder", {p_id: id, p_acao: "visto"}).then(() => { a.eu = Object.assign({}, a.eu, {visto: new Date().toISOString()}); pintar(); }); }
   const d = dlg(), img = a.imagem && M.urls[a.imagem], [bg, fg] = corDe(a, M.avisos.indexOf(a));
+  const fl = M.faixa && M.faixa.isConnected && M.faixaLista ? M.faixaLista : [], fi = fl.indexOf(id);
   const en = a.enquete, voto = (a.eu && a.eu.voto) || [], tot = a.votantes || 0;
   let h = '<button type="button" class="mu-x" data-mu-fechar aria-label="Fechar">×</button>'
     + (img ? '<img class="mu-dimg" src="' + esc(img) + '" alt="">' : '<div class="mu-dfaixa" style="background:' + bg + ';color:' + fg + '">' + P.icon(a.publico === "empresa" ? "bell" : a.setor) + '</div>')
@@ -73,6 +86,7 @@ async function abrir(id){
   h += '<p class="mu-val">' + P.icon("clock") + 'No mural ' + esc(quanto(a.fim)) + (a.fixado ? ' · fixado no topo' : '') + '</p>';
   if(a.pode_editar) h += '<div class="mu-gest"><button type="button" class="mu-bt" data-mu-quem="' + esc(a.id) + '">' + P.icon("users") + (a.exige_confirmacao ? 'Quem confirmou (' + (a.confirmados || 0) + '/' + (a.destinatarios || 0) + ')' : 'Quem viu') + '</button>'
     + '<button type="button" class="mu-bt" data-mu-editar="' + esc(a.id) + '">' + P.icon("edit") + 'Editar</button><button type="button" class="mu-bt perigo" data-mu-remover="' + esc(a.id) + '">Tirar do mural</button></div><div id="mu-quem"></div>';
+  if(fi >= 0 && fl.length > 1) h += '<div class="mu-nav"><button type="button" class="mu-bt" data-mu="' + esc(fl[(fi - 1 + fl.length) % fl.length]) + '">‹ Anterior</button><small>' + (fi + 1) + ' de ' + fl.length + '</small><button type="button" class="mu-bt" data-mu="' + esc(fl[(fi + 1) % fl.length]) + '">Próximo ›</button></div>';
   d.innerHTML = '<div class="mu-dd">' + h + '</div></div>';
   if(!d.open) d.showModal();
 }
@@ -176,5 +190,6 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("change", e => { const op = e.target.closest(".mu-op input"); if(op){ document.querySelectorAll(".mu-op").forEach(l => l.classList.toggle("sel", l.querySelector("input").checked)); } });
 
-window.Mural = {montar: async el => { M.box = el; el.innerHTML = '<div class="mu-cab"><h2>' + P.icon("bell") + 'Mural de avisos</h2></div><p class="mu-vazio">Carregando…</p>'; try{ await carregar(); }catch(err){ M.erro = err.message || String(err); } pintar(); }, recarregar};
+window.Mural = {montar: async el => { M.box = el; el.innerHTML = '<div class="mu-cab"><h2>' + P.icon("bell") + 'Mural de avisos</h2></div><p class="mu-vazio">Carregando…</p>'; try{ await carregar(); }catch(err){ M.erro = err.message || String(err); } pintar(); }, recarregar,
+  faixa: async (el, setor) => { M.faixa = el; M.faixaSetor = setor; el.hidden = true; try{ await carregar(); }catch(_){ return; } pintarFaixa(); }};
 })();

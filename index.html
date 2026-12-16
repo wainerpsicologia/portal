@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="portal.css?v=202612161045">
-<link rel="stylesheet" href="mural.css?v=202612161550">
+<link rel="stylesheet" href="mural.css?v=202612161300">
 <style>
 /* ---------- início pessoal ---------- */
 .hero{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:22px 24px;border-radius:24px;margin-bottom:20px;color:#fff;position:relative;overflow:hidden;
@@ -341,7 +341,7 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=202612152300"></script>
 <script src="portal.js?v=202612161530"></script>
-<script src="mural.js?v=202612161550"></script>
+<script src="mural.js?v=202612161300"></script>
 <script>
 (function(){
 "use strict";
@@ -498,10 +498,12 @@ function render(){
     const vSel = P.visaoSeletorHtml(perms(), setor, "").replace(/data-portal-visao=/g, 'data-ficar="1" data-portal-visao=');
     const vAt = P.visaoAtual(perms(), setor), vNome = vAt && setor.visoes ? (setor.visoes.find(v => v[0] === vAt) || [])[1] : "";
     m.innerHTML = '<nav class="crumbs"><a href="#">Início</a><span>›</span><span>' + esc(setor.nome) + '</span></nav><h1>' + esc(setor.nome) + '</h1><p>' + esc(setor.desc) + '</p>'
+      + '<div id="setor-mural" hidden></div>'
       + (vSel ? '<div class="setor-visao">' + vSel + '<small>Você está na visão ' + esc(vNome) + '. Troque quando quiser; o portal lembra neste aparelho.</small></div>' : '')
       + (pags.length ? '<div class="atalhos">' + pags.map(atalhoHtml).join("") + '</div>' : '<div class="empty">Ainda não há painéis neste setor. Quando forem criados, eles aparecem aqui e no menu.</div>')
       + '<section class="ferr-sec" id="ferr-sec"><div class="ferr-cab"><h2>' + P.icon("link") + 'Ferramentas do setor</h2><small>Sistemas de fora que o ' + esc(setor.nome) + ' usa no dia a dia. Também aparecem no menu lateral.</small></div><div id="ferr-lista"><p class="vazio">Carregando…</p></div></section>';
     document.title = setor.nome + " · Portal Wainer";
+    if(window.Mural && Mural.faixa) Mural.faixa($("setor-mural"), setor.id);
     ferrSetor(setor); if(subId === "ferramentas") setTimeout(() => { const f = $("ferr-sec"); if(f) f.scrollIntoView({behavior: "smooth"}); }, 150);
     return;
   }

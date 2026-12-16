@@ -107,3 +107,16 @@
 .mu-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--texto);color:var(--superficie);padding:10px 18px;border-radius:12px;font-weight:700;font-size:14px;z-index:100}
 @media (max-width:560px){.mu-grade{grid-auto-columns:minmax(160px,46vw)}.mu-card{padding:11px;border-radius:16px}.mu-corpo b{font-size:15px;-webkit-line-clamp:4}.mu-corpo small{display:none}.mu-pe .mu-st,.mu-pe em{display:none}.mu-novo{font-size:9.5px;padding:2px 6px}.mu-pin{display:none}
   .mu-f2{grid-template-columns:minmax(0,1fr)}.mu-dc{padding:14px 16px 18px}}
+/* faixa de aviso ativo na página do setor */
+.mu-faixa{display:flex;align-items:center;gap:12px;margin:2px 0 16px;padding:10px 12px 10px 10px;border-radius:14px;background:var(--marca-suave,#e3f0ec);border:1px solid color-mix(in srgb,var(--marca) 22%,transparent)}
+.mu-faixa.pend{background:var(--atencao-suave,#fbe9cf);border-color:color-mix(in srgb,var(--dado-2) 45%,transparent)}
+.mu-fic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--marca);color:#fff}
+.mu-faixa.pend .mu-fic{background:var(--dado-2);color:#3a2405}
+.mu-fic svg{width:18px;height:18px}
+.mu-ftx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.mu-ftx b{font-size:14px;color:var(--texto)}
+.mu-ftx small{font-size:12.5px;color:var(--texto-suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-faixa .mu-bt{flex:none}
+.mu-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--linha)}
+.mu-nav small{color:var(--texto-suave);font-size:12px}
+@media (max-width:520px){.mu-faixa{flex-wrap:wrap}.mu-faixa .mu-bt{width:100%;justify-content:center}}
