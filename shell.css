@@ -58,3 +58,8 @@ a.me{text-decoration:none}
 .nav .sub .sub-t:first-child{padding-top:4px}
 .nav .pag-t{margin:12px 10px 2px;font-size:10px}
 @media (max-width:370px){ .topbar .tb-marca b{display:none} }
+
+/* nenhuma página rola para o lado: o que for mais largo que a tela fica dentro do próprio quadro (tabelas e gráficos rolam por dentro) */
+html{overflow-x:hidden}
+@supports (overflow:clip){ html, body{overflow-x:clip} }
+body{max-width:100%}
