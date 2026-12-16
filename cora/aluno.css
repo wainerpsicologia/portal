@@ -1,0 +1,49 @@
+/* Ficha do aluno (cora/#aluno/<id>) */
+.alu-topo{display:flex;gap:16px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin:0 0 14px}
+.alu-av{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-family:var(--display);font-weight:800;font-size:21px}
+.alu-id{min-width:0;display:flex;flex-direction:column;gap:8px}
+.alu-ch{display:flex;flex-wrap:wrap;gap:6px}
+.alu-ch span{font-size:12.5px;font-weight:700;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.alu-ct{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.alu-ct a{color:var(--accent);text-decoration:none;word-break:break-all}
+.alu-abas{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0}
+.mau-t{color:var(--rose)}
+button.lk{display:block;margin-top:2px;border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left;color:var(--accent);text-decoration:none}
+/* linha do tempo */
+.tl{list-style:none;margin:0;padding:0 0 0 6px;border-left:2px solid var(--line);display:flex;flex-direction:column}
+.tl-i{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0 8px 0;margin-left:-17px}
+.tl-ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);color:var(--accent)}
+.tl-ic svg{width:15px;height:15px}
+.tl-i.v .tl-ic{background:var(--teal-soft);color:var(--teal);border-color:transparent}
+.tl-i.r .tl-ic{background:var(--rose-soft);color:var(--rose);border-color:transparent}
+.tl-i.a .tl-ic{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.tl-i b{display:block;font-size:14px;line-height:1.3}
+.tl-i span{display:block;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.35}
+.tl-i time{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap;padding-top:2px;font-variant-numeric:tabular-nums}
+/* matrículas */
+.mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin-top:8px}
+.mcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.mcard header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.mcard h3{margin:0;font-size:15.5px}
+.kv2{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 14px;margin:0;font-size:13.5px}
+.kv2 dt{color:var(--muted);font-weight:600} .kv2 dd{margin:0;font-weight:600;word-break:break-word}
+.kv2.solto{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px;gap:6px 18px}
+.mbloco{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600}
+.mbloco > b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.mbloco > span{color:var(--muted)}
+.mlinks{display:flex;gap:14px;flex-wrap:wrap}
+.mlinks a{color:var(--accent);text-decoration:none;font-weight:700}
+@media (max-width:640px){
+  .alu-topo{padding:12px 14px;gap:12px;align-items:flex-start}
+  .alu-av{width:44px;height:44px;font-size:16px}
+  .alu-abas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px 6px;padding:8px 14px}
+  .alu-abas::-webkit-scrollbar{display:none}
+  .alu-abas .chip{flex:none}
+  .mcards{grid-template-columns:1fr}
+  #alu-corpo .kpi b{font-size:19px}
+  .mcard header{flex-wrap:wrap}
+  .kv2{grid-template-columns:1fr;gap:0}
+  .kv2 dd{margin-bottom:6px}
+  .tl-i{grid-template-columns:30px minmax(0,1fr);}
+  .tl-i time{grid-column:2;padding:0;order:-1;font-size:11.5px}
+}

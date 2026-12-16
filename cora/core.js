@@ -110,31 +110,4 @@ function barras(titulo, l, max){
 const contar = (l, f) => { const c = {}; l.forEach(x => { const k = f(x) || ""; c[k] = (c[k] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
 const mesNome = d => (s => s[0].toUpperCase() + s.slice(1))(d.toLocaleDateString("pt-BR", {month: "long", year: "numeric"}));
 
-/* ficha completa do aluno: cadastro, matrículas, movimentações, Moodle, documentação, financeiro e e-mails */
-async function fichaAluno(id){
-  ficha("Carregando…", "", []);
-  const q = (t, c, col) => sb.from(t).select(c).eq(col || "IDAluno", id).then(r => r.data || []);
-  const [al, mats, movs, eng, docs, contr, tits, ems] = await Promise.all([
-    sb.from("alunos").select('IDAluno,NomeCompleto,CPF,Email,"DDD Telefone",Telefone,Cidade,Estado,IDMoodleUsuario,UsuarioMoodle,StatusSyncMoodle').eq("IDAluno", id).maybeSingle().then(r => r.data),
-    q("matriculas", '*'), q("movimentacoes", '*'), q("engajamento_moodle", '*'), q("documentacao_moodle", '*'),
-    q("contratos_financeiros", 'IDContrato,IDMatrícula,IDCurso,IDTurma,StatusContrato,SituacaoFinanceira,ValorContratado,ValorRecebido,ValorEmAberto,ValorVencido,GatewaysUtilizados'),
-    sb.from("titulos_financeiros").select('IDTitulo,IDContrato,Descricao,DataVencimento,ValorPrevisto,ValorRecebido,DataRecebimento,SituacaoOriginal,GatewayCobranca').eq("IDAluno", id).order("DataVencimento", {ascending: false}).limit(60).then(r => r.data || []),
-    q("envios_email", 'criado_em,id_modelo,id_curso,status,codigo_laboratorio', "id_aluno")
-  ]);
-  await tabela("turmas"); await tabela("cursos");
-  const a = al || {IDAluno: id};
-  mats.sort((x, y) => String(y.DataEntrada || "").localeCompare(String(x.DataEntrada || "")));
-  let ex = '<h2 class="sec">Matrículas (' + mats.length + ')</h2>' + (mats.length ? tabelaHtml([["Curso / turma", m => '<b>' + esc(cursoNome(m.IDCurso)) + '</b><div class="hint">' + esc(turmaNome(m.IDTurma) || "") + ' · ' + esc(m["IDMatrícula"]) + '</div>'], ["Situação", m => pill(m.StatusMatricula)], ["Entrada", m => fds(m.DataEntrada)], ["Fim do acesso", m => fds(m.DataFimAcesso)], ["Acesso", m => esc(m.TipoAcesso || "")]], mats) : '<p class="hint">Nenhuma matrícula.</p>');
-  if(movs.length) ex += '<h2 class="sec">Movimentações (' + movs.length + ')</h2>' + tabelaHtml([["Data", m => fds(m.DataSolicitacao)], ["Tipo", m => esc(m.TipoMovimentacao || "")], ["Situação", m => pill(m.StatusSolicitacao)], ["Motivo", m => esc(m.Motivo || "")], ["Turma", m => esc(turmaNome(m.IDTurma) || "")]], movs);
-  if(eng.length) ex += '<h2 class="sec">Moodle</h2>' + tabelaHtml([["Turma", e => esc(turmaNome(e.IDTurma))], ["Engajamento", e => pill(e.StatusEngajamento)], ["Conclusão", e => e.PercentualConclusao != null ? Math.round(e.PercentualConclusao) + "%" : "—", 1], ["Último acesso", e => fds(e.UltimoAcesso)], ["Dias sem acesso", e => esc(e.DiasSemAcesso ?? ""), 1]], eng);
-  if(docs.length) ex += '<h2 class="sec">Documentação</h2>' + tabelaHtml([["Turma", d => esc(turmaNome(d.IDTurma))], ["Situação", d => pill(d.StatusDoc)], ["Envio", d => fds(d.DataEnvio)], ["Avaliação", d => fds(d.DataAvaliacao)], ["Comentário", d => esc(d.Comentario || "")]], docs);
-  if(contr.length){
-    const s = k => contr.reduce((t, c) => t + Number(c[k] || 0), 0);
-    ex += '<h2 class="sec">Financeiro</h2>' + kpis([{n: "Contratado", v: moeda(s("ValorContratado"))}, {n: "Recebido", v: moeda(s("ValorRecebido")), tom: "ok"}, {n: "Em aberto", v: moeda(s("ValorEmAberto"))}, {n: "Vencido", v: moeda(s("ValorVencido")), tom: s("ValorVencido") > 0 ? "mau" : ""}])
-      + tabelaHtml([["Curso", c => '<b>' + esc(cursoNome(c.IDCurso)) + '</b><div class="hint">' + esc(turmaNome(c.IDTurma) || "") + '</div>'], ["Situação", c => pill(c.SituacaoFinanceira || c.StatusContrato)], ["Contratado", c => moeda(c.ValorContratado), 1], ["Recebido", c => moeda(c.ValorRecebido), 1], ["Em aberto", c => moeda(c.ValorEmAberto), 1], ["Gateways", c => esc(c.GatewaysUtilizados || "")]], contr);
-    if(tits.length) ex += '<details class="mais"><summary>Ver títulos (' + tits.length + (tits.length === 60 ? "+" : "") + ')</summary>' + tabelaHtml([["Vencimento", t => fds(t.DataVencimento)], ["Descrição", t => esc(t.Descricao || "")], ["Previsto", t => moeda(t.ValorPrevisto), 1], ["Recebido", t => moeda(t.ValorRecebido), 1], ["Situação", t => pill(t.SituacaoOriginal)], ["Gateway", t => esc(t.GatewayCobranca || "")]], tits) + '</details>';
-  }
-  if(ems.length) ex += '<h2 class="sec">E-mails enviados (' + ems.length + ')</h2>' + tabelaHtml([["Quando", e => fds(e.criado_em)], ["Modelo", e => esc(e.id_modelo || "")], ["Curso", e => esc(cursoNome(e.id_curso) || "")], ["Situação", e => pill(e.status)]], ems);
-  const tel = [a["DDD Telefone"] ? "(" + a["DDD Telefone"] + ")" : "", a.Telefone].filter(Boolean).join(" ");
-  ficha(a.NomeCompleto || "Aluno", "Aluno", [["CPF", a.CPF], ["E-mail", a.Email], ["Telefone", tel], ["Cidade", [a.Cidade, a.Estado].filter(Boolean).join(" / ")], ["Moodle", [a.UsuarioMoodle, a.StatusSyncMoodle].filter(Boolean).join(" · ")]], ex);
-}
+/* ficha do aluno: página própria em aluno.js (#aluno/<IDAluno>) */

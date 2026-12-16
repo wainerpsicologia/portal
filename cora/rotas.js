@@ -4,13 +4,15 @@ const secaoDe = k => SECOES.find(s => s.itens.some(i => i[0] === k));
 const podeSecao = s => EU && P.tem(EU.permissoes, s.pagina);
 const DESC = {academica: "Gestão acadêmica do CORA, lida da planilha a cada 10 minutos.", calendario: "Aulas, lives, avaliações e práticas de todas as turmas, do calendário geral do CORA (atualiza a cada 10 minutos).", alunos: "Alunos, matrículas e movimentações do CORA.", acompanhamento: "Engajamento no Moodle, certificação e documentação das turmas.", secretaria: "Documentação, e-mails e documentos legais.", ajuda: "Passo a passo do CORA, com busca."};
 async function render(manterBusca){
-  let id = location.hash.replace("#", "") || "painel"; if(!TELAS[id] || !secaoDe(id)) id = "painel";
+  let id = decodeURIComponent(location.hash.replace("#", "")) || "painel";
+  const idAluno = /^aluno\//.test(id) ? id.slice(6) : null; if(idAluno) id = "alunos";
+  if(!TELAS[id] || !secaoDe(id)) id = "painel";
   let sec = secaoDe(id);
   if(!podeSecao(sec)){ const outra = SECOES.find(podeSecao); if(!outra){ $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui o CORA no portal. Peça a liberação a um supervisor em Configurações gerais.</p>'; return; } sec = outra; id = outra.itens[0][0]; }
   const tela = id;
   if(tela !== atual && !manterBusca){ st.q = ""; st.f = {}; st.filtro = null; }
   atual = tela; LISTA = []; ABRIR = null;
-  const nav = {base: "../", eu: EU, setor: "educacional", pagina: sec.pagina, sub: sec.itens.length > 1 ? sec.itens.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === tela})) : []};
+  const nav = {base: "../", eu: EU, setor: "educacional", pagina: sec.pagina, sub: sec.itens.length > 1 ? sec.itens.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === tela && !idAluno})) : []};
   if(!render.shell){ P.shell(nav); render.shell = true; } else P.shellAtualizar(nav);
   const nome = sec.itens.find(x => x[0] === tela)[1]; document.title = nome + " · " + sec.nome + " · Portal Wainer";
   const m = $("main");
@@ -18,6 +20,7 @@ async function render(manterBusca){
     + '<div class="aviso"><b>Somente leitura.</b> Cadastros e alterações continuam sendo feitos no CORA enquanto o portal é testado.</div>';
   const pos = $("q") ? $("q").selectionStart : null;
   try{ await Promise.all([tabela("turmas"), tabela("cursos")]); }catch(_){}
+  if(idAluno && sec.id === "alunos"){ m.querySelector(".crumbs span:last-child").outerHTML = '<a href="#alunos">Alunos</a><span>›</span><span>Aluno</span>'; try{ await paginaAluno(m, idAluno); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar a ficha: ' + esc(e.message || e) + '</div>'; } return; }
   try{ await TELAS[tela](m); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
   const q = $("q"); if(q){ if(manterBusca){ q.focus(); if(pos !== null) q.setSelectionRange(pos, pos); } q.addEventListener("input", () => { clearTimeout(render.t); render.t = setTimeout(() => { st.q = q.value; render(true); }, 250); }); }
 }
