@@ -592,6 +592,27 @@ details.fold[open] .foldlink::after{transform:rotate(-135deg);margin-top:3px}
 details.fold[open] summary{margin-bottom:14px}
 .vtitle{font-size:19px;margin:2px 2px -4px}
 .accs{display:flex;flex-direction:column}
+.bxlg{margin:-2px 0 6px}.cbox .mline.solid{stroke-dasharray:none;stroke-width:2.2}.legend i.lgl.solid{border-top-style:solid;border-top-width:3px}
+.bxsec{display:flex;flex-direction:column;gap:12px}.bxh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:0 2px}.bxh h3{font-size:17px}
+.bxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;align-items:start}
+.bxe{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 16px 8px;box-shadow:0 1px 2px var(--shadow);display:flex;flex-direction:column;min-width:0}
+.bxeh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}.bxeh i{width:10px;height:10px;border-radius:99px;flex:none;background:var(--accent)}.bxeh .muted{font-weight:500;font-size:12.5px;margin-left:auto}
+.bxet{font-family:var(--display);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0 2px;letter-spacing:-.01em}
+.bxem{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px}.bxem .i{color:var(--ok);font-weight:700}.bxem .o{color:var(--bad);font-weight:700}
+.bxr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:8px 6px;margin:0 -6px;border-top:1px solid var(--line);cursor:pointer;border-radius:8px}
+.bxr:hover,.bxr:focus-visible{background:var(--sunken)}.bxr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.bxr .n{font-size:13.5px;overflow-wrap:anywhere;line-height:1.3}.bxr b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.bxr .sub{grid-column:1/-1;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;gap:10px;flex-wrap:wrap}.bxr .sub .i{color:var(--ok)}.bxr .sub .o{color:var(--bad)}.bxr .sub .w{color:var(--warn)}.bxr .sub .x{color:var(--bad);font-weight:700}
+.bxr.sel{background:var(--accent-soft)}
+.vpos{color:var(--ok)}.vneg{color:var(--bad)}
+.bxz{all:unset;cursor:pointer;font-size:12.5px;color:var(--accent);font-weight:600;padding:8px 0 6px;border-top:1px solid var(--line)}.bxz:hover{text-decoration:underline}
+.bxone{margin-top:2px}
+:root{--e1:#2563a8;--e2:#d9822b;--e3:#7c5cc4;--e4:#1f8a5b;--e5:#c2416b;--e6:#5b6b7a}
+[data-mode="dark"]{--e1:#8ab8f0;--e2:#f0b65c;--e3:#b9a3f0;--e4:#6ad0a0;--e5:#f28fb0;--e6:#a9b6c2}
+.cbox .mline.e1{stroke:var(--e1)}.cbox .mline.e2{stroke:var(--e2)}.cbox .mline.e3{stroke:var(--e3)}.cbox .mline.e4{stroke:var(--e4)}.cbox .mline.e5{stroke:var(--e5)}.cbox .mline.e6{stroke:var(--e6)}
+.cbox .mdot.e1{fill:var(--e1)}.cbox .mdot.e2{fill:var(--e2)}.cbox .mdot.e3{fill:var(--e3)}.cbox .mdot.e4{fill:var(--e4)}.cbox .mdot.e5{fill:var(--e5)}.cbox .mdot.e6{fill:var(--e6)}
+.legend i.e1{border-color:var(--e1)}.legend i.e2{border-color:var(--e2)}.legend i.e3{border-color:var(--e3)}.legend i.e4{border-color:var(--e4)}.legend i.e5{border-color:var(--e5)}.legend i.e6{border-color:var(--e6)}
+@media (max-width:620px){.bxgrid{grid-template-columns:minmax(0,1fr);gap:10px}.bxe{padding:14px 14px 6px}.bxet{font-size:22px}}
 .acc{display:flex;flex-direction:column;gap:6px;padding:12px 0;border-top:1px solid var(--line)}
 .acc:first-child{border-top:0;padding-top:2px}
 .acchd{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -1343,10 +1364,8 @@ details.fold>summary{padding-block:6px;margin-block:-6px}
     </div>
     <h2 class="vtitle" id="dd-title"></h2>
     <div class="kstrip" id="dd-kpis"></div>
-    <div class="g2">
-      <section class="card"><div class="ch"><h3 id="dd-chart-h">Saldo</h3><div class="legend" id="dd-chart-lg"></div></div><div class="cbox" id="dd-chart"></div></section>
-      <section class="card"><div class="ch"><h3>Por conta</h3></div><div class="accs" id="dd-accs"></div></section>
-    </div>
+    <section class="card"><div class="ch"><h3 id="dd-chart-h">Saldo</h3><div class="seg sm" role="group" aria-label="Linhas do gráfico" id="dd-cview"><button class="pill" type="button" id="dd-cv-t" aria-pressed="true">Total</button><button class="pill" type="button" id="dd-cv-e" aria-pressed="false">Por empresa</button></div></div><div class="legend bxlg" id="dd-chart-lg"></div><div class="cbox" id="dd-chart"></div></section>
+    <section class="bxsec"><div class="bxh"><h3>Saldo por empresa</h3><span class="muted sm" id="dd-accs-s"></span></div><div class="bxgrid" id="dd-accs"></div></section>
     <div class="g11">
       <section class="card"><div class="ch"><h3>Maiores recebimentos</h3></div><div id="dd-win"></div></section>
       <section class="card"><div class="ch"><h3>Maiores pagamentos</h3></div><div id="dd-wout"></div></section>
@@ -2063,12 +2082,13 @@ let dMode='dia',dDay=null,dpFrom=null,dpTo=null,dAcct='all',dSearch='',dShow=150
 function subBanks(){
   db.collection('banks').onSnapshot(s=>{bankMeta=s.docs.map(d=>({id:d.id,...d.data()}));bankLoaded=true;render()},()=>{bankLoaded=true;render()});
   db.collection('banktx').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(!x||!x.acct)return;(o[x.acct]=o[x.acct]||{})[x.i||0]=x.rows||[]});bankRows=o;render()},()=>{})}
-function bankAccounts(){return bankMeta.map(m=>{const parts=bankRows[m.id]||{};const rows=[];let ok=true;for(let i=0;i<(m.chunks||0);i++){if(!parts[i]){ok=false;break}rows.push(...parts[i])}
+function bankAccounts(){const out=bankMeta.map(m=>{const parts=bankRows[m.id]||{};const rows=[];let ok=true;for(let i=0;i<(m.chunks||0);i++){if(!parts[i]){ok=false;break}rows.push(...parts[i])}
   rows.sort((a,b)=>a[0].localeCompare(b[0]));const dates=[],cum=[],idates=[],icum=[];let s=0,si=0;rows.forEach(r=>{s+=r[1];dates.push(r[0]);cum.push(s);if(isInvest(r[2])){si-=r[1];idates.push(r[0]);icum.push(si)}});
   // a aplicação não fica negativa: se os resgates passam das aplicações, a diferença já estava aplicada antes do período
   const imin=Math.min(0,...icum);const inv0=imin<0?Math.round(-imin*100)/100:0;if(inv0)for(let k=0;k<icum.length;k++)icum[k]=Math.round((icum[k]+inv0)*100)/100;
   const okD=v=>/^(19|20)\d\d-\d\d-\d\d$/.test(v||'');const from=rows.length&&(!okD(m.from)||rows[0][0]<m.from)?rows[0][0]:m.from,to=rows.length&&(!okD(m.to)||rows[rows.length-1][0]>m.to)?rows[rows.length-1][0]:m.to;
-  return {...m,from,to,balDate:okD(m.balDate)?m.balDate:to,rows:ok?rows:null,dates,cum,idates,icum,inv0}}).sort((a,b)=>String(a.label||'').localeCompare(String(b.label||''),'pt-BR'))}
+  return {...m,from,to,balDate:okD(m.balDate)?m.balDate:to,rows:ok?rows:null,dates,cum,idates,icum,inv0}}).sort((a,b)=>String(a.label||'').localeCompare(String(b.label||''),'pt-BR'));
+  {const fs=out.filter(a=>a.rows&&a.rows.length&&a.from).map(a=>a.from).sort();BAL_START=fs[0]||null}return out}
 function cumTo(a,d){let lo=0,hi=a.dates.length;while(lo<hi){const mid=(lo+hi)>>1;if(a.dates[mid]<=d)lo=mid+1;else hi=mid}return lo?a.cum[lo-1]:0}
 const prevDay=d=>{const x=parse(d);x.setDate(x.getDate()-1);return iso(x)};
 // saldo no fim do dia d; null quando o extrato não traz saldo ou o dia está fora do período coberto
@@ -2076,7 +2096,9 @@ const prevDay=d=>{const x=parse(d);x.setDate(x.getDate()-1);return iso(x)};
 const isInvest=m=>{const t=nrm(m);return !/rentab|rendiment/.test(t)&&/aplicac|aplic\.? aut|resgate|contamax|invest facil|poupanca aut/.test(t)};
 function invAt(a,d){if(!a.idates||!a.idates.length)return 0;let lo=0,hi=a.idates.length;while(lo<hi){const mid=(lo+hi)>>1;if(a.idates[mid]<=d)lo=mid+1;else hi=mid}return lo?a.icum[lo-1]:(a.inv0||0)}
 function balAt(a,d){const b=balCC(a,d);return b===null?null:Math.round((b+invAt(a,d))*100)/100}
-function balCC(a,d){if(typeof a.bal!=='number'||!a.balDate||!a.rows)return null;if(a.from&&d<prevDay(a.from))return null;if(a.to&&d>a.to&&d>a.balDate)return null;return Math.round((a.bal+cumTo(a,d)-cumTo(a,a.balDate))*100)/100}
+// as contas chegam do Omie: antes do primeiro lançamento o saldo é o de abertura; depois do último, fica igual até hoje
+let BAL_START=null;
+function balCC(a,d){if(typeof a.bal!=='number'||!a.balDate||!a.rows)return null;const st=BAL_START||a.from;if(st&&d<prevDay(st))return null;if(d>a.balDate&&(!a.to||d>a.to)&&d>todayIso())return null;return Math.round((a.bal+cumTo(a,d)-cumTo(a,a.balDate))*100)/100}
 // cheque especial: o limite é informado em Configurações; o uso vem do saldo da conta corrente (sem a aplicação automática)
 const acctLim=a=>typeof a.limite==='number'&&a.limite>0?a.limite:0;
 function chqInfo(a,d){const L=acctLim(a);if(!L)return null;const cc=balCC(a,d);if(cc===null)return null;const used=Math.round(Math.max(0,-cc)*100)/100;return {lim:L,used,free:Math.round((L-used)*100)/100,pct:used/L}}
@@ -2161,9 +2183,16 @@ function renderExt(accs){const box=$('acc-list');box.textContent='';
 const LN=['ln1','ln2','ln3','ln4','ln5'];
 function acctSel2(sel,accs){sel.textContent='';const o=el('option',null,'Todas as contas');o.value='all';sel.appendChild(o);accs.forEach(a=>{const x=el('option',null,a.label||bankLabel(a));x.value=a.id;sel.appendChild(x)});
   if(dAcct!=='all'&&!accs.some(a=>a.id===dAcct))dAcct='all';sel.value=dAcct;sel.hidden=accs.length<2;sel.onchange=()=>{dAcct=sel.value;render()}}
-function balSeries(A,days){const per=A.map(a=>days.map(d=>balAt(a,d)));const tot=days.map((d,i)=>per.every(v=>v[i]!==null)?per.reduce((s,v)=>s+v[i],0):null);
-  const series=[{name:A.length>1?'Total':(A[0].label||bankLabel(A[0])),v:tot,total:true}];if(A.length>1)A.forEach((a,k)=>series.push({name:a.label||bankLabel(a),v:per[k],cls:LN[k%LN.length]}));return series}
-function balLegend(box,series){box.innerHTML='';if(series.length<2)return;series.forEach(se=>{const sp=el('span');sp.append(el('i',se.total?'lg-bal':'lgl '+se.cls),se.name);box.appendChild(sp)})}
+const EMPC=['e1','e2','e3','e4','e5','e6'];let dCView='total';
+const accEmp=a=>a.empresa||'Sem empresa';
+const accName=a=>{const l=a.label||bankLabel(a),e=a.empresa;return e&&l.endsWith(' · '+e)?l.slice(0,-(e.length+3)):l};
+function empOrder(A){const t={};A.forEach(a=>{const e=accEmp(a);t[e]=(t[e]||0)+Math.abs(typeof a.bal==='number'?a.bal:0)});return Object.keys(t).sort((x,y)=>t[y]-t[x]||x.localeCompare(y,'pt-BR'))}
+const sumKnown=vs=>{const k=vs.filter(v=>v!==null);return k.length?Math.round(k.reduce((s,v)=>s+v,0)*100)/100:null};
+function balSeries(A,days,emps){const per=A.map(a=>days.map(d=>balAt(a,d)));const tot=days.map((d,i)=>sumKnown(per.map(v=>v[i])));
+  const series=[{name:A.length>1?'Total':accName(A[0]),v:tot,total:true}];
+  if(A.length>1&&dCView==='emp')emps.forEach((e,k)=>{const ix=A.map((a,i)=>accEmp(a)===e?i:-1).filter(i=>i>=0);series.push({name:e,v:days.map((d,j)=>sumKnown(ix.map(i=>per[i][j]))),cls:EMPC[k%EMPC.length]+' solid'})});return series}
+function balLegend(box,series){box.innerHTML='';box.hidden=series.length<2;if(series.length<2)return;series.forEach(se=>{const sp=el('span');sp.append(el('i',se.total?'lg-bal':'lgl '+se.cls),se.name);box.appendChild(sp)})}
+const dOpenZero=new Set();
 function renderDia(accs){acctSel2($('dd-acct'),accs);
   const A=dAcct==='all'?accs:accs.filter(a=>a.id===dAcct);const all=[];A.forEach(a=>(a.rows||[]).forEach(r=>{if(!isInvest(r[2]))all.push([r[0],r[1],r[2],a.label||bankLabel(a),a.id])}));
   const dates=[...new Set(all.map(r=>r[0]))].sort();const last=dates[dates.length-1];if(!dDay)dDay=last;
@@ -2177,26 +2206,38 @@ function renderDia(accs){acctSel2($('dd-acct'),accs);
   const [F,T]=dMode==='dia'?[dDay,dDay]:[dpFrom,dpTo];
   $('dd-title').textContent=dMode==='dia'?(()=>{const d=parse(F);return ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'][d.getDay()]+', '+d.getDate()+' de '+MES[d.getMonth()]+' de '+d.getFullYear()})():'De '+br(F)+' a '+br(T);
   const L=all.filter(r=>r[0]>=F&&r[0]<=T);const ins=sumIn(L),outs=sumOut(L);const nI=L.filter(r=>r[1]>0).length,nO=L.length-nI;
-  const opens=A.map(a=>balAt(a,prevDay(F))),closes=A.map(a=>balAt(a,T));const sO=A.length&&opens.every(v=>v!==null)?opens.reduce((x,y)=>x+y,0):null,sC=A.length&&closes.every(v=>v!==null)?closes.reduce((x,y)=>x+y,0):null;
+  const opens=A.map(a=>balAt(a,prevDay(F))),closes=A.map(a=>balAt(a,T));const sO=sumKnown(opens),sC=sumKnown(closes);
   const chg=sO!==null&&sC!==null?sC-sO:null,per=dMode==='dia'?'no dia':'no período';
   const sgn=v=>v===null?'':v<-0.004?'vneg':v>0.004?'vpos':'';
-  kstrip($('dd-kpis'),[{l:T>=last?'Saldo atual':'Saldo do dia '+br(T),v:sC===null?'—':money(sC),cls:sgn(sC),d:chg===null?null:{txt:(chg>=0?'▲ ':'▼ ')+money(Math.abs(chg))+' '+per,good:chg>=0},sub:sC===null?'Fora do período dos extratos':(T>=last?'Conforme o último extrato ('+br(T)+')':'Fim do dia '+br(T))},
+  kstrip($('dd-kpis'),[{l:T>=last?'Saldo atual':'Saldo do dia '+br(T),v:sC===null?'—':money(sC),cls:sgn(sC),d:chg===null?null:{txt:(chg>=0?'▲ ':'▼ ')+money(Math.abs(chg))+' '+per,good:chg>=0},sub:sC===null?'Sem saldo do Omie nessa data':(T>=last?'Saldos do Omie em '+br(T):'Fim do dia '+br(T))},
     {l:'Entradas',v:money(ins),sub:nI+(nI===1?' recebimento':' recebimentos')},{l:'Saídas',v:money(outs),sub:nO+(nO===1?' pagamento':' pagamentos')},
-    {l:'Saldo inicial',v:sO===null?'—':money(sO),cls:sgn(sO),sub:sO===null?'Fora do período dos extratos':'Fim do dia '+br(prevDay(F))}]);
+    {l:'Saldo inicial',v:sO===null?'—':money(sO),cls:sgn(sO),sub:sO===null?'Sem saldo do Omie nessa data':'Fim do dia '+br(prevDay(F))}]);
   {const CI=A.map(a=>chqInfo(a,T)).filter(Boolean);if(CI.length&&sC!==null){const fr=CI.reduce((x,c)=>x+c.free,0),li=CI.reduce((x,c)=>x+c.lim,0);const h=$('dd-kpis').querySelector('.ks.hero');
     if(h){const k=el('div','kchq');k.append(el('span',null,'Cheque especial disponível'),el('b',null,money(fr)));h.appendChild(k)}}}
-  // por conta
-  const box=$('dd-accs');box.textContent='';const maxC=Math.max(1,...closes.map(v=>Math.abs(v||0)));
-  A.forEach((a,i)=>{const rs=(a.rows||[]).filter(r=>r[0]>=F&&r[0]<=T&&!isInvest(r[2]));const c=el('div','acc');const hd=el('div','acchd');hd.append(el('span',null,a.label||bankLabel(a)),el('b',closes[i]===null?null:closes[i]<0?'neg':closes[i]>0?'vpos':null,closes[i]===null?'—':money(closes[i])));
-    const bar=el('div','accbar');const f=el('i');f.style.width=(closes[i]===null?0:Math.abs(closes[i])/maxC*100).toFixed(1)+'%';bar.appendChild(f);
-    const mv=el('div','accmv');const si=el('span');si.append('Entradas ',el('span','i',money(sumIn(rs))));const so=el('span');so.append('Saídas ',el('span','o',money(sumOut(rs))));mv.append(si,so);
-    if(opens[i]!==null)mv.appendChild(el('span',null,'Início '+money(opens[i])));c.append(hd,bar,mv);const iv=invAt(a,T);if(Math.abs(iv)>=0.005){const cc=balCC(a,T);c.appendChild(el('div','accinv','Conta corrente '+(cc===null?'—':money(cc))+' + aplicação automática '+money(iv)))}
-    const ci=chqInfo(a,T);if(ci){const q=el('div','accchq'+(ci.pct>=0.95?' bad':ci.pct>=0.8?' warn':''));q.append(el('span',null,'Cheque especial disponível'),el('b',null,money(ci.free)));c.appendChild(q)}
-    box.appendChild(c)});
+  // saldo por empresa
+  const emps=empOrder(A);const box=$('dd-accs');box.textContent='';
+  $('dd-accs-s').textContent=A.length+(A.length===1?' conta':' contas')+' · '+emps.length+(emps.length===1?' empresa':' empresas')+' · clique numa conta para ver só ela';
+  emps.forEach((e,k)=>{const ix=A.map((a,i)=>accEmp(a)===e?i:-1).filter(i=>i>=0);
+    const it=ix.map(i=>{const a=A[i];const rs=(a.rows||[]).filter(r=>r[0]>=F&&r[0]<=T&&!isInvest(r[2]));return {a,c:closes[i],i:sumIn(rs),o:sumOut(rs)}}).sort((x,y)=>(y.c||0)-(x.c||0));
+    const tot=sumKnown(it.map(x=>x.c)),ti=it.reduce((s,x)=>s+x.i,0),to=it.reduce((s,x)=>s+x.o,0);
+    const card=el('div','bxe');const h=el('div','bxeh');const dot=el('i');dot.style.background='var(--'+EMPC[k%6]+')';h.append(dot,el('span',null,e),el('span','muted',it.length+(it.length===1?' conta':' contas')));
+    card.append(h,el('div','bxet '+(tot===null?'':tot<-0.004?'vneg':tot>0.004?'vpos':''),tot===null?'—':money(tot)));
+    const m=el('div','bxem');if(ti||to){const a1=el('span');a1.append('Entradas ',el('span','i',money(ti)));const a2=el('span');a2.append('Saídas ',el('span','o',money(to)));m.append(a1,a2)}else m.append(dMode==='dia'?'Sem movimento no dia':'Sem movimento no período');card.appendChild(m);
+    const isZ=x=>Math.abs(x.c||0)<0.005&&!x.i&&!x.o;const vis=it.filter(x=>!isZ(x)),zs=it.filter(isZ);const showZ=dOpenZero.has(e);
+    (showZ?it:vis).forEach(x=>{const a=x.a;const r=el('button','bxr'+(dAcct===a.id?' sel':''));r.type='button';r.title=(dAcct===a.id?'Voltar para todas as contas':'Ver só esta conta');
+      r.onclick=()=>{dAcct=dAcct===a.id?'all':a.id;dShow=150;render();window.scrollTo({top:0,behavior:'smooth'})};
+      r.append(el('span','n',accName(a)),el('b',x.c===null?null:x.c<-0.004?'vneg':x.c>0.004?'vpos':null,x.c===null?'—':money(x.c)));
+      const sub=el('span','sub');if(x.i)sub.appendChild(el('span','i','+'+money(x.i)));if(x.o)sub.appendChild(el('span','o','−'+money(x.o)));
+      const iv=invAt(a,T);if(Math.abs(iv)>=0.005){const cc=balCC(a,T);sub.appendChild(el('span',null,'C/C '+(cc===null?'—':money(cc))+' + aplicação '+money(iv)))}
+      const ci=chqInfo(a,T);if(ci)sub.appendChild(el('span',ci.pct>=0.95?'x':ci.pct>=0.8?'w':null,'Cheque especial livre '+money(ci.free)));
+      if(sub.childNodes.length)r.appendChild(sub);card.appendChild(r)});
+    if(zs.length){const z=el('button','bxz',showZ?'Esconder contas zeradas':'+ '+zs.length+(zs.length===1?' conta zerada':' contas zeradas'));z.type='button';z.onclick=()=>{showZ?dOpenZero.delete(e):dOpenZero.add(e);render()};card.appendChild(z)}
+    box.appendChild(card)});
   // saldo
   const cF=dMode==='dia'?addDays(T,-29):F;const days=[];for(let d=cF;d<=T;d=addDays(d,1))days.push(d);
-  const series=balSeries(A,days);$('dd-chart-h').textContent=dMode==='dia'?'Saldo nos últimos 30 dias':'Saldo no período';
-  multiLine($('dd-chart'),days,series,{H:300,empty:'Os extratos não trazem saldo para esse período.'});balLegend($('dd-chart-lg'),series);
+  $('dd-cview').hidden=A.length<2;$('dd-cv-t').setAttribute('aria-pressed',String(dCView!=='emp'));$('dd-cv-e').setAttribute('aria-pressed',String(dCView==='emp'));
+  const series=balSeries(A,days,emps);$('dd-chart-h').textContent=(dMode==='dia'?'Saldo nos últimos 30 dias':'Saldo no período')+(A.length===1?' · '+accName(A[0]):'');
+  multiLine($('dd-chart'),days,series,{H:280,empty:'O Omie não traz saldo para esse período.'});balLegend($('dd-chart-lg'),series);
   // lançamentos
   const q=nrm(dSearch);const LL=L.filter(r=>!q||nrm(r[2]+' '+r[3]).includes(q)).sort((a,b)=>b[0].localeCompare(a[0])||a[3].localeCompare(b[3]));renderDia._L=LL;
   const gW=sign=>{const g={},c={};L.filter(r=>sign>0?r[1]>0:r[1]<0).forEach(r=>{const k=whoKey(r[2]);g[k]=(g[k]||0)+Math.abs(r[1]);c[k]=(c[k]||0)+1});return Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v,c[k]])};
@@ -2207,6 +2248,7 @@ function renderDia(accs){acctSel2($('dd-acct'),accs);
   LL.slice(0,dShow).forEach(r=>{t+='<tr class="'+(r[1]<0?'st-out':'st-in')+'">'+(dMode==='per'?'<td class="k">'+br(r[0])+'</td>':'')+'<td>'+mEsc(r[2]||'—')+'</td>'+(A.length>1?'<td>'+mEsc(r[3])+'</td>':'')+'<td class="num '+(r[1]<0?'neg':'pos')+'">'+money(r[1])+'</td></tr>'});
   if(!LL.length)t+='<tr><td colspan="4" class="emptytd">Nenhum lançamento '+(dMode==='dia'?'nesse dia':'nesse período')+'.</td></tr>';
   $('dd-table').innerHTML=t+'</tbody></table>';$('dd-more').hidden=LL.length<=dShow;$('dd-more').textContent='Mostrar mais ('+(LL.length-dShow)+' restantes)'}
+$('dd-cv-t').onclick=()=>{dCView='total';render()};$('dd-cv-e').onclick=()=>{dCView='emp';render()};
 $('dd-mdia').onclick=()=>{dMode='dia';dShow=150;render()};$('dd-mper').onclick=()=>{dMode='per';dShow=150;render()};
 $('dd-day').onchange=()=>{if($('dd-day').value){dDay=$('dd-day').value;dShow=150;render()}};
 $('dd-apply').onclick=()=>{let a=$('dd-from').value,b=$('dd-to').value;if(!a&&!b){toast('Escolha as datas.');return}if(!a)a=b;if(!b)b=a;if(a>b)[a,b]=[b,a];dpFrom=a;dpTo=b;dShow=150;render()};
@@ -2997,7 +3039,7 @@ const MANUAL_CX=[
   {h:'Contas e saldos (usados no Dia a dia)'},
   {ul:['Os saldos e os lançamentos de cada conta chegam **sozinhos do Omie** das 4 empresas: nos dias úteis de hora em hora e na hora em que alguém clica em **Atualizar agora**. Não é preciso importar extratos.','Entram as contas que o Omie põe no resumo executivo (contas correntes, aplicações, caixinhas, adquirentes e carteiras). Os lançamentos são os realizados no Omie, conciliados ou não. Os previstos ficam de fora.','O **saldo** é o saldo atual realizado do Omie. Se o BPO ainda não conciliou um movimento, o número fica como está no Omie e pode diferir do app do banco.','Em **Configurações › Empresas e contas bancárias** você escolhe a empresa de cada conta e informa o limite do cheque especial. Nome, empresa e limite que você ajustar continuam valendo nas próximas leituras.']}]},
  {id:'saldos',t:'Dia a dia › Saldos e movimentação',b:[
-  {ul:['Clique em **Filtros** para escolher **Um dia** ou **Período** (De / Até e **Aplicar**) e a conta. As setas ‹ › ao lado do botão vão para o dia anterior ou o próximo com movimento.','O seletor **Todas as contas** permite olhar uma conta só.','O resumo mostra o **saldo atual** (conforme o último extrato), as entradas, as saídas e o saldo inicial do dia ou do período.','**Saldo nos últimos 30 dias**: linha do total e de cada conta.','**Por conta**: saldo de cada conta, entradas, saídas e saldo no início. Quando há aplicação automática, aparece a divisão entre conta corrente e aplicação.','**Cheque especial disponível**: aparece em cada conta com limite cadastrado e no quadro do saldo atual (soma de todas). É o limite menos o que está em uso: com a conta negativa, o disponível diminui; quando o saldo volta a ficar positivo, o limite volta inteiro. O valor fica **amarelo** quando sobra pouco e **vermelho** quando está quase acabando. O limite de cada conta é informado em Configurações.','Os saldos aparecem em **verde** quando positivos e em **vermelho** quando negativos.','**Maiores recebimentos** e **Maiores pagamentos**: clique em um nome para filtrar a lista de lançamentos.','**Lançamentos**: lista completa, com busca por descrição ou conta.']}]},
+  {ul:['Clique em **Filtros** para escolher **Um dia** ou **Período** (De / Até e **Aplicar**) e a conta. As setas ‹ › ao lado do botão vão para o dia anterior ou o próximo com movimento.','O seletor **Todas as contas** permite olhar uma conta só.','O resumo mostra o **saldo atual** (conforme o último extrato), as entradas, as saídas e o saldo inicial do dia ou do período.','**Saldo nos últimos 30 dias**: linha do total. O botão **Por empresa** mostra uma linha para cada empresa.','**Saldo por empresa**: um quadro por empresa com o saldo somado, as entradas e as saídas, e as contas dela da maior para a menor. Contas zeradas e sem movimento ficam recolhidas. Clique numa conta para ver só ela (clique de novo para voltar). Quando há aplicação automática, aparece a divisão entre conta corrente e aplicação.','**Cheque especial disponível**: aparece em cada conta com limite cadastrado e no quadro do saldo atual (soma de todas). É o limite menos o que está em uso: com a conta negativa, o disponível diminui; quando o saldo volta a ficar positivo, o limite volta inteiro. O valor fica **amarelo** quando sobra pouco e **vermelho** quando está quase acabando. O limite de cada conta é informado em Configurações.','Os saldos aparecem em **verde** quando positivos e em **vermelho** quando negativos.','**Maiores recebimentos** e **Maiores pagamentos**: clique em um nome para filtrar a lista de lançamentos.','**Lançamentos**: lista completa, com busca por descrição ou conta.']}]},
  {id:'pagar',t:'Dia a dia › Contas a pagar',b:[
   {p:'Aqui ficam as contas que serão pagas em cada dia, com valor, fornecedor, descrição e a empresa que fará o pagamento.'},
   {h:'Lançar uma conta'},
