@@ -192,7 +192,7 @@ create or replace function public.rel_where(p_fonte text, p_filtros jsonb, p_bus
 language plpgsql stable security definer set search_path = public as $$
 declare f jsonb; col text; tipo text; op text; v text; v2 text; w text[] := array['true']; cond text; cast_ text;
 begin
-  for f in select * from jsonb_array_elements(coalesce(p_filtros, '[]'::jsonb)) loop
+  for f in select * from jsonb_array_elements(case when jsonb_typeof(p_filtros) = 'array' then p_filtros else '[]'::jsonb end) loop
     col := f->>'col'; op := f->>'op'; v := nullif(f->>'val',''); v2 := nullif(f->>'val2','');
     select c.tipo into tipo from rel_colunas(p_fonte) c where c.nome = col;
     if tipo is null then raise exception 'Coluna desconhecida: %', col; end if;
@@ -206,8 +206,8 @@ begin
       when 'comeca' then format('unaccent(%I::text) ilike unaccent(%L)', col, v || '%')
       when 'igual' then case when tipo = 'texto' then format('lower(unaccent(%I)) = lower(unaccent(%L))', col, v) else format('%I = %L::%s', col, v, cast_) end
       when 'diferente' then case when tipo = 'texto' then format('coalesce(lower(unaccent(%I)),'''') <> lower(unaccent(%L))', col, v) else format('%I is distinct from %L::%s', col, v, cast_) end
-      when 'em' then format('%I::text = any(%L::text[])', col, (select array_agg(x) from jsonb_array_elements_text(coalesce(f->'vals','[]')) x))
-      when 'fora' then format('coalesce(%I::text,'''') <> all(%L::text[])', col, (select array_agg(x) from jsonb_array_elements_text(coalesce(f->'vals','[]')) x))
+      when 'em' then format('%I::text = any(%L::text[])', col, (select array_agg(x) from jsonb_array_elements_text((case when jsonb_typeof(f->'vals') = 'array' then f->'vals' else '[]'::jsonb end)) x))
+      when 'fora' then format('coalesce(%I::text,'''') <> all(%L::text[])', col, (select array_agg(x) from jsonb_array_elements_text((case when jsonb_typeof(f->'vals') = 'array' then f->'vals' else '[]'::jsonb end)) x))
       when 'maior' then format('%I >= %L::%s', col, v, cast_)
       when 'menor' then format('%I <= %L::%s', col, v, cast_)
       when 'entre' then format('%I between %L::%s and %L::%s', col, v, cast_, v2, cast_)
@@ -220,7 +220,7 @@ begin
       when 'sim' then format('%I is true', col) when 'nao' then format('%I is not true', col)
       else null end;
     if op in ('contem','nao_contem','comeca','igual','diferente','maior','menor') and v is null then continue; end if;
-    if op in ('em','fora') and jsonb_array_length(coalesce(f->'vals','[]')) = 0 then continue; end if;
+    if op in ('em','fora') and jsonb_array_length((case when jsonb_typeof(f->'vals') = 'array' then f->'vals' else '[]'::jsonb end)) = 0 then continue; end if;
     if cond is null then raise exception 'Filtro incompleto em "%".', col; end if;
     if op = 'entre' and (v is null or v2 is null) then raise exception 'Preencha os dois valores de "%".', col; end if;
     w := w || cond;
@@ -236,10 +236,10 @@ declare cols text[]; todas text[]; w text; ordem text; total int; linhas jsonb; 
 begin
   if not rel_pode(p_fonte) then raise exception 'Você não tem acesso a esta fonte de dados.'; end if;
   select array_agg(c.nome) into todas from rel_colunas(p_fonte) c;
-  select array_agg(x) into cols from jsonb_array_elements_text(coalesce(p_config->'colunas','[]')) x where x = any(todas);
+  select array_agg(x) into cols from jsonb_array_elements_text(case when jsonb_typeof(p_config->'colunas') = 'array' then p_config->'colunas' else '[]'::jsonb end) x where x = any(todas);
   if cols is null then cols := todas; end if;
   w := rel_where(p_fonte, p_config->'filtros', p_config->>'busca');
-  oc := p_config->'ordem'->>'col'; od := coalesce((p_config->'ordem'->>'desc')::boolean, false);
+  oc := case when jsonb_typeof(p_config->'ordem') = 'object' then p_config->'ordem'->>'col' end; od := coalesce(case when jsonb_typeof(p_config->'ordem') = 'object' then (p_config->'ordem'->>'desc')::boolean end, false);
   if oc is null or not oc = any(todas) then oc := (select f.ordem_padrao from rel_fontes f where f.id = p_fonte); od := oc in ('Data','Entrada','Solicitada em','Vencimento'); end if;
   ordem := case when oc = any(todas) then format('%I %s nulls last', oc, case when od then 'desc' else 'asc' end) else '1' end;
   execute format('select count(*) from rel.%I v where %s', p_fonte, w) into total;
