@@ -477,3 +477,27 @@ a.mc-kpi:hover{border-color:var(--marca)}
   .mc-ses .chip-st{font-size:11px;padding:2px 7px}
   .mc-etapa{padding:10px 11px}.mc-etapa .ic{width:26px;height:26px;padding:5px}.mc-etapa b{font-size:17px}.mc-etapa em{display:none}
 }
+
+/* agenda no celular: barra de ferramentas enxuta */
+@media (max-width:640px){
+  .topo{gap:6px;margin-bottom:2px}
+  .topo .acoes-l{flex-wrap:nowrap;width:100%;justify-content:flex-start;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+  .topo .acoes-l .btn{font-size:13px;padding:6px 10px;border-radius:10px;white-space:nowrap;flex:none;gap:5px}
+  .topo .acoes-l .btn .ic{width:15px;height:15px}
+  .ag-visoes{padding:3px;border-radius:12px;margin:6px 0 2px;gap:2px}
+  .ag-visoes button{padding:5px 12px;font-size:13px;gap:6px;border-radius:9px}
+  .ag-visoes button .ic{width:15px;height:15px}
+  .ag-barra{margin:6px 0 4px;gap:4px}
+  .ag-nav{flex-wrap:wrap;gap:4px;width:100%}
+  .ag-nav .btn{padding:5px 9px;font-size:13px;border-radius:10px}
+  .ag-nav .btn .ic{width:15px;height:15px}
+  #ag-data{flex:1 1 120px;min-width:0;font-size:13px;padding:5px 8px;height:auto}
+  .ag-tit{font-size:15px!important;margin:2px 0 0!important}
+  .ag-resumo{flex-wrap:nowrap;overflow-x:auto;gap:5px;margin:4px 0 8px;scrollbar-width:none;padding-bottom:1px}
+  .ag-resumo::-webkit-scrollbar,.topo .acoes-l::-webkit-scrollbar{display:none}
+  .ag-rs{padding:3px 9px;font-size:12px;white-space:nowrap;flex:none;gap:4px}
+  .ag-rs b{font-size:12.5px}.ag-rs .ic{width:13px;height:13px}
+  .ver-como{gap:6px 8px;padding:7px 10px;margin:6px 0 0}
+  .ver-como small{display:none}
+  .ver-como select{flex:1;min-width:0;max-width:none;padding:5px 8px;font-size:14px}
+}
