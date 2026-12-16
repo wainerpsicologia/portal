@@ -160,3 +160,6 @@ end $$;
 
 revoke execute on function mural_meu_setor(), mural_pode_setor(text), mural_pode_algum(), mural_pode(), mural_ve(portal_mural), mural_destinatarios(portal_mural),
   mural_listar(boolean), mural_publicar(jsonb), mural_remover(uuid), mural_responder(uuid, text, int[]), mural_detalhe(uuid) from anon;
+
+-- 16/12: avisos para a empresa toda não vão para quem é só psicólogo da clínica (grupo "psicologos")
+-- (migração mural_empresa_sem_psicologos: mural_so_psicologo, mural_ve, mural_destinatarios e mural_avisar; o sino usa a mesma lista)
