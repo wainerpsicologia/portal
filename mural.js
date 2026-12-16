@@ -83,8 +83,10 @@ async function quem(id){
   const a = M.avisos.find(x => x.id === id) || (M.meus || []).find(x => x.id === id) || {}, l = data.pessoas || [];
   const ok = l.filter(p => a.exige_confirmacao ? p.confirmado : p.visto), falta = l.filter(p => !(a.exige_confirmacao ? p.confirmado : p.visto));
   const quando = s => new Date(s).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
-  const linha = (p, feito) => '<li class="' + (feito ? "ok" : "") + '">' + P.avatar({nome: p.nome, email: p.email}, 28) + '<span><b>' + esc(p.nome) + '</b><small>' + esc(P.nomeSetor(p.setor) || "") + '</small></span>'
-    + '<em>' + (feito ? P.icon("check") + quando(a.exige_confirmacao ? p.confirmado : p.visto) : (p.visto && a.exige_confirmacao ? 'viu, não confirmou' : 'ainda não viu')) + '</em></li>';
+  const ini = n => String(n || "?").trim().split(/\s+/).filter((x, i, l) => i === 0 || i === l.length - 1).map(x => x[0]).join("").toUpperCase();
+  const linha = (p, feito) => { const viu = !feito && p.visto && a.exige_confirmacao;
+    return '<li class="' + (feito ? "ok" : viu ? "viu" : "") + '"><i class="mu-av">' + esc(ini(p.nome)) + '</i><span class="mu-qn"><b>' + esc(p.nome) + '</b><small>' + esc(P.nomeSetor(p.setor) || "Sem setor") + '</small></span>'
+    + '<em class="mu-qs">' + (feito ? P.icon("check") + quando(a.exige_confirmacao ? p.confirmado : p.visto) : viu ? P.icon("activity") + 'viu, não confirmou' : P.icon("clock") + 'ainda não viu') + '</em></li>'; };
   box.innerHTML = '<div class="mu-quem"><div class="mu-qbar"><i style="width:' + (l.length ? ok.length / l.length * 100 : 0) + '%"></i></div><p><b>' + ok.length + ' de ' + l.length + '</b> ' + (a.exige_confirmacao ? 'confirmaram a leitura' : 'já viram') + '.</p>'
     + (falta.length ? '<h4>Faltam (' + falta.length + ')</h4><ul>' + falta.map(p => linha(p, false)).join("") + '</ul>' : '') + (ok.length ? '<h4>' + (a.exige_confirmacao ? 'Confirmaram' : 'Viram') + ' (' + ok.length + ')</h4><ul>' + ok.map(p => linha(p, true)).join("") + '</ul>' : '') + '</div>';
 }
