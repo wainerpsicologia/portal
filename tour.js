@@ -339,6 +339,57 @@ function fazer(){
   }, 300);
 }
 
+
+/* ---------- boas-vindas de quem recebeu acesso prioritário (uma vez por aparelho), leva ao tour ---------- */
+const BV = "pt_boasvindas_v1";
+function boasVindas(){
+  if(document.querySelector(".ptbv")) return;
+  if(!document.getElementById("ptbv-css")){ const st = document.createElement("style"); st.id = "ptbv-css"; st.textContent = `
+.ptbv{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(4,30,29,.55);backdrop-filter:blur(3px);animation:ptbvF .25s ease}
+.ptbv-c{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:22px;background:var(--superficie,#fffdf8);color:var(--texto,#073f3e);box-shadow:0 24px 70px rgba(0,0,0,.3);animation:ptbvS .35s cubic-bezier(.2,.9,.3,1.2)}
+.ptbv-h{position:relative;padding:26px 26px 22px;color:#fff;background:linear-gradient(135deg,#073f3e 0%,#0e5a52 55%,#21776a 100%);overflow:hidden}
+.ptbv-h::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(241,171,85,.35),transparent 70%)}
+.ptbv-m{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9ed86b}
+.ptbv-m svg{width:26px;height:auto}
+.ptbv-h h2{margin:12px 0 6px;font-size:25px;line-height:1.15;color:#fff}
+.ptbv-h p{margin:0;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.86)}
+.ptbv-tag{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:4px 10px;border-radius:999px;background:#f1ab55;color:#3a2405;font-size:12px;font-weight:800}
+.ptbv-b{padding:20px 26px 24px}
+.ptbv-b > p{margin:0 0 14px;font-size:14.5px;line-height:1.55}
+.ptbv-l{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:10px}
+.ptbv-l li{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border-radius:14px;background:var(--superficie-2,#f4efe5)}
+.ptbv-l i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-style:normal;font-size:17px}
+.ptbv-l b{display:block;font-size:14px;margin-bottom:2px}
+.ptbv-l span{font-size:13.3px;line-height:1.45;color:var(--texto-suave,#4b6461)}
+.ptbv-ob{margin:0 0 18px!important;font-weight:700;color:var(--marca,#21776a)}
+.ptbv-a{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.ptbv-a button{font:inherit;font-weight:800;font-size:14px;padding:11px 16px;border-radius:12px;cursor:pointer;border:1px solid var(--linha,#d9e0dd);background:transparent;color:var(--texto,#073f3e)}
+.ptbv-a .p{background:var(--marca,#21776a);border-color:var(--marca,#21776a);color:#fff;box-shadow:0 6px 16px rgba(33,119,106,.3)}
+.ptbv-a .p:hover{filter:brightness(1.07)}
+@media (max-width:520px){.ptbv-l li{padding:9px 10px}.ptbv-l span{font-size:12.8px}.ptbv-b > p{font-size:14px}.ptbv-h{padding:22px 20px 18px}.ptbv-h h2{font-size:22px}.ptbv-b{padding:18px 20px 20px}.ptbv-a button{flex:1 1 100%;padding:10px 14px}.ptbv-a{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:10px 20px 16px;background:var(--superficie,#fffdf8);box-shadow:0 -8px 16px rgba(0,0,0,.06)}.ptbv-a .p{order:-1}.ptbv-ob{margin-bottom:12px!important}}
+@keyframes ptbvF{from{opacity:0}} @keyframes ptbvS{from{opacity:0;transform:translateY(16px) scale(.97)}}
+`; document.head.appendChild(st); }
+  const nome = EU && P.primeiroNome ? P.primeiroNome(EU) : "";
+  const d = document.createElement("div"); d.className = "ptbv"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "ptbv-t");
+  d.innerHTML = '<div class="ptbv-c"><div class="ptbv-h"><span class="ptbv-m">' + (P.MARCA_SVG || "") + 'CORA Wainer</span>'
+    + '<h2 id="ptbv-t">Que alegria ter você aqui' + (nome ? ', ' + esc(nome) : '') + '! 💚</h2>'
+    + '<p>Boas-vindas ao CORA Wainer, o novo portal da Wainer Psicologia.</p><span class="ptbv-tag">✨ Acesso prioritário</span></div>'
+    + '<div class="ptbv-b"><p>Você está entre as primeiras pessoas a usar o portal, e isso não foi por acaso: queremos construí-lo <b>junto com quem vive o dia a dia de cada setor</b>.</p>'
+    + '<ul class="ptbv-l">'
+    + '<li><i style="background:#e3f0ec">🧭</i><div><b>Explore à vontade</b><span>Estamos em fase de testes, então algumas telas ainda vão mudar e melhorar. Pode clicar em tudo!</span></div></li>'
+    + '<li><i style="background:#fbe9cf">💬</i><div><b>Sua opinião faz toda a diferença</b><span>Achou algo confuso, faltando ou com erro? Teve uma ideia? Conte pra gente pelas Mensagens do portal. Todo feedback é bem-vindo.</span></div></li>'
+    + '<li><i style="background:#f6e0da">🤝</i><div><b>Juntos, cada vez melhor</b><span>Cada sugestão vira ajuste para deixar o portal mais útil para o seu setor e para toda a equipe.</span></div></li>'
+    + '</ul><p class="ptbv-ob">Obrigado por embarcar nessa com a gente. Você é parte importante desta construção!</p>'
+    + '<div class="ptbv-a"><button type="button" data-bv-n>Explorar por conta própria</button><button type="button" class="p" data-bv-s>Começar o tour →</button></div></div></div>';
+  const sair = tour => { lsSet(BV, "1"); d.remove(); removeEventListener("keydown", tecla); if(tour) iniciar("portal", 1); else lsSet(FEITO("portal"), "1"); };
+  const tecla = e => { if(e.key === "Escape") sair(false); };
+  d.querySelector("[data-bv-s]").onclick = () => sair(true);
+  d.querySelector("[data-bv-n]").onclick = () => sair(false);
+  addEventListener("keydown", tecla);
+  document.body.appendChild(d);
+  setTimeout(() => { const b = d.querySelector("[data-bv-s]"); if(b) b.focus({preventScroll: true}); const c = d.querySelector(".ptbv-c"); if(c) c.scrollTop = 0; }, 50);
+}
+
 /* ---------- API ---------- */
 async function iniciar(id, i){
   await euPronto;
@@ -421,7 +472,7 @@ if(P.busca && P.busca.fonte) P.busca.fonte({grupo: "Tour guiado", min: 1, buscar
     if(!h){
       if(!document.querySelector("#home-main .hero")) return false;
       feitoHash = h; convite(null);
-      if(!lsGet(FEITO("portal"))) iniciar("portal");
+      if(!lsGet(BV)) boasVindas(); else if(!lsGet(FEITO("portal"))) iniciar("portal");
       return true;
     }
     if(!document.querySelector("#home-main .atalhos, #home-main h1")) return false;
@@ -435,5 +486,5 @@ if(P.busca && P.busca.fonte) P.busca.fonte({grupo: "Tour guiado", min: 1, buscar
   vigiar();
 })();
 
-window.PortalTour = {iniciar, iniciarTela, disponiveis, fechar: () => fechar(false), passos};
+window.PortalTour = {boasVindas,iniciar, iniciarTela, disponiveis, fechar: () => fechar(false), passos};
 })();
