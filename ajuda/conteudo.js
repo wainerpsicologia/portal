@@ -188,7 +188,7 @@ financeiro: {
   cor: "var(--dado-2)",
   intro: "Caixa da Wainer, contas a pagar, fechamento pelo Omie, cobrança dos alunos e títulos a receber. O manual completo de todos os sistemas do setor fica nesta página.",
   comecar: [
-    ["financeiro", "Abra o Caixa Wainer", "Dia a dia: saldo dos bancos, contas a pagar e o saldo que fica."],
+    ["financeiro", "Abra o Caixa Wainer", "Dia a dia: saldo dos bancos, contas a pagar e o saldo que fica, tudo lido do Omie."],
     ["note", "Veja quem está devendo", "Contas a Receber › Cobrança: a fila de alunos em aberto com o próximo passo de cada um."],
     ["chart", "Feche o mês", "Caixa Wainer › Fechamento: resultado pelo Omie, demonstrativo e apresentação mensal."]
   ],
@@ -203,17 +203,17 @@ financeiro: {
       ["user", "Abra o aluno", "Veja as parcelas em aberto, a situação e a etapa da régua."],
       ["chat", "Envie a mensagem da etapa", "A mensagem vem pronta: copie ou abra direto no WhatsApp."],
       ["check", "Registre o contato", "Canal e resultado (respondeu, sem resposta, prometeu pagar) e o próximo passo."]]},
-    {t: "Atualizar o Caixa com os extratos", ic: "out", passos: [
-      ["financeiro", "Abra o Caixa Wainer", "Veja o indicador \"Extratos até dd/mm\": amarelo quer dizer atrasado."],
-      ["out", "Vá em Importar dados", "Envie os extratos OFX dos bancos."],
-      ["check", "Confira os saldos", "No Dia a dia, os saldos e a movimentação passam a valer até a data do extrato."]]},
+    {t: "Atualizar o Caixa pelo Omie", ic: "out", passos: [
+      ["financeiro", "Abra o Caixa Wainer", "Os saldos e lançamentos chegam sozinhos do Omie das 4 empresas, de hora em hora nos dias úteis. O ponto verde mostra a hora da última leitura."],
+      ["out", "Precisa de agora?", "Clique em Atualizar agora. A leitura nova do Omie leva de 1 a 3 minutos."],
+      ["check", "Confira os saldos", "No Dia a dia, saldos e movimentação são os do Omie. Se o BPO ainda não conciliou um movimento, pode diferir do app do banco."]]},
     {t: "Fazer o fechamento do mês", ic: "chart", passos: [
       ["out", "Atualize a base do Omie", "Importar dados › Puxar direto do Omie (o n8n também atualiza em dias úteis)."],
       ["chart", "Abra o Fechamento", "Visão geral do ano e mês detalhado."],
       ["note", "Gere o demonstrativo", "E a apresentação mensal para a reunião."]]}
   ],
   faq: [
-    ["Os números do Caixa estão desatualizados.", "Veja o indicador no topo: \"Extratos até\" ou \"Omie até\". Se estiver amarelo, importe os extratos ou atualize a base do Omie."],
+    ["Os números do Caixa estão desatualizados.", "Veja a hora da última leitura do Omie no topo. Clique em Atualizar agora para uma leitura nova (1 a 3 minutos). O Fechamento se atualiza sozinho em dias úteis às 6h40, 12h40 e 18h40."],
     ["Por que o valor do Omie difere um pouco da planilha antiga?", "O Omie informa o valor efetivamente pago ou recebido (com juros e descontos); a planilha antiga trazia o valor do título."],
     ["Quando um aluno entra em trancamento?", "A regra automática considera 2 ou mais parcelas em aberto. A lista fica em Contas a Receber › Trancamentos, para o fechamento do mês."],
     ["De onde vêm os títulos?", "Do CORA (Sophia, Asaas e Pagar.me) e do Omie das 4 empresas. Títulos a receber junta tudo por origem e por mês."],

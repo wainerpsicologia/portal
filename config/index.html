@@ -64,6 +64,7 @@ legend{font-size:13px;font-weight:700;color:var(--muted);padding:0 6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:20;box-shadow:0 8px 30px rgba(0,0,0,.2)}
 @media (max-width:760px){.tbl thead{display:none}.tbl tr{display:block;border-bottom:1px solid var(--line)}.tbl td{display:block;border:0;padding:6px 12px}.tbl .acts{justify-content:flex-start;padding-bottom:12px}dialog .two{grid-template-columns:1fr}}
 .com-shell .bar > .seg{display:none}
+.expf{border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;margin:0}.expf legend{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:0 6px}.expg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.expo{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:12px;cursor:pointer;margin-top:8px}.expg .expo{margin-top:0}.expo:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}.expo input{margin-top:3px;accent-color:var(--accent)}.expo b{display:block;font-size:14px}.expo small{display:block;font-size:12.5px;color:var(--muted);line-height:1.4}@media (max-width:560px){.expg{grid-template-columns:1fr}}
 .docs{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:start}
 .toc{position:sticky;top:16px;display:flex;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px}
 .toc b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
@@ -146,7 +147,7 @@ details.gcard[open] .gchev{transform:rotate(90deg)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612152300"></script>
 <script src="../portal.js?v=202612161420"></script>
-<script src="docs.js?v=202612161545"></script>
+<script src="docs.js?v=202612161810"></script>
 <script>
 (function(){
 "use strict";
@@ -267,10 +268,10 @@ function render(){
   } else if(st.aba === "docs"){
     const D = window.DOCS_TECNICA || {secoes: []}, q = st.docQ.toLowerCase();
     const txt = html => html.replace(/<[^>]+>/g, " ");
-    const secs = D.secoes.filter(x => !q || (x.titulo + " " + txt(x.html)).toLowerCase().includes(q));
-    h += '<input type="search" id="q-doc" placeholder="Buscar na documentação" value="'+esc(st.docQ)+'"><button class="btn" type="button" data-a="baixar-doc">Baixar (.md)</button></div>'
+    const secs = D.secoes.filter(x => !q || (x.titulo + " " + txt(secaoHtml(x))).toLowerCase().includes(q));
+    h += '<input type="search" id="q-doc" placeholder="Buscar na documentação" value="'+esc(st.docQ)+'"><button class="btn primary" type="button" data-a="exportar-doc"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right:6px;vertical-align:-3px"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Exportar</button></div>'
       + '<div class="docs"><nav class="toc"><b>Conteúdo</b>' + D.secoes.map(x => '<a href="#docs-'+x.id+'"'+(secs.includes(x) ? '' : ' class="off"')+'>'+esc(x.titulo)+'</a>').join("") + '<small>Atualizada em '+new Date(D.atualizado+"T12:00").toLocaleDateString("pt-BR")+'. Arquivo: config/docs.js</small></nav>'
-      + '<div class="doc">' + (secs.length ? secs.map(x => '<section id="docs-'+x.id+'"><h2>'+esc(x.titulo)+'</h2>'+x.html+'</section>').join("") : '<p class="em">Nada encontrado.</p>') + '</div></div>';
+      + '<div class="doc">' + (secs.length ? secs.map(x => '<section id="docs-'+x.id+'"><h2>'+esc(x.titulo)+'</h2>'+secaoHtml(x)+'</section>').join("") : '<p class="em">Nada encontrado.</p>') + '</div></div>';
   } else {
     h += '<button class="btn primary" type="button" data-a="novo-grupo">+ Novo grupo</button></div><div class="groups">';
     h += st.grupos.map(g => {
@@ -290,6 +291,125 @@ function render(){
   const fgr = $("f-grupo"); if(fgr) fgr.onchange = () => { st.fGrupo = fgr.value; render(); };
   m.querySelectorAll("details.gcard").forEach(d => d.addEventListener("toggle", () => { if(d.open) st.gAberto = d.dataset.g; else if(st.gAberto === d.dataset.g) st.gAberto = null; }));
   const q = $("q"); if(q) q.addEventListener("input", () => { st.q = q.value; const pos = q.selectionStart; render(); const n = $("q"); n.focus(); n.setSelectionRange(pos, pos); });
+}
+
+/* ---------- documentação: catálogo automático e exportação ---------- */
+function catalogoHtml(){
+  let h = '<table><tr><th>Setor / página</th><th>Chave de permissão</th><th>Endereço</th><th>O que é</th></tr>';
+  P.SETORES.forEach(S => {
+    h += '<tr><td><b>' + esc(S.nome) + '</b></td><td><code>' + esc(S.id) + '</code> (setor inteiro)</td><td><code>#' + esc(S.id) + '</code></td><td>' + esc(S.desc || "") + '</td></tr>';
+    (S.paginas || []).forEach(p => {
+      const visao = p.visao && S.visoes ? " · visão " + ((S.visoes.find(v => v[0] === p.visao) || [, p.visao])[1]) : "";
+      const marca = p.oculta ? ' <i>(só permissão, fora do menu)</i>' : p.ajuda ? ' <i>(aparece para quem vê outra página do setor)</i>' : '';
+      h += '<tr><td>' + esc(p.nome) + marca + (p.grupo ? '<br><small>' + esc(p.grupo) + visao + '</small>' : (visao ? '<br><small>' + esc(visao.slice(3)) + '</small>' : '')) + '</td><td><code>' + esc(p.perm || p.id) + '</code>' + (p.perm ? '<br><small>página ' + esc(p.id) + '</small>' : '') + '</td><td>' + (p.href ? '<code>' + esc(p.href) + '</code>' : '—') + '</td><td>' + esc(p.desc || "") + '</td></tr>';
+    });
+  });
+  h += '<tr><td><b>' + esc(P.CONFIG_PERM.nome) + '</b></td><td><code>config</code></td><td><code>config/</code></td><td>' + esc(P.CONFIG_PERM.desc) + '</td></tr>';
+  const al = Object.entries(P.ALIAS || {}); 
+  return h + '</table>' + (al.length ? '<p><b>Equivalências</b> (uma chave libera os mesmos dados de outra): ' + al.map(([k, v]) => '<code>' + esc(v) + '</code> lê os dados de <code>' + esc(k) + '</code>').join("; ") + '.</p>' : '');
+}
+function secaoHtml(x){ return x.auto === "catalogo" ? x.html + catalogoHtml() : x.html; }
+
+function carregarScript(src, teste){ return teste() ? Promise.resolve() : new Promise((ok, erro) => { const s = document.createElement("script"); s.src = src + "?v=" + Date.now(); s.onload = ok; s.onerror = () => erro(new Error("Não consegui carregar " + src)); document.head.appendChild(s); }); }
+const mdb = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+
+/* manuais de uso de cada setor (Manual e dúvidas), para a exportação completa */
+async function manuaisDeUso(){
+  await carregarScript("../ajuda/conteudo.js", () => window.AJUDA);
+  await carregarScript("../financeiro/manuais.js", () => window.MANUAIS_FIN);
+  const AJ = window.AJUDA || {}, secoes = [];
+  P.SETORES.forEach(S => {
+    const A = AJ[S.id]; if(!A) return;
+    let h = '<p>' + mdb(A.intro || "") + '</p>';
+    if((A.comecar || []).length) h += '<h4>Por onde começar</h4><ol>' + A.comecar.map(([, t, d]) => '<li><b>' + esc(t) + '</b>: ' + mdb(d) + '</li>').join("") + '</ol>';
+    const pags = (S.paginas || []).filter(p => !p.oculta && !p.ajuda);
+    if(pags.length) h += '<h4>Páginas</h4><table><tr><th>Página</th><th>O que dá para fazer</th></tr>' + pags.map(p => '<tr><td><b>' + esc(p.nome) + '</b></td><td>' + ((A.paginas || {})[p.id] ? '<ul>' + A.paginas[p.id].map(i => '<li>' + mdb(i) + '</li>').join("") + '</ul>' : esc(p.desc || "")) + '</td></tr>').join("") + '</table>';
+    (A.guias || []).forEach(g => { h += '<h4>Passo a passo: ' + esc(g.t) + '</h4><ol>' + g.passos.map(([, t, d]) => '<li><b>' + esc(t) + '</b>: ' + mdb(d) + '</li>').join("") + '</ol>'; });
+    if((A.faq || []).length) h += '<h4>Perguntas frequentes</h4>' + A.faq.map(([q, r]) => '<p><b>' + esc(q) + '</b><br>' + mdb(r) + '</p>').join("");
+    (A.completos || []).forEach(m => {
+      h += '<h4>Manual completo · ' + esc(m.nome) + '</h4>' + (m.lead ? '<p>' + mdb(m.lead) + '</p>' : '');
+      m.secoes.forEach((x, i) => {
+        h += '<p><b>' + (i + 1) + '. ' + esc(x.t) + '</b></p>';
+        x.b.forEach(b => {
+          if(b.h) h += '<p><b>' + esc(b.h) + '</b></p>'; if(b.p) h += '<p>' + mdb(b.p) + '</p>';
+          if(b.ul) h += '<ul>' + b.ul.map(i2 => '<li>' + mdb(i2) + '</li>').join("") + '</ul>'; if(b.ol) h += '<ol>' + b.ol.map(i2 => '<li>' + mdb(i2) + '</li>').join("") + '</ol>';
+          if(b.tip) h += '<p><i>' + mdb(b.tip) + '</i></p>';
+          if(b.table) h += '<table><tr>' + b.table.head.map(c => '<th>' + esc(c) + '</th>').join("") + '</tr>' + b.table.rows.map(r => '<tr>' + r.map(c => '<td>' + mdb(c) + '</td>').join("") + '</tr>').join("") + '</table>';
+        });
+      });
+    });
+    secoes.push({id: "uso-" + S.id, titulo: "Manual de uso · " + S.nome, html: h});
+  });
+  // tours guiados (textos de cada passo)
+  if(window.PortalTour){
+    let h = '<p>Textos dos tours guiados (<code>tour.js</code>), na ordem em que aparecem. Passos de telas que a pessoa não pode ver são pulados.</p>';
+    PortalTour.disponiveis().forEach(t => {
+      const l = PortalTour.passos(t.id); if(!l.length) return;
+      h += '<h4>' + (t.id === "portal" ? "Tour do portal" : "Tour do setor " + esc(t.nome)) + '</h4><ol>' + l.map(x => '<li><b>' + esc(x.t) + '</b>' + (x.d ? ': ' + mdb(x.d) : '') + (x.acao ? ' <i>(ação: ' + esc(x.acao) + ')</i>' : '') + '</li>').join("") + '</ol>';
+    });
+    secoes.push({id: "uso-tours", titulo: "Tours guiados", html: h});
+  }
+  return secoes;
+}
+
+const CSS_EXPORT = 'body{font-family:"Mona Sans",Arial,sans-serif;color:#0d2b2a;max-width:960px;margin:0 auto;padding:32px 28px;font-size:13.5px;line-height:1.55}'
+  + 'h1{font-size:28px;margin:0 0 4px;color:#073F3E}h2{font-size:20px;color:#073F3E;border-bottom:2px solid #21776A;padding-bottom:6px;margin:34px 0 10px;page-break-after:avoid}h3{font-size:16px}h4{font-size:14.5px;color:#21776A;margin:18px 0 6px;page-break-after:avoid}'
+  + 'table{width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:12.5px}th{background:#EEF3EC;text-align:left}th,td{border:1px solid #D5DED8;padding:6px 8px;vertical-align:top}tr{page-break-inside:avoid}'
+  + 'code{font-family:Consolas,monospace;font-size:11.5px;background:#F2F4F1;border:1px solid #DDE3DE;border-radius:4px;padding:0 4px}pre{background:#073F3E;color:#EAF2E6;padding:12px;border-radius:8px;white-space:pre-wrap;font-size:11.5px}'
+  + '.capa{border-bottom:4px solid #21776A;padding-bottom:14px;margin-bottom:18px}.capa p{margin:2px 0;color:#4d6463}.sumario{columns:2;font-size:13px}.sumario a{color:#21776A;text-decoration:none}.parte{margin-top:40px;padding:10px 14px;background:#073F3E;color:#fff;border-radius:8px;font-size:18px;font-weight:700}'
+  + '@media print{body{padding:0;max-width:none}h2{page-break-before:auto}.parte{page-break-before:always}a{color:inherit}}';
+
+async function montarExport(completa){
+  const D = window.DOCS_TECNICA, tec = D.secoes.map(x => ({id: x.id, titulo: x.titulo, html: secaoHtml(x)}));
+  const uso = completa ? await manuaisDeUso() : [];
+  const hoje = new Date().toLocaleDateString("pt-BR"), titulo = completa ? "Portal Wainer · Documentação completa" : "Portal Wainer · Documentação técnica";
+  const sumario = (l) => l.map((x, i) => '<li><a href="#' + x.id + '">' + esc(x.titulo) + '</a></li>').join("");
+  const corpo = '<div class="capa"><h1>' + esc(titulo) + '</h1><p>Documentação para quem desenvolve e mantém o portal' + (completa ? ', com os manuais de uso de cada setor e os textos dos tours guiados' : '') + '.</p><p>Conteúdo atualizado em ' + new Date(D.atualizado + "T12:00").toLocaleDateString("pt-BR") + ' · exportado em ' + hoje + ' · https://portal.wainerpsicologia.com.br</p></div>'
+    + '<h3>Sumário</h3>' + (completa ? '<p><b>Parte 1 · Documentação técnica</b></p>' : '') + '<ol class="sumario">' + sumario(tec) + '</ol>' + (completa ? '<p><b>Parte 2 · Manuais de uso</b></p><ol class="sumario">' + sumario(uso) + '</ol>' : '')
+    + (completa ? '<div class="parte">Parte 1 · Documentação técnica</div>' : '') + tec.map(x => '<h2 id="' + x.id + '">' + esc(x.titulo) + '</h2>' + x.html).join("")
+    + (completa ? '<div class="parte">Parte 2 · Manuais de uso</div>' + uso.map(x => '<h2 id="' + x.id + '">' + esc(x.titulo) + '</h2>' + x.html).join("") : '');
+  return {titulo, corpo, secoes: tec.concat(uso), completa};
+}
+const paginaHtml = (E, extraHead) => '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + esc(E.titulo) + '</title>' + (extraHead || '') + '<style>' + CSS_EXPORT + '</style></head><body>' + E.corpo + '</body></html>';
+function htmlParaMd(h){
+  const tabela = t => { const linhas = [...t.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(m => [...m[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map(c => limpo(c[1]).replace(/\|/g, "\\|").replace(/\n+/g, " ").trim()));
+    if(!linhas.length) return ""; const n = Math.max(...linhas.map(l => l.length)), pad = l => l.concat(Array(n - l.length).fill(""));
+    return "\n\n| " + pad(linhas[0]).join(" | ") + " |\n|" + " --- |".repeat(n) + "\n" + linhas.slice(1).map(l => "| " + pad(l).join(" | ") + " |").join("\n") + "\n\n"; };
+  const limpo = x => x.replace(/<br\s*\/?>/g, " ").replace(/<code>(.*?)<\/code>/g, "`$1`").replace(/<b>(.*?)<\/b>/g, "**$1**").replace(/<i>(.*?)<\/i>/g, "*$1*").replace(/<li>/g, "\n- ").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  return h.replace(/<table>[\s\S]*?<\/table>/g, tabela)
+    .replace(/<pre>([\s\S]*?)<\/pre>/g, (m, c) => "\n```\n" + c.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&") + "\n```\n")
+    .replace(/<h4>(.*?)<\/h4>/g, "\n\n#### $1\n").replace(/<ol[^>]*>/g, "\n").replace(/<ul>/g, "\n").replace(/<\/(p|ol|ul)>/g, "\n").replace(/<p[^>]*>/g, "\n\n")
+    .split(/(\n```\n[\s\S]*?\n```\n)/).map((parte, i) => i % 2 ? parte : limpo(parte)).join("").replace(/\n{3,}/g, "\n\n").trim();
+}
+function baixar(nome, conteudo, tipo){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([conteudo], {type: tipo})); a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+
+function dlgExportar(){
+  abrir('<h2>Exportar a documentação</h2>'
+    + '<fieldset class="expf"><legend>O que exportar</legend>'
+    + '<label class="expo"><input type="radio" name="conteudo" value="tecnica" checked><span><b>Documentação técnica</b><small>Tudo desta página: arquitetura, repositório, Supabase, n8n, páginas, catálogo de permissões, segurança e histórico.</small></span></label>'
+    + '<label class="expo"><input type="radio" name="conteudo" value="completa"><span><b>Documentação completa</b><small>A técnica + o Manual e dúvidas de cada setor (com os manuais completos do Financeiro) + os textos dos tours guiados.</small></span></label></fieldset>'
+    + '<fieldset class="expf"><legend>Formato</legend><div class="expg">'
+    + [["pdf", "PDF", "Abre a impressão: escolha “Salvar como PDF”."], ["word", "Word (.doc)", "Abre no Word e no Google Docs."], ["html", "Página (.html)", "Um arquivo só, abre em qualquer navegador."], ["md", "Markdown (.md)", "Texto para o GitHub ou outra IA."]]
+      .map(([v, n, d], i) => '<label class="expo"><input type="radio" name="formato" value="' + v + '"' + (i ? '' : ' checked') + '><span><b>' + n + '</b><small>' + d + '</small></span></label>').join("") + '</div></fieldset>'
+    + '<div class="dmsg"></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Exportar</button></div>',
+    async f => {
+      const completa = f.elements.conteudo.value === "completa", fmt = f.elements.formato.value;
+      const E = await montarExport(completa), nome = "portal-wainer-documentacao-" + (completa ? "completa" : "tecnica") + "-" + new Date().toISOString().slice(0, 10);
+      if(fmt === "pdf"){
+        const fr = document.createElement("iframe"); fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0"; document.body.appendChild(fr);
+        const d = fr.contentDocument; d.open(); d.write(paginaHtml(E)); d.close();
+        setTimeout(() => { try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(_){ toast("O navegador não deixou imprimir. Use o formato Página (.html) e imprima por ela."); } setTimeout(() => fr.remove(), 60000); }, 400);
+      } else if(fmt === "word"){
+        baixar(nome + ".doc", '﻿' + paginaHtml(E, '<meta name="ProgId" content="Word.Document">').replace("<html", '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"'), "application/msword");
+      } else if(fmt === "html"){
+        baixar(nome + ".html", paginaHtml(E), "text/html;charset=utf-8");
+      } else {
+        const md = "# " + E.titulo + "\n\nConteúdo atualizado em " + window.DOCS_TECNICA.atualizado + ". Exportado em " + new Date().toLocaleDateString("pt-BR") + ".\n\n## Sumário\n\n" + E.secoes.map(x => "- " + x.titulo).join("\n")
+          + E.secoes.map(x => "\n\n## " + x.titulo + "\n\n" + htmlParaMd(x.html)).join("");
+        baixar(nome + ".md", md, "text/markdown;charset=utf-8");
+      }
+      toast(fmt === "pdf" ? "Na janela de impressão, escolha “Salvar como PDF”." : "Documentação exportada.");
+    });
 }
 
 /* ---------- diálogos ---------- */
@@ -398,12 +518,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("[data-aba],[data-a]"); if(!b || b.closest("dialog")) return;
   if(b.dataset.aba){ st.aba = b.dataset.aba; history.replaceState(null, "", st.aba === "grupos" ? "#grupos" : st.aba === "docs" ? "#docs" : st.aba === "chats" ? "#chats" : "#"); render(); return; }
   const a = b.dataset.a, em = b.dataset.e, gid = b.dataset.g;
-  if(a === "baixar-doc"){
-    const D = window.DOCS_TECNICA; const md = h2 => h2.replace(/<h4>(.*?)<\/h4>/g, "\n#### $1\n").replace(/<li>/g, "\n- ").replace(/<tr>/g, "\n| ").replace(/<\/t[dh]>/g, " | ").replace(/<pre>([\s\S]*?)<\/pre>/g, "\n```\n$1\n```\n").replace(/<code>(.*?)<\/code>/g, "`$1`").replace(/<b>(.*?)<\/b>/g, "**$1**").replace(/<p>/g, "\n\n").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
-    const texto = "# Portal Wainer — documentação técnica\n\nAtualizada em " + D.atualizado + "\n" + D.secoes.map(x => "\n\n## " + x.titulo + "\n" + md(x.html)).join("");
-    const el = document.createElement("a"); el.href = URL.createObjectURL(new Blob([texto], {type: "text/markdown"})); el.download = "portal-wainer-documentacao-tecnica.md"; el.click(); URL.revokeObjectURL(el.href);
-    return;
-  }
+  if(a === "exportar-doc"){ dlgExportar(); return; }
   if(a === "limpar-filtros"){ st.q = ""; st.fSetor = ""; st.fGrupo = ""; st.fStatus = ""; render(); return; }
   if(b.closest(".umais")) b.closest(".umais").removeAttribute("open");
   if(a === "novo-usuario") dlgNovoUsuario();
