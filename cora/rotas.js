@@ -6,13 +6,14 @@ const DESC = {academica: "Gestão acadêmica do CORA, lida da planilha a cada 10
 async function render(manterBusca){
   let id = decodeURIComponent(location.hash.replace("#", "")) || "painel";
   const idAluno = /^aluno\//.test(id) ? id.slice(6) : null; if(idAluno) id = "alunos";
+  const idTurma = /^turma\//.test(id) ? id.slice(6) : null; if(idTurma) id = "painel";
   if(!TELAS[id] || !secaoDe(id)) id = "painel";
   let sec = secaoDe(id);
   if(!podeSecao(sec)){ const outra = SECOES.find(podeSecao); if(!outra){ $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui o CORA no portal. Peça a liberação a um supervisor em Configurações gerais.</p>'; return; } sec = outra; id = outra.itens[0][0]; }
   const tela = id;
   if(tela !== atual && !manterBusca){ st.q = ""; st.f = {}; st.filtro = null; }
   atual = tela; LISTA = []; ABRIR = null;
-  const nav = {base: "../", eu: EU, setor: "educacional", pagina: sec.pagina, sub: sec.itens.length > 1 ? sec.itens.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === tela && !idAluno})) : []};
+  const nav = {base: "../", eu: EU, setor: "educacional", pagina: sec.pagina, sub: sec.itens.length > 1 ? sec.itens.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === tela && !idAluno && !idTurma})) : []};
   if(!render.shell){ P.shell(nav); render.shell = true; } else P.shellAtualizar(nav);
   const nome = sec.itens.find(x => x[0] === tela)[1]; document.title = nome + " · " + sec.nome + " · Portal Wainer";
   const m = $("main");
@@ -20,6 +21,8 @@ async function render(manterBusca){
     + '<div class="aviso"><b>Somente leitura.</b> Cadastros e alterações continuam sendo feitos no CORA enquanto o portal é testado.</div>';
   const pos = $("q") ? $("q").selectionStart : null;
   try{ await Promise.all([tabela("turmas"), tabela("cursos")]); }catch(_){}
+  if(idTurma && sec.id === "academica"){ m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#educacional">Educacional</a><span>›</span><a href="#painel">Painel de turmas</a><span>›</span><span>Análise da turma</span></nav>';
+    try{ await paginaTurma(m, idTurma); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar a turma: ' + esc(e.message || e) + '</div>'; } return; }
   if(idAluno && sec.id === "alunos"){ m.querySelector(".crumbs span:last-child").outerHTML = '<a href="#alunos">Alunos</a><span>›</span><span>Aluno</span>'; try{ await paginaAluno(m, idAluno); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar a ficha: ' + esc(e.message || e) + '</div>'; } return; }
   try{ await TELAS[tela](m); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
   const q = $("q"); if(q){ if(manterBusca){ q.focus(); if(pos !== null) q.setSelectionRange(pos, pos); } q.addEventListener("input", () => { clearTimeout(render.t); render.t = setTimeout(() => { st.q = q.value; render(true); }, 250); }); }
@@ -30,7 +33,7 @@ document.addEventListener("click", e => {
   const al = e.target.closest("[data-aluno]"); if(al){ fichaAluno(al.dataset.aluno); return; }
   const fi = e.target.closest("[data-filtro]"); if(fi){ const v = fi.dataset.filtro || null; st.filtro = st.filtro === v && v !== null ? null : v; render(true); return; }
   const tf = e.target.closest("[data-turma-f]"); if(tf){ st.f.turma = tf.dataset.turmaF; render(true); setTimeout(() => $("q") && $("q").scrollIntoView({behavior: "smooth", block: "center"}), 50); return; }
-  const tu = e.target.closest("[data-turma]"); if(tu){ if($("dlg").open) $("dlg").close(); fichaTurma(tu.dataset.turma); return; }
+  const tu = e.target.closest("[data-turma]"); if(tu){ if($("dlg").open) $("dlg").close(); location.hash = "turma/" + encodeURIComponent(tu.dataset.turma); scrollTo(0, 0); return; }
   const ev = e.target.closest("[data-ev]"); if(ev){ const x = (D["aba:CALENDARIO_GERAL"] || []).find(y => y.IDEvento === ev.dataset.ev); if(x) fichaEvento(x); return; }
   const dia = e.target.closest("[data-dia]"); if(dia){ const d = new Date(dia.dataset.dia); const l = LISTA.filter(x => { const dd = dataBR(x.DataEvento); return dd && dd.toDateString() === d.toDateString(); });
     ficha(d.toLocaleDateString("pt-BR", {weekday: "long", day: "numeric", month: "long"}), l.length + " eventos", [], tabelaHtml([["Hora", x => esc(x.HoraInicio || "")], ["Evento", x => esc(x.TituloEvento || x.TipoEvento || "")], ["Turma", x => esc(turmaNome(x.IDTurma) || "")], ["Professor", x => esc(x.Professor || "")]], l)); return; }

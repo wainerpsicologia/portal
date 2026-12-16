@@ -24,7 +24,7 @@ async function telaTurmas(m){
   const sit = st.f.sit === undefined ? "Em andamento" : st.f.sit;
   let l = turmas.filter(t => (!sit || (t.SituacaoTurma || "") === sit) && (!st.f.curso || t.IDCurso === st.f.curso) && (!st.f.polo || t.Polo === st.f.polo) && busca(t, st.q));
   l.sort((a, b) => (dataBR(b.DataInicio) || 0) - (dataBR(a.DataInicio) || 0));
-  LISTA = l; ABRIR = t => fichaTurma(t.IDTurma);
+  LISTA = l; ABRIR = t => { location.hash = "turma/" + encodeURIComponent(t.IDTurma); scrollTo(0, 0); };
   m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar turma, curso, professor" value="' + esc(st.q) + '">' + selecao("sit", "Situação", unicos(turmas, "SituacaoTurma"), sit) + selecao("curso", "Curso", unicos(turmas, "IDCurso"), st.f.curso) + selecao("polo", "Polo", unicos(turmas, "Polo"), st.f.polo) + '<span class="hint">' + l.length + ' turmas</span></div>'
     + tabelaHtml([["Turma", t => '<b>' + esc(t.NomeExibicao || t.NomeTurma || t.IDTurma) + '</b>'], ["Curso", t => esc(cursoNome(t.IDCurso))], ["Polo", t => esc(t.Polo || "—")], ["Situação", t => pill(t.SituacaoTurma)], ["Início", t => fds(t.DataInicio)], ["Fim", t => fds(t.DataFim)], ["Ativos", t => ativos(r, t.IDTurma), 1]], l);
 }
