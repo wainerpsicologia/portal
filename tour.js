@@ -1,0 +1,352 @@
+/* Tour guiado do Portal Wainer (manual de primeiro acesso).
+   Escurece a tela, ilumina o lugar exato com uma seta e mostra um cartão curto com Voltar / Próximo.
+   Tours: "portal" (apresentação, no Início) e um por setor (página do setor + telas principais).
+   - Abre sozinho no primeiro acesso ao Início e oferece o tour do setor na primeira visita a cada setor.
+   - Reabre por: botão "Tour" no Início e na página do setor, Manual e dúvidas, busca (Ctrl K) ou PortalTour.iniciar(id).
+   - Pode passar de uma página para outra: guarda o passo em sessionStorage e continua quando a página nova abre.
+   Carregado pelo portal.js em todas as páginas. Ao mudar telas, menus ou seletores, atualize os passos aqui. */
+(function(){
+"use strict";
+if(window.PortalTour) return;
+const P = window.Portal; if(!P) return;
+const SRC = (document.querySelector('script[src*="portal.js"]') || {}).src || location.href;
+const ROOT = new URL("./", SRC);
+const CHAVE = "pt_tour_estado", FEITO = id => "pt_tour_feito_" + id;
+const lsGet = k => { try{ return localStorage.getItem(k); }catch(_){ return null; } };
+const lsSet = (k, v) => { try{ localStorage.setItem(k, v); }catch(_){} };
+const ssGet = () => { try{ return JSON.parse(sessionStorage.getItem(CHAVE) || "null"); }catch(_){ return null; } };
+const ssSet = v => { try{ v ? sessionStorage.setItem(CHAVE, JSON.stringify(v)) : sessionStorage.removeItem(CHAVE); }catch(_){} };
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
+const estreito = () => innerWidth <= 900;
+
+/* ---------- seletores comuns (Início, páginas com o menu do portal e Financeiro) ---------- */
+const MENU = "#nav, #shell-nav, .psb-pags";
+const ITEM_ATUAL = '#shell-nav a[aria-current="page"], .psb-pags > a[aria-current="page"], #nav a[aria-current="page"]';
+const SUBMENU = "#shell-nav .sub, .psb-sub";
+
+/* ---------- textos ---------- */
+const PORTAL = [
+  {t: "Bem-vindo ao Portal Wainer", d: "Em 1 minuto você conhece o principal. Use **Próximo** ou as setas do teclado; **Esc** fecha."},
+  {sel: "#nav", menu: 1, t: "Menu do portal", d: "Aqui ficam os setores que você pode ver. Clique em um setor para abrir as telas dele."},
+  {sel: "#b-me", menu: 1, t: "Seu perfil", d: "Seu nome e sua foto. Clique para voltar ao seu início de qualquer página."},
+  {sel: '#home-main [data-acao="personalizar"]', t: "Personalize o seu início", d: "Escolha os quadros, os atalhos e a ordem do que aparece nesta página."},
+  {sel: "#mural", opc: 1, t: "Mural de avisos", d: "Comunicados da empresa e do seu setor. Alguns pedem que você confirme a leitura."},
+  {sel: "#w-agenda", opc: 1, t: "Minha agenda", d: "Tudo o que é seu no mês: aulas, tarefas, projetos, clínica e Google Agenda. Clique num dia para ver os itens."},
+  {sel: "#home-main .widgets", opc: 1, t: "Seus quadros", d: "Números e listas do dia a dia. Arraste pela alça para mudar a ordem."},
+  {sel: ".pt-busca", t: "Busca rápida", d: "Ache qualquer tela, setor ou ação digitando." + (matchMedia("(pointer: coarse)").matches ? " Toque na lupa." : " Atalho: **" + (MAC ? "⌘ K" : "Ctrl K") + "**.")},
+  {sel: "[data-pt-sino]", t: "Notificações", d: "Avisos da equipe, do CORA e das automações. O número vermelho mostra os novos."},
+  {sel: "[data-pt-chat]", t: "Mensagens", d: "Chat interno com a equipe: conversas, fotos e arquivos."},
+  {sel: "[data-pt-tema]", opc: 1, t: "Claro ou escuro", d: "Troca o portal entre o modo claro e o escuro."},
+  {sel: ".pt-instalar", menu: 1, opc: 1, t: "Instale o app", d: "Ganhe um ícone na tela inicial do celular ou do computador e receba notificações."},
+  {sel: '#nav a[href="config/"]', menu: 1, opc: 1, perm: "config", t: "Configurações gerais", d: "Usuários, grupos e permissões. Só para quem administra o portal."},
+  {fim: 1, t: "Pronto!", d: "Cada setor tem um **tour** próprio e um **Manual e dúvidas** no menu. Quer conhecer as telas de um setor agora?"}
+];
+
+/* telas principais de cada setor: id da página no menu → o que ela faz */
+const TELAS = {
+  comercial: [
+    ["comercial.vendas", "Vendas do mês", "Resultado do mês por consultora, produto e site, com metas, evolução e a conferência das vendas."],
+    ["comercial.leads", "Controle do Bot", "A fila das consultoras: quem atende cada produto, regras, folgas e o registro de cada lead que entrou."]],
+  marketing: [
+    ["marketing.painel", "Resultados", "Visão geral do mês: leads gerados para o Comercial e vendas que vieram do marketing."],
+    ["marketing.anuncios", "Anúncios", "Meta Ads e Google Ads: investimento, resultados, saldo e alertas."],
+    ["marketing.redes", "Redes e sites", "Instagram, vendas do site e acessos aos sites."],
+    ["marketing.mensagens", "Mensagens", "Disparos de WhatsApp, etiquetas de ganhos e perdidos e e-mail marketing."],
+    ["marketing.relatorios", "Relatórios", "Relatório do mês ou de um período, com as observações da equipe."]],
+  educacional: [
+    ["educacional.academico", "Painel Acadêmico", "Turmas de pós, formações e Wainer Play: ativos, movimentações do mês e evolução."],
+    ["educacional.cora", "Turmas e cursos", "Painel de turmas, cursos, cronogramas, professores e produção."],
+    ["educacional.alunos", "Alunos", "Busque um aluno e abra a ficha completa: matrículas, score, nível e movimentações."],
+    ["educacional.calendario", "Calendário", "Aulas, lives, avaliações e práticas de todas as turmas, dia a dia."],
+    ["educacional.acompanhamento", "Engajamento e certificação", "Engajamento no Moodle e quem já pode certificar."]],
+  clinica: [
+    ["clinica.minha_agenda", "Meu dia", "Para o psicólogo: o dia, os próximos atendimentos e os avisos."],
+    ["clinica.minha.agenda", "Minha agenda", "Suas sessões do dia e da semana, com os compromissos do Google."],
+    ["clinica.minha.horarios", "Horários e vagas", "Abra e feche horários e diga se aceita novos pacientes."],
+    ["clinica.minha.repasses", "Meus repasses", "O que você vai receber: atendido, pago, fechado e recebido."],
+    ["clinica.agenda", "Agenda da clínica", "Todos os profissionais por dia e semana: marcar, remarcar, confirmar e registrar a sessão."],
+    ["clinica.pacientes", "Pacientes", "Cadastro, valores por serviço, histórico de sessões e contas em aberto."],
+    ["clinica.financeiro", "Financeiro da clínica", "Resumo do mês, cobranças, faturamento pelo Omie e repasse dos psicólogos."]],
+  financeiro: [
+    ["financeiro.caixa", "Caixa Wainer", "Saldos dos bancos, contas a pagar, previsão e fechamento do mês pelo Omie."],
+    ["financeiro.receber", "Contas a Receber", "Cobrança dos alunos: fila, régua de mensagens, acordos e trancamentos."],
+    ["financeiro.titulos", "Títulos a receber", "Tudo o que está em aberto, do CORA e do Omie, por origem e por mês."]],
+  diretoria: [
+    ["diretoria.painel", "Painel da Diretoria", "Os principais números de vendas e do educacional em gráficos."],
+    ["diretoria.vendas", "Vendas do mês", "O painel de vendas do Comercial, completo."],
+    ["diretoria.academico", "Painel Acadêmico", "O painel do Educacional: turmas, ativos e movimentações."]],
+  integracoes: [
+    ["integracoes.mapa", "Mapa de integrações", "Os sistemas ligados ao n8n, os fluxos e os erros e pendências das automações."],
+    ["integracoes.mapeamento", "Mapeamento do CORA", "Como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie e demais sistemas."],
+    ["integracoes.projetos", "Projetos", "Projetos da Wainer com fases, tarefas, prazos e responsáveis."]]
+};
+
+/* ---------- permissões ---------- */
+let EU = null;
+const euPronto = (async () => { try{ EU = await P.eu(); }catch(_){} return EU; })();
+const perms = () => (EU && EU.ativo && EU.permissoes) || [];
+const setoresComTour = () => P.setoresVisiveis(perms()).filter(s => TELAS[s.id] && P.paginasVisiveis(perms(), s).some(p => TELAS[s.id].some(x => x[0] === p.id)));
+
+function passos(id){
+  if(id === "portal") return PORTAL.filter(s => !s.perm || P.tem(perms(), s.perm)).map(s => Object.assign({pag: ""}, s));
+  const S = P.SETORES.find(s => s.id === id); if(!S) return [];
+  const vis = P.paginasVisiveis(perms(), S);
+  const l = [
+    {pag: "#" + id, t: S.nome, d: S.desc + " Vamos ver onde fica cada coisa."},
+    {pag: "#" + id, sel: "#home-main .atalhos", t: "Telas do setor", d: "Cada cartão abre uma tela do setor. As mesmas telas ficam no menu."},
+    {pag: "#" + id, sel: "#nav", menu: 1, t: "Menu do setor", d: "Dentro de um setor, o menu mostra só as telas dele. **Todos os setores** volta para o início."},
+    S.visoes ? {pag: "#" + id, sel: ".setor-visao", opc: 1, t: "Visões", d: "Este setor tem visões diferentes. Troque aqui; o portal lembra neste aparelho."} : null,
+    {pag: "#" + id, sel: "#ferr-sec", opc: 1, t: "Ferramentas do setor", d: "Links para os sistemas de fora que o setor usa. Também aparecem no menu."}
+  ].filter(Boolean);
+  (TELAS[id] || []).forEach(([pid, nome, d]) => {
+    const p = vis.find(x => x.id === pid); if(!p) return;
+    l.push({pag: p.href, sel: ITEM_ATUAL, menu: 1, t: nome, d: d, espera: 600});
+    l.push({pag: p.href, sel: SUBMENU, menu: 1, opc: 1, t: "Abas de " + nome, d: "As partes desta tela ficam neste submenu. Clique para trocar de aba."});
+  });
+  const man = vis.find(p => p.ajuda);
+  const ultima = l[l.length - 1].pag;
+  if(man) l.push({pag: ultima, sel: '#shell-nav a[href$="' + man.href + '"], #nav a[href$="' + man.href + '"], .psb-pags a[href$="' + man.href + '"]', menu: 1, t: "Manual e dúvidas", d: "Ficou com dúvida? Aqui tem passo a passo, perguntas frequentes e o manual completo do setor."});
+  l.push({pag: ultima, fim: 1, t: "Tour concluído: " + S.nome, d: "Você pode refazer este tour pelo botão **Tour** na página do setor ou pela busca."});
+  return l;
+}
+
+/* ---------- navegação entre páginas ---------- */
+const alvoUrl = pag => new URL(pag || "", ROOT);
+const caminho = u => (u.pathname.replace(/index\.html$/, "") + u.search);
+function naPagina(pag){
+  const u = alvoUrl(pag), aqui = new URL(location.href);
+  if(caminho(u) !== caminho(aqui)) return "outra";
+  const h = u.hash.replace(/^#\/?/, ""), ha = aqui.hash.replace(/^#\/?/, "");
+  if(pag === "" && ha && !/^type=/.test(ha)) return "hash";
+  if(h && ha.split("/")[0] !== h.split("/")[0] && ha !== h) return "hash";
+  return "ok";
+}
+
+/* ---------- desenho ---------- */
+const CSS = `
+.ptt-bloq{position:fixed;inset:0;z-index:2147483000;background:transparent}
+.ptt-luz{position:fixed;z-index:2147483001;border-radius:12px;pointer-events:none;box-shadow:0 0 0 4px #ffd166,0 0 0 9999px rgba(4,22,28,.62);transition:left .28s cubic-bezier(.2,.8,.2,1),top .28s cubic-bezier(.2,.8,.2,1),width .28s,height .28s}
+.ptt-luz::after{content:"";position:absolute;inset:-4px;border-radius:14px;border:3px solid #ffd166;animation:ptt-pulso 1.6s ease-out infinite}
+.ptt-luz.vazia{box-shadow:0 0 0 9999px rgba(4,22,28,.62);width:0!important;height:0!important}.ptt-luz.vazia::after{display:none}
+@keyframes ptt-pulso{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.12)}}
+.ptt-seta{position:fixed;z-index:2147483002;width:54px;height:54px;color:#ffd166;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+.ptt-seta svg{width:100%;height:100%;animation:ptt-quica .9s ease-in-out infinite alternate}
+@keyframes ptt-quica{from{transform:translateX(-7px)}to{transform:translateX(3px)}}
+.ptt-card{position:fixed;z-index:2147483003;width:min(340px,calc(100vw - 24px));background:var(--superficie,#fff);color:var(--texto,#073f3e);border-radius:18px;padding:16px 16px 14px;box-shadow:0 24px 60px -12px rgba(0,0,0,.55);font:inherit;font-family:var(--corpo,system-ui,sans-serif);transition:left .28s cubic-bezier(.2,.8,.2,1),top .28s cubic-bezier(.2,.8,.2,1)}
+.ptt-card .ptt-k{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--texto-suave,#5b6f6e);margin-bottom:6px}
+.ptt-card .ptt-k i{flex:1;height:5px;border-radius:9px;background:var(--superficie-2,#eef1ef);overflow:hidden}.ptt-card .ptt-k i b{display:block;height:100%;background:var(--marca,#21776a);border-radius:9px;transition:width .3s}
+.ptt-card h3{margin:2px 0 6px;font-size:17px;line-height:1.25;font-family:var(--display,inherit)}
+.ptt-card p{margin:0;font-size:14px;line-height:1.5}
+.ptt-pe{display:flex;align-items:center;gap:8px;margin-top:14px}
+.ptt-pe .ptt-pular{margin-right:auto;background:none;border:0;padding:6px 2px;color:var(--texto-suave,#5b6f6e);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+.ptt-pe button.b{font:inherit;font-weight:700;font-size:14px;padding:8px 14px;border-radius:11px;border:1px solid var(--linha,#d9e0dd);background:var(--superficie,#fff);color:inherit;cursor:pointer}
+.ptt-pe button.b.p{background:var(--marca,#21776a);border-color:var(--marca,#21776a);color:#fff}
+.ptt-acoes{display:grid;gap:6px;margin-top:12px}
+.ptt-acoes button{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-weight:700;font-size:14px;padding:9px 12px;border-radius:12px;border:1px solid var(--linha,#d9e0dd);background:var(--superficie-2,#f4f6f5);color:inherit;cursor:pointer}
+.ptt-acoes button svg{width:18px;height:18px;flex:none;color:var(--marca,#21776a)}
+.ptt-acoes button:hover{border-color:var(--marca,#21776a)}
+.ptt-convite{position:fixed;right:16px;bottom:16px;z-index:2147482990;width:min(320px,calc(100vw - 32px));background:var(--superficie,#fff);color:var(--texto,#073f3e);border:1px solid var(--linha,#d9e0dd);border-radius:18px;padding:14px;box-shadow:0 18px 50px -14px rgba(0,0,0,.45);animation:ptt-sobe .35s cubic-bezier(.2,.8,.2,1)}
+.ptt-convite b{display:block;font-size:15px;margin-bottom:4px}.ptt-convite p{margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--texto-suave,#5b6f6e)}
+.ptt-convite div{display:flex;gap:8px;justify-content:flex-end}
+@keyframes ptt-sobe{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.ptt-btn{display:inline-flex;align-items:center;gap:7px}
+@media (prefers-reduced-motion: reduce){.ptt-luz,.ptt-card{transition:none}.ptt-luz::after,.ptt-seta svg{animation:none}}
+`;
+function css(){ if(document.getElementById("ptt-css")) return; const s = document.createElement("style"); s.id = "ptt-css"; s.textContent = CSS; document.head.appendChild(s); }
+const SETA = '<svg viewBox="0 0 48 48" fill="currentColor"><path d="M4 20h24V8l18 16-18 16V28H4z" stroke="rgba(0,0,0,.35)" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+
+let T = null; // {id, l, i, els, abriuMenu}
+function visivel(el){ if(!el) return false; const r = el.getBoundingClientRect(); if(r.width < 4 || r.height < 4) return false; const st = getComputedStyle(el); return st.visibility !== "hidden" && st.display !== "none"; }
+function achar(sel){ for(const s of sel.split(/\s*,\s*(?![^\[]*\])/)){ let l; try{ l = document.querySelectorAll(s); }catch(_){ continue; } for(const el of l) if(visivel(el)) return el; } return null; }
+function esperar(sel, ms){ return new Promise(res => { const t0 = Date.now(); const f = () => { const el = achar(sel); if(el) return res(el); if(Date.now() - t0 > ms) return res(null); setTimeout(f, 150); }; f(); }); }
+function noMenu(el){ return !!(el && el.closest && el.closest(".side, #side, #shell-side, .rail")); }
+function abrirMenu(sim){
+  if(!estreito()) return;
+  if(sim){ document.body.classList.add("menu"); document.documentElement.classList.add("railopen"); T.abriuMenu = true; }
+  else if(T && T.abriuMenu){ document.body.classList.remove("menu"); document.documentElement.classList.remove("railopen"); T.abriuMenu = false; }
+}
+
+function montar(){
+  css();
+  if(T.els) return;
+  const bloq = document.createElement("div"); bloq.className = "ptt-bloq";
+  const luz = document.createElement("div"); luz.className = "ptt-luz vazia";
+  const seta = document.createElement("div"); seta.className = "ptt-seta"; seta.innerHTML = SETA; seta.hidden = true;
+  const card = document.createElement("div"); card.className = "ptt-card"; card.setAttribute("role", "dialog"); card.setAttribute("aria-live", "polite");
+  document.body.append(bloq, luz, seta, card);
+  T.els = {bloq, luz, seta, card};
+  bloq.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); });
+  card.addEventListener("click", e => {
+    e.stopPropagation();
+    const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.ptt === "prox") ir(T.i + 1);
+    else if(b.dataset.ptt === "volta") ir(T.i - 1);
+    else if(b.dataset.ptt === "pular" || b.dataset.ptt === "fim") fechar(true);
+    else if(b.dataset.tourSetor){ const id = b.dataset.tourSetor; fechar(true); iniciar(id); }
+  });
+  addEventListener("resize", posicionar); addEventListener("scroll", posicionar, true);
+  document.addEventListener("keydown", teclas, true);
+}
+function teclas(e){
+  if(!T || !T.els) return;
+  if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); fechar(true); }
+  else if(e.key === "ArrowRight" || e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); ir(T.i + 1); }
+  else if(e.key === "ArrowLeft"){ e.preventDefault(); e.stopPropagation(); ir(T.i - 1); }
+}
+function fechar(feito){
+  if(!T) return;
+  if(feito) lsSet(FEITO(T.id), "1");
+  abrirMenu(false);
+  if(T.els) Object.values(T.els).forEach(x => x.remove());
+  removeEventListener("resize", posicionar); removeEventListener("scroll", posicionar, true); document.removeEventListener("keydown", teclas, true);
+  T = null; ssSet(null);
+}
+
+async function ir(i){
+  if(!T) return;
+  if(i >= T.l.length){ fechar(true); return; }
+  if(i < 0) i = 0;
+  const dir = i >= T.i ? 1 : -1;
+  T.i = i; const s = T.l[i];
+  const onde = naPagina(s.pag);
+  if(onde === "outra"){ ssSet({id: T.id, i, ts: Date.now()}); abrirMenu(false); location.href = alvoUrl(s.pag).href; return; }
+  if(onde === "hash"){ const u = alvoUrl(s.pag); if(location.hash !== u.hash){ location.hash = u.hash || ""; if(!u.hash) history.replaceState(null, "", location.pathname + location.search); } }
+  ssSet({id: T.id, i, ts: Date.now()});
+  montar();
+  const meu = T.i;
+  T.alvo = null; pintar(s, true);
+  if(s.sel){
+    if(s.menu) abrirMenu(true); else abrirMenu(false);
+    if(s.espera) await new Promise(r => setTimeout(r, s.espera));
+    const el = await esperar(s.sel, s.opc ? 2500 : 7000);
+    if(!T || T.i !== meu) return;
+    if(!el && s.opc){ ir(i + dir); return; }
+    T.alvo = el;
+    if(el){ if(!noMenu(el) || estreito()) el.scrollIntoView({block: "center", inline: "nearest", behavior: "auto"}); else el.scrollIntoView({block: "nearest"}); }
+  } else abrirMenu(false);
+  pintar(s, false);
+}
+
+function pintar(s, carregando){
+  const {card} = T.els, n = T.l.length, k = T.i + 1;
+  const acoes = s.fim && T.id === "portal" ? setoresComTour().map(x => '<button type="button" data-tour-setor="' + esc(x.id) + '">' + P.icon(x.id) + 'Setor ' + esc(x.nome) + '</button>').join("") : "";
+  card.innerHTML = '<div class="ptt-k"><span>' + k + ' de ' + n + '</span><i><b style="width:' + Math.round(k / n * 100) + '%"></b></i></div>'
+    + '<h3>' + esc(s.t) + '</h3><p>' + (carregando && s.sel ? 'Procurando na tela…' : md(s.d)) + '</p>'
+    + (acoes ? '<div class="ptt-acoes">' + acoes + '</div>' : '')
+    + '<div class="ptt-pe">' + (s.fim ? '' : '<button type="button" class="ptt-pular" data-ptt="pular">Pular tour</button>')
+    + (T.i > 0 ? '<button type="button" class="b" data-ptt="volta">Voltar</button>' : (s.fim ? '' : ''))
+    + (s.fim ? '<button type="button" class="b p" data-ptt="fim" style="margin-left:auto">Concluir</button>' : '<button type="button" class="b p" data-ptt="prox">' + (k === n - 1 && T.l[n - 1].fim ? 'Próximo' : 'Próximo') + '</button>') + '</div>';
+  if(!carregando){ const b = card.querySelector('[data-ptt="prox"],[data-ptt="fim"]'); if(b) try{ b.focus({preventScroll: true}); }catch(_){} }
+  posicionar();
+}
+
+function posicionar(){
+  if(!T || !T.els) return;
+  const {luz, seta, card} = T.els, el = T.alvo, vw = innerWidth, vh = innerHeight, G = 64, M = 12;
+  const cw = card.offsetWidth, ch = card.offsetHeight;
+  if(!el || !visivel(el)){
+    luz.classList.add("vazia"); luz.style.left = vw / 2 + "px"; luz.style.top = vh / 2 + "px"; seta.hidden = true;
+    card.style.left = Math.max(M, (vw - cw) / 2) + "px"; card.style.top = Math.max(M, (vh - ch) / 2) + "px"; return;
+  }
+  const r0 = el.getBoundingClientRect(), pad = 6;
+  const r = {left: Math.max(4, r0.left - pad), top: Math.max(4, r0.top - pad), right: Math.min(vw - 4, r0.right + pad), bottom: Math.min(vh - 4, r0.bottom + pad)};
+  r.w = r.right - r.left; r.h = r.bottom - r.top;
+  luz.classList.remove("vazia"); Object.assign(luz.style, {left: r.left + "px", top: r.top + "px", width: r.w + "px", height: r.h + "px"});
+  const cabe = {
+    dir: vw - r.right >= cw + G + M, esq: r.left >= cw + G + M,
+    baixo: vh - r.bottom >= ch + G + M, cima: r.top >= ch + G + M
+  };
+  const ordem = noMenu(el) && !estreito() ? ["dir", "baixo", "cima", "esq"] : ["baixo", "cima", "dir", "esq"];
+  const lado = ordem.find(x => cabe[x]);
+  const cl = (v, a, b) => Math.min(Math.max(v, a), b);
+  let x, y, sx, sy, rot;
+  if(lado === "dir" || lado === "esq"){
+    y = cl(r.top + r.h / 2 - ch / 2, M, vh - ch - M);
+    x = lado === "dir" ? r.right + G : r.left - G - cw;
+    sy = cl(r.top + r.h / 2, M + 27, vh - M - 27) - 27; sx = lado === "dir" ? r.right + 6 : r.left - 60; rot = lado === "dir" ? 180 : 0;
+  } else if(lado === "baixo" || lado === "cima"){
+    x = cl(r.left + r.w / 2 - cw / 2, M, vw - cw - M);
+    y = lado === "baixo" ? r.bottom + G : r.top - G - ch;
+    sx = cl(r.left + r.w / 2, M + 27, vw - M - 27) - 27; sy = lado === "baixo" ? r.bottom + 6 : r.top - 60; rot = lado === "baixo" ? 270 : 90;
+  } else {
+    // alvo grande: cartão por cima, no canto de baixo, e a seta apontando para cima, para dentro do destaque
+    x = cl(r.left + r.w / 2 - cw / 2, M, vw - cw - M); y = vh - ch - M;
+    sx = cl(r.left + r.w / 2, M + 27, vw - M - 27) - 27; sy = Math.max(r.top + 10, y - 62); rot = 270;
+  }
+  card.style.left = x + "px"; card.style.top = y + "px";
+  seta.hidden = false; seta.style.left = sx + "px"; seta.style.top = sy + "px"; seta.style.transform = "rotate(" + rot + "deg)";
+}
+
+/* ---------- API ---------- */
+async function iniciar(id, i){
+  await euPronto;
+  convite(null);
+  if(T) fechar(false);
+  const l = passos(id); if(!l.length) return;
+  T = {id, l, i: -1, els: null};
+  ir(i || 0);
+}
+function disponiveis(){ return [{id: "portal", nome: "Portal Wainer"}].concat(setoresComTour().map(s => ({id: s.id, nome: s.nome}))); }
+
+/* convite discreto para o tour do setor, na primeira visita a cada setor */
+function convite(setor){
+  const v = document.querySelector(".ptt-convite"); if(v) v.remove();
+  if(!setor) return;
+  css();
+  const d = document.createElement("div"); d.className = "ptt-convite";
+  d.innerHTML = '<b>Primeira vez no setor ' + esc(setor.nome) + '?</b><p>Faça um tour rápido pelas telas principais, com setas mostrando onde fica cada coisa.</p><div><button type="button" class="b" data-n>Agora não</button><button type="button" class="b p" data-s>Fazer o tour</button></div>';
+  d.querySelectorAll("button").forEach(b => { b.style.cssText = "font:inherit;font-weight:700;font-size:13.5px;padding:7px 12px;border-radius:10px;cursor:pointer;border:1px solid var(--linha,#d9e0dd);" + (b.hasAttribute("data-s") ? "background:var(--marca,#21776a);border-color:var(--marca,#21776a);color:#fff" : "background:var(--superficie,#fff);color:inherit"); });
+  d.querySelector("[data-n]").onclick = () => { lsSet(FEITO(setor.id), "1"); d.remove(); };
+  d.querySelector("[data-s]").onclick = () => { d.remove(); iniciar(setor.id); };
+  document.body.appendChild(d);
+}
+
+/* botões [data-tour="id"] em qualquer página */
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-tour]"); if(!b || b.closest(".ptt-card")) return; e.preventDefault(); iniciar(b.dataset.tour); });
+
+/* busca rápida (Ctrl K) */
+if(P.busca && P.busca.fonte) P.busca.fonte({grupo: "Tour guiado", min: 1, buscar: q => {
+  q = String(q || "").toLowerCase();
+  return disponiveis().filter(t => !q || ("tour guiado manual primeiro acesso ajuda " + t.nome).toLowerCase().includes(q))
+    .map(t => ({t: t.id === "portal" ? "Tour do portal" : "Tour do setor " + t.nome, sub: "Mostra onde fica cada coisa, passo a passo", ic: "book", go: () => iniciar(t.id)}));
+}});
+
+/* retomar depois de trocar de página, abrir sozinho no primeiro acesso e convidar na primeira visita ao setor */
+(async () => {
+  await euPronto;
+  if(!EU || !perms().length) return;
+  const st = ssGet();
+  if(st && Date.now() - st.ts < 90000){
+    const l = passos(st.id), s = l[st.i];
+    if(s && naPagina(s.pag) !== "outra"){ T = {id: st.id, l, i: st.i, els: null}; ir(st.i); return; }
+    ssSet(null);
+  }
+  const ehRaiz = caminho(new URL(location.href)) === caminho(ROOT);
+  if(!ehRaiz) return;
+  let feitoHash = null; // hash já tratado (null = nada ainda)
+  const olhar = () => {
+    if(T || !document.getElementById("home-main") || (document.getElementById("v-home") || {}).hidden) return false;
+    const h = location.hash.replace(/^#\/?/, "").split("/")[0];
+    if(/^type=/.test(h)) return false;
+    if(h === feitoHash) return true;
+    if(!h){
+      if(!document.querySelector("#home-main .hero")) return false;
+      feitoHash = h; convite(null);
+      if(!lsGet(FEITO("portal"))) iniciar("portal");
+      return true;
+    }
+    if(!document.querySelector("#home-main .atalhos, #home-main h1")) return false;
+    feitoHash = h;
+    const s = setoresComTour().find(x => x.id === h);
+    if(s && !lsGet(FEITO(s.id)) && lsGet(FEITO("portal"))) convite(s); else convite(null);
+    return true;
+  };
+  const vigiar = () => { const t0 = Date.now(); const f = () => { if(olhar() || Date.now() - t0 > 20000) return; setTimeout(f, 400); }; setTimeout(f, 500); };
+  addEventListener("hashchange", () => { if(!T) vigiar(); });
+  vigiar();
+})();
+
+window.PortalTour = {iniciar, disponiveis, fechar: () => fechar(false), passos};
+})();

@@ -123,6 +123,7 @@
 .aj-nav a:hover{color:var(--aj-ct)}
 .aj-fim>svg{color:var(--aj-ct)}
 .aj-vazio{padding:20px;text-align:center;color:var(--texto-suave)}
+.aj-tour{display:inline-flex;align-items:center;gap:7px;margin-top:12px}.aj-tour svg{width:17px;height:17px}
 /* manual completo (Financeiro): o conteúdo vem de financeiro/manuais.js */
 .aj-mbar{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
 .aj-mlead{flex:1 1 260px;margin:0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--aj-a) 14%,var(--superficie));font-size:14px;line-height:1.5}
@@ -157,7 +158,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612152300"></script>
-<script src="../portal.js?v=202612161530"></script>
+<script src="../portal.js?v=202612161615"></script>
 <script src="../financeiro/manuais.js?v=202612161300"></script>
 <script src="conteudo.js?v=202612161300"></script>
 <script>
@@ -190,7 +191,7 @@ function render(){
   const pags = P.paginasTodas(perms(), S).filter(p => !p.ajuda && p.href);
   const visoes = S.visoes || [];
   let h = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#' + esc(id) + '">' + esc(S.nome) + '</a><span>›</span><span>Manual e dúvidas</span></nav>'
-    + '<section class="aj-hero">' + P.icon(id) + '<div><h1>Manual · ' + esc(S.nome) + '</h1><p>' + md(A.intro) + '</p></div></section>'
+    + '<section class="aj-hero">' + P.icon(id) + '<div><h1>Manual · ' + esc(S.nome) + '</h1><p>' + md(A.intro) + '</p><button class="btn aj-tour" type="button" data-tour="' + esc(id) + '">' + P.icon("book") + 'Fazer o tour guiado do setor</button></div></section>'
     + '<nav class="aj-nav">' + [["comecar", "Por onde começar", "sparkle"], ["mapa", "O que tem aqui", "grid"], A.guias.length ? ["guias", "Passo a passo", "stairs"] : null, (A.completos || []).length ? ["completo", "Manual completo", "book"] : null, ["faq", "Perguntas frequentes", "chat"], A.manuais.length ? ["manuais", "Manuais completos", "book"] : null].filter(Boolean).map(([k, n, i]) => '<a href="#aj-' + k + '" data-ir="' + k + '">' + P.icon(i) + n + '</a>').join("") + '</nav>';
 
   h += '<h2 class="aj-sec" id="aj-comecar">' + P.icon("sparkle") + 'Por onde começar</h2><div class="aj-passos">'

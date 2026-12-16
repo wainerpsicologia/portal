@@ -675,3 +675,11 @@ else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, sub
 
 window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();
+
+/* tour guiado (manual de primeiro acesso): carregado em todas as páginas que usam o portal.js */
+(function(){
+  if(document.querySelector('script[src*="tour.js"]')) return;
+  const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612161615", me.src).href; s.defer = true;
+  (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
+})();
