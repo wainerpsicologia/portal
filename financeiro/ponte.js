@@ -46,9 +46,22 @@ const snapCol = docs => ({docs, size: docs.length, empty: !docs.length, forEach:
 const limpar = d => JSON.parse(JSON.stringify(d === undefined ? null : d));
 const autoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 
+/* Quem entra é decidido pelas permissões do portal (Configurações gerais): Financeiro › Caixa/Contas a Receber para usar
+   e "_admin" para administrar. A equipe própria dos painéis não é mais editada aqui; a pessoa logada é incluída na lista
+   de acesso do painel na hora da leitura, com o tipo que a permissão do portal dá. */
+const ACESSO = PAINEL === 'caixa' ? ['cashcfg', 'access'] : ['access', 'config'];
+function comigo(col, id, dados){
+  if(col !== ACESSO[0] || id !== ACESSO[1] || !pode || !meuEmail) return dados;
+  const d = Object.assign({}, dados || {}); const ps = (d.people || []).slice();
+  if(ps.some(p => p.uid === meuId || String(p.email || '').toLowerCase() === meuEmail)) return d;
+  ps.push(PAINEL === 'caixa' ? {key: 'portal', uid: meuId, name: meuNome, cargo: (eu && eu.cargo) || '', email: meuEmail, type: dono ? 'admin' : 'colab'}
+                             : {id: 'portal-' + meuEmail, uid: meuId, name: meuNome, email: meuEmail, role: dono ? 'admin' : 'equipe'});
+  d.people = ps; return d;
+}
 async function lerDoc(col, id){
   const {data, error} = await sb.from(T).select('dados,atualizado_em').eq('painel', PAINEL).eq('colecao', col).eq('id', id).maybeSingle();
   if(error) throw erro('permission_denied', error.message);
+  if(col === ACESSO[0] && id === ACESSO[1]){ await pronto.catch(() => null); return {dados: comigo(col, id, data && data.dados), atualizado_em: data && data.atualizado_em}; }
   return data;
 }
 async function lerCol(col){
@@ -59,6 +72,7 @@ async function lerCol(col){
     out = out.concat(data);
     if(data.length < 500) break; de += 500;
   }
+  if(col === ACESSO[0]){ await pronto.catch(() => null); if(!out.some(r => r.id === ACESSO[1])) out.push({id: ACESSO[1], dados: null}); out = out.map(r => r.id === ACESSO[1] ? {id: r.id, dados: comigo(col, r.id, r.dados)} : r); }
   return out.map(r => snapDoc(r.id, r.dados));
 }
 async function assinatura(col){
@@ -143,6 +157,15 @@ function colRef(col){
 }
 const partes = path => { const i = path.indexOf('/'); return [path.slice(0, i), path.slice(i + 1)]; };
 const db = { doc(path){ const [c, i] = partes(path); return docRef(c, i); }, collection: colRef };
+
+/* ---------- a equipe é gerida em Configurações gerais ---------- */
+document.addEventListener('DOMContentLoaded', () => pronto.then(() => {
+  const sec = PAINEL === 'caixa' ? document.getElementById('fold-team') : (document.getElementById('acc-list') || {}).closest && document.getElementById('acc-list').closest('section');
+  if(!sec) return;
+  const aviso = document.createElement('section'); aviso.className = sec.className.replace(/\bfbox\b/, ''); aviso.style.cssText = 'display:flex;gap:14px;align-items:center;flex-wrap:wrap';
+  aviso.innerHTML = '<div style="flex:1 1 260px"><h3 style="margin:0 0 4px;font-size:16px">Quem acessa este painel</h3><p class="help" style="margin:0">A equipe e os acessos são definidos em <b>Configurações gerais</b> do portal: a permissão <b>Financeiro › ' + (PAINEL === 'caixa' ? 'Caixa Wainer' : 'Contas a Receber') + '</b> dá acesso, e a permissão de administrador do painel libera as configurações.</p></div>' + (P.tem(perms, 'config') ? '<a class="btn primary" href="../../config/">Abrir Configurações gerais</a>' : '');
+  sec.style.display = 'none'; sec.before(aviso); // fica escondida (o código do painel ainda usa os campos dela)
+}).catch(() => {}));
 
 /* ---------- pessoa ---------- */
 const nomesPortal = {};
