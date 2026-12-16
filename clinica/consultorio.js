@@ -124,30 +124,46 @@ async function pacientes(el, p){
   const f = filtros.find(x => x[0] === PF.f) || filtros[0], q = CL.norm(PF.q);
   const vis = l.filter(f[2]).filter(x => !q || CL.norm(x.nome).includes(q) || String(x.id).toLowerCase().includes(q));
   let h = cabecalho(p, "pacientes", await carregarPrefs(p.id))
-    + '<p class="hint">Pacientes que estão no seu nome no cadastro ou que já atenderam com você. Clique no nome para ver o histórico.</p>'
+    + '<p class="hint">Pacientes que estão no seu nome no cadastro ou que já atenderam com você. Toque no paciente para ver os detalhes.</p>'
     + '<div class="bar"><input type="search" id="mc-pac-q" placeholder="Buscar paciente" value="' + esc(PF.q) + '"></div>'
     + '<div class="chips">' + filtros.map(([k, n, fn]) => '<button type="button" class="chip" data-mc-pf="' + k + '" aria-pressed="' + (k === f[0]) + '">' + n + ' <em>' + l.filter(fn).length + '</em></button>').join("") + '</div>'
-    + CL.tabela([["Paciente", x => '<button type="button" class="lk" data-mc-pac="' + esc(x.id) + '"><b>' + esc(x.nome) + '</b></button><br><small>' + esc([x.servico, x.referencia ? "" : "atendido por você"].filter(Boolean).join(" · ") || x.id) + '</small>'],
-      ["Situação", x => '<span class="pill' + (x.status === "Ativo" ? " v" : "") + '">' + esc(x.status || "—") + '</span>'],
-      ["Próxima sessão", x => x.proxima ? '<b>' + esc(quando(x.proxima)) + '</b> ' + hm(x.proxima_hora) : '<span class="suave">—</span>'],
-      ["Última sessão", x => x.ultima ? CL.fd(x.ultima) : "—"],
-      ["Sessões em 12 meses", x => x.realizadas_12m, 1], ["Faltas", x => x.faltas_12m ? '<b class="mau-t">' + x.faltas_12m + '</b>' : "0", 1],
-      ["", x => x.fone ? '<a class="mc-zap" target="_blank" rel="noopener" href="https://wa.me/' + CL.tel(x.fone) + '" title="WhatsApp">' + ic("zap") + '</a>' : '']], vis.slice(0, 400), "Nenhum paciente neste filtro.");
+    + (vis.length ? '<ul class="mc-pacs">' + vis.slice(0, 400).map(cartaoPac).join("") + '</ul>' + (vis.length > 400 ? '<p class="hint">Mostrando 400 de ' + vis.length + '. Use a busca.</p>' : '') : '<div class="vazio">Nenhum paciente neste filtro.</div>');
   el.innerHTML = h;
+}
+const iniciais = n => { const p = String(n || "?").trim().split(/\s+/); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); };
+function cartaoPac(x){
+  const prox = x.proxima ? '<span class="mc-pc-prox">' + ic("cal") + esc(quando(x.proxima)) + (x.proxima_hora ? ' · ' + hm(x.proxima_hora) : '') + '</span>' : '';
+  return '<li><button type="button" class="mc-pc" data-mc-pac="' + esc(x.id) + '"><span class="mc-pc-av' + (x.status === "Ativo" ? "" : " off") + '">' + esc(iniciais(x.nome)) + '</span>'
+    + '<span class="mc-pc-t"><b>' + esc(x.nome) + '</b><small>' + esc([x.servico, x.referencia ? "" : "atendido por você"].filter(Boolean).join(" · ") || "—") + '</small>'
+    + '<span class="mc-pc-m">' + (x.status !== "Ativo" ? '<span class="pill">' + esc(x.status || "—") + '</span>' : '') + prox
+    + '<span>' + (x.ultima ? 'última ' + CL.fdc(x.ultima) + (x.ultima.slice(0, 4) !== CL.hoje().slice(0, 4) ? "/" + x.ultima.slice(2, 4) : "") : 'sem sessão realizada') + '</span>'
+    + '<span>' + x.realizadas_12m + ' em 12m</span>' + (x.faltas_12m ? '<span class="mau-t">' + x.faltas_12m + ' falta(s)</span>' : '') + '</span></span>'
+    + ic("seta") + '</button>' + (x.fone ? '<a class="mc-zap" target="_blank" rel="noopener" href="https://wa.me/' + CL.tel(x.fone) + '" title="WhatsApp" aria-label="WhatsApp de ' + esc(primeiro(x.nome)) + '">' + ic("zap") + '</a>' : '') + '</li>';
 }
 async function fichaPac(id){
   const p = alvo(); if(!p) return;
-  const [pa, ss] = await Promise.all([sb.from("clin_pacientes").select("id,nome,status,whatsapp,telefone,email,nascimento,responsavel,tel_responsavel,cadastro").eq("id", id).maybeSingle(),
-    sb.from("clin_sessoes").select("id,data,inicio,status,modalidade,servico_id,obs").eq("paciente_id", id).eq("profissional_id", p.id).order("data", {ascending: false}).limit(60)]);
-  const x = pa.data || {nome: id}, l = ss.data || [], fone = x.whatsapp || x.telefone;
-  const idade = x.nascimento ? Math.floor((Date.now() - CL.dt(x.nascimento)) / 3.15576e10) : null;
-  const cont = st => l.filter(s => s.status === st).length;
-  CL.abrir('<div class="pac-cab"><span class="pac-av">' + esc(primeiro(x.nome).charAt(0)) + '</span><div class="pac-tit"><h2>' + esc(x.nome) + '</h2><div class="pac-tags"><span class="pill' + (x.status === "Ativo" ? " v" : "") + '">' + esc(x.status || "—") + '</span>' + (idade !== null ? '<span class="pill">' + idade + ' anos</span>' : '') + '<span class="pac-id">' + esc(x.id || id) + (x.cadastro ? " · desde " + CL.fd(x.cadastro) : "") + '</span></div></div></div>'
-    + '<div class="pac-acoes">' + (fone ? '<a class="pac-acao" target="_blank" rel="noopener" href="https://wa.me/' + CL.tel(fone) + '">' + ic("zap") + '<span><b>WhatsApp</b><small>' + esc(fone) + '</small></span></a>' : '')
-    + (x.responsavel ? '<span class="pac-acao">' + ic("pac") + '<span><b>Responsável</b><small>' + esc(x.responsavel + (x.tel_responsavel ? " · " + x.tel_responsavel : "")) + '</small></span></span>' : '') + '</div>'
-    + CL.kpis([{n: "Realizadas", v: cont("Realizado")}, {n: "Faltas sem aviso", v: cont("Falta sem aviso"), tom: cont("Falta sem aviso") ? "mau" : ""}, {n: "Desmarcadas", v: cont("Desmarcado")}])
-    + '<h3 class="sec2">Sessões com você</h3>' + CL.tabela([["Data", s => CL.fd(s.data) + ' ' + hm(s.inicio)], ["Serviço", s => esc(CL.serv(s.servico_id).nome)], ["", s => s.modalidade === "Online" ? "online" : "presencial"], ["Situação", s => CL.chip(s.status)]], l, "Nenhuma sessão com você ainda.")
-    + '<div class="acoes"><button type="button" class="btn ghost" data-fechar>Fechar</button></div>');
+  CL.abrir('<p class="hint">Carregando…</p>');
+  try{
+    const [pa, ss] = await Promise.all([sb.from("clin_pacientes").select("id,nome,status,whatsapp,telefone,email,nascimento,responsavel,tel_responsavel,cadastro,cidade,uf,profissional_ref").eq("id", id).maybeSingle(),
+      sb.from("clin_sessoes").select("id,data,inicio,fim,status,modalidade,servico_id,sala_id,confirmacao").eq("paciente_id", id).eq("profissional_id", p.id).order("data", {ascending: false}).order("inicio", {ascending: false}).limit(120)]);
+    if(pa.error) throw pa.error; if(ss.error) throw ss.error;
+    const x = pa.data || {nome: id}, l = ss.data || [], fone = x.whatsapp || x.telefone, hoje = CL.hoje();
+    const idade = x.nascimento ? Math.floor((Date.now() - CL.dt(x.nascimento)) / 3.15576e10) : null;
+    const cont = st => l.filter(s => s.status === st).length;
+    const futuras = l.filter(s => s.data >= hoje && ["Agendado", "Confirmado"].includes(s.status)).reverse(), passadas = l.filter(s => !futuras.includes(s));
+    const real = l.filter(s => s.status === "Realizado").map(s => s.data).sort();
+    const linha = s => '<li><button type="button" class="mc-ses" data-sessao="' + esc(s.id) + '"><time>' + CL.fdc(s.data) + '<small>' + hm(s.inicio) + '</small></time><span><b>' + esc(CL.serv(s.servico_id).nome) + '</b><small>' + (s.modalidade === "Online" ? ic("online") + 'online' : esc(s.sala_id ? CL.sala(s.sala_id).nome : "presencial")) + ' · ' + esc(CL.DIAS[CL.dt(s.data).getDay()].toLowerCase()) + (s.data.slice(0, 4) !== hoje.slice(0, 4) ? ' · ' + s.data.slice(0, 4) : '') + '</small></span>' + CL.chip(s.status) + '</button></li>';
+    const dado = (r, v) => v ? '<div><dt>' + r + '</dt><dd>' + v + '</dd></div>' : '';
+    CL.abrir('<div class="pac-cab"><span class="pac-av">' + esc(iniciais(x.nome)) + '</span><div class="pac-tit"><h2>' + esc(x.nome) + '</h2><div class="pac-tags"><span class="pill' + (x.status === "Ativo" ? " v" : "") + '">' + esc(x.status || "—") + '</span>' + (idade !== null ? '<span class="pill">' + idade + ' anos</span>' : '') + (x.profissional_ref && x.profissional_ref !== p.id ? '<span class="pill">referência: ' + esc(CL.curto(CL.pro(x.profissional_ref).nome)) + '</span>' : '') + '</div></div></div>'
+      + '<div class="pac-acoes">' + (fone ? '<a class="pac-acao" target="_blank" rel="noopener" href="https://wa.me/' + CL.tel(fone) + '">' + ic("zap") + '<span><b>WhatsApp</b><small>' + esc(fone) + '</small></span></a>' : '')
+      + (x.email ? '<a class="pac-acao" href="mailto:' + esc(x.email) + '">' + CL.ic("mail") + '<span><b>E-mail</b><small>' + esc(x.email) + '</small></span></a>' : '')
+      + (x.tel_responsavel ? '<a class="pac-acao" target="_blank" rel="noopener" href="https://wa.me/' + CL.tel(x.tel_responsavel) + '">' + ic("pac") + '<span><b>Responsável</b><small>' + esc((x.responsavel || "") + " · " + x.tel_responsavel) + '</small></span></a>' : '') + '</div>'
+      + '<div class="mc-pk">' + [["Realizadas", cont("Realizado"), ""], ["Faltas sem aviso", cont("Falta sem aviso"), cont("Falta sem aviso") ? "mau-t" : ""], ["Faltas justificadas", cont("Falta justificada"), ""], ["Desmarcadas", cont("Desmarcado"), ""]].map(([n, v, c]) => '<div><b class="' + c + '">' + v + '</b><span>' + n + '</span></div>').join("") + '</div>'
+      + '<dl class="mc-dl">' + dado("Nascimento", x.nascimento ? CL.fd(x.nascimento) : "") + dado("Cidade", esc([x.cidade, x.uf].filter(Boolean).join(" / "))) + dado("Primeira sessão com você", real.length ? CL.fd(real[0]) : "") + dado("Última realizada", real.length ? CL.fd(real[real.length - 1]) : "") + dado("Cadastro na clínica", x.cadastro ? CL.fd(x.cadastro) : "") + dado("Código", esc(x.id || id)) + '</dl>'
+      + '<h3 class="sec2">' + ic("cal") + ' Próximas sessões</h3>' + (futuras.length ? '<ol class="mc-linha">' + futuras.map(linha).join("") + '</ol>' : '<div class="vazio">Nenhuma sessão marcada.</div>')
+      + '<h3 class="sec2">' + ic("hora") + ' Histórico com você</h3>' + (passadas.length ? '<ol class="mc-linha">' + passadas.map(linha).join("") + '</ol>' : '<div class="vazio">Nenhuma sessão anterior.</div>')
+      + '<div class="acoes">' + (CL.pode.verPaciente ? '<button type="button" class="btn" data-mc-ficha-completa="' + esc(x.id || id) + '">Ficha completa do paciente</button>' : '') + '<button type="button" class="btn ghost" data-fechar>Fechar</button></div>');
+  }catch(err){ CL.abrir('<h2>Não consegui abrir o paciente</h2><p class="hint">' + esc(CL.erro(err)) + '</p><div class="acoes"><button type="button" class="btn ghost" data-fechar>Fechar</button></div>'); }
 }
 
 /* ---------- horários e vagas ---------- */
@@ -229,6 +245,7 @@ document.addEventListener("click", async e => {
   const vf = t.closest("[data-mc-vaga-f]"); if(vf){ const f = $("mc-vagas"); f.aceita_novos.value = vf.dataset.mcVagaF; f.querySelectorAll("[data-mc-vaga-f]").forEach(b => b.setAttribute("aria-pressed", b === vf)); return; }
   const pf = t.closest("[data-mc-pf]"); if(pf){ PF.f = pf.dataset.mcPf; CL.render(); return; }
   const pc = t.closest("[data-mc-pac]"); if(pc){ fichaPac(pc.dataset.mcPac); return; }
+  const fc = t.closest("[data-mc-ficha-completa]"); if(fc){ CL.fichaPaciente(fc.dataset.mcFichaCompleta); return; }
   const gc = t.closest("[data-mc-gcon]"); if(gc){ const on = gc.dataset.mcGcon === "true"; const em = $("mc-gmail") ? $("mc-gmail").value.trim() : "";
     if(em && !/@wainerpsicologia\.com\.br$/i.test(em)){ alert("Use uma conta @wainerpsicologia.com.br."); return; }
     if(await salvarPrefs({google_conectado: on, google_email: em}, on ? "Google Agenda conectada" : "Google Agenda desconectada")){ if(on) sincronizar(true); CL.render(); } return; }
