@@ -229,6 +229,13 @@ tr.click{cursor:pointer} tr.click:hover td{background:var(--surface-2)}
 body.com-shell > .shell > .conteudo > header.top{display:block}
 .com-shell .top .brand,.com-shell .top .tabs,.com-shell .top a.ibtn,.com-shell .top #logout{display:none}
 .com-shell .top .top-in{justify-content:flex-end}
+/* dentro do portal: sem a faixa verde; só a situação dos dados e o botão de atualizar, discretos, no alto à direita */
+.com-shell .top{position:static;background:none;color:var(--muted)}
+.com-shell .top .top-in{padding:0 clamp(16px,3vw,36px);margin:0 auto -6px;max-width:1320px}
+.com-shell .top .top-tools{color:var(--muted);font-weight:600}
+.com-shell .top .ibtn{background:var(--surface);border:1px solid var(--line);color:var(--ink);width:34px;height:34px}
+.com-shell .top .ibtn:hover{border-color:var(--accent);color:var(--accent)}
+@media (max-width:760px){.com-shell .top .top-tools span{display:inline;font-size:11.5px}.com-shell .top .top-in{padding-top:10px}}
 </style>
 <link rel="stylesheet" href="../cores.css?v=202612152330">
 <link rel="stylesheet" href="../movel.css?v=202612141550">
@@ -332,6 +339,7 @@ const KEYS = Object.keys(SOURCES);
 const D = {}, ST = {};
 function load(k){
   if(ST[k] && ST[k].state === "loading") return ST[k].p;
+  if(ST[k] && ST[k].state === "ok") return Promise.resolve(D[k]); // já carregado: não busca de novo (o botão Atualizar limpa e recarrega)
   ST[k] = {state:"loading"};
   const p = SOURCES[k]().then(rows => { D[k] = rows; ST[k] = {state:"ok", at:Date.now()}; build(); render(); sync(); })
     .catch(e => { ST[k] = {state:"error", err:errInfo(e)}; render(); sync(); });
