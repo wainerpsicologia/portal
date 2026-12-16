@@ -76,10 +76,20 @@ const SETORES = [
     {id:"comercial.leads_alterar", nome:"Alterar a distribuição de leads", oculta:true,
      desc:"Permite mudar consultoras, pesos, regras, prazos e folgas da distribuição."}
   ]},
-  {id:"marketing", nome:"Marketing", desc:"Campanhas, redes sociais, RD e anúncios.", direto:"marketing.painel", paginas:[
-    {id:"marketing.painel", nome:"Painel de Marketing", href:"marketing/", icon:"marketing",
-     desc:"Leads, vendas por canal, Meta Ads, Instagram, disparos e relatório do mês."}
-
+  {id:"marketing", nome:"Marketing", desc:"Campanhas, redes sociais, RD e anúncios.", paginas:[
+    // as seções do Painel de Marketing viram páginas do menu, como nos outros setores; todas usam a permissão marketing.painel
+    {id:"marketing.painel", nome:"Resultados", grupo:"Visão geral", href:"marketing/#visao", icon:"chart", mktGrupo:"Resultados",
+     desc:"Visão geral, leads para o comercial e vendas do marketing."},
+    {id:"marketing.anuncios", perm:"marketing.painel", nome:"Anúncios", grupo:"Canais", href:"marketing/#meta", icon:"marketing", mktGrupo:"Anúncios",
+     desc:"Meta Ads, saldo e alertas, Google Ads e funil pago."},
+    {id:"marketing.redes", perm:"marketing.painel", nome:"Redes e sites", grupo:"Canais", href:"marketing/#instagram", icon:"link", mktGrupo:"Redes e sites",
+     desc:"Instagram, vendas do site e acessos aos sites."},
+    {id:"marketing.mensagens", perm:"marketing.painel", nome:"Mensagens", grupo:"Canais", href:"marketing/#disparos", icon:"chat", mktGrupo:"Mensagens",
+     desc:"Disparos de WhatsApp, manual de etiquetas e e-mail (RD)."},
+    {id:"marketing.operacao", perm:"marketing.painel", nome:"Operação", grupo:"Gestão", href:"marketing/#consultoras", icon:"grid", mktGrupo:"Operação",
+     desc:"Consultoras, atendimento por setor, inconsistências nos dados e produtos e turmas."},
+    {id:"marketing.relatorios", perm:"marketing.painel", nome:"Relatórios", grupo:"Gestão", href:"marketing/#mensal", icon:"note", mktGrupo:"Relatórios",
+     desc:"Relatório do mês, relatório por período e observações e aprendizados."}
   ]},
   {id:"educacional", nome:"Educacional", desc:"Turmas, alunos e acompanhamento acadêmico.", paginas:[
     {id:"educacional.academico", nome:"Painel Acadêmico", grupo:"Visão geral", href:"academico/", icon:"chart",
@@ -152,7 +162,7 @@ function tem(perms, key){
   return false;
 }
 function setoresVisiveis(perms){ return SETORES.filter(s => tem(perms, s.id) && s.paginas.some(p => !p.oculta)); }
-function paginasVisiveis(perms, setor){ return setor.paginas.filter(p => !p.oculta && tem(perms, p.id)); }
+function paginasVisiveis(perms, setor){ return setor.paginas.filter(p => !p.oculta && tem(perms, p.perm || p.id)); }
 
 /* rótulo legível de uma permissão */
 function rotulo(key){
@@ -233,7 +243,7 @@ function navSetorHtml(o){
   let gp = null;
   h += pags.map(p => { const at = p.id === o.pagina; let t = ''; if(p.grupo && p.grupo !== gp && pags.some(x => x.grupo && x.grupo !== p.grupo)){ gp = p.grupo; t = '<div class="nav-t pag-t">' + esc(p.grupo) + '</div>'; } return t + '<a href="' + base + p.href + '"' + (at ? ' aria-current="page"' : '') + '>' + icon(p.icon || "chart") + esc(p.nome) + '</a>' + (at ? subHtml() : ''); }).join("") || '<span class="vazio" style="padding:8px 10px;color:rgba(255,255,255,.6)">Ainda não há páginas neste setor.</span>';
   // ferramentas do setor (links de fora), preenchidas depois de ler portal_ferramentas
-  h += '<div class="ferr-nav" data-ferr-setor="' + esc(s.id) + '" data-ferr-base="' + esc(base) + '" data-ferr-edita="' + (tem(perms, s.id) || tem(perms, "config") ? 1 : 0) + '"></div>';
+  h += '<div class="ferr-nav" data-ferr-setor="' + esc(s.id) + '" data-ferr-base="' + esc(base) + '" data-ferr-edita="' + (["*", s.id, "config"].some(k => perms.includes(k)) ? 1 : 0) + '"></div>';
   setTimeout(ferrPintarNav, 0);
   return h;
 }

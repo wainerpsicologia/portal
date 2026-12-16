@@ -30,9 +30,10 @@ const pronto = (async () => {
   const montar = () => {
     if(document.body.classList.contains('com-shell')) return;
     const sub = typeof window.__subNav === 'function' ? window.__subNav() : [];
-    P.shell({base: '../', eu, setor: com ? 'comercial' : 'marketing', pagina: com ? 'comercial.leads' : 'marketing.painel', sub});
+    P.shell({base: '../', eu, setor: com ? 'comercial' : 'marketing', pagina: com ? 'comercial.leads' : (typeof window.__paginaAtual === 'function' ? window.__paginaAtual() : 'marketing.painel'), sub});
     const e = document.getElementById('eyebrow');
     if(e) e.innerHTML = '<a href="../">Início</a><span>›</span><a href="../#' + (com ? 'comercial' : 'marketing') + '">' + (com ? 'Comercial' : 'Marketing') + '</a><span>›</span><span>' + (com ? 'Controle do Bot' : 'Painel de Marketing') + '</span>';
+    window.__montarNavPortal = () => { if(!com && window.__paginaAtual) P.shellAtualizar({pagina: window.__paginaAtual()}); };
   };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();
   return eu;

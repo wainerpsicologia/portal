@@ -264,7 +264,7 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=202612152300"></script>
-<script src="portal.js?v=202612160110"></script>
+<script src="portal.js?v=202612160125"></script>
 <script>
 (function(){
 "use strict";
@@ -542,7 +542,7 @@ document.addEventListener("click", async e => {
 
 
 /* ---------- ferramentas do setor (portal_ferramentas): links para sistemas de fora ---------- */
-const ferrPodeEditar = id => P.tem(perms(), id) || P.tem(perms(), "config");
+const ferrPodeEditar = id => ["*", id, "config"].some(k => perms().includes(k));
 async function ferrSetor(setor, forcar){
   const box = $("ferr-lista"); if(!box) return;
   const l = (await P.ferramentasSetor(forcar)).filter(x => x.setor === setor.id), ed = ferrPodeEditar(setor.id);

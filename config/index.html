@@ -98,7 +98,7 @@ legend{font-size:13px;font-weight:700;color:var(--muted);padding:0 6px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612152300"></script>
-<script src="../portal.js?v=202612160110"></script>
+<script src="../portal.js?v=202612160125"></script>
 <script src="docs.js?v=202612151915"></script>
 <script>
 (function(){
@@ -123,7 +123,7 @@ function arvore(nome, sel){
   P.SETORES.forEach(s => {
     const sOn = all || sel.has(s.id);
     h += box(s.id, s.nome + " — setor inteiro", "", all, sOn);
-    s.paginas.forEach(p => { h += box(p.id, p.nome, "sub", all || sel.has(s.id), sOn || sel.has(p.id)); });
+    s.paginas.filter(p => !p.perm).forEach(p => { h += box(p.id, p.nome, "sub", all || sel.has(s.id), sOn || sel.has(p.id)); });
   });
   h += '<hr>' + box("config", P.CONFIG_PERM.nome + " (usuários e permissões)", "", all, all || sel.has("config"));
   return h + '</div>';
