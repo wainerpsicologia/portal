@@ -41,6 +41,7 @@ const PORTAL = [
   {sel: "[data-pt-tema]", opc: 1, acao: "Experimentar", fica: 1, t: "Claro ou escuro", d: "Troca o portal entre o modo claro e o escuro."},
   {sel: ".pt-instalar:not(.pt-tour)", menu: 1, opc: 1, acao: "Instalar agora", t: "Instale o app", d: "Ganhe um ícone na tela inicial do celular ou do computador e receba notificações."},
   {sel: '#nav a[href="config/"]', menu: 1, opc: 1, perm: "config", t: "Configurações gerais", d: "Usuários, grupos e permissões. Só para quem administra o portal."},
+  {perm: "educacional.alunos", t: "Score e níveis dos alunos", d: "Todo aluno tem um **nível da jornada** (1 a 6, até onde já chegou com a Wainer) e um **Score Wainer** (0 a 1000, como está agora). Veja na tela de Alunos onde encontrar e como ler.", irTour: ["educacional", "educacional.alunos"], irRotulo: "Ver na tela de Alunos"},
   {sel: ".pt-tour", menu: 1, opc: 1, t: "Tour guiado", d: "Em qualquer tela, clique aqui para ver de novo onde fica cada coisa."},
   {fim: 1, t: "Pronto!", d: "Cada setor tem um **tour** próprio e um **Manual e dúvidas** no menu. Quer conhecer as telas de um setor agora?"}
 ];
@@ -59,7 +60,10 @@ const TELAS = {
   educacional: [
     ["educacional.academico", "Painel Acadêmico", "Turmas de pós, formações e Wainer Play: ativos, movimentações do mês e evolução."],
     ["educacional.cora", "Turmas e cursos", "Painel de turmas, cursos, cronogramas, professores e produção."],
-    ["educacional.alunos", "Alunos", "Busque um aluno e abra a ficha completa: matrículas, score, nível e movimentações."],
+    ["educacional.alunos", "Alunos", "Busque um aluno e abra a ficha completa: matrículas, score, nível e movimentações.", [
+      {sel: "#main .pn-niv, main .pn-niv", tempo: 6000, t: "Níveis da jornada (1 a 6)", d: "O nível diz **até onde o aluno já chegou** com a Wainer, pelo produto mais avançado que comprou: 1 Primeiro contato · 2 Eventos · 3 Cursos online · 4 Em formação · 5 Especialista · 6 Premium (Formação em TE). As estrelas ★ a ★★★ contam quantos produtos daquele tipo. O nível nunca cai."},
+      {sel: "#main .pn-kpis .pn-k:nth-child(4), main .pn-kpis .pn-k:nth-child(4)", tempo: 2500, t: "Score Wainer (0 a 1000)", d: "Mostra **como o aluno está agora**, de 0 a 1000, juntando 4 pilares: **Adimplência**, **Engajamento** no Moodle, **Relacionamento** e **Estabilidade**. Os pesos mudam com o tipo de aluno (Pós, Formação ou EAD/Wainer Play). Faixas: 0–300 risco alto · 301–600 atenção · 601–800 bom · 801–1000 excelente. Na ficha de cada aluno, o selo **Score** abre a nota de cada pilar."},
+      {pag: "cora/#jornada", sel: "#main .jn-escada, main .jn-escada", tempo: 6000, t: "Página Níveis da jornada", d: "Cada nível com quantos alunos tem, os graus por estrela e o **próximo passo** para oferecer a quem está nele. Score e nível são recalculados toda madrugada."}]],
     ["educacional.calendario", "Calendário", "Aulas, lives, avaliações e práticas de todas as turmas, dia a dia."],
     ["educacional.acompanhamento", "Engajamento e certificação", "Engajamento no Moodle e quem já pode certificar."]],
   clinica: [
@@ -77,7 +81,8 @@ const TELAS = {
   diretoria: [
     ["diretoria.painel", "Painel da Diretoria", "Os principais números de vendas e do educacional em gráficos."],
     ["diretoria.vendas", "Vendas do mês", "O painel de vendas do Comercial, completo."],
-    ["diretoria.academico", "Painel Acadêmico", "O painel do Educacional: turmas, ativos e movimentações."]],
+    ["diretoria.academico", "Painel Acadêmico", "O painel do Educacional: turmas, ativos e movimentações."],
+    ["diretoria.score", "Score e níveis", "O manual completo de como o Score Wainer (0 a 1000) e o nível da jornada (1 a 6) de cada aluno são calculados."]],
   integracoes: [
     ["integracoes.mapa", "Mapa de integrações", "Os sistemas ligados ao n8n, os fluxos e os erros e pendências das automações."],
     ["integracoes.mapeamento", "Mapeamento do CORA", "Como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie e demais sistemas."],
@@ -101,10 +106,11 @@ function passos(id){
     S.visoes ? {pag: "#" + id, sel: ".setor-visao", opc: 1, t: "Visões", d: "Este setor tem visões diferentes. Troque aqui; o portal lembra neste aparelho."} : null,
     {pag: "#" + id, sel: "#ferr-sec", opc: 1, t: "Ferramentas do setor", d: "Links para os sistemas de fora que o setor usa. Também aparecem no menu."}
   ].filter(Boolean);
-  (TELAS[id] || []).forEach(([pid, nome, d]) => {
+  (TELAS[id] || []).forEach(([pid, nome, d, extras]) => {
     const p = vis.find(x => x.id === pid); if(!p) return;
-    l.push({pag: p.href, sel: ITEM_ATUAL, menu: 1, t: nome, d: d, espera: 600});
-    l.push({pag: p.href, sel: SUBMENU, menu: 1, opc: 1, t: "Abas de " + nome, d: "As partes desta tela ficam neste submenu. Clique para trocar de aba."});
+    l.push({pag: p.href, sel: ITEM_ATUAL, menu: 1, t: nome, d: d, espera: 600, tela: pid});
+    (extras || []).forEach(x => l.push(Object.assign({pag: p.href}, x)));
+    l.push({pag: (extras && extras.length && extras[extras.length - 1].pag) || p.href, sel: SUBMENU, menu: 1, opc: 1, t: "Abas de " + nome, d: "As partes desta tela ficam neste submenu. Clique para trocar de aba."});
   });
   const man = vis.find(p => p.ajuda);
   const ultima = l[l.length - 1].pag;
@@ -198,6 +204,7 @@ function montar(){
     else if(b.dataset.ptt === "volta") ir(T.i - 1);
     else if(b.dataset.ptt === "pular" || b.dataset.ptt === "fim") fechar(true);
     else if(b.dataset.ptt === "faz") fazer();
+    else if(b.dataset.ptt === "irtour"){ const [tid, tela] = T.l[T.i].irTour; lsSet(FEITO(T.id), "1"); fechar(true); const l = passos(tid), i = Math.max(0, l.findIndex(x => x.tela === tela)); iniciar(tid, i); }
     else if(b.dataset.tourSetor){ const id = b.dataset.tourSetor; fechar(true); iniciar(id); }
   });
   addEventListener("resize", posicionar); addEventListener("scroll", posicionar, true);
@@ -235,7 +242,7 @@ async function ir(i){
   if(s.sel){
     if(s.menu) abrirMenu(true); else abrirMenu(false);
     if(s.espera) await new Promise(r => setTimeout(r, s.espera));
-    const el = await esperar(s.sel, s.opc ? 2500 : 7000);
+    const el = await esperar(s.sel, s.tempo || (s.opc ? 2500 : 7000));
     if(!T || T.i !== meu) return;
     if(!el && s.opc){ ir(i + dir); return; }
     T.alvo = el;
@@ -250,6 +257,7 @@ function pintar(s, carregando){
   card.innerHTML = '<div class="ptt-k"><span>' + k + ' de ' + n + '</span><i><b style="width:' + Math.round(k / n * 100) + '%"></b></i></div>'
     + '<h3>' + esc(s.t) + '</h3><p>' + (carregando && s.sel ? 'Procurando na tela…' : md(s.d)) + '</p>'
     + (s.acao && !carregando && T.alvo ? '<button type="button" class="ptt-faz" data-ptt="faz">' + P.icon("seta") + esc(s.acao) + (s.fica ? '' : ' para mim') + '</button><span class="ptt-dica">Ou toque você mesmo no botão destacado.' + (s.fica ? '' : ' O tour continua quando você fechar.') + '</span>' : '')
+    + (s.irTour ? '<button type="button" class="ptt-faz" data-ptt="irtour">' + P.icon("seta") + esc(s.irRotulo || "Ver agora") + '</button><span class="ptt-dica">Depois você volta ao portal pelo Início.</span>' : '')
     + (acoes ? '<div class="ptt-acoes">' + acoes + '</div>' : '')
     + '<div class="ptt-pe">' + (s.fim ? '' : '<button type="button" class="ptt-pular" data-ptt="pular">Pular tour</button>')
     + (T.i > 0 ? '<button type="button" class="b" data-ptt="volta">Voltar</button>' : (s.fim ? '' : ''))
