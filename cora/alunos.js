@@ -1,5 +1,24 @@
 /* ---------- Gestão de alunos ---------- */
+/* panorama da base no topo de Alunos (RPC cora_panorama_alunos; níveis vêm da gravação noturna) */
+async function panoramaAlunos(){
+  if(D.panorama) return D.panorama;
+  const {data, error} = await sb.rpc("cora_panorama_alunos"); if(error) throw error;
+  return (D.panorama = data);
+}
+function panoramaHtml(p){
+  if(!p) return '';
+  const tot = (p.niveis || []).reduce((t, n) => t + n.qtd, 0) || 1, cores = ["", "var(--dado-outros)", "var(--dado-2)", "var(--dado-5)", "var(--dado-4)", "var(--dado-1)", "var(--dado-3)"];
+  const k = (ic, n, v, d, tom) => '<div class="pn-k' + (tom ? " " + tom : "") + '"><span class="pn-ic">' + P.icon(ic) + '</span><div><b>' + num(v) + '</b><span>' + esc(n) + '</span>' + (d ? '<small>' + d + '</small>' : '') + '</div></div>';
+  return '<section class="pn">'
+    + '<div class="pn-kpis">' + k("user", "Alunos cadastrados", p.cadastrados, num(p.com_matricula) + " com matrícula") + k("activity", "Alunos ativos", p.ativos, num(p.matriculas_ativas) + " matrículas ativas", "dest") + k("sparkle", "Novos no mês", p.novos_mes, "primeira matrícula neste mês") + k("gauge", "Score médio", p.score_medio, num((p.faixas || {})["Excelente"] || 0) + " excelentes · " + num((p.faixas || {})["Bom"] || 0) + " bons") + '</div>'
+    + '<div class="pn-niv"><div class="pn-cab"><h2 class="tit-ic">' + P.icon("stairs") + 'Alunos por nível da jornada</h2><a href="#jornada">Ver os níveis ›</a></div>'
+    + '<div class="pn-barra" role="img" aria-label="' + esc((p.niveis || []).map(n => "Nível " + n.nivel + ": " + n.qtd).join(", ")) + '">' + (p.niveis || []).map(n => '<i style="width:' + (n.qtd / tot * 100) + '%;background:' + cores[n.nivel] + '"></i>').join("") + '</div>'
+    + '<div class="pn-grade">' + (p.niveis || []).map(n => { const N = NIVEIS[n.nivel] || {nome: "Nível " + n.nivel, ic: "user"}; return '<a class="pn-n' + (n.nivel === 6 ? ' top' : '') + '" href="#jornada"><span class="pn-nic" style="--c:' + cores[n.nivel] + '">' + P.icon(N.ic) + '</span><span class="pn-nt"><small>Nível ' + n.nivel + '</small><b>' + esc(N.nome.replace("Premium · ", "")) + '</b></span><span class="pn-nq"><b>' + num(n.qtd) + '</b><small>' + (n.qtd / tot * 100).toFixed(1).replace(".", ",") + '% · ' + num(n.ativos) + ' ativos</small></span></a>'; }).join("") + '</div>'
+    + '<p class="hint">' + num(p.trilha) + ' alunos com a Trilha completa (Formação em TE + Pós). Níveis e score atualizados toda madrugada' + (p.calculado_em ? ', último cálculo em ' + new Date(p.calculado_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : '') + '.</p></div></section>';
+}
+
 async function telaBuscaAluno(m){
+  try{ m.innerHTML += panoramaHtml(await panoramaAlunos()); }catch(_){}
   m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Nome, CPF, e-mail, telefone ou ID do aluno" value="' + esc(st.q) + '" autofocus></div>';
   const vazio = (st.q || "").trim().length < 2;
   if(vazio){
