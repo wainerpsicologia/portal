@@ -1,11 +1,29 @@
 /* ---------- Gestão de alunos ---------- */
 async function telaBuscaAluno(m){
   m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Nome, CPF, e-mail, telefone ou ID do aluno" value="' + esc(st.q) + '" autofocus></div>';
-  if((st.q || "").trim().length < 2){ m.innerHTML += '<div class="vazio-grande"><b>Encontre um aluno</b><span>Digite pelo menos 2 letras do nome, ou o CPF, e-mail ou telefone. A busca ignora acentos.</span><span>Ao abrir o aluno você vê matrículas, movimentações, Moodle, documentação, financeiro e e-mails num lugar só.</span></div>'; return; }
-  const {data, error} = await sb.rpc("cora_buscar_alunos", {q: st.q}); if(error) throw error;
-  LISTA = data || []; ABRIR = a => fichaAluno(a.IDAluno);
-  m.innerHTML += '<p class="hint">' + (LISTA.length === 60 ? "Mostrando os primeiros 60 — refine a busca." : LISTA.length + " aluno(s) encontrado(s).") + '</p>'
-    + tabelaHtml([["Aluno", a => '<b>' + esc(a.NomeCompleto || "(sem nome)") + '</b><div class="hint">ID ' + esc(a.IDAluno) + '</div>'], ["CPF", a => esc(a.CPF || "")], ["E-mail", a => esc(a.Email || "")], ["Telefone", a => esc(a.telefone || "")], ["Cidade", a => esc([a.Cidade, a.Estado].filter(Boolean).join(" / "))], ["Matrículas", a => esc(a.matriculas || "—")]], LISTA);
+  const vazio = (st.q || "").trim().length < 2;
+  if(vazio){
+    // sem busca: os 20 alunos com matrícula mais recente
+    const {data: ult, error: e1} = await sb.from("matriculas").select('IDAluno,IDCurso,DataEntrada').not("DataEntrada", "is", null).lte("DataEntrada", iso(hoje)).order("DataEntrada", {ascending: false}).limit(80); if(e1) throw e1;
+    const ids = [...new Set((ult || []).map(x => x.IDAluno))].slice(0, 20);
+    const {data: al} = await sb.from("alunos").select('IDAluno,NomeCompleto,CPF,Email,Cidade,Estado').in("IDAluno", ids);
+    const ultima = {}; (ult || []).forEach(x => { if(!ultima[x.IDAluno]) ultima[x.IDAluno] = x; });
+    LISTA = ids.map(id => Object.assign({IDAluno: id}, (al || []).find(a => a.IDAluno === id) || {}, {ultima: ultima[id]}));
+  } else {
+    const {data, error} = await sb.rpc("cora_buscar_alunos", {q: st.q}); if(error) throw error;
+    LISTA = data || [];
+  }
+  ABRIR = a => fichaAluno(a.IDAluno);
+  // score e nível gravados toda madrugada
+  const ind = {}; if(LISTA.length){ const {data: c} = await sb.from("aluno_indicadores_cache").select("id_aluno,score,faixa,nivel,grau,trilha").in("id_aluno", LISTA.map(a => a.IDAluno)); (c || []).forEach(x => ind[x.id_aluno] = x); }
+  const tomF = f => /excel|bom/i.test(f || "") ? "v" : /aten/i.test(f || "") ? "a" : f ? "r" : "";
+  const colNivel = ["Nível", a => { const x = ind[a.IDAluno]; if(!x || !x.nivel) return '<span class="hint">—</span>'; const N = (typeof NIVEIS !== "undefined" && NIVEIS[x.nivel]) || {nome: ""}; return '<span class="nv-cel' + (x.nivel === 6 ? ' top' : '') + '">' + P.icon(N.ic || "user") + '<span><b>' + x.nivel + (x.nivel > 1 ? ' ' + "★".repeat(x.grau || 1) : '') + '</b><small>' + esc(N.nome.replace("Premium · ", "")) + '</small></span></span>'; }];
+  const colScore = ["Score", a => { const x = ind[a.IDAluno]; return x && x.score != null ? '<span class="pill ' + tomF(x.faixa) + '">' + x.score + ' · ' + esc(x.faixa) + '</span>' : '<span class="hint">—</span>'; }];
+  const colAluno = ["Aluno", a => '<b>' + esc(a.NomeCompleto || "(sem nome)") + '</b><div class="hint">ID ' + esc(a.IDAluno) + '</div>'];
+  if(vazio) m.innerHTML += '<h2 class="sec">Matrículas mais recentes</h2><p class="hint">Os 20 alunos que entraram por último. Digite pelo menos 2 letras do nome, ou o CPF, e-mail ou telefone, para buscar qualquer aluno.</p>'
+    + tabelaHtml([colAluno, ["Última matrícula", a => a.ultima ? '<b>' + esc(cursoNome(a.ultima.IDCurso)) + '</b><div class="hint">' + fds(a.ultima.DataEntrada) + '</div>' : '—'], colNivel, colScore, ["Cidade", a => esc([a.Cidade, a.Estado].filter(Boolean).join(" / "))]], LISTA);
+  else m.innerHTML += '<p class="hint">' + (LISTA.length === 60 ? "Mostrando os primeiros 60 — refine a busca." : LISTA.length + " aluno(s) encontrado(s).") + '</p>'
+    + tabelaHtml([colAluno, colNivel, colScore, ["CPF", a => esc(a.CPF || "")], ["E-mail", a => esc(a.Email || "")], ["Telefone", a => esc(a.telefone || "")], ["Cidade", a => esc([a.Cidade, a.Estado].filter(Boolean).join(" / "))]], LISTA);
 }
 
 async function telaMatriculasMes(m){
