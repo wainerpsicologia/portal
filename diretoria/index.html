@@ -242,6 +242,7 @@ async function render(){
     + '</div>' + comoCalcula()
     + '<p class="hint">Vendas: planilhas "Vendas &lt;mês&gt;" (as consultoras contam na meta só depois de conferidas, como no painel de Vendas). Educacional: CORA no Supabase; níveis e score atualizados toda madrugada.</p>';
   m.innerHTML = h;
+  if(location.hash === "#como-calcula"){ const cc = document.getElementById("como-calcula"); if(cc){ cc.open = true; setTimeout(() => cc.scrollIntoView({behavior: "smooth", block: "start"}), 100); } }
 }
 
 /* explicação do Score Wainer e dos níveis (mesmas regras de supabase/sql/aluno_score_niveis.sql) */
