@@ -40,8 +40,10 @@
 .ferr-cab h2{display:flex;align-items:center;gap:8px;font-size:18px;margin:0}
 .ferr-cab h2 svg{width:19px;height:19px;color:var(--accent)}
 .ferr-cab small{font-size:13px;color:var(--muted);font-weight:600}
-.ferr-card{position:relative;display:flex}
-.ferr-card > .atalho{flex:1}
+.ferr-card{position:relative;display:flex;min-width:0}
+.ferr-card > .atalho{flex:1;min-width:0;overflow:hidden}
+.ferr-card > .atalho b,.ferr-card > .atalho small{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ferr-card .ferr-edit{top:12px;transform:none}
 .ferr-ic{background:var(--surface)!important;border:1px solid var(--line)}
 .ferr-ic img{border-radius:5px}
 .ferr-card.ed > .atalho{padding-right:40px}
@@ -121,6 +123,16 @@ a.ag-it:hover{background:var(--accent-soft)}
 .wd .wh h2{font-size:16px;margin:0}
 .wd .wh small{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
 .atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#ferr-lista .atalhos{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+@media (max-width:640px){
+  #ferr-lista .atalhos{grid-template-columns:minmax(0,1fr)!important;gap:6px}
+  #ferr-lista .atalho{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:11px;row-gap:1px;align-items:center;text-align:left;padding:10px 46px 10px 12px!important}
+  #ferr-lista .atalho .ic{grid-row:1/3;margin:0!important}
+  #ferr-lista .atalho b{grid-column:2;align-self:end}
+  #ferr-lista .atalho small{grid-column:2;align-self:start}
+  #ferr-lista .ferr-card .ferr-edit{top:50%;transform:translateY(-50%)}
+  #ferr-lista .atalho.add{display:flex!important;justify-content:center;padding:12px!important}
+}
 .atalho{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--surface-2);text-decoration:none;color:inherit;transition:border-color .2s,transform .25s var(--out);min-height:96px}
 .atalho:hover{border-color:var(--accent);transform:translateY(-2px)}
 .atalho .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
