@@ -189,6 +189,8 @@ clinica: {
       ["edit", "Escolha o que fazer", "Mostrar seus compromissos, avisar a recepção quando estiver ocupado e enviar as sessões para o Google."]]}
   ],
   faq: [
+    ["Posso usar os contatos dos pacientes em campanhas ou listas de WhatsApp?", "Não, nunca. Dado de paciente é dado de saúde: não vai para RD, BotConversa de disparos, Pipedrive nem anúncios. O contato com o paciente é só para atendimento, agenda e cobrança. Veja a regra completa na Política de uso interno (busca do portal: \"política\")."],
+    ["O que posso escrever nas observações da sessão e no Google Agenda?", "Só agenda e cobrança. Nada clínico: prontuário e anotações ficam com o psicólogo, fora do portal. No Google Agenda, use o primeiro nome ou as iniciais do paciente."],
     ["Quem vê a área do psicólogo?", "Só psicólogos cadastrados e ativos na Clínica, com o e-mail do portal ligado ao cadastro. Quem tem Cadastros da clínica usa \"Ver como\" para ver a área de cada um."],
     ["O meu repasse está zerado. Por quê?", "O repasse só existe depois que o paciente paga. Sessões realizadas e ainda não pagas aparecem como \"Atendidas, aguardando o pagamento\", com uma estimativa."],
     ["A recepção vê os títulos da minha Google Agenda?", "Não. Para a recepção aparece só \"Ocupado no Google\". O título fica visível apenas para você."],

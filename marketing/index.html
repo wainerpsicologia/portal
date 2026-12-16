@@ -446,7 +446,7 @@ body.com-shell .conteudo > .topbar.pt-tem + .app{margin-top:0}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612152300"></script>
-<script src="../portal.js?v=202612161600"></script>
+<script src="../portal.js?v=202612161945"></script>
 <script src="ponte.js?v=202612161045"></script>
 <script>(function(){
 'use strict';
@@ -1784,15 +1784,15 @@ function dFolga(c) { return !!(c.folga_ate && String(c.folga_ate).slice(0, 10) >
 function dEquipe(D) {
   const cons = dCons(false);
   const grupos = [...new Set((D.produtos || []).filter(p => p.modo === 'mensal').map(p => p.grupo))];
-  let h = '<div class="banner info">Folga, férias ou atestado: use <b>Dar folga</b>. A consultora para de receber todos os produtos de uma vez, sem mexer nos pesos, e fica OFFLINE nos dois bots. ONLINE/OFFLINE é só o status geral do dia (o campo Status de cada uma), não o de cada produto.</div>';
+  let h = '<div class="banner info">Folga, férias ou afastamento: use <b>Dar folga</b> e escolha o tipo. Não registre aqui atestado, doença ou diagnóstico: isso fica com o RH, fora do portal. A consultora para de receber todos os produtos de uma vez, sem mexer nos pesos, e fica OFFLINE nos dois bots. ONLINE/OFFLINE é só o status geral do dia (o campo Status de cada uma), não o de cada produto.</div>';
   h += '<div class="dcards">' + cons.map(c => {
     const st = dStatus(c, 'central'); const on = st === 'ONLINE'; const folga = dFolga(c);
-    const sit = !c.ativa ? ['Fora do rodízio', 'var(--line-strong)'] : folga ? ['De folga até ' + dDia(c.folga_ate) + (c.folga_motivo ? ' · ' + c.folga_motivo : ''), 'var(--warn)'] : on ? ['Recebendo leads', 'var(--ok)'] : ['OFFLINE: não recebe agora', 'var(--bad)'];
+    const sit = !c.ativa ? ['Fora do rodízio', 'var(--line-strong)'] : folga ? [(c.folga_motivo === 'Férias' ? 'De férias até ' : c.folga_motivo === 'Afastamento' ? 'Afastada até ' : 'De folga até ') + dDia(c.folga_ate), 'var(--warn)'] : on ? ['Recebendo leads', 'var(--ok)'] : ['OFFLINE: não recebe agora', 'var(--bad)'];
     let a = '';
     if (c.ativa) {
       a += '<button type="button" class="btn' + (on ? '' : ' primary') + '" data-dact="status" data-campo="' + esc(c.campo_status || '') + '" data-v="' + (on ? 'OFFLINE' : 'ONLINE') + '" data-n="' + esc(c.nome_bot) + '"' + dDis() + '>' + (on ? 'Marcar OFFLINE' : 'Marcar ONLINE') + '</button>';
       if (folga) a += '<button type="button" class="btn" data-dact="fimfolga" data-id="' + c.id + '" data-campo="' + esc(c.campo_status || '') + '" data-n="' + esc(c.nome_bot) + '"' + dDis() + '>Encerrar folga agora</button>';
-      else a += '<label class="help" style="display:flex;gap:6px;align-items:center">até <input class="dtxt" type="date" id="dfAte-' + c.id + '" value="' + esc(hoje()) + '" aria-label="Folga até"' + dDis() + '></label><button type="button" class="btn" data-dact="folga" data-id="' + c.id + '" data-campo="' + esc(c.campo_status || '') + '" data-n="' + esc(c.nome_bot) + '"' + dDis() + '>Dar folga</button>';
+      else a += '<label class="help" style="display:flex;gap:6px;align-items:center">até <input class="dtxt" type="date" id="dfAte-' + c.id + '" value="' + esc(hoje()) + '" aria-label="Folga até"' + dDis() + '></label><select class="dtxt" id="dfMot-' + c.id + '" aria-label="Tipo"' + dDis() + '><option>Folga</option><option>Férias</option><option>Afastamento</option></select><button type="button" class="btn" data-dact="folga" data-id="' + c.id + '" data-campo="' + esc(c.campo_status || '') + '" data-n="' + esc(c.nome_bot) + '"' + dDis() + '>Dar folga</button>';
     }
     const mais = '<details class="more"><summary>Mais opções</summary><div class="acoes" style="margin-top:8px">'
       + '<button type="button" class="btn" data-dact="ativa" data-id="' + c.id + '" data-v="' + (!c.ativa) + '"' + dDis() + '>' + (c.ativa ? 'Tirar do rodízio (desligada)' : 'Voltar ao rodízio') + '</button>'
@@ -2075,7 +2075,7 @@ $('#conteudo').addEventListener('click', e => {
   else if (a === 'nivelar') dPedido([{ acao: 'nivelar', dados: { consultora_id: Number(b.dataset.id), grupo: b.dataset.g } }], 'Nivelamento enviado.');
   else if (a === 'addcons') { const nome = v('dnNome'), bot = v('dnBot'); if (!nome || !bot) { $('#status').textContent = 'Preencha o nome e o nome no bot.'; return; } dPedido([{ acao: 'consultora', dados: { nome, nome_bot: bot, email: v('dnEmail'), pipedrive_user_id: v('dnPd') ? Number(v('dnPd')) : null, ordem: Number(v('dnOrdem') || 100), campo_status: 'Status' + bot } }], 'Consultora enviada para cadastro.'); }
   else if (a === 'addexcl') { const camp = v('deCamp'); if (!camp) { $('#status').textContent = 'Informe a campanha.'; return; } dPedido([{ acao: 'exclusiva', dados: { campanha: camp, consultora_id: Number(v('deCons')), inicio: v('deIni'), fim: v('deFim') } }], 'Campanha exclusiva enviada.'); }
-  else if (a === 'folga') { const ate = v('dfAte-' + b.dataset.id); if (!ate) { $('#status').textContent = 'Escolha até quando vai a folga.'; return; } const c = dCons(false).find(x => x.id === Number(b.dataset.id)); if (c) { c.folga_ate = ate; } (S.dist.bot_status || []).forEach(x => { if (x.campo === b.dataset.campo) x.valor = 'OFFLINE'; }); const l = [{ acao: 'folga', dados: { consultora_id: Number(b.dataset.id), ate } }]; if (b.dataset.campo) l.push({ acao: 'status', dados: { campo: b.dataset.campo, valor: 'OFFLINE' } }); dPedido(l, b.dataset.n + ' de folga até ' + dDia(ate) + '.'); }
+  else if (a === 'folga') { const ate = v('dfAte-' + b.dataset.id); if (!ate) { $('#status').textContent = 'Escolha até quando vai a folga.'; return; } const c = dCons(false).find(x => x.id === Number(b.dataset.id)); if (c) { c.folga_ate = ate; } (S.dist.bot_status || []).forEach(x => { if (x.campo === b.dataset.campo) x.valor = 'OFFLINE'; }); const motivo = v('dfMot-' + b.dataset.id) || 'Folga'; if (c) c.folga_motivo = motivo; const l = [{ acao: 'folga', dados: { consultora_id: Number(b.dataset.id), ate, motivo } }]; if (b.dataset.campo) l.push({ acao: 'status', dados: { campo: b.dataset.campo, valor: 'OFFLINE' } }); dPedido(l, b.dataset.n + ' de folga até ' + dDia(ate) + '.'); }
   else if (a === 'fimfolga') { const c = dCons(false).find(x => x.id === Number(b.dataset.id)); if (c) { c.folga_ate = null; } (S.dist.bot_status || []).forEach(x => { if (x.campo === b.dataset.campo) x.valor = 'ONLINE'; }); const l = [{ acao: 'folga', dados: { consultora_id: Number(b.dataset.id), ate: '' } }]; if (b.dataset.campo) l.push({ acao: 'status', dados: { campo: b.dataset.campo, valor: 'ONLINE' } }); dPedido(l, 'Folga de ' + b.dataset.n + ' encerrada; ela volta a receber.'); }
   else if (a === 'metaform') { const on = b.dataset.v === 'true'; const f = ((S.dist.meta || {}).forms || []).find(x => x.form_id === b.dataset.id); if (f) f.ativo = on; dPedido([{ acao: 'meta_form', dados: { form_id: b.dataset.id, ativo: on } }], on ? 'Formulário ligado: os leads dele voltam a ser distribuídos.' : 'Formulário desligado: os leads novos dele ficam só registrados, sem distribuir.'); }
   else if (a === 'exclfim') dPedido([{ acao: 'exclusiva', dados: { id: Number(b.dataset.id), ativa: false } }], 'Campanha encerrada.');

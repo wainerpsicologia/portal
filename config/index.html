@@ -130,6 +130,14 @@ details.gcard .sp{flex:1}
 details.gcard[open] .gchev{transform:rotate(90deg)}
 .gform{display:flex;flex-direction:column;gap:12px;padding:0 18px 18px;border-top:1px solid var(--line);padding-top:14px}
 .gform .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center} .gform .row .sp{flex:1}
+.silcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;max-width:640px}
+.silcard .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.silcard label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:14px}
+.silcard input[type=time]{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 11px;font:inherit}
+label.chk{display:flex !important;flex-direction:row !important;align-items:center;gap:10px;font-weight:700;font-size:14px;cursor:pointer}
+label.chk input{width:18px;height:18px;margin:0;flex:none}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.prow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 </style>
 <link rel="stylesheet" href="../cores.css?v=202612152330">
 <link rel="stylesheet" href="../movel.css?v=202612141550">
@@ -146,15 +154,15 @@ details.gcard[open] .gchev{transform:rotate(90deg)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612152300"></script>
-<script src="../portal.js?v=202612161600"></script>
+<script src="../portal.js?v=202612161945"></script>
 <script src="emails.js?v=202612161440"></script>
-<script src="docs.js?v=202612161600"></script>
+<script src="docs.js?v=202612161945"></script>
 <script>
 (function(){
 "use strict";
 const P = window.Portal, sb = P.sb, esc = P.esc;
 const $ = id => document.getElementById(id);
-const st = {aba: location.hash === "#grupos" ? "grupos" : location.hash === "#chats" ? "chats" : location.hash === "#emails" ? "emails" : location.hash.startsWith("#docs") ? "docs" : "usuarios", exclusoes: null, docQ: "", q: "", fSetor: "", fStatus: "", fGrupo: "", usuarios: [], grupos: [], logins: {}, eu: null};
+const st = {aba: location.hash === "#grupos" ? "grupos" : location.hash === "#chats" ? "chats" : location.hash === "#emails" ? "emails" : location.hash === "#silencio" ? "silencio" : location.hash.startsWith("#docs") ? "docs" : "usuarios", exclusoes: null, docQ: "", q: "", fSetor: "", fStatus: "", fGrupo: "", usuarios: [], grupos: [], logins: {}, eu: null};
 
 function toast(t){ const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 2600); }
 function fmtData(iso){ if(!iso) return "Nunca entrou"; const d = new Date(iso); return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}); }
@@ -195,7 +203,7 @@ document.addEventListener("change", e => {
 /* ---------- dados ---------- */
 async function carregar(){
   const [u, g] = await Promise.all([
-    sb.from("portal_usuarios").select("email,nome,grupo,permissoes_extras,ativo,criado_em,setor,cargo,foto_url").order("nome", {nullsFirst:false}),
+    sb.from("portal_usuarios").select("email,nome,grupo,permissoes_extras,ativo,criado_em,setor,cargo,foto_url,plantao").order("nome", {nullsFirst:false}),
     sb.from("portal_grupos").select("id,nome,descricao,permissoes").order("nome")
   ]);
   if(u.error) throw u.error; if(g.error) throw g.error;
@@ -206,20 +214,21 @@ const grupoNome = id => (st.grupos.find(g => g.id === id) || {}).nome || "Sem gr
 
 /* ---------- telas ---------- */
 function menu(){
-  const o = {admin: true, sub: [["usuarios","Usuários"],["grupos","Grupos e permissões"],["emails","E-mails automáticos"],["chats","Conversas excluídas"],["docs","Documentação técnica"]].map(([k, n]) => ({nome: n, href: "#" + k, atual: st.aba === k}))};
+  const o = {admin: true, sub: [["usuarios","Usuários"],["grupos","Grupos e permissões"],["emails","E-mails automáticos"],["chats","Conversas excluídas"],["silencio","Silêncio e plantão"],["docs","Documentação técnica"]].map(([k, n]) => ({nome: n, href: "#" + k, atual: st.aba === k}))};
   if(!document.body.classList.contains("com-shell")) P.shell(Object.assign({base: "../", eu: st.eu}, o)); else P.shellAtualizar(o);
 }
-window.addEventListener("hashchange", () => { const h = location.hash; const a = h === "#grupos" ? "grupos" : h === "#chats" ? "chats" : h === "#emails" ? "emails" : h.startsWith("#docs") ? "docs" : h === "#usuarios" || h === "" || h === "#" ? "usuarios" : st.aba; if(a !== st.aba){ st.aba = a; render(); } });
+window.addEventListener("hashchange", () => { const h = location.hash; const a = h === "#grupos" ? "grupos" : h === "#chats" ? "chats" : h === "#emails" ? "emails" : h === "#silencio" ? "silencio" : h.startsWith("#docs") ? "docs" : h === "#usuarios" || h === "" || h === "#" ? "usuarios" : st.aba; if(a !== st.aba){ st.aba = a; render(); } });
 function render(){
   menu();
   const m = $("main");
   let h = '<nav class="crumbs"><a href="../">Início</a><span>›</span><span>Configurações gerais</span></nav>'
-    + ({usuarios: '<h1>Usuários</h1><p>Quem entra no portal, de que setor é e o que pode ver.</p>', grupos: '<h1>Grupos e permissões</h1><p>Cada grupo define o que as pessoas dele veem. Toque num grupo para editar.</p>', emails: '<h1>E-mails automáticos</h1><p>E-mails que o portal manda sozinho para o time: escolha o que dispara cada um, quem recebe e o texto.</p>', chats: '<h1>Conversas excluídas</h1><p>Registro das conversas apagadas do chat.</p>', docs: '<h1>Documentação técnica</h1><p>Como o portal funciona, para quem for mexer no código.</p>'})[st.aba]
+    + ({usuarios: '<h1>Usuários</h1><p>Quem entra no portal, de que setor é e o que pode ver.</p>', grupos: '<h1>Grupos e permissões</h1><p>Cada grupo define o que as pessoas dele veem. Toque num grupo para editar.</p>', emails: '<h1>E-mails automáticos</h1><p>E-mails que o portal manda sozinho para o time: escolha o que dispara cada um, quem recebe e o texto.</p>', chats: '<h1>Conversas excluídas</h1><p>Registro das conversas apagadas do chat.</p>', silencio: '<h1>Silêncio e plantão</h1><p>Fora do expediente o portal guarda as notificações e os e-mails automáticos da equipe e entrega tudo de uma vez quando o expediente começa.</p>', docs: '<h1>Documentação técnica</h1><p>Como o portal funciona, para quem for mexer no código.</p>'})[st.aba]
     + '<div class="bar"><div class="seg" role="group" aria-label="Seção">'
     + '<button type="button" data-aba="usuarios" aria-pressed="'+(st.aba==="usuarios")+'">Usuários ('+st.usuarios.length+')</button>'
     + '<button type="button" data-aba="grupos" aria-pressed="'+(st.aba==="grupos")+'">Grupos ('+st.grupos.length+')</button>'
     + '<button type="button" data-aba="emails" aria-pressed="'+(st.aba==="emails")+'">E-mails automáticos</button>'
     + '<button type="button" data-aba="chats" aria-pressed="'+(st.aba==="chats")+'">Conversas excluídas</button>'
+    + '<button type="button" data-aba="silencio" aria-pressed="'+(st.aba==="silencio")+'">Silêncio e plantão</button>'
     + '<button type="button" data-aba="docs" aria-pressed="'+(st.aba==="docs")+'">Documentação técnica</button></div><span class="sp"></span>';
   if(st.aba === "usuarios"){
     const U = st.usuarios, sem = u => st.logins != null && !st.logins[u.email.toLowerCase()];
@@ -270,6 +279,20 @@ function render(){
           + '<td class="em">'+esc(x.criada_em ? fmtData(x.criada_em) : "—")+(x.criada_por ? ' por '+esc(nomeDe(x.criada_por)) : '')+'</td></tr>').join("") || '<tr><td colspan="6" class="em">Nenhuma conversa excluída.</td></tr>')
         + '</tbody></table>';
     }
+  } else if(st.aba === "silencio"){
+    h += '</div>';
+    if(st.silencio === undefined){ h += '<p class="em">Carregando…</p>'; P.sb.from("portal_silencio_cfg").select("*").eq("id", 1).maybeSingle().then(r => { st.silencio = r.data || {ativo: true, inicio: "19:00", fim: "08:00", fim_de_semana: true}; if(st.aba === "silencio") render(); }); }
+    else {
+      const c = st.silencio, hm = t => String(t || "").slice(0, 5);
+      h += '<form class="silcard" id="f-silencio"><label class="chk"><input type="checkbox" name="ativo"'+(c.ativo ? ' checked' : '')+'> Horário de silêncio ligado</label>'
+        + '<div class="two"><label>Silêncio começa às<input type="time" name="inicio" value="'+esc(hm(c.inicio))+'" required></label><label>e termina às<input type="time" name="fim" value="'+esc(hm(c.fim))+'" required></label></div>'
+        + '<label class="chk"><input type="checkbox" name="fds"'+(c.fim_de_semana ? ' checked' : '')+'> Silêncio o dia todo no sábado e no domingo</label>'
+        + '<p class="hint" style="margin:0">No silêncio, mensagens do chat e notificações não tocam no celular, e os e-mails automáticos para a equipe esperam. Quando o silêncio acaba, cada pessoa recebe um aviso só com o total do que chegou. Tudo continua aparecendo no portal para quem abrir.</p>'
+        + '<div><button class="btn primary" type="submit">Salvar horário</button> <span id="sil-msg" class="em"></span></div></form>';
+      const ativos = st.usuarios.filter(u => u.ativo !== false).sort((a, b) => (a.nome || a.email).localeCompare(b.nome || b.email));
+      h += '<h2 style="margin:22px 0 6px">Plantão</h2><p class="hint" style="margin:0 0 10px">Marque só quem tem plantão combinado por escrito (com o pagamento previsto). Essas pessoas recebem notificações também no horário de silêncio.</p>'
+        + '<div class="plist">' + ativos.map(u => '<label class="chk prow"><input type="checkbox" data-plantao="'+esc(u.email)+'"'+(u.plantao ? ' checked' : '')+'><span><b>'+esc(u.nome || u.email)+'</b><span class="em"> · '+esc(u.setor ? P.nomeSetor(u.setor) : "Sem setor")+'</span></span></label>').join("") + '</div>';
+    }
   } else if(st.aba === "docs"){
     const D = window.DOCS_TECNICA || {secoes: []}, q = st.docQ.toLowerCase();
     const txt = html => html.replace(/<[^>]+>/g, " ");
@@ -292,6 +315,19 @@ function render(){
   }
   m.innerHTML = h;
   if(st.aba === "emails" && window.EmailsAuto) EmailsAuto.montar($("em-box"));
+  const fs = $("f-silencio"); if(fs) fs.onsubmit = async e => {
+    e.preventDefault(); const f = fs.elements, msg = $("sil-msg");
+    msg.textContent = "Salvando…";
+    const {error} = await P.sb.rpc("portal_silencio_salvar", {p_ativo: f.ativo.checked, p_inicio: f.inicio.value, p_fim: f.fim.value, p_fim_de_semana: f.fds.checked});
+    if(error){ msg.textContent = "Não salvou: " + error.message; return; }
+    st.silencio = {ativo: f.ativo.checked, inicio: f.inicio.value, fim: f.fim.value, fim_de_semana: f.fds.checked}; msg.textContent = "Salvo.";
+  };
+  m.querySelectorAll("[data-plantao]").forEach(i => i.onchange = async () => {
+    const {error} = await P.sb.rpc("portal_plantao_definir", {p_email: i.dataset.plantao, p_plantao: i.checked});
+    if(error){ i.checked = !i.checked; toast("Não salvou: " + error.message); return; }
+    toast(i.checked ? "Plantão ligado." : "Plantão desligado.");
+    const u = st.usuarios.find(x => x.email === i.dataset.plantao); if(u) u.plantao = i.checked;
+  });
   const qd = $("q-doc"); if(qd) qd.addEventListener("input", () => { st.docQ = qd.value; const pos = qd.selectionStart; render(); const n = $("q-doc"); n.focus(); n.setSelectionRange(pos, pos); });
   const fse = $("f-setor"); if(fse) fse.onchange = () => { st.fSetor = fse.value; render(); };
   const fgr = $("f-grupo"); if(fgr) fgr.onchange = () => { st.fGrupo = fgr.value; render(); };

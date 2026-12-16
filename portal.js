@@ -538,6 +538,7 @@ function itensFixos(){
     pags.forEach(p => l.push({g: "Páginas", t: p.nome, sub: s.nome, kw: p.desc + " " + s.nome, ic: p.icon || "chart", href: base + p.href}));
     if(pags.length) l.push({g: "Setores", t: s.nome, sub: pags.length + (pags.length > 1 ? " páginas" : " página"), kw: s.desc, ic: s.id, href: base + "#" + s.id, so: true});
   });
+  if(eu.ativo) l.push({g: "Páginas", t: "Política de uso interno", sub: "Regras de uso do portal, LGPD, horário e regra da Clínica", kw: "politica lgpd privacidade regras uso silencio plantao clinica pacientes sigilo", ic: "note", href: base + "politica/"});
   if(eu.ativo) l.push({g: "Páginas", t: "Meus arquivos", sub: "Documentos, planilhas e apresentações no drive da Wainer", kw: "arquivos drive google docs planilha documento apresentação pasta upload enviar compartilhado", ic: "note", href: base + "arquivos/"});
   if(eu.ativo) l.push({g: "Páginas", t: "Chamados", sub: "Pedir ajustes e melhorias nos sistemas", kw: "chamado suporte pedido ajuste melhoria erro bug cora kanban", ic: "chat", href: base + "chamados/"});
   if(tem(perms, "config")) l.push({g: "Páginas", t: CONFIG_PERM.nome, sub: "Administração", kw: CONFIG_PERM.desc + " usuários grupos permissões documentação", ic: "config", href: base + "config/"});
