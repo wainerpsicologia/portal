@@ -30,16 +30,16 @@ const SUBMENU = "#shell-nav .sub, .psb-sub";
 const PORTAL = [
   {t: "Bem-vindo ao Portal Wainer", d: "Em 1 minuto você conhece o principal. Use **Próximo** ou as setas do teclado; **Esc** fecha."},
   {sel: "#nav", menu: 1, t: "Menu do portal", d: "Aqui ficam os setores que você pode ver. Clique em um setor para abrir as telas dele."},
-  {sel: "#b-me", menu: 1, t: "Seu perfil", d: "Seu nome e sua foto. Clique para voltar ao seu início de qualquer página."},
-  {sel: '#home-main [data-acao="personalizar"]', t: "Personalize o seu início", d: "Escolha os quadros, os atalhos e a ordem do que aparece nesta página."},
+  {sel: "#b-me", menu: 1, t: "Seu perfil", acao: "Abrir meu perfil", d: "Seu nome, cargo e foto. Toque aqui para editar o seu perfil; nas outras telas, ele leva de volta ao seu início."},
+  {sel: '#home-main [data-acao="personalizar"]', t: "Personalize o seu início", acao: "Abrir Personalizar", d: "Escolha os quadros, os atalhos e a ordem do que aparece nesta página."},
   {sel: "#mural", opc: 1, t: "Mural de avisos", d: "Comunicados da empresa e do seu setor. Alguns pedem que você confirme a leitura."},
   {sel: "#w-agenda", opc: 1, t: "Minha agenda", d: "Tudo o que é seu no mês: aulas, tarefas, projetos, clínica e Google Agenda. Clique num dia para ver os itens."},
   {sel: "#home-main .widgets", opc: 1, t: "Seus quadros", d: "Números e listas do dia a dia. Arraste pela alça para mudar a ordem."},
-  {sel: ".pt-busca", t: "Busca rápida", d: "Ache qualquer tela, setor ou ação digitando." + (matchMedia("(pointer: coarse)").matches ? " Toque na lupa." : " Atalho: **" + (MAC ? "⌘ K" : "Ctrl K") + "**.")},
-  {sel: "[data-pt-sino]", t: "Notificações", d: "Avisos da equipe, do CORA e das automações. O número vermelho mostra os novos."},
-  {sel: "[data-pt-chat]", t: "Mensagens", d: "Chat interno com a equipe: conversas, fotos e arquivos."},
-  {sel: "[data-pt-tema]", opc: 1, t: "Claro ou escuro", d: "Troca o portal entre o modo claro e o escuro."},
-  {sel: ".pt-instalar:not(.pt-tour)", menu: 1, opc: 1, t: "Instale o app", d: "Ganhe um ícone na tela inicial do celular ou do computador e receba notificações."},
+  {sel: ".pt-busca", t: "Busca rápida", acao: "Abrir a busca", d: "Ache qualquer tela, setor ou ação digitando." + (matchMedia("(pointer: coarse)").matches ? " Toque na lupa." : " Atalho: **" + (MAC ? "⌘ K" : "Ctrl K") + "**.")},
+  {sel: "[data-pt-sino]", t: "Notificações", acao: "Abrir as notificações", d: "Avisos da equipe, do CORA e das automações. O número vermelho mostra os novos."},
+  {sel: "[data-pt-chat]", t: "Mensagens", acao: "Abrir as mensagens", d: "Chat interno com a equipe: conversas, fotos e arquivos."},
+  {sel: "[data-pt-tema]", opc: 1, acao: "Experimentar", fica: 1, t: "Claro ou escuro", d: "Troca o portal entre o modo claro e o escuro."},
+  {sel: ".pt-instalar:not(.pt-tour)", menu: 1, opc: 1, acao: "Instalar agora", t: "Instale o app", d: "Ganhe um ícone na tela inicial do celular ou do computador e receba notificações."},
   {sel: '#nav a[href="config/"]', menu: 1, opc: 1, perm: "config", t: "Configurações gerais", d: "Usuários, grupos e permissões. Só para quem administra o portal."},
   {sel: ".pt-tour", menu: 1, opc: 1, t: "Tour guiado", d: "Em qualquer tela, clique aqui para ver de novo onde fica cada coisa."},
   {fim: 1, t: "Pronto!", d: "Cada setor tem um **tour** próprio e um **Manual e dúvidas** no menu. Quer conhecer as telas de um setor agora?"}
@@ -144,6 +144,14 @@ const CSS = `
 .ptt-pe .ptt-pular{margin-right:auto;background:none;border:0;padding:6px 2px;color:var(--texto-suave,#5b6f6e);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
 .ptt-pe button.b{font:inherit;font-weight:700;font-size:14px;padding:8px 14px;border-radius:11px;border:1px solid var(--linha,#d9e0dd);background:var(--superficie,#fff);color:inherit;cursor:pointer}
 .ptt-pe button.b.p{background:var(--marca,#21776a);border-color:var(--marca,#21776a);color:#fff}
+.ptt-faz{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;font:inherit;font-weight:700;font-size:14px;padding:10px 12px;border-radius:12px;border:2px dashed var(--marca,#21776a);background:color-mix(in srgb,var(--marca,#21776a) 10%,var(--superficie,#fff));color:var(--marca,#21776a);cursor:pointer}
+.ptt-faz svg{width:18px;height:18px;flex:none}
+.ptt-faz:hover{background:color-mix(in srgb,var(--marca,#21776a) 18%,var(--superficie,#fff))}
+.ptt-dica{display:block;margin-top:6px;font-size:12.5px;color:var(--texto-suave,#5b6f6e)}
+.ptt-luz.clica{cursor:pointer}
+.ptt-pausa{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483003;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:999px;background:#0b3b3a;color:#fff;box-shadow:0 14px 40px -10px rgba(0,0,0,.6);font-size:13.5px;font-weight:700;animation:ptt-sobe .3s cubic-bezier(.2,.8,.2,1);max-width:calc(100vw - 24px);white-space:nowrap}
+.ptt-pausa button{font:inherit;font-weight:700;font-size:13px;border:0;border-radius:999px;padding:7px 12px;cursor:pointer}
+.ptt-pausa .c{background:#ffd166;color:#3a2405}.ptt-pausa .x{background:rgba(255,255,255,.14);color:#fff}
 .ptt-acoes{display:grid;gap:6px;margin-top:12px}
 .ptt-acoes button{display:flex;align-items:center;gap:8px;text-align:left;font:inherit;font-weight:700;font-size:14px;padding:9px 12px;border-radius:12px;border:1px solid var(--linha,#d9e0dd);background:var(--superficie-2,#f4f6f5);color:inherit;cursor:pointer}
 .ptt-acoes button svg{width:18px;height:18px;flex:none;color:var(--marca,#21776a)}
@@ -178,20 +186,25 @@ function montar(){
   const card = document.createElement("div"); card.className = "ptt-card"; card.setAttribute("role", "dialog"); card.setAttribute("aria-live", "polite");
   document.body.append(bloq, luz, seta, card);
   T.els = {bloq, luz, seta, card};
-  bloq.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); });
+  bloq.addEventListener("click", e => { e.stopPropagation(); e.preventDefault();
+    // tocar no lugar destacado faz a ação do passo, como se o tour não estivesse na frente
+    const st = T && T.l[T.i], el = T && T.alvo; if(!st || !st.acao || !el) return;
+    const r = el.getBoundingClientRect(); if(e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6) fazer();
+  });
   card.addEventListener("click", e => {
     e.stopPropagation();
     const b = e.target.closest("button"); if(!b) return;
     if(b.dataset.ptt === "prox") ir(T.i + 1);
     else if(b.dataset.ptt === "volta") ir(T.i - 1);
     else if(b.dataset.ptt === "pular" || b.dataset.ptt === "fim") fechar(true);
+    else if(b.dataset.ptt === "faz") fazer();
     else if(b.dataset.tourSetor){ const id = b.dataset.tourSetor; fechar(true); iniciar(id); }
   });
   addEventListener("resize", posicionar); addEventListener("scroll", posicionar, true);
   document.addEventListener("keydown", teclas, true);
 }
 function teclas(e){
-  if(!T || !T.els) return;
+  if(!T || !T.els || T.pausa) return;
   if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); fechar(true); }
   else if(e.key === "ArrowRight" || e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); ir(T.i + 1); }
   else if(e.key === "ArrowLeft"){ e.preventDefault(); e.stopPropagation(); ir(T.i - 1); }
@@ -201,6 +214,7 @@ function fechar(feito){
   if(feito) lsSet(FEITO(T.id), "1");
   abrirMenu(false);
   if(T.els) Object.values(T.els).forEach(x => x.remove());
+  pausaPill(false); clearInterval(T.vigia);
   removeEventListener("resize", posicionar); removeEventListener("scroll", posicionar, true); document.removeEventListener("keydown", teclas, true);
   T = null; ssSet(null);
 }
@@ -235,6 +249,7 @@ function pintar(s, carregando){
   const acoes = s.fim && T.id === "portal" ? setoresComTour().map(x => '<button type="button" data-tour-setor="' + esc(x.id) + '">' + P.icon(x.id) + 'Setor ' + esc(x.nome) + '</button>').join("") : "";
   card.innerHTML = '<div class="ptt-k"><span>' + k + ' de ' + n + '</span><i><b style="width:' + Math.round(k / n * 100) + '%"></b></i></div>'
     + '<h3>' + esc(s.t) + '</h3><p>' + (carregando && s.sel ? 'Procurando na tela…' : md(s.d)) + '</p>'
+    + (s.acao && !carregando && T.alvo ? '<button type="button" class="ptt-faz" data-ptt="faz">' + P.icon("seta") + esc(s.acao) + (s.fica ? '' : ' para mim') + '</button><span class="ptt-dica">Ou toque você mesmo no botão destacado.' + (s.fica ? '' : ' O tour continua quando você fechar.') + '</span>' : '')
     + (acoes ? '<div class="ptt-acoes">' + acoes + '</div>' : '')
     + '<div class="ptt-pe">' + (s.fim ? '' : '<button type="button" class="ptt-pular" data-ptt="pular">Pular tour</button>')
     + (T.i > 0 ? '<button type="button" class="b" data-ptt="volta">Voltar</button>' : (s.fim ? '' : ''))
@@ -254,6 +269,7 @@ function posicionar(){
   const r0 = el.getBoundingClientRect(), pad = 6;
   const r = {left: Math.max(4, r0.left - pad), top: Math.max(4, r0.top - pad), right: Math.min(vw - 4, r0.right + pad), bottom: Math.min(vh - 4, r0.bottom + pad)};
   r.w = r.right - r.left; r.h = r.bottom - r.top;
+  const stp = T.l[T.i]; luz.classList.toggle("clica", !!(stp && stp.acao));
   luz.classList.remove("vazia"); Object.assign(luz.style, {left: r.left + "px", top: r.top + "px", width: r.w + "px", height: r.h + "px"});
   const cabe = {
     dir: vw - r.right >= cw + G + M, esq: r.left >= cw + G + M,
@@ -278,6 +294,41 @@ function posicionar(){
   }
   card.style.left = x + "px"; card.style.top = y + "px";
   seta.hidden = false; seta.style.left = sx + "px"; seta.style.top = sy + "px"; seta.style.transform = "rotate(" + rot + "deg)";
+}
+
+/* ---------- passos com ação: o tour faz (ou deixa a pessoa fazer) e pausa enquanto a tela aberta estiver na frente ---------- */
+const ABERTO = 'dialog[open], #av-dr:not([hidden]), .pt-pop:not([hidden])';
+const algoAberto = () => [...document.querySelectorAll(ABERTO)].some(x => !x.closest(".ptt-card") && visivel(x));
+function mostrarTour(sim){ if(T && T.els) Object.values(T.els).forEach(x => x.style.display = sim ? "" : "none"); }
+function pausaPill(sim){
+  const v = document.querySelector(".ptt-pausa"); if(v) v.remove();
+  if(!sim) return;
+  const d = document.createElement("div"); d.className = "ptt-pausa";
+  d.innerHTML = '<span>Tour em pausa</span><button type="button" class="c">Continuar o tour</button><button type="button" class="x" aria-label="Encerrar o tour">×</button>';
+  d.querySelector(".c").onclick = () => retomar(true);
+  d.querySelector(".x").onclick = () => fechar(true);
+  document.body.appendChild(d);
+}
+function retomar(fecharAberto){
+  if(!T || !T.pausa) return;
+  clearInterval(T.vigia); T.pausa = false; pausaPill(false);
+  if(fecharAberto){ document.querySelectorAll("dialog[open]").forEach(d => { if(!d.closest(".ptt-card")) try{ d.close(); }catch(_){} }); const x = document.querySelector("#av-dr:not([hidden]) .av-x, #av-x"); if(x) x.click(); document.querySelectorAll(".pt-pop:not([hidden])").forEach(p => p.hidden = true); }
+  mostrarTour(true); ir(T.i + 1);
+}
+function fazer(){
+  if(!T || !T.alvo || T.pausa) return;
+  const st = T.l[T.i], el = T.alvo, meu = T.i;
+  mostrarTour(false); T.pausa = true;
+  try{ el.click(); }catch(_){}
+  // espera a tela abrir; se nada abrir (ex.: modo escuro), volta ao tour
+  let abriu = false; const t0 = Date.now();
+  T.vigia = setInterval(() => {
+    if(!T || T.i !== meu){ clearInterval(T && T.vigia); return; }
+    const a = algoAberto();
+    if(a && !abriu){ abriu = true; if(!document.querySelector("dialog[open]")) pausaPill(true); return; }
+    if(abriu && !a){ retomar(false); return; }
+    if(!abriu && Date.now() - t0 > 1200){ clearInterval(T.vigia); T.pausa = false; mostrarTour(true); if(st.fica) pintar(st, false); else ir(T.i + 1); }
+  }, 300);
 }
 
 /* ---------- API ---------- */
