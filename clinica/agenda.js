@@ -112,6 +112,15 @@ function blocoBloq(b){
   const ini = b.dia_inteiro || !b.inicio ? HI() : Math.max(HI(), CL.min(b.inicio)), fim = b.dia_inteiro || !b.fim ? HF() : Math.min(HF(), CL.min(b.fim));
   return '<div class="ag-bloq" style="top:' + (ini - HI()) * PXMIN + 'px;height:' + Math.max(18, (fim - ini) * PXMIN) + 'px" title="' + esc(b.motivo || "Bloqueio") + '"><span>' + esc(b.motivo || "Bloqueado") + '</span></div>';
 }
+const dataLocal = ts => CL.iso(new Date(ts));
+const minLocal = ts => { const d = new Date(ts); return d.getHours() * 60 + d.getMinutes(); };
+function blocoGoogle(g, data){ // compromisso do Google Agenda do psicólogo: título só para ele
+  let ini = g.dia_inteiro || dataLocal(g.inicio) < data ? HI() : Math.max(HI(), minLocal(g.inicio));
+  let fim = g.dia_inteiro || dataLocal(g.fim) > data ? HF() : Math.min(HF(), minLocal(g.fim));
+  if(fim <= ini) return "";
+  const t = g.titulo ? g.titulo : "Ocupado no Google";
+  return '<div class="ag-goo" style="top:' + (ini - HI()) * PXMIN + 'px;height:' + Math.max(18, (fim - ini) * PXMIN - 2) + 'px" title="' + esc(t + " · Google Agenda") + '"><span>' + esc(t) + '</span></div>';
+}
 function grade(colunas){ // colunas: [{titulo, sub, eventos, bloqs, data, pro}]
   const hi = HI(), hf = HF(), alt = (hf - hi) * PXMIN, agora = new Date(), minAgora = agora.getHours() * 60 + agora.getMinutes();
   let horas = ''; for(let m = Math.ceil(hi / 60) * 60; m < hf; m += 60) horas += '<div class="ag-h" style="top:' + (m - hi) * PXMIN + 'px"><b>' + CL.hhmm(m) + '</b></div>';
@@ -120,7 +129,7 @@ function grade(colunas){ // colunas: [{titulo, sub, eventos, bloqs, data, pro}]
     + colunas.map(c => '<div class="ag-col' + (c.data === CL.hoje() ? ' hoje' : '') + (c.temDisp ? ' com-disp' : '') + '" style="height:' + alt + 'px" data-slot-data="' + esc(c.data) + '" data-slot-pro="' + esc(c.pro || "") + '">' + horas.replace(/<b>.*?<\/b>/g, '')
       + (c.data === CL.hoje() && minAgora > hi && minAgora < hf ? '<div class="ag-agora" style="top:' + (minAgora - hi) * PXMIN + 'px"></div>' : '')
       + (c.disp || []).map(([a, b]) => '<div class="ag-disp" style="top:' + (Math.max(a, hi) - hi) * PXMIN + 'px;height:' + (Math.min(b, hf) - Math.max(a, hi)) * PXMIN + 'px"></div>').join("")
-      + (c.bloqs || []).map(blocoBloq).join("") + lanes(c.eventos).map(s => bloco(s, c.mostrarPro)).join("") + '</div>').join("")
+      + (c.bloqs || []).map(blocoBloq).join("") + (c.goo || []).map(g => blocoGoogle(g, c.data)).join("") + lanes(c.eventos).map(s => bloco(s, c.mostrarPro)).join("") + '</div>').join("")
     + '</div></div>';
 }
 function semanaLista(cols){ // semana com vários profissionais: cartões por dia, em ordem de horário
@@ -131,17 +140,18 @@ function semanaLista(cols){ // semana com vários profissionais: cartões por di
 const bloqsDo = (bl, data, pro) => bl.filter(b => b.data_ini <= data && b.data_fim >= data && (b.tipo === "Geral" || (b.tipo === "Profissional" && (!pro || b.profissional_id === pro))));
 const legenda = () => '<div class="leg-st">' + [["hora", "st-ag", "Agendada"], ["enviado", "st-pe", "Confirmação pedida"], ["conf", "st-co", "Confirmada"], ["ok", "st-re", "Realizada"], ["falta", "st-fs", "Falta sem aviso"], ["just", "st-fj", "Falta justificada"]]
     .map(([i, c, t]) => '<span class="leg-i"><span class="ag-st ' + c + '">' + ic(i) + '</span>' + t + '</span>').join("")
-  + '<span class="leg-i">' + ic("online") + 'online</span><span class="leg-i">' + ic("repetir") + 'repete toda semana</span><span class="leg-i"><span class="leg-disp"></span>horário de atendimento</span><span class="leg-i"><span class="leg-bloq"></span>fechado</span></div>';
+  + '<span class="leg-i">' + ic("online") + 'online</span><span class="leg-i">' + ic("repetir") + 'repete toda semana</span><span class="leg-i"><span class="leg-disp"></span>horário de atendimento</span><span class="leg-i"><span class="leg-bloq"></span>fechado</span><span class="leg-i"><span class="leg-goo"></span>ocupado no Google</span></div>';
 
 /* ---------- quem aparece na "Minha agenda" ----------
-   O psicólogo vê a própria. Quem tem agenda ou cadastros (recepção, supervisão, testes) pode escolher "Ver como" qualquer profissional. */
-const podeVerComo = () => CL.pode.agenda || CL.pode.cad;
-let verComo = null; try{ verComo = sessionStorage.getItem("clin_ver_como"); }catch(_){}
-const euMinha = () => {
-  if(podeVerComo()){ const p = verComo && CL.cad.pros.find(x => x.id === verComo); if(p) return p; if(CL.euPro) return CL.euPro; return CL.prosAtivos()[0] || null; }
-  return CL.euPro;
-};
-CL.euMinha = euMinha;
+   (quem escolhe o psicólogo e o "Ver como" é a área Minha agenda, em consultorio.js) */
+const euMinha = () => (CL.euMinha ? CL.euMinha() : CL.euPro);
+
+/* novos pacientes: o que o psicólogo marcou na área dele */
+const prefsDe = id => (CL.cad.prefs || []).find(x => x.profissional_id === id) || null;
+const vagaFechada = id => { const f = prefsDe(id); return f && (f.aceita_novos !== "Sim" || (f.agenda_aberta_ate && f.agenda_aberta_ate < CL.hoje())); };
+const vagaIc = id => vagaFechada(id) ? '<span class="vaga-x" aria-hidden="true">' + (prefsDe(id).aceita_novos === "Lista de espera" ? "⏳" : "🔒") + '</span>' : '';
+const vagaTit = id => { const f = prefsDe(id); if(!f) return ''; const l = [f.aceita_novos === "Sim" ? "Aceitando novos pacientes" : f.aceita_novos === "Não" ? "Não está aceitando novos pacientes" : "Novos só pela lista de espera", f.vagas_semana ? f.vagas_semana + " vaga(s) por semana" : "", f.agenda_aberta_ate ? "agenda aberta até " + CL.fd(f.agenda_aberta_ate) : "", f.publico || "", f.obs_novos || ""].filter(Boolean); return ' title="' + esc(l.join(" · ")) + '"'; };
+CL.vagaTexto = id => { const f = prefsDe(id); if(!f) return ""; return f.aceita_novos === "Sim" ? (f.agenda_aberta_ate && f.agenda_aberta_ate < CL.hoje() ? "agenda fechada desde " + CL.fd(f.agenda_aberta_ate) : "") : f.aceita_novos === "Não" ? "não está aceitando novos pacientes" : "novos só pela lista de espera"; };
 
 /* ---------- tela: agenda (todos ou só o meu) ---------- */
 async function telaAgenda(el, minha){
@@ -153,19 +163,19 @@ async function telaAgenda(el, minha){
   const [evs, bl, visoes, dispR] = await Promise.all([sessoes(de, ate, minha ? [eu.id] : (A.pros && A.pros.length ? A.pros : null)), bloqueios(de, ate), barraVisoes(A.modo, minha),
     sb.from("clin_disponibilidade").select("profissional_id,dia_semana,inicio,fim").eq("ativa", true).in("profissional_id", selPros)]);
   const disp = dispR.data || [];
+  let goo = []; try{ const g = await sb.rpc("clin_google_ocupado", {p_de: de, p_ate: ate, p_pros: selPros}); goo = g.data || []; }catch(_){}
+  const gooDo = (data, pro) => goo.filter(x => (!pro || x.profissional_id === pro) && dataLocal(x.inicio) <= data && dataLocal(x.fim) >= data);
   const dispDo = (pro, data) => pro ? disp.filter(x => x.profissional_id === pro && Number(x.dia_semana) === CL.dt(data).getDay()).map(x => [CL.min(x.inicio), CL.min(x.fim)]) : [];
   const vivos = evs.filter(s => s.status !== "Desmarcado");
   const titulo = A.modo === "dia" ? CL.DIAS[CL.dt(A.data).getDay()] + ", " + CL.fd(A.data) : "Semana de " + CL.fdc(de) + " a " + CL.fdc(ate);
-  let h = '<div class="topo"><h1>' + (minha ? "Minha agenda" : "Agenda da clínica") + '</h1>'
+  let h = '<div class="topo">' + (minha ? '' : '<h1>Agenda da clínica</h1>')
     + '<div class="acoes-l">' + (minha ? '<button class="btn btn-ic" type="button" data-pro-ficha="' + esc(eu.id) + '" data-aba="horarios">' + ic("hora") + 'Meus horários</button><button class="btn btn-ic" type="button" data-fechar-horario="' + esc(eu.id) + '">' + ic("desm") + 'Fechar horário</button><button class="btn btn-ic ghost" type="button" data-pro-ficha="' + esc(eu.id) + '">' + ic("pro") + 'Meu perfil</button>' : '')
     + (CL.pode.agenda && !minha ? '<button class="btn primary btn-ic" type="button" data-nova-sessao="">' + ic("mais") + 'Marcar sessão</button>' : '') + '</div></div>'
-    + (minha && podeVerComo() ? '<div class="ver-como">' + ic("pac") + '<span>Ver como</span><select id="ag-ver-como" class="sel">' + CL.opts(CL.prosAtivos().map(p => [p.id, p.nome]), eu.id) + '</select>'
-      + '<small>Você está vendo a "Minha agenda" de ' + esc(CL.curto(eu.nome)) + ', como ' + (eu === CL.euPro ? "você vê" : "esse profissional vê ao entrar no portal") + '.</small></div>' : '')
     + visoes
     + '<div class="ag-barra"><div class="ag-nav"><button type="button" class="btn btn-ic" data-ag-mover="-1" aria-label="Anterior">' + ic("esq") + '</button><button type="button" class="btn" data-ag-hoje>Hoje</button><button type="button" class="btn btn-ic" data-ag-mover="1" aria-label="Próximo">' + ic("dir") + '</button>'
     + '<input type="date" class="sel" id="ag-data" value="' + A.data + '"><b class="ag-tit">' + esc(titulo) + '</b></div></div>';
   if(!minha) h += '<div class="chips ag-pros"><button type="button" class="chip" data-ag-pro="*" aria-pressed="' + !(A.pros && A.pros.length) + '">Todos os ativos</button>'
-    + ativos.map(p => '<button type="button" class="chip" data-ag-pro="' + esc(p.id) + '" aria-pressed="' + !!(A.pros && A.pros.includes(p.id)) + '">' + esc(CL.curto(p.nome)) + (A.pros && A.pros.length ? '' : ' <em>' + vivos.filter(s => s.profissional_id === p.id).length + '</em>') + '</button>').join("") + '</div>';
+    + ativos.map(p => '<button type="button" class="chip" data-ag-pro="' + esc(p.id) + '" aria-pressed="' + !!(A.pros && A.pros.includes(p.id)) + '"' + vagaTit(p.id) + '>' + vagaIc(p.id) + esc(CL.curto(p.nome)) + (A.pros && A.pros.length ? '' : ' <em>' + vivos.filter(s => s.profissional_id === p.id).length + '</em>') + '</button>').join("") + '</div>';
   const n = st => vivos.filter(s => st.includes(s.status)).length;
   const aConf = vivos.filter(s => s.status === "Agendado" && s.data >= CL.hoje()).length;
   h += '<div class="ag-resumo">'
@@ -173,8 +183,8 @@ async function telaAgenda(el, minha){
       .map(([i, v, t]) => '<span class="ag-rs">' + ic(i) + '<b>' + v + '</b> ' + t + '</span>').join("")
     + (evs.length - vivos.length ? '<span class="ag-rs suave">' + ic("desm") + '<b>' + (evs.length - vivos.length) + '</b> desmarcadas (fora da grade)</span>' : '') + '</div>';
   let cols;
-  if(A.modo === "dia") cols = selPros.map(id => ({titulo: esc(CL.curto(CL.pro(id).nome)), data: A.data, pro: id, proLink: true, eventos: vivos.filter(s => s.profissional_id === id), bloqs: bloqsDo(bl, A.data, id), disp: dispDo(id, A.data), temDisp: disp.some(x => x.profissional_id === id)}));
-  else { cols = []; const um = selPros.length === 1 ? selPros[0] : ""; for(let i = 0; i < 7; i++){ const d = CL.addDias(de, i); const evd = vivos.filter(s => s.data === d); if(i >= 5 && !evd.length && !dispDo(um, d).length) continue; cols.push({titulo: CL.DIAS[CL.dt(d).getDay()].slice(0, 3), sub: CL.fdc(d), data: d, pro: um, eventos: evd, mostrarPro: selPros.length > 1, bloqs: bloqsDo(bl, d, um || null), disp: dispDo(um, d), temDisp: !!um && disp.some(x => x.profissional_id === um)}); } }
+  if(A.modo === "dia") cols = selPros.map(id => ({titulo: esc(CL.curto(CL.pro(id).nome)), data: A.data, pro: id, proLink: true, eventos: vivos.filter(s => s.profissional_id === id), bloqs: bloqsDo(bl, A.data, id), goo: gooDo(A.data, id), disp: dispDo(id, A.data), temDisp: disp.some(x => x.profissional_id === id)}));
+  else { cols = []; const um = selPros.length === 1 ? selPros[0] : ""; for(let i = 0; i < 7; i++){ const d = CL.addDias(de, i); const evd = vivos.filter(s => s.data === d); if(i >= 5 && !evd.length && !dispDo(um, d).length) continue; cols.push({titulo: CL.DIAS[CL.dt(d).getDay()].slice(0, 3), sub: CL.fdc(d), data: d, pro: um, eventos: evd, mostrarPro: selPros.length > 1, bloqs: bloqsDo(bl, d, um || null), goo: um ? gooDo(d, um) : [], disp: dispDo(um, d), temDisp: !!um && disp.some(x => x.profissional_id === um)}); } }
   if(A.modo === "semana" && selPros.length > 1) h += semanaLista(cols);
   else h += cols.length ? grade(cols) : '<div class="empty">Nenhum profissional ativo selecionado.</div>';
   h += '<p class="hint">' + (minha ? 'Clique num horário vazio para fechá-lo (folga, almoço, compromisso) ou numa sessão para ver os detalhes. Em "Meus horários" você marca os dias e horas em que atende.'
@@ -182,7 +192,7 @@ async function telaAgenda(el, minha){
   el.innerHTML = h;
 }
 CL.TELAS.agenda = el => telaAgenda(el, false);
-CL.TELAS.minha = el => telaAgenda(el, true);
+CL.telaAgenda = telaAgenda; // a "Minha agenda" (consultorio.js) usa a mesma grade
 
 /* ---------- tela: lista do período e registro em lote ---------- */
 async function telaLista(el, pend){
@@ -311,7 +321,7 @@ CL.formSessao = async (s, preset) => {
     + (novo && F.pro && preset.hora ? '<button type="button" class="pac-add" data-fechar-horario="' + esc(F.pro) + '" data-data="' + esc(F.data) + '" data-hora="' + esc(F.hora) + '">' + ic("desm") + 'Fechar este horário de ' + esc(CL.curto(CL.pro(F.pro).nome)) + ' <small>em vez de marcar sessão</small></button>' : '')
     + '<form id="f-sessao" class="ses-form">'
     + bloco("pac", "Paciente e profissional", '<div class="form-g">' + CL.campo("Paciente", CL.seletorPaciente(s.paciente_id || preset.pac, nomeP), 1)
-      + CL.campo("Profissional", '<select name="profissional_id" id="fs-pro" required>' + CL.opts(CL.cad.pros.filter(p => p.status === "Ativo" || p.id === F.pro).map(p => [p.id, p.nome]), F.pro, "Escolha o profissional") + '</select>', 1) + '</div>')
+      + CL.campo("Profissional", '<select name="profissional_id" id="fs-pro" required>' + CL.opts(CL.cad.pros.filter(p => p.status === "Ativo" || p.id === F.pro).map(p => [p.id, p.nome + (CL.vagaTexto(p.id) ? " · " + CL.vagaTexto(p.id) : "")]), F.pro, "Escolha o profissional") + '</select>', 1) + '</div>')
     + bloco("serv", "Serviço", opcoes("serv", servs.map(x => [x.id, x.nome, "", x.duracao_min ? x.duracao_min + " min" : ""]), F.serv))
     + bloco("cal", "Dia e horário", '<div class="ses-dia"><input type="date" name="data" id="fs-data" required value="' + esc(F.data) + '">'
         + '<div class="opc opc-curta" data-opc="atalho">' + [["0", "Hoje"], ["1", "Amanhã"], ["7", "+1 semana"]].map(([d, n]) => '<button type="button" class="opc-b" data-dias="' + d + '">' + n + '</button>').join("") + '</div></div>'
@@ -490,7 +500,6 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("change", e => {
   if(e.target.id === "ag-data" && e.target.value){ A.data = e.target.value; CL.render(); return; }
-  if(e.target.id === "ag-ver-como"){ verComo = e.target.value; try{ sessionStorage.setItem("clin_ver_como", verComo); }catch(_){} CL.render(); return; }
   const l = e.target.closest("[data-l]"); if(l){ A.lista[l.dataset.l] = l.value; A.lista.sel.clear(); CL.render(); }
 });
 })();

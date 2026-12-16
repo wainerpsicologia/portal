@@ -111,7 +111,7 @@ const SETORES = [
     {id:"clinica.agenda", nome:"Agenda da clínica", grupo:"Agenda", href:"clinica/#agenda", icon:"cal",
      desc:"Agenda por dia e semana de todos os profissionais: marcar, remarcar, confirmar e registrar o que aconteceu em cada sessão."},
     {id:"clinica.minha_agenda", nome:"Minha agenda", grupo:"Agenda", href:"clinica/#minha", icon:"user",
-     desc:"Para o psicólogo: só as próprias sessões e pacientes, com o registro de realizada, falta ou desmarcada."},
+     desc:"Só para os psicólogos da clínica: o dia, os próximos atendimentos, os próprios pacientes, horários e vagas para novos, repasses e a Google Agenda."},
     {id:"clinica.pacientes", nome:"Pacientes", grupo:"Atendimento", href:"clinica/#pacientes", icon:"user",
      desc:"Cadastro dos pacientes, valores por serviço, histórico de sessões e contas em aberto."},
     {id:"clinica.financeiro", nome:"Financeiro da clínica", grupo:"Atendimento", href:"clinica/#painel", icon:"financeiro",

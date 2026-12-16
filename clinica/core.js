@@ -58,6 +58,7 @@ CL.carregarCadastros = async () => {
   if(p.error) throw p.error;
   CL.cad.pros = p.data || []; CL.cad.servs = s.data || []; CL.cad.salas = sa.data || []; CL.cad.cfg = (c.data && c.data.dados) || {};
   const em = String((CL.eu && CL.eu.email) || "").toLowerCase();
+  try{ const f = await sb.from("clin_profissional_prefs").select("*"); CL.cad.prefs = f.data || []; }catch(_){ CL.cad.prefs = []; }
   CL.euPro = CL.cad.pros.find(x => em && [String(x.email || "").toLowerCase(), String(x.email_login || "").toLowerCase()].includes(em)) || null;
 };
 
@@ -104,7 +105,7 @@ document.addEventListener("click", e => {
 /* id da rota → página do menu (permissão) e sub-itens */
 const PAGINAS = {
   agenda: {id: "clinica.agenda", nome: "Agenda da clínica", sub: []}, // dia, semana, lista e sem registro ficam na própria tela da agenda
-  minha: {id: "clinica.minha_agenda", nome: "Minha agenda", sub: []},
+  minha: {id: "clinica.minha_agenda", nome: "Minha agenda", sub: [["minha", "Início", "Minha agenda"], ["minha/agenda", "Agenda", "Minha agenda"], ["minha/pacientes", "Meus pacientes", "Minha agenda"], ["minha/horarios", "Horários e vagas", "Minha agenda"], ["minha/repasses", "Meus repasses", "Minha agenda"], ["minha/google", "Google Agenda", "Minha agenda"]]},
   pacientes: {id: "clinica.pacientes", nome: "Pacientes", sub: []},
   financeiro: {id: "clinica.financeiro", nome: "Financeiro da clínica", sub: [["painel", "Resumo do mês", "Mês"], ["faturamento", "Faturamento (nota fiscal)", "Mês"], ["cobrancas", "Cobranças", "Pacientes"], ["recebimentos", "Recebimentos", "Pacientes"], ["repasses", "Repasse dos psicólogos", "Equipe"]]},
   cadastros: {id: "clinica.cadastros", nome: "Cadastros e configurações", sub: [["cadastros", "Profissionais", "Equipe"], ["cadastros/disponibilidade", "Horários disponíveis", "Equipe"], ["cadastros/bloqueios", "Bloqueios de agenda", "Equipe"], ["cadastros/regras", "Regras de repasse", "Equipe"], ["cadastros/servicos", "Serviços", "Clínica"], ["cadastros/salas", "Salas", "Clínica"], ["cadastros/config", "Cobrança e agenda", "Clínica"]]}
