@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Manual e dúvidas · Portal Wainer</title>
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<meta name="theme-color" content="#073f3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="../favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../portal.css?v=202612161045">
+<link rel="stylesheet" href="../paineis.css?v=202612141550">
+<link rel="stylesheet" href="../cores.css?v=202612152330">
+<link rel="stylesheet" href="../movel.css?v=202612141550">
+<style>
+.aj-hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 24px;margin:6px 0 18px;background:linear-gradient(135deg,var(--origem,#073f3e),var(--marca,#21776a));color:#fff;display:flex;gap:18px;align-items:center}
+.aj-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07)}
+.aj-hero>svg{flex:none;width:58px;height:58px;padding:13px;border-radius:18px;background:rgba(255,255,255,.14)}
+.aj-hero h1{margin:0;color:#fff;font-size:clamp(24px,4vw,32px)}
+.aj-hero p{margin:6px 0 0;opacity:.9;font-size:15px;line-height:1.5;max-width:760px}
+.aj-setores{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px 0 14px}
+.aj-setores::-webkit-scrollbar{display:none}
+.aj-setores a{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--linha);background:var(--superficie);color:var(--texto-suave);font-weight:700;font-size:13px;text-decoration:none}
+.aj-setores a svg{width:15px;height:15px}
+.aj-setores a[aria-current="page"]{background:var(--marca);border-color:var(--marca);color:#fff}
+.aj-nav{position:sticky;top:0;z-index:4;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px;margin:0 0 16px;background:color-mix(in srgb,var(--superficie-2) 90%,transparent);backdrop-filter:blur(6px);border:1px solid var(--linha);border-radius:14px}
+.aj-nav::-webkit-scrollbar{display:none}
+.aj-nav a{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:10px;font-weight:700;font-size:13.5px;color:var(--texto-suave);text-decoration:none}
+.aj-nav a svg{width:15px;height:15px}
+.aj-nav a:hover{background:var(--superficie);color:var(--marca)}
+.aj-sec{display:flex;align-items:center;gap:10px;font-size:20px;margin:28px 0 12px;scroll-margin-top:70px}
+.aj-sec svg{width:24px;height:24px;color:var(--marca)}
+.aj-sec small{font-size:13px;font-weight:600;color:var(--texto-suave);font-family:var(--body,inherit);margin-left:auto}
+/* primeiros passos */
+.aj-passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:p}
+.aj-passo{position:relative;background:var(--superficie);border:1px solid var(--linha);border-radius:18px;padding:16px 16px 14px}
+.aj-passo .n{position:absolute;top:12px;right:14px;font-family:var(--display);font-size:34px;font-weight:800;color:var(--marca-suave);line-height:1}
+.aj-passo>svg{width:40px;height:40px;padding:9px;border-radius:12px;background:var(--marca-suave);color:var(--marca)}
+.aj-passo b{display:block;margin:10px 0 4px;font-size:15.5px}
+.aj-passo p{margin:0;font-size:13.5px;color:var(--texto-suave);line-height:1.5}
+.aj-passo:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);z-index:1;width:22px;height:22px;border-radius:50%;background:var(--superficie);border:1px solid var(--linha);display:grid;place-items:center;font-size:12px;color:var(--marca);font-weight:800}
+/* mapa */
+.aj-mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.aj-pg{display:flex;flex-direction:column;gap:10px;background:var(--superficie);border:1px solid var(--linha);border-radius:18px;padding:14px 16px}
+.aj-pg-h{display:flex;gap:12px;align-items:center}
+.aj-pg-h>svg{flex:none;width:38px;height:38px;padding:9px;border-radius:12px;background:var(--marca-suave);color:var(--marca)}
+.aj-pg-h div{min-width:0}.aj-pg-h small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--texto-suave)}
+.aj-pg-h b{font-size:15.5px}
+.aj-pg p{margin:0;font-size:13.5px;color:var(--texto-suave);line-height:1.5}
+.aj-pg ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.aj-pg li{display:flex;gap:7px;font-size:13.5px;line-height:1.4}
+.aj-pg li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--dado-1);margin-top:6px}
+.aj-pg a.abrir{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:13px;color:var(--marca);text-decoration:none;padding:6px 12px;border-radius:10px;background:var(--marca-suave)}
+.aj-pg a.abrir svg{width:14px;height:14px}
+/* passo a passo */
+.aj-guias{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:14px;align-items:start}
+.aj-gl{display:flex;flex-direction:column;gap:6px}
+.aj-gl button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--linha);background:var(--superficie);font:inherit;font-weight:700;font-size:14px;color:var(--texto);cursor:pointer}
+.aj-gl button svg{flex:none;width:30px;height:30px;padding:6px;border-radius:9px;background:var(--superficie-2);color:var(--texto-suave)}
+.aj-gl button[aria-pressed="true"]{border-color:var(--marca);background:var(--marca-suave)}
+.aj-gl button[aria-pressed="true"] svg{background:var(--marca);color:#fff}
+.aj-gc{background:var(--superficie);border:1px solid var(--linha);border-radius:18px;padding:18px 20px}
+.aj-gc h3{margin:0 0 14px;font-size:17px;display:flex;align-items:center;gap:8px}.aj-gc h3 svg{width:20px;height:20px;color:var(--marca)}
+.aj-tl{list-style:none;margin:0;padding:0;position:relative}
+.aj-tl li{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding-bottom:18px}
+.aj-tl li:last-child{padding-bottom:0}
+.aj-tl li:not(:last-child)::before{content:"";position:absolute;left:21px;top:44px;bottom:2px;width:2px;background:var(--linha)}
+.aj-tl .bol{position:relative;width:44px;height:44px;border-radius:14px;background:var(--marca-suave);color:var(--marca);display:grid;place-items:center}
+.aj-tl .bol svg{width:20px;height:20px}
+.aj-tl .bol em{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--marca);color:#fff;font-style:normal;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid var(--superficie)}
+.aj-tl b{display:block;font-size:15px;margin-top:3px}
+.aj-tl p{margin:3px 0 0;font-size:14px;color:var(--texto-suave);line-height:1.5}
+/* perguntas */
+.aj-busca{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;background:var(--superficie);border:1px solid var(--linha);border-radius:14px;padding:4px 12px;margin-bottom:10px}
+.aj-busca svg{width:18px;height:18px;color:var(--texto-suave)}
+.aj-busca input{flex:1;border:0;background:none;font:inherit;font-size:15px;padding:9px 0;color:var(--texto);outline:none}
+.aj-faq{display:flex;flex-direction:column;gap:8px}
+.aj-faq details{background:var(--superficie);border:1px solid var(--linha);border-radius:14px;overflow:hidden}
+.aj-faq summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;font-weight:700;font-size:14.5px}
+.aj-faq summary::-webkit-details-marker{display:none}
+.aj-faq summary .q{flex:none;width:26px;height:26px;border-radius:8px;background:var(--marca-suave);color:var(--marca);display:grid;place-items:center;font-weight:800;font-size:13px}
+.aj-faq summary span{flex:1}
+.aj-faq summary::after{content:"+";font-size:20px;font-weight:600;color:var(--marca);transition:transform .15s}
+.aj-faq details[open] summary::after{transform:rotate(45deg)}
+.aj-faq details p{margin:0;padding:0 14px 14px 50px;font-size:14px;line-height:1.55;color:var(--texto-suave)}
+.aj-faq mark{background:var(--atencao-suave);color:inherit;border-radius:3px}
+/* manuais e contato */
+.aj-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.aj-links a{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;border:1px solid var(--linha);background:var(--superficie);text-decoration:none;color:inherit}
+.aj-links a:hover{border-color:var(--marca)}
+.aj-links a>svg{flex:none;width:36px;height:36px;padding:8px;border-radius:11px;background:var(--marca-suave);color:var(--marca)}
+.aj-links b{display:block;font-size:14.5px}.aj-links small{font-size:12.5px;color:var(--texto-suave)}
+.aj-fim{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:22px 0 10px;padding:16px 18px;border-radius:18px;border:1px dashed var(--linha);background:var(--superficie)}
+.aj-fim>svg{width:34px;height:34px;color:var(--marca)}
+.aj-fim div{flex:1 1 240px}.aj-fim b{display:block}.aj-fim small{color:var(--texto-suave);font-size:13px}
+.aj-visao{display:flex;align-items:center;gap:8px;font-size:15px;margin:6px 0 10px}.aj-visao svg{width:18px;height:18px;color:var(--marca)}
+.aj-vazio{padding:20px;text-align:center;color:var(--texto-suave)}
+@media (max-width:820px){.aj-passos{grid-template-columns:minmax(0,1fr)}.aj-passo:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-12px;transform:translateX(-50%)}
+  .aj-guias{grid-template-columns:minmax(0,1fr)}.aj-gl{flex-direction:row;overflow-x:auto;scrollbar-width:none}.aj-gl button{flex:none;max-width:240px}}
+@media (max-width:560px){.aj-hero{padding:16px;gap:12px;border-radius:18px}.aj-hero>svg{width:44px;height:44px;padding:10px}.aj-hero p{font-size:14px}
+  .aj-gc{padding:14px}.aj-faq details p{padding-left:14px}.aj-sec{font-size:18px}.aj-sec small{display:none}}
+</style>
+</head>
+<body>
+<main id="main"><p>Carregando…</p></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js?v=202612152300"></script>
+<script src="../portal.js?v=202612161500"></script>
+<script src="conteudo.js?v=202612161500"></script>
+<script>
+(function(){
+"use strict";
+const P = window.Portal, sb = P.sb, esc = P.esc, $ = id => document.getElementById(id);
+let EU = null, GUIA = 0, Q = "";
+const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const perms = () => (EU && EU.ativo && EU.permissoes) || [];
+const setoresComManual = () => P.SETORES.filter(s => window.AJUDA[s.id] && P.paginasTodas(perms(), s).some(p => p.ajuda));
+
+function render(){
+  const lista = setoresComManual();
+  if(!lista.length){ P.shell({base: "../", eu: EU}); $("main").innerHTML = '<h1>Manual e dúvidas</h1><div class="empty">Você ainda não tem nenhum setor liberado no portal.</div>'; return; }
+  let id = location.hash.replace("#", "").split("/")[0];
+  if(!lista.some(s => s.id === id)){ id = lista[0].id; history.replaceState(null, "", "#" + id); }
+  const S = P.SETORES.find(s => s.id === id), A = window.AJUDA[id];
+  P.shell({base: "../", eu: EU, setor: id, pagina: id + ".manual", sub: []});
+  document.title = "Manual e dúvidas · " + S.nome + " · Portal Wainer";
+  // as páginas do setor que a pessoa vê (nas duas visões, quando o setor tem visões)
+  const pags = P.paginasTodas(perms(), S).filter(p => !p.ajuda && p.href);
+  const visoes = S.visoes || [];
+  let h = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#' + esc(id) + '">' + esc(S.nome) + '</a><span>›</span><span>Manual e dúvidas</span></nav>'
+    + (lista.length > 1 ? '<div class="aj-setores">' + lista.map(s => '<a href="#' + esc(s.id) + '"' + (s.id === id ? ' aria-current="page"' : '') + '>' + P.icon(s.id) + esc(s.nome) + '</a>').join("") + '</div>' : '')
+    + '<section class="aj-hero">' + P.icon(id) + '<div><h1>Manual · ' + esc(S.nome) + '</h1><p>' + md(A.intro) + '</p></div></section>'
+    + '<nav class="aj-nav">' + [["comecar", "Por onde começar", "sparkle"], ["mapa", "O que tem aqui", "grid"], A.guias.length ? ["guias", "Passo a passo", "stairs"] : null, ["faq", "Perguntas frequentes", "chat"], A.manuais.length ? ["manuais", "Manuais completos", "book"] : null].filter(Boolean).map(([k, n, i]) => '<a href="#aj-' + k + '" data-ir="' + k + '">' + P.icon(i) + n + '</a>').join("") + '</nav>';
+
+  h += '<h2 class="aj-sec" id="aj-comecar">' + P.icon("sparkle") + 'Por onde começar</h2><div class="aj-passos">'
+    + A.comecar.map(([ic, t, d], i) => '<div class="aj-passo"><span class="n">' + (i + 1) + '</span>' + P.icon(ic) + '<b>' + esc(t) + '</b><p>' + md(d) + '</p></div>').join("") + '</div>';
+
+  const cartao = p => { const it = A.paginas[p.id] || []; return '<div class="aj-pg"><div class="aj-pg-h">' + P.icon(p.icon || "chart") + '<div>' + (p.grupo || p.visao ? '<small>' + esc(p.visao ? (visoes.find(v => v[0] === p.visao) || [, ""])[1] : p.grupo) + '</small>' : '') + '<b>' + esc(p.nome) + '</b></div></div>'
+    + (it.length ? '<ul>' + it.map(x => '<li>' + md(x) + '</li>').join("") + '</ul>' : '<p>' + esc(p.desc || "") + '</p>')
+    + '<a class="abrir" href="../' + esc(p.href) + '">Abrir ' + P.icon("seta") + '</a></div>'; };
+  h += '<h2 class="aj-sec" id="aj-mapa">' + P.icon("grid") + 'O que tem aqui<small>' + pags.length + ' página(s) que você vê</small></h2>';
+  if(visoes.length && pags.some(p => p.visao)){
+    visoes.forEach(([k, n, ic]) => { const l = pags.filter(p => p.visao === k); if(l.length) h += '<h3 class="aj-visao">' + P.icon(ic) + 'Visão ' + esc(n) + '</h3><div class="aj-mapa" style="margin-bottom:14px">' + l.map(cartao).join("") + '</div>'; });
+  } else h += '<div class="aj-mapa">' + pags.map(cartao).join("") + '</div>';
+
+  if(A.guias.length){
+    if(GUIA >= A.guias.length) GUIA = 0;
+    h += '<h2 class="aj-sec" id="aj-guias">' + P.icon("stairs") + 'Passo a passo</h2><div class="aj-guias"><div class="aj-gl">'
+      + A.guias.map((g, i) => '<button type="button" data-guia="' + i + '" aria-pressed="' + (i === GUIA) + '">' + P.icon(g.ic) + '<span>' + esc(g.t) + '</span></button>').join("") + '</div><div class="aj-gc" id="aj-gc"></div></div>';
+  }
+  h += '<h2 class="aj-sec" id="aj-faq">' + P.icon("chat") + 'Perguntas frequentes<small>' + A.faq.length + ' respostas</small></h2>'
+    + '<label class="aj-busca">' + P.icon("busca") + '<input type="search" id="aj-q" placeholder="Busque uma dúvida (ex.: meta, repasse, score)" value="' + esc(Q) + '"></label><div class="aj-faq" id="aj-faql"></div>';
+  if(A.manuais.length) h += '<h2 class="aj-sec" id="aj-manuais">' + P.icon("book") + 'Manuais completos</h2><div class="aj-links">' + A.manuais.map(([n, href, d]) => '<a href="../' + esc(href) + '">' + P.icon("book") + '<span><b>' + esc(n) + '</b><small>' + esc(d) + '</small></span></a>').join("") + '</div>';
+  h += '<div class="aj-fim">' + P.icon("chat") + '<div><b>Não achou o que procurava?</b><small>Mande uma mensagem pelo chat do portal (ícone de balão, no topo) para quem cuida do setor.</small></div></div>';
+  $("main").innerHTML = h;
+  pintarGuia(); pintarFaq();
+}
+function pintarGuia(){
+  const box = $("aj-gc"), A = window.AJUDA[location.hash.replace("#", "").split("/")[0]]; if(!box || !A) return;
+  const g = A.guias[GUIA];
+  box.innerHTML = '<h3>' + P.icon(g.ic) + esc(g.t) + '</h3><ol class="aj-tl">' + g.passos.map(([ic, t, d], i) => '<li><span class="bol">' + P.icon(ic) + '<em>' + (i + 1) + '</em></span><div><b>' + esc(t) + '</b><p>' + md(d) + '</p></div></li>').join("") + '</ol>';
+  document.querySelectorAll("[data-guia]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.guia === GUIA));
+}
+function pintarFaq(){
+  const box = $("aj-faql"), A = window.AJUDA[location.hash.replace("#", "").split("/")[0]]; if(!box || !A) return;
+  const sem = t => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(), q = sem(Q.trim());
+  const l = A.faq.filter(([p, r]) => !q || sem(p + " " + r).includes(q));
+  const marca = t => { let s = md(t); if(!q) return s; const re = new RegExp("(" + Q.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi"); return s.replace(re, "<mark>$1</mark>"); };
+  box.innerHTML = l.length ? l.map(([p, r]) => '<details' + (q && l.length <= 3 ? ' open' : '') + '><summary><span class="q">?</span><span>' + marca(p) + '</span></summary><p>' + marca(r) + '</p></details>').join("") : '<div class="aj-vazio">Nenhuma pergunta com "' + esc(Q) + '". Tente outra palavra ou mande sua dúvida pelo chat.</div>';
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-guia]"); if(g){ GUIA = +g.dataset.guia; pintarGuia(); return; }
+  const ir = e.target.closest("[data-ir]"); if(ir){ e.preventDefault(); const s = $("aj-" + ir.dataset.ir); if(s) s.scrollIntoView({behavior: "smooth", block: "start"}); return; }
+});
+document.addEventListener("input", e => { if(e.target.id === "aj-q"){ Q = e.target.value; pintarFaq(); } });
+window.addEventListener("hashchange", () => { GUIA = 0; Q = ""; render(); scrollTo(0, 0); });
+
+(async () => {
+  const {data: {session}} = await sb.auth.getSession();
+  if(!session){ location.replace("../?volta=" + encodeURIComponent("ajuda/" + location.hash)); return; }
+  try{ EU = await P.eu(); }catch(_){}
+  render();
+})();
+})();
+</script>
+</body>
+</html>

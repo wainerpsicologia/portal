@@ -78,7 +78,9 @@ const SETORES = [
     {id:"comercial.leads", nome:"Controle do Bot", href:"marketing/?modulo=comercial", icon:"comercial",
      desc:"Fila das consultoras, quem atende o quê, regras, prazo de posse, folgas e registro de entradas."},
     {id:"comercial.leads_alterar", nome:"Alterar a distribuição de leads", oculta:true,
-     desc:"Permite mudar consultoras, pesos, regras, prazos e folgas da distribuição."}
+     desc:"Permite mudar consultoras, pesos, regras, prazos e folgas da distribuição."},
+    {id:"comercial.manual", ajuda:true, nome:"Manual e dúvidas", href:"ajuda/#comercial", icon:"book",
+     desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
   ]},
   {id:"marketing", nome:"Marketing", desc:"Campanhas, redes sociais, RD e anúncios.", paginas:[
     // as seções do Painel de Marketing viram páginas do menu, como nos outros setores; todas usam a permissão marketing.painel
@@ -93,7 +95,9 @@ const SETORES = [
     {id:"marketing.operacao", perm:"marketing.painel", nome:"Operação", grupo:"Gestão", href:"marketing/#consultoras", icon:"grid", mktGrupo:"Operação",
      desc:"Consultoras, atendimento por setor, inconsistências nos dados e produtos e turmas."},
     {id:"marketing.relatorios", perm:"marketing.painel", nome:"Relatórios", grupo:"Gestão", href:"marketing/#mensal", icon:"note", mktGrupo:"Relatórios",
-     desc:"Relatório do mês, relatório por período e observações e aprendizados."}
+     desc:"Relatório do mês, relatório por período e observações e aprendizados."},
+    {id:"marketing.manual", ajuda:true, nome:"Manual e dúvidas", grupo:"Ajuda", href:"ajuda/#marketing", icon:"book",
+     desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
   ]},
   {id:"educacional", nome:"Educacional", desc:"Turmas, alunos e acompanhamento acadêmico.", paginas:[
     {id:"educacional.academico", nome:"Painel Acadêmico", grupo:"Visão geral", href:"academico/", icon:"chart",
@@ -109,7 +113,9 @@ const SETORES = [
     {id:"educacional.secretaria", nome:"Secretaria", grupo:"Gestão", href:"cora/#docs-secretaria", icon:"note",
      desc:"Documentação dos alunos, e-mails do educacional e documentos legais do ZapSign."},
     {id:"educacional.faq", nome:"Ajuda do CORA", grupo:"Ajuda", href:"cora/#ajuda", icon:"bell",
-     desc:"Passo a passo de tudo no CORA, com busca."}
+     desc:"Passo a passo de tudo no CORA, com busca."},
+    {id:"educacional.manual", ajuda:true, nome:"Manual e dúvidas", grupo:"Ajuda", href:"ajuda/#educacional", icon:"book",
+     desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
   ]},
   {id:"clinica", nome:"Clínica", desc:"Agenda da clínica, pacientes, cobranças, faturamento e repasse dos psicólogos.", paginas:[
     /* visão Psicólogo: a área de cada psicólogo (consultorio.js) */
@@ -128,7 +134,9 @@ const SETORES = [
     {id:"clinica.financeiro", nome:"Financeiro da clínica", visao:"equipe", grupo:"Atendimento", href:"clinica/#painel", icon:"financeiro",
      desc:"Resumo do mês, cobranças e recebimentos, faturamento mensal (nota fiscal / Omie) e repasse dos psicólogos."},
     {id:"clinica.cadastros", nome:"Cadastros e configurações", visao:"equipe", grupo:"Configuração", href:"clinica/#cadastros", icon:"config",
-     desc:"Profissionais, serviços, salas, regras de repasse, disponibilidade, bloqueios e dados da cobrança."}
+     desc:"Profissionais, serviços, salas, regras de repasse, disponibilidade, bloqueios e dados da cobrança."},
+    {id:"clinica.manual", ajuda:true, nome:"Manual e dúvidas", grupo:"Ajuda", href:"ajuda/#clinica", icon:"book",
+     desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
   ], visoes:[["psicologo", "Psicólogo", "user"], ["equipe", "Equipe", "users"]]},
   {id:"financeiro", nome:"Financeiro", desc:"Caixa, contas a pagar, fechamento pelo Omie e cobrança dos alunos.", paginas:[
     {id:"financeiro.caixa", nome:"Caixa Wainer", href:"financeiro/caixa/", icon:"financeiro",
@@ -140,7 +148,9 @@ const SETORES = [
     {id:"financeiro.caixa_admin", nome:"Administrar o Caixa Wainer", oculta:true,
      desc:"Dono do Caixa: equipe e módulos de cada pessoa, cópia de segurança e restauração."},
     {id:"financeiro.receber_admin", nome:"Administrar o Contas a Receber", oculta:true,
-     desc:"Administrador do Contas a Receber em qualquer cadastro: equipe, importações e cópia de segurança."}
+     desc:"Administrador do Contas a Receber em qualquer cadastro: equipe, importações e cópia de segurança."},
+    {id:"financeiro.manual", ajuda:true, nome:"Manual e dúvidas", href:"ajuda/#financeiro", icon:"book",
+     desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
   ]},
   {id:"diretoria", nome:"Diretoria", desc:"Indicadores de vendas e do educacional em gráficos, e atalhos para os painéis de vendas e acadêmico.", paginas:[
     {id:"diretoria.painel", nome:"Painel da Diretoria", href:"diretoria/", icon:"chart",
@@ -150,7 +160,9 @@ const SETORES = [
     {id:"diretoria.academico", nome:"Painel Acadêmico", href:"academico/?de=diretoria", icon:"educacional",
      desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução e relatórios."},
     {id:"diretoria.score", perm:"diretoria.painel", nome:"Score e níveis", href:"diretoria/#score", icon:"gauge",
-     desc:"Manual de como o Score Wainer (0 a 1000) e o nível da jornada (1 a 6) de cada aluno são calculados."}
+     desc:"Manual de como o Score Wainer (0 a 1000) e o nível da jornada (1 a 6) de cada aluno são calculados."},
+    {id:"diretoria.manual", ajuda:true, nome:"Manual e dúvidas", href:"ajuda/#diretoria", icon:"book",
+     desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
   ]},
   {id:"administrativo", nome:"Administrativo", desc:"Rotinas e documentos administrativos.", paginas:[]},
   {id:"integracoes", nome:"Integrações", desc:"Como os sistemas conversam: fluxos do n8n, origens, destinos, erros e pendências.", paginas:[
@@ -160,7 +172,9 @@ const SETORES = [
      desc:"A aba INTEGRAÇÕES do CORA ao vivo: como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails."},
     {id:"integracoes.projetos", nome:"Projetos", href:"integracoes/#projetos", icon:"chart",
      desc:"Carteira de projetos da Wainer: andamento, fases, tarefas, prazos, atrasos e carga da equipe."},
-    {id:"integracoes.projetos_editar", nome:"Editar projetos", oculta:true, desc:"Criar e alterar projetos, fases, tarefas e pessoas, e marcar tarefas como concluídas."}
+    {id:"integracoes.projetos_editar", nome:"Editar projetos", oculta:true, desc:"Criar e alterar projetos, fases, tarefas e pessoas, e marcar tarefas como concluídas."},
+    {id:"integracoes.manual", ajuda:true, nome:"Manual e dúvidas", href:"ajuda/#integracoes", icon:"book",
+     desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
   ]}
 ];
 const CONFIG_PERM = {id:"config", nome:"Configurações gerais", desc:"Criar usuários, grupos e definir permissões."};
@@ -177,7 +191,11 @@ function tem(perms, key){
   return false;
 }
 function setoresVisiveis(perms){ return SETORES.filter(s => tem(perms, s.id) && s.paginas.some(p => !p.oculta)); }
-function paginasTodas(perms, setor){ return setor.paginas.filter(p => !p.oculta && tem(perms, p.perm || p.id)); }
+function paginasTodas(perms, setor){
+  // "Manual e dúvidas" aparece para quem vê qualquer outra página do setor
+  const outras = setor.paginas.filter(p => !p.oculta && !p.ajuda && tem(perms, p.perm || p.id));
+  return setor.paginas.filter(p => !p.oculta && (p.ajuda ? outras.some(x => x.href) : tem(perms, p.perm || p.id)));
+}
 /* setores com mais de uma visão (Clínica: Psicólogo e Equipe). Quem tem as duas escolhe; a escolha fica guardada neste aparelho. */
 function visoesDe(perms, setor){ if(!setor.visoes) return []; const t = paginasTodas(perms, setor); return setor.visoes.filter(v => t.some(p => p.visao === v[0])); }
 function visaoAtual(perms, setor){
