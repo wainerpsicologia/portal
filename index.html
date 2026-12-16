@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="portal.css?v=202612161045">
+<link rel="stylesheet" href="mural.css?v=202612161540">
 <style>
 /* ---------- início pessoal ---------- */
 .hero{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:22px 24px;border-radius:24px;margin-bottom:20px;color:#fff;position:relative;overflow:hidden;
@@ -339,7 +340,8 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=202612152300"></script>
-<script src="portal.js?v=202612161500"></script>
+<script src="portal.js?v=202612161530"></script>
+<script src="mural.js?v=202612161540"></script>
 <script>
 (function(){
 "use strict";
@@ -509,10 +511,12 @@ function render(){
   let h = '<section class="hero"><button class="foto" type="button" data-acao="foto" aria-label="Trocar foto">' + P.avatar(ME, 92) + '<span class="cam">' + P.icon("edit") + '</span></button>'
     + '<div><h1>' + saudacao() + ', ' + esc(P.primeiroNome(ME)) + '</h1><p>' + esc(hoje.charAt(0).toUpperCase() + hoje.slice(1)) + (ME.cargo || ME.setor ? ' · ' + esc([ME.cargo, P.nomeSetor(ME.setor)].filter(Boolean).join(", ")) : '') + '</p></div>'
     + '<div class="acoes"><button class="btn-cl" type="button" data-acao="personalizar">' + P.icon("edit") + 'Personalizar</button><button class="btn-cl" type="button" data-acao="perfil">' + P.icon("user") + 'Meu perfil</button></div></section>';
+  h += '<section class="mural" id="mural"></section>';
   h += '<div class="widgets">' + PREF.widgets.map(wid => { const w = WIDGETS.find(x => x.id === wid); const t = wTam(w), mn = wMin(w.id);
       return '<section class="' + wClasse(w) + '" id="w-' + w.id + '" style="' + wEstilo(w) + '" data-wid="' + w.id + '"><div class="wh"><button type="button" class="wgrip" aria-label="Arrastar para mudar de lugar" title="Arraste para mudar de lugar">' + ICW.grip + '</button><span class="ic">' + P.icon(w.icon) + '</span><h2>' + esc(w.nome) + '</h2><small id="wm-' + w.id + '"></small>' + wCtl(w.id, t, mn) + '</div><div class="wbody" id="wc-' + w.id + '">' + corpo(w.id) + '</div><span class="wres" title="Arraste para mudar o tamanho (duplo clique: altura automática)" aria-hidden="true"></span></section>'; }).join("")
     + (PREF.widgets.length ? '' : '<section class="wd larga"><p class="vazio">Sua página inicial está vazia. Use “Personalizar” para escolher o que aparece aqui.</p></section>') + '</div>';
   m.innerHTML = h;
+  if(window.Mural) Mural.montar($("mural"));
   carregarAsync();
 }
 window.addEventListener("portal-visao", () => { try{ render(); }catch(_){ location.reload(); } });
