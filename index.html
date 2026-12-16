@@ -117,6 +117,20 @@ a.ag-it:hover{background:var(--accent-soft)}
 .wd.estreita{grid-column:span 4}
 @media (max-width:1100px){.wd.estreita{grid-column:span 6}}
 @media (max-width:760px){.wd,.wd.estreita{grid-column:span 12}}
+/* tamanhos e recolher */
+.wd.t-p{grid-column:span 4} .wd.t-m{grid-column:span 6} .wd.t-g{grid-column:span 12}
+@media (max-width:1100px){.wd.t-p{grid-column:span 6}}
+@media (max-width:760px){.wd.t-p,.wd.t-m,.wd.t-g{grid-column:span 12} .wtam{display:none!important}}
+.wctl{display:inline-flex;gap:4px;margin-left:8px;flex:none}
+.wd .wh small:empty + .wctl{margin-left:auto}
+.wb{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0}
+.wb:hover{color:var(--accent);border-color:var(--accent)}
+.wb svg{width:16px;height:16px}
+@media (hover:hover){.wd .wtam{opacity:0;transition:opacity .15s}.wd:hover .wtam,.wd .wtam:focus-visible{opacity:1}}
+.wd.min{padding-top:12px;padding-bottom:12px;align-self:start}
+.wd.min .wh{margin-bottom:0}
+.wd.min .wbody{display:none}
+
 .wd .wh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .wd .wh .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
 .wd .wh .ic svg{width:17px;height:17px}
@@ -306,6 +320,29 @@ const WIDGETS = [
   {id:"notas", nome:"Bloco de notas", desc:"Anotações rápidas, só suas.", icon:"note", larg:""}
 ];
 const wDisp = () => WIDGETS.filter(w => !w.perm || [].concat(w.perm).some(x => P.tem(perms(), x)));
+/* tamanho e recolher de cada visualização do início (salvos nas preferências da pessoa) */
+const TAMS = [["p", "Pequeno", "1/3 da largura"], ["m", "Médio", "metade da largura"], ["g", "Grande", "largura inteira"]];
+const wTam = w => ((PREF.tam || {})[w.id]) || (w.larg === "larga" ? "g" : w.larg === "estreita" ? "p" : "m");
+const wMin = id => (PREF.min || []).includes(id);
+const ICW = {p: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="6" height="14" rx="1.5"/><rect x="11" y="5" width="10" height="14" rx="1.5" opacity=".25"/></svg>',
+  m: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="9" height="14" rx="1.5"/><rect x="14" y="5" width="7" height="14" rx="1.5" opacity=".25"/></svg>',
+  g: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="1.5"/></svg>',
+  menos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>',
+  mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>'};
+function wCtl(id, t, mn){
+  const prox = TAMS[(TAMS.findIndex(x => x[0] === t) + 1) % 3];
+  return '<span class="wctl"><button type="button" class="wb wtam" data-wtam="' + id + '" title="Tamanho: ' + TAMS.find(x => x[0] === t)[1] + '. Clique para ' + prox[1].toLowerCase() + ' (' + prox[2] + ')" aria-label="Mudar o tamanho">' + ICW[t] + '</button>'
+    + '<button type="button" class="wb" data-wmin="' + id + '" title="' + (mn ? 'Mostrar' : 'Recolher') + '" aria-label="' + (mn ? 'Mostrar' : 'Recolher') + '" aria-expanded="' + !mn + '">' + (mn ? ICW.mais : ICW.menos) + '</button></span>';
+}
+document.addEventListener("click", e => {
+  const bt = e.target.closest("[data-wtam],[data-wmin]"); if(!bt) return;
+  const id = bt.dataset.wtam || bt.dataset.wmin, sec = document.getElementById("w-" + id), w = WIDGETS.find(x => x.id === id); if(!sec || !w) return;
+  if(bt.dataset.wtam){ const n = TAMS[(TAMS.findIndex(x => x[0] === wTam(w)) + 1) % 3][0]; PREF.tam = Object.assign({}, PREF.tam || {}, {[id]: n}); }
+  else { const l = (PREF.min || []).filter(x => x !== id); if(!wMin(id)) l.push(id); PREF.min = l; }
+  const t = wTam(w), mn = wMin(id);
+  sec.className = "wd t-" + t + (mn ? " min" : ""); sec.querySelector(".wctl").outerHTML = wCtl(id, t, mn);
+  salvarPrefs();
+});
 function prefsPadrao(){
   const pags = todasPaginas().map(p => p.id);
   const doSetor = ME && ME.setor ? pags.filter(id => id.startsWith(ME.setor + ".")) : [];
@@ -386,7 +423,8 @@ function render(){
   let h = '<section class="hero"><button class="foto" type="button" data-acao="foto" aria-label="Trocar foto">' + P.avatar(ME, 92) + '<span class="cam">' + P.icon("edit") + '</span></button>'
     + '<div><h1>' + saudacao() + ', ' + esc(P.primeiroNome(ME)) + '</h1><p>' + esc(hoje.charAt(0).toUpperCase() + hoje.slice(1)) + (ME.cargo || ME.setor ? ' · ' + esc([ME.cargo, P.nomeSetor(ME.setor)].filter(Boolean).join(", ")) : '') + '</p></div>'
     + '<div class="acoes"><button class="btn-cl" type="button" data-acao="personalizar">' + P.icon("edit") + 'Personalizar</button><button class="btn-cl" type="button" data-acao="perfil">' + P.icon("user") + 'Meu perfil</button></div></section>';
-  h += '<div class="widgets">' + PREF.widgets.map(wid => { const w = WIDGETS.find(x => x.id === wid); return '<section class="wd ' + w.larg + '" id="w-' + w.id + '"><div class="wh"><span class="ic">' + P.icon(w.icon) + '</span><h2>' + esc(w.nome) + '</h2><small id="wm-' + w.id + '"></small></div><div id="wc-' + w.id + '">' + corpo(w.id) + '</div></section>'; }).join("")
+  h += '<div class="widgets">' + PREF.widgets.map(wid => { const w = WIDGETS.find(x => x.id === wid); const t = wTam(w), mn = wMin(w.id);
+      return '<section class="wd t-' + t + (mn ? ' min' : '') + '" id="w-' + w.id + '"><div class="wh"><span class="ic">' + P.icon(w.icon) + '</span><h2>' + esc(w.nome) + '</h2><small id="wm-' + w.id + '"></small>' + wCtl(w.id, t, mn) + '</div><div class="wbody" id="wc-' + w.id + '">' + corpo(w.id) + '</div></section>'; }).join("")
     + (PREF.widgets.length ? '' : '<section class="wd larga"><p class="vazio">Sua página inicial está vazia. Use “Personalizar” para escolher o que aparece aqui.</p></section>') + '</div>';
   m.innerHTML = h;
   carregarAsync();
