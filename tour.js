@@ -39,8 +39,9 @@ const PORTAL = [
   {sel: "[data-pt-sino]", t: "Notificações", d: "Avisos da equipe, do CORA e das automações. O número vermelho mostra os novos."},
   {sel: "[data-pt-chat]", t: "Mensagens", d: "Chat interno com a equipe: conversas, fotos e arquivos."},
   {sel: "[data-pt-tema]", opc: 1, t: "Claro ou escuro", d: "Troca o portal entre o modo claro e o escuro."},
-  {sel: ".pt-instalar", menu: 1, opc: 1, t: "Instale o app", d: "Ganhe um ícone na tela inicial do celular ou do computador e receba notificações."},
+  {sel: ".pt-instalar:not(.pt-tour)", menu: 1, opc: 1, t: "Instale o app", d: "Ganhe um ícone na tela inicial do celular ou do computador e receba notificações."},
   {sel: '#nav a[href="config/"]', menu: 1, opc: 1, perm: "config", t: "Configurações gerais", d: "Usuários, grupos e permissões. Só para quem administra o portal."},
+  {sel: ".pt-tour", menu: 1, opc: 1, t: "Tour guiado", d: "Em qualquer tela, clique aqui para ver de novo onde fica cada coisa."},
   {fim: 1, t: "Pronto!", d: "Cada setor tem um **tour** próprio e um **Manual e dúvidas** no menu. Quer conhecer as telas de um setor agora?"}
 ];
 
@@ -303,8 +304,35 @@ function convite(setor){
   document.body.appendChild(d);
 }
 
-/* botões [data-tour="id"] em qualquer página */
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-tour]"); if(!b || b.closest(".ptt-card")) return; e.preventDefault(); iniciar(b.dataset.tour); });
+/* tour da tela aberta: o tour do setor a partir desta tela; no Início, o do portal */
+async function iniciarTela(){
+  await euPronto;
+  const raiz = caminho(new URL(location.href)) === caminho(ROOT), h = location.hash.replace(/^#\/?/, "").split("/")[0];
+  const comTour = setoresComTour().map(s => s.id);
+  if(raiz){ iniciar(comTour.includes(h) ? h : "portal"); return; }
+  if(/\/ajuda\/$/.test(location.pathname) && comTour.includes(h)){ iniciar(h); return; }
+  // a tela aberta é uma das telas principais de algum setor: começa no passo dela
+  const setorShell = (document.querySelector("#shell-nav .setor-t, .psb-topo .setor-t") || {}).textContent || "";
+  const ordem = comTour.slice().sort((a, b) => (setorShell.includes(nomeDe(b)) ? 1 : 0) - (setorShell.includes(nomeDe(a)) ? 1 : 0));
+  // prefere a tela cujo endereço bate também no # (ex.: integracoes/#projetos, e não integracoes/)
+  const hashDe = pag => alvoUrl(pag).hash.replace(/^#\/?/, "").split("/")[0], hAqui = location.hash.replace(/^#\/?/, "").split("/")[0];
+  let achou = null;
+  for(const id of ordem){
+    passos(id).forEach((s, i) => {
+      if(s.sel !== ITEM_ATUAL || naPagina(s.pag) !== "ok") return;
+      const nota = hashDe(s.pag) === hAqui ? 2 : 1;
+      if(!achou || nota > achou.nota) achou = {id, i, nota};
+    });
+    if(achou && achou.nota === 2) break;
+  }
+  if(achou){ iniciar(achou.id, achou.i); return; }
+  const s = comTour.find(id => setorShell.includes(nomeDe(id)));
+  iniciar(s || "portal");
+}
+const nomeDe = id => (P.SETORES.find(s => s.id === id) || {}).nome || id;
+
+/* botões [data-tour="id"] em qualquer página ("tela" = tour da tela aberta) */
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-tour]"); if(!b || b.closest(".ptt-card")) return; e.preventDefault(); e.stopPropagation(); document.body.classList.remove("menu"); if(b.dataset.tour === "tela") iniciarTela(); else iniciar(b.dataset.tour); }, true);
 
 /* busca rápida (Ctrl K) */
 if(P.busca && P.busca.fonte) P.busca.fonte({grupo: "Tour guiado", min: 1, buscar: q => {
@@ -348,5 +376,5 @@ if(P.busca && P.busca.fonte) P.busca.fonte({grupo: "Tour guiado", min: 1, buscar
   vigiar();
 })();
 
-window.PortalTour = {iniciar, disponiveis, fechar: () => fechar(false), passos};
+window.PortalTour = {iniciar, iniciarTela, disponiveis, fechar: () => fechar(false), passos};
 })();

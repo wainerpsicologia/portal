@@ -338,7 +338,7 @@ function topoHtml(idMenu, base){ return '<button type="button" id="' + idMenu + 
    iPhone/iPad e navegadores sem instalação automática: mostra o passo a passo do aparelho. Some quando o portal já está aberto como app. */
 let PROMPT_APP = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); PROMPT_APP = e; });
-window.addEventListener("appinstalled", () => { PROMPT_APP = null; document.querySelectorAll(".pt-instalar").forEach(x => x.remove()); });
+window.addEventListener("appinstalled", () => { PROMPT_APP = null; document.querySelectorAll(".pt-instalar:not(.pt-tour)").forEach(x => x.remove()); });
 const appAberto = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
 function plataforma(){
   const ua = navigator.userAgent || "";
@@ -347,7 +347,8 @@ function plataforma(){
   if(/Android/i.test(ua)) return {so: "android", samsung: /SamsungBrowser/i.test(ua), firefox: /Firefox/i.test(ua)};
   return {so: "pc", edge: /Edg\//.test(ua), chrome: /Chrome\//.test(ua) && !/Edg\//.test(ua), safari: /Safari\//.test(ua) && !/Chrome|Chromium/.test(ua), firefox: /Firefox/i.test(ua), mac: /Mac/.test(ua)};
 }
-function instalarBotao(){ return appAberto() ? "" : '<button type="button" class="pt-instalar" onclick="Portal.instalarApp()">' + icon("app") + 'Instalar o app</button>'; }
+/* rodapé do menu lateral: Tour guiado da tela aberta (tour.js) e Instalar o app */
+function instalarBotao(){ return '<button type="button" class="pt-instalar pt-tour" data-tour="tela" title="Mostra, com setas, onde fica cada coisa nesta tela">' + icon("book") + 'Tour guiado desta tela</button>' + (appAberto() ? "" : '<button type="button" class="pt-instalar" onclick="Portal.instalarApp()">' + icon("app") + 'Instalar o app</button>'); }
 const SVG_COMP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
 const SVG_MAIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
 const SVG_PONTOS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
@@ -418,6 +419,7 @@ const FERR = {base: "", eu: null, fontes: [], montado: false, avisos: [], aberto
 const nrm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
 const CSS_FERR = `
+.pt-instalar.pt-tour{color:inherit!important;opacity:.88}.pt-instalar.pt-tour:hover{opacity:1}
 .pt-instalar{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;font:inherit;cursor:pointer;text-align:left;color:inherit}
 dialog.pt-inst{border:0;padding:0;border-radius:22px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--superficie,#fffdf8);color:var(--texto,#16302c);box-shadow:0 30px 80px -20px rgba(4,30,28,.55)}
 dialog.pt-inst::backdrop{background:rgba(4,20,30,.5)}
@@ -680,6 +682,6 @@ window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLi
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612161615", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612161725", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();
