@@ -177,3 +177,5 @@ button.lk{display:block;margin-top:2px;border:0;background:none;padding:0;font:i
   .sc-num b{font-size:54px}
   .eg-bar{grid-template-columns:90px 1fr 42px}
 }
+
+.sc-card .sc-recalc{display:inline;color:var(--crescimento);font-size:13px;text-decoration:underline;margin:0}

@@ -30,7 +30,9 @@ async function carregarAluno(id){
   tits.concat(quit).forEach(t => { if(vistos.has(t.IDTitulo)) return; vistos.add(t.IDTitulo); titulos.push(t); });
   titulos.sort((a, b) => String(b.DataVencimento || "").localeCompare(String(a.DataVencimento || "")));
   mats.sort((x, y) => String(y.DataEntrada || "").localeCompare(String(x.DataEntrada || "")));
-  const ind = await sb.rpc("aluno_indicadores", {p_id: id}).then(r => r.error ? null : r.data, () => null);
+  // score e nível: gravados toda madrugada (aluno_indicadores_cache); se o aluno ainda não tem, calcula na hora
+  let ind = await sb.from("aluno_indicadores_cache").select("dados,calculado_em").eq("id_aluno", id).maybeSingle().then(r => r.data ? Object.assign(r.data.dados || {}, {calculado_em: r.data.calculado_em}) : null, () => null);
+  if(!ind) ind = await sb.rpc("aluno_indicadores", {p_id: id}).then(r => r.error ? null : r.data, () => null);
   return {a: al || {IDAluno: id}, mats, movs, eng, engc, docM, contr, titulos, reneg, docs, ems, lib, ind};
 }
 
@@ -170,6 +172,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-alu-aba]"); if(b){ ALU.aba = b.dataset.aluAba; pintarAluno(); return; }
   const t = e.target.closest("[data-alu-ft]"); if(t){ ALU.filtroT = t.dataset.aluFt; pintarAluno(); return; }
   const f = e.target.closest("[data-alu-ff]"); if(f){ ALU.filtroF = f.dataset.aluFf; pintarAluno(); return; }
+  const rc = e.target.closest("[data-alu-recalc]"); if(rc && ALU.dados){ rc.disabled = true; rc.textContent = "Recalculando…"; sb.rpc("aluno_indicadores", {p_id: ALU.id}).then(r => { if(!r.error && r.data){ ALU.dados.ind = r.data; const box = $("alu"); if(box){ const t = box.querySelector(".alu-selos"); if(t) t.outerHTML = selosAluno(ALU.dados); } } pintarAluno(); }); return; }
 });
 
 
@@ -200,7 +203,7 @@ function abaScore(A){
   const perfil = {pos: "Pós-Graduação (matrícula ativa)", formacao: "Formação (matrícula ativa)", ead: "Cursos online e eventos (sem pós ou formação ativa)"}[I.perfil] || I.perfil;
   let h = '<div class="sc-topo"><section class="sc-card"><span class="sc-rot">' + P.icon("gauge") + 'Score Wainer</span><div class="sc-num"><b>' + I.score + '</b><span>/ 1000</span></div>'
     + '<div class="sc-fx"><span class="sc-tag">' + esc(I.faixa) + '</span><span>faixas: 0–300 risco alto · 301–600 atenção · 601–800 bom · 801–1000 excelente</span></div>'
-    + '<i class="sc-bar"><em style="width:' + I.score / 10 + '%"></em></i><p>Perfil de cálculo: <b>' + esc(perfil) + '</b>. Calculado agora, a cada abertura da ficha.</p></section>'
+    + '<i class="sc-bar"><em style="width:' + I.score / 10 + '%"></em></i><p>Perfil de cálculo: <b>' + esc(perfil) + '</b>. Atualizado ' + (I.calculado_em ? 'em ' + new Date(I.calculado_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) : 'agora') + ' (recalculado toda madrugada). <button type="button" class="lk sc-recalc" data-alu-recalc="1">Recalcular agora</button></p></section>'
     + '<section class="painel sc-comp"><h3 class="tit-ic">' + P.icon("pie") + 'Como chegamos aos ' + I.score + ' pontos</h3><div class="sc-pilha" role="img" aria-label="' + esc(pil.map(x => x.nome + " " + x.pontos + " pontos").join(", ")) + '">' + pil.map(x => '<i style="width:' + x.pontos / 10 + '%;background:' + cores[x.id] + '"></i>').join("") + '</div>'
     + '<div class="sc-leg">' + pil.map(x => '<div><i style="background:' + cores[x.id] + '"></i><span><b>' + esc(x.nome) + '</b><small>nota ' + x.nota + ' × peso ' + x.peso_efetivo + '% = <b>' + x.pontos + ' pts</b></small></span></div>').join("") + '</div>'
     + (pil.length < 4 ? '<p class="hint">Pilar sem dados para este aluno saiu da conta; os outros dividiram o peso.</p>' : '<p class="hint">Os pesos mudam com o tipo de cliente: no EAD e no Wainer Play a adimplência pesa 5% e o engajamento 45%.</p>') + '</section></div>';

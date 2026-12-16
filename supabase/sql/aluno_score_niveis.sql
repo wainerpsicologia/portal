@@ -214,3 +214,9 @@ revoke all on function public.aluno_indicadores(text) from public, anon;
 grant execute on function public.cora_niveis(text) to authenticated;
 grant execute on function public.cora_niveis_resumo() to authenticated;
 grant execute on function public.aluno_indicadores(text) to authenticated;
+
+-- 4) Gravação noturna (16/12/2026): tabelas aluno_indicadores_cache e aluno_score_historico, funções internas
+--    aluno_indicadores_calc / cora_niveis_calc (sem checar permissão, só para o recálculo) e
+--    cora_recalcular_indicadores(p_lote), chamada pelo n8n toda madrugada. aluno_indicadores passou a só
+--    conferir a permissão e chamar aluno_indicadores_calc; cora_niveis_resumo passou a contar aluno_indicadores_cache.
+--    O SQL completo está na migração "aluno_indicadores_cache" do Supabase.
