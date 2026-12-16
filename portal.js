@@ -51,24 +51,6 @@ const icon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 
 /* Para adicionar uma página nova: inclua em "paginas" do setor com id "setor.pagina". */
 const SETORES = [
-  {id:"diretoria", nome:"Diretoria", desc:"Atalhos da diretoria para os principais painéis: vendas do comercial e acadêmico.", paginas:[
-    {id:"diretoria.vendas", nome:"Vendas do mês", href:"vendas/?de=diretoria", icon:"chart",
-     desc:"O painel de vendas do Comercial: resultado do mês por consultora, produto e site, metas e evolução."},
-    {id:"diretoria.academico", nome:"Painel Acadêmico", href:"academico/?de=diretoria", icon:"educacional",
-     desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução e relatórios."}
-  ]},
-  {id:"financeiro", nome:"Financeiro", desc:"Caixa, contas a pagar, fechamento pelo Omie e cobrança dos alunos.", paginas:[
-    {id:"financeiro.caixa", nome:"Caixa Wainer", href:"financeiro/caixa/", icon:"financeiro",
-     desc:"Saldos dos bancos, contas a pagar, previsão, fechamento do mês pelo Omie e apresentação mensal."},
-    {id:"financeiro.receber", nome:"Contas a Receber", href:"financeiro/receber/", icon:"note",
-     desc:"Cobrança dos alunos: títulos vencidos do CORA (Sophia, Asaas e Pagar.me), fila, acordos, trancamentos e taxa de inadimplência."},
-    {id:"financeiro.titulos", nome:"Títulos a receber", href:"financeiro/titulos/", icon:"chart",
-     desc:"Todos os títulos em aberto, vencidos e a vencer: CORA (Sophia, Asaas, Pagar.me) e Omie das 4 empresas, por origem e por mês."},
-    {id:"financeiro.caixa_admin", nome:"Administrar o Caixa Wainer", oculta:true,
-     desc:"Dono do Caixa: equipe e módulos de cada pessoa, cópia de segurança e restauração."},
-    {id:"financeiro.receber_admin", nome:"Administrar o Contas a Receber", oculta:true,
-     desc:"Administrador do Contas a Receber em qualquer cadastro: equipe, importações e cópia de segurança."}
-  ]},
   {id:"comercial", nome:"Comercial", desc:"Leads, funil de vendas e consultoras.", paginas:[
     {id:"comercial.vendas", nome:"Vendas do mês", href:"vendas/#painel", icon:"chart",
      desc:"Resultado do mês por consultora, produto e site, com metas, performance, evolução semanal e conferência das vendas."},
@@ -85,38 +67,56 @@ const SETORES = [
 
   ]},
   {id:"educacional", nome:"Educacional", desc:"Turmas, alunos e acompanhamento acadêmico.", paginas:[
-    {id:"educacional.academico", nome:"Painel Acadêmico", href:"academico/", icon:"chart",
+    {id:"educacional.academico", nome:"Painel Acadêmico", grupo:"Visão geral", href:"academico/", icon:"chart",
      desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução mensal e relatórios."},
-    {id:"educacional.cora", nome:"Gestão acadêmica", href:"cora/#painel", icon:"grid",
+    {id:"educacional.cora", nome:"Turmas e cursos", grupo:"Gestão",  href:"cora/#painel", icon:"grid",
      desc:"Painel de turmas, cursos, catálogo, cronogramas, agenda do time, professores, pedagógico e produção."},
-    {id:"educacional.calendario", nome:"Calendário educacional", href:"cora/#calendario", icon:"cal",
-     desc:"Aulas, lives, avaliações e práticas de todas as turmas por dia, com suporte, plantão, checklist de preparo e conflitos de agenda."},
-    {id:"educacional.alunos", nome:"Gestão de alunos", href:"cora/#alunos", icon:"user",
+    {id:"educacional.alunos", nome:"Alunos", grupo:"Gestão", href:"cora/#alunos", icon:"user",
      desc:"Busca de alunos com a ficha completa, matrículas do mês, movimentações, trancados e cancelados."},
-    {id:"educacional.acompanhamento", nome:"Acompanhamento e certificação", href:"cora/#engajamento", icon:"chart",
+    {id:"educacional.calendario", nome:"Calendário", grupo:"Gestão", href:"cora/#calendario", icon:"cal",
+     desc:"Aulas, lives, avaliações e práticas de todas as turmas por dia, com suporte, plantão, checklist de preparo e conflitos de agenda."},
+    {id:"educacional.acompanhamento", nome:"Engajamento e certificação", grupo:"Gestão", href:"cora/#engajamento", icon:"chart",
      desc:"Engajamento no Moodle, quem já pode certificar e documentação das turmas."},
-    {id:"educacional.secretaria", nome:"Secretaria acadêmica", href:"cora/#docs-secretaria", icon:"note",
+    {id:"educacional.secretaria", nome:"Secretaria", grupo:"Gestão", href:"cora/#docs-secretaria", icon:"note",
      desc:"Documentação dos alunos, e-mails do educacional e documentos legais do ZapSign."},
-    {id:"educacional.faq", nome:"Ajuda e FAQ do CORA", href:"cora/#ajuda", icon:"bell",
+    {id:"educacional.faq", nome:"Ajuda do CORA", grupo:"Ajuda", href:"cora/#ajuda", icon:"bell",
      desc:"Passo a passo de tudo no CORA, com busca."}
   ]},
   {id:"clinica", nome:"Clínica", desc:"Agenda da clínica, pacientes, cobranças, faturamento e repasse dos psicólogos.", paginas:[
-    {id:"clinica.agenda", nome:"Agenda da clínica", href:"clinica/#agenda", icon:"cal",
+    {id:"clinica.agenda", nome:"Agenda da clínica", grupo:"Agenda", href:"clinica/#agenda", icon:"cal",
      desc:"Agenda por dia e semana de todos os profissionais: marcar, remarcar, confirmar e registrar o que aconteceu em cada sessão."},
-    {id:"clinica.minha_agenda", nome:"Minha agenda", href:"clinica/#minha", icon:"user",
+    {id:"clinica.minha_agenda", nome:"Minha agenda", grupo:"Agenda", href:"clinica/#minha", icon:"user",
      desc:"Para o psicólogo: só as próprias sessões e pacientes, com o registro de realizada, falta ou desmarcada."},
-    {id:"clinica.pacientes", nome:"Pacientes", href:"clinica/#pacientes", icon:"user",
+    {id:"clinica.pacientes", nome:"Pacientes", grupo:"Atendimento", href:"clinica/#pacientes", icon:"user",
      desc:"Cadastro dos pacientes, valores por serviço, histórico de sessões e contas em aberto."},
-    {id:"clinica.financeiro", nome:"Financeiro da clínica", href:"clinica/#painel", icon:"financeiro",
+    {id:"clinica.financeiro", nome:"Financeiro da clínica", grupo:"Atendimento", href:"clinica/#painel", icon:"financeiro",
      desc:"Resumo do mês, cobranças e recebimentos, faturamento mensal (nota fiscal / Omie) e repasse dos psicólogos."},
-    {id:"clinica.cadastros", nome:"Cadastros e configurações", href:"clinica/#cadastros", icon:"config",
+    {id:"clinica.cadastros", nome:"Cadastros e configurações", grupo:"Configuração", href:"clinica/#cadastros", icon:"config",
      desc:"Profissionais, serviços, salas, regras de repasse, disponibilidade, bloqueios e dados da cobrança."}
+  ]},
+  {id:"financeiro", nome:"Financeiro", desc:"Caixa, contas a pagar, fechamento pelo Omie e cobrança dos alunos.", paginas:[
+    {id:"financeiro.caixa", nome:"Caixa Wainer", href:"financeiro/caixa/", icon:"financeiro",
+     desc:"Saldos dos bancos, contas a pagar, previsão, fechamento do mês pelo Omie e apresentação mensal."},
+    {id:"financeiro.receber", nome:"Contas a Receber", href:"financeiro/receber/", icon:"note",
+     desc:"Cobrança dos alunos: títulos vencidos do CORA (Sophia, Asaas e Pagar.me), fila, acordos, trancamentos e taxa de inadimplência."},
+    {id:"financeiro.titulos", nome:"Títulos a receber", href:"financeiro/titulos/", icon:"chart",
+     desc:"Todos os títulos em aberto, vencidos e a vencer: CORA (Sophia, Asaas, Pagar.me) e Omie das 4 empresas, por origem e por mês."},
+    {id:"financeiro.caixa_admin", nome:"Administrar o Caixa Wainer", oculta:true,
+     desc:"Dono do Caixa: equipe e módulos de cada pessoa, cópia de segurança e restauração."},
+    {id:"financeiro.receber_admin", nome:"Administrar o Contas a Receber", oculta:true,
+     desc:"Administrador do Contas a Receber em qualquer cadastro: equipe, importações e cópia de segurança."}
+  ]},
+  {id:"diretoria", nome:"Diretoria", desc:"Atalhos da diretoria para os principais painéis: vendas do comercial e acadêmico.", paginas:[
+    {id:"diretoria.vendas", nome:"Vendas do mês", href:"vendas/?de=diretoria", icon:"chart",
+     desc:"O painel de vendas do Comercial: resultado do mês por consultora, produto e site, metas e evolução."},
+    {id:"diretoria.academico", nome:"Painel Acadêmico", href:"academico/?de=diretoria", icon:"educacional",
+     desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução e relatórios."}
   ]},
   {id:"administrativo", nome:"Administrativo", desc:"Rotinas e documentos administrativos.", paginas:[]},
   {id:"integracoes", nome:"Integrações", desc:"Como os sistemas conversam: fluxos do n8n, origens, destinos, erros e pendências.", paginas:[
     {id:"integracoes.mapa", nome:"Mapa de integrações", href:"integracoes/", icon:"integracoes",
      desc:"Sistemas ligados ao n8n, fluxos ativos e em preparação, e os erros e pendências das automações."},
-    {id:"integracoes.mapeamento", nome:"Mapeamento (planilha do CORA)", href:"integracoes/#mapeamento", icon:"grid",
+    {id:"integracoes.mapeamento", nome:"Mapeamento do CORA", href:"integracoes/#mapeamento", icon:"grid",
      desc:"A aba INTEGRAÇÕES do CORA ao vivo: como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails."},
     {id:"integracoes.projetos", nome:"Projetos", href:"integracoes/#projetos", icon:"chart",
      desc:"Carteira de projetos da Wainer: andamento, fases, tarefas, prazos, atrasos e carga da equipe."},
@@ -136,7 +136,7 @@ function tem(perms, key){
   if(!key.includes(".")) return perms.some(p => p.startsWith(key + "."));
   return false;
 }
-function setoresVisiveis(perms){ return SETORES.filter(s => tem(perms, s.id)); }
+function setoresVisiveis(perms){ return SETORES.filter(s => tem(perms, s.id) && s.paginas.some(p => !p.oculta)); }
 function paginasVisiveis(perms, setor){ return setor.paginas.filter(p => !p.oculta && tem(perms, p.id)); }
 
 /* rótulo legível de uma permissão */
@@ -215,7 +215,8 @@ function navSetorHtml(o){
   }
   h += '<div class="setor-t">' + icon(s.id) + esc(s.nome) + '</div>';
   const pags = paginasVisiveis(perms, s);
-  h += pags.map(p => { const at = p.id === o.pagina; return '<a href="' + base + p.href + '"' + (at ? ' aria-current="page"' : '') + '>' + icon(p.icon || "chart") + esc(p.nome) + '</a>' + (at ? subHtml() : ''); }).join("") || '<span class="vazio" style="padding:8px 10px;color:rgba(255,255,255,.6)">Ainda não há páginas neste setor.</span>';
+  let gp = null;
+  h += pags.map(p => { const at = p.id === o.pagina; let t = ''; if(p.grupo && p.grupo !== gp && pags.some(x => x.grupo && x.grupo !== p.grupo)){ gp = p.grupo; t = '<div class="nav-t pag-t">' + esc(p.grupo) + '</div>'; } return t + '<a href="' + base + p.href + '"' + (at ? ' aria-current="page"' : '') + '>' + icon(p.icon || "chart") + esc(p.nome) + '</a>' + (at ? subHtml() : ''); }).join("") || '<span class="vazio" style="padding:8px 10px;color:rgba(255,255,255,.6)">Ainda não há páginas neste setor.</span>';
   return h;
 }
 /* barra do topo (celular): menu, marca e ferramentas. A mesma em todas as páginas. */

@@ -4,19 +4,19 @@ const P = window.Portal, sb = P.sb, esc = P.esc;
 const $ = id => document.getElementById(id);
 /* Seções do CORA: cada uma é uma página do setor Educacional no portal */
 const SECOES = [
-  {id: "academica", pagina: "educacional.cora", nome: "Gestão acadêmica", itens: [
-    ["painel", "Painel de turmas"], ["turmas", "Turmas"], ["cursos", "Cursos"], ["catalogo", "Catálogo de disciplinas"],
-    ["cronogramas", "Cronogramas"], ["professores", "Professores"], ["pedagogico", "Pedagógico"],
-    ["producao", "Acompanhamento da produção"], ["kanban", "Kanban da produção"]]},
-  {id: "calendario", pagina: "educacional.calendario", nome: "Calendário educacional", itens: [
-    ["calendario", "Calendário por dia"], ["agenda", "Calendário do mês"]]},
-  {id: "alunos", pagina: "educacional.alunos", nome: "Gestão de alunos", itens: [
-    ["alunos", "Buscar aluno"], ["matriculas-mes", "Matrículas do mês"], ["movimentacoes", "Movimentações"], ["trancados", "Trancados"], ["cancelados", "Cancelados"]]},
-  {id: "acompanhamento", pagina: "educacional.acompanhamento", nome: "Acompanhamento e certificação", itens: [
+  {id: "academica", pagina: "educacional.cora", nome: "Turmas e cursos", itens: [
+    ["painel", "Painel de turmas", "Turmas"], ["turmas", "Turmas", "Turmas"], ["cronogramas", "Cronogramas", "Turmas"], ["professores", "Professores", "Turmas"],
+    ["cursos", "Cursos", "Cursos"], ["catalogo", "Catálogo de disciplinas", "Cursos"],
+    ["pedagogico", "Projetos pedagógicos", "Produção"], ["producao", "Acompanhamento da produção", "Produção"], ["kanban", "Kanban da produção", "Produção"]]},
+  {id: "calendario", pagina: "educacional.calendario", nome: "Calendário", itens: [
+    ["calendario", "Por dia"], ["agenda", "Mês inteiro"]]},
+  {id: "alunos", pagina: "educacional.alunos", nome: "Alunos", itens: [
+    ["alunos", "Buscar aluno", ""], ["matriculas-mes", "Matrículas do mês", "Entradas e saídas"], ["movimentacoes", "Movimentações", "Entradas e saídas"], ["trancados", "Trancados", "Entradas e saídas"], ["cancelados", "Cancelados", "Entradas e saídas"]]},
+  {id: "acompanhamento", pagina: "educacional.acompanhamento", nome: "Engajamento e certificação", itens: [
     ["engajamento", "Engajamento no Moodle"], ["certificacao", "Certificação"], ["documentacao", "Documentação"]]},
-  {id: "secretaria", pagina: "educacional.secretaria", nome: "Secretaria acadêmica", itens: [
-    ["docs-secretaria", "Documentação dos alunos"], ["emails", "E-mails do educacional"], ["zapsign", "Documentos legais (ZapSign)"]]},
-  {id: "ajuda", pagina: "educacional.faq", nome: "Ajuda e FAQ do CORA", itens: [["ajuda", "Perguntas frequentes"]]}
+  {id: "secretaria", pagina: "educacional.secretaria", nome: "Secretaria", itens: [
+    ["docs-secretaria", "Documentos dos alunos"], ["emails", "E-mails do educacional"], ["zapsign", "Contratos (ZapSign)"]]},
+  {id: "ajuda", pagina: "educacional.faq", nome: "Ajuda do CORA", itens: [["ajuda", "Perguntas frequentes"]]}
 ];
 const TELAS = {};
 let EU = null;

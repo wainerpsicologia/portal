@@ -10,7 +10,7 @@ async function render(manterBusca){
   const tela = id;
   if(tela !== atual && !manterBusca){ st.q = ""; st.f = {}; st.filtro = null; }
   atual = tela; LISTA = []; ABRIR = null;
-  const nav = {base: "../", eu: EU, setor: "educacional", pagina: sec.pagina, sub: sec.itens.map(([k, n]) => ({nome: n, href: "#" + k, atual: k === tela}))};
+  const nav = {base: "../", eu: EU, setor: "educacional", pagina: sec.pagina, sub: sec.itens.length > 1 ? sec.itens.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === tela})) : []};
   if(!render.shell){ P.shell(nav); render.shell = true; } else P.shellAtualizar(nav);
   const nome = sec.itens.find(x => x[0] === tela)[1]; document.title = nome + " · " + sec.nome + " · Portal Wainer";
   const m = $("main");

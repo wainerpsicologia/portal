@@ -106,8 +106,8 @@ const PAGINAS = {
   agenda: {id: "clinica.agenda", nome: "Agenda da clínica", sub: []}, // dia, semana, lista e sem registro ficam na própria tela da agenda
   minha: {id: "clinica.minha_agenda", nome: "Minha agenda", sub: []},
   pacientes: {id: "clinica.pacientes", nome: "Pacientes", sub: []},
-  financeiro: {id: "clinica.financeiro", nome: "Financeiro da clínica", sub: [["painel", "Resumo do mês"], ["cobrancas", "Cobranças"], ["recebimentos", "Recebimentos"], ["faturamento", "Faturamento mensal"], ["repasses", "Repasse dos psicólogos"]]},
-  cadastros: {id: "clinica.cadastros", nome: "Cadastros e configurações", sub: [["cadastros", "Profissionais"], ["cadastros/servicos", "Serviços"], ["cadastros/salas", "Salas"], ["cadastros/regras", "Regras de repasse"], ["cadastros/disponibilidade", "Disponibilidade"], ["cadastros/bloqueios", "Bloqueios"], ["cadastros/config", "Cobrança e agenda"]]}
+  financeiro: {id: "clinica.financeiro", nome: "Financeiro da clínica", sub: [["painel", "Resumo do mês", "Mês"], ["faturamento", "Faturamento (nota fiscal)", "Mês"], ["cobrancas", "Cobranças", "Pacientes"], ["recebimentos", "Recebimentos", "Pacientes"], ["repasses", "Repasse dos psicólogos", "Equipe"]]},
+  cadastros: {id: "clinica.cadastros", nome: "Cadastros e configurações", sub: [["cadastros", "Profissionais", "Equipe"], ["cadastros/disponibilidade", "Horários disponíveis", "Equipe"], ["cadastros/bloqueios", "Bloqueios de agenda", "Equipe"], ["cadastros/regras", "Regras de repasse", "Equipe"], ["cadastros/servicos", "Serviços", "Clínica"], ["cadastros/salas", "Salas", "Clínica"], ["cadastros/config", "Cobrança e agenda", "Clínica"]]}
 };
 const ROTA_PAGINA = {agenda: "agenda", lista: "agenda", pendencias: "agenda", minha: "minha", pacientes: "pacientes", painel: "financeiro", cobrancas: "financeiro", recebimentos: "financeiro", faturamento: "financeiro", repasses: "financeiro", cadastros: "cadastros"};
 CL.rota = () => { const h = decodeURIComponent(location.hash.replace("#", "")); const [r, sub] = h.split("/"); return {r: r || "", sub: sub || "", h}; };
@@ -126,7 +126,7 @@ CL.render = async (recarregar) => {
     r = ok[1]; pg = ok[0]; h = ok[1];
   }
   const pag = PAGINAS[pg];
-  const sub = pag.sub.filter(([k]) => !soRegras || k === "cadastros/regras").map(([k, n]) => ({nome: n, href: "#" + k, atual: k === h || (k === r && !h.includes("/"))}));
+  const sub = pag.sub.filter(([k]) => !soRegras || k === "cadastros/regras").map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === h || (k === r && !h.includes("/"))}));
   const nav = {base: "../", eu: CL.eu, setor: "clinica", pagina: pag.id, sub};
   if(!shellFeito){ P.shell(nav); shellFeito = true; } else P.shellAtualizar(nav);
   const tela = CL.TELAS[r];

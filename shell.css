@@ -56,4 +56,5 @@ a.me{text-decoration:none}
 
 .nav .sub .sub-t{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--hi);opacity:.8;padding:12px 10px 3px}
 .nav .sub .sub-t:first-child{padding-top:4px}
+.nav .pag-t{margin:12px 10px 2px;font-size:10px}
 @media (max-width:370px){ .topbar .tb-marca b{display:none} }
