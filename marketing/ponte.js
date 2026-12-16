@@ -7,7 +7,7 @@ const P = window.Portal, sb = P.sb;
 window.__modulo = new URLSearchParams(location.search).get('modulo') === 'comercial' ? 'comercial' : 'marketing';
 document.addEventListener('DOMContentLoaded', () => {
   if(window.__modulo !== 'comercial') return;
-  document.title = 'Distribuição de leads · Comercial · Wainer';
+  document.title = 'Controle do Bot · Comercial · Wainer';
   const n = document.getElementById('modnome'); if(n) n.textContent = 'Comercial';
   const e = document.getElementById('eyebrow'); if(e) e.textContent = 'Comercial';
   const v = document.querySelector('.foot .voltar'); if(v) v.setAttribute('href', '../#comercial');
@@ -32,7 +32,7 @@ const pronto = (async () => {
     const sub = typeof window.__subNav === 'function' ? window.__subNav() : [];
     P.shell({base: '../', eu, setor: com ? 'comercial' : 'marketing', pagina: com ? 'comercial.leads' : 'marketing.painel', sub});
     const e = document.getElementById('eyebrow');
-    if(e) e.innerHTML = '<a href="../">Início</a><span>›</span><a href="../#' + (com ? 'comercial' : 'marketing') + '">' + (com ? 'Comercial' : 'Marketing') + '</a><span>›</span><span>' + (com ? 'Distribuição de leads' : 'Painel de Marketing') + '</span>';
+    if(e) e.innerHTML = '<a href="../">Início</a><span>›</span><a href="../#' + (com ? 'comercial' : 'marketing') + '">' + (com ? 'Comercial' : 'Marketing') + '</a><span>›</span><span>' + (com ? 'Controle do Bot' : 'Painel de Marketing') + '</span>';
   };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();
   return eu;

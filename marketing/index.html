@@ -382,6 +382,24 @@ body.com-shell .conteudo > .topbar.pt-tem + .app{margin-top:0}
   body.com-shell .top .periodo .datas{flex:none;display:flex;align-items:center;gap:6px}
   body.com-shell .wrap{padding:12px 14px 56px}
 }
+
+/* lista compacta do celular */
+.lm{display:none}
+@media (max-width:640px){
+  #conteudo .tbl.so-pc{display:none}
+  #conteudo .lm{display:flex;flex-direction:column;margin:0 -14px;border-top:1px solid var(--line)}
+  .lmi{display:flex;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);align-items:flex-start}
+  .lmi:last-child{border-bottom:0}
+  .lmi.mais-oc{display:none}
+  .lmh{flex:none;min-width:44px;font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:2px;line-height:1.3}
+  .lmc{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .lml1{display:flex;align-items:center;gap:8px;min-width:0}
+  .lml1 b{font-size:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lmd{flex:none;font-size:11.5px;color:var(--muted);max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lml2{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lml3{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lmi .tag{font-size:10.5px;padding:1px 7px}
+}
 </style>
 <link rel="stylesheet" href="../shell.css?v=202612152230">
 <link rel="stylesheet" href="../cores.css?v=202612141550">
@@ -523,7 +541,7 @@ const TODAS_VIEWS = [
   { id: 'email', nome: 'E-mail (RD)', ic: 'email', grp: 'Canais' },
   { id: 'sites', nome: 'Sites', ic: 'globo', grp: 'Canais' },
   { id: 'consultoras', nome: 'Consultoras', ic: 'pessoas', grp: 'Operação' },
-  { id: 'distribuicao', nome: 'Distribuição de leads', ic: 'rodizio', grp: 'Operação' },
+  { id: 'distribuicao', nome: 'Controle do Bot', ic: 'rodizio', grp: 'Operação' },
   { id: 'atendimento', nome: 'Atendimento', ic: 'chat', grp: 'Operação' },
   { id: 'inconsistencias', nome: 'Inconsistências', ic: 'alerta', grp: 'Operação' },
   { id: 'mensal', nome: 'Relatório do mês', ic: 'pdf', grp: 'Relatórios' },
@@ -535,7 +553,7 @@ const TODAS_VIEWS = [
 /* No Comercial, cada aba da distribuição vira uma página do menu lateral (id "distribuicao/<aba>") */
 const DIST_SUB = [['acomp', 'Acompanhamento', 'geral'], ['decisoes', 'Registro de entradas', 'lista'], ['equipe', 'Consultoras e folgas', 'pessoas'], ['quem', 'Quem atende o quê', 'rodizio'], ['regras', 'Regras', 'nota'], ['posse', 'Prazo de posse', 'alerta'], ['excl', 'Campanhas exclusivas', 'etq'], ['doc', 'Como funciona', 'chat']];
 const VIEWS = MODULO === 'comercial'
-  ? TODAS_VIEWS.filter(v => v.id === 'consultoras').concat(DIST_SUB.map(([k, n, i]) => ({ id: 'distribuicao/' + k, nome: n, ic: i, grp: 'Distribuição de leads' })))
+  ? TODAS_VIEWS.filter(v => v.id === 'consultoras').concat(DIST_SUB.map(([k, n, i]) => ({ id: 'distribuicao/' + k, nome: n, ic: i, grp: 'Controle do Bot' })))
   : TODAS_VIEWS.filter(v => !DIST_IDS.includes(v.id));
 const chaveView = () => view === 'distribuicao' ? 'distribuicao/' + S.dTab : view;
 let view = VIEWS[0].id;
@@ -1709,6 +1727,8 @@ function dMeta(D) {
     const resp = Object.entries(l.respostas || {}).map(([k, v]) => esc(v)).join(' · ');
     t2 += '<tr><td>' + esc(dQuando(l.em)) + '</td><td>' + esc(l.form || '—') + '</td><td>' + esc(l.nome || '—') + (l.fone_fim ? '<br><span class="help">final ' + esc(l.fone_fim) + '</span>' : '') + '</td><td><span class="tag ' + st[1] + '">' + esc(st[0]) + '</span>' + det + '</td><td>' + (l.consultora ? '<b>' + esc(l.consultora) + '</b>' : '<span class="help">—</span>') + '</td><td><span class="help">' + (resp || '—') + '</span></td></tr>'; });
   t2 += '</tbody></table></div>';
+  t2 = t2.replace('<div class="tbl" style="margin-top:12px">', '<div class="tbl so-pc" style="margin-top:12px">');
+  t2 += '<div class="lm" style="margin-top:8px">' + L.map(l => { const st = META_SIT[l.situacao] || [l.situacao, 'plain']; return lmItem({ hora: esc(dQuando(l.em)), titulo: esc(l.nome || '—'), dir: '<span class="tag ' + st[1] + '">' + esc(st[0]) + '</span>', sub: esc(l.form || '—'), meta: lmJunta([l.consultora ? 'foi para <b>' + esc(l.consultora) + '</b>' : '', l.fone_fim ? 'final ' + esc(l.fone_fim) : '']) }); }).join('') + '</div>';
   const sync = M.sync && M.sync.em ? 'Última leitura da Meta: ' + dQuando(M.sync.em) + '.' : 'A leitura da Meta ainda não rodou.';
   return dPainel('Formulários da Meta (Lead Ads)', 'O n8n lê os formulários a cada 2 minutos. Cada lead espera ' + espera + ' minutos: se a pessoa chamar no WhatsApp nesse tempo, segue pelo bot e não é distribuída de novo; se não chamar, entra na fila Pós · Meta Lead Ads e vira negócio em Novos leads com origem Meta. ' + sync, t + (L.length ? t2 : '<div class="empty" style="margin-top:12px">Nenhum lead recebido ainda.</div>'));
 }
@@ -1977,6 +1997,9 @@ function dExcl(D) {
   return dPainel('Campanhas exclusivas', (dCfg('exclusiva_conta_no_total', true) === true ? 'Os leads delas contam na contagem do mês da consultora.' : 'Os leads delas não contam na contagem do mês.'), (D.exclusivas || []).length ? t : '<div class="empty">Nenhuma campanha exclusiva cadastrada.</div>') + dPainel('Nova campanha exclusiva', '', f);
 }
 S.dEnt = { dia: 'hoje', bot: 'todos', cons: 'todas' };
+/* celular: lista compacta (uma linha de título, uma de detalhe), no lugar da tabela */
+function lmItem(o) { return '<div class="lmi"><span class="lmh">' + (o.hora || '') + '</span><div class="lmc"><div class="lml1"><b>' + (o.titulo || '') + '</b>' + (o.dir ? '<span class="lmd">' + o.dir + '</span>' : '') + '</div>' + (o.sub ? '<div class="lml2">' + o.sub + '</div>' : '') + (o.meta ? '<div class="lml3">' + o.meta + '</div>' : '') + '</div></div>'; }
+const lmJunta = a => a.filter(Boolean).join(' · ');
 function dDecisoes(D) {
   const todas = D.entradas || []; const R = S.dEnt;
   const hj = hoje(); const on = ymd(new Date(Date.now() - 864e5));
@@ -1992,7 +2015,9 @@ function dDecisoes(D) {
   h += '<div class="kpis">' + kpi('Leads ' + (R.dia === 'hoje' ? 'hoje' : 'ontem'), num(doDia.length), undefined, undefined, num(nC) + ' Central · ' + num(nD) + ' Disparos · ' + num(nM) + ' Meta') + Object.keys(porC).sort().map(k => kpi(k, num(porC[k]), undefined, undefined, 'leads', k === 'Sem consultora' ? 'var(--bad)' : 'var(--accent)')).join('') + '</div>';
   let t = '<div class="tbl"><table><thead><tr><th>Hora</th><th>Bot</th><th>Contato</th><th>Produto</th><th>Origem</th><th>Campanha</th><th>Foi para</th><th>Fila nova</th></tr></thead><tbody>';
   l.forEach(e => { t += '<tr><td>' + esc(new Date(e.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })) + '</td><td><span class="tag ' + (e.bot === 'disparos' ? 'info' : e.bot === 'meta' ? 'ok' : 'plain') + '">' + (e.bot === 'disparos' ? 'Disparos' : e.bot === 'meta' ? 'Meta Lead Ads' : 'Central') + '</span></td><td>' + (e.fone_fim ? '<span class="help">final ' + esc(e.fone_fim) + '</span>' : '—') + '</td><td>' + esc(e.produto || '—') + '</td><td>' + esc(e.origem || '—') + '</td><td>' + esc(e.suborigem || '—') + '</td><td>' + (e.consultora ? '<b>' + esc(e.consultora) + '</b>' : '<span class="tag bad">ninguém</span>') + '</td><td>' + (e.regra ? '<span class="tag ok">' + esc(REGRA_NOME[e.regra] || e.regra) + '</span>' : '<span class="help">—</span>') + '</td></tr>'; });
-  h += dPainel('Todos os leads ' + (R.dia === 'hoje' ? 'de hoje' : 'de ontem'), 'Lidos das planilhas Atendimentos setores (Central) e Entrada de bots (Disparos) a cada 5 minutos, mais os formulários da Meta distribuídos depois da espera, do mais recente para o mais antigo. "Fila nova" mostra a regra quando o lead passou pela distribuição do n8n.', l.length ? t + '</tbody></table></div>' : '<div class="empty">Nenhum lead com esses filtros.</div>');
+  const lm = '<div class="lm">' + l.map(e => lmItem({ hora: esc(new Date(e.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })), titulo: e.consultora ? esc(e.consultora) : '<span class="tag bad">ninguém</span>', dir: '<span class="tag ' + (e.bot === 'disparos' ? 'info' : e.bot === 'meta' ? 'ok' : 'plain') + '">' + (e.bot === 'disparos' ? 'Disparos' : e.bot === 'meta' ? 'Meta' : 'Central') + '</span>', sub: esc(e.produto || '—'), meta: lmJunta([e.origem ? esc(e.origem) : '', e.suborigem ? esc(e.suborigem) : '', e.fone_fim ? 'final ' + esc(e.fone_fim) : '', e.regra ? esc(REGRA_NOME[e.regra] || e.regra) : '']) })).join('') + '</div>';
+  t = t.replace('<div class="tbl">', '<div class="tbl so-pc">');
+  h += dPainel('Todos os leads ' + (R.dia === 'hoje' ? 'de hoje' : 'de ontem'), 'Lidos das planilhas Atendimentos setores (Central) e Entrada de bots (Disparos) a cada 5 minutos, mais os formulários da Meta distribuídos depois da espera, do mais recente para o mais antigo. "Fila nova" mostra a regra quando o lead passou pela distribuição do n8n.', l.length ? t + '</tbody></table></div>' + lm : '<div class="empty">Nenhum lead com esses filtros.</div>');
   h += '<details class="more" style="margin-top:14px"><summary>Decisões da fila nova (detalhe técnico)</summary>' + dDecisoesFila(D) + '</details>';
   return h;
 }
@@ -2013,7 +2038,9 @@ function dDecisoesFila(D) {
   let t = '<div class="tbl"><table><thead><tr><th>Quando</th><th>Bot</th><th>Contato</th><th>Produto</th><th>Campanha</th><th>Regra</th><th>Foi para</th><th>Dono no Pipedrive</th></tr></thead><tbody>';
   l.forEach(d => { const dif = d.dono_real && d.consultora && d.dono_real !== d.consultora;
     t += '<tr><td>' + esc(dQuando(d.em)) + '</td><td>' + esc(d.origem === 'disparos' ? 'Disparos' : d.origem === 'central' ? 'Central' : d.origem === 'meta' ? 'Meta Lead Ads' : (d.origem || '—')) + '</td><td>' + (d.fone_fim ? '<span class="help">final ' + esc(d.fone_fim) + '</span>' : '—') + '</td><td>' + esc(d.titulo || d.produto || '—') + '</td><td>' + esc(d.campanha || '—') + '</td><td>' + esc(REGRA_NOME[d.regra] || d.regra || '—') + (d.modo === 'sombra' ? ' <span class="tag plain">sombra</span>' : '') + '</td><td>' + (d.consultora ? '<b>' + esc(d.consultora) + '</b>' : '<span class="tag bad">ninguém</span>') + '</td><td>' + (d.deal_id ? '<a href="' + PD_URL + encodeURIComponent(d.deal_id) + '" target="_blank" rel="noopener">' + esc(d.dono_real || 'ver negócio') + '</a>' + (dif ? ' <span class="tag warn">diferente</span>' : '') : '<span class="help">aguardando negócio</span>') + '</td></tr>'; });
-  return h + dPainel('Registro de entradas', 'Cada lead que passou pela fila nova, do mais recente para o mais antigo (até as 200 últimas). Atualiza a cada 2 minutos. "Dono no Pipedrive" aparece quando o negócio é encontrado; "diferente" indica que o negócio está com outra pessoa.', l.length ? t + '</tbody></table></div>' : '<div class="empty">Nenhuma entrada com esses filtros.</div>');
+  const lm = '<div class="lm">' + l.map(d => { const dif = d.dono_real && d.consultora && d.dono_real !== d.consultora; return lmItem({ hora: esc(dQuando(d.em)), titulo: d.consultora ? esc(d.consultora) : '<span class="tag bad">ninguém</span>', dir: esc(REGRA_NOME[d.regra] || d.regra || ''), sub: esc(d.titulo || d.produto || '—'), meta: lmJunta([esc(d.origem === 'disparos' ? 'Disparos' : d.origem === 'central' ? 'Central' : d.origem === 'meta' ? 'Meta' : (d.origem || '')), d.campanha ? esc(d.campanha) : '', d.fone_fim ? 'final ' + esc(d.fone_fim) : '', d.deal_id ? '<a href="' + PD_URL + encodeURIComponent(d.deal_id) + '" target="_blank" rel="noopener">Pipedrive: ' + esc(d.dono_real || 'ver') + '</a>' + (dif ? ' <span class="tag warn">diferente</span>' : '') : '']) }); }).join('') + '</div>';
+  t = t.replace('<div class="tbl">', '<div class="tbl so-pc">');
+  return h + dPainel('Registro de entradas', 'Cada lead que passou pela fila nova, do mais recente para o mais antigo (até as 200 últimas). Atualiza a cada 2 minutos. "Dono no Pipedrive" aparece quando o negócio é encontrado; "diferente" indica que o negócio está com outra pessoa.', l.length ? t + '</tbody></table></div>' + lm : '<div class="empty">Nenhuma entrada com esses filtros.</div>');
 }
 $('#conteudo').addEventListener('change', e => {
   const s = e.target.closest('[data-dchg]'); if (!s) return; const t = s.dataset.dchg;
@@ -2327,7 +2354,7 @@ function vEtiquetas() {
 const RENDER = { etiquetas: vEtiquetas, saldo: vSaldo, observacoes: vObservacoes, distribuicao: vDistribuicao, sites: vSites, catalogo: vCatalogo, comercial: vComercial, mktvendas: vMarketingVendas, mensal: vMensal, visao: vVisao, instagram: vInstagram, meta: vMeta, google: vGoogle, funil: vFunil, disparos: vDisparos, site: vSite, email: vEmail, consultoras: vConsultoras, atendimento: vAtendimento, inconsistencias: vInconsistencias, relatorios: vRelatorios };
 /* ---------- navegação e render ---------- */
 S.sort = {};
-function subNav() { return VIEWS.map(v => ({ nome: v.nome, href: '#' + v.id, atual: v.id === chaveView(), grupo: MODULO === 'comercial' ? (v.grp === 'Distribuição de leads' ? v.grp : '') : v.grp })); }
+function subNav() { return VIEWS.map(v => ({ nome: v.nome, href: '#' + v.id, atual: v.id === chaveView(), grupo: MODULO === 'comercial' ? (v.grp === 'Controle do Bot' ? v.grp : '') : v.grp })); }
 window.__subNav = subNav;
 function montarNav() {
   // Com o menu do portal (estrutura comum), as páginas do painel são o submenu da página atual
@@ -2582,9 +2609,19 @@ $('#btnSair') && $('#btnSair').addEventListener('click', () => { window.Portal.s
   function ajustar(){
     const box = document.getElementById('conteudo'); if(!box) return;
     box.querySelectorAll('.mais-w').forEach(b => b.remove());
-    box.querySelectorAll('tr.mais-oc').forEach(tr => tr.classList.remove('mais-oc'));
+    box.querySelectorAll('.mais-oc').forEach(tr => tr.classList.remove('mais-oc'));
     if(!mq.matches) return;
+    box.querySelectorAll('.lm').forEach(lm => {
+      const rows = [...lm.children]; if(rows.length <= PASSO + 3) return;
+      const pn = lm.closest('.panel'); const k = 'lm|' + (pn && pn.querySelector('h3') ? pn.querySelector('h3').textContent : '') + '|' + location.hash;
+      const n = Math.max(15, VER[k] || 15); if(n >= rows.length) return;
+      rows.slice(n).forEach(r => r.classList.add('mais-oc'));
+      const w = document.createElement('div'); w.className = 'mais-w'; const resto = rows.length - n;
+      w.innerHTML = '<button type="button" class="btn">Mostrar mais ' + Math.min(30, resto) + ' (faltam ' + resto + ' de ' + rows.length + ')</button>';
+      w.firstChild.onclick = () => { VER[k] = n + 30; ajustar(); }; lm.after(w);
+    });
     box.querySelectorAll('table.cartoes').forEach(t => {
+      if(t.closest('.so-pc')) return;
       t.querySelectorAll(':scope > tbody > tr').forEach(tr => {
         const tds = [...tr.children];
         tds.forEach((td, i) => {
