@@ -26,6 +26,7 @@ const IC = {
   alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>',
+  app: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3M10.5 18.5h3"/>',
   cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/>',
   clinica: '<path d="M12 20s-7-4.4-9.2-8.6A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 9.2 5.2C19 15.6 12 20 12 20z"/><path d="M8 12h2l1.2-2.5 1.6 5 1.2-2.5h2"/>',
   soon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -304,6 +305,55 @@ async function ferrPintarNav(){
 /* barra do topo (celular): menu, marca e ferramentas. A mesma em todas as páginas. */
 const MARCA_SVG = '<svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="44" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg>';
 function topoHtml(idMenu, base){ return '<button type="button" id="' + idMenu + '" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="tb-marca" href="' + (base || "./") + '" aria-label="Ir para o início">' + MARCA_SVG + '<b>Portal Wainer</b></a>'; }
+
+/* ---------- Instalar o app (atalho no rodapé do menu lateral) ----------
+   Android e computador com Chrome/Edge: abre a instalação do navegador direto (evento beforeinstallprompt).
+   iPhone/iPad e navegadores sem instalação automática: mostra o passo a passo do aparelho. Some quando o portal já está aberto como app. */
+let PROMPT_APP = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); PROMPT_APP = e; });
+window.addEventListener("appinstalled", () => { PROMPT_APP = null; document.querySelectorAll(".pt-instalar").forEach(x => x.remove()); });
+const appAberto = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+function plataforma(){
+  const ua = navigator.userAgent || "";
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if(ios) return {so: "ios", safari: !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua)};
+  if(/Android/i.test(ua)) return {so: "android", samsung: /SamsungBrowser/i.test(ua), firefox: /Firefox/i.test(ua)};
+  return {so: "pc", edge: /Edg\//.test(ua), chrome: /Chrome\//.test(ua) && !/Edg\//.test(ua), safari: /Safari\//.test(ua) && !/Chrome|Chromium/.test(ua), firefox: /Firefox/i.test(ua), mac: /Mac/.test(ua)};
+}
+function instalarBotao(){ return appAberto() ? "" : '<button type="button" class="pt-instalar" onclick="Portal.instalarApp()">' + icon("app") + 'Instalar o app</button>'; }
+const SVG_COMP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+const SVG_MAIS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+const SVG_PONTOS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+const SVG_TELA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M12 8v5M9.5 10.5 12 13l2.5-2.5"/></svg>';
+function passosApp(pl){
+  const p = (ic, t) => '<li><span class="pi-ic">' + ic + '</span><span>' + t + '</span></li>';
+  if(pl.so === "ios"){
+    if(!pl.safari) return '<p class="pi-aviso">No iPhone, a instalação só funciona pelo <b>Safari</b>. Copie o endereço <b>portal.wainerpsicologia.com.br</b> e abra no Safari.</p><ol>' + p(SVG_COMP, 'No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta para cima).') + p(SVG_MAIS, 'Role e toque em <b>Adicionar à Tela de Início</b>.') + p(icon("check"), 'Toque em <b>Adicionar</b>.') + '</ol>';
+    return '<ol>' + p(SVG_COMP, 'Toque em <b>Compartilhar</b>, o quadrado com a seta para cima (na barra de baixo do Safari ou no alto, no iPad).') + p(SVG_MAIS, 'Role a lista e toque em <b>Adicionar à Tela de Início</b>.') + p(icon("check"), 'Confirme em <b>Adicionar</b>. O ícone do Grupo Wainer aparece na tela inicial.') + '</ol><p class="pi-dica">Para receber notificações no iPhone, abra o portal pelo ícone instalado e ative as notificações no sino.</p>';
+  }
+  if(pl.so === "android"){
+    if(pl.samsung) return '<ol>' + p(SVG_PONTOS, 'Toque no menu <b>☰</b> na barra de baixo do navegador Samsung.') + p(SVG_MAIS, 'Toque em <b>Adicionar página a</b> › <b>Tela de início</b>.') + p(icon("check"), 'Confirme em <b>Adicionar</b>.') + '</ol>';
+    return '<ol>' + p(SVG_PONTOS, 'Toque nos <b>três pontinhos ⋮</b> no canto de cima do Chrome.') + p(SVG_MAIS, 'Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).') + p(icon("check"), 'Confirme em <b>Instalar</b>. O ícone aparece na tela inicial e na lista de apps.') + '</ol>';
+  }
+  if(pl.safari && pl.mac) return '<ol>' + p(SVG_COMP, 'No Safari, abra o menu <b>Arquivo</b> (ou o botão Compartilhar).') + p(SVG_MAIS, 'Clique em <b>Adicionar ao Dock</b>.') + p(icon("check"), 'Clique em <b>Adicionar</b>. O portal abre como app pelo Dock.') + '</ol>';
+  if(pl.firefox) return '<p class="pi-aviso">O Firefox não instala sites como app. Abra <b>portal.wainerpsicologia.com.br</b> no <b>Google Chrome</b> ou no <b>Microsoft Edge</b> e clique em Instalar o app de novo.</p>';
+  return '<ol>' + p(SVG_TELA, 'Na barra de endereço, clique no ícone de <b>instalar</b> (um monitor com uma seta), à direita do endereço.') + p(SVG_PONTOS, 'Se não aparecer, abra o menu <b>⋮</b> do ' + (pl.edge ? 'Edge › <b>Aplicativos</b> › <b>Instalar este site como aplicativo</b>' : 'Chrome › <b>Transmitir, salvar e compartilhar</b> › <b>Instalar página como app</b>') + '.') + p(icon("check"), 'Clique em <b>Instalar</b>. O portal ganha janela própria e atalho na área de trabalho e no menu Iniciar.') + '</ol>';
+}
+async function instalarApp(){
+  if(appAberto()) return; ferrCss();
+  if(PROMPT_APP){ const ev = PROMPT_APP; PROMPT_APP = null; try{ ev.prompt(); await ev.userChoice; }catch(e){} return; }
+  const pl = plataforma(), nome = {ios: "iPhone ou iPad", android: "Android", pc: "computador"}[pl.so];
+  let d = document.getElementById("pt-instalar-dlg");
+  if(!d){ d = document.createElement("dialog"); d.id = "pt-instalar-dlg"; d.className = "pt-inst"; document.body.appendChild(d); d.addEventListener("click", e => { if(e.target === d || e.target.closest("[data-fechar-inst]")) d.close(); }); }
+  const abas = [["ios", "iPhone"], ["android", "Android"], ["pc", "Computador"]];
+  const pinta = so => { const p2 = so === pl.so ? pl : {so}; d.querySelector(".pi-corpo").innerHTML = passosApp(p2); d.querySelectorAll("[data-pi]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pi === so))); };
+  d.innerHTML = '<div class="pi-box"><div class="pi-topo"><img src="' + new URL("icon-192.png?v=2", document.querySelector('script[src*="portal.js"]').src).href + '" alt=""><div><b>Instalar o Portal Wainer</b><span>Abre como app, com ícone na tela inicial e notificações.</span></div><button type="button" class="pi-x" data-fechar-inst aria-label="Fechar">×</button></div>'
+    + '<p class="pi-sub">Passo a passo para ' + nome + ':</p><div class="pi-corpo"></div>'
+    + '<div class="pi-abas"><span>Outro aparelho?</span>' + abas.map(([k, n]) => '<button type="button" data-pi="' + k + '">' + n + '</button>').join("") + '</div></div>';
+  d.querySelectorAll("[data-pi]").forEach(b => b.onclick = () => pinta(b.dataset.pi));
+  pinta(pl.so); d.showModal();
+}
+
 function shell(o){
   SHELL = o; const base = o.base || "";
   document.body.classList.add("com-shell");
@@ -318,7 +368,7 @@ function shell(o){
   side.innerHTML = '<a class="marca" href="' + base + '"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>Portal</b></span></a>'
     + '<a class="me" href="' + base + '" title="Ir para o meu início">' + avatar(eu, 42) + '<span class="t"><b>' + esc(eu.nome || eu.email || "Meu início") + '</b><small>' + esc([eu.cargo, nomeSetor(eu.setor)].filter(Boolean).join(" · ") || eu.email || "") + '</small></span></a>'
     + '<nav class="nav" id="shell-nav">' + navSetorHtml(o) + '</nav>'
-    + '<div class="nav pe">' + (tem((eu.ativo && eu.permissoes) || [], "config") && !o.admin ? '<a href="' + base + 'config/">' + icon("config") + 'Configurações gerais</a>' : '') + '<button type="button" id="shell-sair">' + icon("out") + 'Sair</button></div>';
+    + '<div class="nav pe">' + instalarBotao() + (tem((eu.ativo && eu.permissoes) || [], "config") && !o.admin ? '<a href="' + base + 'config/">' + icon("config") + 'Configurações gerais</a>' : '') + '<button type="button" id="shell-sair">' + icon("out") + 'Sair</button></div>';
   const wrap = document.createElement("div"); wrap.className = "shell"; wrap.append(side, cont);
   document.body.prepend(wrap);
   document.getElementById("shell-sair").onclick = async () => { await sb.auth.signOut(); location.href = base || "./"; };
@@ -341,6 +391,28 @@ const FERR = {base: "", eu: null, fontes: [], montado: false, avisos: [], aberto
 const nrm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
 const CSS_FERR = `
+.pt-instalar{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;font:inherit;cursor:pointer;text-align:left;color:inherit}
+dialog.pt-inst{border:0;padding:0;border-radius:22px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--superficie,#fffdf8);color:var(--texto,#16302c);box-shadow:0 30px 80px -20px rgba(4,30,28,.55)}
+dialog.pt-inst::backdrop{background:rgba(4,20,30,.5)}
+.pi-box{padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px;font-family:var(--body,system-ui)}
+.pi-topo{display:flex;gap:12px;align-items:center}
+.pi-topo img{width:52px;height:52px;border-radius:13px;flex:none}
+.pi-topo b{display:block;font-size:17px;font-family:var(--display,inherit)} .pi-topo span{display:block;font-size:13px;opacity:.75;line-height:1.35}
+.pi-x{margin-left:auto;align-self:flex-start;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:inherit;opacity:.6}
+.pi-sub{margin:0;font-size:13px;font-weight:700;opacity:.8}
+.pi-corpo ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:pi}
+.pi-corpo li{display:flex;gap:12px;align-items:center;font-size:14.5px;line-height:1.4}
+.pi-ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#e3efe6;color:#11594f}
+.pi-ic svg{width:19px;height:19px}
+.pi-aviso{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fdf1dc;font-size:13.5px;line-height:1.4}
+.pi-dica{margin:10px 0 0;font-size:12.5px;opacity:.75;line-height:1.4}
+.pi-abas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-top:1px solid rgba(0,0,0,.08);padding-top:12px;font-size:12.5px}
+.pi-abas span{opacity:.7;margin-right:2px}
+.pi-abas button{border:1px solid rgba(0,0,0,.12);background:none;border-radius:999px;padding:5px 11px;font:inherit;font-weight:700;cursor:pointer;color:inherit}
+.pi-abas button[aria-pressed="true"]{background:#11594f;border-color:#11594f;color:#fff}
+html[data-theme="dark"] dialog.pt-inst{background:#10211f;color:#e8f0ec}
+html[data-theme="dark"] .pi-ic{background:#1d3a35;color:#9ed86b}
+
 .pt-ferr{display:flex;align-items:center;gap:10px;margin-left:auto}
 .pt-ferr button{font:inherit;cursor:pointer}
 .pt-busca{display:flex;align-items:center;gap:10px;height:40px;padding:0 8px 0 14px;border-radius:14px;border:1px solid var(--linha);background:var(--superficie);color:var(--texto);font-weight:700;font-size:14.5px}
@@ -574,5 +646,5 @@ else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, sub
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
 (function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612152400"); s.defer = true; document.head.appendChild(s); })();
 
-window.Portal = {ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
+window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();

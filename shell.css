@@ -74,3 +74,5 @@ body{max-width:100%}
 .nav .visao-sel button[aria-pressed="true"]{background:#fff;color:var(--origem,#073f3e)}
 .setor-visao{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 16px}
 .setor-visao small{color:var(--texto-suave);font-size:13px}
+
+.side .pe .pt-instalar{color:var(--hi)}

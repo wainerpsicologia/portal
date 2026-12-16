@@ -270,7 +270,7 @@ function montarMenu(){
     });
     if(!lista.querySelector('.psb-sub')){ const sub = document.createElement('div'); sub.className = 'psb-sub'; lista.appendChild(sub); sub.appendChild(nav); }
     const pe = document.createElement('div'); pe.className = 'psb-pe';
-    pe.innerHTML = (P.tem(perms, 'config') ? '<a href="../../config/">' + P.icon('config') + 'Configurações gerais</a>' : '') + '<button type="button" id="psb-sair">' + P.icon('out') + 'Sair</button>';
+    pe.innerHTML = P.instalarBotao() + (P.tem(perms, 'config') ? '<a href="../../config/">' + P.icon('config') + 'Configurações gerais</a>' : '') + '<button type="button" id="psb-sair">' + P.icon('out') + 'Sair</button>';
     rail.prepend(topo); topo.after(lista); rail.appendChild(pe);
     document.getElementById('psb-sair').onclick = async () => { await sb.auth.signOut(); location.href = '../../'; };
     document.documentElement.classList.remove('railopen');

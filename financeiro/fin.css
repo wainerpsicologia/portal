@@ -118,3 +118,4 @@ html[data-painel="caixa"] #ofx-open, html[data-painel="caixa"] #ofx{display:none
 html[data-painel="receber"] label.btn:has(#i-file), html[data-painel="receber"] label.btn:has(#a-file){display:none!important}
 html[data-painel] .band .eyebrow{display:flex}
 html[data-painel] .band h1{font-size:clamp(24px,3vw,32px)!important;line-height:1.15}
+.rail.psb .psb-pe .pt-instalar{color:#9ed86b}

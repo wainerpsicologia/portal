@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="portal.css?v=202612161200">
+<link rel="stylesheet" href="portal.css?v=202612161045">
 <style>
 /* ---------- início pessoal ---------- */
 .hero{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:22px 24px;border-radius:24px;margin-bottom:20px;color:#fff;position:relative;overflow:hidden;
@@ -248,6 +248,7 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
     <button class="me" type="button" id="b-me" aria-label="Meu perfil"></button>
     <nav class="nav" id="nav"></nav>
     <div class="nav pe">
+      <span id="b-inst" style="display:contents"></span>
       <a href="#" data-acao="personalizar" id="b-pers-side"></a>
       <a href="#" data-acao="sair" id="b-sair"></a>
     </div>
@@ -264,7 +265,7 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=202612152300"></script>
-<script src="portal.js?v=202612161200"></script>
+<script src="portal.js?v=202612161045"></script>
 <script>
 (function(){
 "use strict";
@@ -329,7 +330,7 @@ function montarMenu(){
   $("b-me").innerHTML = P.avatar(ME, 42) + '<span class="t"><b>' + esc((ME && ME.nome) || "Meu perfil") + '</b><small>' + esc([ME && ME.cargo, ME && P.nomeSetor(ME.setor)].filter(Boolean).join(" · ") || (ME && ME.email) || "") + '</small></span>';
   const id = location.hash.replace(/^#\/?/, "").split("/")[0];
   const setorAtual = P.setoresVisiveis(perms()).find(s => s.id === id);
-  if(setorAtual){ $("nav").innerHTML = P.navSetorHtml({base: "", voltarHref: "#", eu: ME, setor: setorAtual.id}); $("b-pers-side").innerHTML = P.icon("edit") + "Personalizar início"; $("b-sair").innerHTML = P.icon("out") + "Sair"; return; }
+  if(setorAtual){ $("nav").innerHTML = P.navSetorHtml({base: "", voltarHref: "#", eu: ME, setor: setorAtual.id}); $("b-pers-side").innerHTML = P.icon("edit") + "Personalizar início"; $("b-sair").innerHTML = P.icon("out") + "Sair"; $("b-inst").innerHTML = P.instalarBotao(); return; }
   let h = '<a href="#" ' + (!id ? 'aria-current="page"' : '') + '>' + P.icon("home") + 'Início</a>' + '<div class="nav-t">Setores</div>';
   P.setoresVisiveis(perms()).forEach(s => {
     const n = P.paginasVisiveis(perms(), s).length;
@@ -338,7 +339,7 @@ function montarMenu(){
   if(P.tem(perms(), "config")) h += '<div class="nav-t">Administração</div><a href="config/">' + P.icon("config") + esc(P.CONFIG_PERM.nome) + '</a>';
   $("nav").innerHTML = h;
   $("b-pers-side").innerHTML = P.icon("edit") + "Personalizar início";
-  $("b-sair").innerHTML = P.icon("out") + "Sair";
+  $("b-sair").innerHTML = P.icon("out") + "Sair"; $("b-inst").innerHTML = P.instalarBotao();
 }
 
 /* ---------- conteúdo ---------- */
