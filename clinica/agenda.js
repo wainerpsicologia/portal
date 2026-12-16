@@ -170,7 +170,7 @@ async function telaAgenda(el, minha){
   const titulo = A.modo === "dia" ? CL.DIAS[CL.dt(A.data).getDay()] + ", " + CL.fd(A.data) : "Semana de " + CL.fdc(de) + " a " + CL.fdc(ate);
   // barra única: Dia/Semana · ‹ Hoje › · data (toque abre o calendário) · ações à direita
   const acoes = minha
-    ? '<button class="btn btn-ic" type="button" data-pro-ficha="' + esc(eu.id) + '" data-aba="horarios" title="Dias e horas em que você atende">' + ic("hora") + '<span>Meus horários</span></button><button class="btn btn-ic" type="button" data-fechar-horario="' + esc(eu.id) + '" title="Folga, almoço ou compromisso">' + ic("desm") + '<span>Fechar horário</span></button><button class="btn btn-ic ghost" type="button" data-pro-ficha="' + esc(eu.id) + '" title="Meu perfil">' + ic("pro") + '<span>Perfil</span></button>'
+    ? (CL.pode.agenda ? '<button class="btn primary btn-ic" type="button" data-nova-sessao="" data-pro="' + esc(eu.id) + '">' + ic("mais") + '<span>Marcar sessão</span></button>' : '') + '<button class="btn btn-ic" type="button" data-pro-ficha="' + esc(eu.id) + '" data-aba="horarios" title="Dias e horas em que você atende">' + ic("hora") + '<span>Meus horários</span></button><button class="btn btn-ic" type="button" data-fechar-horario="' + esc(eu.id) + '" title="Folga, almoço ou compromisso">' + ic("desm") + '<span>Fechar horário</span></button><button class="btn btn-ic ghost" type="button" data-pro-ficha="' + esc(eu.id) + '" title="Meu perfil">' + ic("pro") + '<span>Perfil</span></button>'
     : (CL.pode.agenda ? '<button class="btn primary btn-ic" type="button" data-nova-sessao="">' + ic("mais") + '<span>Marcar sessão</span></button>' : '');
   let h = (minha ? '' : '<h1 class="ag-h1">Agenda da clínica</h1>')
     + '<div class="ag-tb">' + visoes
@@ -189,7 +189,7 @@ async function telaAgenda(el, minha){
   else { cols = []; const um = selPros.length === 1 ? selPros[0] : ""; for(let i = 0; i < 7; i++){ const d = CL.addDias(de, i); const evd = vivos.filter(s => s.data === d); if(i >= 5 && !evd.length && !dispDo(um, d).length) continue; cols.push({titulo: CL.DIAS[CL.dt(d).getDay()].slice(0, 3), sub: CL.fdc(d), data: d, pro: um, eventos: evd, mostrarPro: selPros.length > 1, bloqs: bloqsDo(bl, d, um || null), goo: um ? gooDo(d, um) : [], disp: dispDo(um, d), temDisp: !!um && disp.some(x => x.profissional_id === um)}); } }
   if(A.modo === "semana" && selPros.length > 1) h += semanaLista(cols);
   else h += cols.length ? grade(cols) : '<div class="empty">Nenhum profissional ativo selecionado.</div>';
-  h += '<p class="hint">' + (minha ? 'Clique num horário vazio para fechá-lo (folga, almoço, compromisso) ou numa sessão para ver os detalhes. Em "Meus horários" você marca os dias e horas em que atende.'
+  h += '<p class="hint">' + (minha ? (CL.pode.agenda ? 'Clique num horário vazio para marcar uma sessão (ou fechar o horário, pelo mesmo formulário)' : 'Clique num horário vazio para fechá-lo (folga, almoço, compromisso)') + ' ou numa sessão para ver os detalhes. Em "Meus horários" você marca os dias e horas em que atende.'
     : 'Clique num horário vazio para marcar' + (CL.pode.agenda ? '' : ' (só a recepção marca)') + ', numa sessão para ver e pedir a confirmação pelo WhatsApp, ou no nome do profissional para ver o perfil e os horários dele.') + '</p>' + legenda();
   el.innerHTML = h;
 }
@@ -455,7 +455,12 @@ document.addEventListener("click", async e => {
   const col = t.closest(".ag-col");
   if(col && !t.closest(".ag-bloq") && CL.rota().r === "minha" && euMinha()){
     const r = col.getBoundingClientRect(), mm = Math.floor(((e.clientY - r.top) / PXMIN + HI()) / 30) * 30;
-    CL.formFechar(euMinha().id, {data: col.dataset.slotData, hora: CL.hhmm(Math.max(HI(), Math.min(HF() - 30, mm)))}); return;
+    const hora = CL.hhmm(Math.max(HI(), Math.min(HF() - 30, mm)));
+    // quem marca sessões (recepção, direção) agenda direto no horário clicado; o formulário também tem "Fechar este horário".
+    // o psicólogo sem essa permissão continua só fechando o horário.
+    if(CL.pode.agenda) CL.formSessao(null, {data: col.dataset.slotData, pro: euMinha().id, hora});
+    else CL.formFechar(euMinha().id, {data: col.dataset.slotData, hora});
+    return;
   }
   const fh = t.closest("[data-fechar-horario]"); if(fh){ CL.formFechar(fh.dataset.fecharHorario, {data: fh.dataset.data || A.data, hora: fh.dataset.hora || ""}); return; }
   if(col && !t.closest(".ag-bloq") && CL.pode.agenda && CL.rota().r === "agenda"){
@@ -469,7 +474,7 @@ document.addEventListener("click", async e => {
     else location.hash = k;
     return;
   }
-  const nv = t.closest("[data-nova-sessao]"); if(nv){ CL.formSessao(null, {pac: nv.dataset.novaSessao || "", data: A.data}); return; }
+  const nv = t.closest("[data-nova-sessao]"); if(nv){ CL.formSessao(null, Object.assign({pac: nv.dataset.novaSessao || "", data: A.data}, nv.dataset.pro ? {pro: nv.dataset.pro} : {})); return; }
   const mv = t.closest("[data-ag-mover]"); if(mv){ A.data = CL.addDias(A.data, Number(mv.dataset.agMover) * (A.modo === "dia" ? 1 : 7)); CL.render(); return; }
   if(t.closest("[data-ag-hoje]")){ A.data = CL.hoje(); CL.render(); return; }
   const ap = t.closest("[data-ag-pro]"); if(ap){ const id = ap.dataset.agPro; if(id === "*") A.pros = null; else { A.pros = A.pros || []; A.pros = A.pros.includes(id) ? A.pros.filter(x => x !== id) : A.pros.concat(id); } salvar(); CL.render(); return; }
