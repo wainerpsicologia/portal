@@ -131,7 +131,9 @@ const SETORES = [
     {id:"financeiro.receber_admin", nome:"Administrar o Contas a Receber", oculta:true,
      desc:"Administrador do Contas a Receber em qualquer cadastro: equipe, importações e cópia de segurança."}
   ]},
-  {id:"diretoria", nome:"Diretoria", desc:"Atalhos da diretoria para os principais painéis: vendas do comercial e acadêmico.", paginas:[
+  {id:"diretoria", nome:"Diretoria", desc:"Indicadores de vendas e do educacional em gráficos, e atalhos para os painéis de vendas e acadêmico.", paginas:[
+    {id:"diretoria.painel", nome:"Painel da Diretoria", href:"diretoria/", icon:"chart",
+     desc:"Vendas do mês contra a meta, evolução mensal, consultoras, produtos e origens; alunos ativos, matrículas novas, saídas, engajamento, níveis e score."},
     {id:"diretoria.vendas", nome:"Vendas do mês", href:"vendas/?de=diretoria", icon:"chart",
      desc:"O painel de vendas do Comercial: resultado do mês por consultora, produto e site, metas e evolução."},
     {id:"diretoria.academico", nome:"Painel Acadêmico", href:"academico/?de=diretoria", icon:"educacional",

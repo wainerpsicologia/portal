@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel da Diretoria · Portal Wainer</title>
+<link rel="icon" href="../favicon.svg?v=1" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#073f3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="../favicon-32.png?v=1" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../portal.css?v=202612152330">
+<link rel="stylesheet" href="../paineis.css?v=202612141550">
+<link rel="stylesheet" href="../cores.css?v=202612152330">
+<link rel="stylesheet" href="../movel.css?v=202612141550">
+<style>
+.dr-sec{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+.dr-sec h2{margin:0;font-size:19px}
+.dr-sec .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--marca-suave);color:var(--marca)}
+.dr-sec .ic svg{width:18px;height:18px}
+.dr-sec small{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:600}
+.dr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px}
+.dr-k{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.dr-k.dest{background:var(--origem);border-color:var(--origem);color:#fffdf8}
+.dr-k span{font-size:12.5px;font-weight:700;color:var(--muted)}
+.dr-k.dest span,.dr-k.dest small{color:#fffdf8;opacity:.85}
+.dr-k b{font-size:26px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.dr-k.dest b{color:var(--crescimento)}
+.dr-k small{font-size:12px;color:var(--muted);font-weight:600}
+.dr-k .up{color:var(--ok);font-weight:800} .dr-k .down{color:var(--critico-texto);font-weight:800}
+.dr-k.dest .up,.dr-k.dest .down{color:var(--crescimento)}
+.dr-k i.bar{display:block;height:6px;border-radius:6px;background:rgba(127,127,127,.2);overflow:hidden;margin-top:4px}
+.dr-k i.bar em{display:block;height:100%;background:var(--crescimento);border-radius:6px}
+.dr-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px;margin-bottom:14px}
+.dr-p{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.dr-p.larga{grid-column:1/-1}
+.dr-p h3{margin:0;font-size:15px}
+.dr-p .sub{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:-6px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.leg i.lin{height:3px;border-radius:2px}
+svg.ch{width:100%;height:auto;display:block;overflow:visible}
+svg.ch text{font-family:inherit;font-size:11px;fill:var(--muted)}
+svg.ch .grid{stroke:var(--line);stroke-width:1}
+svg.ch [data-tip]{cursor:pointer}
+svg.ch [data-tip]:hover{opacity:.85}
+.dh{display:flex;flex-direction:column;gap:9px}
+.dh-l{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:10px;align-items:center;font-size:13px}
+.dh-l > span{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh-l > i{position:relative;display:block;height:12px;border-radius:6px;background:var(--superficie-2);overflow:visible}
+.dh-l > i em{display:block;height:100%;border-radius:6px;background:var(--dado-1)}
+.dh-l > i u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);border-radius:2px}
+.dh-l > b{font-variant-numeric:tabular-nums;font-size:12.5px;text-align:right;white-space:nowrap}
+.dh-l > b small{color:var(--muted);font-weight:600}
+.pilha{display:flex;height:16px;border-radius:6px;overflow:hidden;gap:2px;background:var(--superficie-2)}
+.pilha i{display:block;height:100%}
+.pl-leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pl-leg div{display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.pl-leg div i{flex:none;width:10px;height:10px;border-radius:3px;margin-top:4px}
+.pl-leg b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.pl-leg small{color:var(--muted);font-weight:600}
+#tip{position:fixed;z-index:80;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:600;line-height:1.4;box-shadow:0 8px 24px -10px rgba(0,0,0,.5);max-width:240px;display:none;white-space:pre-line}
+.tabv{align-self:flex-start;border:0;background:none;padding:2px 0;font:inherit;font-size:12.5px;color:var(--accent);font-weight:700;cursor:pointer;text-decoration:underline}
+.tabv + table{display:none}
+.tabv[aria-expanded="true"] + table{display:table}
+table.mini{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+table.mini th,table.mini td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+table.mini th:first-child,table.mini td:first-child{text-align:left}
+@media (max-width:640px){ .dr-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .dr-k{padding:12px} .dr-k b{font-size:20px} .dr-p{padding:14px} .dh-l{grid-template-columns:90px 1fr auto;gap:8px} }
+</style>
+</head>
+<body>
+<main id="main"><p>Carregando…</p></main>
+<div id="tip" role="tooltip"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js?v=202612152300"></script>
+<script src="../portal.js?v=202612160810"></script>
+<script>
+"use strict";
+/* Painel da Diretoria: indicadores de vendas e educacionais em gráficos (RPC diretoria_indicadores). */
+const P = window.Portal, sb = P.sb, esc = P.esc, $ = id => document.getElementById(id);
+const num = n => Number(n || 0).toLocaleString("pt-BR");
+const brl = n => "R$ " + Number(n || 0).toLocaleString("pt-BR", {maximumFractionDigits: 0});
+const mil = n => { n = Number(n || 0); return n >= 1e6 ? "R$ " + (n / 1e6).toLocaleString("pt-BR", {maximumFractionDigits: 2}) + " mi" : n >= 1e3 ? "R$ " + (n / 1e3).toLocaleString("pt-BR", {maximumFractionDigits: 1}) + " mil" : brl(n); };
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const MES = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const mesRot = m => { const [y, mm] = m.split("-"); return MES[+mm - 1] + (mm === "01" ? "/" + y.slice(2) : ""); };
+const mesLongo = m => { const [y, mm] = m.split("-"); return ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"][+mm - 1] + " de " + y; };
+const C = ["var(--dado-1)", "var(--dado-2)", "var(--dado-3)", "var(--dado-4)", "var(--dado-5)", "var(--dado-outros)"];
+
+/* ---------- gráficos em SVG ---------- */
+function eixoY(max){ const p = Math.pow(10, Math.floor(Math.log10(max || 1))), s = [1, 2, 2.5, 5, 10].map(x => x * p).find(x => max / x <= 4) || p * 10; return {passo: s, topo: Math.ceil((max || 1) / s) * s}; }
+// barras empilhadas por mês, com marca de meta opcional
+function barrasMes(rows, series, o){
+  o = o || {}; const cel = innerWidth < 700, W = o.W || (cel ? 420 : 1100), H = o.H || (cel ? 240 : 260), L = 58, B = 26, T = 10, iw = W - L - 8, ih = H - B - T;
+  const tot = r => series.reduce((s, x) => s + Number(r[x.k] || 0), 0);
+  const max = Math.max(1, ...rows.map(r => Math.max(tot(r), Number(r.meta || 0))));
+  const {passo, topo} = eixoY(max), y = v => T + ih - v / topo * ih, bw = Math.min(38, iw / rows.length * 0.6), fmt = o.fmt || num;
+  let g = "";
+  for(let v = 0; v <= topo + 1e-9; v += passo) g += '<line class="grid" x1="' + L + '" x2="' + (W - 8) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + (o.eixo || fmt)(v) + '</text>';
+  rows.forEach((r, i) => {
+    const cx = L + iw / rows.length * (i + 0.5); let base = 0;
+    const tip = mesLongo(r.mes) + "\n" + series.map(x => x.nome + ": " + fmt(r[x.k] || 0)).join("\n") + (series.length > 1 ? "\nTotal: " + fmt(tot(r)) : "") + (r.meta ? "\nMeta: " + fmt(r.meta) + " (" + pct(tot(r), r.meta) + "%)" : "");
+    series.forEach((x, j) => {
+      const v = Number(r[x.k] || 0); if(!v) return;
+      const y0 = y(base), y1 = y(base + v), h = Math.max(0, y0 - y1 - (j ? 2 : 0)), topoSerie = series.slice(j + 1).every(z => !Number(r[z.k] || 0));
+      g += topoSerie ? '<path d="M' + (cx - bw / 2) + ',' + (y0 - (j ? 2 : 0)) + 'v' + (-Math.max(0, h - 4)) + 'q0,-4 4,-4h' + (bw - 8) + 'q4,0 4,4v' + Math.max(0, h - 4) + 'z" fill="' + x.cor + '"/>' : '<rect x="' + (cx - bw / 2) + '" y="' + y1 + '" width="' + bw + '" height="' + h + '" fill="' + x.cor + '"/>';
+      base += v;
+    });
+    if(r.meta) g += '<line x1="' + (cx - bw / 2 - 5) + '" x2="' + (cx + bw / 2 + 5) + '" y1="' + y(r.meta) + '" y2="' + y(r.meta) + '" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>';
+    g += '<rect x="' + (cx - iw / rows.length / 2) + '" y="' + T + '" width="' + (iw / rows.length) + '" height="' + ih + '" fill="transparent" data-tip="' + esc(tip) + '"/>';
+    g += '<text x="' + cx + '" y="' + (H - 8) + '" text-anchor="middle">' + mesRot(r.mes) + '</text>';
+  });
+  return '<svg class="ch" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.rotulo || "") + '">' + g + '</svg>';
+}
+// linhas por mês (uma escala só)
+function linhasMes(rows, series, o){
+  o = o || {}; const W = innerWidth < 700 ? 420 : 520, H = 220, L = 40, B = 26, T = 12, iw = W - L - 14, ih = H - B - T;
+  const max = Math.max(1, ...rows.flatMap(r => series.map(x => Number(r[x.k] || 0))));
+  const {passo, topo} = eixoY(max), y = v => T + ih - v / topo * ih, x = i => L + (rows.length > 1 ? iw / (rows.length - 1) * i : iw / 2);
+  let g = "";
+  for(let v = 0; v <= topo + 1e-9; v += passo) g += '<line class="grid" x1="' + L + '" x2="' + (L + iw) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + num(v) + '</text>';
+  series.forEach(s => {
+    g += '<polyline fill="none" stroke="' + s.cor + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' + rows.map((r, i) => x(i) + ',' + y(r[s.k] || 0)).join(" ") + '"/>';
+    rows.forEach((r, i) => { g += '<circle cx="' + x(i) + '" cy="' + y(r[s.k] || 0) + '" r="4" fill="' + s.cor + '" stroke="var(--surface)" stroke-width="2"/>'; });
+  });
+  rows.forEach((r, i) => { g += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + mesRot(r.mes) + '</text><rect x="' + (x(i) - iw / rows.length / 2) + '" y="' + T + '" width="' + (iw / rows.length) + '" height="' + ih + '" fill="transparent" data-tip="' + esc(mesLongo(r.mes) + "\n" + series.map(s => s.nome + ": " + num(r[s.k] || 0)).join("\n")) + '"/>'; });
+  return '<svg class="ch" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(o.rotulo || "") + '">' + g + '</svg>';
+}
+// barras horizontais (com meta opcional)
+function hbarras(l, o){
+  o = o || {}; const max = Math.max(1, ...l.map(x => Math.max(x.valor || 0, x.meta || 0)));
+  return '<div class="dh">' + l.map(x => '<div class="dh-l" data-tip="' + esc(x.nome + "\n" + (o.fmt || num)(x.valor) + (x.meta ? "\nMeta: " + (o.fmt || num)(x.meta) + " (" + pct(x.valor, x.meta) + "%)" : "") + (x.extra ? "\n" + x.extra : "")) + '"><span title="' + esc(x.nome) + '">' + esc(x.nome) + '</span><i><em style="width:' + (x.valor / max * 100) + '%;background:' + (x.cor || "var(--dado-1)") + '"></em>' + (x.meta ? '<u style="left:calc(' + (x.meta / max * 100) + '% - 1px)"></u>' : '') + '</i><b>' + (o.fmtCurto || o.fmt || num)(x.valor) + (x.meta ? ' <small>' + pct(x.valor, x.meta) + '%</small>' : '') + '</b></div>').join("") + '</div>';
+}
+// composição em barra única
+function pilha(l, total){ total = total || l.reduce((s, x) => s + x.n, 0) || 1;
+  return '<div class="pilha" role="img" aria-label="' + esc(l.map(x => x.nome + ": " + x.n).join(", ")) + '">' + l.map((x, i) => '<i style="width:' + (x.n / total * 100) + '%;background:' + (x.cor || C[i]) + '" data-tip="' + esc(x.nome + "\n" + num(x.n) + " (" + pct(x.n, total) + "%)") + '"></i>').join("") + '</div>'
+    + '<div class="pl-leg">' + l.map((x, i) => '<div><i style="background:' + (x.cor || C[i]) + '"></i><span><b>' + num(x.n) + '</b><small>' + esc(x.nome) + ' · ' + pct(x.n, total) + '%</small></span></div>').join("") + '</div>'; }
+const tabela = (cab, linhas) => '<button type="button" class="tabv lk" aria-expanded="false">Ver tabela</button><table class="mini"><thead><tr>' + cab.map(c => '<th>' + esc(c) + '</th>').join("") + '</tr></thead><tbody>' + linhas.map(l => '<tr>' + l.map(c => '<td>' + esc(c) + '</td>').join("") + '</tr>').join("") + '</tbody></table>';
+const leg = l => '<div class="leg">' + l.map(x => '<span><i' + (x.lin ? ' class="lin"' : '') + ' style="background:' + x.cor + '"></i>' + esc(x.nome) + '</span>').join("") + '</div>';
+
+/* ---------- página ---------- */
+function kpi(rot, val, sub, dest, barra){ return '<div class="dr-k' + (dest ? ' dest' : '') + '"><span>' + rot + '</span><b>' + val + '</b>' + (barra !== undefined ? '<i class="bar"><em style="width:' + Math.min(100, barra) + '%"></em></i>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; }
+const delta = (a, b) => { if(!b) return ''; const d = Math.round((a - b) / b * 100); return '<span class="' + (d >= 0 ? 'up' : 'down') + '">' + (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d) + '%</span>'; };
+const sec = (ic, t, s) => '<div class="dr-sec"><span class="ic">' + P.icon(ic) + '</span><h2>' + t + '</h2>' + (s ? '<small>' + s + '</small>' : '') + '</div>';
+
+async function render(){
+  const m = $("main");
+  const {data: D, error} = await sb.rpc("diretoria_indicadores");
+  if(error){ m.innerHTML = '<h1>Painel da Diretoria</h1><div class="empty">' + (/permiss/.test(error.message) ? 'Seu acesso ainda não inclui o Painel da Diretoria. Peça a liberação a um supervisor em Configurações gerais.' : 'Não consegui carregar: ' + esc(error.message)) + '</div>'; return; }
+  const A = D.atual, E = D.edu, dia = +D.hoje.slice(8), proj = A.valor / Math.max(1, dia) * D.dias_mes;
+  let h = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#diretoria">Diretoria</a><span>›</span><span>Painel da Diretoria</span></nav>'
+    + '<h1>Painel da Diretoria</h1><p>Os principais números de vendas e do educacional, atualizados a cada abertura. Toque num gráfico para ver os valores.</p>';
+
+  // vendas
+  h += sec("chart", "Vendas", mesLongo(D.mes).replace(/^./, c => c.toUpperCase()) + ' · dia ' + dia + ' de ' + D.dias_mes);
+  h += '<div class="dr-kpis">'
+    + kpi("Vendido no mês", mil(A.valor), A.meta ? pct(A.valor_meta, A.meta) + '% da meta de ' + mil(A.meta) : num(A.n) + ' vendas', true, A.meta ? pct(A.valor_meta, A.meta) : undefined)
+    + kpi("Projeção do mês", mil(proj), 'no ritmo atual' + (A.meta ? ' · ' + pct(proj, A.meta) + '% da meta' : ''))
+    + kpi("Contra o mês passado", delta(A.valor, A.ant_mesmo_dia) || '—', mil(A.ant_mesmo_dia) + ' até o dia ' + dia + ' do mês passado')
+    + kpi("Inscrições na Pós", num(A.pos_insc) + (A.pos_meta ? '<small style="font-size:15px"> / ' + num(A.pos_meta) + '</small>' : ''), A.pos_meta ? pct(A.pos_insc, A.pos_meta) + '% da meta das consultoras' : 'pelas consultoras')
+    + kpi("Vendas e ticket médio", num(A.n), 'ticket médio ' + brl(A.n ? A.valor / A.n : 0))
+    + '</div>';
+  const meses = D.meses || [];
+  h += '<div class="dr-g">'
+    + '<section class="dr-p larga"><h3>Vendas por mês</h3><div class="sub">Consultoras e site, com a meta do mês (consultoras + marketing) a partir de novembro</div>'
+    + leg([{nome: "Consultoras", cor: C[0]}, {nome: "Site", cor: C[1]}, {nome: "Meta", cor: "var(--ink)", lin: true}])
+    + barrasMes(meses, [{k: "consultora", nome: "Consultoras", cor: C[0]}, {k: "site", nome: "Site", cor: C[1]}], {fmt: brl, eixo: v => v >= 1e6 ? (v / 1e6).toLocaleString("pt-BR") + " mi" : (v / 1e3) + " mil", rotulo: "Vendas por mês"})
+    + tabela(["Mês", "Consultoras", "Site", "Total", "Meta"], meses.map(r => [mesLongo(r.mes), brl(r.consultora), brl(r.site), brl(r.valor), r.meta ? brl(r.meta) : "—"])) + '</section>'
+    + '<section class="dr-p"><h3>Meta por consultora</h3><div class="sub">Vendas conferidas no mês; o traço é a meta</div>'
+    + hbarras((D.consultoras || []).map(c => ({nome: c.nome, valor: c.valor, meta: c.meta, extra: c.pos + " inscrições na Pós" + (c.pos_meta ? " de " + c.pos_meta : "")})), {fmt: brl, fmtCurto: mil}) + '</section>'
+    + '<section class="dr-p"><h3>Vendas do mês por produto</h3><div class="sub">Valor vendido em ' + esc(mesLongo(D.mes)) + '</div>'
+    + hbarras((D.grupos || []).map(g => ({nome: g.grupo, valor: g.valor, extra: g.n + " vendas"})), {fmt: brl, fmtCurto: mil}) + '</section>'
+    + '<section class="dr-p"><h3>De onde vieram as vendas</h3><div class="sub">Origem informada na planilha de vendas</div>'
+    + hbarras((D.origens || []).map(g => ({nome: g.origem, valor: g.valor, cor: g.origem === "Sem origem" ? "var(--dado-outros)" : C[0], extra: g.n + " vendas"})), {fmt: brl, fmtCurto: mil}) + '</section>'
+    + '<section class="dr-p"><h3>Compras novas e recompras</h3><div class="sub">Vendas das consultoras marcadas na planilha</div>'
+    + pilha([{nome: "Compras novas", n: A.compras}, {nome: "Recompras", n: A.recompras}]) + '</section>'
+    + '</div>';
+
+  // educacional
+  const ent = (E.entradas || []), sai = (E.saidas || []), saiMes = sai.find(s => s.mes === D.mes) || {cancel: 0, tranc: 0}, eng = E.engajamento || {};
+  h += sec("educacional", "Educacional", 'alunos e matrículas do CORA');
+  h += '<div class="dr-kpis">'
+    + kpi("Alunos ativos", num(E.alunos_ativos), num(E.matriculas_ativas) + ' matrículas ativas', true)
+    + kpi("Novos alunos no mês", num(E.novos_mes), 'primeira matrícula em ' + esc(mesLongo(D.mes).split(" ")[0]))
+    + kpi("Saídas no mês", num(saiMes.cancel + saiMes.tranc), num(saiMes.cancel) + ' cancelamentos · ' + num(saiMes.tranc) + ' trancamentos')
+    + kpi("Progresso médio no Moodle", num(eng.pct_medio) + '%', num(eng.abaixo_turma) + ' de ' + num(eng.acompanhadas) + ' abaixo da média da turma')
+    + kpi("Sem acessar há 30 dias", num(eng.sem_acesso_30), 'matrículas ativas com Moodle')
+    + kpi("Documentação pendente", num(E.doc_pendente), num(E.doc_aprovada) + ' aprovadas')
+    + '</div>';
+  h += '<div class="dr-g">'
+    + '<section class="dr-p larga"><h3>Matrículas novas por mês</h3><div class="sub">Pela data de entrada no CORA, por tipo de produto</div>'
+    + leg([{nome: "Pós e Especialização", cor: C[2]}, {nome: "Formações", cor: C[0]}, {nome: "Cursos online", cor: C[1]}, {nome: "Eventos", cor: C[3]}])
+    + barrasMes(ent, [{k: "pos", nome: "Pós e Especialização", cor: C[2]}, {k: "formacoes", nome: "Formações", cor: C[0]}, {k: "online", nome: "Cursos online", cor: C[1]}, {k: "eventos", nome: "Eventos", cor: C[3]}], {rotulo: "Matrículas novas por mês"})
+    + tabela(["Mês", "Pós", "Formações", "Online", "Eventos"], ent.map(r => [mesLongo(r.mes), num(r.pos), num(r.formacoes), num(r.online), num(r.eventos)])) + '</section>'
+    + '<section class="dr-p"><h3>Cancelamentos e trancamentos</h3><div class="sub">Por mês, pela data da movimentação</div>'
+    + leg([{nome: "Cancelamentos", cor: C[3], lin: true}, {nome: "Trancamentos", cor: C[2], lin: true}])
+    + linhasMes(sai, [{k: "cancel", nome: "Cancelamentos", cor: C[3]}, {k: "tranc", nome: "Trancamentos", cor: C[2]}], {rotulo: "Cancelamentos e trancamentos por mês"})
+    + tabela(["Mês", "Cancelamentos", "Trancamentos"], sai.map(r => [mesLongo(r.mes), num(r.cancel), num(r.tranc)])) + '</section>'
+    + '<section class="dr-p"><h3>Matrículas ativas por tipo</h3><div class="sub">' + num(E.matriculas_ativas) + ' matrículas ativas hoje</div>'
+    + pilha((E.ativos_categoria || []).map((x, i) => ({nome: x.cat, n: x.n, cor: {"Pós e Especialização": C[2], "Formação em TE": C[4], "Outras formações": C[0], "Cursos online": C[1]}[x.cat] || C[5]}))) + '</section>'
+    + '<section class="dr-p"><h3>Alunos por nível da jornada</h3><div class="sub">Toda a base, pelo produto mais avançado · <a href="../cora/#jornada">ver níveis</a></div>'
+    + hbarras((E.niveis || []).map(n => ({nome: n.nivel + " · " + ["", "Primeiro contato", "Eventos", "Cursos online", "Em formação", "Especialista", "Formação em TE"][n.nivel], valor: n.n, cor: n.nivel === 6 ? "var(--dado-3)" : C[0]})), {fmt: num}) + '</section>'
+    + '<section class="dr-p"><h3>Score dos alunos ativos</h3><div class="sub">Score Wainer (0 a 1000) de quem tem matrícula ativa</div>'
+    + pilha(["Excelente", "Bom", "Atenção", "Risco alto"].map((f, i) => ({nome: f, n: (E.faixas || {})[f] || 0, cor: ["var(--dado-3)", "var(--dado-1)", "var(--atencao)", "var(--critico)"][i]}))) + '</section>'
+    + '</div>'
+    + '<p class="hint">Vendas: planilhas "Vendas &lt;mês&gt;" (as consultoras contam na meta só depois de conferidas, como no painel de Vendas). Educacional: CORA no Supabase; níveis e score atualizados toda madrugada.</p>';
+  m.innerHTML = h;
+}
+
+/* dica ao passar ou tocar */
+const tip = $("tip");
+function mostraTip(e){ const t = e.target.closest("[data-tip]"); if(!t){ tip.style.display = "none"; return; } tip.textContent = t.getAttribute("data-tip"); tip.style.display = "block";
+  const x = (e.touches ? e.touches[0].clientX : e.clientX), y = (e.touches ? e.touches[0].clientY : e.clientY), w = tip.offsetWidth, hh = tip.offsetHeight;
+  tip.style.left = Math.min(innerWidth - w - 8, Math.max(8, x + 12)) + "px"; tip.style.top = Math.max(8, y - hh - 12) + "px"; }
+document.addEventListener("mousemove", mostraTip); document.addEventListener("click", e => { const b = e.target.closest(".tabv"); if(b){ b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") === "true" ? "false" : "true"); b.textContent = b.getAttribute("aria-expanded") === "true" ? "Esconder tabela" : "Ver tabela"; return; } mostraTip(e); });
+document.addEventListener("scroll", () => tip.style.display = "none", {passive: true});
+let larg = innerWidth < 700; addEventListener("resize", () => { if((innerWidth < 700) !== larg){ larg = innerWidth < 700; render(); } });
+
+(async () => {
+  const {data: {session}} = await sb.auth.getSession();
+  if(!session){ location.replace("../?volta=" + encodeURIComponent("diretoria/")); return; }
+  let eu = null; try{ eu = await P.eu(); }catch(_){}
+  P.shell({base: "../", eu, setor: "diretoria", pagina: "diretoria.painel", sub: []});
+  try{ await render(); }catch(e){ $("main").innerHTML = '<h1>Painel da Diretoria</h1><div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
+})();
+</script>
+</body>
+</html>
