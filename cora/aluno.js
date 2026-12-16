@@ -136,7 +136,7 @@ function abaComunicacao(A){
 function abaDados(A){
   const a = A.a, tel = (d, n) => [d ? "(" + d + ")" : "", n].filter(Boolean).join(" ");
   const end = [[a["Endereço"], a["Número"]].filter(Boolean).join(", "), a.Complemento, a.Bairro, [a.Cidade, a.Estado].filter(Boolean).join(" / "), a.CEP, a["País"]].filter(Boolean).join(" · ");
-  const kv = [["Nome", a.NomeCompleto], ["CPF", fCPF(a.CPF)], ["RG", a.RG], ["Nascimento", a.DataNasc ? fds(a.DataNasc) + (idade(a.DataNasc) ? " (" + idade(a.DataNasc) + ")" : "") : ""], ["Sexo", a.Sexo], ["Estado civil", a.EstCivil], ["E-mail", a.Email], ["Telefone", tel(a["DDD Telefone"], a.Telefone)], ["Telefone 2", tel(a["DDD Telefone 2"], a["Telefone 2"])], ["Endereço", end], ["Código no CORA", a.IDAluno], ["Cadastro atualizado", a.updated_at ? fds(String(a.updated_at).slice(0, 10)) : ""]];
+  const kv = [["Nome", a.NomeCompleto], ["Aluno internacional", alunoInternacional(a) ? "Sim (CPF e CEP não obrigatórios)" : ""], ["CPF", fCPF(a.CPF) || (alunoInternacional(a) ? "Não se aplica" : "")], ["RG", a.RG], ["Nascimento", a.DataNasc ? fds(a.DataNasc) + (idade(a.DataNasc) ? " (" + idade(a.DataNasc) + ")" : "") : ""], ["Sexo", a.Sexo], ["Estado civil", a.EstCivil], ["E-mail", a.Email], ["Telefone", tel(a["DDD Telefone"], a.Telefone)], ["Telefone 2", tel(a["DDD Telefone 2"], a["Telefone 2"])], ["Endereço", end], ["Código no CORA", a.IDAluno], ["Cadastro atualizado", a.updated_at ? fds(String(a.updated_at).slice(0, 10)) : ""]];
   return '<dl class="kv2 solto">' + kv.filter(([, v]) => v && String(v).trim()).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>' + qualidadeCadastro(A);
 }
 
@@ -162,9 +162,12 @@ async function paginaAluno(m, id){
   const venc = A.contr.reduce((t, c) => t + Number(c.ValorVencido || 0), 0);
   const ultimo = A.eng.map(e => dt(e.UltimoAcesso)).filter(Boolean).sort((x, y) => y - x)[0];
   const fone = so((a["DDD Telefone"] || "") + (a.Telefone || ""));
-  const chips = [desde ? "Aluno desde " + mesAno(desde) : "", A.mats.length ? ativas + " de " + A.mats.length + " matrícula" + (A.mats.length > 1 ? "s" : "") + " ativa" + (ativas === 1 ? "" : "s") : "Sem matrículas", podeT("fin") && A.contr.length ? (venc > 0 ? "<b class='mau-t'>" + moeda(venc) + " vencido</b>" : "Financeiro em dia") : "", ultimo ? "Moodle: " + fd(ultimo) : ""].filter(Boolean);
+  const intl = alunoInternacional(a);
+  // Internacional: o telefone já vem com o código do país; nacional: DDD + número, com 55 na frente
+  const wa = intl ? fone : (fone.length >= 10 && fone.length <= 11 ? "55" + fone : fone);
+  const chips = [intl ? "🌎 Aluno internacional" : "", desde ? "Aluno desde " + mesAno(desde) : "", A.mats.length ? ativas + " de " + A.mats.length + " matrícula" + (A.mats.length > 1 ? "s" : "") + " ativa" + (ativas === 1 ? "" : "s") : "Sem matrículas", podeT("fin") && A.contr.length ? (venc > 0 ? "<b class='mau-t'>" + moeda(venc) + " vencido</b>" : "Financeiro em dia") : "", ultimo ? "Moodle: " + fd(ultimo) : ""].filter(Boolean);
   $("alu").innerHTML = '<section class="alu-topo"><span class="alu-av">' + esc(P.iniciais({nome})) + '</span><div class="alu-id"><div class="alu-ch">' + chips.map(c => '<span>' + c + '</span>').join("") + '</div>'
-    + '<div class="alu-ct">' + (a.CPF ? '<span>CPF ' + esc(fCPF(a.CPF)) + '</span>' : '') + (a.Email ? '<a href="mailto:' + esc(a.Email) + '">' + esc(a.Email) + '</a>' : '') + (fone.length >= 10 ? '<a href="https://wa.me/55' + fone + '" target="_blank" rel="noopener">WhatsApp ' + esc("(" + (a["DDD Telefone"] || "") + ") " + (a.Telefone || "")) + '</a>' : '') + (a.Cidade ? '<span>' + esc([a.Cidade, a.Estado].filter(Boolean).join(" / ")) + '</span>' : '') + '</div></div>' + selosAluno(A) + '</section>'
+    + '<div class="alu-ct">' + (a.CPF ? '<span>CPF ' + esc(fCPF(a.CPF)) + '</span>' : '') + (a.Email ? '<a href="mailto:' + esc(a.Email) + '">' + esc(a.Email) + '</a>' : '') + (fone.length >= (intl ? 8 : 10) ? '<a href="https://wa.me/' + wa + '" target="_blank" rel="noopener">WhatsApp ' + esc(intl ? (a.Telefone || "") : "(" + (a["DDD Telefone"] || "") + ") " + (a.Telefone || "")) + '</a>' : '') + (a.Cidade ? '<span>' + esc([a.Cidade, a.Estado].filter(Boolean).join(" / ")) + '</span>' : '') + '</div></div>' + selosAluno(A) + '</section>'
     + '<nav class="alu-abas" aria-label="Seções da ficha">' + ABAS_ALU.map(([k, n, ic]) => '<button type="button" class="alu-aba" data-alu-aba="' + k + '" aria-pressed="' + (ALU.aba === k) + '">' + P.icon(ic) + n + '</button>').join("") + '</nav><div id="alu-corpo"></div>';
   pintarAluno();
 }
@@ -251,8 +254,11 @@ function progressoTurma(A){
       + '<div class="eg-bar"><span>Aluno</span><i><em class="' + (p >= t ? "ok" : "at") + '" style="width:' + Math.min(100, p) + '%"></em></i><b>' + p + '%</b></div><div class="eg-bar"><span>Média da turma</span><i><em style="width:' + Math.min(100, t) + '%;background:var(--dado-3)"></em></i><b>' + t + '%</b></div>'
       + (p < t && e.AtividadesTotal ? '<p class="hint">Para chegar à média da turma faltam cerca de ' + Math.max(0, Math.round(e.AtividadesTotal * t / 100) - (e.AtividadesConcluidas || 0)) + ' atividades.</p>' : '') + '</section>'; }).join("");
 }
+/** Coluna AlunoInternacional do CORA (aba ALUNOS) = Sim: CPF e CEP não são obrigatórios. */
+function alunoInternacional(a){ return /^(sim|s|true|1)$/i.test(String((a && a.AlunoInternacional) || "").trim()); }
 function qualidadeCadastro(A){
-  const a = A.a, cpf = so(a.CPF).length === 11, itens = [["CPF válido", cpf], ["CEP e endereço", !!(a.CEP && a["Endereço"])], ["Telefone", !!a.Telefone], ["Data de nascimento", !!a.DataNasc], ["Usuário do Moodle vinculado", !!a.IDMoodleUsuario]];
+  // Aluno internacional: CPF e CEP não são obrigatórios (contam como ok)
+  const a = A.a, intl = alunoInternacional(a), cpf = intl || so(a.CPF).length === 11, itens = [[intl ? "CPF (não se aplica: aluno internacional)" : "CPF válido", cpf], [intl ? "Endereço (CEP não se aplica)" : "CEP e endereço", intl ? !!a["Endereço"] : !!(a.CEP && a["Endereço"])], ["Telefone", !!a.Telefone], ["Data de nascimento", !!a.DataNasc], ["Usuário do Moodle vinculado", !!a.IDMoodleUsuario]];
   const div = A.contr.filter(c => /diverg/i.test(c.StatusContrato || "")).length, ok = itens.filter(x => x[1]).length;
   return '<section class="painel"><h3 class="tit-ic">' + P.icon("check") + 'Qualidade do cadastro <span class="pill ' + (ok === 5 && !div ? "v" : "a") + '">' + ok + ' de 5 ok</span></h3><div class="qc">' + itens.map(([n, v]) => '<div class="' + (v ? "sim" : "nao") + '"><b aria-hidden="true">' + (v ? "✓" : "!") + '</b>' + esc(n) + (v ? '' : ': faltando') + '</div>').join("")
     + (div ? '<div class="nao"><b aria-hidden="true">!</b>' + div + ' contrato(s) com divergência (ver Financeiro)</div>' : '') + '</div><p class="hint">Este bloco alimenta o pilar Estabilidade do score.</p></section>';

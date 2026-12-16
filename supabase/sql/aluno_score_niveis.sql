@@ -179,8 +179,9 @@ begin
   movn := greatest(0, 1000 - 400 * n_canc - 200 * n_tranc - 100 * n_transf);
   select count(*) into n_div from contratos_financeiros where "IDAluno" = p_id and "StatusContrato" = 'Divergência encontrada';
   select count(*) into n_sem from titulos_financeiros where "IDAluno" = p_id and "ClassificacaoTitulo" = 'Sem matrícula vinculada' and "DataRecebimento" is null and "SituacaoOriginal" in ('Vencido','A receber');
-  cad := (case when length(regexp_replace(coalesce(a."CPF",''),'\D','','g')) = 11 then 200 else 0 end)
-       + (case when coalesce(a."CEP",'') <> '' then 200 else 0 end)
+  -- Aluno internacional (coluna AlunoInternacional = Sim): CPF e CEP não são obrigatórios e contam como completos
+  cad := (case when length(regexp_replace(coalesce(a."CPF",''),'\D','','g')) = 11 or coalesce(a."AlunoInternacional",'') ~* '^(sim|s|true|1)$' then 200 else 0 end)
+       + (case when coalesce(a."CEP",'') <> '' or coalesce(a."AlunoInternacional",'') ~* '^(sim|s|true|1)$' then 200 else 0 end)
        + (case when coalesce(a."Telefone",'') <> '' then 200 else 0 end)
        + (case when a."DataNasc" is not null then 200 else 0 end)
        + (case when coalesce(a."IDMoodleUsuario",'') <> '' then 200 else 0 end);
@@ -220,3 +221,6 @@ grant execute on function public.aluno_indicadores(text) to authenticated;
 --    cora_recalcular_indicadores(p_lote), chamada pelo n8n toda madrugada. aluno_indicadores passou a só
 --    conferir a permissão e chamar aluno_indicadores_calc; cora_niveis_resumo passou a contar aluno_indicadores_cache.
 --    O SQL completo está na migração "aluno_indicadores_cache" do Supabase.
+
+-- Aluno internacional (16/12/2026): coluna vinda da aba ALUNOS do CORA
+alter table public.alunos add column if not exists "AlunoInternacional" text;
