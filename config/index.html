@@ -147,13 +147,14 @@ details.gcard[open] .gchev{transform:rotate(90deg)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612152300"></script>
 <script src="../portal.js?v=202612161530"></script>
-<script src="docs.js?v=202612161535"></script>
+<script src="emails.js?v=202612161440"></script>
+<script src="docs.js?v=202612161545"></script>
 <script>
 (function(){
 "use strict";
 const P = window.Portal, sb = P.sb, esc = P.esc;
 const $ = id => document.getElementById(id);
-const st = {aba: location.hash === "#grupos" ? "grupos" : location.hash === "#chats" ? "chats" : location.hash.startsWith("#docs") ? "docs" : "usuarios", exclusoes: null, docQ: "", q: "", fSetor: "", fStatus: "", fGrupo: "", usuarios: [], grupos: [], logins: {}, eu: null};
+const st = {aba: location.hash === "#grupos" ? "grupos" : location.hash === "#chats" ? "chats" : location.hash === "#emails" ? "emails" : location.hash.startsWith("#docs") ? "docs" : "usuarios", exclusoes: null, docQ: "", q: "", fSetor: "", fStatus: "", fGrupo: "", usuarios: [], grupos: [], logins: {}, eu: null};
 
 function toast(t){ const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 2600); }
 function fmtData(iso){ if(!iso) return "Nunca entrou"; const d = new Date(iso); return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}); }
@@ -204,18 +205,19 @@ const grupoNome = id => (st.grupos.find(g => g.id === id) || {}).nome || "Sem gr
 
 /* ---------- telas ---------- */
 function menu(){
-  const o = {admin: true, sub: [["usuarios","Usuários"],["grupos","Grupos e permissões"],["chats","Conversas excluídas"],["docs","Documentação técnica"]].map(([k, n]) => ({nome: n, href: "#" + k, atual: st.aba === k}))};
+  const o = {admin: true, sub: [["usuarios","Usuários"],["grupos","Grupos e permissões"],["emails","E-mails automáticos"],["chats","Conversas excluídas"],["docs","Documentação técnica"]].map(([k, n]) => ({nome: n, href: "#" + k, atual: st.aba === k}))};
   if(!document.body.classList.contains("com-shell")) P.shell(Object.assign({base: "../", eu: st.eu}, o)); else P.shellAtualizar(o);
 }
-window.addEventListener("hashchange", () => { const h = location.hash; const a = h === "#grupos" ? "grupos" : h === "#chats" ? "chats" : h.startsWith("#docs") ? "docs" : h === "#usuarios" || h === "" || h === "#" ? "usuarios" : st.aba; if(a !== st.aba){ st.aba = a; render(); } });
+window.addEventListener("hashchange", () => { const h = location.hash; const a = h === "#grupos" ? "grupos" : h === "#chats" ? "chats" : h === "#emails" ? "emails" : h.startsWith("#docs") ? "docs" : h === "#usuarios" || h === "" || h === "#" ? "usuarios" : st.aba; if(a !== st.aba){ st.aba = a; render(); } });
 function render(){
   menu();
   const m = $("main");
   let h = '<nav class="crumbs"><a href="../">Início</a><span>›</span><span>Configurações gerais</span></nav>'
-    + ({usuarios: '<h1>Usuários</h1><p>Quem entra no portal, de que setor é e o que pode ver.</p>', grupos: '<h1>Grupos e permissões</h1><p>Cada grupo define o que as pessoas dele veem. Toque num grupo para editar.</p>', chats: '<h1>Conversas excluídas</h1><p>Registro das conversas apagadas do chat.</p>', docs: '<h1>Documentação técnica</h1><p>Como o portal funciona, para quem for mexer no código.</p>'})[st.aba]
+    + ({usuarios: '<h1>Usuários</h1><p>Quem entra no portal, de que setor é e o que pode ver.</p>', grupos: '<h1>Grupos e permissões</h1><p>Cada grupo define o que as pessoas dele veem. Toque num grupo para editar.</p>', emails: '<h1>E-mails automáticos</h1><p>E-mails que o portal manda sozinho para o time: escolha o que dispara cada um, quem recebe e o texto.</p>', chats: '<h1>Conversas excluídas</h1><p>Registro das conversas apagadas do chat.</p>', docs: '<h1>Documentação técnica</h1><p>Como o portal funciona, para quem for mexer no código.</p>'})[st.aba]
     + '<div class="bar"><div class="seg" role="group" aria-label="Seção">'
     + '<button type="button" data-aba="usuarios" aria-pressed="'+(st.aba==="usuarios")+'">Usuários ('+st.usuarios.length+')</button>'
     + '<button type="button" data-aba="grupos" aria-pressed="'+(st.aba==="grupos")+'">Grupos ('+st.grupos.length+')</button>'
+    + '<button type="button" data-aba="emails" aria-pressed="'+(st.aba==="emails")+'">E-mails automáticos</button>'
     + '<button type="button" data-aba="chats" aria-pressed="'+(st.aba==="chats")+'">Conversas excluídas</button>'
     + '<button type="button" data-aba="docs" aria-pressed="'+(st.aba==="docs")+'">Documentação técnica</button></div><span class="sp"></span>';
   if(st.aba === "usuarios"){
@@ -253,6 +255,8 @@ function render(){
         + (eu ? '' : '<button type="button" class="danger" data-a="remover" data-e="'+esc(u.email)+'">Remover usuário</button>')+'</div></details></div></article>';
     }).join("") + '</div></section>').join("") || '<p class="em" style="margin-top:12px">Ninguém encontrado com esses filtros.</p>';
     if(st.logins == null) h += '<p class="hint" style="margin-top:10px">Não consegui consultar os logins agora; criar usuário e trocar senha podem falhar. Recarregue a página.</p>';
+  } else if(st.aba === "emails"){
+    h += '</div><div id="em-box"></div>';
   } else if(st.aba === "chats"){
     h += '</div><p class="hint">Quando alguém exclui uma conversa do chat, as mensagens e os arquivos saem do banco. Fica só este registro: o que era, quem participava, quem excluiu e quando.</p>';
     if(st.exclusoes === null){ h += '<p class="em">Carregando…</p>'; P.sb.from("chat_exclusoes").select("*").order("excluida_em", {ascending: false}).limit(500).then(r => { st.exclusoes = r.data || []; if(st.aba === "chats") render(); }); }
@@ -286,6 +290,7 @@ function render(){
     h += '</div>';
   }
   m.innerHTML = h;
+  if(st.aba === "emails" && window.EmailsAuto) EmailsAuto.montar($("em-box"));
   const qd = $("q-doc"); if(qd) qd.addEventListener("input", () => { st.docQ = qd.value; const pos = qd.selectionStart; render(); const n = $("q-doc"); n.focus(); n.setSelectionRange(pos, pos); });
   const fse = $("f-setor"); if(fse) fse.onchange = () => { st.fSetor = fse.value; render(); };
   const fgr = $("f-grupo"); if(fgr) fgr.onchange = () => { st.fGrupo = fgr.value; render(); };
@@ -516,7 +521,7 @@ document.addEventListener("click", async e => {
   const fs = e.target.closest("[data-fstatus]"); if(fs){ st.fStatus = st.fStatus === fs.dataset.fstatus ? "" : fs.dataset.fstatus; render(); return; }
   if(!e.target.closest(".umais")) document.querySelectorAll(".umais[open]").forEach(d => d.removeAttribute("open"));
   const b = e.target.closest("[data-aba],[data-a]"); if(!b || b.closest("dialog")) return;
-  if(b.dataset.aba){ st.aba = b.dataset.aba; history.replaceState(null, "", st.aba === "grupos" ? "#grupos" : st.aba === "docs" ? "#docs" : st.aba === "chats" ? "#chats" : "#"); render(); return; }
+  if(b.dataset.aba){ st.aba = b.dataset.aba; history.replaceState(null, "", st.aba === "grupos" ? "#grupos" : st.aba === "docs" ? "#docs" : st.aba === "chats" ? "#chats" : st.aba === "emails" ? "#emails" : "#"); render(); return; }
   const a = b.dataset.a, em = b.dataset.e, gid = b.dataset.g;
   if(a === "exportar-doc"){ dlgExportar(); return; }
   if(a === "limpar-filtros"){ st.q = ""; st.fSetor = ""; st.fGrupo = ""; st.fStatus = ""; render(); return; }
