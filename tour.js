@@ -342,6 +342,8 @@ function fazer(){
 
 /* ---------- boas-vindas de quem recebeu acesso prioritário (uma vez por aparelho), leva ao tour ---------- */
 const BV = "pt_boasvindas_v1";
+/* TESTE: para a Julia, abre sempre ao entrar no Início até o fim de 16/12/2026 (depois volta a abrir só uma vez) */
+const testeBV = () => !!(EU && /^julia\.ribeiro@/i.test(EU.email || "")) && Date.now() < new Date("2026-12-17T00:00:00-03:00").getTime();
 function boasVindas(){
   if(document.querySelector(".ptbv")) return;
   if(!document.getElementById("ptbv-css")){ const st = document.createElement("style"); st.id = "ptbv-css"; st.textContent = `
@@ -472,7 +474,7 @@ if(P.busca && P.busca.fonte) P.busca.fonte({grupo: "Tour guiado", min: 1, buscar
     if(!h){
       if(!document.querySelector("#home-main .hero")) return false;
       feitoHash = h; convite(null);
-      if(!lsGet(BV)) boasVindas(); else if(!lsGet(FEITO("portal"))) iniciar("portal");
+      if(!lsGet(BV) || testeBV()) boasVindas(); else if(!lsGet(FEITO("portal"))) iniciar("portal");
       return true;
     }
     if(!document.querySelector("#home-main .atalhos, #home-main h1")) return false;
