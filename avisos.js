@@ -8,7 +8,7 @@
    - App: registra o sw.js (instalar na tela inicial e receber push com o app fechado).
    Banco (Supabase): portal_notificacoes, chat_conversas, chat_membros, chat_mensagens, portal_push,
    bucket privado "chat"; RPCs portal_pessoas, portal_notificar, portal_notif_lidas, chat_minhas,
-   chat_abrir_direta, chat_criar_grupo, chat_adicionar, chat_sair, chat_lida, chat_buscar, chat_apagar,
+   chat_abrir_direta, chat_criar_grupo, chat_adicionar, chat_sair, chat_lida, chat_buscar, chat_apagar, chat_excluir (conversa inteira; registro em chat_exclusoes),
    portal_push_registrar, portal_push_remover, portal_push_testar. O push sai da Edge Function portal-push. */
 (function(){
 "use strict";
@@ -177,6 +177,7 @@ const CSS = `
 .ch-menu{position:absolute;right:8px;top:6px;z-index:5;background:var(--superficie,#fff);border:1px solid var(--linha,#e4dccd);border-radius:12px;box-shadow:0 12px 30px -12px rgba(0,0,0,.4);padding:4px;display:flex;flex-direction:column;min-width:180px}
 .ch-menu button{border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font:600 13.5px var(--body,inherit);color:var(--texto,#073f3e);cursor:pointer}
 .ch-menu button:hover{background:var(--superficie-2,#f8f3ea)}
+.ch-menu button.perigo{color:var(--critico-texto,#b3261e)}
 .ch-zoom{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.85);display:grid;place-items:center;cursor:zoom-out}
 .ch-zoom img{max-width:94vw;max-height:88vh;border-radius:6px}
 .ch-zoom a{position:fixed;top:16px;right:16px;color:#fff;font:700 14px system-ui;background:rgba(255,255,255,.15);padding:8px 12px;border-radius:10px;text-decoration:none}
@@ -633,7 +634,7 @@ function pintarCab(j){
   else { const o = outro(c); sub = '<small>' + (o && ONLINE.has(o.email) ? "online" : esc(P.nomeSetor(pessoa(o && o.email).setor) || "")) + '</small>'; }
   const nl = j.min && c && +c.nao_lidas ? '<span class="nb">' + c.nao_lidas + '</span>' : '';
   hd.innerHTML = avatarConv(c) + '<div class="t"><b>' + esc(nomeConv(c)) + '</b>' + sub + '</div>' + nl
-    + (c && c.tipo === "grupo" ? '<button type="button" class="av-x" data-ac="menu" aria-label="Opções do grupo">' + IC.mais + '</button>' : '')
+    + (c ? '<button type="button" class="av-x" data-ac="menu" aria-label="' + (c.tipo === "grupo" ? "Opções do grupo" : "Opções da conversa") + '">' + IC.mais + '</button>' : '')
     + (celular() ? '' : '<button type="button" class="av-x" data-ac="min" aria-label="' + (j.min ? "Abrir" : "Minimizar") + '">' + IC.min + '</button>')
     + '<button type="button" class="av-x" data-ac="fechar" aria-label="' + (celular() ? "Voltar" : "Fechar") + '">' + (celular() ? IC.volta : IC.x) + '</button>';
 }
@@ -764,10 +765,26 @@ async function cliqueJanela(e, j){
   if(a === "apagar" && m){ if(!confirm("Apagar esta mensagem para todos?")) return; const {error} = await sb.rpc("chat_apagar", {p_id: m.id}); if(error) toast("Não consegui apagar", error.message); else { m.apagada = true; m.texto = null; m.anexo = null; pintarMsgs(j); } return; }
   if(a === "menu"){
     const mn = document.createElement("div"); mn.className = "ch-menu";
-    mn.innerHTML = '<button type="button" data-ac="add">Adicionar pessoas</button><button type="button" data-ac="sair">Sair do grupo</button>';
+    const c = conv(j.id), grupo = c && c.tipo === "grupo", admin = EU && (EU.permissoes || []).some(k => k === "*" || k === "config");
+    const podeExcluir = c && (!grupo || String(c.criada_por || "").toLowerCase() === meu() || admin);
+    mn.innerHTML = (grupo ? '<button type="button" data-ac="add">Adicionar pessoas</button><button type="button" data-ac="sair">Sair do grupo</button>' : '')
+      + (podeExcluir ? '<button type="button" data-ac="excluir" class="perigo">Excluir conversa</button>' : '');
+    if(!mn.innerHTML) return;
     j.el.querySelector(".ch-corpo").appendChild(mn); return;
   }
   if(a === "add"){ abrirLista(); LISTA.vista = "add"; LISTA.conv = j.id; pintarLista(); return; }
+  if(a === "excluir"){
+    const c = conv(j.id), grupo = c && c.tipo === "grupo";
+    if(!confirm("Excluir " + (grupo ? "o grupo “" + nomeConv(c) + "”" : "a conversa com " + nomeConv(c)) + " para todos?\n\nTodas as mensagens e arquivos são apagados de vez e não dá para recuperar. Fica só o registro de quem excluiu e quando.")) return;
+    try{
+      const {data: an} = await sb.from("chat_mensagens").select("anexo").eq("conversa_id", j.id).not("anexo", "is", null);
+      const paths = (an || []).map(x => x.anexo && x.anexo.path).filter(Boolean);
+      for(let i = 0; i < paths.length; i += 100) await sb.storage.from("chat").remove(paths.slice(i, i + 100));
+      const {error} = await sb.rpc("chat_excluir", {p_conversa: j.id}); if(error) throw error;
+      CONVS = CONVS.filter(x => x.id !== j.id); fecharJanela(j.id); contadores(); pintarLista(); toast("Conversa excluída", "");
+    }catch(err){ toast("Não consegui excluir", err.message || String(err)); }
+    return;
+  }
   if(a === "sair"){ if(!confirm("Sair deste grupo? Você deixa de ver as mensagens dele.")) return; await sb.rpc("chat_sair", {p_conversa: j.id}); CONVS = CONVS.filter(c => c.id !== j.id); fecharJanela(j.id); contadores(); pintarLista(); }
 }
 
@@ -818,6 +835,7 @@ function tempoReal(){
     .on("postgres_changes", {event: "*", schema: "public", table: "chat_membros"}, ev => {
       const r = ev.new || {};
       if(ev.eventType === "INSERT"){ carregarConvs(); return; }
+      if(ev.eventType === "DELETE"){ clearTimeout(window.__chDel); window.__chDel = setTimeout(async () => { await carregarConvs(); JAN.filter(x => !conv(x.id)).forEach(x => fecharJanela(x.id)); if(LISTA.aberta) pintarLista(); }, 400); return; }
       if(ev.eventType !== "UPDATE") return;
       const c = conv(r.conversa_id); if(!c) return;
       const mb = (c.membros || []).find(x => x.email === r.email); if(mb) mb.lida_em = r.lida_em;
