@@ -1,22 +1,45 @@
 /* ---------- telas ---------- */
+let SCORE_T = null;
+async function scoreTurmas(){ if(!SCORE_T){ const {data} = await sb.rpc("cora_turmas_score"); SCORE_T = {}; (data || []).forEach(x => SCORE_T[x.id_turma] = x); } return SCORE_T; }
+const faixaDe = s => s > 800 ? ["Excelente", "ex"] : s > 600 ? ["Bom", "bo"] : s > 300 ? ["Atenção", "at"] : ["Risco alto", "ri"];
 async function telaPainel(m){
-  const [turmas, , crono, cal] = await Promise.all([tabela("turmas"), tabela("cursos"), tabela("cronogramas"), aba("CALENDARIO_GERAL")]);
+  const [turmas, , crono, cal, sc] = await Promise.all([tabela("turmas"), tabela("cursos"), tabela("cronogramas"), aba("CALENDARIO_GERAL"), scoreTurmas().catch(() => ({}))]);
   const r = await resumo();
+  const ord = st.f.ord || "ativos";
   let l = turmas.filter(emAndamento);
   if(st.f.curso) l = l.filter(t => t.IDCurso === st.f.curso);
-  l = l.filter(t => busca(t, st.q)).sort((a, b) => ativos(r, b.IDTurma) - ativos(r, a.IDTurma));
+  l = l.filter(t => busca(t, st.q));
+  const scoreDe = t => (sc[t.IDTurma] || {}).score_medio || 0;
+  l.sort(ord === "score" ? (a, b) => scoreDe(b) - scoreDe(a) : ord === "score-baixo" ? (a, b) => (scoreDe(a) || 9999) - (scoreDe(b) || 9999) : ord === "nome" ? (a, b) => String(a.NomeExibicao || a.IDTurma).localeCompare(String(b.NomeExibicao || b.IDTurma), "pt-BR") : (a, b) => ativos(r, b.IDTurma) - ativos(r, a.IDTurma));
   const totAt = l.reduce((s, t) => s + ativos(r, t.IDTurma), 0);
-  let h = '<div class="bar"><input type="search" id="q" placeholder="Buscar turma" value="' + esc(st.q) + '">' + selecao("curso", "Curso", unicos(turmas.filter(emAndamento), "IDCurso"), st.f.curso) + '<span class="hint">' + l.length + ' turmas em andamento · ' + totAt.toLocaleString("pt-BR") + ' alunos ativos</span></div><div class="grade">';
-  h += l.map((t, i) => {
-    const rr = r[t.IDTurma] || {}; const cr = crono.filter(c => c.IDTurma === t.IDTurma);
+  // score médio geral, ponderado pelos alunos com score
+  let sN = 0, sS = 0; l.forEach(t => { const x = sc[t.IDTurma]; if(x){ sN += Number(x.alunos); sS += x.score_medio * Number(x.alunos); } });
+  const geral = sN ? Math.round(sS / sN) : null;
+  const atencao = l.filter(t => scoreDe(t) && scoreDe(t) <= 600).length;
+  let h = '<div class="tp-resumo"><div>' + P.icon("educacional") + '<b>' + l.length + '</b><span>turmas em andamento</span></div><div>' + P.icon("users") + '<b>' + num(totAt) + '</b><span>alunos ativos</span></div>'
+    + (geral ? '<div class="tp-sc ' + faixaDe(geral)[1] + '">' + P.icon("gauge") + '<b>' + geral + '</b><span>Score Wainer médio · ' + faixaDe(geral)[0].toLowerCase() + '</span></div>' : '')
+    + (atencao ? '<div>' + P.icon("alert") + '<b>' + atencao + '</b><span>turma(s) com score médio em atenção</span></div>' : '') + '</div>'
+    + '<div class="bar"><input type="search" id="q" placeholder="Buscar turma" value="' + esc(st.q) + '">' + selecao("curso", "Curso", unicos(turmas.filter(emAndamento), "IDCurso"), st.f.curso)
+    + '<select class="sel" data-f="ord">' + [["ativos", "Mais alunos ativos"], ["score", "Maior score médio"], ["score-baixo", "Menor score médio"], ["nome", "Nome da turma"]].map(([k, n]) => '<option value="' + k + '"' + (k === ord ? " selected" : "") + '>Ordenar: ' + n + '</option>').join("") + '</select></div><div class="tp-grade">';
+  h += l.map(t => {
+    const rr = r[t.IDTurma] || {}, cr = crono.filter(c => c.IDTurma === t.IDTurma), x = sc[t.IDTurma];
     const feitos = cr.filter(c => { const d = dataBR(c.DataEvento); return d && d < hoje; }).length;
     const pc = cr.length ? Math.round(feitos / cr.length * 100) : null;
     const prox = cal.filter(e => (e.IDTurma === t.IDTurma || String(e.IDTurmasVinculadas || "").split(/[,;]\s*/).includes(t.IDTurma)) && dataBR(e.DataEvento) >= hoje).sort((a, b) => dataBR(a.DataEvento) - dataBR(b.DataEvento))[0];
-    return '<div class="card" data-turma="' + esc(t.IDTurma) + '"><div class="sub">' + esc(cursoNome(t.IDCurso)) + (t.Polo ? ' · ' + esc(t.Polo) : '') + '</div><h3>' + esc(t.NomeExibicao || t.NomeTurma || t.IDTurma) + '</h3>'
-      + '<div class="nums"><div><b>' + (rr.Ativa || 0) + '</b>ativos</div><div><b>' + (rr.Trancada || 0) + '</b>trancados</div><div><b>' + (rr.Cancelada || 0) + '</b>cancelados</div>' + (rr["Concluída"] ? '<div><b>' + rr["Concluída"] + '</b>concluídos</div>' : '') + '</div>'
-      + (pc !== null ? '<div class="hint">Cronograma: ' + feitos + ' de ' + cr.length + ' (' + pc + '%)</div><div class="barra"><i style="width:' + pc + '%;background:var(--accent)"></i></div>' : '<div class="hint">Sem cronograma no CORA</div>')
-      + (prox ? '<div class="prox">' + esc(prox.TituloEvento || prox.TipoEvento || "Evento") + '<span>Próximo: ' + fds(prox.DataEvento) + (prox.HoraInicio ? ' às ' + esc(prox.HoraInicio) : '') + (prox.Professor ? ' · ' + esc(prox.Professor) : '') + '</span></div>' : '') + '</div>';
-  }).join("") + '</div>';
+    const at = rr.Ativa || 0, tot = Object.values(rr).reduce((a, n) => a + n, 0), conc = rr["Concluída"] || 0;
+    const fx = x ? faixaDe(x.score_medio) : null, ft = x ? Number(x.alunos) : 0;
+    const barra = x ? '<div class="tp-fx" title="Excelente ' + x.excelente + ' · Bom ' + x.bom + ' · Atenção ' + x.atencao + ' · Risco alto ' + x.risco + '">' + [["ex", x.excelente], ["bo", x.bom], ["at", x.atencao], ["ri", x.risco]].filter(y => +y[1]).map(([k, n]) => '<i class="' + k + '" style="width:' + (n / ft * 100) + '%"></i>').join("") + '</div>' : '';
+    return '<button type="button" class="tp-card" data-turma="' + esc(t.IDTurma) + '">'
+      + '<div class="tp-top"><div class="tp-tit"><small>' + esc(cursoNome(t.IDCurso)) + (t.Polo ? ' · ' + esc(t.Polo) : '') + '</small><b>' + esc(t.NomeExibicao || t.NomeTurma || t.IDTurma) + '</b></div>'
+      + (x ? '<div class="tp-score ' + fx[1] + '" title="Score Wainer médio de ' + ft + ' aluno(s) ativo(s): ' + fx[0] + '"><b>' + x.score_medio + '</b><small>score</small></div>' : '<div class="tp-score vz"><b>—</b><small>score</small></div>') + '</div>'
+      + barra
+      + '<div class="tp-nums"><div class="tp-at"><b>' + num(at) + '</b><span>ativos</span></div>'
+      + [["trancados", rr.Trancada || 0], ["cancelados", rr.Cancelada || 0], conc ? ["concluídos", conc] : null].filter(Boolean).map(([n, v]) => '<div><b>' + num(v) + '</b><span>' + n + '</span></div>').join("")
+      + (tot ? '<div class="tp-ret" title="Retenção: quem não cancelou nem transferiu"><b>' + Math.round(100 - ((rr.Cancelada || 0) + (rr.Transferida || 0)) / tot * 100) + '%</b><span>retenção</span></div>' : '') + '</div>'
+      + (pc !== null ? '<div class="tp-crono"><span>Cronograma</span><b>' + feitos + ' de ' + cr.length + '</b><div class="tu-bar"><i style="width:' + pc + '%"></i></div></div>' : '')
+      + (prox ? '<div class="tp-prox">' + P.icon("cal") + '<span><b>' + esc(prox.TituloEvento || prox.TipoEvento || "Evento") + '</b><small>' + fds(prox.DataEvento) + (prox.HoraInicio ? ' às ' + esc(prox.HoraInicio) : '') + (prox.Professor ? ' · ' + esc(prox.Professor) : '') + '</small></span></div>' : '')
+      + '<div class="tp-ver">Ver análise da turma ' + P.icon("seta") + '</div></button>';
+  }).join("") + '</div>' + (l.length ? '' : '<div class="empty">Nenhuma turma encontrada.</div>');
   m.innerHTML += h;
 }
 async function telaTurmas(m){
