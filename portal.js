@@ -190,6 +190,7 @@ const SETORES = [
   ]}
 ];
 const CONFIG_PERM = {id:"config", nome:"Configurações gerais", desc:"Criar usuários, grupos e definir permissões."};
+const ARQ_PERM = {id:"arquivos.equipe", nome:"Meus arquivos: ver as pastas da equipe", desc:"Supervisor: além da própria pasta e da comum do setor, vê no drive as pastas de cada pessoa do seu setor."};
 
 /* páginas da Diretoria abrem os mesmos painéis de outros setores (a mesma regra está em portal_permissoes no Supabase) */
 const ALIAS = {"comercial.vendas": "diretoria.vendas", "educacional.academico": "diretoria.academico"};
@@ -401,7 +402,7 @@ function shell(o){
   side.innerHTML = '<a class="marca" href="' + base + '"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>Portal</b></span></a>'
     + '<a class="me" href="' + base + '" title="Ir para o meu início">' + avatar(eu, 42) + '<span class="t"><b>' + esc(eu.nome || eu.email || "Meu início") + '</b><small>' + esc([eu.cargo, nomeSetor(eu.setor)].filter(Boolean).join(" · ") || eu.email || "") + '</small></span></a>'
     + '<nav class="nav" id="shell-nav">' + navSetorHtml(o) + '</nav>'
-    + '<div class="nav pe">' + instalarBotao() + (eu.ativo ? '<a href="' + base + 'chamados/"' + (o.pagina === "chamados" ? ' aria-current="page"' : '') + '>' + icon("chat") + 'Chamados</a>' : '') + (tem((eu.ativo && eu.permissoes) || [], "config") && !o.admin ? '<a href="' + base + 'config/">' + icon("config") + 'Configurações gerais</a>' : '') + '<button type="button" id="shell-sair">' + icon("out") + 'Sair</button></div>';
+    + '<div class="nav pe">' + instalarBotao() + (eu.ativo ? '<a href="' + base + 'arquivos/"' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("note") + 'Meus arquivos</a>' : '') + (eu.ativo ? '<a href="' + base + 'chamados/"' + (o.pagina === "chamados" ? ' aria-current="page"' : '') + '>' + icon("chat") + 'Chamados</a>' : '') + (tem((eu.ativo && eu.permissoes) || [], "config") && !o.admin ? '<a href="' + base + 'config/">' + icon("config") + 'Configurações gerais</a>' : '') + '<button type="button" id="shell-sair">' + icon("out") + 'Sair</button></div>';
   const wrap = document.createElement("div"); wrap.className = "shell"; wrap.append(side, cont);
   document.body.prepend(wrap);
   document.getElementById("shell-sair").onclick = async () => { await sb.auth.signOut(); location.href = base || "./"; };
@@ -526,6 +527,7 @@ function itensFixos(){
     pags.forEach(p => l.push({g: "Páginas", t: p.nome, sub: s.nome, kw: p.desc + " " + s.nome, ic: p.icon || "chart", href: base + p.href}));
     if(pags.length) l.push({g: "Setores", t: s.nome, sub: pags.length + (pags.length > 1 ? " páginas" : " página"), kw: s.desc, ic: s.id, href: base + "#" + s.id, so: true});
   });
+  if(eu.ativo) l.push({g: "Páginas", t: "Meus arquivos", sub: "Documentos, planilhas e apresentações no drive da Wainer", kw: "arquivos drive google docs planilha documento apresentação pasta upload enviar compartilhado", ic: "note", href: base + "arquivos/"});
   if(eu.ativo) l.push({g: "Páginas", t: "Chamados", sub: "Pedir ajustes e melhorias nos sistemas", kw: "chamado suporte pedido ajuste melhoria erro bug cora kanban", ic: "chat", href: base + "chamados/"});
   if(tem(perms, "config")) l.push({g: "Páginas", t: CONFIG_PERM.nome, sub: "Administração", kw: CONFIG_PERM.desc + " usuários grupos permissões documentação", ic: "config", href: base + "config/"});
   const esc2 = temaAtual() === "dark";
@@ -681,7 +683,7 @@ else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, sub
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
 (function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612161245"); s.defer = true; document.head.appendChild(s); })();
 
-window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
+window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();
 
 /* tour guiado (manual de primeiro acesso): carregado em todas as páginas que usam o portal.js */

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Meus arquivos · Portal Wainer</title>
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<meta name="theme-color" content="#073f3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="../favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../portal.css?v=202612161450">
+<link rel="stylesheet" href="../paineis.css?v=202612141550">
+<link rel="stylesheet" href="../cores.css?v=202612152330">
+<link rel="stylesheet" href="../movel.css?v=202612141550">
+<style>
+main{max-width:none}
+.ar-top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.ar-top h1{margin:0}
+.ar-top p{margin:4px 0 0;color:var(--muted);font-weight:600;font-size:14px}
+.ar-top .dir{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.ar-pastas{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px;align-items:center}
+.ar-pastas button{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.ar-pastas button[aria-pressed=true]{background:var(--marca);border-color:var(--marca);color:#fff}
+.ar-pastas select{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 12px;font:inherit;font-size:14px;font-weight:700}
+.ar-pastas svg{width:16px;height:16px}
+.ar-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.ar-bar input[type=search]{flex:1 1 220px;min-width:0;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px}
+.ar-novo{position:relative}
+.ar-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.16);padding:6px;min-width:220px;display:flex;flex-direction:column}
+.ar-menu[hidden]{display:none}
+.ar-menu button{border:0;background:none;text-align:left;font:inherit;font-size:14px;font-weight:700;color:var(--ink);padding:9px 10px;border-radius:10px;cursor:pointer;display:flex;gap:10px;align-items:center}
+.ar-menu button:hover{background:var(--surface-2)}
+.ar-menu i{width:22px;height:22px;border-radius:6px;display:inline-grid;place-items:center;font-style:normal;font-size:12px;color:#fff;flex:none}
+.ar-trilha{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:10px}
+.ar-trilha button{border:0;background:none;font:inherit;color:var(--marca);cursor:pointer;padding:0;text-decoration:underline}
+.ar-trilha a{margin-left:auto;color:var(--marca);font-size:13px}
+.ar-lista{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ar-lista.sobre{outline:2px dashed var(--marca);outline-offset:-6px}
+.ar-it{display:grid;grid-template-columns:28px minmax(0,1fr) 170px 120px 70px;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);text-decoration:none;color:inherit;cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;font:inherit;text-align:left;width:100%}
+.ar-it:first-child{border-top:0}
+.ar-it:hover{background:var(--surface-2)}
+.ar-ic{width:24px;height:24px;border-radius:6px;display:inline-grid;place-items:center;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:-.02em}
+.ar-ic.pasta{background:none;color:var(--muted)} .ar-ic.pasta svg{width:22px;height:22px}
+.ar-it .n{font-weight:700;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-it .n small{display:block;font-weight:600;color:var(--muted);font-size:12px}
+.ar-it .q,.ar-it .d,.ar-it .t{font-size:12.5px;color:var(--muted);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-cab{display:grid;grid-template-columns:28px minmax(0,1fr) 170px 120px 70px;gap:12px;padding:9px 14px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+.ar-it .n small.mob{display:none}
+.ar-vazio{padding:34px 18px;text-align:center;color:var(--muted);font-weight:600}
+.ar-vazio b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.ar-msg{font-size:13px;font-weight:700;margin:6px 0 10px}
+.ar-msg.erro{color:var(--critico-texto)} .ar-msg.ok{color:var(--ok)}
+.ar-conf{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:760px;display:flex;flex-direction:column;gap:10px}
+.ar-conf ol{margin:0;padding-left:20px;line-height:1.6}
+.ar-conf input{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px}
+.ar-conf code{background:var(--surface-2);padding:1px 6px;border-radius:6px;font-size:12.5px}
+dialog.ar-dlg{width:min(460px,94vw)}
+.ar-dlg form{display:flex;flex-direction:column;gap:12px}
+.ar-dlg input{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px}
+.ar-dlg .acoes{display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:760px){
+  .ar-cab{display:none}
+  .ar-it{grid-template-columns:24px minmax(0,1fr) auto;gap:10px;padding:10px 12px}
+  .ar-it .q,.ar-it .t,.ar-it .d{display:none}
+  .ar-it .n small.mob{display:block}
+  .ar-top .dir{margin-left:0;width:100%;flex-wrap:nowrap} .ar-top .dir .btn{padding:9px 11px;font-size:13.5px;flex:1 1 auto;white-space:nowrap} .ar-novo{display:flex;flex:1 1 auto} .ar-novo .btn{width:100%}
+}
+</style>
+</head>
+<body>
+<main id="main"><p>Carregando…</p></main>
+<dialog class="ar-dlg" id="dlg-nome"><form method="dialog" id="f-nome" class="dlg"></form></dialog>
+<input type="file" id="ar-arq" multiple hidden>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js?v=202612152300"></script>
+<script src="../portal.js?v=202612162030"></script>
+<script>
+"use strict";
+/* Meus arquivos: cada pessoa cria e envia arquivos do Google (Docs, Planilhas, Apresentações) para a própria pasta
+   e para a pasta comum do setor, dentro do drive compartilhado da Wainer. Supervisor (permissão arquivos.equipe
+   ou acesso total) também vê as pastas da equipe do setor. Tudo passa pela Edge Function arquivos-drive. */
+const P = window.Portal, sb = P.sb, esc = P.esc, $ = id => document.getElementById(id);
+const S = {eu: null, est: null, raiz: null, pasta: null, trilha: [], arquivos: [], q: "", busca: null, carregando: false};
+const NOVOS = [["doc", "Documento", "#4285f4", "D"], ["planilha", "Planilha", "#0f9d58", "P"], ["apresentacao", "Apresentação", "#f4b400", "A"], ["formulario", "Formulário", "#7248b9", "F"], ["pasta", "Pasta", "#5f6368", "▤"]];
+const PASTA = "application/vnd.google-apps.folder";
+const IC = {
+  pasta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>'
+};
+async function chamar(corpo){
+  const {data, error} = await sb.functions.invoke("arquivos-drive", {body: corpo});
+  if(error) throw new Error(error.message || "Não consegui falar com o Google Drive.");
+  if(data && data.erro) throw new Error(data.erro);
+  return data;
+}
+const msg = (t, tipo) => { const m = $("ar-msg"); if(m){ m.textContent = t || ""; m.className = "ar-msg " + (tipo || ""); } };
+const quando = iso => { if(!iso) return ""; const d = new Date(iso), h = new Date(); return d.toDateString() === h.toDateString() ? "hoje " + d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}) : d.toLocaleDateString("pt-BR", {day: "2-digit", month: "short", year: d.getFullYear() === h.getFullYear() ? undefined : "numeric"}); };
+const tam = b => { b = +b; if(!b) return "—"; return b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + " KB" : (b / 1048576).toFixed(1).replace(".", ",") + " MB"; };
+
+function telaConfig(e){
+  let h = '<div class="ar-top"><div><h1>Meus arquivos</h1><p>Documentos, planilhas e apresentações no drive compartilhado da Wainer.</p></div></div>';
+  if(e.falta === "chave") h += '<div class="ar-conf"><b>Ainda falta ligar o Google ao portal.</b><p style="margin:0">A conta de serviço do Google da Wainer precisa estar salva no Supabase (segredo <code>GOOGLE_SA_KEY</code>) e liberada no Google Workspace com o escopo <code>https://www.googleapis.com/auth/drive</code>. Fale com quem cuida do portal.</p></div>';
+  else if(e.podeConfig) h += '<div class="ar-conf"><b>Escolha o drive compartilhado</b><ol><li>No Google Drive, crie (ou abra) o drive compartilhado que vai guardar os arquivos das pessoas. Você precisa ser <b>Administrador</b> dele.</li><li>Copie o endereço da página do drive e cole aqui.</li></ol><input id="ar-drive" placeholder="https://drive.google.com/drive/folders/…"><div><button class="btn primary" type="button" id="ar-ligar">Ligar ao portal</button></div><div id="ar-msg" class="ar-msg"></div><p class="hint" style="margin:0">O portal cria uma pasta por setor (com <b>Comum do setor</b> e <b>Pessoas</b>) e uma pasta para cada pessoa no primeiro acesso. As pessoas não entram como membros do drive: cada uma recebe acesso só às pastas dela.</p></div>';
+  else h += '<div class="empty">Os arquivos ainda não foram ligados a um drive compartilhado. Quem cuida das Configurações gerais faz isso uma vez.</div>';
+  $("main").innerHTML = h;
+}
+
+function pintar(){
+  const e = S.est;
+  const proprias = e.pastas.filter(p => p.tipo !== "equipe"), equipe = e.pastas.filter(p => p.tipo === "equipe");
+  let h = '<div class="ar-top"><div><h1>Meus arquivos</h1><p>No drive “' + esc(e.drive || "") + '” · setor ' + esc(e.setor || "") + '</p></div><div class="dir">'
+    + (e.podeConfig ? '<button class="btn" type="button" id="ar-sinc" title="Cria as pastas de quem ainda não tem e tira o acesso de quem saiu ou mudou de setor">Revisar acessos</button>' : '')
+    + '<button class="btn" type="button" id="ar-enviar">Enviar arquivo</button><span class="ar-novo"><button class="btn primary" type="button" id="ar-bnovo" aria-haspopup="true">+ Novo</button><div class="ar-menu" id="ar-menu" hidden>'
+    + NOVOS.map(([k, n, c, l]) => '<button type="button" data-novo="' + k + '"><i style="background:' + c + '">' + l + '</i>' + n + '</button>').join("") + '</div></span></div></div>';
+  h += '<div class="ar-pastas" role="group" aria-label="Pastas">' + proprias.map(p => '<button type="button" data-raiz="' + esc(p.id) + '" aria-pressed="' + (S.raiz === p.id) + '">' + (p.tipo === "pessoal" ? IC.user : IC.users) + esc(p.nome) + '</button>').join("")
+    + (equipe.length ? '<select id="ar-equipe" aria-label="Pastas da equipe"><option value="">Pastas da equipe (' + equipe.length + ')…</option>' + equipe.map(p => '<option value="' + esc(p.id) + '"' + (S.raiz === p.id ? ' selected' : '') + '>' + esc(p.nome) + '</option>').join("") + '</select>' : '') + '</div>';
+  h += '<div class="ar-bar"><input type="search" id="ar-q" placeholder="Buscar nas suas pastas (Enter)" value="' + esc(S.q) + '"></div><div id="ar-msg" class="ar-msg"></div>';
+  h += '<div class="ar-trilha" id="ar-trilha"></div><div class="ar-lista" id="ar-lista"><div class="ar-vazio">Carregando…</div></div>';
+  $("main").innerHTML = h;
+  pintarLista();
+}
+function pintarLista(){
+  const tr = $("ar-trilha"), li = $("ar-lista"); if(!li) return;
+  if(S.busca){
+    tr.innerHTML = '<span>Resultado da busca por “' + esc(S.q) + '”</span><button type="button" data-limpar>Voltar à pasta</button>';
+  } else {
+    const r = S.est.pastas.find(p => p.id === S.raiz) || {nome: "Pasta"};
+    tr.innerHTML = [{id: S.raiz, nome: r.nome}].concat(S.trilha).map((t, i, a) => i === a.length - 1 ? '<span>' + esc(t.nome) + '</span>' : '<button type="button" data-ir="' + i + '">' + esc(t.nome) + '</button><span>›</span>').join(" ")
+      + '<a href="https://drive.google.com/drive/folders/' + esc(S.pasta) + '" target="_blank" rel="noopener">Abrir no Google Drive ↗</a>';
+  }
+  const l = S.busca || S.arquivos;
+  if(S.carregando){ li.innerHTML = '<div class="ar-vazio">Carregando…</div>'; return; }
+  if(!l.length){ li.innerHTML = '<div class="ar-vazio"><b>' + (S.busca ? 'Nada encontrado' : 'Pasta vazia') + '</b>' + (S.busca ? 'Tente outra palavra do nome do arquivo.' : 'Use “+ Novo” ou arraste arquivos para cá.') + '</div>'; return; }
+  li.innerHTML = '<div class="ar-cab"><span></span><span>Nome</span><span>Mexeu por último</span><span>Quando</span><span>Tamanho</span></div>' + l.map(f => {
+    const pasta = f.mimeType === PASTA, quem = f.lastModifyingUser ? (f.lastModifyingUser.displayName || f.lastModifyingUser.emailAddress || "") : "";
+    return '<' + (pasta ? 'button type="button" data-pasta="' + esc(f.id) + '" data-nome="' + esc(f.name) + '"' : 'a href="' + esc(f.webViewLink || "#") + '" target="_blank" rel="noopener"') + ' class="ar-it">'
+      + icone(f.mimeType, f.name)
+      + '<span class="n">' + esc(f.name) + '<small class="mob">' + esc(quando(f.modifiedTime)) + '</small></span><span class="q">' + esc(quem) + '</span><span class="d">' + esc(quando(f.modifiedTime)) + '</span><span class="t">' + (pasta ? "—" : tam(f.size)) + '</span></' + (pasta ? 'button' : 'a') + '>';
+  }).join("");
+}
+function icone(m, nome){
+  if(m === PASTA) return '<span class="ar-ic pasta">' + IC.pasta + '</span>';
+  const ext = (String(nome).match(/\.([a-z0-9]{2,4})$/i) || [, ""])[1].toLowerCase();
+  const t = m.includes("document") || /^docx?$/.test(ext) ? ["#4285f4", "D"] : m.includes("spreadsheet") || /^(xlsx?|csv)$/.test(ext) ? ["#0f9d58", "P"] : m.includes("presentation") || /^pptx?$/.test(ext) ? ["#f4b400", "A"] : m.includes("form") ? ["#7248b9", "F"]
+    : ext === "pdf" ? ["#d93025", "PDF"] : m.startsWith("image/") ? ["#c2185b", "IMG"] : m.startsWith("video/") ? ["#6a1b9a", "VID"] : ["#5f6368", (ext || "?").toUpperCase().slice(0, 3)];
+  return '<span class="ar-ic" style="background:' + t[0] + '">' + t[1] + '</span>';
+}
+async function abrir(id, trilha){
+  S.pasta = id; S.trilha = trilha || []; S.busca = null; S.carregando = true; pintarLista();
+  try{ const r = await chamar({acao: "listar", pasta: id}); if(S.pasta !== id) return; S.arquivos = r.arquivos || []; }
+  catch(er){ S.arquivos = []; msg(er.message, "erro"); }
+  S.carregando = false; pintarLista();
+}
+function irRaiz(id){ S.raiz = id; try{ localStorage.setItem("arquivos-raiz", id); }catch(_){} document.querySelectorAll("[data-raiz]").forEach(b => b.setAttribute("aria-pressed", b.dataset.raiz === id)); const sel = $("ar-equipe"); if(sel) sel.value = S.est.pastas.some(p => p.id === id && p.tipo === "equipe") ? id : ""; abrir(id, []); }
+
+function pedirNome(tipo){
+  const n = NOVOS.find(x => x[0] === tipo);
+  $("f-nome").innerHTML = '<h2>' + (tipo === "pasta" ? "Nova pasta" : "Novo " + n[1].toLowerCase().replace("apresentação", "apresentação")) + '</h2><label>Nome<input name="nome" required maxlength="200" placeholder="' + (tipo === "pasta" ? "Ex.: Relatórios 2027" : "Ex.: Ata da reunião de 16/12") + '"></label><p class="hint" style="margin:0">Vai para: <b>' + esc(($("ar-trilha").textContent || "").replace("Abrir no Google Drive ↗", "").trim()) + '</b></p><div class="acoes"><button class="btn" type="button" value="x" data-fechar>Cancelar</button><button class="btn primary" type="submit">Criar' + (tipo === "pasta" ? "" : " e abrir") + '</button></div>';
+  $("f-nome").dataset.tipo = tipo; $("dlg-nome").showModal(); setTimeout(() => $("f-nome").nome.focus(), 30);
+}
+async function criar(tipo, nome){
+  const jan = tipo === "pasta" ? null : window.open("about:blank", "_blank");
+  msg("Criando…");
+  try{
+    const r = await chamar({acao: "criar", pasta: S.pasta, tipo, nome});
+    if(jan) jan.location.href = r.arquivo.webViewLink;
+    msg("“" + r.arquivo.name + "” criado" + (jan ? " e aberto em outra aba." : "."), "ok"); await abrir(S.pasta, S.trilha);
+  }catch(er){ if(jan) jan.close(); msg(er.message, "erro"); }
+}
+const paraB64 = f => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => erro(new Error("Não consegui ler " + f.name)); r.readAsDataURL(f); });
+async function enviar(files){
+  files = [...files]; if(!files.length) return;
+  const grandes = files.filter(f => f.size > 25 * 1024 * 1024); if(grandes.length){ msg(grandes.map(f => f.name).join(", ") + ": maior que 25 MB. Envie direto pelo Google Drive.", "erro"); files = files.filter(f => f.size <= 25 * 1024 * 1024); if(!files.length) return; }
+  let n = 0;
+  for(const f of files){
+    msg("Enviando " + (++n) + " de " + files.length + ": " + f.name + "…");
+    try{ await chamar({acao: "enviar", pasta: S.pasta, nome: f.name, mime: f.type || "application/octet-stream", base64: await paraB64(f)}); }
+    catch(er){ msg(f.name + ": " + er.message, "erro"); await abrir(S.pasta, S.trilha); return; }
+  }
+  msg(files.length > 1 ? files.length + " arquivos enviados." : "Arquivo enviado.", "ok"); await abrir(S.pasta, S.trilha);
+}
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button,a"); if(!t) { const m = $("ar-menu"); if(m) m.hidden = true; return; }
+  if(t.id === "ar-bnovo"){ $("ar-menu").hidden = !$("ar-menu").hidden; return; }
+  if(!t.closest(".ar-novo") && $("ar-menu")) $("ar-menu").hidden = true;
+  if(t.dataset.novo){ $("ar-menu").hidden = true; pedirNome(t.dataset.novo); return; }
+  if(t.dataset.fechar !== undefined){ $("dlg-nome").close(); return; }
+  if(t.id === "ar-enviar"){ $("ar-arq").click(); return; }
+  if(t.dataset.raiz){ S.q = ""; const q = $("ar-q"); if(q) q.value = ""; irRaiz(t.dataset.raiz); return; }
+  if(t.dataset.pasta){ abrir(t.dataset.pasta, (S.busca ? [] : S.trilha).concat([{id: t.dataset.pasta, nome: t.dataset.nome}])); return; }
+  if(t.dataset.ir !== undefined){ const i = +t.dataset.ir; if(i === 0) abrir(S.raiz, []); else abrir(S.trilha[i - 1].id, S.trilha.slice(0, i)); return; }
+  if(t.dataset.limpar !== undefined){ S.q = ""; $("ar-q").value = ""; S.busca = null; pintarLista(); return; }
+  if(t.id === "ar-ligar"){
+    t.disabled = true; msg("Conferindo o drive…");
+    try{ const r = await chamar({acao: "configurar", drive: $("ar-drive").value}); msg("Drive “" + r.drive.nome + "” ligado. Criando sua pasta…", "ok"); await iniciar(); }
+    catch(er){ msg(er.message, "erro"); t.disabled = false; }
+    return;
+  }
+  if(t.id === "ar-sinc"){
+    t.disabled = true; msg("Revisando as pastas e os acessos de todo mundo… pode levar um minuto.");
+    try{ const r = await chamar({acao: "sincronizar"}); msg(r.ok + " pessoas conferidas" + (r.tirados ? ", " + r.tirados + " acessos retirados" : "") + (r.erros && r.erros.length ? ". Com erro: " + r.erros.join("; ") : "."), r.erros && r.erros.length ? "erro" : "ok"); const est = await chamar({acao: "estado"}); S.est = est; pintar(); }
+    catch(er){ msg(er.message, "erro"); } t.disabled = false;
+  }
+});
+document.addEventListener("change", e => {
+  if(e.target.id === "ar-equipe" && e.target.value) irRaiz(e.target.value);
+  if(e.target.id === "ar-arq"){ enviar(e.target.files); e.target.value = ""; }
+});
+document.addEventListener("keydown", async e => {
+  if(e.target.id !== "ar-q" || e.key !== "Enter") return;
+  e.preventDefault(); S.q = e.target.value.trim();
+  if(S.q.length < 2){ S.busca = null; pintarLista(); return; }
+  S.carregando = true; pintarLista();
+  try{ S.busca = (await chamar({acao: "buscar", q: S.q})).arquivos || []; }catch(er){ S.busca = []; msg(er.message, "erro"); }
+  S.carregando = false; pintarLista();
+});
+$("f-nome").addEventListener("submit", e => { const nome = e.target.nome.value.trim(); if(!nome){ e.preventDefault(); return; } criar(e.target.dataset.tipo, nome); });
+// arrastar arquivos do computador
+document.addEventListener("dragover", e => { const l = $("ar-lista"); if(!l || !e.dataTransfer || ![...e.dataTransfer.types].includes("Files")) return; e.preventDefault(); l.classList.add("sobre"); });
+document.addEventListener("dragleave", e => { if(e.target === document.documentElement || !e.relatedTarget){ const l = $("ar-lista"); if(l) l.classList.remove("sobre"); } });
+document.addEventListener("drop", e => { const l = $("ar-lista"); if(!l || !e.dataTransfer || !e.dataTransfer.files.length) return; e.preventDefault(); l.classList.remove("sobre"); enviar(e.dataTransfer.files); });
+
+async function iniciar(){
+  const est = await chamar({acao: "estado"});
+  if(!est.configurado){ telaConfig(est); return; }
+  S.est = est;
+  let r = null; try{ r = localStorage.getItem("arquivos-raiz"); }catch(_){}
+  S.raiz = est.pastas.some(p => p.id === r) ? r : est.pastas[0].id;
+  pintar(); abrir(S.raiz, []);
+}
+(async () => {
+  const {data: {session}} = await sb.auth.getSession();
+  if(!session){ location.replace("../?volta=" + encodeURIComponent("arquivos/")); return; }
+  let eu = null; try{ eu = await P.eu(); }catch(_){}
+  S.eu = eu;
+  P.shell({base: "../", eu, pagina: "arquivos"});
+  try{ await iniciar(); }
+  catch(e){ $("main").innerHTML = '<h1>Meus arquivos</h1><div class="empty">Não consegui abrir os arquivos: ' + esc(e.message || e) + '</div>'; }
+})();
+</script>
+</body>
+</html>
