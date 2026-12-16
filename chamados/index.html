@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Chamados · Portal Wainer</title>
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<meta name="theme-color" content="#073f3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="../favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../portal.css?v=202612161045">
+<link rel="stylesheet" href="../paineis.css?v=202612141550">
+<link rel="stylesheet" href="../cores.css?v=202612152330">
+<link rel="stylesheet" href="../movel.css?v=202612141550">
+<style>
+main{max-width:none}
+.ch-top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.ch-top h1{margin:0}
+.ch-top p{margin:4px 0 0;color:var(--muted);font-weight:600;font-size:14px}
+.ch-top .btn{margin-left:auto}
+.ch-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.ch-bar input[type=search],.ch-bar select{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px}
+.ch-bar input[type=search]{flex:1 1 220px;min-width:0}
+.ch-bar label{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.ch-kpis{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.ch-kpis span{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--muted)}
+.ch-kpis b{color:var(--ink);font-size:16px;margin-right:4px}
+.kb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;align-items:start;scroll-snap-type:x proximity}
+.kb-col{background:var(--surface-2);border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:140px;scroll-snap-align:start}
+.kb-col.sobre{outline:2px dashed var(--marca);outline-offset:-4px}
+.kb-col header{display:flex;align-items:center;gap:8px;padding:4px 4px 6px;font-weight:800;font-size:14px}
+.kb-col header i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.kb-col header small{margin-left:auto;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px;color:var(--muted)}
+.kb-vz{font-size:12.5px;color:var(--muted);font-weight:600;padding:10px 6px;text-align:center}
+.cd{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:7px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.cd:hover{border-color:var(--line-strong)}
+.cd[draggable=true]{cursor:grab}
+.cd.arrast{opacity:.45}
+.cd.p-Urgente{border-left-color:var(--critico)} .cd.p-Alta{border-left-color:var(--atencao)} .cd.p-Média{border-left-color:var(--marca)} .cd.p-Baixa{border-left-color:var(--dado-outros)}
+.cd .t{font-weight:700;font-size:14px;line-height:1.3}
+.cd .t small{color:var(--muted);font-weight:700;margin-right:4px}
+.cd .m{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-weight:600}
+.cd .m .avatar{flex:none}
+.cd .m .sp{margin-left:auto;display:inline-flex;gap:8px;align-items:center}
+.cd .m svg{width:14px;height:14px;vertical-align:-2px}
+.pr{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:800}
+.pr.Urgente{background:var(--critico-suave);color:var(--critico-texto)} .pr.Alta{background:var(--atencao-suave);color:var(--atencao-texto)} .pr.Média{background:var(--marca-suave);color:var(--marca)} .pr.Baixa{background:var(--surface-2);color:var(--muted)}
+.st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;background:var(--surface-2);color:var(--muted)}
+.st.Concluído{background:var(--ok-suave);color:var(--ok)} .st.Cancelado{background:var(--surface-2);color:var(--muted);text-decoration:line-through}
+.st.Aberto{background:var(--marca-suave);color:var(--marca)} .st.Em\ andamento{background:var(--atencao-suave);color:var(--atencao-texto)}
+.lista{display:flex;flex-direction:column;gap:8px}
+.lista .cd{flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}
+.lista .cd .t{flex:1 1 260px}
+dialog.ch-dlg{width:min(760px,96vw)}
+.ch-dlg .dlg{display:flex;flex-direction:column;gap:14px}
+.ch-dlg .hd{display:flex;gap:12px;align-items:flex-start}
+.ch-dlg .hd h2{font-size:20px;line-height:1.25}
+.ch-dlg .hd .x{margin-left:auto;border:0;background:none;font-size:22px;cursor:pointer;color:var(--muted);line-height:1}
+.ch-dlg .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);font-weight:600}
+.ch-dlg .txt{white-space:pre-wrap;line-height:1.5;font-size:14.5px;background:var(--surface-2);border-radius:14px;padding:12px 14px}
+.ch-dlg .resp{white-space:pre-wrap;line-height:1.5;font-size:14px;background:var(--ok-suave);border-radius:14px;padding:12px 14px}
+.ch-dlg .resp b{display:block;margin-bottom:4px;color:var(--ok)}
+.ch-dlg .anx{display:flex;gap:8px;flex-wrap:wrap}
+.ch-dlg .anx a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none;background:var(--surface)}
+.ch-dlg .anx img{width:84px;height:60px;object-fit:cover;border-radius:8px;display:block}
+.ch-dlg .anx a.img{padding:4px}
+.ch-dlg .ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.ch-dlg label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.ch-dlg label.f.larga{grid-column:1/-1}
+.ch-dlg input[type=text],.ch-dlg select,.ch-dlg textarea{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 11px;font:inherit;font-size:14px;width:100%;box-sizing:border-box}
+.ch-dlg textarea{min-height:90px;resize:vertical}
+.ch-dlg .acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ch-dlg .acoes .dir{margin-left:auto;display:flex;gap:8px}
+.ch-dlg .btn svg{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.prios{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.prios label{border:1px solid var(--line-strong);border-radius:12px;padding:9px 10px;display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.3}
+.prios label b{display:block;color:var(--ink);font-size:13.5px}
+.prios input{margin-top:2px}
+.prios label:has(input:checked){border-color:var(--marca);background:var(--marca-suave)}
+.ch-msg{font-size:13px;font-weight:700;color:var(--critico-texto)}
+@media (max-width:700px){ .kb{grid-auto-columns:86vw} .ch-top .btn{margin-left:0;width:100%} }
+</style>
+</head>
+<body>
+<main id="main"><p>Carregando…</p></main>
+
+<dialog class="ch-dlg" id="dlg-ver"><div class="dlg" id="ver"></div></dialog>
+<dialog class="ch-dlg" id="dlg-novo"><form class="dlg" id="novo" method="dialog"></form></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js?v=202612152300"></script>
+<script src="../portal.js?v=202612161530"></script>
+<script>
+"use strict";
+/* Chamados: qualquer pessoa do portal abre chamados e acompanha os seus; quem tem a permissão
+   integracoes.chamados (ou *) vê todos num kanban, arrasta entre as colunas, responde e define responsável.
+   Cada chamado tem uma conversa no chat do portal (RPC chamado_conversa → janela de Mensagens).
+   Banco: tabela chamados (só leitura direta; grava pelas RPCs chamado_abrir, chamado_anexar, chamado_salvar,
+   chamado_conversa), bucket privado "chamados" (pasta = id do chamado). Os chamados antigos vieram da aba CHAMADOS do CORA. */
+const P = window.Portal, sb = P.sb, esc = P.esc, $ = id => document.getElementById(id);
+const STATUS = [["Aberto","var(--marca)"],["Em análise","var(--dado-3)"],["Em andamento","var(--atencao)"],["Aguardando","var(--dado-4)"],["Concluído","var(--ok)"],["Cancelado","var(--dado-outros)"]];
+const PRIOS = [["Urgente","o trabalho está parado"],["Alta","está atrapalhando o trabalho agora"],["Média","ajudaria bastante, mas dá para seguir sem"],["Baixa","ideia ou melhoria para quando der"]];
+const SISTEMAS = ["CORA","Portal","Pipedrive","Moodle","Site","BotConversa","Automações (n8n)","Financeiro (Omie/Asaas)","Outro"];
+const PESO = {Urgente: 0, Alta: 1, "Média": 2, Baixa: 3};
+const IC = {
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>',
+  clipe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.6-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>',
+  mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
+};
+const S = {eu: null, gestor: false, lista: [], pessoas: [], q: "", prio: "", sistema: "", quem: "", modo: "kanban", velhos: false, arrastando: null};
+try{ const v = JSON.parse(localStorage.getItem("chamados-filtros") || "{}"); Object.assign(S, {modo: v.modo || "kanban", velhos: !!v.velhos}); }catch(_){}
+const guardar = () => { try{ localStorage.setItem("chamados-filtros", JSON.stringify({modo: S.modo, velhos: S.velhos})); }catch(_){} };
+
+const pessoa = e => { e = String(e || "").toLowerCase(); return S.pessoas.find(p => p.email === e) || {email: e, nome: e.split("@")[0].replace(/\./g, " ").replace(/\b\w/g, c => c.toUpperCase())}; };
+const nomeCurto = e => (pessoa(e).nome || e).split(" ")[0];
+const dataBr = d => d ? new Date(d).toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit", year: "2-digit"}) : "";
+const dataHora = d => d ? new Date(d).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"}) : "";
+function idade(d){ const h = (Date.now() - new Date(d).getTime()) / 36e5; if(h < 1) return "agora"; if(h < 24) return Math.round(h) + " h"; const dd = Math.round(h / 24); return dd + (dd === 1 ? " dia" : " dias"); }
+const nrm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
+async function carregar(){
+  const {data, error} = await sb.from("chamados").select("*").order("ordem", {ascending: true});
+  if(error) throw error;
+  S.lista = data || [];
+}
+function filtrados(){
+  const q = nrm(S.q).trim(), lim = Date.now() - 14 * 864e5;
+  return S.lista.filter(c => {
+    if(S.prio && c.prioridade !== S.prio) return false;
+    if(S.sistema && c.sistema !== S.sistema) return false;
+    if(S.quem && c.solicitante.toLowerCase() !== S.quem && String(c.responsavel || "").toLowerCase() !== S.quem) return false;
+    if(!S.velhos && ["Concluído","Cancelado"].includes(c.status) && new Date(c.concluido_em || c.atualizado_em).getTime() < lim) return false;
+    if(q && !nrm("#" + c.id + " " + c.titulo + " " + c.descricao + " " + pessoa(c.solicitante).nome + " " + (c.resposta || "")).includes(q)) return false;
+    return true;
+  });
+}
+
+function pintar(){
+  const L = filtrados();
+  const abertos = S.lista.filter(c => !["Concluído","Cancelado"].includes(c.status));
+  const urg = abertos.filter(c => c.prioridade === "Urgente").length;
+  const semana = S.lista.filter(c => c.status === "Concluído" && c.concluido_em && Date.now() - new Date(c.concluido_em).getTime() < 7 * 864e5).length;
+  const solics = [...new Set(S.lista.map(c => c.solicitante.toLowerCase()))].sort((a, b) => pessoa(a).nome.localeCompare(pessoa(b).nome));
+  let h = '<div class="ch-top"><div><h1>' + (S.gestor ? "Chamados" : "Meus chamados") + '</h1><p>' + (S.gestor ? "Pedidos de ajuste e melhoria de toda a equipe. Arraste os cartões entre as colunas para mudar o status." : "Peça ajustes e melhorias nos sistemas e acompanhe cada pedido por aqui.") + '</p></div><button type="button" class="btn primary" data-novo>' + IC.mais.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px;margin-right:6px"') + 'Abrir chamado</button></div>';
+  h += '<div class="ch-kpis"><span><b>' + abertos.length + '</b>em aberto</span>' + (urg ? '<span style="color:var(--critico-texto)"><b style="color:var(--critico-texto)">' + urg + '</b>urgente' + (urg > 1 ? 's' : '') + '</span>' : '') + '<span><b>' + semana + '</b>concluído' + (semana === 1 ? '' : 's') + ' nos últimos 7 dias</span></div>';
+  h += '<div class="ch-bar"><input type="search" id="f-q" placeholder="Buscar por número, título, texto ou pessoa" value="' + esc(S.q) + '" aria-label="Buscar chamados">'
+    + '<select id="f-prio" aria-label="Prioridade"><option value="">Todas as prioridades</option>' + PRIOS.map(([p]) => '<option' + (S.prio === p ? ' selected' : '') + '>' + p + '</option>').join("") + '</select>'
+    + '<select id="f-sis" aria-label="Sistema"><option value="">Todos os sistemas</option>' + SISTEMAS.map(s => '<option' + (S.sistema === s ? ' selected' : '') + '>' + esc(s) + '</option>').join("") + '</select>'
+    + (S.gestor ? '<select id="f-quem" aria-label="Pessoa"><option value="">Todas as pessoas</option>' + solics.map(e => '<option value="' + esc(e) + '"' + (S.quem === e ? ' selected' : '') + '>' + esc(pessoa(e).nome) + '</option>').join("") + '</select>' : '')
+    + '<label><input type="checkbox" id="f-velhos"' + (S.velhos ? ' checked' : '') + '> Mostrar concluídos antigos</label>'
+    + '<span style="display:inline-flex;gap:6px"><button type="button" class="chip" data-modo="kanban" aria-pressed="' + (S.modo === "kanban") + '">Kanban</button><button type="button" class="chip" data-modo="lista" aria-pressed="' + (S.modo === "lista") + '">Lista</button></span></div>';
+  if(!S.lista.length) h += '<div class="empty">Nenhum chamado ainda. Toque em <b>Abrir chamado</b> para pedir um ajuste ou uma melhoria.</div>';
+  else if(S.modo === "lista") h += '<div class="lista">' + (L.slice().sort((a, b) => new Date(b.criado_em) - new Date(a.criado_em)).map(c => cartao(c, true)).join("") || '<div class="empty">Nenhum chamado com esses filtros.</div>') + '</div>';
+  else {
+    const cols = STATUS.filter(([s]) => s !== "Cancelado" || S.velhos || L.some(c => c.status === "Cancelado"));
+    h += '<div class="kb">' + cols.map(([s, cor]) => {
+      const its = L.filter(c => c.status === s).sort((a, b) => ["Concluído","Cancelado"].includes(s) ? new Date(b.concluido_em || b.atualizado_em) - new Date(a.concluido_em || a.atualizado_em) : a.ordem - b.ordem);
+      return '<section class="kb-col" data-col="' + esc(s) + '"><header><i style="background:' + cor + '"></i>' + esc(s) + '<small>' + its.length + '</small></header>' + (its.map(c => cartao(c)).join("") || '<div class="kb-vz">' + (S.gestor ? 'Arraste um cartão para cá' : 'Nada aqui') + '</div>') + '</section>';
+    }).join("") + '</div>';
+  }
+  $("main").innerHTML = h;
+  const q = $("f-q"); q.oninput = () => { S.q = q.value; clearTimeout(q._t); q._t = setTimeout(() => { const pos = q.selectionStart; pintar(); const n = $("f-q"); n.focus(); try{ n.setSelectionRange(pos, pos); }catch(_){} }, 200); };
+  $("f-prio").onchange = e => { S.prio = e.target.value; pintar(); };
+  $("f-sis").onchange = e => { S.sistema = e.target.value; pintar(); };
+  if($("f-quem")) $("f-quem").onchange = e => { S.quem = e.target.value; pintar(); };
+  $("f-velhos").onchange = e => { S.velhos = e.target.checked; guardar(); pintar(); };
+  if(S.gestor && S.modo === "kanban") ligarArrastar();
+}
+function cartao(c, larga){
+  const sol = pessoa(c.solicitante), anx = (c.anexos || []).length;
+  return '<button type="button" class="cd p-' + esc(c.prioridade) + '" data-id="' + c.id + '"' + (S.gestor && !larga ? ' draggable="true"' : '') + '>'
+    + '<span class="t"><small>#' + c.id + '</small>' + esc(c.titulo) + '</span>'
+    + '<span class="m">' + P.avatar(sol, 20) + esc(S.gestor ? sol.nome : "Você") + ' · ' + esc(c.sistema) + (larga ? ' <span class="st ' + esc(c.status) + '">' + esc(c.status) + '</span>' : '')
+    + '<span class="sp"><span class="pr ' + esc(c.prioridade) + '">' + esc(c.prioridade) + '</span>' + (anx ? '<span title="Anexos">' + IC.clipe + anx + '</span>' : '') + (c.conversa_id ? '<span title="Tem conversa">' + IC.chat + '</span>' : '') + '<span title="' + esc(dataHora(c.criado_em)) + '">' + esc(["Concluído","Cancelado"].includes(c.status) ? dataBr(c.concluido_em || c.atualizado_em) : idade(c.criado_em)) + '</span></span></span>'
+    + (c.responsavel ? '<span class="m">Com ' + esc(nomeCurto(c.responsavel)) + '</span>' : '')
+    + '</button>';
+}
+
+/* ---------- arrastar entre colunas (gestor) ---------- */
+function ligarArrastar(){
+  document.querySelectorAll(".cd[draggable=true]").forEach(el => {
+    el.addEventListener("dragstart", e => { S.arrastando = +el.dataset.id; el.classList.add("arrast"); e.dataTransfer.effectAllowed = "move"; try{ e.dataTransfer.setData("text/plain", el.dataset.id); }catch(_){} });
+    el.addEventListener("dragend", () => { el.classList.remove("arrast"); document.querySelectorAll(".kb-col.sobre").forEach(x => x.classList.remove("sobre")); });
+  });
+  document.querySelectorAll(".kb-col").forEach(col => {
+    col.addEventListener("dragover", e => { if(S.arrastando == null) return; e.preventDefault(); col.classList.add("sobre"); });
+    col.addEventListener("dragleave", e => { if(!col.contains(e.relatedTarget)) col.classList.remove("sobre"); });
+    col.addEventListener("drop", e => {
+      e.preventDefault(); col.classList.remove("sobre");
+      const id = S.arrastando; S.arrastando = null; if(id == null) return;
+      // posição: antes do cartão sob o cursor
+      const cards = [...col.querySelectorAll(".cd")].filter(x => +x.dataset.id !== id);
+      const depois = cards.find(x => { const r = x.getBoundingClientRect(); return e.clientY < r.top + r.height / 2; });
+      const ord = x => (S.lista.find(c => c.id === +x.dataset.id) || {}).ordem;
+      let ordem;
+      if(depois){ const i = cards.indexOf(depois), a = i > 0 ? ord(cards[i - 1]) : ord(depois) - 1000; ordem = (a + ord(depois)) / 2; }
+      else ordem = cards.length ? ord(cards[cards.length - 1]) + 1000 : Date.now() / 1000;
+      mover(id, col.dataset.col, ordem);
+    });
+  });
+}
+async function mover(id, status, ordem){
+  const c = S.lista.find(x => x.id === id); if(!c) return;
+  const antes = {status: c.status, ordem: c.ordem};
+  const campos = {ordem};
+  if(c.status !== status) campos.status = status;
+  Object.assign(c, {status, ordem}); if(campos.status === "Concluído") c.concluido_em = new Date().toISOString();
+  pintar();
+  const {data, error} = await sb.rpc("chamado_salvar", {p_id: id, p_campos: campos});
+  if(error){ Object.assign(c, antes); pintar(); alert("Não consegui mover o chamado: " + error.message); return; }
+  Object.assign(c, data);
+}
+
+/* ---------- ver um chamado ---------- */
+async function abrirChamado(id){
+  const c = S.lista.find(x => x.id === +id);
+  if(!c){ alert("Chamado #" + id + " não encontrado (ou você não tem acesso a ele)."); return; }
+  if(location.hash !== "#" + c.id) history.replaceState(null, "", "#" + c.id);
+  const sol = pessoa(c.solicitante);
+  let h = '<div class="hd"><div><div class="meta"><span>#' + c.id + '</span><span class="st ' + esc(c.status) + '">' + esc(c.status) + '</span><span class="pr ' + esc(c.prioridade) + '">' + esc(c.prioridade) + '</span><span>' + esc(c.sistema) + '</span></div><h2>' + esc(c.titulo) + '</h2></div><button type="button" class="x" data-fechar aria-label="Fechar">×</button></div>'
+    + '<div class="meta">' + P.avatar(sol, 26) + '<span>Aberto por <b style="color:var(--ink)">' + esc(sol.nome) + '</b> em ' + esc(dataHora(c.criado_em)) + '</span>' + (c.responsavel ? '<span>· com ' + esc(pessoa(c.responsavel).nome) + '</span>' : '') + (c.concluido_em ? '<span>· concluído em ' + esc(dataHora(c.concluido_em)) + '</span>' : '') + (c.codigo_cora ? '<span>· veio do CORA (' + esc(c.codigo_cora) + ')</span>' : '') + '</div>'
+    + '<div class="txt">' + esc(c.descricao || "") + '</div>'
+    + '<div class="anx" id="anx"></div>'
+    + (c.resposta && !S.gestor ? '<div class="resp"><b>Resposta</b>' + esc(c.resposta) + '</div>' : '');
+  if(S.gestor){
+    h += '<div class="ed">'
+      + '<label class="f">Status<select id="e-status">' + STATUS.map(([s]) => '<option' + (c.status === s ? ' selected' : '') + '>' + s + '</option>').join("") + '</select></label>'
+      + '<label class="f">Prioridade<select id="e-prio">' + PRIOS.map(([p]) => '<option' + (c.prioridade === p ? ' selected' : '') + '>' + p + '</option>').join("") + '</select></label>'
+      + '<label class="f">Sistema<select id="e-sis">' + [...new Set([...SISTEMAS, c.sistema])].map(s => '<option' + (c.sistema === s ? ' selected' : '') + '>' + esc(s) + '</option>').join("") + '</select></label>'
+      + '<label class="f">Responsável<select id="e-resp"><option value="">Ninguém ainda</option>' + S.pessoas.map(p => '<option value="' + esc(p.email) + '"' + (String(c.responsavel || "").toLowerCase() === p.email ? ' selected' : '') + '>' + esc(p.nome || p.email) + '</option>').join("") + '</select></label>'
+      + '<label class="f larga">Resposta para quem abriu (a pessoa recebe uma notificação)<textarea id="e-resposta" placeholder="Ex.: Feito! Agora o relatório traz também as Formações em TE.">' + esc(c.resposta || "") + '</textarea></label></div>';
+  }
+  h += '<div class="acoes"><button type="button" class="btn" data-conversa>' + IC.chat + (c.conversa_id ? 'Abrir a conversa' : 'Conversar sobre este chamado') + '</button>'
+    + '<label class="btn" style="cursor:pointer">' + IC.clipe + 'Anexar arquivo<input type="file" id="e-arq" multiple hidden></label>'
+    + '<span class="dir">' + (S.gestor ? '<button type="button" class="btn primary" data-salvar>Salvar</button>' : '') + '</span></div><div class="ch-msg" id="e-msg"></div>';
+  $("ver").innerHTML = h; $("ver").dataset.id = c.id;
+  if(!$("dlg-ver").open) $("dlg-ver").showModal();
+  pintarAnexos(c);
+}
+async function pintarAnexos(c){
+  const box = $("anx"); if(!box) return;
+  const L = c.anexos || []; if(!L.length){ box.innerHTML = ""; return; }
+  const doBucket = L.filter(a => a.caminho);
+  let urls = {};
+  if(doBucket.length){ const {data} = await sb.storage.from("chamados").createSignedUrls(doBucket.map(a => a.caminho), 3600); (data || []).forEach(d => { if(d.signedUrl) urls[d.path] = d.signedUrl; }); }
+  box.innerHTML = L.map(a => { const u = a.caminho ? urls[a.caminho] : a.url; if(!u) return ''; const img = /^image/.test(a.tipo || "") && a.caminho;
+    return '<a href="' + esc(u) + '" target="_blank" rel="noopener"' + (img ? ' class="img" title="' + esc(a.nome) + '"' : '') + '>' + (img ? '<img src="' + esc(u) + '" alt="' + esc(a.nome) + '">' : IC.clipe + esc(a.nome || "Anexo")) + '</a>'; }).join("");
+}
+async function enviarAnexos(id, files){
+  const novos = [];
+  for(const f of files){
+    if(f.size > 15 * 1024 * 1024) throw new Error(f.name + " passa de 15 MB.");
+    const nome = f.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w.\-]+/g, "_");
+    const caminho = id + "/" + Date.now().toString(36) + "-" + nome;
+    const {error} = await sb.storage.from("chamados").upload(caminho, f, {contentType: f.type || "application/octet-stream"});
+    if(error) throw new Error("Não consegui enviar " + f.name + ": " + error.message);
+    novos.push({nome: f.name, caminho, tipo: f.type || "", tamanho: f.size});
+  }
+  if(novos.length){ const {error} = await sb.rpc("chamado_anexar", {p_id: id, p_anexos: novos}); if(error) throw error; }
+  return novos;
+}
+async function abrirConversa(id){
+  const {data, error} = await sb.rpc("chamado_conversa", {p_id: id});
+  if(error){ alert("Não consegui abrir a conversa: " + error.message); return; }
+  const c = S.lista.find(x => x.id === id); if(c) c.conversa_id = data;
+  $("dlg-ver").close();
+  const abre = () => window.PortalAvisos && window.PortalAvisos.abrirConversa ? window.PortalAvisos.abrirConversa(data) : setTimeout(abre, 300);
+  // dá tempo do chat carregar a conversa recém-criada
+  setTimeout(abre, 350);
+}
+
+/* ---------- abrir chamado ---------- */
+function formNovo(){
+  $("novo").innerHTML = '<div class="hd"><h2>Abrir chamado</h2><button type="button" class="x" data-fechar aria-label="Fechar">×</button></div>'
+    + '<label class="f">Título<input type="text" id="n-titulo" maxlength="140" placeholder="Ex.: Relatório de acompanhamento não traz a FTE" required></label>'
+    + '<label class="f">Em qual sistema?<select id="n-sis">' + SISTEMAS.map(s => '<option>' + esc(s) + '</option>').join("") + '</select></label>'
+    + '<div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)">Prioridade<div class="prios">' + PRIOS.map(([p, d]) => '<label><input type="radio" name="n-prio" value="' + p + '"' + (p === "Média" ? ' checked' : '') + '><span><b>' + p + '</b>' + esc(d) + '</span></label>').join("") + '</div></div>'
+    + '<label class="f">O que você precisa?<textarea id="n-desc" placeholder="Conte o que aconteceu ou o que gostaria que mudasse. Se for um erro, diga onde estava e o que esperava ver." required></textarea></label>'
+    + '<label class="f">Imagens ou arquivos (opcional)<input type="file" id="n-arq" multiple></label>'
+    + '<div class="acoes"><span class="ch-msg" id="n-msg"></span><span class="dir"><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn primary" id="n-ok">Enviar chamado</button></span></div>';
+  $("dlg-novo").showModal(); setTimeout(() => $("n-titulo").focus(), 50);
+}
+$("novo").addEventListener("submit", async e => {
+  e.preventDefault();
+  const titulo = $("n-titulo").value.trim(), desc = $("n-desc").value.trim();
+  if(!titulo || !desc){ $("n-msg").textContent = "Preencha o título e o que você precisa."; return; }
+  const b = $("n-ok"); b.disabled = true; b.textContent = "Enviando…"; $("n-msg").textContent = "";
+  try{
+    const {data: id, error} = await sb.rpc("chamado_abrir", {p_titulo: titulo, p_descricao: desc, p_sistema: $("n-sis").value, p_prioridade: (document.querySelector('input[name=n-prio]:checked') || {}).value || "Média"});
+    if(error) throw error;
+    const files = [...($("n-arq").files || [])];
+    if(files.length){ try{ await enviarAnexos(id, files); }catch(er){ alert("O chamado #" + id + " foi aberto, mas: " + er.message); } }
+    $("dlg-novo").close();
+    await carregar(); pintar(); abrirChamado(id);
+  }catch(er){ $("n-msg").textContent = er.message || String(er); b.disabled = false; b.textContent = "Enviar chamado"; }
+});
+
+/* ---------- eventos ---------- */
+document.addEventListener("click", async e => {
+  if(e.target.closest("[data-fechar]")){ const d = e.target.closest("dialog"); if(d) d.close(); return; }
+  if(e.target.closest("[data-novo]")){ formNovo(); return; }
+  const m = e.target.closest("[data-modo]"); if(m){ S.modo = m.dataset.modo; guardar(); pintar(); return; }
+  const cd = e.target.closest(".cd[data-id]"); if(cd){ abrirChamado(cd.dataset.id); return; }
+  const id = +($("ver").dataset.id || 0);
+  if(e.target.closest("[data-conversa]")){ abrirConversa(id); return; }
+  if(e.target.closest("[data-salvar]")){
+    const b = e.target.closest("[data-salvar]"); b.disabled = true; b.textContent = "Salvando…";
+    const campos = {status: $("e-status").value, prioridade: $("e-prio").value, sistema: $("e-sis").value, responsavel: $("e-resp").value, resposta: $("e-resposta").value};
+    const c = S.lista.find(x => x.id === id);
+    if(c && c.status !== campos.status) campos.ordem = Math.max(0, ...S.lista.filter(x => x.status === campos.status).map(x => x.ordem)) + 1000;
+    const {data, error} = await sb.rpc("chamado_salvar", {p_id: id, p_campos: campos});
+    if(error){ $("e-msg").textContent = "Não consegui salvar: " + error.message; b.disabled = false; b.textContent = "Salvar"; return; }
+    if(c) Object.assign(c, data);
+    $("dlg-ver").close(); pintar();
+  }
+});
+document.addEventListener("change", async e => {
+  if(e.target.id !== "e-arq") return;
+  const id = +$("ver").dataset.id, files = [...e.target.files]; if(!files.length) return;
+  $("e-msg").textContent = "Enviando…";
+  try{ const novos = await enviarAnexos(id, files); const c = S.lista.find(x => x.id === id); if(c){ c.anexos = (c.anexos || []).concat(novos); pintarAnexos(c); } $("e-msg").textContent = ""; }
+  catch(er){ $("e-msg").textContent = er.message; }
+});
+$("dlg-ver").addEventListener("close", () => { if(/^#\d+$/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); });
+window.addEventListener("hashchange", () => { const m = location.hash.match(/^#(\d+)$/); if(m) abrirChamado(m[1]); });
+
+(async () => {
+  const {data: {session}} = await sb.auth.getSession();
+  if(!session){ location.replace("../?volta=" + encodeURIComponent("chamados/")); return; }
+  let eu = null; try{ eu = await P.eu(); }catch(_){}
+  S.eu = eu;
+  P.shell({base: "../", eu, pagina: "chamados"});
+  try{
+    const [g, pes] = await Promise.all([sb.rpc("chamado_gestor"), sb.rpc("portal_pessoas")]);
+    S.gestor = !!g.data;
+    S.pessoas = (pes.data || []).map(p => Object.assign(p, {email: (p.email || "").toLowerCase()})).sort((a, b) => String(a.nome || a.email).localeCompare(String(b.nome || b.email)));
+    await carregar(); pintar();
+    const m = location.hash.match(/^#(\d+)$/); if(m) abrirChamado(m[1]);
+    // atualiza sozinho quando alguém abre ou mexe em um chamado
+    let t = null;
+    sb.channel("chamados").on("postgres_changes", {event: "*", schema: "public", table: "chamados"}, () => {
+      clearTimeout(t); t = setTimeout(async () => { if(S.arrastando != null) return; await carregar(); if(!document.querySelector("dialog[open]")) pintar(); }, 600);
+    }).subscribe();
+  }catch(e){ $("main").innerHTML = '<h1>Chamados</h1><div class="empty">Não consegui carregar os chamados: ' + esc(e.message || e) + '</div>'; }
+})();
+</script>
+</body>
+</html>
