@@ -1248,11 +1248,6 @@ details>summary{padding-block:6px;cursor:pointer}
     </section>
   </div>
 
-  <!-- MANUAL -->
-  <div class="view" id="v-man" hidden>
-    <nav class="mtoc" id="man-toc" aria-label="Seções do manual"></nav>
-    <div class="card man" id="man-body"></div>
-  </div>
 </main>
 
 <dialog class="fbdlg" id="pp-dlg" aria-labelledby="pp-name">
@@ -1517,13 +1512,13 @@ const invalidate=()=>{_cache=null};
 
 /* ---- render geral ---- */
 let rq=false;function render(){if(rq)return;rq=true;requestAnimationFrame(()=>{rq=false;try{draw()}catch(e){console.error(e)}})}
-const NV=[['painel','Painel','<path d="M4 19.5h16M7 16v-5M12 16V6.5M17 16v-7"/>'],['fila','Cobrança','<path d="M8 6h12M8 12h12M8 18h12M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'],['tranc','Trancamentos','<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>'],['acordos','Acordos','<path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4M9.5 14l2 2 3.5-4"/>'],['imp','Importar','<path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',1],['cfg','Configurações','<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',1],['man','Manual','<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>']];
+const NV=[['painel','Painel','<path d="M4 19.5h16M7 16v-5M12 16V6.5M17 16v-7"/>'],['fila','Cobrança','<path d="M8 6h12M8 12h12M8 18h12M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'],['tranc','Trancamentos','<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>'],['acordos','Acordos','<path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4M9.5 14l2 2 3.5-4"/>'],['imp','Importar','<path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',1],['cfg','Configurações','<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',1]];
 const PH={painel:['Painel','Inadimplência das Pós e Formações pela última planilha de títulos em aberto.'],fila:['Cobrança','Fila de alunos em aberto, com a situação, a etapa da régua e o próximo passo de cada um.'],tranc:['Trancamentos','Alunos com 2 ou mais parcelas em aberto, para o fechamento do mês.'],acordos:['Acordos','Todos os acordos fechados com os alunos, com as parcelas pagas, a próxima a vencer e quem está atrasado.'],imp:['Importar','Planilha de títulos em aberto, base de alunos ativos e ligação das turmas aos cursos.'],cfg:['Configurações','Acessos, cópia de segurança e histórico de alterações.'],man:['Manual','Como usar o Contas a Receber, passo a passo.']};
 // módulos que cada pessoa vê: people[].hide guarda os módulos ocultos. Configurações nunca é ocultado.
 const myHide=()=>{const p=myPerson();return new Set((p&&Array.isArray(p.hide)&&p.hide)||[])};
 function pageOk(k){if(!canAdm&&(k==='imp'||k==='cfg'))return false;if(k==='tranc'&&hideTr())return false;if(k==='cfg')return true;return !myHide().has(k)}
 const modsFor=p=>NV.filter(([k,l,ic,adm])=>k!=='cfg'&&(!adm||p.role==='admin'));
-function setPage(p){if(!pageOk(p))p=NV.map(x=>x[0]).find(pageOk)||'man';if(p==='tranc'&&hideTr())p='painel';page=p;try{history.replaceState(null,'','#'+p)}catch(e){}try{localStorage.setItem('cob-page',p)}catch(e){}scrollTo({top:0});render()}
+function setPage(p){if(!pageOk(p))p=NV.map(x=>x[0]).find(pageOk)||'man';if(p==='man'){drawMan();return}if(p==='tranc'&&hideTr())p='painel';page=p;try{history.replaceState(null,'','#'+p)}catch(e){}try{localStorage.setItem('cob-page',p)}catch(e){}scrollTo({top:0});render()}
 function renderNav(){const nav=$('nav');nav.hidden=false;nav.textContent='';NV.forEach(([k,l,ic,adm])=>{if(!pageOk(k))return;const b=el('button','nvi');b.type='button';b.setAttribute('aria-current',k===page?'page':'false');b.title=l;
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg><span class="nlbl"></span>';b.querySelector('.nlbl').textContent=l;b.title=l;b.setAttribute('aria-label',l);b.onclick=()=>setPage(k);nav.appendChild(b)})}
 function gate(t,d){$('gate').hidden=false;$('gate-t').textContent=t;$('gate-d').innerHTML=d;{const g=$('gate'),ld=/^Carregando/.test(t);g.classList.toggle('gload',ld);let sk=$('gate-sk');if(!sk){sk=el('div');sk.id='gate-sk';g.appendChild(sk)}sk.innerHTML=ld?kSkel('page'):''}['painel','fila','tranc','acordos','imp','cfg','man'].forEach(v=>$('v-'+v).hidden=true);$('phead').hidden=true}
@@ -1541,7 +1536,8 @@ function draw(){
   const ready=loaded.imp&&loaded.cfg&&loaded.al&&loaded.tit;if(!ready){gate('Carregando…','Abrindo os dados de cobrança.');return}
   renderNav();$('status').textContent=latestImp()?'Planilha de '+refLabel(latestImp().ref)+' · importada em '+fmtFull(latestImp().at):'Nenhuma planilha importada ainda';
   const P=PH[page];$('phead').hidden=false;$('ph-t').textContent=P[0];$('ph-d').textContent=P[1];const tools=$('ph-tools');tools.textContent='';
-  ['painel','fila','tranc','acordos','imp','cfg','man'].forEach(v=>$('v-'+v).hidden=v!==page);
+  if(page==='man'){drawMan();return}
+  ['painel','fila','tranc','acordos','imp','cfg'].forEach(v=>$('v-'+v).hidden=v!==page);
   if(!latestImp()&&page!=='imp'&&page!=='man'&&page!=='cfg'){$('v-'+page).hidden=true;gate('Nenhuma planilha importada',canAdm?'Comece importando a planilha de títulos em aberto e a base de alunos ativos.':'Quem administra o sistema ainda não importou a planilha de títulos em aberto.');
     if(canAdm){$('gate-a').textContent='';const b=el('button','btn primary','Ir para Importar');b.onclick=()=>setPage('imp');$('gate-a').appendChild(b)}return}
   $('gate').hidden=true;$('gate-a').textContent='';
@@ -1967,47 +1963,9 @@ async function bkRestore(){const B=bkDraft;if(!B)return;const go=$('bk-go');go.d
     for(const x of D.cfg||[])await db.doc('cfg/'+x.id).set(x.d);toast('Cópia restaurada');logAct('Restaurou a cópia de segurança de '+fmtFull(B.at));bkDraft=null;$('bk-prev').hidden=true}
   catch(e){toast('A restauração parou no meio. Tente de novo com o mesmo arquivo.')}go.disabled=false}
 
-/* ---- manual ---- */
-const MANUAL=[
- {id:'visao',t:'Para que serve',b:[
-  {p:'O sistema de cobrança reúne os alunos com boletos em aberto das Pós e Formações, mostra a taxa de inadimplência e organiza o trabalho da equipe: quem precisa de contato, em que etapa da régua cada aluno está, acordos fechados e quem será trancado.'},
-  {ul:['**Painel**: taxa de inadimplência, alunos e valor em aberto, situação por curso, trancamentos por turma e histórico das importações.','**Cobrança**: fila de alunos com filtros, prioridade e a ficha de cada um.','**Trancamentos**: alunos com 2 ou mais parcelas em aberto, por turma.','**Acordos**: todos os acordos fechados, com as parcelas pagas, a próxima a vencer e quem está atrasado.','**Importar** e **Configurações**: só para quem administra o sistema.']}]},
- {id:'acesso',t:'Equipe e acessos',b:[
-  {p:'Só entra quem estiver cadastrado em **Configurações › Equipe e acessos**, como na Wainerlist. O dono do sistema sempre tem acesso de administrador.'},
-  {ol:['Em Configurações, informe o nome, o e-mail da conta da pessoa e o perfil: **Equipe de cobrança** ou **Administrador**.','A pessoa precisa também da permissão **Financeiro › Contas a Receber** no portal (Configurações gerais). Ela entra pelo Portal Wainer › Financeiro.','Quando a pessoa abrir com aquele e-mail, o acesso é liberado sozinho. Se ela abrir com outra conta, aparece em **Aguardando liberação**: clique em **Liberar como equipe** ou **Liberar como administrador**, ou use **Associar a um cadastro** para ligar a conta a uma pessoa já cadastrada que ainda não acessou.','Para corrigir nome, e-mail ou perfil, ou desfazer a ligação de uma conta, clique no nome da pessoa na lista: abre a ficha com os dados, os módulos e os botões **Desassociar conta**, **Remover** e **Salvar alterações**.']},
-  {ul:['**Equipe de cobrança**: vê o painel, a fila, os acordos e os trancamentos; registra contatos, acordos e trancamentos.','**Administrador**: tudo isso, mais importar planilhas, ligar turmas, gerenciar a equipe, cópia de segurança e histórico.','Para tirar o acesso, abra a pessoa e clique em **Remover**. Os dados são pessoais: mantenha cadastrado só quem trabalha na cobrança.']},
-  {h:'Módulos de cada pessoa'},
-  {ul:['Em **Configurações › Equipe e acessos**, clique no nome da pessoa e, na ficha, escolha em **Módulos que aparecem** o que fica no menu dela: Painel, Cobrança, Trancamentos, Acordos, Importar e Manual (Importar só para administradores).','Desmarque um módulo para ocultá-lo; marque de novo para voltar a mostrar. A alteração vale na hora, e a lista da equipe mostra quantos módulos estão ocultos.','Vale também entre administradores e para você mesmo. **Configurações** aparece sempre para os administradores, então quem teve um módulo ocultado pode voltar a ligá-lo ali. Para a equipe de cobrança, só um administrador muda os módulos.','É uma organização da tela, não um bloqueio dos dados.']}]},
- {id:'importar',t:'Importar a planilha do mês',b:[
-  {ol:['Exporte do sistema de boletos a planilha de **títulos em aberto** (com vencimento, nome, telefone, valor base, valor atual, descrição, status e turma).','Em **Importar**, clique em **Escolher planilha** e confira o resumo: títulos, alunos, valor, novos, que continuam e que saíram.','Ajuste o **mês de referência**, se precisar, e clique em **Salvar importação**.']},
-  {ul:['Cada importação substitui a lista atual. Quem não aparece mais na planilha é considerado **regularizado**; quem volta a aparecer retorna para a fila.','O histórico de contatos, as situações e os acordos de cada aluno são mantidos entre as importações.','Alunos com acordo em aberto continuam na fila mesmo se saírem da planilha.']},
-  {p:'**Alunos ativos**: envie o arquivo .csv da base de alunos ativos por curso e turma. É ele que define o total usado na taxa. Desmarque os cursos que não entram no índice, como a Jornada Acadêmica.'},
-  {p:'**Turmas da planilha**: cada turma dos títulos precisa estar ligada a um curso. O sistema sugere sozinho; confira e ajuste. Congressos e eventos ficam como **Fora do índice**: continuam na fila de cobrança, mas não entram na taxa.'}]},
- {id:'periodo',t:'Filtrar por período',b:[
-  {ul:['No Painel, na Cobrança e nos Trancamentos, o seletor **Vencimento** no topo filtra os títulos pela data de vencimento: todos, um mês específico ou um período personalizado (de/até).','O filtro vale para as três telas e fica salvo no seu navegador.','A regra de trancamento continua olhando todos os títulos do aluno: quem tem 2 parcelas em aberto, mesmo em meses diferentes, segue marcado para trancar.','Para usar o filtro com vários meses, importe uma planilha que traga todos os títulos em aberto do período.']}]},
- {id:'indice',t:'Como a taxa é calculada',b:[
-  {ul:['**Taxa de inadimplência** = alunos com título em aberto ÷ alunos ativos dos cursos que entram no índice.','Cada aluno conta uma vez no total. No quadro por curso, conta uma vez em cada curso em que tem títulos.','O **valor em aberto** é o valor atual dos boletos, com juros e multa.','Alunos marcados como **Trancado** não entram na taxa nem no valor em aberto.','Boletos com status **Recorrente** (cobrança automática no cartão, como o Recorrente Paypal) aparecem na fila, mas não entram na taxa.']}]},
- {id:'fila',t:'Trabalhar a fila de cobrança',b:[
-  {ul:['A ordem **Prioridade** coloca primeiro quem tem próximo passo para hoje ou atrasado, depois quem ainda não recebeu contato e, em seguida, os atrasos mais antigos.','Use os filtros de curso, situação, etapa da régua e responsável. **Comigo** mostra só os alunos atribuídos a você.','A etapa da régua é contada a partir do vencimento mais antigo em aberto: D0, D+2, D+5, D+10, D+18 e D+30, como no Playbook de cobrança.']},
-  {p:'**Na ficha do aluno** (clique no nome):'},
-  {ol:['Veja as parcelas em aberto, o telefone (que abre o WhatsApp) e o atraso.','Escolha a **mensagem**: a sugerida para a etapa da régua, outra do Playbook de cobrança ou **Escrever uma nova mensagem…**. Use **Editar texto** para ajustar antes de enviar (**Voltar ao modelo** desfaz) e depois **Copiar mensagem** ou **Abrir no WhatsApp**. Troque os campos destacados antes de enviar.','Depois do contato, clique em **Salvar contato** com o canal, o resultado e uma anotação. A situação é atualizada e o próximo passo ganha uma data sugerida.','Ajuste a situação, o responsável (**Atribuir a mim**) e o próximo passo sempre que precisar.']}]},
- {id:'acordos',t:'Acordos',b:[
-  {ol:['Na ficha do aluno, informe o valor total, o número de parcelas e o 1º vencimento, e clique em **Fechar acordo**.','As parcelas são mensais. Marque cada uma como paga quando o pagamento for identificado.','Acordo com parcela vencida e não paga aparece como **Acordo atrasado** na fila, com a mensagem de lembrete pronta.','Quando todas as parcelas são pagas, o aluno fica como **Regularizado**.']},
-  {ul:['A aba **Acordos** reúne todos os acordos fechados, com as parcelas pagas, a próxima a vencer e quem está atrasado.','Filtre por situação (**Todos**, que é o padrão, **Em andamento**, **Com parcela atrasada**, **Em dia** ou **Quitados**), por responsável e por **período** (qualquer data, este mês, mês passado, últimos 30 dias, este ano ou personalizado, com as datas De e Até), ou busque por aluno, telefone ou turma. O período considera a data em que o acordo foi fechado.','Os botões **PDF**, **PowerPoint** e **Excel** exportam o relatório de acordos com os filtros aplicados. O PDF traz os números do topo e a tabela dos acordos; o PowerPoint traz um slide de resumo (acordos, valor acordado, recebido, a receber, situação e quanto já foi recebido) e a tabela em slides de 12 acordos.','Para desfazer um acordo fechado por engano, use **Cancelar acordo** na ficha do aluno.']},
-  {tip:'Todo acordo precisa registrar saldo, encargos ou desconto, número de parcelas, vencimentos e o aceite do aluno. Use o campo Condições para isso.'}]},
- {id:'trancamentos',t:'Trancamentos',b:[
-  {ul:['Entra na lista quem tem **2 ou mais parcelas em aberto na mesma turma**, quem veio marcado como **Trancamento** na planilha ou quem foi marcado à mão na ficha (campo Trancamento).','Para tirar alguém da regra, escolha **Não trancar** na ficha.','Depois de efetivar no sistema acadêmico, clique em **Marcar como trancado**. O aluno sai do valor em aberto, da taxa de inadimplência e da fila de cobrança, e passa a aparecer só em Trancamentos. Para vê-lo na fila, filtre a situação Trancado.','Na lista de alunos, escolha o que mostrar: **A trancar** (padrão), **Só os trancados** (com a data e o botão Desfazer) ou **Todos**. A busca por aluno, telefone ou turma funciona junto.','O quadro por turma e o Excel servem para o fechamento do mês.','Quem não trabalha com trancamentos pode ligar a chave **Ocultar trancamentos** no Painel, no quadro Por curso: somem o cartão A trancar, as colunas, o quadro por turma e o item do menu. A escolha vale só para o seu navegador e a regra continua funcionando.']}]},
- {id:'exportar',t:'Exportar',b:[
-  {ul:['**Painel**: PDF com os números do mês, a tabela por curso e os trancamentos por turma, e Excel por curso.','**Cobrança**: Excel da fila com os filtros aplicados.','**Trancamentos**: Excel com aluno, turma, parcelas e valor.','**Acordos**: PDF, PowerPoint e Excel com os filtros aplicados (situação, período, responsável e busca).']}]},
- {id:'seguranca',t:'Cópia de segurança e histórico',b:[
-  {ul:['Em **Configurações**, baixe uma cópia de segurança pelo menos uma vez por semana e guarde fora do sistema. Ela inclui a planilha atual, a base de ativos, as turmas, as situações, os contatos, os acordos e o histórico.','O **histórico de alterações** mostra quem importou, registrou contato, fechou acordo, mudou situação ou trancamento, com data e hora.']}]}
-];
-
-let manBuilt=false;
-function drawMan(){if(manBuilt)return;manBuilt=true;const toc=$('man-toc'),body=$('man-body');const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');const inl=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
-  MANUAL.forEach((s,i)=>{const c=el('button','mtoc-item');c.type='button';c.innerHTML='<span>'+(i+1)+'</span>'+esc(s.t);c.onclick=()=>$('man-'+s.id).scrollIntoView({behavior:'smooth',block:'start'});toc.appendChild(c);
-    const sec=el('section','msec');sec.id='man-'+s.id;let h='<h3><span class="mnum">'+(i+1)+'</span>'+esc(s.t)+'</h3>';
-    s.b.forEach(b=>{if(b.p)h+='<p>'+inl(b.p)+'</p>';if(b.ul)h+='<ul>'+b.ul.map(x=>'<li>'+inl(x)+'</li>').join('')+'</ul>';if(b.ol)h+='<ol>'+b.ol.map(x=>'<li>'+inl(x)+'</li>').join('')+'</ol>';if(b.tip)h+='<p class="mtip">'+inl(b.tip)+'</p>'});sec.innerHTML=h;body.appendChild(sec)})}
+/* ---- manual: fica em Financeiro › Manual e dúvidas (financeiro/manuais.js) ---- */
+const MANUAL_URL='../../ajuda/#financeiro/receber';let indoAoManual=false;
+function drawMan(){location.href=MANUAL_URL}
 
 /* ---- tema ---- */
 const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -2018,7 +1976,7 @@ if(!mode){const t=document.documentElement.getAttribute('data-theme');mode=t==='
 $('themebtn').onclick=()=>{mode=mode==='dark'?'light':'dark';applyMode(mode);try{localStorage.setItem('cob-mode',mode)}catch(e){}};
 
 /* ---- início ---- */
-{const h=location.hash.replace('#','');let sv=null;try{sv=localStorage.getItem('cob-page')}catch(e){}page=PH[h]?h:PH[sv]?sv:'painel'}
+{const h=location.hash.replace('#','');if(h==='man'||h==='manual'){indoAoManual=true;location.replace(MANUAL_URL)}let sv=null;try{sv=localStorage.getItem('cob-page')}catch(e){}page=PH[h]&&h!=='man'?h:PH[sv]&&sv!=='man'?sv:'painel'}
 function sub(col,fn,flag){db.collection(col).onSnapshot(s=>{fn(s.docs.map(d=>({id:d.id,...d.data()})));loaded[flag]=true;invalidate();render()},e=>{loaded[flag]=true;if(e&&(e.code==='permission_denied'||e.code==='not_granted'))denied=true;render()})}
 function startData(){if(dataOn)return;dataOn=true;
   sub('imports',d=>{imports=d.filter(x=>x.at).sort((a,b)=>b.at.localeCompare(a.at))},'imp');
@@ -2036,7 +1994,7 @@ function accSnap(docs){const c=docs.find(x=>x.id==='config');access=c&&Array.isA
   if(p&&pends.some(x=>x.uid===myId))db.doc('access/pend~'+myId).delete().catch(()=>{});
   if(!isOwner&&!p&&myId&&!pendSent&&!pends.some(x=>x.uid===myId)){pendSent=true;db.doc('access/pend~'+myId).set({uid:myId,name:myName||'',email:myEmail||'',at:new Date().toISOString()}).catch(()=>{})}
   invalidate();render()}
-(async()=>{render();try{db=await claude.use('db')}catch(e){}try{user=await claude.use('user')}catch(e){}try{downloads=await claude.use('downloads')}catch(e){}
+(async()=>{if(indoAoManual)return;render();try{db=await claude.use('db')}catch(e){}try{user=await claude.use('user')}catch(e){}try{downloads=await claude.use('downloads')}catch(e){}
   if(!db){render();return}
   if(user){try{myId=await user.id()}catch(e){}try{const me=await user.me();myName=(me&&me.name)||'';myEmail=((me&&me.email)||'').toLowerCase()}catch(e){}try{isOwner=!!(await user.isOwner())}catch(e){}}
   db.collection('access').onSnapshot(s=>accSnap(s.docs.map(d=>({id:d.id,...d.data()}))),e=>{accLoaded=true;if(e&&(e.code==='permission_denied'||e.code==='not_granted'))denied=true;render()})})();

@@ -186,7 +186,7 @@ clinica: {
 /* ============================== FINANCEIRO ============================== */
 financeiro: {
   cor: "var(--dado-2)",
-  intro: "Caixa da Wainer, contas a pagar, fechamento pelo Omie, cobrança dos alunos e títulos a receber. Cada sistema tem também o próprio manual detalhado.",
+  intro: "Caixa da Wainer, contas a pagar, fechamento pelo Omie, cobrança dos alunos e títulos a receber. O manual completo de todos os sistemas do setor fica nesta página.",
   comecar: [
     ["financeiro", "Abra o Caixa Wainer", "Dia a dia: saldo dos bancos, contas a pagar e o saldo que fica."],
     ["note", "Veja quem está devendo", "Contas a Receber › Cobrança: a fila de alunos em aberto com o próximo passo de cada um."],
@@ -219,8 +219,9 @@ financeiro: {
     ["De onde vêm os títulos?", "Do CORA (Sophia, Asaas e Pagar.me) e do Omie das 4 empresas. Títulos a receber junta tudo por origem e por mês."],
     ["Não vejo Importar dados nem Configurações.", "Essas áreas são só para administradores de cada sistema. Peça a quem administra o Caixa ou o Contas a Receber."],
     ["Como dou acesso a alguém?", "Primeiro em Configurações gerais do portal (permissão da página). Depois, dentro do sistema, em Configurações › Equipe."]
-  ],
-  manuais: [["Manual do Caixa Wainer", "financeiro/caixa/", "Abra o Caixa e toque em Manual no menu"], ["Manual do Contas a Receber", "financeiro/receber/#man", "Como usar a cobrança, passo a passo"]]
+  ].concat(window.MANUAIS_FIN_FAQ || []),
+  manuais: [],
+  completos: window.MANUAIS_FIN || []
 },
 
 /* ============================== DIRETORIA ============================== */
