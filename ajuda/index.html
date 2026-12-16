@@ -126,17 +126,17 @@ const setoresComManual = () => P.SETORES.filter(s => window.AJUDA[s.id] && P.pag
 
 function render(){
   const lista = setoresComManual();
-  if(!lista.length){ P.shell({base: "../", eu: EU}); $("main").innerHTML = '<h1>Manual e dúvidas</h1><div class="empty">Você ainda não tem nenhum setor liberado no portal.</div>'; return; }
+  if(!lista.length){ if(!render.feito){ P.shell({base: "../", eu: EU}); render.feito = true; } $("main").innerHTML = '<h1>Manual e dúvidas</h1><div class="empty">Você ainda não tem nenhum setor liberado no portal.</div>'; return; }
   let id = location.hash.replace("#", "").split("/")[0];
   if(!lista.some(s => s.id === id)){ id = lista[0].id; history.replaceState(null, "", "#" + id); }
   const S = P.SETORES.find(s => s.id === id), A = window.AJUDA[id];
-  P.shell({base: "../", eu: EU, setor: id, pagina: id + ".manual", sub: []});
+  const nav = {base: "../", eu: EU, setor: id, pagina: id + ".manual", sub: []};
+  if(!render.feito){ P.shell(nav); render.feito = true; } else P.shellAtualizar(nav);
   document.title = "Manual e dúvidas · " + S.nome + " · Portal Wainer";
   // as páginas do setor que a pessoa vê (nas duas visões, quando o setor tem visões)
   const pags = P.paginasTodas(perms(), S).filter(p => !p.ajuda && p.href);
   const visoes = S.visoes || [];
   let h = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#' + esc(id) + '">' + esc(S.nome) + '</a><span>›</span><span>Manual e dúvidas</span></nav>'
-    + (lista.length > 1 ? '<div class="aj-setores">' + lista.map(s => '<a href="#' + esc(s.id) + '"' + (s.id === id ? ' aria-current="page"' : '') + '>' + P.icon(s.id) + esc(s.nome) + '</a>').join("") + '</div>' : '')
     + '<section class="aj-hero">' + P.icon(id) + '<div><h1>Manual · ' + esc(S.nome) + '</h1><p>' + md(A.intro) + '</p></div></section>'
     + '<nav class="aj-nav">' + [["comecar", "Por onde começar", "sparkle"], ["mapa", "O que tem aqui", "grid"], A.guias.length ? ["guias", "Passo a passo", "stairs"] : null, ["faq", "Perguntas frequentes", "chat"], A.manuais.length ? ["manuais", "Manuais completos", "book"] : null].filter(Boolean).map(([k, n, i]) => '<a href="#aj-' + k + '" data-ir="' + k + '">' + P.icon(i) + n + '</a>').join("") + '</nav>';
 
