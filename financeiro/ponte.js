@@ -162,9 +162,7 @@ const db = { doc(path){ const [c, i] = partes(path); return docRef(c, i); }, col
 document.addEventListener('DOMContentLoaded', () => pronto.then(() => {
   const sec = PAINEL === 'caixa' ? document.getElementById('fold-team') : (document.getElementById('acc-list') || {}).closest && document.getElementById('acc-list').closest('section');
   if(!sec) return;
-  const aviso = document.createElement('section'); aviso.className = sec.className.replace(/\bfbox\b/, ''); aviso.style.cssText = 'display:flex;gap:14px;align-items:center;flex-wrap:wrap';
-  aviso.innerHTML = '<div style="flex:1 1 260px"><h3 style="margin:0 0 4px;font-size:16px">Quem acessa este painel</h3><p class="help" style="margin:0">A equipe e os acessos são definidos em <b>Configurações gerais</b> do portal: a permissão <b>Financeiro › ' + (PAINEL === 'caixa' ? 'Caixa Wainer' : 'Contas a Receber') + '</b> dá acesso, e a permissão de administrador do painel libera as configurações.</p></div>' + (P.tem(perms, 'config') ? '<a class="btn primary" href="../../config/">Abrir Configurações gerais</a>' : '');
-  sec.style.display = 'none'; sec.before(aviso); // fica escondida (o código do painel ainda usa os campos dela)
+  sec.style.display = 'none'; // a equipe fica em Configurações gerais; a seção continua escondida (o código do painel ainda usa os campos dela)
 }).catch(() => {}));
 
 /* ---------- pessoa ---------- */
