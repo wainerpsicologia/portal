@@ -74,6 +74,34 @@ table.mini{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
 table.mini th,table.mini td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 table.mini th:first-child,table.mini td:first-child{text-align:left}
 @media (max-width:640px){ .dr-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .dr-k{padding:12px} .dr-k b{font-size:20px} .dr-p{padding:14px} .dh-l{grid-template-columns:90px 1fr auto;gap:8px} }
+.cc{margin:16px 0 6px;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.cc>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer}
+.cc>summary::-webkit-details-marker{display:none}
+.cc>summary>svg{width:36px;height:36px;padding:8px;border-radius:12px;background:var(--marca-suave);color:var(--marca);flex:none}
+.cc>summary span{flex:1;display:flex;flex-direction:column}.cc>summary b{font-size:15px}.cc>summary small{font-size:12.5px;color:var(--muted);font-weight:600}
+.cc>summary::after{content:"Abrir";font-size:13px;font-weight:800;color:var(--marca);flex:none}
+.cc[open]>summary::after{content:"Fechar"}
+.cc-corpo{padding:4px 18px 18px;border-top:1px solid var(--line)}
+.cc-corpo h3{display:flex;align-items:center;gap:8px;font-size:17px;margin:18px 0 6px}.cc-corpo h3 svg{width:19px;height:19px;color:var(--marca)}
+.cc-corpo p{margin:6px 0;font-size:14px;line-height:1.55}
+.cc-corpo .cc-n{font-size:13px;color:var(--muted)}.cc-n svg{width:14px;height:14px;vertical-align:-2px}
+.cc-tw{overflow-x:auto;margin:10px 0}
+.cc-t{border-collapse:collapse;width:100%;font-size:13.5px}
+.cc-t th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:7px 10px;border-bottom:1px solid var(--line)}
+.cc-t td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.cc-t tr:last-child td{border-bottom:0}
+.cc-pils{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.cc-pil{background:var(--surface-2);border-radius:14px;padding:12px 14px}
+.cc-pil h4{display:flex;align-items:center;gap:7px;margin:0;font-size:15px}.cc-pil h4 svg{width:17px;height:17px;color:var(--marca)}
+.cc-pil small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:2px 0 6px}
+.cc-pil ul{margin:0;padding-left:18px;font-size:13px;line-height:1.5}.cc-pil li+li{margin-top:4px}
+.cc-sub{margin:14px 0 6px;font-size:14px}
+.cc-faixas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cc-faixas span{border-radius:12px;padding:8px 10px;font-size:12.5px;display:flex;flex-direction:column;border-left:4px solid}
+.cc-faixas b{font-size:14px}
+.cc-faixas .f1{border-color:var(--dado-3);background:var(--marca-suave)} .cc-faixas .f2{border-color:var(--dado-1);background:var(--surface-2)}
+.cc-faixas .f3{border-color:var(--atencao);background:var(--atencao-suave,var(--surface-2))} .cc-faixas .f4{border-color:var(--critico);background:var(--critico-suave,var(--surface-2))}
+@media (max-width:700px){.cc-pils{grid-template-columns:minmax(0,1fr)}.cc-faixas{grid-template-columns:repeat(2,minmax(0,1fr))}.cc>summary{padding:12px 14px}.cc-corpo{padding:2px 14px 14px}.cc-t{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -211,9 +239,40 @@ async function render(){
     + hbarras((E.niveis || []).map(n => ({nome: n.nivel + " · " + ["", "Primeiro contato", "Eventos", "Cursos online", "Em formação", "Especialista", "Formação em TE"][n.nivel], valor: n.n, cor: n.nivel === 6 ? "var(--dado-3)" : C[0]})), {fmt: num}) + '</section>'
     + '<section class="dr-p"><h3>Score dos alunos ativos</h3><div class="sub">Score Wainer (0 a 1000) de quem tem matrícula ativa</div>'
     + pilha(["Excelente", "Bom", "Atenção", "Risco alto"].map((f, i) => ({nome: f, n: (E.faixas || {})[f] || 0, cor: ["var(--dado-3)", "var(--dado-1)", "var(--atencao)", "var(--critico)"][i]}))) + '</section>'
-    + '</div>'
+    + '</div>' + comoCalcula()
     + '<p class="hint">Vendas: planilhas "Vendas &lt;mês&gt;" (as consultoras contam na meta só depois de conferidas, como no painel de Vendas). Educacional: CORA no Supabase; níveis e score atualizados toda madrugada.</p>';
   m.innerHTML = h;
+}
+
+/* explicação do Score Wainer e dos níveis (mesmas regras de supabase/sql/aluno_score_niveis.sql) */
+function comoCalcula(){
+  const tab = (cab, l) => '<div class="cc-tw"><table class="cc-t"><thead><tr>' + cab.map(c => '<th>' + c + '</th>').join("") + '</tr></thead><tbody>' + l.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join("") + '</tr>').join("") + '</tbody></table></div>';
+  const pil = (ic, nome, fonte, itens) => '<div class="cc-pil"><h4>' + P.icon(ic) + nome + '</h4><small>' + fonte + '</small><ul>' + itens.map(i => '<li>' + i + '</li>').join("") + '</ul></div>';
+  return '<details class="cc" id="como-calcula"><summary>' + P.icon("gauge") + '<span><b>Como o Score Wainer e o nível são calculados</b><small>Regras usadas na ficha do aluno, na busca de alunos e nos gráficos acima</small></span></summary><div class="cc-corpo">'
+    + '<h3>' + P.icon("gauge") + ' Score Wainer (0 a 1000)</h3>'
+    + '<p>É o “Serasa interno” da Wainer: uma nota de 0 a 1000 que junta quatro pilares. Cada pilar também vai de 0 a 1000 e tem um peso. O peso muda conforme o tipo de aluno, pela matrícula ativa mais alta: quem faz Pós cobra mais adimplência; quem só consome cursos online cobra mais engajamento e relacionamento.</p>'
+    + tab(["Perfil do aluno", "Adimplência", "Engajamento", "Relacionamento", "Estabilidade"], [["Pós-Graduação ou Especialização ativa", "40%", "30%", "15%", "15%"], ["Formação, Aperfeiçoamento ou Supervisão ativa", "35%", "35%", "15%", "15%"], ["Cursos online, eventos ou sem matrícula ativa", "5%", "45%", "40%", "10%"]])
+    + '<p class="cc-n">Pilar sem dados (por exemplo, aluno sem curso no Moodle) sai da conta e os outros dividem o peso dele, para ninguém perder pontos por falta de informação.</p>'
+    + '<div class="cc-pils">'
+    + pil("wallet", "Adimplência", "Títulos e contratos do CORA dos últimos 24 meses (Sophia, Asaas, Pagar.me)", ["<b>Pontualidade (50%)</b>: parcela paga em dia vale 100%, até 5 dias de atraso 80%, de 6 a 15 dias 50% e mais de 15 dias 20%.", "<b>Situação atual (30%)</b>: começa em 1000 e perde 150 por parcela vencida há até 15 dias, 300 até 60 dias e 500 acima disso.", "<b>Histórico de contratos (20%)</b>: 1000 menos 100 por renegociação (mínimo 500); quem ainda não quitou nenhum contrato fica com 800.", "Títulos “sem matrícula vinculada” não entram."])
+    + pil("activity", "Engajamento", "Moodle, só das matrículas ativas", ["<b>Progresso comparado à turma (50%)</b>: atividades concluídas em relação à média da turma; igual ou acima da média vale 1000.", "<b>Acesso recente (30%)</b>: até 7 dias sem entrar 1000, até 15 dias 750, até 30 dias 500, até 60 dias 250, mais que isso 0.", "<b>Documentação (20%)</b>: aprovada 1000, em análise ou com ajustes 700, pendente 600 (ou 200 se pendente há mais de 60 dias da matrícula).", "Sem documentação no Moodle, o progresso vale 60% e o acesso 40%."])
+    + pil("heart", "Relacionamento", "Matrículas e contratos do CORA", ["<b>Recompra (40%)</b>: em quantos anos diferentes comprou: 1 ano 300, 2 anos 600, 3 anos 800, 4 ou mais 1000.", "<b>Valor investido (35%)</b>: total já recebido do aluno, de 100 (nada pago) a 1000 (R$ 40 mil ou mais), subindo por faixas (R$ 1 mil, 5 mil, 10 mil e 20 mil).", "<b>Tempo de casa (25%)</b>: 200 + 180 por ano desde a primeira matrícula (máximo 1000)."])
+    + pil("shield", "Estabilidade", "Movimentações e cadastro do CORA", ["<b>Movimentações (60%)</b>: 1000 menos 400 por cancelamento, 200 por trancamento e 100 por transferência.", "<b>Qualidade do cadastro (40%)</b>: 200 para cada item preenchido: CPF válido, CEP, telefone, data de nascimento e usuário do Moodle; perde 100 por contrato com divergência ou título sem matrícula vinculada (até 300)."])
+    + '</div>'
+    + '<h4 class="cc-sub">Faixas</h4><div class="cc-faixas"><span class="f1"><b>Excelente</b>acima de 800</span><span class="f2"><b>Bom</b>601 a 800</span><span class="f3"><b>Atenção</b>301 a 600</span><span class="f4"><b>Risco alto</b>até 300</span></div>'
+    + '<p class="cc-n">Quem comprou uma vez só e tem pouco histórico costuma cair em “Atenção” por ter Relacionamento baixo, mesmo sem nenhum problema de pagamento. Na ficha do aluno aparecem os motivos de cada pilar.</p>'
+    + '<h3>' + P.icon("stairs") + ' Nível da jornada (1 a 6)</h3>'
+    + '<p>Mostra até onde o aluno já chegou na nossa jornada. O nível é o do produto mais avançado que ele já comprou, ativo ou concluído. Matrículas canceladas ou transferidas não contam.</p>'
+    + tab(["Nível", "Produtos que levam a ele", "Grau (★ a ★★★)"], [
+        ["<b>6 · Premium · Formação em TE</b>", "Formação em Terapia do Esquema (online ou presencial), o produto mais premium da Wainer", "★ só a TE · ★★ TE + 1 Pós ou formação · ★★★ TE + 2 ou mais"],
+        ["<b>5 · Especialista</b>", "Pós-Graduação e Especialização", "1 curso ★ · 2 ★★ · 3 ou mais ★★★"],
+        ["<b>4 · Em formação</b>", "Formação, Aperfeiçoamento e Supervisão (exceto a TE)", "1 curso ★ · 2 ★★ · 3 ou mais ★★★"],
+        ["<b>3 · Cursos online</b>", "Cursos de extensão e assinaturas (Wainer Play)", "1 curso ★ · 2 a 4 ★★ · 5 ou mais ★★★"],
+        ["<b>2 · Eventos</b>", "Eventos, workshops e grupos de estudos (cada turma conta uma vez)", "1 ★ · 2 ★★ · 3 ou mais ★★★"],
+        ["<b>1 · Primeiro contato</b>", "Só cursos gratuitos de cortesia (“Básico”)", "★"]])
+    + '<p class="cc-n">O grau conta quantos produtos diferentes ele tem dentro do próprio nível. A <b>Trilha completa</b> é quem tem a Formação em TE e também uma Pós.</p>'
+    + '<p class="cc-n">' + P.icon("clock") + ' Score e nível são recalculados para todos os alunos toda madrugada (n8n, 3h17) e ficam gravados, para as páginas abrirem rápido. Na ficha do aluno, “Recalcular agora” atualiza na hora.</p>'
+    + '</div></details>';
 }
 
 /* dica ao passar ou tocar */
