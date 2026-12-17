@@ -146,6 +146,20 @@ details.venc{margin-top:10px}details.venc summary{cursor:pointer;font-weight:700
 .sp-leg-h{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12px;color:var(--muted)}.sp-leg-h span{display:inline-flex;align-items:center;gap:5px}.sp-leg-h i{width:10px;height:10px;border-radius:3px}.sp-leg-h i.linha{width:2px;height:12px;background:var(--ink);opacity:.6}
 .sp-funil-t{display:flex;flex-direction:column;gap:7px}.sp-funil-t div{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;font-size:13.5px}.sp-funil-t i{display:block;height:14px;border-radius:5px}.sp-funil-t b{text-align:right}
 @media (max-width:760px){.sp-dist-l{grid-template-columns:62px 1fr 36px}.sp-dist-l small{display:none}.sp-funil-t div{grid-template-columns:100px 1fr 44px}}
+.mv-abas{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);margin:0 0 14px}
+.mv-abas button{border:0;background:none;font:inherit;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px;color:var(--muted);cursor:pointer}
+.mv-abas button b{margin-left:4px;color:var(--dado-1)}.mv-abas button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.cen{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.cen-c{position:relative;display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.cen-t{font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.cen-c > b{font-size:24px;color:var(--dado-1)}.cen-c > small{font-size:12px;color:var(--muted)}
+.cen-f{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;font-weight:600}.cen-f em{font-style:normal;color:var(--atencao-texto)}
+.cen-c.atual{border:2px solid var(--dado-1);background:var(--ok-suave)}.cen-c.atual .cen-f{color:var(--ok)}.cen-c.feito{opacity:.7}
+.cen.ac .cen-c > b{color:var(--dado-2);color:color-mix(in srgb,var(--dado-2) 70%,var(--ink))}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px}.sim-in{display:flex;flex-direction:column;gap:12px}
+.sim-in label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--muted)}.sim-in input,.sim-in select{width:100%;font-size:16px}
+.sim-out{padding:14px 16px;border-radius:16px;background:var(--surface-2)}.sim-big{display:flex;flex-direction:column}.sim-big span{font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.sim-big b{font-size:32px;color:var(--dado-1);line-height:1.15}.sim-big small{font-size:13px;color:var(--ok);font-weight:700}
+@media (max-width:760px){.sim{grid-template-columns:1fr}.mv-abas{display:flex}.mv-abas button{flex:1;padding:9px 8px}}
 .mv{--mv-cor:var(--dado-1)}
 .mv-gestao{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;border:1px dashed var(--line-strong);border-radius:14px}.mv-gestao label{font-weight:700;font-size:13.5px}
 .mv-hero{display:flex;align-items:center;gap:24px;padding:24px 26px;border-radius:22px;background:linear-gradient(135deg,var(--surface) 0%,var(--surface-2) 100%);border:1px solid var(--line);margin-bottom:14px;position:relative;overflow:hidden}
@@ -209,6 +223,6 @@ details.venc{margin-top:10px}details.venc summary{cursor:pointer;font-weight:700
 <script src="../portal.js?v=202612171830"></script>
 <script src="calc.js?v=202612171130"></script>
 <script src="painel.js?v=202612141550"></script>
-<script src="app.js?v=202612171800"></script>
+<script src="app.js?v=202612171810"></script>
 </body>
 </html>

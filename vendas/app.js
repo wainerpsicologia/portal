@@ -224,7 +224,7 @@ function telaOrigem(){
 }
 
 /* ---------- Painel das consultoras: cada uma vê só o dela; a gestão (comercial.leads) escolhe a consultora ---------- */
-let MINHA = null, MINHA_CHAVE = "", CONS_SEL = "";
+let MINHA = null, MINHA_CHAVE = "", CONS_SEL = "", MV_ABA = "vendas", SIM = {};
 const PIPE = id => "https://wainerpsicologiacognitiva.pipedrive.com/deal/" + id;
 async function carregarMinhas(recarregar){
   const k = MES + "|" + CONS_SEL;
@@ -266,6 +266,9 @@ function telaMinhas(){
   const pct = eu.meta ? eu.realizado / eu.meta : null, esperado = R.ritmo.atual ? R.ritmo.diasPassados / R.ritmo.diasMes : null;
   const tomMeta = pct === null ? "" : pct >= 1 ? "ok" : esperado !== null && pct < esperado * 0.8 ? "at" : "ok";
   const primeiro = c.nome.split(" ")[0];
+  const prevC = comissaoDe(c.nome_venda);
+  h += '<div class="mv-abas" role="tablist"><button type="button" role="tab" data-mv-aba="vendas" aria-selected="' + (MV_ABA === "vendas") + '">📊 Minhas vendas</button><button type="button" role="tab" data-mv-aba="comissao" aria-selected="' + (MV_ABA === "comissao") + '">💰 Minha comissão' + (prevC ? ' <b>' + R$(prevC.total) + '</b>' : '') + '</button></div>';
+  if(MV_ABA === "comissao") return '<div class="mv">' + h + abaComissao(c, eu, primeiro) + '</div>';
 
   // 1. destaque da meta
   h += '<section class="mv-hero ' + tomMeta + '"><div class="mv-hero-tx">'
@@ -281,8 +284,6 @@ function telaMinhas(){
     ["Perto de vencer a posse", num((d.posse_vencendo || []).length), (d.posse_vencendo || []).length ? "veja abaixo" : "tudo em dia", "var(--dado-4)"]].filter(Boolean);
   h += '<div class="mv-quick">' + quick.map(([n, v, sub, cor]) => '<div class="mv-q" style="--q:' + cor + '"><span>' + esc(n) + '</span><b>' + v + '</b><small>' + esc(sub) + '</small></div>').join("") + '</div>';
 
-  // comissão prevista
-  h += cardComissao(c.nome_venda);
 
   // 3. precisa de atenção
   const ag = d.aguardando || [], pv = d.posse_vencendo || [];
@@ -460,6 +461,59 @@ function donut(l){
   return '<div class="sp-donut-w"><div class="sp-donut" style="background:conic-gradient(' + seg + ')"><span><b>' + tot + '</b><small>leads</small></span></div><div class="sp-leg">'
     + l.map((x, i) => '<div><i style="background:' + CORES_SP[i % CORES_SP.length] + '"></i><span>' + esc(x[0]) + '</span><b>' + x[1] + '</b><small>' + Math.round(x[1] / tot * 100) + '%</small></div>').join("") + '</div></div>';
 }
+/* aba "Minha comissão": números atuais, cenários por faixa e simulador */
+function simular(c, p){
+  const pl = c.plano, eu = c.eu, faixas = (pl.faixas || []).slice().sort((a, b) => a.de - b.de);
+  const real = c.real + (Number(p.valor) || 0), pct = eu.meta ? real / eu.meta : null;
+  const fx = pct === null ? null : faixas.filter(f => pct >= f.de).pop() || null, base = fx ? real * fx.pct : 0;
+  const acel = c.acel.map((a, i) => {
+    const def = (pl.aceleradores || [])[i] || {};
+    if(def.tipo === "por_venda"){ const q = a.qtd + (Number(p["a" + i]) || 0); return {nome: a.nome, valor: Math.floor(q / (def.a_cada || 1)) * (def.valor || 0), qtd: q, rot: q + (q === 1 ? ' venda' : ' vendas')}; }
+    if(def.tipo === "metas_semanais"){ const w = p["a" + i] === undefined || p["a" + i] === "" ? a.qtd : Number(p["a" + i]); const f = (def.faixas || []).slice().sort((x, y) => y.semanas - x.semanas).find(x => w >= x.semanas); return {nome: a.nome, valor: f ? f.valor : 0, qtd: w, rot: w + ' de 4 semanas'}; }
+    return {nome: a.nome, valor: a.valor, qtd: a.qtd};
+  });
+  const tA = acel.reduce((t, x) => t + x.valor, 0);
+  return {real, pct, faixa: fx, base, acel, totAcel: tA, total: base + tA};
+}
+function simRes(c){
+  const r = simular(c, SIM), dif = r.total - c.total;
+  return '<div class="sim-big"><span>Você ganharia</span><b>' + R$2(r.total) + '</b>' + (dif > 0.005 ? '<small>+ ' + R$2(dif) + ' do que a previsão de hoje</small>' : '<small>igual à previsão de hoje</small>') + '</div>'
+    + '<div class="mv-com-linhas"><div class="mv-com-l"><span>Vendido no mês<small>' + (r.pct !== null ? Math.round(r.pct * 100) + '% da meta' : 'sem meta') + '</small></span><b>' + R$(r.real) + '</b></div>'
+    + '<div class="mv-com-l"><span>Comissão da faixa<small>' + (r.faixa ? pctBR(r.faixa.pct) + ' sobre o vendido' : 'abaixo da primeira faixa') + '</small></span><b>' + R$2(r.base) + '</b></div>'
+    + r.acel.map(a => '<div class="mv-com-l"><span>' + esc(a.nome) + '<small>' + esc(a.rot || String(a.qtd)) + '</small></span><b>' + R$2(a.valor) + '</b></div>').join("") + '</div>';
+}
+function abaComissao(c, eu, primeiro){
+  const cc = comissaoDe(c.nome_venda);
+  if(!cc) return '<div class="mv-vazio">Nenhum plano de comissão cadastrado para este mês.</div>';
+  let h = cardComissao(c.nome_venda);
+  // cenários: o que ganha em cada faixa
+  if(eu.meta){
+    const faixas = (cc.plano.faixas || []).slice().sort((a, b) => a.de - b.de).filter(f => f.pct > 0);
+    h += '<h2 class="sec">🎯 Quanto você pode ganhar em cada faixa</h2><p class="hint" style="margin:-4px 0 10px">Comissão da faixa sobre o vendido, mais os aceleradores que você já garantiu (' + R$(cc.totAcel) + ').</p><div class="cen">'
+      + faixas.map(f => { const alvo = Math.max(cc.real, f.de * eu.meta), falta = Math.max(0, f.de * eu.meta - cc.real), ganho = alvo * f.pct + cc.totAcel, atual = cc.faixa && cc.faixa.de === f.de, passou = cc.pct >= f.de && !atual;
+          return '<div class="cen-c' + (atual ? ' atual' : passou ? ' feito' : '') + '"><span class="cen-t">' + (f.de >= 1 ? '🏆 ' : '') + (f.de > 1 && f.de < 1.01 ? 'Acima de 100%' : Math.round(f.de * 100) + '%') + ' da meta</span><b>' + R$2(ganho) + '</b><small>comissão de ' + pctBR(f.pct) + '</small>'
+            + '<div class="cen-f">' + (atual ? 'Você está aqui' : passou ? 'Já alcançado ✓' : (f.de > 1 && f.de < 1.01 ? 'Vender mais que ' + R$(eu.meta) : 'Vender ' + R$(f.de * eu.meta)) + '<br><em>faltam ' + R$(falta) + '</em>') + '</div></div>'; }).join("") + '</div>';
+  }
+  // aceleradores: como ganhar mais
+  const pl = cc.plano;
+  h += '<h2 class="sec">🚀 Aceleradores: como ganhar mais</h2><div class="cen ac">' + (pl.aceleradores || []).map((def, i) => { const a = cc.acel[i] || {};
+    if(def.tipo === "por_venda"){ const falta = (def.a_cada || 1) - a.qtd % (def.a_cada || 1);
+      return '<div class="cen-c"><span class="cen-t">' + esc(def.nome) + '</span><b>+ ' + R$(def.valor) + '</b><small>' + esc(def.descricao || ((def.a_cada > 1 ? 'a cada ' + def.a_cada + ' vendas' : 'por venda'))) + '</small><div class="cen-f">Você tem ' + a.qtd + (a.qtd === 1 ? ' venda' : ' vendas') + ' · ganhou ' + R$(a.valor) + (def.a_cada > 1 ? '<br><em>mais ' + falta + ' para o próximo bônus</em>' : '<br><em>cada nova venda soma ' + R$(def.valor) + '</em>') + '</div></div>'; }
+    if(def.tipo === "metas_semanais") return '<div class="cen-c"><span class="cen-t">' + esc(def.nome) + '</span><b>até + ' + R$(Math.max(0, ...(def.faixas || []).map(f => f.valor))) + '</b><small>' + (def.faixas || []).map(f => f.semanas + ' semanas = ' + R$(f.valor)).join(' · ') + ' (vale a maior)</small><div class="cen-f">Você bateu ' + a.qtd + ' de 4' + (a.metaSem ? ' · meta semanal ' + R$(a.metaSem) : '') + '</div></div>';
+    return ''; }).join("") + '</div>';
+  // simulador
+  SIM = {};
+  h += '<h2 class="sec">🧮 Simule o seu mês</h2><section class="mv-card sim"><div class="sim-in"><label>Se eu vender mais (R$)<input class="sel" type="number" min="0" step="100" data-sim="valor" placeholder="0"></label>'
+    + (pl.aceleradores || []).map((def, i) => def.tipo === "por_venda" ? '<label>Mais vendas em "' + esc(def.nome) + '"<input class="sel" type="number" min="0" step="1" data-sim="a' + i + '" placeholder="0"></label>'
+      : def.tipo === "metas_semanais" ? '<label>Metas semanais batidas no mês<select class="sel" data-sim="a' + i + '">' + [0, 1, 2, 3, 4].map(n => '<option' + (n === (cc.acel[i] || {}).qtd ? ' selected' : '') + '>' + n + '</option>').join("") + '</select></label>' : '').join("")
+    + '<p class="hint">Mude os números e veja na hora quanto ficaria a sua comissão.</p></div><div class="sim-out" id="sim-res">' + simRes(cc) + '</div></section>';
+  h += '<p class="nota">Previsão com as vendas conferidas até agora e com o plano de comissão vigente. O valor final é fechado pela gestão comercial.</p>';
+  return h;
+}
+document.addEventListener("input", e => { const x = e.target.closest && e.target.closest("[data-sim]"); if(!x) return; SIM[x.dataset.sim] = x.value; const c = (MINHA || {}).consultora, cc = c && comissaoDe(c.nome_venda), r = $("sim-res"); if(cc && r) r.innerHTML = simRes(cc); });
+document.addEventListener("change", e => { const x = e.target.closest && e.target.closest("select[data-sim]"); if(!x) return; SIM[x.dataset.sim] = x.value; const c = (MINHA || {}).consultora, cc = c && comissaoDe(c.nome_venda), r = $("sim-res"); if(cc && r) r.innerHTML = simRes(cc); });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-mv-aba]"); if(b){ MV_ABA = b.dataset.mvAba; render(); } });
+
 function telaSupervisor(){
   const S = SUP || {}, R = DADOS.R, T = R.total, cs = S.consultoras || [];
   const agora = new Date(), hojeISO = agora.toISOString().slice(0, 10).replace(/\d{4}-\d{2}-\d{2}/, x => x);
