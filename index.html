@@ -341,7 +341,7 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=202612171130"></script>
-<script src="portal.js?v=202612171230"></script>
+<script src="portal.js?v=202612171240"></script>
 <script src="mural.js?v=202612161300"></script>
 <script>
 (function(){
@@ -469,7 +469,7 @@ function montarMenu(){
   const id = location.hash.replace(/^#\/?/, "").split("/")[0];
   const setorAtual = P.setoresVisiveis(perms()).find(s => s.id === id);
   if(setorAtual){ $("nav").innerHTML = P.navSetorHtml({base: "", voltarHref: "#", eu: ME, setor: setorAtual.id}); $("b-pers-side").innerHTML = P.icon("edit") + "Personalizar início"; $("b-sair").innerHTML = P.icon("out") + "Sair"; $("b-inst").innerHTML = P.instalarBotao(); return; }
-  let h = '<a href="#" ' + (!id ? 'aria-current="page"' : '') + '>' + P.icon("home") + 'Início</a>' + '<div class="nav-t">Setores</div>';
+  let h = '<a href="#" ' + (!id ? 'aria-current="page"' : '') + '>' + P.icon("home") + 'Início</a>' + (ME && ME.ativo ? '<a href="arquivos/" data-pt-arq-nav>' + P.icon("pasta") + 'Meus arquivos</a>' : '') + '<div class="nav-t">Setores</div>';
   P.setoresVisiveis(perms()).forEach(s => {
     const n = P.paginasVisiveis(perms(), s).length;
     h += '<a href="#' + s.id + '">' + P.icon(s.id) + esc(s.nome) + '<span style="margin-left:auto;font-size:12px;opacity:.6">' + (n || "") + '</span></a>';

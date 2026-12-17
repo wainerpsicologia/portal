@@ -51,6 +51,7 @@ const IC = {
   stairs: '<path d="M3 20h5v-5h5v-5h5V5h3"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   pie: '<path d="M12 3v9h9"/><circle cx="12" cy="12" r="9"/>',
+  pasta: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4z"/>'
 };
 
@@ -362,7 +363,7 @@ function navSetorHtml(o){
   }
   const s = SETORES.find(x => x.id === o.setor);
   if(!s){ // sem setor: lista os setores
-    h = '<a href="' + (base || "./") + '">' + icon("home") + 'Início</a>' + '<div class="nav-t">Setores</div>';
+    h = '<a href="' + (base || "./") + '">' + icon("home") + 'Início</a>' + (o.eu && o.eu.ativo ? '<a href="' + base + 'arquivos/"' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>' : '') + '<div class="nav-t">Setores</div>';
     return h + setoresVisiveis(perms).map(x => '<a href="' + base + '#' + x.id + '">' + icon(x.id) + esc(x.nome) + '</a>').join("");
   }
   h += '<div class="setor-t">' + icon(s.id) + esc(s.nome) + '</div>' + visaoSeletorHtml(perms, s, base);
@@ -459,7 +460,7 @@ function shell(o){
   side.innerHTML = '<a class="marca" href="' + base + '"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>CORA</b></span></a>'
     + '<a class="me" href="' + base + '" title="Ir para o meu início">' + avatar(eu, 42) + '<span class="t"><b>' + esc(eu.nome || eu.email || "Meu início") + '</b><small>' + esc([eu.cargo, nomeSetor(eu.setor)].filter(Boolean).join(" · ") || eu.email || "") + '</small></span></a>'
     + '<nav class="nav" id="shell-nav">' + navSetorHtml(o) + '</nav>'
-    + '<div class="nav pe">' + instalarBotao() + (eu.ativo ? '<a href="' + base + 'arquivos/"' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("note") + 'Meus arquivos</a>' : '') + (eu.ativo ? '<a href="' + base + 'chamados/"' + (o.pagina === "chamados" ? ' aria-current="page"' : '') + '>' + icon("chat") + 'Chamados</a>' : '') + (tem((eu.ativo && eu.permissoes) || [], "config") && !o.admin ? '<a href="' + base + 'config/">' + icon("config") + 'Configurações gerais</a>' : '') + '<button type="button" id="shell-sair">' + icon("out") + 'Sair</button></div>';
+    + '<div class="nav pe">' + instalarBotao() + (eu.ativo ? '<a href="' + base + 'arquivos/"' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>' : '') + (eu.ativo ? '<a href="' + base + 'chamados/"' + (o.pagina === "chamados" ? ' aria-current="page"' : '') + '>' + icon("chat") + 'Chamados</a>' : '') + (tem((eu.ativo && eu.permissoes) || [], "config") && !o.admin ? '<a href="' + base + 'config/">' + icon("config") + 'Configurações gerais</a>' : '') + '<button type="button" id="shell-sair">' + icon("out") + 'Sair</button></div>';
   const wrap = document.createElement("div"); wrap.className = "shell"; wrap.append(side, cont);
   document.body.prepend(wrap);
   document.getElementById("shell-sair").onclick = async () => { await sb.auth.signOut(); location.href = base || "./"; };
@@ -585,7 +586,7 @@ function itensFixos(){
     if(pags.length) l.push({g: "Setores", t: s.nome, sub: pags.length + (pags.length > 1 ? " páginas" : " página"), kw: s.desc, ic: s.id, href: base + "#" + s.id, so: true});
   });
   if(eu.ativo) l.push({g: "Páginas", t: "Política de uso interno", sub: "Regras de uso do CORA Wainer, LGPD, horário e regra da Clínica", kw: "politica lgpd privacidade regras uso silencio plantao clinica pacientes sigilo", ic: "note", href: base + "politica/"});
-  if(eu.ativo) l.push({g: "Páginas", t: "Meus arquivos", sub: "Documentos, planilhas e apresentações no drive da Wainer", kw: "arquivos drive google docs planilha documento apresentação pasta upload enviar compartilhado", ic: "note", href: base + "arquivos/"});
+  if(eu.ativo) l.push({g: "Páginas", t: "Meus arquivos", sub: "Documentos, planilhas e apresentações no drive da Wainer", kw: "arquivos drive google docs planilha documento apresentação pasta upload enviar compartilhado", ic: "pasta", href: base + "arquivos/"});
   if(eu.ativo) l.push({g: "Páginas", t: "Chamados", sub: "Pedir ajustes e melhorias nos sistemas", kw: "chamado suporte pedido ajuste melhoria erro bug cora kanban", ic: "chat", href: base + "chamados/"});
   if(tem(perms, "config")) l.push({g: "Páginas", t: CONFIG_PERM.nome, sub: "Administração", kw: CONFIG_PERM.desc + " usuários grupos permissões documentação", ic: "config", href: base + "config/"});
   const esc2 = temaAtual() === "dark";
@@ -686,6 +687,7 @@ function ferramentas(o){
   const box = document.createElement("div"); box.className = "pt-ferr";
   box.innerHTML = '<button type="button" class="pt-busca" data-pt-busca title="Busca rápida (' + (MAC ? "⌘ K" : "Ctrl K") + ')" aria-label="Buscar no CORA Wainer">' + icon("busca") + '<span>Buscar</span><kbd>' + (MAC ? "⌘ K" : "Ctrl K") + '</kbd></button>'
     + '<div class="pt-sino-w"><button type="button" class="pt-ib" data-pt-sino aria-haspopup="true" aria-expanded="false" title="Notificações" aria-label="Notificações">' + icon("bell") + '<span class="pt-bdg" hidden></span></button><div class="pt-pop" hidden></div></div>'
+    + '<a class="pt-ib pt-arq" data-pt-arq href="' + esc((FERR.base || "") + "arquivos/") + '" title="Meus arquivos" aria-label="Meus arquivos">' + icon("pasta") + '</a>'
     + '<button type="button" class="pt-ib" data-pt-chat title="Mensagens" aria-label="Mensagens">' + icon("chat") + '<span class="pt-bdg" data-av-b="chat" hidden></span></button>'
     + '<button type="button" class="pt-ib" data-pt-tema></button>';
   if(o.antes) o.mount.insertBefore(box, o.antes); else o.mount.appendChild(box);
@@ -748,6 +750,6 @@ window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLi
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612171230", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612171240", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();
