@@ -138,6 +138,7 @@ label.chk{display:flex !important;flex-direction:row !important;align-items:cent
 label.chk input{width:18px;height:18px;margin:0;flex:none}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
 .prow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tree-h{font-weight:800;font-size:13px;letter-spacing:.02em;color:var(--muted);margin:2px 0 6px}
 </style>
 <link rel="stylesheet" href="../cores.css?v=202612171130">
 <link rel="stylesheet" href="../movel.css?v=202612171130">
@@ -156,7 +157,7 @@ label.chk input{width:18px;height:18px;margin:0;flex:none}
 <script src="../config.js?v=202612171130"></script>
 <script src="../portal.js?v=202612171130"></script>
 <script src="emails.js?v=202612171130"></script>
-<script src="docs.js?v=202612171130"></script>
+<script src="docs.js?v=202612171120"></script>
 <script>
 (function(){
 "use strict";
@@ -184,7 +185,11 @@ function arvore(nome, sel){
   });
   h += '<hr>' + box("config", P.CONFIG_PERM.nome + " (usuários e permissões)", "", all, all || sel.has("config"));
   h += box(P.ARQ_PERM.id, P.ARQ_PERM.nome + " (supervisor)", "", all, all || sel.has(P.ARQ_PERM.id));
-  h += box(P.BASE_PERM.id, P.BASE_PERM.nome + " (dados pessoais e financeiros de todos)", "", all, all || sel.has(P.BASE_PERM.id));
+  const relAll = all || sel.has("relatorios");
+  h += '<hr><div class="tree-h">Pesquisar e exportar: bases que pode consultar e baixar</div>';
+  h += box("relatorios", "Todas as bases, inclusive a base completa", "", all, relAll);
+  (st.relFontes || []).forEach(f => { h += box("relatorios." + f.id, f.nome + " · " + (f.setor ? P.nomeSetor(f.setor) : ""), "sub", relAll, relAll || sel.has("relatorios." + f.id)); });
+  h += box(P.BASE_PERM.id, P.BASE_PERM.nome + " (todas as bases numa planilha: dados pessoais e financeiros de todos)", "sub", relAll, relAll || sel.has(P.BASE_PERM.id));
   return h + '</div>';
 }
 function lerArvore(root, nome){
@@ -209,6 +214,7 @@ async function carregar(){
   ]);
   if(u.error) throw u.error; if(g.error) throw g.error;
   st.usuarios = u.data; st.grupos = g.data;
+  try{ const r = await sb.rpc("rel_fontes_lista"); st.relFontes = r.data || []; }catch(_){ st.relFontes = []; }
   try{ st.logins = (await P.admin({acao:"listar_logins"})).logins || {}; }catch(e){ st.logins = null; console.warn(e); }
 }
 const grupoNome = id => (st.grupos.find(g => g.id === id) || {}).nome || "Sem grupo";
