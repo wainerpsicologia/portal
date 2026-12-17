@@ -247,6 +247,7 @@ dialog.dlg-aluno::backdrop{background:rgba(4,20,30,.45)}
 .da-c{padding:22px;overflow:auto;max-height:90vh;box-sizing:border-box}.da-h{display:flex;gap:10px;align-items:flex-start}.da-h h2{margin:0;font-size:20px}
 .da-h button{margin-left:auto;border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:var(--muted)}
 .da-c dl{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:6px 14px;margin:14px 0 0;font-size:14px}.da-c dt{color:var(--muted);font-weight:700}.da-c dd{margin:0}
+.segctl .seg-link{display:inline-flex;align-items:center;padding:0 12px;font-weight:700;font-size:13.5px;color:var(--muted);text-decoration:none;border-left:1px solid var(--line);margin-left:4px}.segctl .seg-link:hover{color:var(--accent)}
 </style>
 <link rel="stylesheet" href="../cores.css?v=202612171130">
 <link rel="stylesheet" href="../movel.css?v=202612171130">
@@ -367,8 +368,8 @@ setInterval(sync, 60000);
 
 /* ---------- modelo acadêmico ---------- */
 const M = {};
-const CATS = ["Pós-graduação","Formação","Wainer Play"];
-const catOf = (c, id) => { if(id === "WPLAY" || /wainer play/i.test(c && c.NomeCurso)) return "Wainer Play"; const n = norm(c && c.CategoriaCurso); if(/forma/.test(n)) return "Formação"; if(/pos|especializ/.test(n)) return "Pós-graduação"; return null; };
+const CATS = ["Pós-graduação","Formação"];
+const catOf = (c, id) => { if(id === "WPLAY" || /wainer play/i.test(c && c.NomeCurso)) return null; /* Wainer Play tem área própria (cora/#wp-painel) */ const n = norm(c && c.CategoriaCurso); if(/forma/.test(n)) return "Formação"; if(/pos|especializ/.test(n)) return "Pós-graduação"; return null; };
 const engBucket = s => { const n = norm(s); if(!n) return "Sem dados"; if(/risco/.test(n)) return "Em risco"; if(/inativ|sem acesso|abandon|nunca/.test(n)) return "Sem acesso"; if(/ativ|engaj/.test(n)) return "Ativo"; return s; };
 const docKind = s => { const n = norm(s); if(/pendent|ajust|reprov|nao envi/.test(n)) return "pend"; if(/analise|avaliacao|enviad/.test(n)) return "anal"; if(/aprov|valid|conclu/.test(n)) return "ok"; return "vinc"; };
 function docSit(docs){
@@ -577,7 +578,7 @@ function render(){
 function scopeTurmas(){ return (M.turmaRows||[]).filter(r => (!ui.cat ? r["Categoria"] !== "Wainer Play" : r["Categoria"] === ui.cat) && (!ui.curso || r["Curso"] === ui.curso)); }
 function scopeMats(){ return scopeTurmas().flatMap(r => r._ms); }
 function catSeg(){
-  return '<div class="segctl" role="tablist" aria-label="Categoria">'+[["","Pós e Formações"],["Pós-graduação","Pós-graduação"],["Formação","Formações"],["Wainer Play","Wainer Play"]].map(([v,l]) => '<button type="button" role="tab" data-cat="'+esc(v)+'" aria-selected="'+(ui.cat===v)+'">'+esc(l)+'</button>').join("")+'</div>';
+  return '<div class="segctl" role="tablist" aria-label="Categoria">'+[["","Pós e Formações"],["Pós-graduação","Pós-graduação"],["Formação","Formações"]].map(([v,l]) => '<button type="button" role="tab" data-cat="'+esc(v)+'" aria-selected="'+(ui.cat===v)+'">'+esc(l)+'</button>').join("")+'<a class="seg-link" href="../cora/#wp-painel" title="O Wainer Play tem área própria">Wainer Play ↗</a></div>';
 }
 function filterBar(extra){
   const cursos = [...new Set((M.turmas||[]).filter(t => !ui.cat ? t._cat !== "Wainer Play" : t._cat === ui.cat).map(t => t._curso))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
@@ -797,7 +798,7 @@ function vTurma(id){
   let h = '<a href="#turmas" class="small" style="font-weight:700;text-decoration:none;color:var(--muted)">← Voltar para turmas</a>';
   if(!ready("cursos","turmas","mat")) return h + errorsFor(KEYS) + loadingMsg("Lendo turma…");
   const r = M.turmaRowBy.get(id);
-  if(!r) return h + '<div class="panel mt"><div class="empty">Esta turma não está entre as turmas acompanhadas (pós, formações e Wainer Play em andamento).</div></div>';
+  if(!r) return h + '<div class="panel mt"><div class="empty">Esta turma não está entre as turmas acompanhadas (pós e formações em andamento). O Wainer Play fica em Educacional › Wainer Play.</div></div>';
   h += '<div class="head" style="margin-top:10px"><div><h1>'+esc(r["Turma"])+'</h1><p>'+esc(r["Curso"])+' · '+esc(r["Categoria"])+(r["Polo"]?' · '+esc(r["Polo"]):'')+(r["Início"]?' · '+esc(fmtD(r["Início"]))+(r["Fim"]?' a '+esc(fmtD(r["Fim"])):''):'')+'</p></div><div class="filters">'+janelaSel()+'<button class="btn" type="button" data-act="rep-turma" data-id="'+esc(id)+'">Gerar relatório desta turma</button></div></div>';
   h += errorsFor(KEYS);
   const n = r["Início"] ? Math.min(36, Math.max(3, (today0().getFullYear()-r["Início"].getFullYear())*12 + today0().getMonth()-r["Início"].getMonth() + 1)) : ui.janela;
@@ -882,7 +883,7 @@ function vRelatorios(){
   const months = monthsBack(24).reverse(), def = today0().getDate() <= 7 ? months[1] : months[0];
   if(!R.mes) R.mes = mKey(def);
   return '<div id="rep-root"><div class="head"><div><h1>Relatórios</h1><p>Escolha um relatório, confira a prévia e baixe em Excel, PowerPoint ou PDF.</p></div></div>'+
-    '<div class="rep"><section class="panel"><h2>Qual relatório?</h2><div class="filters" style="margin:6px 0 12px"><select id="rep-cat" aria-label="Categoria"><option value="">Pós, formações e Wainer Play</option>'+CATS.map(c => '<option'+(R.cat===c?' selected':'')+'>'+esc(c)+'</option>').join("")+'</select><select id="rep-mes" aria-label="Mês">'+months.map(m => '<option value="'+mKey(m)+'"'+(mKey(m)===R.mes?' selected':'')+'>'+esc(mLong(m))+'</option>').join("")+'</select></div>'+
+    '<div class="rep"><section class="panel"><h2>Qual relatório?</h2><div class="filters" style="margin:6px 0 12px"><select id="rep-cat" aria-label="Categoria"><option value="">Pós e Formações</option>'+CATS.map(c => '<option'+(R.cat===c?' selected':'')+'>'+esc(c)+'</option>').join("")+'</select><select id="rep-mes" aria-label="Mês">'+months.map(m => '<option value="'+mKey(m)+'"'+(mKey(m)===R.mes?' selected':'')+'>'+esc(mLong(m))+'</option>').join("")+'</select></div>'+
     '<div class="rep-list">'+PRONTOS.map(r => '<button type="button" class="rep-card" data-rep="'+r.id+'" aria-pressed="'+(R.id===r.id)+'"><b>'+esc(r.titulo)+'</b><span>'+esc(r.desc)+(r.mes?' Usa o mês escolhido acima.':'')+'</span></button>').join("")+'</div>'+
     '<div id="rep-status"></div></section>'+
     '<aside class="panel"><h2>Formatos</h2><p class="desc">Escolha os arquivos que quer baixar.</p><div class="fmt">'+
@@ -913,7 +914,7 @@ function runPronto(){
   try{
     const spec = p.build(R.mes);
     if(R.id !== "turma") spec.secoes = addCat(spec.secoes);
-    spec.subtitulo = (R.cat || "Pós, formações e Wainer Play")+" · gerado em "+new Date().toLocaleDateString("pt-BR");
+    spec.subtitulo = (R.cat || "Pós e Formações")+" · gerado em "+new Date().toLocaleDateString("pt-BR");
     R.spec = spec; R.results = spec.secoes.map(runSection);
   }catch(e){ R.err = (e && e.message) || "Erro ao montar o relatório."; R.results = null; }
   refreshRepStatus();
