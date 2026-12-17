@@ -51,6 +51,7 @@ const PORTAL = [
 /* telas principais de cada setor: id da página no menu → o que ela faz */
 const TELAS = {
   comercial: [
+    ["comercial.consultoras", "Painel das consultoras", "Suas vendas do mês: quanto falta da meta, o que aguarda conferência, pagamento ou contrato, acesso dos alunos e negócios perto de vencer o prazo de posse. Só você vê o seu."],
     ["comercial.painel", "Painel de vendas", "O painel de vendas do mês, para acompanhar o resultado do dia a dia."],
     ["comercial.vendas", "Vendas do mês", "O acompanhamento da equipe: resumo do mês, vendas da semana, evolução, origem das vendas e a lista de todas as vendas."],
     ["comercial.desempenho", "Desempenho das consultoras", "Só para a gestão: resultado e meta de cada consultora, leads por pessoa e conversão."],

@@ -73,6 +73,8 @@ const icon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 /* Para adicionar uma página nova: inclua em "paginas" do setor com id "setor.pagina". */
 const SETORES = [
   {id:"comercial", nome:"Comercial", desc:"Leads, funil de vendas e consultoras.", paginas:[
+    {id:"comercial.consultoras", perm:"comercial.vendas", grupo:"Vendas", nome:"Painel das consultoras", href:"vendas/#minhas", icon:"user",
+     desc:"Minhas vendas: quanto falta da meta, vendas do mês por produto, o que aguarda conferência, pagamento ou contrato, acesso dos alunos, prazo de posse e atualizações dos negócios. Cada consultora vê só o dela."},
     {id:"comercial.painel", perm:"comercial.vendas", grupo:"Vendas", nome:"Painel de vendas", href:"vendas/#painel", icon:"chart",
      desc:"O painel de vendas do mês, para acompanhar o resultado do dia a dia."},
     {id:"comercial.vendas", grupo:"Vendas", nome:"Vendas do mês", href:"vendas/#resumo", icon:"coins",

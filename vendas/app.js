@@ -4,7 +4,7 @@
 const P = window.Portal, sb = P.sb, esc = P.esc, C = window.VendasCalc, PV = window.VendasPainel;
 const $ = id => document.getElementById(id);
 const DIR = new URLSearchParams(location.search).get("de") === "diretoria"; // aberto pela área Diretoria
-const MENU = [["painel", "Painel de vendas", "Acompanhar"], ["resumo", "Resumo do mês", "Acompanhar"], ["semana", "Vendas da semana", "Acompanhar"], ["evolucao", "Evolução do mês", "Acompanhar"], ["origem", "Origem das vendas", "Acompanhar"], ["performance", "Desempenho das consultoras", "Gestão"], ["lista", "Conferir vendas", "Conferir"], ["metas", "Metas", "Gestão"], ["automacoes", "De onde vêm os dados", "Configurar"]];
+const MENU = [["minhas", "Painel das consultoras", "Acompanhar"], ["painel", "Painel de vendas", "Acompanhar"], ["resumo", "Resumo do mês", "Acompanhar"], ["semana", "Vendas da semana", "Acompanhar"], ["evolucao", "Evolução do mês", "Acompanhar"], ["origem", "Origem das vendas", "Acompanhar"], ["performance", "Desempenho das consultoras", "Gestão"], ["lista", "Conferir vendas", "Conferir"], ["metas", "Metas", "Gestão"], ["automacoes", "De onde vêm os dados", "Configurar"]];
 /* telas com dados por consultora: só para a gestão comercial (permissão comercial.leads) */
 const GESTAO = ["performance", "metas"];
 let PODE_GESTAO = false;
@@ -222,6 +222,71 @@ function telaOrigem(){
   return h;
 }
 
+/* ---------- Painel das consultoras: cada uma vê só o dela; a gestão (comercial.leads) escolhe a consultora ---------- */
+let MINHA = null, MINHA_CHAVE = "", CONS_SEL = "";
+const PIPE = id => "https://wainerpsicologiacognitiva.pipedrive.com/deal/" + id;
+async function carregarMinhas(recarregar){
+  const k = MES + "|" + CONS_SEL;
+  if(!recarregar && MINHA && MINHA_CHAVE === k) return;
+  const {data, error} = await sb.rpc("com_painel_consultora", {p_mes: MES, p_email: CONS_SEL || null});
+  if(error) throw error;
+  MINHA = data || {}; MINHA_CHAVE = k;
+}
+const quando = s => { if(!s) return "—"; const d = new Date(s), min = Math.round((Date.now() - d) / 60000); if(min < 60) return "há " + Math.max(1, min) + " min"; if(min < 1440) return "há " + Math.round(min / 60) + " h"; return d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"}) + " " + d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}); };
+const falta = s => { const min = Math.round((new Date(s) - Date.now()) / 60000); if(min <= 0) return "venceu"; if(min < 60) return min + " min"; if(min < 1440) return Math.floor(min / 60) + " h " + (min % 60) + " min"; return Math.floor(min / 1440) + " d " + Math.floor((min % 1440) / 60) + " h"; };
+const pillM = (t, tom) => '<span class="pl ' + (tom || "") + '">' + esc(t) + '</span>';
+function acessoPill(v){
+  const a = v.acesso, m = v.matricula, dias = (Date.now() - new Date(v.dia + "T12:00")) / 864e5;
+  if(a && a.status === "Falhou") return pillM("Liberação falhou", "mau");
+  if(a) return pillM("Acesso liberado" + (a.em ? " " + fd(a.em) : ""), "ok");
+  if(m) return pillM("Matrícula no CORA" + (m.status && m.status !== "Ativa" ? " · " + m.status : ""), "ok");
+  return dias > 2 ? pillM("Sem matrícula no CORA", "mau") : pillM("Aguardando matrícula", "at");
+}
+function telaMinhas(){
+  const d = MINHA || {}, c = d.consultora;
+  let h = '';
+  if(d.gestao) h += '<div class="bar"><label class="hint" for="sel-cons">Ver o painel de</label><select class="sel" id="sel-cons" data-cons="1"><option value="">' + (c && !CONS_SEL ? "Eu" : "Escolha a consultora") + '</option>'
+    + (d.consultoras || []).map(x => '<option value="' + esc(x.email) + '"' + (x.email === CONS_SEL ? " selected" : "") + '>' + esc(x.nome) + '</option>').join("") + '</select><span class="hint">A gestão vê o painel de qualquer consultora; cada consultora vê só o dela.</span></div>';
+  if(!c) return h + '<div class="empty">' + (d.gestao ? 'Escolha uma consultora acima.' : 'Seu usuário não está cadastrado como consultora. Peça à gestão para cadastrar seu e-mail em Bot › Configurações › Consultoras e folgas.') + '</div>';
+  const R = DADOS.R, eu = R.consultoras.find(x => norm(x.nome) === norm(c.nome_venda)) || {realizado: 0, meta: null, falta: null, vendas: 0};
+  const vs = d.vendas || [], conf = vs.filter(v => v.conferida), pend = vs.filter(v => !v.conferida);
+  const proj = R.ritmo.atual ? eu.realizado * R.ritmo.fator : null;
+  const restam = R.ritmo.atual ? Math.max(1, R.ritmo.diasMes - R.ritmo.diasPassados) : null;
+  h += '<p class="hint" style="margin:0 0 10px">' + (CONS_SEL ? 'Painel de <b>' + esc(c.nome) + '</b>' : 'Olá, <b>' + esc(c.nome.split(" ")[0]) + '</b>! Este painel é só seu.') + '</p>';
+  h += kpis([
+    {n: "Vendido no mês (conferido)", v: R$(eu.realizado), d: conf.length + " vendas conferidas"},
+    {n: "Minha meta", v: eu.meta ? R$(eu.meta) : "—", d: eu.meta ? Math.round(eu.pct * 100) + "% atingido" : "sem meta cadastrada"},
+    {n: "Falta para a meta", v: eu.meta ? (eu.falta ? R$(eu.falta) : "Meta batida! 🎉") : "—", d: eu.meta && eu.falta && restam ? "≈ " + R$(eu.falta / restam) + " por dia até o fim do mês" : "", tom: eu.meta && !eu.falta ? "ok" : ""},
+    proj !== null && eu.meta ? {n: "No ritmo atual", v: R$(proj), d: Math.round(proj / eu.meta * 100) + "% da meta no fim do mês"} : null,
+    {n: "Aguardando conferência", v: num(pend.length), d: R$2(C.soma(pend)), tom: pend.length ? "atencao" : "ok"}].filter(Boolean));
+  if(eu.meta) h += '<div class="grafico"><h3>Minha meta</h3>' + barra(eu.realizado, eu.meta, R.ritmo) + '<p class="hint" style="margin:6px 0 0">A linha fina mostra onde você deveria estar hoje no ritmo da meta.</p></div>';
+  // por produto
+  const gs = {}; vs.forEach(v => { const g = v.grupo || "Sem produto"; gs[g] = gs[g] || {g, conf: 0, pend: 0, n: 0}; gs[g].n++; if(v.conferida) gs[g].conf += Number(v.valor || 0); else gs[g].pend += Number(v.valor || 0); });
+  const lg = Object.values(gs).sort((a, b) => (b.conf + b.pend) - (a.conf + a.pend));
+  h += '<h2 class="sec">Minhas vendas por produto</h2>' + tabela([["Produto", x => '<b>' + esc(x.g) + '</b>'], ["Vendas", x => x.n, 1], ["Conferido", x => R$(x.conf), 1], ["Aguardando conferência", x => x.pend ? '<span class="at-t">' + R$(x.pend) + '</span>' : '<span class="hint">—</span>', 1]], lg,
+    lg.length ? '<tr class="tot"><td>Total</td><td class="n">' + vs.length + '</td><td class="n">' + R$(C.soma(conf)) + '</td><td class="n">' + R$(C.soma(pend)) + '</td></tr>' : '');
+  // aguardando
+  const ag = d.aguardando || [];
+  h += '<h2 class="sec">Aguardando pagamento ou contrato</h2>' + (ag.length ? tabela([["Negócio", n => '<a href="' + PIPE(n.id) + '" target="_blank" rel="noopener"><b>' + esc(n.pessoa || n.titulo) + '</b></a><div class="hint">' + esc(n.titulo || "") + '</div>'], ["Etapa", n => pillM(n.etapa || "—", n.stage_id === 100 || n.stage_id === 95 ? "ok" : "at")], ["Desde", n => quando(n.desde)],
+    ["Pagamento", n => n.cobranca ? esc([n.cobranca.situacao, n.cobranca.cartao].filter(Boolean).join(" · ").replace(/_/g, " ")) : (n.stage_id === 100 || n.stage_id === 95 ? pillM("Confirmado", "ok") : '<span class="hint">—</span>')],
+    ["Contrato", n => n.contrato ? pillM(n.contrato.status, n.contrato.status === "Assinado" ? "ok" : "at") : '<span class="hint">—</span>']], ag) : '<p class="hint">Nenhum negócio em Link de pagamento, Pagamento confirmado ou Contrato agora.</p>');
+  // prazo de posse
+  const pv = d.posse_vencendo || [];
+  h += '<h2 class="sec">Prazo de posse: quase vencendo</h2>' + (pv.length ? tabela([["Negócio", p => '<a href="' + PIPE(p.id) + '" target="_blank" rel="noopener"><b>' + esc(p.pessoa || p.titulo) + '</b></a><div class="hint">' + esc(p.titulo || "") + '</div>'], ["Etapa", p => esc(p.etapa || "")], ["Vence em", p => '<b class="' + ((new Date(p.vence_em) - Date.now()) < 6 * 36e5 ? "mau-t" : "at-t") + '">' + falta(p.vence_em) + '</b><div class="hint">' + new Date(p.vence_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) + '</div>'], ["Última atividade", p => p.ultima_atividade ? fd(p.ultima_atividade) : '<span class="hint">nenhuma</span>']], pv)
+    : '<p class="hint">Nenhum negócio perto de vencer o prazo de posse. 👏</p>');
+  if(d.posse_vencidos) h += '<details class="venc"><summary>' + num(d.posse_vencidos) + ' negócios já passaram do prazo de posse</summary>' + tabela([["Negócio", p => '<a href="' + PIPE(p.id) + '" target="_blank" rel="noopener">' + esc(p.pessoa || p.titulo) + '</a>'], ["Etapa", p => esc(p.etapa || "")], ["Venceu em", p => new Date(p.vence_em).toLocaleDateString("pt-BR")]], d.posse_vencidos_lista || []) + (d.posse_vencidos > 30 ? '<p class="hint">Mostrando os 30 mais recentes.</p>' : '') + '</details>';
+  // vendas do mês
+  h += '<h2 class="sec">Todas as minhas vendas do mês</h2>' + tabela([["Data", v => fd(v.dia)], ["Aluno", v => '<b>' + esc(v.aluno || "") + '</b>' + (v.deal_id ? ' <a class="hint" href="' + PIPE(v.deal_id) + '" target="_blank" rel="noopener">Pipedrive ↗</a>' : '')], ["Produto", v => esc(v.grupo || "") + (v.curso && v.curso !== v.grupo ? '<div class="hint">' + esc(v.curso) + '</div>' : '')], ["Valor", v => '<b>' + R$2(v.valor) + '</b>', 1],
+    ["Conferência", v => v.conferida ? pillM("Conferida", "ok") : pillM("Aguardando", "at")], ["Acesso do aluno", v => acessoPill(v)], ["Contrato", v => v.contrato ? pillM(v.contrato.status, v.contrato.status === "Assinado" ? "ok" : "at") : '<span class="hint">—</span>']], vs);
+  // atualizações
+  const ICE = {pagamento: "💳", contrato_assinado: "✍️", contrato_enviado: "📄", ganho: "🎉", perdido: "✖️", dono: "👤", etapa: "➡️", link: "🔗", acesso: "✅", acesso_falhou: "⚠️"};
+  const ev = d.eventos || [];
+  h += '<h2 class="sec">Atualizações dos meus negócios</h2>' + (ev.length ? '<div class="evs">' + ev.map(e => '<div class="ev"><span class="ev-i">' + (ICE[e.tipo] || "•") + '</span><div><b>' + esc(e.titulo) + '</b><div class="hint">' + esc(e.texto || "") + (e.deal_id ? ' · <a href="' + PIPE(e.deal_id) + '" target="_blank" rel="noopener">abrir no Pipedrive</a>' : '') + '</div></div><span class="hint">' + quando(e.em) + '</span></div>').join("") + '</div>'
+    : '<p class="hint">As atualizações aparecem aqui assim que algo mudar nos seus negócios: pagamento confirmado, contrato enviado ou assinado, acesso liberado, negócio ganho ou que passou para você. Elas também chegam no sino do CORA Wainer.</p>');
+  h += '<p class="nota">Meta e vendido: como na planilha de vendas (só vendas conferidas contam). Acesso: liberação no Moodle ou matrícula criada no CORA depois da venda. Prazo de posse: regras do bot (Novos leads 24h, FUP 3 dias, Apresentação 15 dias, Negociação e Fechamento 30 dias, sempre com atividade registrada).</p>';
+  return h;
+}
+
 function telaLista(){
   const vs = DADOS.vendas;
   const uni = k => [...new Set(vs.map(v => v[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
@@ -339,7 +404,7 @@ function fichaVenda(id, obj){
 }
 
 /* ---------- roteamento ---------- */
-const TELAS = {painel: () => "", resumo: telaResumo, semana: telaSemana, origem: telaOrigem, performance: telaPerformance, evolucao: telaEvolucao, lista: telaLista, metas: telaMetas, automacoes: telaAutomacoes};
+const TELAS = {minhas: () => telaMinhas(), painel: () => "", resumo: telaResumo, semana: telaSemana, origem: telaOrigem, performance: telaPerformance, evolucao: telaEvolucao, lista: telaLista, metas: telaMetas, automacoes: telaAutomacoes};
 let atual = null;
 async function render(recarregar){
   let id = location.hash.replace("#", "") || "painel"; if(!TELAS[id]) id = "painel";
@@ -347,7 +412,7 @@ async function render(recarregar){
   atual = id;
   // no Comercial, as telas ficam em duas páginas do menu: Painel de vendas e Vendas do mês (submenus no catálogo do portal.js)
   if(GESTAO.includes(id) && !PODE_GESTAO){ history.replaceState(null, "", "#resumo"); id = "resumo"; }
-  const pgId = id === "painel" ? "comercial.painel" : (P.paginaDoSub("vendas/#" + id) || "comercial.vendas"), pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
+  const pgId = id === "minhas" ? "comercial.consultoras" : id === "painel" ? "comercial.painel" : (P.paginaDoSub("vendas/#" + id) || "comercial.vendas"), pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
   const nav = DIR ? {base: "../", eu: EU, setor: "diretoria", pagina: "diretoria.vendas", sub: MENU.filter(([k]) => PODE_GESTAO || !GESTAO.includes(k)).map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === id}))}
     : {base: "../", eu: EU, setor: "comercial", pagina: pgId, sub: P.subsDe(pgId, "../", "vendas/#" + id).map(x => Object.assign(x, {href: x.href.replace(/^\.\.\/vendas\/(?=#)/, "")}))};
   if(!shellFeito){ P.shell(nav); shellFeito = true; } else P.shellAtualizar(nav);
@@ -365,6 +430,7 @@ async function render(recarregar){
     try{ await PV.carregar(sb, recarregar); PV.render($("corpo"), {esc}); }catch(e){ $("corpo").innerHTML = '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
   } else try{
     if(recarregar || !DADOS || DADOS.mes !== MES){ await carregar(MES); DADOS.mes = MES; }
+    if(id === "minhas"){ m.querySelector(".sync") && (m.querySelector(".sync").style.display = "none"); await carregarMinhas(recarregar); }
     $("corpo").innerHTML = TELAS[id]();
   }catch(e){ $("corpo").innerHTML = '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
   const q = $("q"); if(q){ if(tinhaFoco){ q.focus(); if(pos !== null) q.setSelectionRange(pos, pos); } q.addEventListener("input", () => { clearTimeout(render.t); render.t = setTimeout(() => { if(atual === "painel"){ PV.S.q = q.value; PV.S.pag = 0; } else st.q = q.value; render(); }, 200); }); }
@@ -404,6 +470,7 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("change", e => {
   if(e.target.id === "sel-mes"){ trocarMes(e.target.value); return; }
+  if(e.target.id === "sel-cons"){ CONS_SEL = e.target.value; render(); return; }
   const pf = e.target.closest("[data-pvf]"); if(pf){ PV.S[pf.dataset.pvf] = pf.value; PV.S.pag = 0; if(pf.dataset.pvf === "periodo" && pf.value === "custom" && !PV.S.de){ const d = new Date(); PV.S.de = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-01"; PV.S.ate = d.toISOString().slice(0, 10); } render(); return; }
   const f = e.target.closest("[data-f]"); if(f){ st.f[f.dataset.f] = f.value; render(); }
 });
