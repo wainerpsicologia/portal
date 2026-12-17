@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Minha área · CORA Wainer</title>
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest?v=3">
+<meta name="theme-color" content="#073f3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="../favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../portal.css?v=202612161450">
+<link rel="stylesheet" href="../paineis.css?v=202612141550">
+<link rel="stylesheet" href="../cores.css?v=202612171130">
+<link rel="stylesheet" href="../movel.css?v=202612171130">
+<style>
+main{max-width:1100px}
+.mi-top{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.mi-top h1{margin:0}.mi-top p{margin:4px 0 0;color:var(--muted);font-weight:600;font-size:14px}
+.mi-top .btn{margin-left:auto}
+.mi-seg{display:inline-flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.mi-seg button{border:0;background:none;padding:7px 13px;border-radius:9px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--muted)}
+.mi-seg button[aria-pressed="true"]{background:var(--marca);color:#fff}
+.mi-lista{display:flex;flex-direction:column;gap:8px}
+.mi-t{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:14px;padding:11px 13px}
+.mi-t.p-Alta{border-left-color:var(--critico)}.mi-t.p-Média{border-left-color:var(--marca)}.mi-t.p-Baixa{border-left-color:var(--dado-outros)}
+.mi-t.feita{opacity:.6}.mi-t.feita .tt b{text-decoration:line-through}
+.mi-t input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--marca);flex:none;cursor:pointer}
+.mi-t .tt{flex:1;min-width:0;cursor:pointer;text-align:left;border:0;background:none;font:inherit;color:inherit;padding:0}
+.mi-t .tt b{display:block;font-size:14.5px;line-height:1.3}
+.mi-m{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;font-size:12px;font-weight:700;color:var(--muted)}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800;background:var(--surface-2);color:var(--muted)}
+.tag.atr{background:var(--critico-suave);color:var(--critico-texto)}.tag.hoje{background:var(--atencao-suave);color:var(--atencao-texto)}
+.tag.ok{background:var(--ok-suave);color:var(--ok)}.tag.mar{background:var(--marca-suave);color:var(--marca)}
+.mi-vazio{background:var(--surface);border:1px dashed var(--line-strong);border-radius:16px;padding:22px;text-align:center;color:var(--muted);font-weight:600}
+.mi-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.mi-card h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.mi-card h2 svg{width:18px;height:18px}
+.mi-priv{display:flex;gap:10px;align-items:center;background:var(--marca-suave);color:var(--marca);border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:700;margin-bottom:14px}
+.mi-priv svg{width:18px;height:18px;flex:none}
+.mi-pf{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px;font-size:14px}
+.mi-pf div b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.mi-pf div span{white-space:pre-wrap}
+.mi-fb{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.mi-fb:hover{border-color:var(--line-strong)}
+.mi-fb b{font-size:15px}.mi-fb p{margin:0;color:var(--muted);font-size:13.5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mi-eq{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.mi-p{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none;color:inherit}
+.mi-p:hover{border-color:var(--marca)}
+.mi-p .avatar{flex:none}.mi-p b{display:block}.mi-p small{color:var(--muted);font-weight:600}
+dialog.mi-dlg{border:1px solid var(--line);border-radius:20px;padding:0;background:var(--surface);color:var(--ink);width:min(720px,96vw);max-height:92vh}
+dialog.mi-dlg::backdrop{background:rgba(4,20,30,.45)}
+.mi-dlg .d{display:flex;flex-direction:column;gap:12px;padding:22px;overflow:auto;max-height:92vh;box-sizing:border-box}
+.mi-dlg .hd{display:flex;gap:10px;align-items:flex-start}.mi-dlg .hd h2{font-size:20px;margin:0;line-height:1.25}
+.mi-dlg .x{margin-left:auto;border:0;background:none;font-size:24px;cursor:pointer;color:var(--muted);line-height:1}
+.mi-dlg label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.mi-dlg input[type=text],.mi-dlg input[type=date],.mi-dlg select,.mi-dlg textarea{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 11px;font:inherit;font-size:14px;width:100%;box-sizing:border-box}
+.mi-dlg textarea{min-height:110px;resize:vertical}
+.mi-dlg .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mi-dlg .txt{white-space:pre-wrap;line-height:1.55;font-size:14.5px;background:var(--surface-2);border-radius:14px;padding:12px 14px}
+.mi-dlg .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);font-weight:600}
+.mi-dlg .ac{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mi-dlg .ac .dir{margin-left:auto;display:flex;gap:8px}
+.mi-dlg .msg{font-size:13px;font-weight:700;color:var(--critico-texto)}
+.mi-ck{display:flex;flex-direction:column;gap:6px}
+.mi-ck label{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink);font-weight:600}
+.mi-ck input[type=checkbox]{accent-color:var(--marca);width:17px;height:17px}
+.mi-com{display:flex;flex-direction:column;gap:8px}
+.mi-com .c{background:var(--surface-2);border-radius:12px;padding:9px 12px;font-size:14px}.mi-com .c small{display:block;color:var(--muted);font-weight:700;font-size:12px;margin-bottom:2px}
+.mi-com .c p{margin:0;white-space:pre-wrap}
+.mi-anx{display:flex;flex-wrap:wrap;gap:8px}.mi-anx a{border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--ink);text-decoration:none}
+.mi-ver{font-size:13px}.mi-ver summary{cursor:pointer;color:var(--muted);font-weight:700}
+.mi-ver .v{border-left:3px solid var(--line-strong);padding:6px 10px;margin:8px 0;white-space:pre-wrap;color:var(--muted)}
+@media (max-width:700px){ .mi-top .btn{margin-left:0} }
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:30;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+</style>
+</head>
+<body>
+<main id="main"><p>Carregando…</p></main>
+<dialog class="mi-dlg" id="dlg"><div class="d" id="dlg-c"></div></dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js?v=202612171130"></script>
+<script src="../portal.js?v=202612171300"></script>
+<script>
+"use strict";
+/* Minha área: Minhas tarefas, Meus feedbacks e Minha equipe (só para supervisores).
+   Banco (supabase/sql/minha_area.sql): minha_tarefas, fb_registros, fb_versoes, fb_comentarios, fb_perfil,
+   portal_supervisores e as RPCs minha_area_info, minha_equipe e fb_ciente. Quem vê o quê é decidido pelas regras (RLS)
+   do banco: feedbacks e perfil profissional só para a própria pessoa e o supervisor dela. */
+const P = window.Portal, sb = P.sb, esc = P.esc, $ = id => document.getElementById(id);
+const S = {eu: null, me: "", info: {}, pessoas: [], tarefas: [], filtro: "abertas", fbs: [], equipe: null};
+const TIPOS = ["1:1", "Reconhecimento", "Ponto de desenvolvimento", "Metas", "Avaliação", "Outro"];
+const PRIOS = ["Alta", "Média", "Baixa"];
+const hojeIso = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const dBr = d => d ? new Date(String(d).length === 10 ? d + "T12:00" : d).toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit", year: "numeric"}) : "";
+const dhBr = d => d ? new Date(d).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"}) : "";
+const pessoa = e => { e = String(e || "").toLowerCase(); return S.pessoas.find(p => p.email === e) || {email: e, nome: e.split("@")[0].replace(/\./g, " ").replace(/\b\w/g, c => c.toUpperCase())}; };
+const nome = e => pessoa(e).nome || e;
+function toast(t){ const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 2600); }
+function dlg(html){ $("dlg-c").innerHTML = html; if(!$("dlg").open) $("dlg").showModal(); $("dlg-c").scrollTop = 0; }
+function fechar(){ $("dlg").close(); }
+$("dlg").addEventListener("click", e => { if(e.target === $("dlg") || e.target.closest("[data-x]")) fechar(); });
+$("dlg").addEventListener("close", () => { if(/^#(feedbacks|equipe\/[^/]+)\/[0-9a-f-]{36}$/.test(location.hash)) history.replaceState(null, "", location.hash.replace(/\/[0-9a-f-]{36}$/, "")); });
+
+/* ---------- rotas ---------- */
+function rota(){ const [a, b, c] = location.hash.replace(/^#\/?/, "").split("/"); return {aba: a || "tarefas", b: b ? decodeURIComponent(b) : "", c: c || ""}; }
+function menu(pag){
+  const o = {base: "../", eu: S.eu, setor: "minha", pagina: pag, minha: S.info};
+  if(!document.body.classList.contains("com-shell")) P.shell(o); else P.shellAtualizar(o);
+}
+async function render(){
+  const r = rota();
+  if(r.aba === "feedbacks" && !S.info.feedbacks && /^[0-9a-f-]{36}$/.test(r.b)){ menu("minha.tarefas"); await telaTarefas(); abrirFeedback(r.b); return; }
+  if(r.aba === "feedbacks" && S.info.feedbacks){ menu("minha.feedbacks"); await telaFeedbacks(); if(/^[0-9a-f-]{36}$/.test(r.b)) abrirFeedback(r.b); return; }
+  if(r.aba === "equipe" && S.info.equipe){ menu("minha.equipe"); if(r.b){ await telaPessoa(r.b); if(/^[0-9a-f-]{36}$/.test(r.c)) abrirFeedback(r.c); } else await telaEquipe(); return; }
+  menu("minha.tarefas"); await telaTarefas();
+}
+window.addEventListener("hashchange", render);
+
+/* ---------- tarefas ---------- */
+async function lerTarefas(){
+  const {data, error} = await sb.from("minha_tarefas").select("*").order("prazo", {ascending: true, nullsFirst: false}).order("criada_em");
+  if(error) throw error; S.tarefas = data || [];
+}
+function prazoTag(t){
+  if(!t.prazo || t.status === "Feita") return t.prazo ? '<span class="tag">' + dBr(t.prazo) + '</span>' : '';
+  const h = hojeIso();
+  return t.prazo < h ? '<span class="tag atr">Atrasada · ' + dBr(t.prazo) + '</span>' : t.prazo === h ? '<span class="tag hoje">Hoje</span>' : '<span class="tag">Até ' + dBr(t.prazo) + '</span>';
+}
+function linhaTarefa(t, paraOutro){
+  return '<div class="mi-t p-' + esc(t.prioridade) + (t.status === "Feita" ? ' feita' : '') + '">'
+    + '<input type="checkbox" data-feita="' + t.id + '"' + (t.status === "Feita" ? ' checked' : '') + (paraOutro ? ' disabled' : '') + ' aria-label="Concluída">'
+    + '<button type="button" class="tt" data-tarefa="' + t.id + '"><b>' + esc(t.titulo) + '</b><span class="mi-m">' + prazoTag(t)
+    + (t.status === "Fazendo" ? '<span class="tag mar">Fazendo</span>' : '') + '<span class="tag">' + esc(t.prioridade) + '</span>'
+    + (paraOutro ? '<span>para ' + esc(nome(t.dono)) + '</span>' : t.criada_por !== S.me ? '<span>de ' + esc(nome(t.criada_por)) + '</span>' : '')
+    + (t.feedback_id ? '<span class="tag mar">combinado de feedback</span>' : '')
+    + ((t.checklist || []).length ? '<span>' + t.checklist.filter(c => c.ok).length + '/' + t.checklist.length + ' itens</span>' : '') + '</span></button></div>';
+}
+async function telaTarefas(){
+  await lerTarefas();
+  const minhas = S.tarefas.filter(t => t.dono === S.me), h = hojeIso();
+  const F = {abertas: t => t.status !== "Feita", hoje: t => t.status !== "Feita" && t.prazo && t.prazo <= h, feitas: t => t.status === "Feita"};
+  const lista = minhas.filter(F[S.filtro]).sort((a, b) => S.filtro === "feitas" ? String(b.concluida_em).localeCompare(String(a.concluida_em)) : 0);
+  const n = k => minhas.filter(F[k]).length;
+  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><span>Minha área</span></nav>'
+    + '<div class="mi-top"><div><h1>Minhas tarefas</h1><p>O que é seu para fazer: o que você anotou e o que o seu supervisor passou.</p></div><button class="btn primary" type="button" data-nova>+ Nova tarefa</button></div>'
+    + '<div class="mi-seg" role="group">' + [["abertas", "Abertas"], ["hoje", "Hoje e atrasadas"], ["feitas", "Feitas"]].map(([k, t]) => '<button type="button" data-filtro="' + k + '" aria-pressed="' + (S.filtro === k) + '">' + t + ' (' + n(k) + ')</button>').join("") + '</div>'
+    + (lista.length ? '<div class="mi-lista">' + lista.map(t => linhaTarefa(t)).join("") + '</div>'
+      : '<div class="mi-vazio">' + (S.filtro === "feitas" ? 'Nenhuma tarefa concluída ainda.' : S.filtro === "hoje" ? 'Nada para hoje nem atrasado. 🎉' : 'Nenhuma tarefa aberta. Use “+ Nova tarefa” para anotar o que precisa fazer.') + '</div>');
+  document.title = "Minhas tarefas · CORA Wainer";
+}
+function dlgTarefa(t, dono){
+  const nova = !t; t = t || {titulo: "", descricao: "", prazo: "", prioridade: "Média", status: "A fazer", checklist: [], criada_por: S.me, dono: dono || S.me};
+  const pode = t.criada_por === S.me, ro = pode ? '' : ' disabled';
+  dlg('<form id="f-t"><div class="hd"><h2>' + (nova ? (t.dono !== S.me ? 'Nova tarefa para ' + esc(nome(t.dono)) : 'Nova tarefa') : 'Tarefa') + '</h2><button type="button" class="x" data-x aria-label="Fechar">×</button></div>'
+    + (!pode ? '<p class="meta">Passada por ' + esc(nome(t.criada_por)) + '. Você pode mudar a situação e marcar os itens.</p>' : '')
+    + '<label>Título<input type="text" name="titulo" required maxlength="200" value="' + esc(t.titulo) + '"' + ro + '></label>'
+    + '<label>Detalhes<textarea name="descricao" style="min-height:70px"' + ro + '>' + esc(t.descricao || "") + '</textarea></label>'
+    + '<div class="g2"><label>Prazo<input type="date" name="prazo" value="' + esc(t.prazo || "") + '"' + ro + '></label>'
+    + '<label>Prioridade<select name="prioridade"' + ro + '>' + PRIOS.map(p => '<option' + (p === t.prioridade ? ' selected' : '') + '>' + p + '</option>').join("") + '</select></label>'
+    + '<label>Situação<select name="status">' + ["A fazer", "Fazendo", "Feita"].map(p => '<option' + (p === t.status ? ' selected' : '') + '>' + p + '</option>').join("") + '</select></label></div>'
+    + '<div><b style="font-size:12.5px;color:var(--muted)">Checklist</b><div class="mi-ck" id="ck">' + (t.checklist || []).map((c, i) => '<label><input type="checkbox" data-ck="' + i + '"' + (c.ok ? ' checked' : '') + '>' + esc(c.t) + '</label>').join("") + '</div>'
+    + (pode ? '<div class="ac" style="margin-top:6px"><input type="text" id="ck-novo" placeholder="Novo item" style="flex:1;border:1px solid var(--line-strong);border-radius:10px;padding:7px 10px;font:inherit;background:var(--surface);color:var(--ink)"><button class="btn sm" type="button" id="ck-add">Adicionar</button></div>' : '') + '</div>'
+    + '<div class="msg" id="t-msg"></div><div class="ac">' + (!nova && pode ? '<button class="btn sm" type="button" id="t-del" style="color:var(--critico-texto)">Excluir</button>' : '')
+    + '<span class="dir"><button class="btn" type="button" data-x>Cancelar</button><button class="btn primary" type="submit">Salvar</button></span></div></form>');
+  const ck = (t.checklist || []).map(c => Object.assign({}, c));
+  const add = $("ck-add"); if(add) add.onclick = () => { const v = $("ck-novo").value.trim(); if(!v) return; ck.push({t: v, ok: false}); $("ck").insertAdjacentHTML("beforeend", '<label><input type="checkbox" data-ck="' + (ck.length - 1) + '">' + esc(v) + '</label>'); $("ck-novo").value = ""; $("ck-novo").focus(); };
+  const novoCk = $("ck-novo"); if(novoCk) novoCk.onkeydown = e => { if(e.key === "Enter"){ e.preventDefault(); add.click(); } };
+  $("ck").onchange = e => { const i = e.target.dataset.ck; if(i != null) ck[i].ok = e.target.checked; };
+  const del = $("t-del"); if(del) del.onclick = async () => { if(!confirm("Excluir esta tarefa?")) return; const {error} = await sb.from("minha_tarefas").delete().eq("id", t.id); if(error){ $("t-msg").textContent = error.message; return; } fechar(); render(); toast("Tarefa excluída."); };
+  $("f-t").onsubmit = async e => {
+    e.preventDefault(); const f = e.target.elements;
+    const campos = {status: f.status.value, checklist: ck};
+    if(pode) Object.assign(campos, {titulo: f.titulo.value.trim(), descricao: f.descricao.value.trim() || null, prazo: f.prazo.value || null, prioridade: f.prioridade.value});
+    if(pode && !campos.titulo){ $("t-msg").textContent = "Escreva o título."; return; }
+    const q = nova ? sb.from("minha_tarefas").insert(Object.assign(campos, {dono: t.dono, criada_por: S.me})) : sb.from("minha_tarefas").update(campos).eq("id", t.id);
+    const {error} = await q; if(error){ $("t-msg").textContent = "Não salvou: " + error.message; return; }
+    fechar(); render(); toast(nova ? "Tarefa criada." : "Tarefa salva.");
+  };
+}
+
+/* ---------- feedbacks ---------- */
+async function lerFeedbacks(email){
+  const {data, error} = await sb.from("fb_registros").select("*").eq("pessoa", email).order("data_conversa", {ascending: false}).order("criado_em", {ascending: false});
+  if(error) throw error; return data || [];
+}
+function cartaoFb(f){
+  return '<button type="button" class="mi-fb" data-fb="' + f.id + '"><span class="mi-m" style="margin:0"><span class="tag mar">' + esc(f.tipo) + '</span><span>' + dBr(f.data_conversa) + ' · por ' + esc(nome(f.autor)) + '</span>'
+    + (f.ciente_em ? '<span class="tag ok">Ciente</span>' : '<span class="tag hoje">Aguardando ciência</span>') + (f.editado_em ? '<span>editado</span>' : '') + '</span><b>' + esc(f.titulo) + '</b><p>' + esc(f.texto) + '</p></button>';
+}
+const PRIV = '<div class="mi-priv">' + P.icon("shield") + '<span>Só você e o seu supervisor veem esta área. Ninguém mais tem acesso, nem quem administra o CORA Wainer.</span></div>';
+function perfilHtml(pf, edita){
+  pf = pf || {};
+  const campos = [["data_entrada", "Na Wainer desde", "date"], ["formacao", "Formação"], ["metas", "Metas"], ["pdi", "Plano de desenvolvimento (PDI)"], ["observacoes", "Observações"]];
+  if(edita) return '<form id="f-pf" class="mi-pf">' + campos.map(([k, l, tp]) => tp === "date" ? '<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)">' + l + '<input type="date" name="' + k + '" value="' + esc(pf[k] || "") + '" style="border:1px solid var(--line-strong);border-radius:10px;padding:8px;font:inherit;background:var(--surface);color:var(--ink)"></label>'
+      : '<label style="display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)">' + l + '<textarea name="' + k + '" rows="3" style="border:1px solid var(--line-strong);border-radius:10px;padding:8px;font:inherit;background:var(--surface);color:var(--ink);resize:vertical">' + esc(pf[k] || "") + '</textarea></label>').join("")
+    + '<div style="grid-column:1/-1;display:flex;gap:10px;align-items:center"><button class="btn primary sm" type="submit">Salvar perfil</button><small class="em" id="pf-msg">' + (pf.atualizado_em ? 'Atualizado em ' + dhBr(pf.atualizado_em) + (pf.atualizado_por ? ' por ' + esc(nome(pf.atualizado_por)) : '') : '') + '</small></div></form>';
+  const vals = campos.filter(([k]) => pf[k]);
+  return vals.length ? '<div class="mi-pf">' + vals.map(([k, l, tp]) => '<div><b>' + l + '</b><span>' + esc(tp === "date" ? dBr(pf[k]) : pf[k]) + '</span></div>').join("") + '</div>' : '<p class="em" style="margin:0">O seu supervisor ainda não preencheu o seu perfil profissional.</p>';
+}
+async function telaFeedbacks(){
+  const [fbs, pf] = await Promise.all([lerFeedbacks(S.me), sb.from("fb_perfil").select("*").eq("pessoa", S.me).maybeSingle()]);
+  S.fbs = fbs;
+  const sups = S.info.supervisores || [];
+  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span><span>Meus feedbacks</span></nav>'
+    + '<div class="mi-top"><div><h1>Meus feedbacks</h1><p>' + (sups.length ? 'Seu supervisor: <b>' + sups.map(x => esc(x.nome || x.email)).join(", ") + '</b>' : 'O seu setor ainda não tem supervisor definido em Configurações gerais.') + '</p></div></div>' + PRIV
+    + '<section class="mi-card"><h2>' + P.icon("user") + 'Perfil profissional</h2>' + perfilHtml(pf.data) + '</section>'
+    + '<section class="mi-card"><h2>' + P.icon("chat") + 'Registros</h2>' + (fbs.length ? '<div class="mi-lista">' + fbs.map(cartaoFb).join("") + '</div>' : '<div class="mi-vazio">Nenhum feedback registrado ainda. Quando o seu supervisor registrar uma conversa, ela aparece aqui e você recebe um aviso.</div>') + '</section>';
+  document.title = "Meus feedbacks · CORA Wainer";
+}
+async function urlsAnexos(anexos){
+  const l = anexos || []; if(!l.length) return [];
+  const {data} = await sb.storage.from("feedbacks").createSignedUrls(l.map(a => a.caminho), 3600);
+  return l.map((a, i) => Object.assign({}, a, {url: data && data[i] && data[i].signedUrl}));
+}
+async function abrirFeedback(id){
+  dlg('<p class="em">Carregando…</p>');
+  const [{data: f, error}, {data: coms}, {data: vers}, {data: tars}] = await Promise.all([
+    sb.from("fb_registros").select("*").eq("id", id).maybeSingle(),
+    sb.from("fb_comentarios").select("*").eq("registro_id", id).order("criado_em"),
+    sb.from("fb_versoes").select("*").eq("registro_id", id).order("alterado_em", {ascending: false}),
+    sb.from("minha_tarefas").select("*").eq("feedback_id", id).order("criada_em")]);
+  if(error || !f){ dlg('<div class="hd"><h2>Feedback</h2><button type="button" class="x" data-x>×</button></div><div class="mi-vazio">Este feedback não existe ou você não tem acesso a ele.</div>'); return; }
+  const souPessoa = f.pessoa === S.me, souAutor = f.autor === S.me, anx = await urlsAnexos(f.anexos);
+  dlg('<div class="hd"><div><div class="meta"><span class="tag mar">' + esc(f.tipo) + '</span><span>' + dBr(f.data_conversa) + '</span>' + (!souPessoa ? '<span>com ' + esc(nome(f.pessoa)) + '</span>' : '') + '</div><h2 style="margin-top:6px">' + esc(f.titulo) + '</h2></div><button type="button" class="x" data-x aria-label="Fechar">×</button></div>'
+    + '<div class="meta">Registrado por ' + esc(nome(f.autor)) + ' em ' + dhBr(f.criado_em) + (f.editado_em ? ' · editado em ' + dhBr(f.editado_em) : '') + '</div>'
+    + '<div class="txt">' + esc(f.texto) + '</div>'
+    + (anx.length ? '<div class="mi-anx">' + anx.map(a => '<a href="' + esc(a.url || "#") + '" target="_blank" rel="noopener">📎 ' + esc(a.nome) + '</a>').join("") + '</div>' : '')
+    + ((tars || []).length ? '<div><b style="font-size:13px;color:var(--muted)">Combinados</b><div class="mi-lista" style="margin-top:6px">' + tars.map(t => linhaTarefa(t, t.dono !== S.me)).join("") + '</div></div>' : '')
+    + ((vers || []).length ? '<details class="mi-ver"><summary>Ver ' + vers.length + ' versão(ões) anterior(es)</summary>' + vers.map(v => '<div class="v"><b>' + dhBr(v.alterado_em) + '</b> · ' + esc(v.titulo) + '\n' + esc(v.texto) + '</div>').join("") + '</details>' : '')
+    + '<div class="ac">' + (f.ciente_em ? '<span class="tag ok">Ciente em ' + dhBr(f.ciente_em) + '</span>' : souPessoa ? '<button class="btn primary" type="button" id="b-ciente">' + P.icon("check") + ' Li e estou ciente</button>' : '<span class="tag hoje">Aguardando ciência de ' + esc(nome(f.pessoa).split(" ")[0]) + '</span>')
+    + (souAutor ? '<span class="dir"><button class="btn sm" type="button" id="b-editar">Editar</button></span>' : '') + '</div>'
+    + '<div><b style="font-size:13px;color:var(--muted)">Comentários</b><div class="mi-com" style="margin-top:6px">' + ((coms || []).map(c => '<div class="c"><small>' + esc(nome(c.autor)) + ' · ' + dhBr(c.criado_em) + '</small><p>' + esc(c.texto) + '</p></div>').join("") || '<p class="em" style="margin:0">Nenhum comentário.</p>') + '</div>'
+    + '<form id="f-com" class="ac" style="margin-top:8px;align-items:flex-end"><label style="flex:1">Comentar<textarea name="texto" style="min-height:60px" required></textarea></label><button class="btn" type="submit">Enviar</button></form></div>');
+  const bc = $("b-ciente"); if(bc) bc.onclick = async () => { bc.disabled = true; const {error: e2} = await sb.rpc("fb_ciente", {p_id: f.id}); if(e2){ bc.disabled = false; toast(e2.message); return; } toast("Ciência registrada."); abrirFeedback(f.id); render(); };
+  const be = $("b-editar"); if(be) be.onclick = () => dlgFeedback(f.pessoa, f);
+  $("f-com").onsubmit = async e => { e.preventDefault(); const t = e.target.elements.texto.value.trim(); if(!t) return; const {error: e3} = await sb.from("fb_comentarios").insert({registro_id: f.id, autor: S.me, texto: t}); if(e3){ toast("Não enviou: " + e3.message); return; } abrirFeedback(f.id); };
+}
+function dlgFeedback(email, f){
+  const novo = !f; f = f || {tipo: "1:1", data_conversa: hojeIso(), titulo: "", texto: ""};
+  dlg('<form id="f-fb"><div class="hd"><h2>' + (novo ? 'Registrar feedback · ' : 'Editar feedback · ') + esc(nome(email)) + '</h2><button type="button" class="x" data-x aria-label="Fechar">×</button></div>'
+    + '<p class="meta" style="margin:0">' + P.icon("shield") + ' Só ' + esc(nome(email).split(" ")[0]) + ' e o supervisor veem. ' + (novo ? 'A pessoa recebe um aviso (sem o conteúdo) para ler e confirmar.' : 'O texto anterior fica guardado no histórico.') + '</p>'
+    + '<div class="g2"><label>Tipo<select name="tipo">' + TIPOS.map(t => '<option' + (t === f.tipo ? ' selected' : '') + '>' + t + '</option>').join("") + '</select></label><label>Data da conversa<input type="date" name="data" value="' + esc(f.data_conversa) + '" required></label></div>'
+    + '<label>Título<input type="text" name="titulo" required maxlength="160" value="' + esc(f.titulo) + '" placeholder="Ex.: 1:1 de dezembro"></label>'
+    + '<label>O que foi conversado<textarea name="texto" required style="min-height:160px">' + esc(f.texto) + '</textarea></label>'
+    + (novo ? '<label>Combinados (um por linha; cada um vira uma tarefa da pessoa)<textarea name="comb" style="min-height:70px" placeholder="Ex.: Organizar a planilha de matrículas até sexta"></textarea></label><label>Prazo dos combinados (opcional)<input type="date" name="prazo"></label>' : '')
+    + '<label>Anexos (opcional)<input type="file" name="arq" multiple></label>'
+    + '<div class="msg" id="fb-msg"></div><div class="ac"><span class="dir"><button class="btn" type="button" data-x>Cancelar</button><button class="btn primary" type="submit">' + (novo ? 'Registrar' : 'Salvar') + '</button></span></div></form>');
+  $("f-fb").onsubmit = async e => {
+    e.preventDefault(); const F = e.target.elements, b = e.target.querySelector("[type=submit]"); b.disabled = true; $("fb-msg").textContent = "";
+    const campos = {tipo: F.tipo.value, data_conversa: F.data.value, titulo: F.titulo.value.trim(), texto: F.texto.value.trim()};
+    if(!campos.titulo || !campos.texto){ b.disabled = false; $("fb-msg").textContent = "Preencha o título e o texto."; return; }
+    let id = f.id;
+    if(novo){ const {data, error} = await sb.from("fb_registros").insert(Object.assign(campos, {pessoa: email, autor: S.me})).select("id").single(); if(error){ b.disabled = false; $("fb-msg").textContent = "Não salvou: " + error.message; return; } id = data.id; }
+    else { const {error} = await sb.from("fb_registros").update(campos).eq("id", id); if(error){ b.disabled = false; $("fb-msg").textContent = "Não salvou: " + error.message; return; } }
+    const arqs = [...(F.arq.files || [])];
+    if(arqs.length){
+      const novos = [];
+      for(const a of arqs){ const cam = id + "/" + Date.now().toString(36) + "-" + a.name.replace(/[^\w.\-]+/g, "_"); const {error} = await sb.storage.from("feedbacks").upload(cam, a, {contentType: a.type || "application/octet-stream"}); if(!error) novos.push({caminho: cam, nome: a.name, tipo: a.type, tamanho: a.size}); }
+      if(novos.length) await sb.from("fb_registros").update({anexos: (f.anexos || []).concat(novos)}).eq("id", id);
+    }
+    if(novo && F.comb.value.trim()){
+      const linhas = F.comb.value.split("\n").map(x => x.trim()).filter(Boolean);
+      await sb.from("minha_tarefas").insert(linhas.map(t => ({dono: email, criada_por: S.me, titulo: t.slice(0, 200), prazo: F.prazo.value || null, feedback_id: id})));
+    }
+    toast(novo ? "Feedback registrado." : "Feedback salvo."); fechar(); await render();
+  };
+}
+
+/* ---------- minha equipe ---------- */
+async function telaEquipe(){
+  const {data, error} = await sb.rpc("minha_equipe"); if(error) throw error;
+  S.equipe = Array.isArray(data) ? data : [];
+  const dias = d => d ? Math.floor((Date.now() - new Date(d + "T12:00")) / 864e5) : null;
+  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span><span>Minha equipe</span></nav>'
+    + '<div class="mi-top"><div><h1>Minha equipe</h1><p>Quem responde a você. Registre feedbacks, acompanhe a ciência e passe tarefas.</p></div></div>' + PRIV.replace("Só você e o seu supervisor veem esta área", "Os feedbacks de cada pessoa só são vistos por ela e por você")
+    + (S.equipe.length ? '<div class="mi-eq">' + S.equipe.map(p => { const d = dias(p.ultimo_feedback);
+        return '<a class="mi-p" href="#equipe/' + encodeURIComponent(p.email) + '">' + P.avatar(p, 46) + '<span style="min-width:0"><b>' + esc(p.nome || p.email) + '</b><small>' + esc([p.cargo, P.nomeSetor(p.setor)].filter(Boolean).join(" · ")) + '</small>'
+          + '<span class="mi-m">' + (d == null ? '<span class="tag hoje">Sem feedback ainda</span>' : d > 60 ? '<span class="tag atr">Último feedback há ' + d + ' dias</span>' : '<span class="tag">Último feedback há ' + d + (d === 1 ? ' dia' : ' dias') + '</span>')
+          + (p.sem_ciencia ? '<span class="tag hoje">' + p.sem_ciencia + ' sem ciência</span>' : '') + (p.tarefas_atrasadas ? '<span class="tag atr">' + p.tarefas_atrasadas + ' tarefa(s) atrasada(s)</span>' : p.tarefas_abertas ? '<span class="tag">' + p.tarefas_abertas + ' tarefa(s) aberta(s)</span>' : '') + '</span></span></a>'; }).join("") + '</div>'
+      : '<div class="mi-vazio">Ninguém na sua equipe ainda.</div>');
+  document.title = "Minha equipe · CORA Wainer";
+}
+async function telaPessoa(email){
+  email = email.toLowerCase();
+  if(!S.equipe) { const {data} = await sb.rpc("minha_equipe"); S.equipe = Array.isArray(data) ? data : []; }
+  const p = S.equipe.find(x => x.email === email);
+  if(!p){ $("main").innerHTML = '<nav class="crumbs"><a href="#equipe">Minha equipe</a></nav><div class="mi-vazio">Esta pessoa não está na sua equipe.</div>'; return; }
+  await lerTarefas();
+  const [fbs, pf] = await Promise.all([lerFeedbacks(email), sb.from("fb_perfil").select("*").eq("pessoa", email).maybeSingle()]);
+  const tars = S.tarefas.filter(t => t.dono === email && t.criada_por === S.me);
+  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#equipe">Minha equipe</a><span>›</span><span>' + esc(p.nome || p.email) + '</span></nav>'
+    + '<div class="mi-top"><div style="display:flex;gap:12px;align-items:center">' + P.avatar(p, 54) + '<div><h1>' + esc(p.nome || p.email) + '</h1><p>' + esc([p.cargo, P.nomeSetor(p.setor)].filter(Boolean).join(" · ")) + '</p></div></div>'
+    + '<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-tarefa-para="' + esc(email) + '">+ Passar tarefa</button><button class="btn primary" type="button" data-fb-novo="' + esc(email) + '">+ Registrar feedback</button></span></div>' + PRIV.replace("Só você e o seu supervisor veem esta área", "Só " + esc((p.nome || "").split(" ")[0] || "a pessoa") + " e você veem esta área")
+    + '<section class="mi-card"><h2>' + P.icon("chat") + 'Feedbacks</h2>' + (fbs.length ? '<div class="mi-lista">' + fbs.map(cartaoFb).join("") + '</div>' : '<div class="mi-vazio">Nenhum feedback registrado ainda.</div>') + '</section>'
+    + '<section class="mi-card"><h2>' + P.icon("check") + 'Tarefas que você passou</h2>' + (tars.length ? '<div class="mi-lista">' + tars.map(t => linhaTarefa(t, true)).join("") + '</div>' : '<p class="em" style="margin:0">Nenhuma tarefa passada.</p>') + '</section>'
+    + '<section class="mi-card"><h2>' + P.icon("user") + 'Perfil profissional</h2>' + perfilHtml(pf.data, true) + '</section>';
+  $("f-pf").onsubmit = async e => {
+    e.preventDefault(); const F = e.target.elements, v = {pessoa: email};
+    ["data_entrada", "formacao", "metas", "pdi", "observacoes"].forEach(k => v[k] = F[k].value.trim() || null);
+    const {error} = await sb.from("fb_perfil").upsert(v); $("pf-msg").textContent = error ? "Não salvou: " + error.message : "Salvo.";
+  };
+  document.title = (p.nome || p.email) + " · Minha equipe · CORA Wainer";
+}
+
+/* ---------- cliques ---------- */
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-filtro],[data-nova],[data-tarefa],[data-fb],[data-fb-novo],[data-tarefa-para]"); if(!t) return;
+  if(t.dataset.filtro){ S.filtro = t.dataset.filtro; telaTarefas(); }
+  else if(t.hasAttribute("data-nova")) dlgTarefa(null);
+  else if(t.dataset.tarefa){ const x = S.tarefas.find(y => y.id === t.dataset.tarefa) || (await sb.from("minha_tarefas").select("*").eq("id", t.dataset.tarefa).maybeSingle()).data; if(x) dlgTarefa(x); }
+  else if(t.dataset.fb){ const r = rota(); history.replaceState(null, "", "#" + (r.aba === "equipe" && r.b ? "equipe/" + encodeURIComponent(r.b) : "feedbacks") + "/" + t.dataset.fb); abrirFeedback(t.dataset.fb); }
+  else if(t.dataset.fbNovo) dlgFeedback(t.dataset.fbNovo);
+  else if(t.dataset.tarefaPara) dlgTarefa(null, t.dataset.tarefaPara);
+});
+document.addEventListener("change", async e => {
+  const c = e.target.closest("[data-feita]"); if(!c) return;
+  const {error} = await sb.from("minha_tarefas").update({status: c.checked ? "Feita" : "A fazer"}).eq("id", c.dataset.feita);
+  if(error){ c.checked = !c.checked; toast("Não salvou: " + error.message); return; }
+  toast(c.checked ? "Tarefa concluída. ✓" : "Tarefa reaberta."); if(!$("dlg").open) render();
+});
+
+/* ---------- início ---------- */
+(async () => {
+  const {data: {session}} = await sb.auth.getSession();
+  if(!session){ location.replace("../?volta=" + encodeURIComponent("minha/" + location.hash)); return; }
+  try{ S.eu = await P.eu(); }catch(_){}
+  if(!S.eu || !S.eu.ativo){ P.shell({base: "../", eu: S.eu}); $("main").innerHTML = '<h1>Minha área</h1><div class="mi-vazio">Seu acesso ao CORA Wainer não está ativo.</div>'; return; }
+  S.me = String(S.eu.email || "").toLowerCase();
+  const [info, pes] = await Promise.all([sb.rpc("minha_area_info"), sb.rpc("portal_pessoas")]);
+  S.info = info.data || {}; S.pessoas = (pes.data || []).map(p => Object.assign(p, {email: String(p.email || "").toLowerCase()}));
+  try{ await render(); }catch(er){ $("main").innerHTML = '<h1>Minha área</h1><div class="mi-vazio">Não consegui carregar: ' + esc(er.message || er) + '</div>'; }
+  let tm = null; sb.channel("minha-tarefas").on("postgres_changes", {event: "*", schema: "public", table: "minha_tarefas"}, () => { clearTimeout(tm); tm = setTimeout(() => { if(!$("dlg").open) render(); }, 700); }).subscribe();
+})();
+</script>
+</body>
+</html>

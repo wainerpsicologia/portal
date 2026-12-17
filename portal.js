@@ -361,9 +361,15 @@ function navSetorHtml(o){
     h += '<div class="setor-t">' + icon("config") + 'Administração</div><a href="' + base + 'config/" aria-current="page">' + icon("config") + esc(CONFIG_PERM.nome) + '</a>' + subHtml();
     return h;
   }
+  if(o.setor === "minha"){ // Minha área: só da própria pessoa
+    const mi = o.minha || {}, item = (k, ic, nome) => '<a href="' + base + 'minha/#' + k + '"' + (o.pagina === "minha." + k ? ' aria-current="page"' : '') + '>' + icon(ic) + esc(nome) + '</a>';
+    return h + '<div class="setor-t">' + icon("user") + 'Minha área</div>' + item("tarefas", "check", "Minhas tarefas")
+      + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.equipe ? item("equipe", "users", "Minha equipe") : '')
+      + '<a href="' + base + 'arquivos/">' + icon("pasta") + 'Meus arquivos</a>';
+  }
   const s = SETORES.find(x => x.id === o.setor);
   if(!s){ // sem setor: lista os setores
-    h = '<a href="' + (base || "./") + '">' + icon("home") + 'Início</a>' + (o.eu && o.eu.ativo ? '<a href="' + base + 'arquivos/"' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>' : '') + '<div class="nav-t">Setores</div>';
+    h = '<a href="' + (base || "./") + '">' + icon("home") + 'Início</a>' + (o.eu && o.eu.ativo ? '<a href="' + base + 'minha/">' + icon("user") + 'Minha área</a><a href="' + base + 'arquivos/"' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>' : '') + '<div class="nav-t">Setores</div>';
     return h + setoresVisiveis(perms).map(x => '<a href="' + base + '#' + x.id + '">' + icon(x.id) + esc(x.nome) + '</a>').join("");
   }
   h += '<div class="setor-t">' + icon(s.id) + esc(s.nome) + '</div>' + visaoSeletorHtml(perms, s, base);
@@ -586,6 +592,7 @@ function itensFixos(){
     if(pags.length) l.push({g: "Setores", t: s.nome, sub: pags.length + (pags.length > 1 ? " páginas" : " página"), kw: s.desc, ic: s.id, href: base + "#" + s.id, so: true});
   });
   if(eu.ativo) l.push({g: "Páginas", t: "Política de uso interno", sub: "Regras de uso do CORA Wainer, LGPD, horário e regra da Clínica", kw: "politica lgpd privacidade regras uso silencio plantao clinica pacientes sigilo", ic: "note", href: base + "politica/"});
+  if(eu.ativo) l.push({g: "Páginas", t: "Minha área", sub: "Minhas tarefas, meus feedbacks e minha equipe", kw: "minha area tarefas tarefa feedback feedbacks equipe supervisor pdi metas 1:1 perfil profissional", ic: "user", href: base + "minha/"});
   if(eu.ativo) l.push({g: "Páginas", t: "Meus arquivos", sub: "Documentos, planilhas e apresentações no drive da Wainer", kw: "arquivos drive google docs planilha documento apresentação pasta upload enviar compartilhado", ic: "pasta", href: base + "arquivos/"});
   if(eu.ativo) l.push({g: "Páginas", t: "Chamados", sub: "Pedir ajustes e melhorias nos sistemas", kw: "chamado suporte pedido ajuste melhoria erro bug cora kanban", ic: "chat", href: base + "chamados/"});
   if(tem(perms, "config")) l.push({g: "Páginas", t: CONFIG_PERM.nome, sub: "Administração", kw: CONFIG_PERM.desc + " usuários grupos permissões documentação", ic: "config", href: base + "config/"});
@@ -750,6 +757,6 @@ window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLi
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612171240", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612171300", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();
