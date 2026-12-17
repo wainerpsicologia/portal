@@ -271,7 +271,8 @@ function tem(perms, key){
   if(!key.includes(".")) return perms.some(p => p.startsWith(key + "."));
   return false;
 }
-function setoresVisiveis(perms){ return SETORES.filter(s => tem(perms, s.id) && s.paginas.some(p => !p.oculta)); }
+/* só aparece o setor que tem alguma página para a pessoa (quem só publica avisos de um setor não ganha um setor vazio no menu) */
+function setoresVisiveis(perms){ return SETORES.filter(s => tem(perms, s.id) && paginasTodas(perms, s).length); }
 function paginasTodas(perms, setor){
   // "Manual e dúvidas" aparece para quem vê qualquer outra página do setor
   const outras = setor.paginas.filter(p => !p.oculta && !p.ajuda && !p.geral && tem(perms, p.perm || p.id));
