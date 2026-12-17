@@ -356,7 +356,11 @@ let SHELL = null;
 function navSetorHtml(o){
   const base = o.base || "", perms = (o.eu && o.eu.ativo && o.eu.permissoes) || [];
   const subHtml = it => { if(!(o.sub && o.sub.length)) return ''; let g = null; return '<div class="sub">' + o.sub.map(x => { let t = ''; if(x.grupo && x.grupo !== g){ g = x.grupo; t = '<div class="sub-t">' + esc(g) + '</div>'; } return t + '<a href="' + esc(x.href) + '"' + (x.atual ? ' aria-current="page"' : '') + '>' + (x.svg || (x.ic ? icon(x.ic) : '')) + esc(x.nome) + '</a>'; }).join("") + '</div>'; };
-  let h = '<a class="voltar" href="' + (o.voltarHref || base || "./") + '">' + icon("home") + 'Todos os setores</a>';
+  // Início, Minha área e Meus arquivos ficam sempre no topo do menu, em qualquer tela
+  const ativo = !!(o.eu && o.eu.ativo);
+  const fixos = '<a href="' + (base || "./") + '"' + (o.inicioAtual ? ' aria-current="page"' : '') + '>' + icon("home") + 'Início</a>'
+    + (ativo ? '<a href="' + base + 'minha/" data-pt-minha-nav' + (o.setor === "minha" ? ' aria-current="page"' : '') + '>' + icon("user") + 'Minha área</a><a href="' + base + 'arquivos/" data-pt-arq-nav' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>' : '');
+  let h = fixos + '<a class="voltar" href="' + (o.voltarHref || base || "./") + '">' + icon("grid") + 'Todos os setores</a>';
   if(o.admin){
     h += '<div class="setor-t">' + icon("config") + 'Administração</div><a href="' + base + 'config/" aria-current="page">' + icon("config") + esc(CONFIG_PERM.nome) + '</a>' + subHtml();
     return h;
@@ -364,12 +368,11 @@ function navSetorHtml(o){
   if(o.setor === "minha"){ // Minha área: só da própria pessoa
     const mi = o.minha || {}, item = (k, ic, nome) => '<a href="' + base + 'minha/#' + k + '"' + (o.pagina === "minha." + k ? ' aria-current="page"' : '') + '>' + icon(ic) + esc(nome) + '</a>';
     return h + '<div class="setor-t">' + icon("user") + 'Minha área</div>' + item("tarefas", "check", "Minhas tarefas")
-      + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.equipe ? item("equipe", "users", "Minha equipe") : '')
-      + '<a href="' + base + 'arquivos/">' + icon("pasta") + 'Meus arquivos</a>';
+      + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.equipe ? item("equipe", "users", "Minha equipe") : '');
   }
   const s = SETORES.find(x => x.id === o.setor);
   if(!s){ // sem setor: lista os setores
-    h = '<a href="' + (base || "./") + '">' + icon("home") + 'Início</a>' + (o.eu && o.eu.ativo ? '<a href="' + base + 'minha/">' + icon("user") + 'Minha área</a><a href="' + base + 'arquivos/"' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>' : '') + '<div class="nav-t">Setores</div>';
+    h = fixos + '<div class="nav-t">Setores</div>';
     return h + setoresVisiveis(perms).map(x => '<a href="' + base + '#' + x.id + '">' + icon(x.id) + esc(x.nome) + '</a>').join("");
   }
   h += '<div class="setor-t">' + icon(s.id) + esc(s.nome) + '</div>' + visaoSeletorHtml(perms, s, base);
@@ -466,7 +469,7 @@ function shell(o){
   side.innerHTML = '<a class="marca" href="' + base + '"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>CORA</b></span></a>'
     + '<a class="me" href="' + base + '" title="Ir para o meu início">' + avatar(eu, 42) + '<span class="t"><b>' + esc(eu.nome || eu.email || "Meu início") + '</b><small>' + esc([eu.cargo, nomeSetor(eu.setor)].filter(Boolean).join(" · ") || eu.email || "") + '</small></span></a>'
     + '<nav class="nav" id="shell-nav">' + navSetorHtml(o) + '</nav>'
-    + '<div class="nav pe">' + instalarBotao() + (eu.ativo ? '<a href="' + base + 'arquivos/"' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>' : '') + (eu.ativo ? '<a href="' + base + 'chamados/"' + (o.pagina === "chamados" ? ' aria-current="page"' : '') + '>' + icon("chat") + 'Chamados</a>' : '') + (tem((eu.ativo && eu.permissoes) || [], "config") && !o.admin ? '<a href="' + base + 'config/">' + icon("config") + 'Configurações gerais</a>' : '') + '<button type="button" id="shell-sair">' + icon("out") + 'Sair</button></div>';
+    + '<div class="nav pe">' + instalarBotao() + (eu.ativo ? '<a href="' + base + 'chamados/"' + (o.pagina === "chamados" ? ' aria-current="page"' : '') + '>' + icon("chat") + 'Chamados</a>' : '') + (tem((eu.ativo && eu.permissoes) || [], "config") && !o.admin ? '<a href="' + base + 'config/">' + icon("config") + 'Configurações gerais</a>' : '') + '<button type="button" id="shell-sair">' + icon("out") + 'Sair</button></div>';
   const wrap = document.createElement("div"); wrap.className = "shell"; wrap.append(side, cont);
   document.body.prepend(wrap);
   document.getElementById("shell-sair").onclick = async () => { await sb.auth.signOut(); location.href = base || "./"; };
