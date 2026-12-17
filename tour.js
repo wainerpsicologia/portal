@@ -75,7 +75,7 @@ const TELAS = {
       {pag: "cora/#ped-gravacoes", sel: ".pd-agbar", tempo: 6000, t: "Agenda de gravações", d: "A semana do estúdio. Presenciais em verde, remotas em roxo; choque de horário aparece em vermelho. Cada gravação marcada aqui vai sozinha para o **Google Agenda do estúdio**."},
       {pag: "cora/#ped-gravacoes", sel: ".pd-agbar .btn.primary", opc: 1, tempo: 3000, acao: "Abrir Marcar gravação", t: "Marcar uma gravação", d: "Escolha o projeto, o dia e o horário (Manhã, Tarde ou Integral). Dá para marcar vários dias de uma vez. Para mudar a data, use **Reagendar**: a antiga fica no histórico."}]],
     ["educacional.calendario", "Calendário", "Aulas, lives, avaliações e práticas de todas as turmas, dia a dia."],
-    ["educacional.acompanhamento", "Engajamento e certificação", "Engajamento no Moodle e quem já pode certificar."],
+    ["educacional.acompanhamento", "Engajamento e certificação", "Abre em **Quem chamar**: a fila do Relacionamento, com os alunos que precisam de contato (os urgentes primeiro), o motivo de cada um, WhatsApp, ligação e e-mail e o registro de cada contato. Nas outras abas: engajamento no Moodle, certificação e documentação."],
     ["educacional.relatorios_listas", "Pesquisar e exportar", "Monte listas da base de dados do jeito que precisar e baixe em planilha.", [
       {sel: "#main .rl-sug, main .rl-sug", opc: 1, tempo: 2500, t: "Sugestões prontas", d: "Listas que a equipe mais usa, já montadas. Clique para abrir e mude o que quiser: filtros, colunas e ordem."},
       {sel: "#main .rl-fontes, main .rl-fontes", opc: 1, t: "Comece do zero", d: "Ou escolha a **base** (alunos, matrículas, títulos, pacientes…), filtre por qualquer coluna, escolha as colunas e **baixe em planilha**."},

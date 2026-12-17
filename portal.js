@@ -118,8 +118,8 @@ const SETORES = [
     {id:"educacional.gravacoes_editar", nome:"Marcar e editar gravações", oculta:true, desc:"Agenda de gravações: marcar, reagendar, confirmar e cancelar gravações (vão para o Google Agenda do estúdio)."},
     {id:"educacional.calendario", nome:"Calendário", grupo:"Gestão", href:"cora/#calendario", icon:"cal",
      desc:"Aulas, lives, avaliações e práticas de todas as turmas por dia, com suporte, plantão, checklist de preparo e conflitos de agenda."},
-    {id:"educacional.acompanhamento", nome:"Engajamento e certificação", grupo:"Gestão", href:"cora/#engajamento", icon:"chart",
-     desc:"Engajamento no Moodle, quem já pode certificar e documentação das turmas."},
+    {id:"educacional.acompanhamento", nome:"Engajamento e certificação", grupo:"Gestão", href:"cora/#relacionamento", icon:"chart",
+     desc:"Quem o Relacionamento precisa chamar, engajamento no Moodle, quem já pode certificar e documentação das turmas."},
     {id:"educacional.secretaria", nome:"Secretaria", grupo:"Gestão", href:"cora/#docs-secretaria", icon:"note",
      desc:"Documentação dos alunos, e-mails do educacional e documentos legais do ZapSign."},
     {id:"educacional.relatorios_listas", geral:true, nome:"Pesquisar e exportar", grupo:"Gestão", href:"relatorios/#educacional", icon:"busca",
@@ -760,6 +760,6 @@ window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLi
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612171300", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612171330", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();
