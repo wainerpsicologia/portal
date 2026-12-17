@@ -129,3 +129,7 @@ grant execute on function chamado_gerente(text), chamado_pode_ver(text, text), c
 -- Patrick e a Diretoria continuam vendo e respondendo, só não recebem o aviso. (chamado_abrir foi refeito com esse filtro.)
 alter table dp_membros add column if not exists recebe_chamados boolean not null default false;
 update dp_membros set recebe_chamados = (email = 'maria.dias@wainerpsicologia.com.br');
+
+-- 17/12/2026 (22:20): DP com área própria. Prazos por urgência separados por área.
+-- chamado_prazos(area, prioridade) é a chave; chamado_prazo_calc(area, prioridade, base); chamado_prazos_salvar(p_area, p)
+-- exige gerir aquela área (chamado_gerente) e recalcula só os chamados dela. Migração: chamados_dp_area_propria.

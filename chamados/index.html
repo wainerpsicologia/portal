@@ -102,7 +102,7 @@ dialog.ch-dlg{width:min(760px,96vw)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612172300"></script>
+<script src="../portal.js?v=202612172320"></script>
 <script>
 "use strict";
 /* Chamados: qualquer pessoa do CORA Wainer abre chamados e acompanha os seus; quem tem a permissão
@@ -117,6 +117,9 @@ const SISTEMAS = ["CORA","CORA Wainer","Pipedrive","Moodle","Site","BotConversa"
 /* Departamento Pessoal também recebe chamados (área "dp"): só quem abriu, o DP e a Diretoria veem (regra no banco, chamados_dp.sql) */
 const AREAS = [["sistemas", "Sistemas", "ajustes, erros e melhorias nos sistemas"], ["dp", "Departamento Pessoal", "férias, ponto, holerite, benefícios e documentos"]];
 const ASSUNTOS_DP = ["Férias", "Ponto e banco de horas", "Holerite e pagamento", "Benefícios", "Documentos e declarações", "Admissão e desligamento", "Outro"];
+/* Cada área tem a sua tela: chamados/?area=dp é a área do Departamento Pessoal (só chamados do DP);
+   chamados/ é a dos Sistemas (quem gere vê o kanban de sistemas; os outros veem só os próprios chamados). */
+const CTX = (new URLSearchParams(location.search).get("area") === "dp" || location.hash === "#area-dp") ? "dp" : "sistemas";
 const nomeArea = a => (AREAS.find(x => x[0] === (a || "sistemas")) || AREAS[0])[1];
 const gere = c => !!(S.areas && S.areas[(c && c.area) || "sistemas"]);
 const PESO = {Urgente: 0, Alta: 1, "Média": 2, Baixa: 3};
@@ -151,7 +154,9 @@ const nrm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowe
 async function carregar(){
   const {data, error} = await sb.from("chamados").select("*").order("ordem", {ascending: true});
   if(error) throw error;
-  S.lista = data || [];
+  const eu = String((S.eu && S.eu.email) || "").toLowerCase(), meu = c => String(c.solicitante || "").toLowerCase() === eu;
+  // nada se mistura: a área do DP só tem chamados do DP; a dos Sistemas, só os de sistemas (mais os próprios de quem não gere)
+  S.lista = (data || []).filter(c => S.ctx === "dp" ? c.area === "dp" : (S.gestor ? (c.area || "sistemas") === "sistemas" : meu(c)));
 }
 function filtrados(){
   const q = nrm(S.q).trim(), lim = Date.now() - 14 * 864e5;
@@ -172,12 +177,17 @@ function pintar(){
   const urg = abertos.filter(c => c.prioridade === "Urgente").length, atr = abertos.filter(c => c.prazo && c.prazo < hojeIso()).length;
   const semana = S.lista.filter(c => c.status === "Concluído" && c.concluido_em && Date.now() - new Date(c.concluido_em).getTime() < 7 * 864e5).length;
   const solics = [...new Set(S.lista.map(c => c.solicitante.toLowerCase()))].sort((a, b) => pessoa(a).nome.localeCompare(pessoa(b).nome));
-  let h = '<div class="ch-top"><div><h1>' + (S.gestor ? "Chamados" : "Meus chamados") + '</h1><p>' + (S.gestor ? "Pedidos " + (S.areas.sistemas && S.areas.dp ? "aos Sistemas e ao Departamento Pessoal" : S.areas.dp ? "ao Departamento Pessoal" : "de ajuste e melhoria") + " de toda a equipe. Arraste os cartões entre as colunas para mudar o status." : "Peça ajustes nos sistemas ou fale com o Departamento Pessoal, e acompanhe cada pedido por aqui.") + '</p></div>' + (S.gestor ? '<button type="button" class="btn" data-prazos>Prazos por urgência</button>' : '') + '<button type="button" class="btn primary" data-novo>' + IC.mais.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px;margin-right:6px"') + 'Abrir chamado</button></div>';
+  const titulo = S.ctx === "dp" ? "Chamados do DP" : S.gestor ? "Chamados" : "Meus chamados";
+  const sub = S.ctx === "dp" ? "Pedidos da equipe ao Departamento Pessoal. Só quem abriu, o DP e a Diretoria veem. Arraste os cartões entre as colunas para mudar o status."
+    : S.gestor ? "Pedidos de ajuste e melhoria nos sistemas, de toda a equipe. Arraste os cartões entre as colunas para mudar o status."
+    : "Peça ajustes nos sistemas ou fale com o Departamento Pessoal, e acompanhe cada pedido seu por aqui.";
+  const troca = S.ctx === "dp" ? '<a class="btn" href="./">Meus chamados</a>' : (S.areas.dp ? '<a class="btn" href="?area=dp">Chamados do DP</a>' : '');
+  let h = '<div class="ch-top"><div><h1>' + titulo + '</h1><p>' + sub + '</p></div>' + troca + (S.gestor ? '<button type="button" class="btn" data-prazos>Prazos por urgência</button>' : '') + '<button type="button" class="btn primary" data-novo>' + IC.mais.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px;margin-right:6px"') + 'Abrir chamado</button></div>';
   h += '<div class="ch-kpis"><span><b>' + abertos.length + '</b>em aberto</span>' + (urg ? '<span style="color:var(--critico-texto)"><b style="color:var(--critico-texto)">' + urg + '</b>urgente' + (urg > 1 ? 's' : '') + '</span>' : '') + (atr ? '<span style="color:var(--critico-texto)"><b style="color:var(--critico-texto)">' + atr + '</b>fora do prazo</span>' : '') + '<span><b>' + semana + '</b>concluído' + (semana === 1 ? '' : 's') + ' nos últimos 7 dias</span></div>';
   h += '<div class="ch-bar"><input type="search" id="f-q" placeholder="Buscar por número, título, texto ou pessoa" value="' + esc(S.q) + '" aria-label="Buscar chamados">'
-    + ((S.areas.sistemas && S.areas.dp) || S.lista.some(c => c.area === "dp") ? '<select id="f-area" aria-label="Área"><option value="">Sistemas e DP</option>' + AREAS.map(([k, n]) => '<option value="' + k + '"' + (S.area === k ? ' selected' : '') + '>' + n + '</option>').join("") + '</select>' : '')
+    + (S.ctx !== "dp" && S.lista.some(c => c.area === "dp") && S.lista.some(c => c.area !== "dp") ? '<select id="f-area" aria-label="Área"><option value="">Sistemas e DP</option>' + AREAS.map(([k, n]) => '<option value="' + k + '"' + (S.area === k ? ' selected' : '') + '>' + n + '</option>').join("") + '</select>' : '')
     + '<select id="f-prio" aria-label="Prioridade"><option value="">Todas as prioridades</option>' + PRIOS.map(([p]) => '<option' + (S.prio === p ? ' selected' : '') + '>' + p + '</option>').join("") + '</select>'
-    + '<select id="f-sis" aria-label="Sistema"><option value="">Todos os sistemas</option>' + SISTEMAS.map(s => '<option' + (S.sistema === s ? ' selected' : '') + '>' + esc(s) + '</option>').join("") + '</select>'
+    + '<select id="f-sis" aria-label="Sistema"><option value="">' + (S.ctx === "dp" ? "Todos os assuntos" : "Todos os sistemas") + '</option>' + (S.ctx === "dp" ? ASSUNTOS_DP : SISTEMAS).map(s => '<option' + (S.sistema === s ? ' selected' : '') + '>' + esc(s) + '</option>').join("") + '</select>'
     + (S.gestor ? '<select id="f-quem" aria-label="Pessoa"><option value="">Todas as pessoas</option>' + solics.map(e => '<option value="' + esc(e) + '"' + (S.quem === e ? ' selected' : '') + '>' + esc(pessoa(e).nome) + '</option>').join("") + '</select>' : '')
     + '<label><input type="checkbox" id="f-velhos"' + (S.velhos ? ' checked' : '') + '> Mostrar concluídos antigos</label>'
     + '<span style="display:inline-flex;gap:6px"><button type="button" class="chip" data-modo="kanban" aria-pressed="' + (S.modo === "kanban") + '">Kanban</button><button type="button" class="chip" data-modo="lista" aria-pressed="' + (S.modo === "lista") + '">Lista</button></span></div>';
@@ -247,7 +257,12 @@ async function mover(id, status, ordem){
 /* ---------- ver um chamado ---------- */
 async function abrirChamado(id){
   const c = S.lista.find(x => x.id === +id);
-  if(!c){ alert("Chamado #" + id + " não encontrado (ou você não tem acesso a ele)."); return; }
+  if(!c){
+    // o chamado é da outra área (ex.: aviso de chamado do DP aberto na tela dos Sistemas): leva para a tela certa
+    const {data: o} = await sb.from("chamados").select("id,area").eq("id", +id).maybeSingle();
+    if(o && (o.area === "dp") !== (S.ctx === "dp") && (o.area !== "dp" || S.areas.dp)){ location.replace((o.area === "dp" ? "./?area=dp" : "./") + "#" + o.id); return; }
+    alert("Chamado #" + id + " não encontrado (ou você não tem acesso a ele)."); return;
+  }
   if(location.hash !== "#" + c.id) history.replaceState(null, "", "#" + c.id);
   const sol = pessoa(c.solicitante);
   let h = '<div class="hd"><div><div class="meta"><span>#' + c.id + '</span><span class="st ' + esc(c.status) + '">' + esc(c.status) + '</span><span class="pr ' + esc(c.prioridade) + '">' + esc(c.prioridade) + '</span><span>' + (c.area === "dp" ? 'Departamento Pessoal · ' : '') + esc(c.sistema) + '</span></div><h2>' + esc(c.titulo) + '</h2></div><button type="button" class="x" data-fechar aria-label="Fechar">×</button></div>'
@@ -306,14 +321,14 @@ async function abrirConversa(id){
 
 /* ---------- prazos por urgência (quem gere os chamados) ---------- */
 function formPrazos(){
-  $("novo").innerHTML = '<div class="hd"><h2>Prazos por urgência</h2><button type="button" class="x" data-fechar aria-label="Fechar">×</button></div>'
+  $("novo").innerHTML = '<div class="hd"><h2>Prazos por urgência' + (S.ctx === "dp" ? ' · DP' : ' · Sistemas') + '</h2><button type="button" class="x" data-fechar aria-label="Fechar">×</button></div>'
     + '<p style="margin:0;font-size:14px;color:var(--muted)">Dias úteis (segunda a sexta) para concluir o chamado, contados da abertura. O prazo aparece no cartão, vira o prazo da tarefa do responsável e, nos chamados de Sistemas, vai para o Google Agenda de sistemas@. Ao salvar, os chamados abertos sem prazo à mão são recalculados.</p>'
     + '<div class="prz">' + PRIOS.map(([p, d]) => '<label>' + p + ' · ' + esc(d) + '<input type="number" min="0" max="120" step="1" id="pz-' + p + '" value="' + (S.prazos[p] ?? 7) + '"></label>').join("") + '</div>'
     + '<div class="acoes"><span class="ch-msg" id="pz-msg"></span><span class="dir"><button type="button" class="btn" data-fechar>Cancelar</button><button type="button" class="btn primary" id="pz-ok">Salvar prazos</button></span></div>';
   $("dlg-novo").showModal();
   $("pz-ok").onclick = async () => {
     const v = {}; PRIOS.forEach(([p]) => v[p] = Math.max(0, Math.min(120, parseInt($("pz-" + p).value, 10) || 0)));
-    const {error} = await sb.rpc("chamado_prazos_salvar", {p: v});
+    const {error} = await sb.rpc("chamado_prazos_salvar", {p_area: S.ctx, p: v});
     if(error){ $("pz-msg").textContent = error.message; return; }
     S.prazos = v; $("dlg-novo").close(); await carregar(); pintar();
   };
@@ -323,7 +338,7 @@ function formPrazos(){
 function formNovo(){
   $("novo").innerHTML = '<div class="hd"><h2>Abrir chamado</h2><button type="button" class="x" data-fechar aria-label="Fechar">×</button></div>'
     + '<label class="f">Título<input type="text" id="n-titulo" maxlength="140" placeholder="Ex.: Relatório de acompanhamento não traz a FTE" required></label>'
-    + '<div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)">Para quem é?<div class="prios">' + AREAS.map(([k, n, d]) => '<label><input type="radio" name="n-area" value="' + k + '"' + (k === (S.novoArea || "sistemas") ? ' checked' : '') + '><span><b>' + n + '</b>' + esc(d) + (k === "dp" ? '<small style="display:block;font-weight:600;opacity:.8">Só você, o DP e a Diretoria veem.</small>' : '') + '</span></label>').join("") + '</div></div>'
+    + '<div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)">Para quem é?<div class="prios">' + AREAS.map(([k, n, d]) => '<label><input type="radio" name="n-area" value="' + k + '"' + (k === (S.novoArea || S.ctx || "sistemas") ? ' checked' : '') + '><span><b>' + n + '</b>' + esc(d) + (k === "dp" ? '<small style="display:block;font-weight:600;opacity:.8">Só você, o DP e a Diretoria veem.</small>' : '') + '</span></label>').join("") + '</div></div>'
     + '<label class="f"><span id="n-sis-l">Em qual sistema?</span><select id="n-sis"></select></label>'
     + '<div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)">Prioridade<div class="prios">' + PRIOS.map(([p, d]) => '<label><input type="radio" name="n-prio" value="' + p + '"' + (p === "Média" ? ' checked' : '') + '><span><b>' + p + '</b>' + esc(d) + '<small style="display:block;font-weight:600;opacity:.8">Prazo: ' + prazoTxt(S.prazos[p] ?? 7) + ' (até ' + dBr(diasUteis(S.prazos[p] ?? 7)) + ')</small></span></label>').join("") + '</div></div>'
     + '<label class="f">O que você precisa?<textarea id="n-desc" placeholder="Conte o que aconteceu ou o que gostaria que mudasse. Se for um erro, diga onde estava e o que esperava ver." required></textarea></label>'
@@ -388,22 +403,26 @@ window.addEventListener("hashchange", () => { const m = location.hash.match(/^#(
   if(!session){ location.replace("../?volta=" + encodeURIComponent("chamados/")); return; }
   let eu = null; try{ eu = await P.eu(); }catch(_){}
   S.eu = eu;
-  P.shell({base: "../", eu, pagina: "chamados"});
   try{
-    const [g, pes, pz] = await Promise.all([sb.rpc("chamado_areas"), sb.rpc("portal_pessoas"), sb.from("chamado_prazos").select("prioridade,dias_uteis")]);
+    const [g, pes] = await Promise.all([sb.rpc("chamado_areas"), sb.rpc("portal_pessoas")]);
+    S.areas = Object.assign({sistemas: false, dp: false}, g.data || {});
+    // a área do DP só abre para quem gere os chamados do DP; os outros caem nos próprios chamados
+    S.ctx = CTX === "dp" && S.areas.dp ? "dp" : "sistemas";
+    S.gestor = !!S.areas[S.ctx];
+    if(S.ctx === "dp") P.shell({base: "../", eu, setor: "dp", pagina: "dp.chamados"}); else P.shell({base: "../", eu, pagina: "chamados"});
+    if(S.ctx === "dp") document.title = "Chamados do DP · CORA Wainer";
+    const pz = await sb.from("chamado_prazos").select("prioridade,dias_uteis").eq("area", S.ctx);
     (pz.data || []).forEach(x => S.prazos[x.prioridade] = x.dias_uteis);
-    S.areas = Object.assign({sistemas: false, dp: false}, g.data || {}); S.gestor = S.areas.sistemas || S.areas.dp;
     S.pessoas = (pes.data || []).map(p => Object.assign(p, {email: (p.email || "").toLowerCase()})).sort((a, b) => String(a.nome || a.email).localeCompare(String(b.nome || b.email)));
     await carregar(); pintar();
     const m = location.hash.match(/^#(\d+)$/); if(m) abrirChamado(m[1]);
-    if(location.hash === "#area-dp"){ S.area = "dp"; pintar(); }
-    if(/^#novo(-dp)?$/.test(location.hash)){ S.novoArea = location.hash === "#novo-dp" ? "dp" : "sistemas"; formNovo(); }
+    if(/^#novo(-dp)?$/.test(location.hash)){ S.novoArea = location.hash === "#novo-dp" ? "dp" : S.ctx; formNovo(); }
     // atualiza sozinho quando alguém abre ou mexe em um chamado
     let t = null;
     sb.channel("chamados").on("postgres_changes", {event: "*", schema: "public", table: "chamados"}, () => {
       clearTimeout(t); t = setTimeout(async () => { if(S.arrastando != null) return; await carregar(); if(!document.querySelector("dialog[open]")) pintar(); }, 600);
     }).subscribe();
-  }catch(e){ $("main").innerHTML = '<h1>Chamados</h1><div class="empty">Não consegui carregar os chamados: ' + esc(e.message || e) + '</div>'; }
+  }catch(e){ if(!$("main")) P.shell({base: "../", eu, pagina: "chamados"}); $("main").innerHTML = '<h1>Chamados</h1><div class="empty">Não consegui carregar os chamados: ' + esc(e.message || e) + '</div>'; }
 })();
 </script>
 </body>
