@@ -259,7 +259,46 @@ function rotulo(key){
 async function eu(){
   const {data, error} = await sb.rpc("portal_eu");
   if(error) throw error;
+  if(data && data.trocar_senha) setTimeout(() => trocarSenhaObrigatoria(data), 0);
   return data;
+}
+/* Primeiro acesso: quem entrou com senha provisória precisa criar a própria senha antes de usar o portal. */
+function trocarSenhaObrigatoria(u){
+  if(document.getElementById("pt-senha")) return;
+  const st = document.createElement("style");
+  st.textContent = "#pt-senha{position:fixed;inset:0;z-index:10000;background:rgba(7,63,62,.72);display:grid;place-items:center;padding:16px;font-family:inherit}"
+    + "#pt-senha .c{background:var(--surface,#fffdf8);color:var(--ink,#073f3e);border-radius:20px;max-width:430px;width:100%;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.35)}"
+    + "#pt-senha h2{margin:0 0 6px;font-size:22px}#pt-senha p{margin:0 0 14px;color:var(--muted,#4f6b66);font-size:14.5px;line-height:1.5}"
+    + "#pt-senha label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:14px;margin-bottom:12px}"
+    + "#pt-senha input{border:1px solid var(--line-strong,#cfc5b2);background:var(--surface,#fff);color:inherit;border-radius:12px;padding:11px 12px;font:inherit;font-size:16px}"
+    + "#pt-senha .r{font-size:13px;font-weight:700;min-height:18px;margin:0 0 10px}#pt-senha .r.e{color:var(--rose,#b5523f)}"
+    + "#pt-senha button{width:100%;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:800;font-size:15.5px;background:var(--accent,#21776a);color:#fff;cursor:pointer}"
+    + "#pt-senha .ok{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}#pt-senha .ok span{font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--grey-soft,#ece6da);color:var(--muted,#4f6b66)}#pt-senha .ok span.v{background:var(--teal-soft,#e6f3da);color:var(--teal,#3f7f2a)}";
+  document.head.appendChild(st);
+  const d = document.createElement("div"); d.id = "pt-senha"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true");
+  d.innerHTML = '<form class="c" novalidate><h2>Boas-vindas, ' + esc(primeiroNome(u)) + '! 💚</h2><p>Antes de começar, crie a <b>sua própria senha</b>. A senha que veio no e-mail era só provisória.</p>'
+    + '<label>Nova senha<input type="password" name="s1" autocomplete="new-password" required minlength="8"></label>'
+    + '<div class="ok"><span data-r="8">8 ou mais caracteres</span><span data-r="n">um número</span><span data-r="l">uma letra</span></div>'
+    + '<label>Repita a nova senha<input type="password" name="s2" autocomplete="new-password" required></label>'
+    + '<div class="r" aria-live="polite"></div><button type="submit">Salvar e entrar no portal</button></form>';
+  document.body.appendChild(d);
+  const f = d.querySelector("form"), msg = d.querySelector(".r");
+  const regras = v => ({"8": v.length >= 8, n: /\d/.test(v), l: /[a-zA-ZÀ-ÿ]/.test(v)});
+  f.s1.oninput = () => { const r = regras(f.s1.value); d.querySelectorAll("[data-r]").forEach(x => x.classList.toggle("v", r[x.dataset.r])); };
+  setTimeout(() => f.s1.focus(), 50);
+  f.onsubmit = async e => {
+    e.preventDefault(); msg.className = "r"; msg.textContent = "";
+    const s1 = f.s1.value, s2 = f.s2.value, r = regras(s1);
+    if(!(r["8"] && r.n && r.l)){ msg.className = "r e"; msg.textContent = "A senha precisa ter 8 ou mais caracteres, com letras e números."; return; }
+    if(s1 !== s2){ msg.className = "r e"; msg.textContent = "As duas senhas estão diferentes."; return; }
+    if(/^wainer-/i.test(s1)){ msg.className = "r e"; msg.textContent = "Escolha uma senha diferente da provisória."; return; }
+    const b = f.querySelector("button"); b.disabled = true; b.textContent = "Salvando…";
+    const {error} = await sb.auth.updateUser({password: s1});
+    if(error){ b.disabled = false; b.textContent = "Salvar e entrar no portal"; msg.className = "r e"; msg.textContent = /same|different/i.test(error.message) ? "Escolha uma senha diferente da provisória." : "Não salvou: " + error.message; return; }
+    await sb.rpc("portal_senha_trocada");
+    msg.textContent = "Senha criada! Abrindo o portal…";
+    setTimeout(() => { d.remove(); st.remove(); }, 600);
+  };
 }
 async function admin(body){
   const {data, error} = await sb.functions.invoke("portal-admin", {body});
@@ -702,6 +741,6 @@ window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLi
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612161930", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612171040", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();

@@ -154,9 +154,9 @@ label.chk input{width:18px;height:18px;margin:0;flex:none}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612152300"></script>
-<script src="../portal.js?v=202612161945"></script>
-<script src="emails.js?v=202612161440"></script>
-<script src="docs.js?v=202612171000"></script>
+<script src="../portal.js?v=202612171040"></script>
+<script src="emails.js?v=202612171040"></script>
+<script src="docs.js?v=202612171040"></script>
 <script>
 (function(){
 "use strict";
@@ -203,7 +203,7 @@ document.addEventListener("change", e => {
 /* ---------- dados ---------- */
 async function carregar(){
   const [u, g] = await Promise.all([
-    sb.from("portal_usuarios").select("email,nome,grupo,permissoes_extras,ativo,criado_em,setor,cargo,foto_url,plantao").order("nome", {nullsFirst:false}),
+    sb.from("portal_usuarios").select("email,nome,grupo,permissoes_extras,ativo,criado_em,setor,cargo,foto_url,plantao,trocar_senha").order("nome", {nullsFirst:false}),
     sb.from("portal_grupos").select("id,nome,descricao,permissoes").order("nome")
   ]);
   if(u.error) throw u.error; if(g.error) throw g.error;
@@ -260,7 +260,7 @@ function render(){
         + '<div class="em">'+esc(u.cargo || "")+(u.cargo ? ' · ' : '')+esc(u.email)+'</div></div>'
         + '<div class="uchips"><span class="pill" title="Grupo de permissão">'+esc(grupoNome(u.grupo))+'</span>'+(extras.length ? '<span class="pill mut" title="'+esc(extras.map(k => P.rotulo(k)).join(", "))+'">+'+extras.length+' permiss'+(extras.length > 1 ? 'ões' : 'ão')+' extra</span>' : '')+'</div>'
         + '<div class="uacc'+(acesso === "Sem login criado" ? ' a' : '')+'">'+esc(acesso)+'</div>'
-        + '<div class="acts"><button class="btn sm" type="button" data-a="editar" data-e="'+esc(u.email)+'">Editar</button>'
+        + '<div class="acts">' + (u.ativo === false ? '' : '<button class="btn sm" type="button" data-a="primeiro" data-e="'+esc(u.email)+'" title="Manda o e-mail de primeiro acesso com uma senha provisória">'+(u.trocar_senha === false ? 'Reenviar acesso' : 'Enviar primeiro acesso')+'</button>') + '<button class="btn sm" type="button" data-a="editar" data-e="'+esc(u.email)+'">Editar</button>'
         + '<details class="umais"><summary class="btn sm" aria-label="Mais ações">⋯</summary><div><button type="button" data-a="senha" data-e="'+esc(u.email)+'">Definir nova senha</button>'
         + (eu ? '' : '<button type="button" class="danger" data-a="remover" data-e="'+esc(u.email)+'">Remover usuário</button>')+'</div></details></div></article>';
     }).join("") + '</div></section>').join("") || '<p class="em" style="margin-top:12px">Ninguém encontrado com esses filtros.</p>';
@@ -533,6 +533,20 @@ function dlgSenha(email){
     async f => { await P.admin({acao:"senha", email, senha:f.elements.senha.value}); await carregar(); render(); toast("Senha definida. Envie para a pessoa."); });
   $("b-gerar").onclick = () => { $("dlg-form").elements.senha.value = senhaAleatoria(); };
 }
+function dlgPrimeiro(email){
+  const u = st.usuarios.find(x => x.email === email) || {email};
+  abrir('<h2>Enviar o primeiro acesso?</h2><p class="hint">'+esc(u.nome || email)+' recebe em <b>'+esc(email)+'</b> um e-mail do <b>Portal Wainer Psicologia</b> com uma <b>senha provisória</b> e o link do portal. No primeiro login, o portal obriga a criar uma senha nova.</p>'
+    + (u.trocar_senha === false ? '<p class="hint" style="color:var(--amber)">Essa pessoa já criou a própria senha. Reenviar troca a senha dela pela provisória.</p>' : '')
+    + '<div class="dmsg"></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Enviar e-mail</button></div>',
+    async () => {
+      const r = await P.admin({acao:"primeiro_acesso", email});
+      await carregar(); render();
+      if(r && r.status === "enviado") toast("E-mail de primeiro acesso enviado para " + email + ".");
+      else if(r && r.configurado === false) toast("E-mail na fila: ele sai assim que a chave do Google estiver configurada.");
+      else if(r && r.status === "erro") toast("O Gmail recusou o envio: " + (r.erro || "erro desconhecido"));
+      else toast("E-mail na fila: sai em até 5 minutos.");
+    });
+}
 function dlgRemover(email){
   abrir('<h2>Remover usuário?</h2><p class="hint">'+esc(email)+' perde o login e sai da lista. Para só bloquear temporariamente, use Editar e desmarque "Acesso ativo".</p>'
     + '<div class="dmsg"></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit" style="background:var(--rose);border-color:var(--rose)">Remover</button></div>',
@@ -559,7 +573,7 @@ document.addEventListener("click", async e => {
   const fs = e.target.closest("[data-fstatus]"); if(fs){ st.fStatus = st.fStatus === fs.dataset.fstatus ? "" : fs.dataset.fstatus; render(); return; }
   if(!e.target.closest(".umais")) document.querySelectorAll(".umais[open]").forEach(d => d.removeAttribute("open"));
   const b = e.target.closest("[data-aba],[data-a]"); if(!b || b.closest("dialog")) return;
-  if(b.dataset.aba){ st.aba = b.dataset.aba; history.replaceState(null, "", st.aba === "grupos" ? "#grupos" : st.aba === "docs" ? "#docs" : st.aba === "chats" ? "#chats" : st.aba === "emails" ? "#emails" : "#"); render(); return; }
+  if(b.dataset.aba){ st.aba = b.dataset.aba; history.replaceState(null, "", st.aba === "grupos" ? "#grupos" : st.aba === "docs" ? "#docs" : st.aba === "chats" ? "#chats" : st.aba === "emails" ? "#emails" : st.aba === "silencio" ? "#silencio" : "#"); render(); return; }
   const a = b.dataset.a, em = b.dataset.e, gid = b.dataset.g;
   if(a === "exportar-doc"){ dlgExportar(); return; }
   if(a === "limpar-filtros"){ st.q = ""; st.fSetor = ""; st.fGrupo = ""; st.fStatus = ""; render(); return; }
@@ -567,6 +581,7 @@ document.addEventListener("click", async e => {
   if(a === "novo-usuario") dlgNovoUsuario();
   if(a === "editar") dlgEditar(em);
   if(a === "senha") dlgSenha(em);
+  if(a === "primeiro") dlgPrimeiro(em);
   if(a === "remover") dlgRemover(em);
   if(a === "novo-grupo") dlgNovoGrupo();
   if(a === "salvar-grupo"){

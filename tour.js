@@ -377,9 +377,9 @@ function boasVindas(){
 `; document.head.appendChild(st); }
   const nome = EU && P.primeiroNome ? P.primeiroNome(EU) : "";
   const d = document.createElement("div"); d.className = "ptbv"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "ptbv-t");
-  d.innerHTML = '<div class="ptbv-c"><div class="ptbv-h"><span class="ptbv-m">' + (P.MARCA_SVG || "") + 'CORA Wainer</span>'
+  d.innerHTML = '<div class="ptbv-c"><div class="ptbv-h"><span class="ptbv-m">' + (P.MARCA_SVG || "") + 'Portal Wainer Psicologia</span>'
     + '<h2 id="ptbv-t">Que alegria ter você aqui' + (nome ? ', ' + esc(nome) : '') + '! 💚</h2>'
-    + '<p>Boas-vindas ao CORA Wainer, o novo portal da Wainer Psicologia.</p><span class="ptbv-tag">✨ Acesso prioritário</span></div>'
+    + '<p>Boas-vindas ao Portal Wainer Psicologia, o novo lugar de trabalho da nossa equipe.</p><span class="ptbv-tag">✨ Acesso prioritário</span></div>'
     + '<div class="ptbv-b"><p>Você está entre as primeiras pessoas a usar o portal, e isso não foi por acaso: queremos construí-lo <b>junto com quem vive o dia a dia de cada setor</b>.</p>'
     + '<ul class="ptbv-l">'
     + '<li><i style="background:#e3f0ec">🧭</i><div><b>Explore à vontade</b><span>Estamos em fase de testes, então algumas telas ainda vão mudar e melhorar. Pode clicar em tudo!</span></div></li>'

@@ -1,11 +1,11 @@
 /* Configurações gerais › E-mails automáticos para o time.
    Cada e-mail = gatilho (o que dispara) + parâmetros (hora, dias…) + destinatários + assunto e texto com {{variáveis}}.
    Banco: portal_email_regras / portal_email_fila e RPCs email_* (supabase/sql/emails_automaticos.sql).
-   Envio: fluxo do n8n "PORTAL · E-mails automáticos do time", a cada 15 min, pelo Gmail do marketing com o remetente cora@wainerpsicologia.com.br. */
+   Envio: Edge Function portal-email, a cada 5 min (pg_cron), pelo Gmail da Wainer com o remetente portal@wainerpsicologia.com.br (portal_email_cfg). Negrito no texto: **assim**. */
 (function(){
 "use strict";
 const P = window.Portal, sb = P.sb, esc = P.esc;
-const REMETENTE = "CORA Wainer <cora@wainerpsicologia.com.br>";
+const REMETENTE = "Portal Wainer Psicologia <portal@wainerpsicologia.com.br>";
 const DIAS = [[1,"seg"],[2,"ter"],[3,"qua"],[4,"qui"],[5,"sex"],[6,"sáb"],[7,"dom"]];
 const GAT = {
   mural_novo: {nome: "Aviso novo no mural", tipo: "evento", alvo: "pessoa", ic: "bell", quando: "Assim que o aviso entra no ar",
@@ -36,12 +36,12 @@ const GAT = {
     para: "A lista de destinatários escolhida abaixo",
     params: ["hora","semana"], vars: ["nome","periodo","lista"],
     ex: {periodo: "09/12 a 15/12", lista: '<ul style="padding-left:18px"><li><b>12</b> matrículas novas</li><li><b>3</b> cancelamentos</li></ul>', link: "https://portal.wainerpsicologia.com.br/diretoria/"}},
-  novo_acesso: {nome: "Pessoa nova no portal", tipo: "evento", alvo: "pessoa", ic: "user", quando: "Assim que alguém é cadastrado em Usuários",
-    para: "A pessoa que acabou de ganhar acesso",
-    params: [], vars: ["nome","email"],
-    ex: {email: "nome@wainerpsicologia.com.br", link: "https://portal.wainerpsicologia.com.br/"}}
+  novo_acesso: {nome: "Primeiro acesso", tipo: "evento", alvo: "pessoa", ic: "user", quando: "Quando você toca em Enviar primeiro acesso, em Usuários",
+    para: "A pessoa escolhida em Usuários",
+    params: [], vars: ["nome","email","senha"],
+    ex: {email: "nome@wainerpsicologia.com.br", senha: "Wainer-Kabc2345", link: "https://portal.wainerpsicologia.com.br/"}}
 };
-const VAR_DESC = {nome: "primeiro nome de quem recebe", titulo: "título do aviso", texto: "texto do aviso", publico: "para quem é o aviso", autor: "quem publicou", ate: "até quando fica no ar",
+const VAR_DESC = {nome: "primeiro nome de quem recebe", senha: "senha provisória do primeiro acesso", titulo: "título do aviso", texto: "texto do aviso", publico: "para quem é o aviso", autor: "quem publicou", ate: "até quando fica no ar",
   acao: "frase pedindo a confirmação", dias: "há quantos dias foi publicado", qtd: "quantidade", atrasadas: "quantas já venceram", lista: "a lista com os itens",
   erros: "quantos erros", pendencias: "quantas pendências", periodo: "datas da semana", email: "e-mail de acesso"};
 const S = {regras: [], hist: [], pessoas: [], grupos: [], aba: "regras", box: null, ed: null, carregando: true, erro: null};
@@ -197,7 +197,7 @@ function editor(r){
     + '<div class="em-box"><b>' + P.icon("users").replace("<svg", '<svg style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"') + 'Quem recebe</b><div id="em-dest">' + destHtml(r.gatilho, r.dest) + '</div></div>'
     + '<label>Assunto<input type="text" name="assunto" value="' + esc(r.assunto) + '"></label>'
     + '<label>Texto do e-mail<textarea name="corpo">' + esc(r.corpo) + '</textarea></label>'
-    + '<div><small style="font-size:12px;color:var(--texto-suave)">Toque para inserir no texto (troca pelo dado de cada pessoa):</small><div class="em-vars" id="em-vars">' + varsHtml(r.gatilho) + '</div></div>'
+    + '<div><small style="font-size:12px;color:var(--texto-suave)">Toque para inserir no texto (troca pelo dado de cada pessoa). Para negrito, escreva entre dois asteriscos: **assim**.</small><div class="em-vars" id="em-vars">' + varsHtml(r.gatilho) + '</div></div>'
     + '<label>Texto do botão (deixe vazio para não ter botão)<input type="text" name="botao" value="' + esc(r.botao || "") + '"></label>'
     + '<label class="em-chk"><input type="checkbox" name="ativo"' + (r.ativo ? ' checked' : '') + '>Ligado (começa a valer ao salvar; o que aconteceu antes não dispara)</label>'
     + '<div class="em-pe"><button class="btn primary" type="submit">Salvar</button><button class="btn" type="button" data-em-teste-ed>Enviar teste para mim</button><span style="flex:1"></span>' + (r.id ? '<button class="btn danger" type="button" data-em-excluir="' + esc(r.id) + '">Excluir</button>' : '') + '</div>'
