@@ -86,6 +86,8 @@ const SETORES = [
      subs:[["Painel do dia", "marketing/?modulo=comercial#distribuicao/acomp"], ["Leads recebidos", "marketing/?modulo=comercial#distribuicao/decisoes"], ["Campanhas exclusivas", "marketing/?modulo=comercial#distribuicao/excl"]]},
     {id:"comercial.supervisor", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Painel do supervisor", href:"vendas/#supervisor", icon:"gauge",
      desc:"Dashboard da gestão do time: previsão da meta, leads do dia e origem, time (status, meta, conversão, posse), distribuição dos leads no mês, pagamentos e contratos em andamento e ações sugeridas."},
+    {id:"comercial.pipedrive", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Pipedrive × planilha", href:"vendas/#pipedrive", icon:"link",
+     desc:"Conferência da troca da planilha pelo Pipedrive: totais lado a lado, ganhos sem linha na planilha, valores diferentes, ganhos com valor zero e transferências de turma."},
     {id:"comercial.metas", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Metas do mês", href:"vendas/#metas", icon:"target",
      desc:"Definição das metas do mês de cada consultora e da equipe, por produto, em valor ou em número de vendas."},
     {id:"comercial.comissao", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Comissão e aceleradores", href:"vendas/#comissao", icon:"award",

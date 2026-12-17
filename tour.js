@@ -56,6 +56,7 @@ const TELAS = {
     ["comercial.vendas", "Vendas do mês", "O acompanhamento da equipe: resumo do mês, vendas da semana, evolução, origem das vendas e a lista de todas as vendas."],
     ["comercial.bot_leads", "Leads", "Só para a gestão: o painel do dia, cada lead que o bot distribuiu e as campanhas exclusivas."],
     ["comercial.supervisor", "Painel do supervisor", "Só para a gestão: previsão da meta do time, leads do dia, cada consultora, distribuição dos leads, pagamentos e contratos em andamento e ações sugeridas."],
+    ["comercial.pipedrive", "Pipedrive × planilha", "Só para a gestão: confere as vendas do Pipedrive com a planilha durante a troca, com as transferências de turma separadas."],
     ["comercial.metas", "Metas do mês", "Só para a gestão: as metas de cada consultora e da equipe."],
     ["comercial.comissao", "Comissão e aceleradores", "Só para a gestão: plano de comissão, aceleradores e a previsão de cada consultora."],
     ["comercial.equipe_bot", "Consultoras no bot", "Só para a gestão: online e offline, folgas e quem atende cada produto."],

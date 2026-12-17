@@ -4,9 +4,9 @@
 const P = window.Portal, sb = P.sb, esc = P.esc, C = window.VendasCalc, PV = window.VendasPainel;
 const $ = id => document.getElementById(id);
 const DIR = new URLSearchParams(location.search).get("de") === "diretoria"; // aberto pela área Diretoria
-const MENU = [["supervisor", "Painel do supervisor", "Gestão"], ["minhas", "Painel das consultoras", "Acompanhar"], ["painel", "Painel de vendas", "Acompanhar"], ["resumo", "Resumo do mês", "Acompanhar"], ["semana", "Vendas da semana", "Acompanhar"], ["evolucao", "Evolução do mês", "Acompanhar"], ["origem", "Origem das vendas", "Acompanhar"], ["performance", "Desempenho das consultoras", "Gestão"], ["lista", "Todas as vendas", "Acompanhar"], ["conferir", "Conferência das vendas", "Gestão"], ["metas", "Metas", "Gestão"], ["comissao", "Plano de comissão e aceleradores", "Gestão"], ["automacoes", "De onde vêm os dados", "Configurar"]];
+const MENU = [["supervisor", "Painel do supervisor", "Gestão"], ["pipedrive", "Pipedrive × planilha", "Gestão"], ["minhas", "Painel das consultoras", "Acompanhar"], ["painel", "Painel de vendas", "Acompanhar"], ["resumo", "Resumo do mês", "Acompanhar"], ["semana", "Vendas da semana", "Acompanhar"], ["evolucao", "Evolução do mês", "Acompanhar"], ["origem", "Origem das vendas", "Acompanhar"], ["performance", "Desempenho das consultoras", "Gestão"], ["lista", "Todas as vendas", "Acompanhar"], ["conferir", "Conferência das vendas", "Gestão"], ["metas", "Metas", "Gestão"], ["comissao", "Plano de comissão e aceleradores", "Gestão"], ["automacoes", "De onde vêm os dados", "Configurar"]];
 /* telas com dados por consultora: só para a gestão comercial (permissão comercial.leads) */
-const GESTAO = ["performance", "metas", "comissao", "conferir", "supervisor"];
+const GESTAO = ["performance", "metas", "comissao", "conferir", "supervisor", "pipedrive"];
 let PODE_GESTAO = false, PLANOS = null;
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 let EU = null, PODE_CONF = false, PODE_METAS = false, CAD = {produtos: [], consultores: []}, SYNC = [], MES = null, DADOS = null, LEADS = null, shellFeito = false;
@@ -529,6 +529,38 @@ document.addEventListener("input", e => { const x = e.target.closest && e.target
 document.addEventListener("change", e => { const x = e.target.closest && e.target.closest("select[data-sim]"); if(!x) return; SIM[x.dataset.sim] = x.value; const c = (MINHA || {}).consultora, cc = c && comissaoDe(c.nome_venda), r = $("sim-res"); if(cc && r) r.innerHTML = simRes(cc); });
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-mv-aba]"); if(b){ MV_ABA = b.dataset.mvAba; render(); } });
 
+/* ---------- Pipedrive: transferências de turma e conferência com a planilha ---------- */
+let PDC = null, TRANSF = [];
+async function transferenciasDoMes(mes){
+  const {data} = await sb.from("vendas_pipedrive").select("deal_id,titulo,pessoa,valor,data_venda,owner_nome").eq("mes", mes || MES).eq("transferencia", true).order("data_venda", {ascending: false});
+  return data || [];
+}
+function avisoTransf(l){
+  return '<div class="aviso-t"><b>🔁 ' + l.length + (l.length === 1 ? ' ganho do Acadêmico Wainer é transferência de turma' : ' ganhos do Acadêmico Wainer são transferências de turma') + ' (' + R$(l.reduce((t, x) => t + Number(x.valor || 0), 0)) + ')</b>'
+    + '<span>Não são vendas novas: aparecem separadas do total das consultoras.</span><div class="aviso-t-l">'
+    + l.map(x => '<a href="' + PIPE(x.deal_id) + '" target="_blank" rel="noopener">' + esc(x.pessoa || x.titulo) + ' · ' + esc(x.titulo || "") + ' · ' + R$(x.valor) + ' · ' + fd(x.data_venda) + ' ↗</a>').join("") + '</div></div>';
+}
+function telaPipedrive(){
+  const d = PDC || {}, pl = d.planilha || {}, pd = d.pipedrive || {}, vs = d.vendas || [];
+  const dif = (a, b) => { const x = (Number(b) || 0) - (Number(a) || 0); return '<small class="' + (Math.abs(x) < 1 ? "ok-t" : "at-t") + '">' + (Math.abs(x) < 1 ? "igual" : (x > 0 ? "+" : "") + R$(x) + " no Pipedrive") + '</small>'; };
+  let h = '<div class="mv"><div class="aviso-g">Etapa 1 da troca: as vendas do Pipedrive são lidas a cada 10 minutos e comparadas com a planilha. Consultoras: data do ganho. Site: data de criação do negócio. Ganhos do Acadêmico Wainer são transferências de turma.</div>';
+  if(TRANSF.length) h += avisoTransf(TRANSF);
+  h += '<div class="pdx">' + [["Consultoras", pl.consultora, pl.n_consultora, pd.consultora, pd.n_consultora], ["Site", pl.site, pl.n_site, pd.site, pd.n_site], ["Total", pl.valor, pl.linhas, (Number(pd.consultora) || 0) + (Number(pd.site) || 0), (pd.n_consultora || 0) + (pd.n_site || 0)]]
+    .map(([n, a, na, b, nb]) => '<div class="mv-card"><h3>' + n + '</h3><div class="pdx-l"><span>Planilha</span><b>' + R$(a) + '</b><small>' + (na || 0) + ' linhas</small></div><div class="pdx-l"><span>Pipedrive</span><b>' + R$(b) + '</b><small>' + (nb || 0) + ' negócios</small></div>' + dif(a, b) + '</div>').join("") + '</div>';
+  if(pd.transferencias) h += '<p class="hint">Fora do total do Pipedrive: ' + pd.transferencias + ' transferências de turma (' + R$(pd.valor_transferencias) + ').</p>';
+  const soPd = vs.filter(v => v.planilha_valor === null || v.planilha_valor === undefined), valDif = vs.filter(v => v.planilha_valor !== null && v.planilha_valor !== undefined && Math.abs(Number(v.planilha_valor) - Number(v.valor || 0)) > 1);
+  const zeros = vs.filter(v => !Number(v.valor) && !v.cortesia), soPl = d.so_planilha || [];
+  const bloco = (tit, l, linha) => '<h2 class="sec">' + tit + ' <span class="hint">· ' + l.length + '</span></h2>' + (l.length ? '<section class="mv-card">' + l.map(linha).join("") + '</section>' : '<div class="mv-vazio">Nada aqui. 👏</div>');
+  const tags = v => (v.transferencia ? '<span class="mv-tag tt">Transferência de turma</span>' : '') + (v.cortesia ? '<span class="mv-tag">Cortesia</span>' : '') + (!Number(v.valor) && !v.cortesia ? '<span class="mv-tag mau">R$ 0 sem Cortesia</span>' : '');
+  const linhaPd = extra => v => '<a class="mv-item" href="' + PIPE(v.deal_id) + '" target="_blank" rel="noopener"><span class="mv-it"><b>' + esc(v.pessoa || v.titulo) + ' <span class="hint">· ' + esc(v.canal === "Site" ? "Site" : (v.consultora || v.owner_nome || "sem dona")) + ' · ' + fd(v.data) + '</span></b><small>' + esc(v.titulo || "") + (v.forma ? ' · ' + esc(v.forma) : '') + '</small><div class="mv-selos">' + tags(v) + '</div></span><span class="pdx-v">' + R$2(v.valor) + (extra ? extra(v) : '') + '</span><span class="mv-seta">↗</span></a>';
+  h += bloco("Ganhos no Pipedrive sem linha na planilha", soPd, linhaPd());
+  h += bloco("Valor diferente", valDif, linhaPd(v => '<small>planilha ' + R$2(v.planilha_valor) + (v.planilha_linhas > 1 ? ' em ' + v.planilha_linhas + ' linhas' : '') + '</small>'));
+  h += bloco("Ganhos com valor zero sem Cortesia", zeros, linhaPd());
+  h += bloco("Linhas da planilha sem ganho no Pipedrive", soPl, v => '<div class="mv-item"><span class="mv-it"><b>' + esc(v.aluno || "") + ' <span class="hint">· ' + esc(v.canal === "Site" ? "Site" : (v.consultora || "")) + ' · ' + fd(v.dia) + '</span></b><small>' + esc(v.curso || "") + '</small></span><span class="pdx-v">' + R$2(v.valor) + '</span></div>');
+  h += '<h2 class="sec">Todas as vendas do Pipedrive no mês <span class="hint">· ' + vs.length + '</span></h2><section class="mv-card">' + vs.map(linhaPd(v => v.planilha_valor !== null && v.planilha_valor !== undefined ? '<small class="ok-t">na planilha</small>' : '')).join("") + '</section>';
+  return h + '</div>';
+}
+
 function telaSupervisor(){
   const S = SUP || {}, R = DADOS.R, T = R.total, cs = S.consultoras || [];
   const agora = new Date(), hojeISO = agora.toISOString().slice(0, 10).replace(/\d{4}-\d{2}-\d{2}/, x => x);
@@ -555,6 +587,7 @@ function telaSupervisor(){
     ["Pagamento e contrato em andamento", num((S.andamento || []).length), "negócios a caminho do ganho", "var(--dado-2)"],
     ["Vendas a conferir", num(pend.length), R$(C.soma(pend)), "var(--dado-4)"]].map(([n, v, sub, cor]) => '<div class="mv-q" style="--q:' + cor + '"><span>' + esc(n) + '</span><b>' + v + '</b><small>' + esc(sub) + '</small></div>').join("") + '</div>';
 
+  if(TRANSF.length) h += avisoTransf(TRANSF);
   // 3. ações sugeridas
   const acoes = [];
   const add = (nivel, txt, onde) => acoes.push({nivel, txt, onde});
@@ -735,7 +768,7 @@ function fichaVenda(id, obj){
 }
 
 /* ---------- roteamento ---------- */
-const TELAS = {supervisor: () => telaSupervisor(), minhas: () => telaMinhas(), comissao: () => telaComissao(), conferir: () => telaLista(true), painel: () => "", resumo: telaResumo, semana: telaSemana, origem: telaOrigem, performance: telaPerformance, evolucao: telaEvolucao, lista: telaLista, metas: telaMetas, automacoes: telaAutomacoes};
+const TELAS = {pipedrive: () => telaPipedrive(), supervisor: () => telaSupervisor(), minhas: () => telaMinhas(), comissao: () => telaComissao(), conferir: () => telaLista(true), painel: () => "", resumo: telaResumo, semana: telaSemana, origem: telaOrigem, performance: telaPerformance, evolucao: telaEvolucao, lista: telaLista, metas: telaMetas, automacoes: telaAutomacoes};
 let atual = null;
 async function render(recarregar){
   let id = location.hash.replace("#", "") || "painel"; if(!TELAS[id]) id = "painel";
@@ -743,7 +776,7 @@ async function render(recarregar){
   atual = id;
   // no Comercial, as telas ficam em duas páginas do menu: Painel de vendas e Vendas do mês (submenus no catálogo do portal.js)
   if(GESTAO.includes(id) && !PODE_GESTAO){ history.replaceState(null, "", "#resumo"); id = "resumo"; }
-  const pgId = id === "metas" ? "comercial.metas" : id === "comissao" ? "comercial.comissao" : id === "supervisor" ? "comercial.supervisor" : id === "minhas" ? "comercial.consultoras" : id === "conferir" ? "comercial.conferencia" : id === "painel" ? "comercial.painel" : (P.paginaDoSub("vendas/#" + id) || "comercial.vendas"), pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
+  const pgId = id === "pipedrive" ? "comercial.pipedrive" : id === "metas" ? "comercial.metas" : id === "comissao" ? "comercial.comissao" : id === "supervisor" ? "comercial.supervisor" : id === "minhas" ? "comercial.consultoras" : id === "conferir" ? "comercial.conferencia" : id === "painel" ? "comercial.painel" : (P.paginaDoSub("vendas/#" + id) || "comercial.vendas"), pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
   const nav = DIR ? {base: "../", eu: EU, setor: "diretoria", pagina: "diretoria.vendas", sub: MENU.filter(([k]) => PODE_GESTAO || !GESTAO.includes(k)).map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === id}))}
     : {base: "../", eu: EU, setor: "comercial", pagina: pgId, sub: P.subsDe(pgId, "../", "vendas/#" + id).map(x => Object.assign(x, {href: x.href.replace(/^\.\.\/vendas\/(?=#)/, "")}))};
   if(!shellFeito){ P.shell(nav); shellFeito = true; } else P.shellAtualizar(nav);
@@ -758,9 +791,11 @@ async function render(recarregar){
   if(id === "painel"){
     m.querySelector(".mesbox").style.display = "none";
     $("corpo").previousElementSibling.textContent = "Todas as planilhas de vendas copiadas para o CORA Wainer, com filtros de período, responsável, categoria e conferência.";
-    try{ await PV.carregar(sb, recarregar); PV.render($("corpo"), {esc}); }catch(e){ $("corpo").innerHTML = '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
+    try{ await PV.carregar(sb, recarregar); PV.render($("corpo"), {esc}); TRANSF = await transferenciasDoMes(mesAtual()); if(TRANSF.length) $("corpo").insertAdjacentHTML("afterbegin", avisoTransf(TRANSF)); }catch(e){ $("corpo").innerHTML = '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
   } else try{
     if(recarregar || !DADOS || DADOS.mes !== MES){ await carregar(MES); DADOS.mes = MES; }
+    if(id === "pipedrive"){ const {data, error} = await sb.rpc("vendas_pd_conferencia", {p_mes: MES}); if(error) throw error; PDC = data || {}; }
+    if(id === "supervisor" || id === "pipedrive"){ TRANSF = await transferenciasDoMes(); }
     if(id === "supervisor"){ m.querySelector(".sync") && (m.querySelector(".sync").style.display = "none"); await carregarSup(recarregar); }
     if(id === "minhas"){ m.querySelector(".sync") && (m.querySelector(".sync").style.display = "none"); await carregarMinhas(recarregar); }
     let tela = TELAS[id]();
