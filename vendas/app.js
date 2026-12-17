@@ -235,56 +235,96 @@ async function carregarMinhas(recarregar){
 const quando = s => { if(!s) return "—"; const d = new Date(s), min = Math.round((Date.now() - d) / 60000); if(min < 60) return "há " + Math.max(1, min) + " min"; if(min < 1440) return "há " + Math.round(min / 60) + " h"; return d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"}) + " " + d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}); };
 const falta = s => { const min = Math.round((new Date(s) - Date.now()) / 60000); if(min <= 0) return "venceu"; if(min < 60) return min + " min"; if(min < 1440) return Math.floor(min / 60) + " h " + (min % 60) + " min"; return Math.floor(min / 1440) + " d " + Math.floor((min % 1440) / 60) + " h"; };
 const pillM = (t, tom) => '<span class="pl ' + (tom || "") + '">' + esc(t) + '</span>';
-function acessoPill(v){
+function acessoSit(v){
   const a = v.acesso, m = v.matricula, dias = (Date.now() - new Date(v.dia + "T12:00")) / 864e5;
-  if(a && a.status === "Falhou") return pillM("Liberação falhou", "mau");
-  if(a) return pillM("Acesso liberado" + (a.em ? " " + fd(a.em) : ""), "ok");
-  if(m) return pillM("Matrícula no CORA" + (m.status && m.status !== "Ativa" ? " · " + m.status : ""), "ok");
-  return dias > 2 ? pillM("Sem matrícula no CORA", "mau") : pillM("Aguardando matrícula", "at");
+  if(a && a.status === "Falhou") return ["mau", "Liberação falhou"];
+  if(a) return ["ok", "Acesso liberado" + (a.em ? " em " + fd(a.em) : "")];
+  if(m) return ["ok", "Matrícula no CORA" + (m.status && m.status !== "Ativa" ? " · " + m.status : "")];
+  return dias > 2 ? ["mau", "Sem matrícula no CORA"] : ["at", "Aguardando matrícula"];
 }
+const IC_MV = {ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', at: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>', mau: '<path d="M12 7v6"/><path d="M12 16.5v.5"/><circle cx="12" cy="12" r="9"/>', nada: '<path d="M7 12h10"/>'};
+const icMv = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + (IC_MV[k] || IC_MV.nada) + '</svg>';
+const selo = (tom, rot, txt) => '<span class="mv-selo ' + tom + '" title="' + esc(rot + ": " + txt) + '">' + icMv(tom) + '<span><small>' + esc(rot) + '</small>' + esc(txt) + '</span></span>';
+function anel(pct){
+  const r = 52, c = 2 * Math.PI * r, p = Math.max(0, Math.min(1, pct || 0));
+  return '<svg class="mv-anel" viewBox="0 0 128 128" aria-hidden="true"><circle cx="64" cy="64" r="' + r + '" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="12"/>'
+    + '<circle cx="64" cy="64" r="' + r + '" fill="none" stroke="var(--mv-cor)" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + (c * p) + ' ' + c + '" transform="rotate(-90 64 64)"/></svg>';
+}
+const CORES_MV = ["var(--dado-1)", "var(--dado-2)", "var(--dado-4)", "var(--dado-5)", "var(--dado-3)", "var(--dado-outros)"];
+const ETAPAS_MV = [[99, 94, "Link"], [100, 95, "Pagamento"], [101, 98, "Contrato"]];
 function telaMinhas(){
   const d = MINHA || {}, c = d.consultora;
   let h = '';
-  if(d.gestao) h += '<div class="bar"><label class="hint" for="sel-cons">Ver o painel de</label><select class="sel" id="sel-cons" data-cons="1"><option value="">' + (c && !CONS_SEL ? "Eu" : "Escolha a consultora") + '</option>'
-    + (d.consultoras || []).map(x => '<option value="' + esc(x.email) + '"' + (x.email === CONS_SEL ? " selected" : "") + '>' + esc(x.nome) + '</option>').join("") + '</select><span class="hint">A gestão vê o painel de qualquer consultora; cada consultora vê só o dela.</span></div>';
+  if(d.gestao) h += '<div class="mv-gestao"><label for="sel-cons">Ver o painel de</label><select class="sel" id="sel-cons" data-cons="1"><option value="">' + (c && !CONS_SEL ? "Eu" : "Escolha a consultora") + '</option>'
+    + (d.consultoras || []).map(x => '<option value="' + esc(x.email) + '"' + (x.email === CONS_SEL ? " selected" : "") + '>' + esc(x.nome) + '</option>').join("") + '</select><span class="hint">Você vê o painel de qualquer consultora; cada consultora vê só o dela.</span></div>';
   if(!c) return h + '<div class="empty">' + (d.gestao ? 'Escolha uma consultora acima.' : 'Seu usuário não está cadastrado como consultora. Peça à gestão para cadastrar seu e-mail em Bot › Configurações › Consultoras e folgas.') + '</div>';
-  const R = DADOS.R, eu = R.consultoras.find(x => norm(x.nome) === norm(c.nome_venda)) || {realizado: 0, meta: null, falta: null, vendas: 0};
+  const R = DADOS.R, eu = R.consultoras.find(x => norm(x.nome) === norm(c.nome_venda)) || {realizado: 0, meta: null, falta: null, pct: null};
   const vs = d.vendas || [], conf = vs.filter(v => v.conferida), pend = vs.filter(v => !v.conferida);
   const proj = R.ritmo.atual ? eu.realizado * R.ritmo.fator : null;
   const restam = R.ritmo.atual ? Math.max(1, R.ritmo.diasMes - R.ritmo.diasPassados) : null;
-  h += '<p class="hint" style="margin:0 0 10px">' + (CONS_SEL ? 'Painel de <b>' + esc(c.nome) + '</b>' : 'Olá, <b>' + esc(c.nome.split(" ")[0]) + '</b>! Este painel é só seu.') + '</p>';
-  h += kpis([
-    {n: "Vendido no mês (conferido)", v: R$(eu.realizado), d: conf.length + " vendas conferidas"},
-    {n: "Minha meta", v: eu.meta ? R$(eu.meta) : "—", d: eu.meta ? Math.round(eu.pct * 100) + "% atingido" : "sem meta cadastrada"},
-    {n: "Falta para a meta", v: eu.meta ? (eu.falta ? R$(eu.falta) : "Meta batida! 🎉") : "—", d: eu.meta && eu.falta && restam ? "≈ " + R$(eu.falta / restam) + " por dia até o fim do mês" : "", tom: eu.meta && !eu.falta ? "ok" : ""},
-    proj !== null && eu.meta ? {n: "No ritmo atual", v: R$(proj), d: Math.round(proj / eu.meta * 100) + "% da meta no fim do mês"} : null,
-    {n: "Aguardando conferência", v: num(pend.length), d: R$2(C.soma(pend)), tom: pend.length ? "atencao" : "ok"}].filter(Boolean));
-  if(eu.meta) h += '<div class="grafico"><h3>Minha meta</h3>' + barra(eu.realizado, eu.meta, R.ritmo) + '<p class="hint" style="margin:6px 0 0">A linha fina mostra onde você deveria estar hoje no ritmo da meta.</p></div>';
-  // por produto
+  const pct = eu.meta ? eu.realizado / eu.meta : null, esperado = R.ritmo.atual ? R.ritmo.diasPassados / R.ritmo.diasMes : null;
+  const tomMeta = pct === null ? "" : pct >= 1 ? "ok" : esperado !== null && pct < esperado * 0.8 ? "at" : "ok";
+  const primeiro = c.nome.split(" ")[0];
+
+  // 1. destaque da meta
+  h += '<section class="mv-hero ' + tomMeta + '"><div class="mv-hero-tx">'
+    + '<span class="mv-ola">' + (CONS_SEL ? 'Painel de ' + esc(c.nome) : 'Olá, ' + esc(primeiro) + ' 👋') + '</span>'
+    + (eu.meta ? (eu.falta ? '<h2>Faltam <b>' + R$(eu.falta) + '</b> para a meta</h2><p>' + (restam ? 'Dá cerca de <b>' + R$(eu.falta / restam) + '</b> por dia até o fim do mês.' : '') + '</p>' : '<h2>Meta batida! 🎉</h2><p>Tudo o que entrar agora é extra.</p>')
+      : '<h2>Você vendeu <b>' + R$(eu.realizado) + '</b> no mês</h2><p>Ainda não há meta cadastrada para você neste mês.</p>')
+    + (eu.meta ? '<div class="mv-barra"><i style="width:' + Math.min(100, pct * 100) + '%"></i>' + (esperado !== null ? '<em style="left:' + Math.min(100, esperado * 100) + '%" title="Onde deveria estar hoje"></em>' : '') + '</div><div class="mv-barra-leg"><span><b>' + R$(eu.realizado) + '</b> vendido</span><span>meta <b>' + R$(eu.meta) + '</b></span></div>' : '')
+    + '</div>' + (eu.meta ? '<div class="mv-anel-w">' + anel(pct) + '<div class="mv-anel-n"><b>' + Math.round(pct * 100) + '%</b><span>da meta</span></div></div>' : '') + '</section>';
+
+  // 2. números rápidos
+  const quick = [["Vendas conferidas", num(conf.length), R$(C.soma(conf)), "var(--dado-1)"], ["Aguardando conferência", num(pend.length), R$(C.soma(pend)), "var(--dado-2)"],
+    proj !== null ? ["No ritmo atual, fecha em", R$(proj), eu.meta ? Math.round(proj / eu.meta * 100) + "% da meta" : "no fim do mês", "var(--dado-3)"] : null,
+    ["Perto de vencer a posse", num((d.posse_vencendo || []).length), (d.posse_vencendo || []).length ? "veja abaixo" : "tudo em dia", "var(--dado-4)"]].filter(Boolean);
+  h += '<div class="mv-quick">' + quick.map(([n, v, sub, cor]) => '<div class="mv-q" style="--q:' + cor + '"><span>' + esc(n) + '</span><b>' + v + '</b><small>' + esc(sub) + '</small></div>').join("") + '</div>';
+
+  // 3. precisa de atenção
+  const ag = d.aguardando || [], pv = d.posse_vencendo || [];
+  const passo = n => '<div class="mv-passos">' + ETAPAS_MV.map(([a, b, rot], i) => { const at = ETAPAS_MV.findIndex(e => e[0] === n.stage_id || e[1] === n.stage_id); return '<span class="' + (i < at ? "feito" : i === at ? "agora" : "") + '">' + rot + '</span>'; }).join("") + '</div>';
+  h += '<div class="mv-duas">'
+    + '<section class="mv-card"><header><h3>⏳ Prazo de posse</h3><span class="hint">vence nas próximas horas</span></header>'
+    + (pv.length ? pv.slice(0, 8).map(p => { const urg = (new Date(p.vence_em) - Date.now()) < 6 * 36e5;
+        return '<a class="mv-item" href="' + PIPE(p.id) + '" target="_blank" rel="noopener"><span class="mv-cd ' + (urg ? "mau" : "at") + '">' + falta(p.vence_em) + '</span><span class="mv-it"><b>' + esc(p.pessoa || p.titulo) + '</b><small>' + esc(p.etapa || "") + ' · ' + esc(p.titulo || "") + (p.ultima_atividade ? ' · última atividade ' + fd(p.ultima_atividade) : ' · sem atividade') + '</small></span><span class="mv-seta">↗</span></a>'; }).join("")
+      + (pv.length > 8 ? '<p class="hint">+ ' + (pv.length - 8) + ' negócios</p>' : '')
+      : '<div class="mv-vazio">👏 Nenhum negócio perto de vencer.</div>')
+    + (d.posse_vencidos ? '<details class="mv-venc"><summary>' + num(d.posse_vencidos) + ' já passaram do prazo</summary>' + (d.posse_vencidos_lista || []).map(p => '<a class="mv-item mini" href="' + PIPE(p.id) + '" target="_blank" rel="noopener"><span class="mv-it"><b>' + esc(p.pessoa || p.titulo) + '</b><small>' + esc(p.etapa || "") + ' · venceu em ' + new Date(p.vence_em).toLocaleDateString("pt-BR") + '</small></span><span class="mv-seta">↗</span></a>').join("") + '</details>' : '')
+    + '</section>'
+    + '<section class="mv-card"><header><h3>💳 Pagamento e contrato</h3><span class="hint">negócios a caminho do ganho</span></header>'
+    + (ag.length ? ag.map(n => '<a class="mv-item" href="' + PIPE(n.id) + '" target="_blank" rel="noopener"><span class="mv-it"><b>' + esc(n.pessoa || n.titulo) + '</b><small>' + esc(n.titulo || "") + ' · desde ' + quando(n.desde)
+        + (n.cobranca && n.cobranca.situacao ? ' · cobrança: ' + esc(String(n.cobranca.situacao).replace(/_/g, " ")) : '') + (n.contrato ? ' · contrato ' + esc(n.contrato.status).toLowerCase() : '') + '</small>' + passo(n) + '</span><span class="mv-seta">↗</span></a>').join("")
+      : '<div class="mv-vazio">Nenhum negócio em link de pagamento, pagamento confirmado ou contrato agora.</div>')
+    + '</section></div>';
+
+  // 4. por produto
   const gs = {}; vs.forEach(v => { const g = v.grupo || "Sem produto"; gs[g] = gs[g] || {g, conf: 0, pend: 0, n: 0}; gs[g].n++; if(v.conferida) gs[g].conf += Number(v.valor || 0); else gs[g].pend += Number(v.valor || 0); });
-  const lg = Object.values(gs).sort((a, b) => (b.conf + b.pend) - (a.conf + a.pend));
-  h += '<h2 class="sec">Minhas vendas por produto</h2>' + tabela([["Produto", x => '<b>' + esc(x.g) + '</b>'], ["Vendas", x => x.n, 1], ["Conferido", x => R$(x.conf), 1], ["Aguardando conferência", x => x.pend ? '<span class="at-t">' + R$(x.pend) + '</span>' : '<span class="hint">—</span>', 1]], lg,
-    lg.length ? '<tr class="tot"><td>Total</td><td class="n">' + vs.length + '</td><td class="n">' + R$(C.soma(conf)) + '</td><td class="n">' + R$(C.soma(pend)) + '</td></tr>' : '');
-  // aguardando
-  const ag = d.aguardando || [];
-  h += '<h2 class="sec">Aguardando pagamento ou contrato</h2>' + (ag.length ? tabela([["Negócio", n => '<a href="' + PIPE(n.id) + '" target="_blank" rel="noopener"><b>' + esc(n.pessoa || n.titulo) + '</b></a><div class="hint">' + esc(n.titulo || "") + '</div>'], ["Etapa", n => pillM(n.etapa || "—", n.stage_id === 100 || n.stage_id === 95 ? "ok" : "at")], ["Desde", n => quando(n.desde)],
-    ["Pagamento", n => n.cobranca ? esc([n.cobranca.situacao, n.cobranca.cartao].filter(Boolean).join(" · ").replace(/_/g, " ")) : (n.stage_id === 100 || n.stage_id === 95 ? pillM("Confirmado", "ok") : '<span class="hint">—</span>')],
-    ["Contrato", n => n.contrato ? pillM(n.contrato.status, n.contrato.status === "Assinado" ? "ok" : "at") : '<span class="hint">—</span>']], ag) : '<p class="hint">Nenhum negócio em Link de pagamento, Pagamento confirmado ou Contrato agora.</p>');
-  // prazo de posse
-  const pv = d.posse_vencendo || [];
-  h += '<h2 class="sec">Prazo de posse: quase vencendo</h2>' + (pv.length ? tabela([["Negócio", p => '<a href="' + PIPE(p.id) + '" target="_blank" rel="noopener"><b>' + esc(p.pessoa || p.titulo) + '</b></a><div class="hint">' + esc(p.titulo || "") + '</div>'], ["Etapa", p => esc(p.etapa || "")], ["Vence em", p => '<b class="' + ((new Date(p.vence_em) - Date.now()) < 6 * 36e5 ? "mau-t" : "at-t") + '">' + falta(p.vence_em) + '</b><div class="hint">' + new Date(p.vence_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) + '</div>'], ["Última atividade", p => p.ultima_atividade ? fd(p.ultima_atividade) : '<span class="hint">nenhuma</span>']], pv)
-    : '<p class="hint">Nenhum negócio perto de vencer o prazo de posse. 👏</p>');
-  if(d.posse_vencidos) h += '<details class="venc"><summary>' + num(d.posse_vencidos) + ' negócios já passaram do prazo de posse</summary>' + tabela([["Negócio", p => '<a href="' + PIPE(p.id) + '" target="_blank" rel="noopener">' + esc(p.pessoa || p.titulo) + '</a>'], ["Etapa", p => esc(p.etapa || "")], ["Venceu em", p => new Date(p.vence_em).toLocaleDateString("pt-BR")]], d.posse_vencidos_lista || []) + (d.posse_vencidos > 30 ? '<p class="hint">Mostrando os 30 mais recentes.</p>' : '') + '</details>';
-  // vendas do mês
-  h += '<h2 class="sec">Todas as minhas vendas do mês</h2>' + tabela([["Data", v => fd(v.dia)], ["Aluno", v => '<b>' + esc(v.aluno || "") + '</b>' + (v.deal_id ? ' <a class="hint" href="' + PIPE(v.deal_id) + '" target="_blank" rel="noopener">Pipedrive ↗</a>' : '')], ["Produto", v => esc(v.grupo || "") + (v.curso && v.curso !== v.grupo ? '<div class="hint">' + esc(v.curso) + '</div>' : '')], ["Valor", v => '<b>' + R$2(v.valor) + '</b>', 1],
-    ["Conferência", v => v.conferida ? pillM("Conferida", "ok") : pillM("Aguardando", "at")], ["Acesso do aluno", v => acessoPill(v)], ["Contrato", v => v.contrato ? pillM(v.contrato.status, v.contrato.status === "Assinado" ? "ok" : "at") : '<span class="hint">—</span>']], vs);
-  // atualizações
+  const lg = Object.values(gs).sort((a, b) => (b.conf + b.pend) - (a.conf + a.pend)), totG = lg.reduce((t, x) => t + x.conf + x.pend, 0) || 1;
+  h += '<h2 class="sec">Minhas vendas por produto</h2>' + (lg.length ? '<div class="mv-stack">' + lg.map((x, i) => '<i style="width:' + ((x.conf + x.pend) / totG * 100) + '%;background:' + CORES_MV[i % CORES_MV.length] + '" title="' + esc(x.g) + '"></i>').join("") + '</div>'
+    + '<div class="mv-prods">' + lg.map((x, i) => '<div class="mv-prod" style="--p:' + CORES_MV[i % CORES_MV.length] + '"><span class="mv-prod-n">' + esc(x.g) + '</span><b>' + R$(x.conf + x.pend) + '</b><small>' + x.n + (x.n === 1 ? ' venda' : ' vendas') + (x.pend ? ' · ' + R$(x.pend) + ' a conferir' : '') + '</small></div>').join("") + '</div>'
+    : '<div class="mv-vazio">Nenhuma venda neste mês ainda.</div>');
+
+  // 5. vendas do mês (cartões com selos)
+  const filtro = st.f.mv || "";
+  const sit = v => ({conf: v.conferida, acesso: acessoSit(v)});
+  const lista = vs.filter(v => !filtro || (filtro === "conf" && !v.conferida) || (filtro === "acesso" && acessoSit(v)[0] !== "ok") || (filtro === "contrato" && !(v.contrato && v.contrato.status === "Assinado")));
+  const chip = (k, rot, n) => '<button class="chip" type="button" data-mvf="' + k + '" aria-pressed="' + (filtro === k) + '">' + rot + (n !== undefined ? ' <b>' + n + '</b>' : '') + '</button>';
+  h += '<div class="mv-tit"><h2 class="sec">Todas as minhas vendas do mês</h2><div class="mv-chips">' + chip("", "Todas", vs.length) + chip("conf", "Aguardando conferência", pend.length) + chip("acesso", "Acesso pendente", vs.filter(v => acessoSit(v)[0] !== "ok").length) + '</div></div>';
+  h += lista.length ? '<div class="mv-vendas">' + lista.map(v => { const dt = new Date(v.dia + "T12:00"), ac = acessoSit(v);
+      return '<div class="mv-venda"><div class="mv-data"><b>' + dt.getDate() + '</b><span>' + dt.toLocaleDateString("pt-BR", {month: "short"}).replace(".", "") + '</span></div>'
+        + '<div class="mv-v-tx"><b>' + esc(v.aluno || "") + '</b><small>' + esc(v.grupo || "") + (v.curso && v.curso !== v.grupo ? ' · ' + esc(v.curso) : '') + (v.deal_id ? ' · <a href="' + PIPE(v.deal_id) + '" target="_blank" rel="noopener">Pipedrive ↗</a>' : '') + '</small></div>'
+        + '<div class="mv-v-val">' + R$2(v.valor) + '</div>'
+        + '<div class="mv-selos">' + selo(v.conferida ? "ok" : "at", "Conferência", v.conferida ? "Conferida" : "Aguardando") + selo(ac[0], "Acesso", ac[1]) + (v.contrato ? selo(v.contrato.status === "Assinado" ? "ok" : "at", "Contrato", v.contrato.status) : '') + '</div></div>'; }).join("") + '</div>'
+    : '<div class="mv-vazio">Nada aqui. 🙌</div>';
+
+  // 6. atualizações (linha do tempo)
+  const COR_EV = {pagamento: "var(--dado-1)", contrato_assinado: "var(--dado-1)", ganho: "var(--dado-5)", acesso: "var(--dado-1)", acesso_falhou: "var(--dado-4)", dono: "var(--dado-2)", contrato_enviado: "var(--dado-2)", link: "var(--dado-2)", perdido: "var(--dado-outros)", etapa: "var(--dado-outros)"};
   const ICE = {pagamento: "💳", contrato_assinado: "✍️", contrato_enviado: "📄", ganho: "🎉", perdido: "✖️", dono: "👤", etapa: "➡️", link: "🔗", acesso: "✅", acesso_falhou: "⚠️"};
   const ev = d.eventos || [];
-  h += '<h2 class="sec">Atualizações dos meus negócios</h2>' + (ev.length ? '<div class="evs">' + ev.map(e => '<div class="ev"><span class="ev-i">' + (ICE[e.tipo] || "•") + '</span><div><b>' + esc(e.titulo) + '</b><div class="hint">' + esc(e.texto || "") + (e.deal_id ? ' · <a href="' + PIPE(e.deal_id) + '" target="_blank" rel="noopener">abrir no Pipedrive</a>' : '') + '</div></div><span class="hint">' + quando(e.em) + '</span></div>').join("") + '</div>'
-    : '<p class="hint">As atualizações aparecem aqui assim que algo mudar nos seus negócios: pagamento confirmado, contrato enviado ou assinado, acesso liberado, negócio ganho ou que passou para você. Elas também chegam no sino do CORA Wainer.</p>');
-  h += '<p class="nota">Meta e vendido: como na planilha de vendas (só vendas conferidas contam). Acesso: liberação no Moodle ou matrícula criada no CORA depois da venda. Prazo de posse: regras do bot (Novos leads 24h, FUP 3 dias, Apresentação 15 dias, Negociação e Fechamento 30 dias, sempre com atividade registrada).</p>';
-  return h;
+  h += '<h2 class="sec">Atualizações dos meus negócios</h2>' + (ev.length ? '<div class="mv-linha">' + ev.map(e => '<div class="mv-ev" style="--e:' + (COR_EV[e.tipo] || "var(--dado-outros)") + '"><span class="mv-ev-i">' + (ICE[e.tipo] || "•") + '</span><div class="mv-ev-tx"><b>' + esc(e.titulo) + '</b><small>' + esc(e.texto || "") + (e.deal_id ? ' · <a href="' + PIPE(e.deal_id) + '" target="_blank" rel="noopener">abrir no Pipedrive</a>' : '') + '</small></div><span class="mv-ev-q">' + quando(e.em) + '</span></div>').join("") + '</div>'
+    : '<div class="mv-vazio">As atualizações aparecem aqui assim que algo mudar nos seus negócios: pagamento confirmado, contrato enviado ou assinado, acesso liberado, negócio ganho ou que passou para você. Elas também chegam no sino do CORA Wainer.</div>');
+  h += '<p class="nota">Meta e vendido: como na planilha de vendas (só vendas conferidas contam para a meta). Acesso: liberação no Moodle ou matrícula criada no CORA depois da venda. Prazo de posse: regras do bot (Novos leads 24h, FUP 3 dias, Apresentação 15 dias, Negociação e Fechamento 30 dias, sempre com atividade registrada).</p>';
+  return '<div class="mv">' + h + '</div>';
 }
 
 function telaLista(){
@@ -457,6 +497,7 @@ document.addEventListener("click", async e => {
       marketing: {nome: "Marketing · " + ch, medida: "valor", canal: "Site", produto_id: (prodG((C.MKT.find(m => m[0] === ch) || [])[1]) || {}).id},
       evento_inscricoes: {nome: "Inscrições · " + ch, medida: "quantidade", canal: "Site", produto_id: (prodG(ch) || {}).id}}[t];
     formulario("meta", Object.assign({meta: mt}, mk)); return; }
+  const mf = e.target.closest("[data-mvf]"); if(mf){ st.f.mv = mf.dataset.mvf; render(); return; }
   const sm = e.target.closest("[data-sem]"); if(sm){ st.f.sem = sm.dataset.sem; render(); return; }
   const so = e.target.closest("[data-so]"); if(so){ st.so = st.so === so.dataset.so ? "" : so.dataset.so; render(); return; }
   const ck = e.target.closest("[data-conf]"); if(ck){
