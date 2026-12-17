@@ -674,7 +674,7 @@ async function render(recarregar){
   atual = id;
   // no Comercial, as telas ficam em duas páginas do menu: Painel de vendas e Vendas do mês (submenus no catálogo do portal.js)
   if(GESTAO.includes(id) && !PODE_GESTAO){ history.replaceState(null, "", "#resumo"); id = "resumo"; }
-  const pgId = id === "supervisor" ? "comercial.supervisor" : id === "minhas" ? "comercial.consultoras" : id === "conferir" ? "comercial.conferencia" : id === "painel" ? "comercial.painel" : (P.paginaDoSub("vendas/#" + id) || "comercial.vendas"), pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
+  const pgId = id === "metas" ? "comercial.metas" : id === "comissao" ? "comercial.comissao" : id === "supervisor" ? "comercial.supervisor" : id === "minhas" ? "comercial.consultoras" : id === "conferir" ? "comercial.conferencia" : id === "painel" ? "comercial.painel" : (P.paginaDoSub("vendas/#" + id) || "comercial.vendas"), pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
   const nav = DIR ? {base: "../", eu: EU, setor: "diretoria", pagina: "diretoria.vendas", sub: MENU.filter(([k]) => PODE_GESTAO || !GESTAO.includes(k)).map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === id}))}
     : {base: "../", eu: EU, setor: "comercial", pagina: pgId, sub: P.subsDe(pgId, "../", "vendas/#" + id).map(x => Object.assign(x, {href: x.href.replace(/^\.\.\/vendas\/(?=#)/, "")}))};
   if(!shellFeito){ P.shell(nav); shellFeito = true; } else P.shellAtualizar(nav);

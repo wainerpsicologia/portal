@@ -56,7 +56,8 @@ const TELAS = {
     ["comercial.vendas", "Vendas do mês", "O acompanhamento da equipe: resumo do mês, vendas da semana, evolução, origem das vendas e a lista de todas as vendas."],
     ["comercial.bot_leads", "Leads", "Só para a gestão: o painel do dia, cada lead que o bot distribuiu e as campanhas exclusivas."],
     ["comercial.supervisor", "Painel do supervisor", "Só para a gestão: previsão da meta do time, leads do dia, cada consultora, distribuição dos leads, pagamentos e contratos em andamento e ações sugeridas."],
-    ["comercial.metas", "Metas e comissão", "Só para a gestão: metas do mês, plano de comissão e aceleradores, com a previsão de cada consultora."],
+    ["comercial.metas", "Metas do mês", "Só para a gestão: as metas de cada consultora e da equipe."],
+    ["comercial.comissao", "Comissão e aceleradores", "Só para a gestão: plano de comissão, aceleradores e a previsão de cada consultora."],
     ["comercial.equipe_bot", "Consultoras no bot", "Só para a gestão: online e offline, folgas e quem atende cada produto."],
     ["comercial.relatorios_listas", "Pesquisar e exportar", "Monte listas da base de dados do jeito que precisar e baixe em planilha.", [
       {sel: "#main .rl-sug, main .rl-sug", opc: 1, tempo: 2500, t: "Sugestões prontas", d: "Listas que a equipe mais usa, já montadas. Clique para abrir e mude o que quiser: filtros, colunas e ordem."},
