@@ -42,6 +42,8 @@ async function carregar(mes){
   if(v.error) throw v.error;
   CAD = {produtos: pr.data || [], consultores: co.data || []};
   DADOS = {vendas: v.data || [], metas: m.data || [], defs: d.data || []};
+  // Diretoria: todas as vendas contam, sem esperar a conferência do supervisor comercial (o Comercial continua só com as conferidas)
+  if(DIR) DADOS.vendas.forEach(v => { v.conferida_supervisor = v.conferida; v.conferida = true; });
   DADOS.R = C.calcular(DADOS.vendas, DADOS.metas, mes, {defs: DADOS.defs, produtos: CAD.produtos, consultores: CAD.consultores});
   LEADS = l.error ? null : (l.data || []);
   if(!PLANOS){ const {data: pl} = await sb.from("com_comissao_planos").select("*").order("vigente_desde"); PLANOS = pl || []; }
@@ -761,7 +763,10 @@ async function render(recarregar){
     if(recarregar || !DADOS || DADOS.mes !== MES){ await carregar(MES); DADOS.mes = MES; }
     if(id === "supervisor"){ m.querySelector(".sync") && (m.querySelector(".sync").style.display = "none"); await carregarSup(recarregar); }
     if(id === "minhas"){ m.querySelector(".sync") && (m.querySelector(".sync").style.display = "none"); await carregarMinhas(recarregar); }
-    $("corpo").innerHTML = TELAS[id]();
+    let tela = TELAS[id]();
+    if(DIR) tela = '<p class="nota" style="margin:0 0 12px">Visão da Diretoria: todas as vendas do mês contam, sem esperar a conferência do supervisor comercial. No Comercial, as metas e comissões continuam contando só as conferidas.</p>'
+      + tela.replace(/ \(conferidas\)/g, "").replace(/, vendas conferidas\)/g, ")").replace(/só vendas conferidas/g, "todas as vendas").replace(/(só as vendas conferidas contam[^.<]*\.|Só as vendas conferidas contam\.)/g, "").replace(/vendas conferidas/g, "vendas");
+    $("corpo").innerHTML = tela;
   }catch(e){ $("corpo").innerHTML = '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
   const q = $("q"); if(q){ if(tinhaFoco){ q.focus(); if(pos !== null) q.setSelectionRange(pos, pos); } q.addEventListener("input", () => { clearTimeout(render.t); render.t = setTimeout(() => { if(atual === "painel"){ PV.S.q = q.value; PV.S.pag = 0; } else st.q = q.value; render(); }, 200); }); }
 }

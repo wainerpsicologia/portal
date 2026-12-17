@@ -222,7 +222,7 @@ async function render(){
     + leg([{nome: "Consultoras", cor: C[0]}, {nome: "Site", cor: C[1]}, {nome: "Meta", cor: "var(--ink)", lin: true}])
     + barrasMes(meses, [{k: "consultora", nome: "Consultoras", cor: C[0]}, {k: "site", nome: "Site", cor: C[1]}], {fmt: brl, eixo: v => v >= 1e6 ? (v / 1e6).toLocaleString("pt-BR") + " mi" : (v / 1e3) + " mil", rotulo: "Vendas por mês"})
     + tabela(["Mês", "Consultoras", "Site", "Total", "Meta"], meses.map(r => [mesLongo(r.mes), brl(r.consultora), brl(r.site), brl(r.valor), r.meta ? brl(r.meta) : "—"])) + '</section>'
-    + '<section class="dr-p"><h3>Meta por consultora</h3><div class="sub">Vendas conferidas no mês; o traço é a meta</div>'
+    + '<section class="dr-p"><h3>Meta por consultora</h3><div class="sub">Todas as vendas do mês, sem esperar a conferência; o traço é a meta</div>'
     + hbarras((D.consultoras || []).map(c => ({nome: c.nome, valor: c.valor, meta: c.meta, extra: c.pos + " inscrições na Pós" + (c.pos_meta ? " de " + c.pos_meta : "")})), {fmt: brl, fmtCurto: mil}) + '</section>'
     + '<section class="dr-p"><h3>Vendas do mês por produto</h3><div class="sub">Valor vendido em ' + esc(mesLongo(D.mes)) + '</div>'
     + hbarras((D.grupos || []).map(g => ({nome: g.grupo, valor: g.valor, extra: g.n + " vendas"})), {fmt: brl, fmtCurto: mil}) + '</section>'
@@ -259,7 +259,7 @@ async function render(){
     + '<section class="dr-p"><h3>Score dos alunos ativos</h3><div class="sub">Score Wainer (0 a 1000) de quem tem matrícula ativa · <a href="#score">como é calculado</a></div>'
     + pilha(["Excelente", "Bom", "Atenção", "Risco alto"].map((f, i) => ({nome: f, n: (E.faixas || {})[f] || 0, cor: ["var(--dado-3)", "var(--dado-1)", "var(--atencao)", "var(--critico)"][i]}))) + '</section>'
     + '</div>' + comoCalcula()
-    + '<p class="hint">Vendas: planilhas "Vendas &lt;mês&gt;" (as consultoras contam na meta só depois de conferidas, como no painel de Vendas). Educacional: CORA no Supabase; níveis e score atualizados toda madrugada.</p>';
+    + '<p class="hint">Vendas: planilhas "Vendas &lt;mês&gt;" (aqui todas as vendas contam, sem esperar a conferência do supervisor comercial; no Comercial, metas e comissões contam só as conferidas). Educacional: CORA no Supabase; níveis e score atualizados toda madrugada.</p>';
   m.innerHTML = h;
   if(location.hash === "#como-calcula"){ const cc = document.getElementById("como-calcula"); if(cc){ cc.open = true; setTimeout(() => cc.scrollIntoView({behavior: "smooth", block: "start"}), 100); } }
 }
