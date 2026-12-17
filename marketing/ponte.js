@@ -24,7 +24,11 @@ const pronto = (async () => {
   try{ eu = await P.eu(); }catch(_){ eu = null; }
   const perms = (eu && eu.ativo && eu.permissoes) || [];
   window.__podeDist = P.tem(perms, 'comercial.leads_alterar') || P.tem(perms, 'marketing.distribuicao');
-  window.__podeVer = window.__modulo === 'comercial' ? P.tem(perms, 'comercial.leads') : P.tem(perms, 'marketing.painel');
+  // Comercial › bot: a gestão (comercial.leads) vê tudo; o Marketing vê só Leads (painel do dia, leads recebidos, campanhas) e Consultoras no bot
+  const gestaoCom = P.tem(perms, 'comercial.leads'), leadsCom = P.tem(perms, 'comercial.bot_leads'), equipeCom = P.tem(perms, 'comercial.equipe_bot');
+  window.__podeVer = window.__modulo === 'comercial' ? (gestaoCom || leadsCom || equipeCom) : P.tem(perms, 'marketing.painel');
+  window.__comPermitidas = window.__modulo !== 'comercial' || gestaoCom ? null
+    : [].concat(leadsCom ? ['distribuicao/acomp', 'distribuicao/decisoes', 'distribuicao/excl'] : [], equipeCom ? ['distribuicao/equipe', 'distribuicao/quem'] : []);
   // estrutura comum do CORA Wainer: menu lateral (setor › páginas › submenu do painel), barra do topo e rodapé do menu
   const com = window.__modulo === 'comercial';
   const montar = () => {

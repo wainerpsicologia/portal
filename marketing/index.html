@@ -451,8 +451,8 @@ body.com-shell .conteudo > .topbar.pt-tem + .app{margin-top:0}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612172230"></script>
-<script src="ponte.js?v=202612171520"></script>
+<script src="../portal.js?v=202612172300"></script>
+<script src="ponte.js?v=202612172300"></script>
 <script>(function(){
 'use strict';
 const PROJECT = 'OiSHBdSPwTtWHEkd';
@@ -2434,6 +2434,9 @@ function render() {
   $('#dIni').value = P.ini; $('#dFim').value = P.fim;
   $('#periodo').style.display = view === 'mensal' || view === 'saldo' || view === 'observacoes' || view === 'catalogo' || view === 'distribuicao' ? 'none' : '';
   const el = $('#conteudo');
+  // Comercial › bot para quem não é da gestão comercial (ex.: Marketing): só as abas liberadas
+  const lib = window.__comPermitidas;
+  if (MODULO === 'comercial' && lib && !lib.includes(chaveView())) { if (lib.length) { irPara(lib[0]); return; } el.innerHTML = '<div class="banner warn">Esta parte do bot é só da gestão comercial.</div>'; return; }
   if (!S.carregado && view !== 'observacoes') { el.innerHTML = S.erro ? erroHtml(S.erro) : '<div class="kpis">' + '<div class="kpi"><div class="skel"></div><div class="skel" style="width:60%;height:26px"></div></div>'.repeat(6) + '</div>'; return; }
   const pa = anterior();
   let corpo; CTX = view; try { corpo = (DEST[view] ? DEST[view]() : '') + RENDER[view]() + (EXTRA[view] ? EXTRA[view]() : ''); } catch (e) { console.error(e); corpo = '<div class="banner bad">Não consegui montar esta seção. Atualize os dados e tente de novo.</div>'; }

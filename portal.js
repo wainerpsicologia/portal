@@ -74,14 +74,14 @@ const icon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 /* Para adicionar uma página nova: inclua em "paginas" do setor com id "setor.pagina". */
 const SETORES = [
   {id:"comercial", nome:"Comercial", desc:"Leads, funil de vendas e consultoras.", paginas:[
-    {id:"comercial.consultoras", perm:"comercial.vendas", grupo:"Vendas", nome:"Painel das consultoras", href:"vendas/#minhas", icon:"user",
+    {id:"comercial.consultoras", perm:"comercial.paineis", grupo:"Vendas", nome:"Painel das consultoras", href:"vendas/#minhas", icon:"user",
      desc:"Minhas vendas: quanto falta da meta, previsão da comissão, vendas do mês por produto, o que aguarda conferência, pagamento ou contrato, acesso dos alunos, prazo de posse e atualizações dos negócios. Cada consultora vê só o dela."},
-    {id:"comercial.painel", perm:"comercial.vendas", grupo:"Vendas", nome:"Painel de vendas", href:"vendas/#painel", icon:"chart",
+    {id:"comercial.painel", perm:"comercial.paineis", grupo:"Vendas", nome:"Painel de vendas", href:"vendas/#painel", icon:"chart",
      desc:"O painel de vendas do mês, para acompanhar o resultado do dia a dia."},
     {id:"comercial.vendas", grupo:"Vendas", nome:"Vendas do mês", href:"vendas/#resumo", icon:"coins",
      desc:"Acompanhamento da equipe, como na planilha de vendas: resumo do mês, vendas da semana, evolução, origem das vendas e a lista de todas as vendas.",
      subs:[["Resumo do mês", "vendas/#resumo"], ["Vendas da semana", "vendas/#semana"], ["Evolução do mês", "vendas/#evolucao"], ["Origem das vendas", "vendas/#origem"], ["Todas as vendas", "vendas/#lista"], ["De onde vêm os dados", "vendas/#automacoes"]]},
-    {id:"comercial.bot_leads", perm:"comercial.leads", grupo:"Leads", nome:"Leads", href:"marketing/?modulo=comercial#distribuicao/acomp", icon:"target",
+    {id:"comercial.bot_leads", grupo:"Leads", nome:"Leads", href:"marketing/?modulo=comercial#distribuicao/acomp", icon:"target",
      desc:"Leads que o bot distribuiu: painel do dia, cada lead recebido e para quem foi, e as campanhas exclusivas.",
      subs:[["Painel do dia", "marketing/?modulo=comercial#distribuicao/acomp"], ["Leads recebidos", "marketing/?modulo=comercial#distribuicao/decisoes"], ["Campanhas exclusivas", "marketing/?modulo=comercial#distribuicao/excl"]]},
     {id:"comercial.supervisor", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Painel do supervisor", href:"vendas/#supervisor", icon:"gauge",
@@ -95,7 +95,7 @@ const SETORES = [
     {id:"comercial.desempenho", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Desempenho das consultoras", href:"vendas/#performance", icon:"gauge",
      desc:"Resultado e meta de cada consultora, leads recebidos por pessoa e conversão.",
      subs:[["Desempenho e metas", "vendas/#performance"], ["Leads e conversão por consultora", "marketing/?modulo=comercial#consultoras"]]},
-    {id:"comercial.equipe_bot", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Consultoras no bot", href:"marketing/?modulo=comercial#distribuicao/equipe", icon:"users",
+    {id:"comercial.equipe_bot", grupo:"Gestão comercial", nome:"Consultoras no bot", href:"marketing/?modulo=comercial#distribuicao/equipe", icon:"users",
      desc:"Online e offline das consultoras no bot, folgas e quem atende cada produto.",
      subs:[["Online, offline e folgas", "marketing/?modulo=comercial#distribuicao/equipe"], ["Quem atende o quê", "marketing/?modulo=comercial#distribuicao/quem"]]},
     {id:"comercial.conferencia", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Conferência das vendas", href:"vendas/#conferir", icon:"check",
@@ -103,6 +103,7 @@ const SETORES = [
     {id:"comercial.bot_config", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Configurações do bot", href:"marketing/?modulo=comercial#distribuicao/regras", icon:"config",
      desc:"Regras da fila, prazo de posse, histórico de alterações e como funciona a distribuição.",
      subs:[["Regras da fila", "marketing/?modulo=comercial#distribuicao/regras"], ["Prazo de posse", "marketing/?modulo=comercial#distribuicao/posse"], ["Histórico de alterações", "marketing/?modulo=comercial#distribuicao/hist"], ["Como funciona", "marketing/?modulo=comercial#distribuicao/doc"]]},
+    {id:"comercial.paineis", nome:"Painel das consultoras e Painel de vendas", oculta:true, desc:"Os dois painéis da equipe comercial no menu (o Marketing vê só Vendas do mês)."},
     {id:"comercial.vendas_conferir", nome:"Conferir vendas", oculta:true, desc:"Marcar e desmarcar a conferência das vendas no CORA Wainer."},
     {id:"comercial.vendas_metas", nome:"Cadastrar metas", oculta:true, desc:"Criar e alterar metas, consultores e produtos das Vendas do mês."},
     {id:"comercial.leads", nome:"Gestão comercial (restrito)", oculta:true,
@@ -262,8 +263,11 @@ const ARQ_PERM = {id:"arquivos.equipe", nome:"Meus arquivos: ver as pastas da eq
 
 /* páginas da Diretoria abrem os mesmos painéis de outros setores (a mesma regra está em portal_permissoes no Supabase) */
 const ALIAS = {"comercial.vendas": "diretoria.vendas", "educacional.academico": "diretoria.academico"};
+/* páginas do bot que o Marketing também vê; a gestão comercial (comercial.leads) vê todas */
+const IMPLICA = {"comercial.bot_leads": "comercial.leads", "comercial.equipe_bot": "comercial.leads"};
 function tem(perms, key){
   perms = perms || [];
+  if(IMPLICA[key] && perms.includes(IMPLICA[key])) return true;
   if(ALIAS[key] && (perms.includes(ALIAS[key]) || perms.includes("diretoria"))) return true;
   if(perms.includes("*") || perms.includes(key)) return true;
   const setor = key.split(".")[0];
@@ -413,9 +417,12 @@ let SHELL = null;
    Quais ficaram abertos é guardado neste aparelho (portal_menu_abertos). */
 const ACC_K = "portal_menu_abertos";
 function accAbertos(){ try{ return JSON.parse(localStorage.getItem(ACC_K) || "[]") || []; }catch(_){ return []; } }
+/* abrir um setor fecha os outros que estiverem abertos (inclusive o da tela atual) */
 document.addEventListener("toggle", e => {
-  const d = e.target; if(!(d && d.matches && d.matches("details.pt-acc")) || d.classList.contains("atual")) return;
-  let l = accAbertos().filter(x => x !== d.dataset.acc); if(d.open) l.push(d.dataset.acc);
+  const d = e.target; if(!(d && d.matches && d.matches("details.pt-acc"))) return;
+  if(d.open) document.querySelectorAll("details.pt-acc[open]").forEach(x => { if(x !== d) x.open = false; });
+  if(d.classList.contains("atual")) return;
+  let l = accAbertos().filter(x => x.startsWith("pg:")); if(d.open) l.push(d.dataset.acc);
   try{ localStorage.setItem(ACC_K, JSON.stringify(l)); }catch(_){}
 }, true);
 /* o estilo vai junto do menu, porque nem toda página carrega shell.css */
@@ -464,7 +471,8 @@ function setorAccHtml(s, o, perms, base, subHtml){
     return t + link;
   }).join("") || '<span class="vazio" style="padding:8px 10px;color:rgba(255,255,255,.6)">Ainda não há páginas neste setor.</span>';
   const ferr = '<div class="ferr-nav" data-ferr-setor="' + esc(s.id) + '" data-ferr-base="' + esc(base) + '" data-ferr-edita="' + (["*", s.id, "config"].some(k => perms.includes(k)) ? 1 : 0) + '"></div>';
-  const aberto = atual || accAbertos().includes(s.id);
+  // só um setor aberto: o da tela atual; fora de um setor, o último que a pessoa abriu
+  const aberto = atual || (accAbertos().includes(s.id) && !(o.setor && setoresVisiveis(perms).some(x => x.id === o.setor)));
   return '<details class="pt-acc' + (atual ? ' atual' : '') + '" data-acc="' + esc(s.id) + '"' + (aberto ? ' open' : '') + '><summary' + (atual ? ' class="setor-t"' : '') + '>' + icon(s.id) + '<span class="acc-n">' + esc(s.nome) + '</span>' + ACC_SETA + '</summary><div class="acc-c">'
     + visaoSeletorHtml(perms, s, base) + itens + ferr
     + '<a class="acc-geral" href="' + base + '#' + esc(s.id) + '">' + icon("grid") + 'Página do setor</a></div></details>';
@@ -875,6 +883,6 @@ window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLi
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612171400", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612172300", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();
