@@ -545,11 +545,12 @@ function telaPipedrive(){
   const dif = (a, b) => { const x = (Number(b) || 0) - (Number(a) || 0); return '<small class="' + (Math.abs(x) < 1 ? "ok-t" : "at-t") + '">' + (Math.abs(x) < 1 ? "igual" : (x > 0 ? "+" : "") + R$(x) + " no Pipedrive") + '</small>'; };
   let h = '<div class="mv"><div class="aviso-g">Etapa 1 da troca: as vendas do Pipedrive são lidas a cada 10 minutos e comparadas com a planilha. Consultoras: data do ganho. Site: data de criação do negócio. Ganhos do Acadêmico Wainer são transferências de turma.</div>';
   if(TRANSF.length) h += avisoTransf(TRANSF);
-  h += '<div class="pdx">' + [["Consultoras", pl.consultora, pl.n_consultora, pd.consultora, pd.n_consultora], ["Site", pl.site, pl.n_site, pd.site, pd.n_site], ["Total", pl.valor, pl.linhas, (Number(pd.consultora) || 0) + (Number(pd.site) || 0), (pd.n_consultora || 0) + (pd.n_site || 0)]]
-    .map(([n, a, na, b, nb]) => '<div class="mv-card"><h3>' + n + '</h3><div class="pdx-l"><span>Planilha</span><b>' + R$(a) + '</b><small>' + (na || 0) + ' linhas</small></div><div class="pdx-l"><span>Pipedrive</span><b>' + R$(b) + '</b><small>' + (nb || 0) + ' negócios</small></div>' + dif(a, b) + '</div>').join("") + '</div>';
-  if(pd.transferencias) h += '<p class="hint">Fora do total do Pipedrive: ' + pd.transferencias + ' transferências de turma (' + R$(pd.valor_transferencias) + ').</p>';
-  const soPd = vs.filter(v => v.planilha_valor === null || v.planilha_valor === undefined), valDif = vs.filter(v => v.planilha_valor !== null && v.planilha_valor !== undefined && Math.abs(Number(v.planilha_valor) - Number(v.valor || 0)) > 1);
-  const zeros = vs.filter(v => !Number(v.valor) && !v.cortesia), soPl = d.so_planilha || [];
+  h += '<div class="pdx">' + [["Consultoras", pl.consultora, pl.n_consultora, pd.consultora, pd.n_consultora], ["Site", pl.site, pl.n_site, pd.site, pd.n_site], ["Total (sem transferências)", pl.valor, pl.linhas, (Number(pd.consultora) || 0) + (Number(pd.site) || 0), (pd.n_consultora || 0) + (pd.n_site || 0)]]
+    .map(([n, a, na, b, nb]) => '<div class="mv-card"><h3>' + n + '</h3><div class="pdx-l"><span>Planilha</span><b>' + R$(a) + '</b><small>' + (na || 0) + ' linhas</small></div><div class="pdx-l"><span>Pipedrive</span><b>' + R$(b) + '</b><small>' + (nb || 0) + ' negócios</small></div>' + dif(a, b) + '</div>').join("")
+    + '<div class="mv-card pdx-tt"><h3>🔁 Transferências de turma</h3><div class="pdx-l"><span>Pipedrive</span><b>' + R$(pd.valor_transferencias || 0) + '</b><small>' + (pd.transferencias || 0) + ' negócios</small></div><small class="hint">Separadas: não entram nos totais ao lado nem nas vendas das consultoras.</small></div></div>';
+  const tt = vs.filter(v => v.transferencia), vn = vs.filter(v => !v.transferencia);
+  const soPd = vn.filter(v => v.planilha_valor === null || v.planilha_valor === undefined), valDif = vn.filter(v => v.planilha_valor !== null && v.planilha_valor !== undefined && Math.abs(Number(v.planilha_valor) - Number(v.valor || 0)) > 1);
+  const zeros = vn.filter(v => !Number(v.valor) && !v.cortesia), soPl = d.so_planilha || [];
   const bloco = (tit, l, linha) => '<h2 class="sec">' + tit + ' <span class="hint">· ' + l.length + '</span></h2>' + (l.length ? '<section class="mv-card">' + l.map(linha).join("") + '</section>' : '<div class="mv-vazio">Nada aqui. 👏</div>');
   const tags = v => (v.transferencia ? '<span class="mv-tag tt">Transferência de turma</span>' : '') + (v.cortesia ? '<span class="mv-tag">Cortesia</span>' : '') + (!Number(v.valor) && !v.cortesia ? '<span class="mv-tag mau">R$ 0 sem Cortesia</span>' : '');
   const linhaPd = extra => v => '<a class="mv-item" href="' + PIPE(v.deal_id) + '" target="_blank" rel="noopener"><span class="mv-it"><b>' + esc(v.pessoa || v.titulo) + ' <span class="hint">· ' + esc(v.canal === "Site" ? "Site" : (v.consultora || v.owner_nome || "sem dona")) + ' · ' + fd(v.data) + '</span></b><small>' + esc(v.titulo || "") + (v.forma ? ' · ' + esc(v.forma) : '') + '</small><div class="mv-selos">' + tags(v) + '</div></span><span class="pdx-v">' + R$2(v.valor) + (extra ? extra(v) : '') + '</span><span class="mv-seta">↗</span></a>';
@@ -557,7 +558,8 @@ function telaPipedrive(){
   h += bloco("Valor diferente", valDif, linhaPd(v => '<small>planilha ' + R$2(v.planilha_valor) + (v.planilha_linhas > 1 ? ' em ' + v.planilha_linhas + ' linhas' : '') + '</small>'));
   h += bloco("Ganhos com valor zero sem Cortesia", zeros, linhaPd());
   h += bloco("Linhas da planilha sem ganho no Pipedrive", soPl, v => '<div class="mv-item"><span class="mv-it"><b>' + esc(v.aluno || "") + ' <span class="hint">· ' + esc(v.canal === "Site" ? "Site" : (v.consultora || "")) + ' · ' + fd(v.dia) + '</span></b><small>' + esc(v.curso || "") + '</small></span><span class="pdx-v">' + R$2(v.valor) + '</span></div>');
-  h += '<h2 class="sec">Todas as vendas do Pipedrive no mês <span class="hint">· ' + vs.length + '</span></h2><section class="mv-card">' + vs.map(linhaPd(v => v.planilha_valor !== null && v.planilha_valor !== undefined ? '<small class="ok-t">na planilha</small>' : '')).join("") + '</section>';
+  h += bloco("🔁 Transferências de turma (valor separado)", tt, linhaPd());
+  h += '<h2 class="sec">Todas as vendas do Pipedrive no mês <span class="hint">· ' + vn.length + ' (sem transferências)</span></h2><section class="mv-card">' + vn.map(linhaPd(v => v.planilha_valor !== null && v.planilha_valor !== undefined ? '<small class="ok-t">na planilha</small>' : '')).join("") + '</section>';
   return h + '</div>';
 }
 
