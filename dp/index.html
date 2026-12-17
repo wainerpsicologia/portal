@@ -20,64 +20,46 @@
 <link rel="stylesheet" href="../cores.css?v=202612171130">
 <link rel="stylesheet" href="../movel.css?v=202612171130">
 <style>
-main{max-width:1240px}
-.dp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}
-.dp-head h1{margin:0}.dp-head p{margin:6px 0 0;color:var(--muted);font-weight:600;max-width:70ch}
+.dp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.dp-head h1{margin:0}.dp-head p{margin:4px 0 0;color:var(--muted);font-weight:600;font-size:14px;max-width:80ch}
 .dp-head .acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.dp-demo{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--atencao-suave);color:var(--atencao-texto);border-radius:14px;padding:10px 14px;font-weight:700;font-size:14px;margin-bottom:14px}
-.dp-demo button,.dp-demo a{font:inherit;font-size:13px;font-weight:800;color:inherit;background:none;border:1px solid currentColor;border-radius:10px;padding:5px 10px;cursor:pointer;text-decoration:none}
-.dp-priv{display:flex;gap:10px;align-items:center;background:var(--marca-suave);color:var(--marca);border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:700;margin-bottom:14px}
-.dp-priv svg{width:18px;height:18px;flex:none}
-.dp-dash{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:14px}@media(max-width:900px){.dp-dash{grid-template-columns:1fr}}
-.dp-big{background:var(--origem);color:#fffdf8;border-radius:18px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:250px}
-.dp-big .n{font-size:clamp(70px,9vw,112px);font-weight:800;line-height:.9;margin-top:6px}.dp-big .n span{color:var(--crescimento)}
-.dp-big small{color:#b9d3cb;font-weight:700;font-size:13.5px}
-.dp-big .meter{height:10px;background:rgba(255,255,255,.14);border-radius:6px;overflow:hidden}.dp-big .meter i{display:block;height:100%;background:var(--crescimento)}
-.dp-big p{margin:10px 0 0}
-.dp-strips{display:grid;gap:8px}
-.dp-strip{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 16px;font-weight:700}
-.dp-strip small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
-.dp-strip b{font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
-.dp-strip .bar{grid-column:1/-1;height:6px;background:var(--surface-2);border-radius:4px}.dp-strip .bar i{display:block;height:100%;background:var(--marca);border-radius:4px}
-.dp-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
-.dp-card h2{font-size:17px;margin:0 0 6px}
-.dp-two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:1050px){.dp-two{grid-template-columns:1fr}}
-@media(min-width:1051px){.dp-two.dp-cal{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
-.dp-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px}
-.dp-bar label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
-.dp-bar select{min-width:240px}
-.dp select,.dp input[type=text],.dp input[type=date],.dp input[type=number]{border:1px solid var(--line-strong,var(--line));background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;box-sizing:border-box}
-.dp table{width:100%;border-collapse:collapse;font-size:14px}
-.dp th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.03em}
-.dp td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
-.dp td small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
-.dp td input[type=number]{width:90px}
-.dp input[type=checkbox]{width:20px;height:20px;accent-color:var(--marca)}
-.dp .lk{white-space:nowrap;border:0;background:none;color:var(--marca);font:inherit;font-weight:800;cursor:pointer;padding:4px;text-decoration:none}
+.dp-demo{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--atencao-suave);color:var(--atencao-texto);border-radius:12px;padding:8px 12px;font-weight:600;font-size:13px;margin:0 0 14px}
+.dp-demo span:first-child{flex:1;min-width:220px}
+.dp-demo button,.dp-demo a{font:inherit;font-size:12.5px;font-weight:700;color:inherit;background:var(--surface);border:1px solid currentColor;border-radius:999px;padding:4px 10px;cursor:pointer;text-decoration:none}
+.dp-sec{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 10px}.dp-sec h2{font-size:15px;color:var(--accent);margin:0;letter-spacing:.02em}
+.dp-sec .acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dp-dois{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start;margin-bottom:14px}@media(max-width:1050px){.dp-dois{grid-template-columns:1fr}}
+@media(min-width:1051px){.dp-dois.dp-cal{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.dp .painel{margin-bottom:14px}.dp .painel h3{font-size:14px;margin:0 0 4px}
+.dp .bar{gap:10px;align-items:flex-end}
+.dp .bar label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.dp select,.dp input[type=text],.dp input[type=date],.dp input[type=number]{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:12px;padding:8px 10px;font:inherit;font-size:14px;box-sizing:border-box}
+.dp .bar select{max-width:320px}
+.dp table.dt td{vertical-align:middle}
+.dp table.dt td small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.dp td input[type=number]{width:84px}
+.dp input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.dp .lk{white-space:nowrap;border:0;background:none;color:var(--accent);font:inherit;font-weight:700;cursor:pointer;padding:4px;text-decoration:none}
 .dp .dif-hi{color:var(--critico-texto);font-weight:800}
-.dp-areas{display:grid;gap:10px;margin-top:10px}.dp-ar{display:grid;grid-template-columns:120px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}
-.dp-ar .av-tr{height:14px}.dp-ar .av-tr i{background:var(--marca)}
-.dp-vazio{background:var(--surface);border:1px dashed var(--line-strong,var(--line));border-radius:16px;padding:22px;text-align:center;color:var(--muted);font-weight:600}
-.dp-alerta{background:var(--critico-suave);color:var(--critico-texto);border-radius:14px;padding:10px 14px;font-weight:700;font-size:14px;margin-bottom:14px}
-.dp-g5{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.dp-areas{display:grid;gap:4px;margin-top:8px}.dp-areas .hb{grid-template-columns:minmax(0,1fr) minmax(70px,1.1fr) 34px}
+.dp-alerta{background:var(--critico-suave);color:var(--critico-texto);border-radius:12px;padding:8px 12px;font-weight:600;font-size:13px;margin:0 0 14px}
+.dp-g5{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:8px}
 .dp-g5 label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
 .dp-ac{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-.dp-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:10px}
-.dp-pes{display:flex;gap:10px;align-items:center;background:var(--surface-2);border-radius:12px;padding:8px 10px;font-size:14px}
-.dp-pes b{display:block}.dp-pes small{color:var(--muted);font-weight:600}.dp-pes .x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;width:32px;height:32px;border-radius:8px}.dp-pes .x:hover{color:var(--critico-texto)}
+.dp-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px;margin-top:8px}
+.dp-pes{display:flex;gap:10px;align-items:center;background:var(--surface-2);border-radius:12px;padding:8px 10px;font-size:13.5px}
+.dp-pes b{display:block}.dp-pes small{color:var(--muted);font-weight:600;font-size:12px}.dp-pes .x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;width:30px;height:30px;border-radius:8px;flex:none}.dp-pes .x:hover{color:var(--critico-texto)}
 .dp-pes input{flex:none}
-.dp-sit{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:800}
-.dp-sit.aberto{background:var(--ok-suave);color:var(--ok)}.dp-sit.preparacao{background:var(--atencao-suave);color:var(--atencao-texto)}.dp-sit.encerrado{background:var(--surface-2);color:var(--muted)}
-.dp-perg{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}.dp-perg li{margin:3px 0}.dp-perg b{color:var(--ink)}
-.dp-prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
-.dp-prev a{display:grid;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:inherit;text-decoration:none}
-.dp-prev a:hover{border-color:var(--marca)}.dp-prev small{color:var(--muted);font-weight:600}
+.dp-perg{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted)}.dp-perg li{margin:3px 0}.dp-perg b{color:var(--ink)}
+.dp-prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-top:8px}
+.dp-prev a{display:flex;flex-direction:column;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;color:inherit;text-decoration:none}
+.dp-prev a:hover{border-color:var(--accent)}.dp-prev b{font-size:14.5px}.dp-prev small{color:var(--muted);font-weight:600;font-size:12.5px}
+.dp .kpis{margin-bottom:14px}
 @media(max-width:640px){
-  .dp-big{min-height:0;padding:16px;gap:12px}.dp-big .n{font-size:64px}.dp-strip b{font-size:22px}
   .dp table.stack thead{display:none}.dp table.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}
-  .dp table.stack td{border:0;padding:3px 0;display:flex;gap:10px;align-items:center}
-  .dp table.stack td::before{content:attr(data-l);min-width:6.8em;flex:none;color:var(--muted);font-size:12.5px;font-weight:700}
-  .dp-bar select{min-width:0;width:100%}
+  .dp table.stack td{border:0;padding:3px 10px;display:flex;gap:10px;align-items:center}
+  .dp table.stack td::before{content:attr(data-l);min-width:6.8em;flex:none;color:var(--muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+  .dp .bar select{max-width:none;width:100%}.dp .bar label{width:100%}
 }
 </style>
 </head>
@@ -87,7 +69,7 @@ main{max-width:1240px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
 <script src="../portal.js?v=202612171830"></script>
-<script src="../avaliacao.js?v=202612171830"></script>
+<script src="../avaliacao.js?v=202612171900"></script>
 <script>
 "use strict";
 /* Departamento Pessoal: avaliação de desempenho 180° (painel do ciclo, resultado e 9-Box, calibração, PDI, ciclos e quem acessa).
@@ -242,17 +224,19 @@ const ST = () => D.demo ? DEMO : REAL;
 /* ---------- rotas e moldura ---------- */
 function rota(){ const [a, b, c, d] = location.hash.replace(/^#\/?/, "").split("/"); return {pag: PAGS[a] ? a : "painel", b: b ? decodeURIComponent(b) : "", c: c ? decodeURIComponent(c) : "", d: d ? decodeURIComponent(d) : ""}; }
 function faixa(){
-  if(!D.demo) return D.gestao ? '<div class="dp-priv">' + P.icon("shield") + '<span>Dados reais. Só o Departamento Pessoal e a Diretoria abrem esta área; a pessoa e o supervisor veem apenas o que é deles, na Minha área.</span></div>' : '';
+  if(!D.demo) return D.gestao ? '<div class="aviso" style="margin:0 0 14px">' + P.icon("shield") + '<span>Dados reais. Só o Departamento Pessoal e a Diretoria abrem esta área; a pessoa e o supervisor veem apenas o que é deles, na Minha área.</span></div>' : '';
   return '<div class="dp-demo"><span>Demonstração com pessoas e notas fictícias. Nada aqui é da equipe real e o que você muda fica só neste navegador.</span><span style="display:flex;gap:8px;flex-wrap:wrap">'
     + '<button type="button" data-dp="demo-zerar">Recomeçar a demonstração</button>' + (D.gestao ? '<button type="button" data-dp="modo-real">Voltar aos dados reais</button>' : '') + '</span></div>';
 }
 function cab(t, sub, acoes){ return '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#dp">Departamento Pessoal</a><span>›</span><span>' + esc(t) + '</span></nav>' + faixa()
-  + '<div class="dp-head"><div><h1>' + esc(t) + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div><div class="acoes">' + (acoes || '') + (D.gestao && !D.demo ? '<button type="button" class="btn" data-dp="modo-demo">Ver demonstração</button>' : '') + '</div></div>'; }
+  + '<h1>' + esc(t) + '</h1>' + (sub ? '<p>' + sub + '</p>' : '')
+  + ((acoes || (D.gestao && !D.demo)) ? '<div class="bar">' + (acoes || '') + (D.gestao && !D.demo ? '<button type="button" class="btn" data-dp="modo-demo">Ver demonstração</button>' : '') + '</div>' : ''); }
+const pillSit = c => '<span class="pill ' + ({aberto: "v", preparacao: "a"}[c.situacao] || "") + '">' + esc(A.SIT[c.situacao] || "") + '</span>';
 function seletorCiclo(){ const l = (D.dados && D.dados.ciclos) || []; if(l.length < 2) return ''; return '<label>Ciclo<select data-dp-ciclo>' + l.map(c => '<option value="' + esc(c.id) + '"' + (D.ciclo && c.id === D.ciclo.id ? ' selected' : '') + '>' + esc(c.nome) + ' · ' + esc(A.SIT[c.situacao] || "") + '</option>').join("") + '</select></label>'; }
 function seletorPessoa(){ const L = pessoas(); return '<label>Colaborador<select data-dp-pessoa>' + L.map(p => '<option value="' + esc(p.email) + '"' + (p.email === D.sel ? ' selected' : '') + '>' + esc(p.nome) + (p.setor ? ' · ' + esc(P.nomeSetor(p.setor) || p.setor) : '') + '</option>').join("") + '</select></label>'; }
 const pessoas = () => (D.dados && D.dados.pessoas) || [];
 const atual = () => pessoas().find(p => p.email === D.sel) || pessoas()[0];
-const semCiclo = () => '<div class="dp-vazio">Nenhum ciclo de avaliação ainda. Crie o primeiro em <a href="#ciclos">Ciclos e participantes</a>.</div>';
+const semCiclo = () => '<div class="empty">Nenhum ciclo de avaliação ainda. Crie o primeiro em <a href="#ciclos">Ciclos e participantes</a>.</div>';
 const lider = p => (p.lideres || []).map(l => l.nome || l.email).join(", ") || "";
 
 async function carregar(id){ D.dados = await ST().carregar(id || (D.ciclo && D.ciclo.id)); D.ciclo = D.dados.ciclo; if(!pessoas().some(p => p.email === D.sel)) D.sel = (pessoas()[0] || {}).email || ""; }
@@ -267,7 +251,7 @@ async function render(){
   document.title = ({painel: "Painel do ciclo", resultado: "Resultado e 9-Box", calibracao: "Calibração", pdi: "PDI", ciclos: "Ciclos e participantes", acesso: "Quem acessa"})[r.pag] + " · Departamento Pessoal · CORA Wainer";
 }
 window.addEventListener("hashchange", () => render().catch(erro));
-function erro(e){ $("main").innerHTML = '<h1>Departamento Pessoal</h1><div class="dp-vazio">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
+function erro(e){ $("main").innerHTML = '<h1>Departamento Pessoal</h1><div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
 
 /* ---------- Painel do ciclo ---------- */
 async function telaPainel(){
@@ -277,38 +261,37 @@ async function telaPainel(){
   const fs = L.map(p => A.final(p, c.modelo)).filter(x => x != null), m = fs.length ? fs.reduce((s, x) => s + x, 0) / fs.length : null, pc = n ? Math.round(cc / n * 100) : 0;
   const ci = A.faseAtual(c), fz = A.fases(c), left = ci >= 0 ? Math.max(0, Math.round((new Date(fz[ci][1] + "T12:00") - new Date(A.hoje() + "T12:00")) / 864e5)) : 0;
   const pct = x => n ? Math.round(x / n * 100) : 0;
-  const strips = [["Total de avaliados", n, "", 1], ["Autoavaliações concluídas", pct(a) + "%", a + " de " + n, n ? a / n : 0], ["Avaliações dos líderes concluídas", pct(g) + "%", g + " de " + n, n ? g / n : 0], ["Devolutivas liberadas", pct(lb) + "%", lb + " de " + n, n ? lb / n : 0], ["Média geral", num(m), "escala de 1 a 4", m ? m / 4 : 0]];
+  const strips = [["Avaliações 180° concluídas", pc + "%", cc + " de " + n + " com as duas enviadas", 1], ["Total de avaliados", n, "participantes do ciclo", 1], ["Autoavaliações concluídas", pct(a) + "%", a + " de " + n, n ? a / n : 0], ["Avaliações dos líderes concluídas", pct(g) + "%", g + " de " + n, n ? g / n : 0], ["Devolutivas liberadas", pct(lb) + "%", lb + " de " + n, n ? lb / n : 0], ["Média geral", num(m), "escala de 1 a 4", m ? m / 4 : 0]];
   const semL = L.filter(p => !(p.lideres || []).length), lids = [...new Set(L.map(lider))].sort(), pend = L.filter(p => !(p.auto_enviado && p.gest_enviado)).length;
   const F = L.filter(p => !D.fl || lider(p) === D.fl || (D.fl === "-" && !lider(p)));
-  $("main").innerHTML = cab(c.nome, 'Situação: <span class="dp-sit ' + c.situacao + '">' + esc(A.SIT[c.situacao]) + '</span> · autoavaliação de ' + dBr(c.inicio_auto) + ' a ' + dBr(c.fim_auto) + '.', '')
-    + (seletorCiclo() ? '<div class="dp-bar">' + seletorCiclo() + '</div>' : '')
+  $("main").innerHTML = cab("Painel do ciclo", esc(c.nome) + ' · ' + pillSit(c) + ' · autoavaliação de ' + dBr(c.inicio_auto) + ' a ' + dBr(c.fim_auto) + '.', '')
+    + (seletorCiclo() ? '<div class="bar">' + seletorCiclo() + '</div>' : '')
     + (semL.length && !D.demo ? '<div class="dp-alerta">' + semL.length + ' pessoa' + (semL.length > 1 ? 's' : '') + ' sem supervisor definido: o líder não consegue avaliar. Defina o supervisor de cada setor em Configurações gerais › Supervisores.</div>' : '')
-    + '<div class="dp-dash"><section class="dp-big"><div><small>Avaliações 180° concluídas</small><div class="n">' + pc + '<span>%</span></div></div><div><div class="meter"><i style="width:' + pc + '%"></i></div><p>' + cc + ' de ' + n + ' pessoas com as duas avaliações enviadas. '
-    + (c.situacao === "preparacao" ? 'O ciclo ainda está em preparação: ninguém foi avisado.' : ci >= 0 ? 'Fase atual: <b>' + fz[ci][0] + '</b>, ' + (left === 0 ? 'o prazo termina hoje' : left + ' dia' + (left > 1 ? 's' : '') + ' para o prazo') + '.' : 'Ciclo encerrado.') + '</p></div></section>'
-    + '<div class="dp-strips">' + strips.map(s => '<div class="dp-strip"><div>' + s[0] + '<small>' + s[2] + '</small></div><b>' + s[1] + '</b><div class="bar"><i style="width:' + Math.round(s[3] * 100) + '%"></i></div></div>').join("") + '</div></div>'
+    + '<div class="kpis">' + strips.map((x, i) => '<div class="kpi' + (i === 0 ? ' ok' : '') + '"><span>' + x[0] + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></div>').join("") + '</div>'
+    + '<div class="hint" style="margin:-4px 0 12px">' + (c.situacao === "preparacao" ? 'O ciclo ainda está em preparação: ninguém foi avisado.' : ci >= 0 ? 'Fase atual: <b>' + fz[ci][0] + '</b>, ' + (left === 0 ? 'o prazo termina hoje' : left + ' dia' + (left > 1 ? 's' : '') + ' para o prazo') + '.' : 'Ciclo encerrado.') + '</div>'
     + A.fasesHtml(c)
-    + '<div class="dp-head" style="margin-top:22px"><div><h2 style="margin:0;font-size:20px">Colaboradores</h2></div><div class="acoes"><select data-dp-fl aria-label="Filtrar por líder"><option value="">Todos os líderes</option>' + lids.map(l => '<option value="' + esc(l || "-") + '"' + (D.fl === (l || "-") ? ' selected' : '') + '>' + (l ? 'Líder: ' + esc(l) : 'Sem líder definido') + '</option>').join("") + '</select>'
+    + '<div class="dp-sec"><h2>Colaboradores</h2><div class="acoes"><select class="sel" data-dp-fl aria-label="Filtrar por líder"><option value="">Todos os líderes</option>' + lids.map(l => '<option value="' + esc(l || "-") + '"' + (D.fl === (l || "-") ? ' selected' : '') + '>' + (l ? 'Líder: ' + esc(l) : 'Sem líder definido') + '</option>').join("") + '</select>'
     + (c.situacao === "aberto" ? '<button type="button" class="btn" data-dp="lembrete">Enviar lembrete aos ' + pend + ' pendentes</button>' : '') + '</div></div>'
-    + '<div class="dp-card" style="padding:4px 14px"><table class="stack"><thead><tr><th>Colaborador</th><th>Setor</th><th>Líder</th><th>Status</th><th>Devolutiva</th><th></th></tr></thead><tbody>'
+    + '<div class="tblw"><table class="dt stack"><thead><tr><th>Colaborador</th><th>Setor</th><th>Líder</th><th>Status</th><th>Devolutiva</th><th></th></tr></thead><tbody>'
     + F.map(p => '<tr><td data-l="Pessoa"><span><b>' + esc(p.nome) + '</b><small>' + esc(p.cargo || "") + '</small></span></td><td data-l="Setor">' + esc(P.nomeSetor(p.setor) || p.setor || "—") + '</td><td data-l="Líder">' + (esc(lider(p)) || '<span class="dif-hi">sem líder</span>') + '</td><td data-l="Status">' + A.chip(p) + '</td>'
       + '<td data-l="Devolutiva">' + (p.liberado_em ? '<span class="av-chip ok">Liberada</span>' : '<span class="av-chip neu">Bloqueada</span>') + '</td><td><a class="lk" href="#resultado/' + encodeURIComponent(p.email) + '">' + (p.auto_enviado || p.gest_enviado ? 'Ver resultado' : 'Ver') + '</a></td></tr>').join("")
-    + '</tbody></table>' + (F.length ? '' : '<p class="av-nota" style="padding:12px 0">Ninguém neste filtro.</p>') + '</div>';
+    + '</tbody></table>' + (F.length ? '' : '<p class="hint" style="padding:12px">Ninguém neste filtro.</p>') + '</div>';
 }
 
 /* ---------- Resultado e 9-Box ---------- */
 async function telaResultado(){
   const c = D.ciclo; if(!c){ $("main").innerHTML = cab("Resultado e 9-Box") + semCiclo(); return; }
-  const p = atual(); if(!p){ $("main").innerHTML = cab("Resultado e 9-Box") + '<div class="dp-vazio">Nenhum participante neste ciclo.</div>'; return; }
+  const p = atual(); if(!p){ $("main").innerHTML = cab("Resultado e 9-Box") + '<div class="empty">Nenhum participante neste ciclo.</div>'; return; }
   const ok = p.auto_enviado || p.gest_enviado, aberto = c.situacao === "aberto";
   const reab = (!p.liberado_em && aberto ? (p.auto_enviado ? '<button type="button" class="btn" data-dp="reabrir" data-t="auto">Reabrir autoavaliação</button>' : '') + (p.gest_enviado ? '<button type="button" class="btn" data-dp="reabrir" data-t="gestor">Reabrir avaliação do líder</button>' : '') : '');
   $("main").innerHTML = cab("Resultado e 9-Box", "Percepção do colaborador contra a do líder, competência por competência, e a posição de cada pessoa entre desempenho e potencial.")
-    + '<div class="dp-bar">' + seletorCiclo() + seletorPessoa() + '<span>' + A.chip(p) + '</span></div>'
-    + '<div class="dp-two"><section class="dp-card"><h2>' + esc(p.nome) + '</h2><p class="av-nota">' + esc([p.cargo, P.nomeSetor(p.setor), lider(p) ? "líder " + lider(p) : "sem líder definido"].filter(Boolean).join(" · ")) + '</p>'
+    + '<div class="bar">' + seletorCiclo() + seletorPessoa() + '<span>' + A.chip(p) + '</span></div>'
+    + '<div class="dp-dois"><section class="painel"><h3>' + esc(p.nome) + '</h3><p class="av-nota">' + esc([p.cargo, P.nomeSetor(p.setor), lider(p) ? "líder " + lider(p) : "sem líder definido"].filter(Boolean).join(" · ")) + '</p>'
     + (ok ? (!(p.auto_enviado && p.gest_enviado) ? '<div class="av-topo" style="margin-top:8px"><span>' + (p.auto_enviado ? 'Falta a avaliação do líder.' : 'Falta a autoavaliação.') + ' O comparativo fica completo quando as duas forem enviadas.</span></div>' : '') + A.compHtml(p, c.modelo, {completo: true, nomeAuto: "Colaborador"})
       : '<p style="margin:14px 0">Nenhuma das duas avaliações foi enviada ainda.</p>')
     + (reab ? '<div class="dp-ac">' + reab + '</div>' : '')
     + (p.liberado_em ? '<p class="av-nota" style="margin-top:10px">Devolutiva liberada em ' + dBr(p.liberado_em) + '. Para reabrir uma avaliação, bloqueie a devolutiva na Calibração.</p>' : '') + '</section>'
-    + '<section class="dp-card"><h2>Matriz 9-Box</h2><p class="av-nota">Eixo vertical: potencial (do líder ou calibrado). Eixo horizontal: nota final (calibrada, ou a média do líder). Clique num nome para ver o comparativo.</p>' + A.nineBox(pessoas(), c.modelo, p.email) + '</section></div>';
+    + '<section class="painel"><h3>Matriz 9-Box</h3><p class="av-nota">Eixo vertical: potencial (do líder ou calibrado). Eixo horizontal: nota final (calibrada, ou a média do líder). Clique num nome para ver o comparativo.</p>' + A.nineBox(pessoas(), c.modelo, p.email) + '</section></div>';
 }
 
 /* ---------- Calibração ---------- */
@@ -317,27 +300,27 @@ async function telaCalibracao(){
   const L = pessoas(), areas = [...new Set(L.map(p => p.setor || "—"))];
   const am = areas.map(a => { const v = L.filter(p => (p.setor || "—") === a).map(p => A.final(p, c.modelo)).filter(x => x != null); return [a, v.length ? v.reduce((s, x) => s + x, 0) / v.length : null, v.length]; });
   $("main").innerHTML = cab("Calibração", "DP, Diretoria e lideranças comparam as notas entre áreas e ajustam as discrepantes antes da devolutiva. Deixe a nota calibrada em branco para manter a média do líder.")
-    + (seletorCiclo() ? '<div class="dp-bar">' + seletorCiclo() + '</div>' : '')
-    + '<div class="dp-two dp-cal"><section class="dp-card" style="padding:6px 14px"><table class="stack"><thead><tr><th>Colaborador</th><th>Auto</th><th>Líder</th><th>Diferença</th><th>Nota calibrada</th><th>Potencial</th><th>Devolutiva liberada</th></tr></thead><tbody>'
+    + (seletorCiclo() ? '<div class="bar">' + seletorCiclo() + '</div>' : '')
+    + '<div class="dp-dois dp-cal"><section class="tblw" style="margin-bottom:14px"><table class="dt stack"><thead><tr><th>Colaborador</th><th>Auto</th><th>Líder</th><th>Diferença</th><th>Calibrada</th><th>Potencial</th><th>Devolutiva</th></tr></thead><tbody>'
     + L.map(p => { const a = A.media(p.auto, c.modelo), g = A.media(p.gest, c.modelo), df = a != null && g != null ? g - a : null;
       return '<tr><td data-l="Pessoa"><span><b>' + esc(p.nome) + '</b><small>' + esc([P.nomeSetor(p.setor), lider(p) ? "líder " + lider(p) : ""].filter(Boolean).join(" · ")) + '</small></span></td><td data-l="Auto">' + num(a) + '</td><td data-l="Líder">' + num(g) + '</td>'
         + '<td data-l="Diferença" class="' + (df != null && Math.abs(df) >= .5 ? 'dif-hi' : '') + '">' + (df == null ? '—' : (df > 0 ? '+' : '') + num(df)) + '</td>'
         + '<td data-l="Calibrada">' + (p.gest_enviado ? '<input type="number" min="1" max="4" step="0.1" value="' + (p.cal ?? '') + '" placeholder="' + num(g) + '" data-dp-cal="' + esc(p.email) + '" aria-label="Nota calibrada de ' + esc(p.nome) + '">' : '<small>Aguardando líder</small>') + '</td>'
         + '<td data-l="Potencial">' + (p.gest_enviado ? '<select data-dp-pot="' + esc(p.email) + '" aria-label="Potencial de ' + esc(p.nome) + '">' + [1, 2, 3].map(k => '<option value="' + k + '"' + (p.pot === k ? ' selected' : '') + '>' + A.POT[k] + '</option>').join("") + '</select>' : '—') + '</td>'
         + '<td data-l="Devolutiva">' + (p.gest_enviado && p.auto_enviado ? '<input type="checkbox" data-dp-lib="' + esc(p.email) + '"' + (p.liberado_em ? ' checked' : '') + ' aria-label="Devolutiva liberada para ' + esc(p.nome) + '">' : '—') + '</td></tr>'; }).join("")
-    + '</tbody></table></section><section class="dp-card"><h2>Nota final por área</h2><p class="av-nota">Áreas muito acima ou abaixo das demais pedem conversa na calibração.</p><div class="dp-areas">'
-    + am.map(([a, m, k]) => '<div class="dp-ar"><span>' + esc(P.nomeSetor(a) || a) + '<small class="av-nota" style="display:block;margin:0">' + k + ' avaliad' + (k === 1 ? 'o' : 'os') + '</small></span><span class="av-tr"><i style="width:' + (m ? m * 25 : 0) + '%"></i></span><b>' + num(m) + '</b></div>').join("") + '</div>'
+    + '</tbody></table></section><section class="painel"><h3>Nota final por área</h3><p class="av-nota">Áreas muito acima ou abaixo das demais pedem conversa na calibração.</p><div class="dp-areas">'
+    + am.map(([a, m, k]) => '<div class="hb" title="' + k + ' avaliad' + (k === 1 ? 'o' : 'os') + '"><span>' + esc(P.nomeSetor(a) || a) + ' (' + k + ')</span><i><em style="width:' + (m ? m * 25 : 0) + '%"></em></i><b>' + num(m) + '</b></div>').join("") + '</div>'
     + '<p class="av-nota" style="margin-top:14px">Diferença em vermelho: autoavaliação e líder distantes em meio ponto ou mais na média. Ao liberar a devolutiva, a pessoa recebe um aviso e passa a ver a avaliação do líder, a nota final e o PDI na Minha área. O potencial nunca aparece para ela.</p></section></div>';
 }
 
 /* ---------- PDI ---------- */
 async function telaPdi(){
   const c = D.ciclo; if(!c){ $("main").innerHTML = cab("PDI") + semCiclo(); return; }
-  const p = atual(); if(!p){ $("main").innerHTML = cab("PDI") + '<div class="dp-vazio">Nenhum participante neste ciclo.</div>'; return; }
+  const p = atual(); if(!p){ $("main").innerHTML = cab("PDI") + '<div class="empty">Nenhum participante neste ciclo.</div>'; return; }
   $("main").innerHTML = cab("PDI", "Plano de desenvolvimento individual, montado por líder e colaborador na devolutiva. O líder também monta pela Minha área.")
-    + '<div class="dp-bar">' + seletorCiclo() + seletorPessoa() + '<span>' + A.chip(p) + '</span></div>'
-    + (A.pdiContexto(p) ? '<section class="dp-card"><h2>Ponto de partida</h2>' + A.pdiContexto(p) + '</section>' : '')
-    + '<section class="dp-card"><h2>Ações de ' + esc(p.nome) + '</h2>' + A.pdiHtml(p, {editar: c.situacao !== "encerrado"}) + '</section>';
+    + '<div class="bar">' + seletorCiclo() + seletorPessoa() + '<span>' + A.chip(p) + '</span></div>'
+    + (A.pdiContexto(p) ? '<section class="painel"><h3>Ponto de partida</h3>' + A.pdiContexto(p) + '</section>' : '')
+    + '<section class="painel"><h3>Ações de ' + esc(p.nome) + '</h3>' + A.pdiHtml(p, {editar: c.situacao !== "encerrado"}) + '</section>';
   window.AV.F.pdi = {ciclo: c, email: p.email, lista: () => p.pdi, salvar: x => ST().pdiSalvar(x), excluir: id => ST().pdiExcluir(id), depois: async () => { await carregar(c.id); await telaPdi(); }};
 }
 
@@ -347,17 +330,17 @@ async function telaCiclos(){
   const campos = x => '<div class="dp-g5"><label style="grid-column:1/-1">Nome do ciclo<input type="text" name="nome" maxlength="80" value="' + esc(x.nome || "") + '" placeholder="Ex.: 2027 · 1º semestre"></label>'
     + [["inicio_auto", "Início da autoavaliação"], ["fim_auto", "Fim da autoavaliação"], ["fim_gestor", "Fim da avaliação do líder"], ["fim_calibracao", "Fim da calibração"], ["fim_devolutiva", "Fim da devolutiva e PDI"]].map(([k, t]) => '<label>' + t + '<input type="date" name="' + k + '" value="' + esc(x[k] || "") + '" required></label>').join("") + '</div>';
   $("main").innerHTML = cab("Ciclos e participantes", "Crie o ciclo em preparação, confira quem participa e abra quando estiver tudo certo: cada pessoa recebe um aviso para fazer a autoavaliação.")
-    + (l.length ? '<div class="dp-bar">' + (seletorCiclo() || '<span><b>' + esc(c.nome) + '</b></span>') + '</div>' : '')
-    + (c ? '<section class="dp-card"><h2>' + esc(c.nome) + ' <span class="dp-sit ' + c.situacao + '">' + esc(A.SIT[c.situacao]) + '</span></h2><form id="f-ciclo">' + campos(c)
+    + (l.length ? '<div class="bar">' + (seletorCiclo() || '<span><b>' + esc(c.nome) + '</b></span>') + '</div>' : '')
+    + (c ? '<section class="painel"><h3>' + esc(c.nome) + ' ' + pillSit(c) + '</h3><form id="f-ciclo">' + campos(c)
       + '<div class="dp-ac"><button class="btn primary" type="submit">Salvar datas</button>'
       + (c.situacao === "preparacao" ? '<button class="btn" type="button" data-dp="sit" data-v="aberto">Abrir o ciclo e avisar as ' + L.length + ' pessoas</button><button class="btn" type="button" data-dp="excluir-ciclo" style="color:var(--critico-texto)">Excluir ciclo</button>'
         : c.situacao === "aberto" ? '<button class="btn" type="button" data-dp="sit" data-v="encerrado">Encerrar o ciclo</button>' : '<button class="btn" type="button" data-dp="sit" data-v="aberto">Reabrir o ciclo</button>') + '</div></form></section>'
-      + '<section class="dp-card"><h2>Participantes (' + L.length + ')</h2><p class="av-nota">Quem não tem supervisor definido aparece com aviso: a autoavaliação funciona, mas ninguém consegue fazer a avaliação do líder. Pessoas com alguma avaliação enviada não saem do ciclo.</p>'
+      + '<section class="painel"><h3>Participantes (' + L.length + ')</h3><p class="av-nota">Quem não tem supervisor definido aparece com aviso: a autoavaliação funciona, mas ninguém consegue fazer a avaliação do líder. Pessoas com alguma avaliação enviada não saem do ciclo.</p>'
       + '<div class="dp-lista">' + L.map(p => '<div class="dp-pes"><span><b>' + esc(p.nome) + '</b><small>' + esc(P.nomeSetor(p.setor) || "") + ' · ' + (lider(p) ? 'líder ' + esc(lider(p)) : '<span class="dif-hi">sem líder</span>') + '</small></span>' + (c.situacao !== "encerrado" ? '<button type="button" class="x" data-dp="tirar" data-v="' + esc(p.email) + '" aria-label="Tirar do ciclo">×</button>' : '') + '</div>').join("") + '</div>'
       + (cand.length && c.situacao !== "encerrado" ? '<h3 style="margin:18px 0 0;font-size:15px">Incluir no ciclo</h3><div class="dp-lista">' + cand.map(p => '<label class="dp-pes"><input type="checkbox" data-dp-inc="' + esc(p.email) + '"><span><b>' + esc(p.nome || p.email) + '</b><small>' + esc([P.nomeSetor(p.setor), p.cargo].filter(Boolean).join(" · ")) + '</small></span></label>').join("") + '</div><div class="dp-ac"><button type="button" class="btn" data-dp="incluir">Incluir os marcados</button></div>' : '')
       + '</section>' : '')
-    + '<section class="dp-card"><h2>' + (c ? 'Novo ciclo' : 'Criar o primeiro ciclo') + '</h2><p class="av-nota">O ciclo nasce em preparação, já com todas as pessoas ativas (menos a Diretoria, os psicólogos da Clínica e as contas de sistema). Ninguém é avisado até você abrir.</p><form id="f-novo">' + campos({}) + '<div class="dp-ac"><button class="btn primary" type="submit">Criar ciclo</button></div></form></section>'
-    + '<section class="dp-card"><h2>Perguntas do ciclo</h2><p class="av-nota">Escala de 1 a 4, justificativa obrigatória nas notas 1 e 4, as mesmas perguntas para colaborador e líder.</p><ol class="dp-perg">' + m.competencias.map(q => '<li><b>' + esc(q.nome) + '</b> · ' + esc(q.pergunta) + '</li>').join("") + m.abertas.map(q => '<li><b>' + esc(q.nome) + '</b> · ' + esc(q.pergunta) + '</li>').join("") + '<li><b>Potencial</b> (só o líder) · Baixo, Médio ou Alto</li></ol></section>';
+    + '<section class="painel"><h3>' + (c ? 'Novo ciclo' : 'Criar o primeiro ciclo') + '</h3><p class="av-nota">O ciclo nasce em preparação, já com todas as pessoas ativas (menos a Diretoria, os psicólogos da Clínica e as contas de sistema). Ninguém é avisado até você abrir.</p><form id="f-novo">' + campos({}) + '<div class="dp-ac"><button class="btn primary" type="submit">Criar ciclo</button></div></form></section>'
+    + '<section class="painel"><h3>Perguntas do ciclo</h3><p class="av-nota">Escala de 1 a 4, justificativa obrigatória nas notas 1 e 4, as mesmas perguntas para colaborador e líder.</p><ol class="dp-perg">' + m.competencias.map(q => '<li><b>' + esc(q.nome) + '</b> · ' + esc(q.pergunta) + '</li>').join("") + m.abertas.map(q => '<li><b>' + esc(q.nome) + '</b> · ' + esc(q.pergunta) + '</li>').join("") + '<li><b>Potencial</b> (só o líder) · Baixo, Médio ou Alto</li></ol></section>';
   const ler = f => { const o = {}; ["nome", "inicio_auto", "fim_auto", "fim_gestor", "fim_calibracao", "fim_devolutiva"].forEach(k => o[k] = f.elements[k].value); return o; };
   const fc = $("f-ciclo"); if(fc) fc.onsubmit = async e => { e.preventDefault(); try{ await ST().cicloSalvar(Object.assign(ler(fc), {id: c.id, situacao: c.situacao})); toast("Ciclo salvo."); await carregar(c.id); telaCiclos(); }catch(er){ toast(er.message || er); } };
   $("f-novo").onsubmit = async e => { e.preventDefault(); const o = ler(e.target); if(Object.values(o).some(v => !v)){ toast("Preencha o nome e as cinco datas."); return; }
@@ -371,10 +354,10 @@ async function telaAcesso(){
   if(dir && !D.demo && !D.todos){ const {data} = await sb.rpc("portal_pessoas"); D.todos = (data || []).map(p => Object.assign(p, {email: String(p.email).toLowerCase()})); }
   const todos = D.demo ? DEMO.ler().pessoas : (D.todos || []), fora = todos.filter(p => !ms.some(m => m.email === p.email));
   $("main").innerHTML = cab("Quem acessa", "Quem vê as avaliações de todo mundo. A regra fica no banco: nem o acesso total nem as Configurações gerais abrem estes dados.")
-    + '<section class="dp-card"><h2>Departamento Pessoal</h2><p class="av-nota">Veem e administram todas as avaliações: ciclos, respostas, calibração, devolutiva e PDI. Quem é do setor Diretoria também vê, mesmo fora desta lista.</p><div class="dp-lista">'
+    + '<section class="painel"><h3>Departamento Pessoal</h3><p class="av-nota">Veem e administram todas as avaliações: ciclos, respostas, calibração, devolutiva e PDI. Quem é do setor Diretoria também vê, mesmo fora desta lista.</p><div class="dp-lista">'
     + ms.map(m => '<div class="dp-pes">' + P.avatar(m, 36) + '<span><b>' + esc(m.nome || m.email) + '</b><small>' + esc(m.cargo || P.nomeSetor(m.setor) || "") + '</small></span>' + (dir ? '<button type="button" class="x" data-dp="membro-tirar" data-v="' + esc(m.email) + '" aria-label="Tirar do DP">×</button>' : '') + '</div>').join("") + '</div>'
     + (dir ? '<div class="dp-ac"><select id="m-novo"><option value="">Incluir alguém no DP…</option>' + fora.map(p => '<option value="' + esc(p.email) + '">' + esc(p.nome || p.email) + '</option>').join("") + '</select><button type="button" class="btn" data-dp="membro-incluir">Incluir</button></div>' : '<p class="av-nota" style="margin-top:10px">Só a Diretoria inclui ou tira pessoas desta lista.</p>') + '</section>'
-    + '<section class="dp-card"><h2>O que cada um vê</h2><table><tbody>'
+    + '<section class="painel"><h3>O que cada um vê</h3><table class="dt"><tbody>'
     + [["A própria pessoa", "Na Minha área: a autoavaliação dela; depois da devolutiva liberada, a avaliação do líder, a nota final e o PDI. Nunca vê o potencial nem a 9-Box."],
        ["O supervisor (líder)", "Na Minha área › Avaliar a equipe: o formulário do líder para cada pessoa da equipe; a autoavaliação só depois de enviar a dele; potencial e PDI."],
        ["Departamento Pessoal e Diretoria", "Tudo, de todas as pessoas, nesta área: painel, respostas enviadas, calibração, 9-Box, devolutiva e PDI. Rascunhos não aparecem."],
@@ -404,8 +387,8 @@ async function telaPrevia(r){
   const lids = [...new Set(regs.map(x => x.lider))].filter(e => e !== "diretoria@exemplo.demo");
   $("main").innerHTML = cab("Prévia das telas", "Veja e teste, com pessoas fictícias, exatamente o que cada colaborador e cada líder vê na Minha área. Use para configurar as visualizações sem tocar em dados reais.")
     + (D.demo ? '' : '<div class="dp-demo"><span>As prévias usam sempre a demonstração fictícia, mesmo para o DP.</span></div>')
-    + '<section class="dp-card"><h2>Como o colaborador vê (Minha área › Minha avaliação)</h2><div class="dp-prev">' + regs.filter(x => x.lider !== "diretoria@exemplo.demo").map(x => { const v = DEMO.ver(x, "gestao"); return '<a href="#previa/colab/' + encodeURIComponent(x.email) + '"><b>' + esc(x.nome) + '</b><small>' + esc(x.cargo) + '</small><span>' + A.chip(v) + (x.liberado_em ? ' <span class="av-chip ok">Devolutiva liberada</span>' : '') + '</span></a>'; }).join("") + '</div></section>'
-    + '<section class="dp-card"><h2>Como o líder vê (Minha área › Avaliar a equipe)</h2><div class="dp-prev">' + lids.map(e => { const p = db.pessoas.find(x => x.email === e) || {nome: e}, eq = regs.filter(x => x.lider === e); return '<a href="#previa/lider/' + encodeURIComponent(e) + '"><b>' + esc(p.nome) + '</b><small>' + esc(p.cargo || "") + '</small><small>' + eq.filter(x => x.gest && x.gest.enviado_em).length + ' de ' + eq.length + ' avaliações enviadas</small></a>'; }).join("") + '</div></section>';
+    + '<section class="painel"><h3>Como o colaborador vê (Minha área › Minha avaliação)</h3><div class="dp-prev">' + regs.filter(x => x.lider !== "diretoria@exemplo.demo").map(x => { const v = DEMO.ver(x, "gestao"); return '<a href="#previa/colab/' + encodeURIComponent(x.email) + '"><b>' + esc(x.nome) + '</b><small>' + esc(x.cargo) + '</small><span>' + A.chip(v) + (x.liberado_em ? ' <span class="av-chip ok">Devolutiva liberada</span>' : '') + '</span></a>'; }).join("") + '</div></section>'
+    + '<section class="painel"><h3>Como o líder vê (Minha área › Avaliar a equipe)</h3><div class="dp-prev">' + lids.map(e => { const p = db.pessoas.find(x => x.email === e) || {nome: e}, eq = regs.filter(x => x.lider === e); return '<a href="#previa/lider/' + encodeURIComponent(e) + '"><b>' + esc(p.nome) + '</b><small>' + esc(p.cargo || "") + '</small><small>' + eq.filter(x => x.gest && x.gest.enviado_em).length + ' de ' + eq.length + ' avaliações enviadas</small></a>'; }).join("") + '</div></section>';
 }
 
 /* ---------- ações ---------- */
@@ -453,7 +436,7 @@ document.addEventListener("change", async e => {
   if(!session){ location.replace("../?volta=" + encodeURIComponent("dp/" + location.hash)); return; }
   try{ D.eu = await P.eu(); }catch(_){}
   P.shell({base: "../", eu: D.eu, setor: "dp", pagina: PAGS[rota().pag], sub: []});
-  if(!D.eu || !D.eu.ativo){ $("main").innerHTML = '<h1>Departamento Pessoal</h1><div class="dp-vazio">Seu acesso ao CORA Wainer não está ativo.</div>'; return; }
+  if(!D.eu || !D.eu.ativo){ $("main").innerHTML = '<h1>Departamento Pessoal</h1><div class="empty">Seu acesso ao CORA Wainer não está ativo.</div>'; return; }
   try{ D.gestao = !!(await rpc("av_gestao")); }catch(_){ D.gestao = false; }
   let modo = null; try{ modo = sessionStorage.getItem("dp-modo"); }catch(_){}
   D.demo = !D.gestao || modo === "demo";

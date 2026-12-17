@@ -88,7 +88,7 @@ dialog.mi-dlg::backdrop{background:rgba(4,20,30,.45)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
 <script src="../portal.js?v=202612171830"></script>
-<script src="../avaliacao.js?v=202612171830"></script>
+<script src="../avaliacao.js?v=202612171900"></script>
 <script>
 "use strict";
 /* Minha área: Minhas tarefas, Meus feedbacks, Minha avaliação (desempenho 180°), Minha equipe e Avaliar a equipe (só para supervisores).
@@ -328,18 +328,18 @@ const AV_API = {
 const AVS = {minha: null, lider: null};
 async function telaAvaliacao(){
   const {data, error} = await sb.rpc("av_minha"); if(error) throw error;
-  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span><span>Minha avaliação</span></nav>' + PRIV_AV + '<div id="av-el"></div>';
+  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span><span>Minha avaliação</span></nav><div id="av-el"></div>';
   const o = AVS.minha || (AVS.minha = {api: AV_API});
-  o.el = $("av-el"); o.itens = Array.isArray(data) ? data : [];
+  o.el = $("av-el"); o.itens = Array.isArray(data) ? data : []; o.aviso = PRIV_AV;
   window.AV.telaMinha(o);
   document.title = "Minha avaliação · CORA Wainer";
 }
 async function telaAvaliar(email){
   const {data, error} = await sb.rpc("av_equipe"); if(error) throw error;
   $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span>' + (email ? '<a href="#avaliar">Avaliar a equipe</a><span>›</span><span>' + esc(nome(email)) + '</span>' : '<span>Avaliar a equipe</span>') + '</nav>'
-    + PRIV_AV.replace("a sua avaliação", "a avaliação de cada pessoa").replace("Só você, o seu supervisor,", "Só a pessoa, você (supervisor),") + '<div id="av-el"></div>';
+    + '<div id="av-el"></div>';
   const o = AVS.lider || (AVS.lider = {api: AV_API, lider: (S.eu && S.eu.nome) || S.me, href: e => "#avaliar/" + encodeURIComponent(e)});
-  o.el = $("av-el"); o.itens = Array.isArray(data) ? data : [];
+  o.el = $("av-el"); o.itens = Array.isArray(data) ? data : []; o.aviso = PRIV_AV.replace("a sua avaliação", "a avaliação de cada pessoa").replace("Só você, o seu supervisor,", "Só a pessoa, você (supervisor),");
   o.sel = Object.assign({}, o.sel, {email: email ? email.toLowerCase() : ""});
   if(o.sel.email && !o.itens.some(x => x.ciclo.id === o.sel.ciclo && (x.pessoas || []).some(p => p.email === o.sel.email))){ const it = o.itens.find(x => (x.pessoas || []).some(p => p.email === o.sel.email)); if(it) o.sel.ciclo = it.ciclo.id; }
   window.AV.telaLider(o);

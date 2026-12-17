@@ -47,97 +47,100 @@ function aviso(t){ let el = document.getElementById("av-toast"); if(!el){ el = d
 
 /* ---------- estilos ---------- */
 const CSS = `
-.av-hero{background:var(--origem);color:#f3ede2;border-radius:20px;padding:clamp(20px,3.5vw,32px);display:grid;gap:10px;margin-bottom:14px}
-.av-hero h1{color:#f3ede2;margin:0;font-size:clamp(28px,4.4vw,42px);line-height:1.08}
-.av-hero p{margin:0;color:#d6e6e0;max-width:64ch;line-height:1.5}
-.av-hero .k{color:var(--crescimento);font-weight:800;font-size:13px;letter-spacing:.02em}
-.av-hero .meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px;color:#b9d3cb;padding-top:8px;border-top:1px solid rgba(255,255,255,.14)}
-.av-passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
-@media(max-width:700px){.av-passos{grid-template-columns:1fr}}
-.av-passo{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--line);border-radius:14px;padding:11px 14px}
-.av-passo.agora{border-top-color:var(--crescimento)}.av-passo.feita{border-top-color:var(--marca)}
-.av-passo b{display:block;font-size:14.5px}.av-passo span{font-size:13px;color:var(--muted);font-weight:600}
-.av-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:14px}
-.av-card>h2{font-size:18px;margin:0 0 6px}
-.av-sec{font-size:19px;margin:26px 0 10px}
-.av-lock{background:var(--surface-2);border:1px dashed var(--line-strong,var(--line));border-radius:16px;padding:18px 20px;color:var(--muted);font-weight:600;margin-bottom:14px}
-.av-nota{font-size:13px;color:var(--muted);margin:2px 0 6px}
-.av-chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:800;white-space:nowrap;border:1px solid var(--line)}
-.av-chip.ok{background:var(--ok-suave);color:var(--ok);border-color:transparent}
-.av-chip.esp{background:var(--atencao-suave);color:var(--atencao-texto);border-color:transparent}
-.av-chip.pend{background:var(--critico-suave);color:var(--critico-texto);border-color:transparent}
-.av-chip.neu{background:var(--surface-2);color:var(--muted)}
-.av-topo{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--marca-suave);border-radius:12px;padding:10px 14px;font-weight:700;color:var(--marca)}
-.av-leg{margin:12px 0 4px}.av-leg summary{cursor:pointer;font-weight:700;font-size:14px}
+.av-cab{margin:0 0 14px}.av-cab h1{margin:0}.av-cab p{margin:4px 0 0;color:var(--muted);font-weight:600;font-size:14px}
+.av-passos{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:0 0 14px}
+.av-passo{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.av-passo b{font-size:14px}.av-passo small{font-size:12.5px;color:var(--muted);font-weight:600}
+.av-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.av-card>h3{font-size:14px;margin:0 0 4px}
+h2.av-sec{font-size:15px;color:var(--accent);margin:22px 0 10px;letter-spacing:.02em}
+.av-lock{background:var(--surface);border:1px dashed var(--line-strong);border-radius:16px;padding:16px 18px;color:var(--muted);font-weight:600;font-size:14px;margin-bottom:14px}
+.av-nota{font-size:13px;color:var(--muted);font-weight:600;margin:2px 0 6px}
+.av-chip{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+.av-chip.ok{background:var(--teal-soft);color:var(--teal);border-color:transparent}
+.av-chip.esp{background:var(--amber-soft);color:var(--amber);border-color:transparent}
+.av-chip.pend{background:var(--rose-soft);color:var(--rose);border-color:transparent}
+.av-topo{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.av-topo b{color:var(--accent)}
+.av-intro{margin:0;font-size:14px}
+.av-leg{margin:10px 0 0}.av-leg summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:13px}
 .av-leg>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 14px;margin-top:8px}
-.av-leg p{margin:0;font-size:13.5px;color:var(--muted)}.av-leg p b{display:block;color:var(--ink)}
-.av-leg small{display:block;margin-top:6px;color:var(--muted);font-weight:600}
-.av-blk{margin-top:24px}.av-blk>h2{font-size:17px;margin:0 0 4px}
-.av-comp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 22px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
+.av-leg p{margin:0;font-size:13px;color:var(--muted)}.av-leg p b{display:block;color:var(--ink)}
+.av-leg small{display:block;margin-top:6px;font-size:12.5px;color:var(--muted);font-weight:600}
+.av-blk{margin-top:18px}.av-blk>h3{font-size:14px;margin:0 0 2px;color:var(--ink)}
+.av-comp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 18px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
 @media(max-width:820px){.av-comp{grid-template-columns:1fr}}
-.av-comp h3{font-size:15.5px;margin:0}.av-comp p{margin:3px 0 0;color:var(--muted);font-size:14px}
-.av-escala{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:460px;max-width:100%;border-radius:10px}
-.av-escala button{border:1px solid var(--line);background:var(--surface);border-radius:10px;min-height:56px;padding:6px 8px;text-align:left;font:inherit;font-size:11.5px;line-height:1.2;color:var(--muted);cursor:pointer}
-.av-escala button b{display:block;font-size:18px;color:var(--ink)}
-.av-escala button.on{background:var(--origem);color:#f3ede2;border-color:var(--origem)}.av-escala button.on b{color:#f3ede2}
-.av-escala button.on.s1{background:var(--critico);border-color:var(--critico);color:#fff}.av-escala button.on.s1 b{color:#fff}
-.av-escala button:disabled{cursor:default}
+.av-comp b.n{font-size:14px}.av-comp p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.av-escala{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:440px;max-width:100%}
+.av-escala button{border:1px solid var(--line-strong);background:var(--surface);border-radius:12px;min-height:50px;padding:6px 8px;text-align:left;font:inherit;font-size:11.5px;font-weight:600;line-height:1.2;color:var(--muted);cursor:pointer}
+.av-escala button b{display:block;font-family:var(--display);font-size:16px;color:var(--ink)}
+.av-escala button:hover:not(:disabled){border-color:var(--accent)}
+.av-escala button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.av-escala button.on b{color:var(--accent-ink)}
+.av-escala button.on.s1{background:var(--critico);border-color:var(--critico)}
+.av-escala button:disabled{cursor:default;opacity:1}
 .av-just{grid-column:1/-1}
-.av-form label{display:block;font-weight:700;font-size:13.5px;margin-bottom:4px}
-.av-form textarea{display:block;width:100%;box-sizing:border-box;min-height:84px;resize:vertical;border:1px solid var(--line-strong,var(--line));background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 11px;font:inherit;font-size:14.5px}
+.av-form label{display:block;font-weight:700;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.av-form textarea{display:block;width:100%;box-sizing:border-box;min-height:76px;resize:vertical;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 11px;font:inherit;font-size:14px}
 .av-form textarea[readonly]{background:var(--surface-2)}
-.av-ab{margin-top:14px}
-.av-seg{display:inline-flex;flex-wrap:wrap;gap:3px;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--surface)}
-.av-seg button{border:0;background:none;padding:8px 16px;border-radius:9px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
-.av-seg button.on,.av-seg button.on:disabled{background:var(--origem);color:#f3ede2;opacity:1}
+.av-ab{margin-top:12px}.av-ab .av-nota{margin:0 0 6px}
+.av-seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.av-seg button{border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer}
+.av-seg button.on,.av-seg button.on:disabled{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);opacity:1}
 .av-seg button:disabled{cursor:default}
-.av-form .err,.av-escala.err,.av-seg.err{border-color:var(--critico)!important;box-shadow:0 0 0 1px var(--critico)}
-.av-err{color:var(--critico-texto);font-weight:700;font-size:14px;margin:0}
-.av-envio{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;margin-top:24px;padding-top:16px;border-top:2px solid var(--ink)}
+.av-form .err,.av-escala.err,.av-seg.err{border-color:var(--critico)!important;box-shadow:0 0 0 1px var(--critico);border-radius:12px}
+.av-err{color:var(--critico-texto);font-weight:700;font-size:13px;margin:0}
+.av-envio{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .av-envio .av-nota{margin:0 auto 0 0}
-.av-tops{display:flex;flex-wrap:wrap;gap:8px 28px;margin:12px 0 6px}.av-tops div{font-size:13px;color:var(--muted);font-weight:600}
-.av-tops b{display:block;font-size:28px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
-.av-cmp{display:grid;grid-template-columns:150px minmax(0,1fr) 96px;gap:6px 16px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
-.av-bars{display:grid;gap:5px}.av-br{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px;align-items:center;font-size:12.5px;color:var(--muted);font-weight:600}
-.av-tr{display:block;height:12px;border-radius:4px;background:var(--surface-2)}.av-tr i{display:block;height:100%;border-radius:4px}
-.av-tr .a{background:var(--crescimento)}.av-tr .g{background:var(--marca)}
-.av-gap{font-weight:800;text-align:right;font-size:15px}.av-gap small{display:block;font-weight:600;font-size:12px;color:var(--muted)}.av-gap.hi{color:var(--critico-texto)}
-.av-cmp .av-nota{grid-column:1/-1;margin:0}
+.av-tops{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0 6px}
+.av-tops div{background:var(--surface-2);border-radius:12px;padding:8px 12px;font-size:12.5px;color:var(--muted);font-weight:700}
+.av-tops b{display:block;font-family:var(--display);font-size:22px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.av-cmp{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;gap:6px 14px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13.5px}
+.av-bars{display:grid;gap:4px}.av-br{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center;font-size:12px;color:var(--muted);font-weight:600}
+.av-tr{display:block;height:9px;border-radius:99px;background:var(--surface-2);overflow:hidden}.av-tr i{display:block;height:100%;border-radius:99px}
+.av-tr .a{background:var(--dado-2)}.av-tr .g{background:var(--dado-1)}
+.av-gap{font-weight:800;text-align:right;font-size:13.5px}.av-gap small{display:block;font-weight:600;font-size:11.5px;color:var(--muted)}.av-gap.hi{color:var(--critico-texto)}
+.av-cmp .av-nota{grid-column:1/-1;margin:0;font-size:12.5px}
 @media(max-width:600px){.av-cmp{grid-template-columns:minmax(0,1fr) auto}.av-cmp .av-bars{grid-column:1/-1;grid-row:2}}
-.av-oa{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:4px}@media(max-width:600px){.av-oa{grid-template-columns:1fr}}
-.av-oa p{margin:3px 0 0;background:var(--surface-2);padding:9px 12px;border-radius:10px;font-size:14.5px;white-space:pre-wrap}
-.av-nine{display:grid;grid-template-columns:46px repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
-.av-cel{background:var(--surface-2);border-radius:10px;padding:9px;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:104px}
-.av-cel h4{font-size:12.5px;color:var(--muted);font-weight:700;margin:0}
-.av-cel.estrela{background:var(--origem)}.av-cel.estrela h4{color:#b9d3cb}.av-cel.risco{box-shadow:inset 0 0 0 2px var(--critico)}
-.av-yl,.av-xl{font-size:12px;color:var(--muted);font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center}
-.av-pc{border:0;border-radius:10px;padding:5px 9px;line-height:1.3;background:var(--surface);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;text-align:left;cursor:pointer}
-.av-pc.on{outline:2px solid var(--marca)}
-.av-eixo{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:8px;font-weight:600}
-.av-prog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:8px 0 12px}.av-prog .av-tr i{background:var(--crescimento)}
+.av-leg2{display:flex;gap:12px;font-size:12px;font-weight:600;color:var(--muted);margin:4px 0 2px}.av-leg2 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.av-oa{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin-top:4px}@media(max-width:600px){.av-oa{grid-template-columns:1fr}}
+.av-oa p{margin:3px 0 0;background:var(--surface-2);padding:8px 10px;border-radius:10px;font-size:13.5px;white-space:pre-wrap}
+.av-oa .av-nota{margin:0}
+.av-sub{font-size:14px;margin:18px 0 4px}
+.av-nine{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.av-cel{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:96px}
+.av-cel h4{font-size:12px;color:var(--muted);font-weight:700;margin:0}
+.av-cel.estrela{background:var(--ok-suave);border-color:var(--accent)}.av-cel.estrela h4{color:var(--accent)}
+.av-cel.risco{background:var(--critico-suave);border-color:var(--critico)}.av-cel.risco h4{color:var(--critico-texto)}
+.av-yl,.av-xl{font-size:11.5px;color:var(--muted);font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center}
+.av-pc{border:1px solid var(--line);border-radius:8px;padding:3px 7px;background:var(--surface);color:var(--ink);font:inherit;font-size:12px;font-weight:700;text-align:left;line-height:1.3;cursor:pointer}
+.av-pc:hover{border-color:var(--accent)}.av-pc.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.av-eixo{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px;font-weight:600}
+.av-prog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin:6px 0 10px;font-size:13px}.av-prog .av-tr i{background:var(--accent)}
 .av-pdi{display:flex;flex-direction:column;gap:8px}
-.av-acao{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--surface-2);border-radius:12px;padding:10px 12px}
-.av-acao b{font-size:14.5px}.av-acao .m{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--muted);font-weight:600;grid-column:1}
-.av-acao .c{font-size:13.5px;color:var(--muted);grid-column:1}
+.av-acao{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center;background:var(--surface-2);border-radius:12px;padding:9px 12px}
+.av-acao b{font-size:14px}.av-acao .m{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);font-weight:600;grid-column:1}
+.av-acao .c{font-size:13px;color:var(--muted);grid-column:1}
 .av-acao .lado{grid-column:2;grid-row:1/span 3;display:flex;gap:6px;align-items:center}
-.av-acao select{border:1px solid var(--line);border-radius:10px;padding:6px 8px;font:inherit;font-size:13px;background:var(--surface);color:var(--ink)}
-.av-acao .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;width:34px;height:34px;border-radius:8px}.av-acao .x:hover{color:var(--critico-texto)}
+.av-acao select{border:1px solid var(--line-strong);border-radius:10px;padding:6px 8px;font:inherit;font-size:13px;background:var(--surface);color:var(--ink)}
+.av-acao .x{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;width:32px;height:32px;border-radius:8px}.av-acao .x:hover{color:var(--critico-texto)}
 .av-atr{color:var(--critico-texto);font-weight:800}
-.av-nova{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-top:12px}
+.av-nova{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-top:10px}
 .av-nova label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
-.av-nova input,.av-nova select{border:1px solid var(--line-strong,var(--line));border-radius:10px;padding:9px 10px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
-.av-ctx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}@media(max-width:600px){.av-ctx{grid-template-columns:1fr}}
-.av-ctx p{margin:3px 0 0;background:var(--surface-2);border-radius:10px;padding:9px 12px;font-size:14.5px;white-space:pre-wrap}
-.av-equipe{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:0 0 14px}
-.av-tm{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;display:grid;gap:4px;justify-items:start;text-decoration:none;color:inherit;font:inherit;cursor:pointer}
-.av-tm:hover{border-color:var(--marca)}.av-tm.on{border-color:var(--marca);box-shadow:0 0 0 2px var(--marca)}
-.av-tm small{color:var(--muted);font-weight:600}
-.av-fases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}@media(max-width:700px){.av-fases{grid-template-columns:1fr 1fr}}
-.av-fase{border-top:4px solid var(--line);padding-top:7px}.av-fase.feita{border-color:var(--ink)}.av-fase.agora{border-color:var(--crescimento)}
-.av-fase b{font-size:14px;display:block}.av-fase small{color:var(--muted);font-size:12.5px;font-weight:600}
-.av-sel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-.av-sel select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--ink)}
-.av-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+.av-nova input,.av-nova select{border:1px solid var(--line-strong);border-radius:12px;padding:9px 10px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
+.av-ctx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}@media(max-width:600px){.av-ctx{grid-template-columns:1fr}}
+.av-ctx p{margin:3px 0 0;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:13.5px;white-space:pre-wrap}
+.av-ctx .av-nota{margin:0}
+.av-equipe{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:0 0 14px}
+.av-tm{display:flex;flex-direction:column;gap:3px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-decoration:none;color:inherit}
+.av-tm:hover{border-color:var(--accent)}.av-tm.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.av-tm b{font-size:14.5px}.av-tm small{color:var(--muted);font-weight:600;font-size:12.5px}.av-tm .l{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.av-fases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}@media(max-width:700px){.av-fases{grid-template-columns:1fr 1fr}}
+.av-fase{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 12px;font-size:13px}
+.av-fase b{display:block;font-size:13.5px}.av-fase small{color:var(--muted);font-weight:600;font-size:12px}
+.av-fase.agora{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.av-fase.feita{opacity:.6}
+.av-sel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;font-size:13px;font-weight:700;color:var(--muted)}
+.av-sel select{border:1px solid var(--line-strong);background:var(--surface);border-radius:12px;padding:8px 10px;font:inherit;color:var(--ink)}
+.av-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:90;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.2)}
 .av-toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){.av-toast{transition:none}}
 `;
@@ -155,15 +158,15 @@ function validar(m, d, tipo){
 function formHtml(o){
   const m = o.ciclo.modelo, d = o.d, E = new Set(o.erros || []), ro = !!o.ro;
   const comp = c => { const s = +d.notas[c.id] || 0;
-    return '<div class="av-comp"><div><h3>' + esc(c.nome) + '</h3><p>' + esc(c.pergunta) + '</p></div>'
+    return '<div class="av-comp"><div><b class="n">' + esc(c.nome) + '</b><p>' + esc(c.pergunta) + '</p></div>'
       + '<div class="av-escala' + (E.has("n:" + c.id) ? " err" : "") + '" role="group" aria-label="' + esc(c.nome) + '">' + ESCALA.map(([k, l]) => '<button type="button" class="' + (s === k ? "on " : "") + "s" + k + '" data-av-nota="' + esc(c.id) + '" data-v="' + k + '" aria-pressed="' + (s === k) + '"' + (ro ? " disabled" : "") + '><b>' + k + '</b>' + l + '</button>').join("") + '</div>'
       + (s === 1 || s === 4 ? '<div class="av-just"><label for="avj-' + esc(c.id) + '">Justificativa da nota ' + s + (ro ? '' : ' (obrigatória)') + '</label><textarea id="avj-' + esc(c.id) + '" data-av-txt="just:' + esc(c.id) + '" class="' + (E.has("j:" + c.id) ? "err" : "") + '"' + (ro ? " readonly" : "") + ' placeholder="Descreva um fato concreto do ciclo que sustente a nota.">' + esc(d.just[c.id] || "") + '</textarea></div>' : '') + '</div>'; };
   let h = o.topo || "";
   h += '<details class="av-leg"><summary>Como usar a escala de 1 a 4</summary><div>' + ESCALA.map(s => '<p><b>' + s[0] + ' · ' + s[1] + '</b>' + s[2] + '</p>').join("") + '</div><small>Notas 1 e 4 exigem justificativa por escrito.</small></details>';
-  [...new Set(comps(m).map(c => c.bloco))].forEach(b => { h += '<section class="av-blk"><h2>' + esc(BLOCOS[b] || ("Bloco " + b)) + '</h2>' + comps(m).filter(c => c.bloco === b).map(comp).join("") + '</section>'; });
-  h += '<section class="av-blk"><h2>Bloco C · Perguntas abertas</h2><p class="av-nota">Obrigatórias. São a base da conversa de devolutiva e do PDI.</p>'
+  [...new Set(comps(m).map(c => c.bloco))].forEach(b => { h += '<section class="av-blk"><h3>' + esc(BLOCOS[b] || ("Bloco " + b)) + '</h3>' + comps(m).filter(c => c.bloco === b).map(comp).join("") + '</section>'; });
+  h += '<section class="av-blk"><h3>Bloco C · Perguntas abertas</h3><p class="av-nota">Obrigatórias. São a base da conversa de devolutiva e do PDI.</p>'
     + abertas(m).map(q => '<div class="av-ab"><label for="ava-' + esc(q.id) + '">' + esc(q.nome) + '</label><p class="av-nota">' + esc(q.pergunta) + '</p><textarea id="ava-' + esc(q.id) + '" data-av-txt="abertas:' + esc(q.id) + '" class="' + (E.has("a:" + q.id) ? "err" : "") + '"' + (ro ? " readonly" : "") + '>' + esc(d.abertas[q.id] || "") + '</textarea></div>').join("") + '</section>';
-  if(o.tipo === "gestor") h += '<section class="av-blk"><h2>Potencial</h2><p class="av-nota">Capacidade de assumir desafios maiores nos próximos 12 a 24 meses. Define o eixo vertical da 9-Box e não aparece para o colaborador.</p><div class="av-seg' + (E.has("pot") ? " err" : "") + '" role="group" aria-label="Potencial">' + [1, 2, 3].map(k => '<button type="button" class="' + (d.pot === k ? "on" : "") + '" data-av-pot="' + k + '" aria-pressed="' + (d.pot === k) + '"' + (ro ? " disabled" : "") + '>' + POT[k] + '</button>').join("") + '</div></section>';
+  if(o.tipo === "gestor") h += '<section class="av-blk"><h3>Potencial</h3><p class="av-nota">Capacidade de assumir desafios maiores nos próximos 12 a 24 meses. Define o eixo vertical da 9-Box e não aparece para o colaborador.</p><div class="av-seg' + (E.has("pot") ? " err" : "") + '" role="group" aria-label="Potencial">' + [1, 2, 3].map(k => '<button type="button" class="' + (d.pot === k ? "on" : "") + '" data-av-pot="' + k + '" aria-pressed="' + (d.pot === k) + '"' + (ro ? " disabled" : "") + '>' + POT[k] + '</button>').join("") + '</div></section>';
   if(!ro) h += '<div class="av-envio">' + (E.size ? '<p class="av-err">Faltam ' + E.size + (E.size > 1 ? ' itens obrigatórios, marcados' : ' item obrigatório, marcado') + ' em vermelho.</p>' : '<span class="av-nota">' + esc(o.salvoTxt || "Seu rascunho fica guardado neste aparelho enquanto você responde.") + '</span>')
     + '<button type="button" class="btn" data-av-acao="rascunho">Salvar rascunho</button><button type="button" class="btn primary" data-av-acao="enviar">' + (o.tipo === "auto" ? "Enviar autoavaliação" : "Enviar avaliação") + '</button></div>';
   return '<div class="av-form" data-av-form>' + h + '</div>';
@@ -215,13 +218,13 @@ function compHtml(p, m, o){
   const a = media(p.auto, m), g = media(p.gest, m), f = final(p, m), nA = o.nomeAuto || "Autoavaliação", nG = o.nomeGest || "Líder";
   const x0 = c => p.auto && p.auto.notas ? +p.auto.notas[c.id] || null : null, y0 = c => p.gest && p.gest.notas ? +p.gest.notas[c.id] || null : null;
   return '<div class="av-tops"><div>' + esc(nA) + '<b>' + num(a) + '</b></div><div>' + esc(nG) + '<b>' + num(g) + '</b></div><div>Nota final' + (o.completo && p.cal != null && p.cal !== "" ? ' (calibrada)' : '') + '<b>' + num(f) + '</b></div>'
-    + (o.completo ? '<div>Potencial<b>' + (POT[p.pot] || "—") + '</b></div>' : '') + '</div>'
+    + (o.completo ? '<div>Potencial<b>' + (POT[p.pot] || "—") + '</b></div>' : '') + '</div><div class="av-leg2"><span><i style="background:var(--dado-2)"></i>' + esc(nA) + '</span><span><i style="background:var(--dado-1)"></i>' + esc(nG) + '</span></div>'
     + comps(m).map(c => { const x = x0(c), y = y0(c), df = x && y ? y - x : null;
       const jg = p.gest && p.gest.just && p.gest.just[c.id], ja = p.auto && p.auto.just && p.auto.just[c.id];
       return '<div class="av-cmp"><b>' + esc(c.nome) + '</b><div class="av-bars"><div class="av-br"><span>Auto ' + (x || "—") + '</span><span class="av-tr"><i class="a" style="width:' + (x || 0) * 25 + '%"></i></span></div><div class="av-br"><span>Líder ' + (y || "—") + '</span><span class="av-tr"><i class="g" style="width:' + (y || 0) * 25 + '%"></i></span></div></div>'
         + '<div class="av-gap ' + (df != null && Math.abs(df) >= 2 ? "hi" : "") + '">' + (df == null ? "—" : df === 0 ? "Alinhado" : (df > 0 ? "+" : "") + df) + '<small>' + (df == null ? "falta uma nota" : df === 0 ? "mesma nota" : Math.abs(df) >= 2 ? "gap alto" : df > 0 ? "líder acima" : "líder abaixo") + '</small></div>'
         + (jg ? '<p class="av-nota">' + esc(nG) + ': ' + esc(jg) + '</p>' : '') + (ja ? '<p class="av-nota">' + esc(nA) + ': ' + esc(ja) + '</p>' : '') + '</div>'; }).join("")
-    + '<h3 style="margin:22px 0 4px;font-size:16px">Perguntas abertas</h3>' + abertas(m).map(q => '<div style="margin-top:10px"><b style="font-size:14px">' + esc(q.nome) + '</b><div class="av-oa"><div><span class="av-nota">' + esc(nA) + '</span><p>' + esc((p.auto && p.auto.abertas && p.auto.abertas[q.id]) || "—") + '</p></div><div><span class="av-nota">' + esc(nG) + '</span><p>' + esc((p.gest && p.gest.abertas && p.gest.abertas[q.id]) || "—") + '</p></div></div></div>').join("");
+    + '<h3 class="av-sub">Perguntas abertas</h3>' + abertas(m).map(q => '<div style="margin-top:10px"><b style="font-size:14px">' + esc(q.nome) + '</b><div class="av-oa"><div><span class="av-nota">' + esc(nA) + '</span><p>' + esc((p.auto && p.auto.abertas && p.auto.abertas[q.id]) || "—") + '</p></div><div><span class="av-nota">' + esc(nG) + '</span><p>' + esc((p.gest && p.gest.abertas && p.gest.abertas[q.id]) || "—") + '</p></div></div></div>').join("");
 }
 
 /* ---------- 9-Box ---------- */
@@ -249,7 +252,7 @@ function pdiHtml(p, o){
       + '<span class="m"><span>Prazo ' + dBr(x.prazo) + (x.prazo && x.prazo < h0 && x.status !== "Concluído" ? ' · <span class="av-atr">atrasada</span>' : '') + '</span><span>Responsável: ' + esc(x.responsavel) + '</span></span>'
       + '<span class="lado">' + (o.editar || o.status ? '<select data-av-pdi-st="' + esc(x.id) + '" aria-label="Situação">' + STS.map(s => '<option' + (x.status === s ? " selected" : "") + '>' + s + '</option>').join("") + '</select>' : '<span class="av-chip ' + (x.status === "Concluído" ? "ok" : x.status === "Em andamento" ? "esp" : "neu") + '">' + esc(x.status) + '</span>')
       + (o.editar ? '<button type="button" class="x" data-av-pdi-del="' + esc(x.id) + '" aria-label="Remover ação">×</button>' : '') + '</span></div>').join("") + '</div>' : '<p class="av-nota">Nenhuma ação ainda.</p>')
-    + (o.editar ? '<h3 style="margin:18px 0 0;font-size:15px">Nova ação</h3><div class="av-nova"><label>O que fazer<input type="text" id="av-n-acao" maxlength="200"></label><label>Como fazer<input type="text" id="av-n-como" maxlength="300"></label><label>Prazo<input type="date" id="av-n-prazo"></label><label>Responsável<select id="av-n-resp">' + RESP.map(r => '<option>' + r + '</option>').join("") + '</select></label><button type="button" class="btn primary" data-av-pdi-add>Adicionar ação</button></div><p class="av-err" id="av-n-err" style="margin-top:6px"></p>' : '');
+    + (o.editar ? '<h3 class="av-sub">Nova ação</h3><div class="av-nova"><label>O que fazer<input type="text" id="av-n-acao" maxlength="200"></label><label>Como fazer<input type="text" id="av-n-como" maxlength="300"></label><label>Prazo<input type="date" id="av-n-prazo"></label><label>Responsável<select id="av-n-resp">' + RESP.map(r => '<option>' + r + '</option>').join("") + '</select></label><button type="button" class="btn primary" data-av-pdi-add>Adicionar ação</button></div><p class="av-err" id="av-n-err" style="margin-top:6px"></p>' : '');
 }
 function pdiContexto(p){
   const src = p.gest && p.gest.abertas ? p.gest : p.auto && p.auto.abertas ? p.auto : null; if(!src) return "";
@@ -293,18 +296,16 @@ function telaMinha(o){
   const fechado = c.situacao !== "aberto";
   const ro = p.auto_enviado || fechado;
   const passos = [["Sua autoavaliação", "até " + dBr(c.fim_auto), p.auto_enviado ? "feita" : "agora"], ["Avaliação do líder", "feita por " + esc(lideresTxt(p)), p.gest_enviado ? "feita" : p.auto_enviado ? "agora" : ""], ["Devolutiva e PDI", "conversa com " + esc(lideresTxt(p)) + " até " + dBr(c.fim_devolutiva), lib ? "feita" : ""]];
-  const topo = p.auto_enviado ? '<div class="av-topo"><span>Autoavaliação enviada em ' + dBr(p.auto_em) + '.</span><span style="font-weight:600">Precisa corrigir algo? Fale com o Departamento Pessoal.</span></div>'
+  const topo = p.auto_enviado ? '<div class="av-topo"><span><b>Autoavaliação enviada em ' + dBr(p.auto_em) + '.</b></span><span>Precisa corrigir algo? Fale com o Departamento Pessoal.</span></div>'
     : fechado ? '<div class="av-topo"><span>Este ciclo está ' + esc((SIT[c.situacao] || "").toLowerCase()) + '. Não dá mais para responder.</span></div>'
-    : '<p style="margin:0"><b>' + esc(p.nome) + ', avalie o seu próprio desempenho neste ciclo.</b> ' + esc(lideresTxt(p)) + ' responde às mesmas perguntas sobre você.</p>';
-  el.innerHTML = (o.itens.length > 1 ? '<div class="av-sel"><label for="av-ciclo"><b>Ciclo</b></label><select id="av-ciclo" data-av-ciclo>' + o.itens.map(x => '<option value="' + esc(x.ciclo.id) + '"' + (x.ciclo.id === c.id ? " selected" : "") + '>' + esc(x.ciclo.nome) + ' · ' + esc(SIT[x.ciclo.situacao] || "") + '</option>').join("") + '</select></div>' : '')
-    + '<section class="av-hero"><span class="k">Avaliação de desempenho · ' + esc(c.nome) + '</span><h1>Olá, ' + prim(p.nome) + '</h1>'
-    + '<p>Esta é a sua autoavaliação. Responda pensando em fatos deste ciclo. ' + esc(lideresTxt(p)) + ' responde às mesmas perguntas sobre você, e as duas visões são comparadas na conversa de devolutiva.</p>'
-    + '<div class="meta"><span>' + esc(p.nome) + '</span>' + (p.cargo ? '<span>' + esc(p.cargo) + '</span>' : '') + (p.setor ? '<span>' + esc(P.nomeSetor(p.setor) || p.setor) + '</span>' : '') + '<span>Líder: ' + esc(lideresTxt(p)) + '</span></div></section>'
+    : '<p class="av-intro">Responda pensando em fatos deste ciclo. ' + esc(lideresTxt(p)) + ' responde às mesmas perguntas sobre você, e as duas visões são comparadas na conversa de devolutiva.</p>';
+  el.innerHTML = (o.itens.length > 1 ? '<div class="av-sel"><label for="av-ciclo">Ciclo</label><select id="av-ciclo" data-av-ciclo>' + o.itens.map(x => '<option value="' + esc(x.ciclo.id) + '"' + (x.ciclo.id === c.id ? " selected" : "") + '>' + esc(x.ciclo.nome) + ' · ' + esc(SIT[x.ciclo.situacao] || "") + '</option>').join("") + '</select></div>' : '')
+    + '<div class="av-cab"><h1>Minha avaliação</h1><p>' + esc(c.nome) + ' · ' + esc([p.cargo, P.nomeSetor(p.setor)].filter(Boolean).join(" · ")) + ' · líder: ' + esc(lideresTxt(p)) + '</p></div>' + (o.aviso || '')
     + (!(p.lideres || []).length ? '<div class="av-lock" style="border-style:solid">O seu setor ainda não tem supervisor definido. A sua autoavaliação vale normalmente; a avaliação do líder começa quando o supervisor for definido em Configurações gerais.</div>' : '')
-    + '<div class="av-passos">' + passos.map(s => '<div class="av-passo ' + s[2] + '"><b>' + s[0] + '</b><span>' + (s[2] === "feita" ? "Concluída" : s[1]) + '</span></div>').join("") + '</div>'
+    + '<div class="av-passos">' + passos.map(s => '<div class="av-passo"><b>' + s[0] + '</b><small>' + s[1] + '</small><span>' + (s[2] === "feita" ? '<span class="av-chip ok">Concluída</span>' : s[2] === "agora" ? '<span class="av-chip esp">Em andamento</span>' : '<span class="av-chip">Depois</span>') + '</span></div>').join("") + '</div>'
     + '<div class="av-card">' + formHtml({ciclo: c, tipo: "auto", d: ctl.d, ro, erros: ctl.erros, topo}) + '</div>'
     + '<h2 class="av-sec">Seu resultado</h2>' + (lib ? '<div class="av-card">' + compHtml(p, c.modelo, {nomeAuto: "Você", nomeGest: "Líder"}) + '</div>' : '<div class="av-lock">Seu resultado aparece aqui depois da conversa de devolutiva com ' + esc(lideresTxt(p)) + '.</div>')
-    + '<h2 class="av-sec">Seu PDI</h2>' + (lib && (p.pdi || []).length ? '<div class="av-card"><p class="av-nota">Atualize a situação de cada ação conforme for avançando.</p>' + pdiHtml(p, {status: c.situacao !== "encerrado"}) + '</div>' : '<div class="av-lock">Seu plano de desenvolvimento é montado com ' + esc(lideresTxt(p)) + ' na devolutiva.</div>');
+    + '<h2 class="av-sec">Seu PDI</h2>' + (lib && (p.pdi || []).length ? '<div class="av-card"><p class="av-nota" style="margin-top:0">Atualize a situação de cada ação conforme for avançando.</p>' + pdiHtml(p, {status: c.situacao !== "encerrado"}) + '</div>' : '<div class="av-lock">Seu plano de desenvolvimento é montado com ' + esc(lideresTxt(p)) + ' na devolutiva.</div>');
   if(lib) F.pdi = {ciclo: c, email: p.email, lista: () => it.pessoa.pdi, salvar: x => o.api.pdiSalvar(x), excluir: () => {}, depois: async () => { if(o.api.recarregar) await o.api.recarregar(); else telaMinha(o); }};
   const s = el.querySelector("[data-av-ciclo]"); if(s) s.onchange = () => { o.sel = s.value; o._ctl = null; if(o.aoTrocar) o.aoTrocar(s.value); telaMinha(o); };
 }
@@ -318,13 +319,12 @@ function telaLider(o){
   const it = o.itens.find(x => x.ciclo.id === (o.sel && o.sel.ciclo)) || o.itens[0], c = it.ciclo, T = it.pessoas || [];
   const p = o.sel && o.sel.email ? T.find(x => x.email === o.sel.email) : null;
   const dn = T.filter(x => x.gest_enviado).length;
-  const seletor = o.itens.length > 1 ? '<div class="av-sel"><label for="av-ciclo-l"><b>Ciclo</b></label><select id="av-ciclo-l" data-av-ciclo>' + o.itens.map(x => '<option value="' + esc(x.ciclo.id) + '"' + (x.ciclo.id === c.id ? " selected" : "") + '>' + esc(x.ciclo.nome) + '</option>').join("") + '</select></div>' : '';
-  const cartoes = '<div class="av-equipe">' + T.map(x => '<a class="av-tm ' + (p && x.email === p.email ? "on" : "") + '" href="' + esc(o.href(x.email, c.id)) + '"><b>' + esc(x.nome) + '</b><small>' + esc(x.cargo || P.nomeSetor(x.setor) || "") + '</small>' + (x.gest_enviado ? '<span class="av-chip ok">Avaliação enviada</span>' : '<span class="av-chip pend">A avaliar</span>') + (x.auto_enviado ? '<small>Autoavaliação enviada</small>' : '<small>Autoavaliação pendente</small>') + '</a>').join("") + '</div>';
-  const hero = '<section class="av-hero"><span class="k">Avaliação de desempenho · ' + esc(c.nome) + '</span><h1>Olá, ' + prim(o.lider) + '</h1>'
-    + '<p>Avalie cada pessoa da sua equipe até ' + dBr(c.fim_gestor) + '. A autoavaliação de cada um só aparece depois que você enviar a sua avaliação, para não influenciar as notas.</p>'
-    + '<div class="meta"><span>' + dn + ' de ' + T.length + ' avaliações enviadas</span><span>Equipe: ' + T.length + ' pessoa' + (T.length === 1 ? '' : 's') + '</span></div></section>';
+  const seletor = o.itens.length > 1 ? '<div class="av-sel"><label for="av-ciclo-l">Ciclo</label><select id="av-ciclo-l" data-av-ciclo>' + o.itens.map(x => '<option value="' + esc(x.ciclo.id) + '"' + (x.ciclo.id === c.id ? " selected" : "") + '>' + esc(x.ciclo.nome) + '</option>').join("") + '</select></div>' : '';
+  const cartoes = '<div class="av-equipe">' + T.map(x => '<a class="av-tm ' + (p && x.email === p.email ? "on" : "") + '" href="' + esc(o.href(x.email, c.id)) + '"><b>' + esc(x.nome) + '</b><small>' + esc(x.cargo || P.nomeSetor(x.setor) || "") + '</small>' + '<span class="l">' + (x.gest_enviado ? '<span class="av-chip ok">Avaliação enviada</span>' : '<span class="av-chip pend">A avaliar</span>') + (x.auto_enviado ? '<span class="av-chip">Autoavaliação feita</span>' : '<span class="av-chip">Autoavaliação pendente</span>') + '</span></a>').join("") + '</div>';
+  const hero = '<div class="av-cab"><h1>Avaliar a equipe</h1><p>' + esc(c.nome) + ' · prazo da sua avaliação: ' + dBr(c.fim_gestor) + ' · ' + dn + ' de ' + T.length + ' avaliações enviadas</p></div>' + (o.aviso || '')
+    + '<p class="av-nota" style="margin:-4px 0 14px">A autoavaliação de cada pessoa só aparece depois que você enviar a sua avaliação, para não influenciar as notas.</p>';
   const seta = s => { const x = el.querySelector("[data-av-ciclo]"); if(x) x.onchange = () => { o.sel = {ciclo: x.value}; o._ctl = null; telaLider(o); }; return s; };
-  if(!p){ el.innerHTML = seletor + hero + '<h2 class="av-sec" style="margin-top:6px">Sua equipe</h2>' + cartoes; seta(); return; }
+  if(!p){ el.innerHTML = seletor + hero + '<h2 class="av-sec" style="margin-top:0">Sua equipe</h2>' + cartoes; seta(); return; }
   const lib = !!p.liberado_em, fechado = c.situacao !== "aberto", ro = p.gest_enviado || fechado;
   const ctl = o._ctl && o._ctl.ciclo.id === c.id && o._ctl.email === p.email ? o._ctl : (o._ctl = {ciclo: c, email: p.email, tipo: "gestor", erros: null, d: rascunho(c, p.email, "gestor", p.gest, p.pot)});
   if(p.gest_enviado && p.gest) ctl.d = rascunho(c, p.email, "gestor", p.gest, p.pot);
@@ -333,11 +333,11 @@ function telaLider(o){
   ctl.salvar = async env => { const np = await o.api.salvar(c.id, p.email, "gestor", ctl.d, env); troca(np); if(env) o._ctl = null; telaLider(o); };
   ctl.reabrir = async () => { await o.api.reabrir(c.id, p.email, "gestor"); if(o.api.recarregar) await o.api.recarregar(); else { p.gest_enviado = false; if(p.gest) p.gest.enviado_em = null; o._ctl = null; telaLider(o); } };
   F.ctl = ctl;
-  const topo = p.gest_enviado ? '<div class="av-topo"><span>Avaliação enviada em ' + dBr(p.gest_em) + '.</span>' + (!lib && !fechado ? '<button type="button" class="btn" data-av-acao="reabrir">Reabrir para edição</button>' : '<span style="font-weight:600">Para corrigir, fale com o Departamento Pessoal.</span>') + '</div>'
+  const topo = p.gest_enviado ? '<div class="av-topo"><span><b>Avaliação enviada em ' + dBr(p.gest_em) + '.</b></span>' + (!lib && !fechado ? '<button type="button" class="btn" data-av-acao="reabrir">Reabrir para edição</button>' : '<span>Para corrigir, fale com o Departamento Pessoal.</span>') + '</div>'
     : fechado ? '<div class="av-topo"><span>Este ciclo está ' + esc((SIT[c.situacao] || "").toLowerCase()) + '.</span></div>'
-    : '<p style="margin:0"><b>' + esc(prim(o.lider)) + ', avalie ' + esc(p.nome) + '.</b> A autoavaliação fica oculta até o envio, para não influenciar as notas.</p>';
+    : '<p class="av-intro">Avalie ' + esc(p.nome) + ' com fatos deste ciclo. A autoavaliação fica oculta até o seu envio.</p>';
   el.innerHTML = seletor + hero + cartoes
-    + '<div class="av-card"><h2>' + esc(p.nome) + '</h2><p class="av-nota">' + esc([p.cargo, P.nomeSetor(p.setor)].filter(Boolean).join(" · ")) + '</p>' + formHtml({ciclo: c, tipo: "gestor", d: ctl.d, ro, erros: ctl.erros, topo}) + '</div>'
+    + '<div class="av-card"><h3>' + esc(p.nome) + '</h3><p class="av-nota">' + esc([p.cargo, P.nomeSetor(p.setor)].filter(Boolean).join(" · ")) + '</p>' + formHtml({ciclo: c, tipo: "gestor", d: ctl.d, ro, erros: ctl.erros, topo}) + '</div>'
     + (p.gest_enviado ? '<h2 class="av-sec">Comparativo de ' + prim(p.nome) + '</h2>' + (p.auto_enviado && p.auto ? '<div class="av-card">' + compHtml(p, c.modelo, {completo: true, nomeAuto: "Colaborador"}) + '</div>' : '<div class="av-lock">' + prim(p.nome) + ' ainda não enviou a autoavaliação.</div>')
       + '<h2 class="av-sec">PDI de ' + prim(p.nome) + '</h2><div class="av-card"><p class="av-nota">Monte o plano na conversa de devolutiva. ' + prim(p.nome) + ' vê o PDI depois que o Departamento Pessoal liberar a devolutiva' + (lib ? ' (já liberada)' : '') + '.</p>' + pdiContexto(p) + pdiHtml(p, {editar: c.situacao !== "encerrado"}) + '</div>' : '');
   F.pdi = {ciclo: c, email: p.email, lista: () => p.pdi, salvar: x => o.api.pdiSalvar(x), excluir: id => o.api.pdiExcluir(id), depois: async () => { if(o.api.recarregar) await o.api.recarregar(); else telaLider(o); }};
