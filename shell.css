@@ -15,7 +15,7 @@
 .nav-t{font-family:var(--display);font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55);margin:16px 10px 4px}
 .nav a,.nav button.grp{display:flex;align-items:center;gap:11px;width:100%;padding:9px 10px;border-radius:11px;color:rgba(255,255,255,.86);text-decoration:none;font-weight:600;font-size:14.5px;border:0;background:none;cursor:pointer;font-family:inherit;text-align:left}
 .nav a:hover,.nav button.grp:hover{background:rgba(255,255,255,.09);color:#fff}
-.nav a[aria-current="page"],.nav button.grp[aria-current="page"]{background:#fff;color:var(--brand);box-shadow:0 6px 18px -10px rgba(0,0,0,.5)}
+.nav a[aria-current="page"],.nav button.grp[aria-current="page"]{background:none;color:var(--hi);font-weight:800;box-shadow:none}
 .nav svg{width:18px;height:18px;flex:none}
 .nav .chev{margin-left:auto;width:14px;height:14px;transition:transform .2s}
 .nav .grp[aria-expanded="true"] .chev{transform:rotate(90deg)}
