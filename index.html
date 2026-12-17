@@ -529,14 +529,14 @@ function corpo(id){
   if(id === "atalhos"){
     const pags = todasPaginas();
     const its = PREF.atalhos.map(a => pags.find(p => p.id === a)).filter(Boolean).concat(PREF.links.map(l => ({nome:l.nome, href:l.url, externo:true, setor: (() => { try{ return new URL(l.url).hostname.replace(/^www\./, ""); }catch(_){ return "Link"; } })()})));
-    return '<div class="atalhos">' + its.map(atalhoHtml).join("") + '<button class="atalho add" type="button" data-acao="personalizar" data-aba="atalhos">+ Adicionar atalho</button></div>';
+    return '<div class="atalhos">' + its.map(p => atalhoHtml(p)).join("") + '<button class="atalho add" type="button" data-acao="personalizar" data-aba="atalhos">+ Adicionar atalho</button></div>';
   }
   if(id === "notas") return '<div class="notas"><textarea id="txt-notas" placeholder="Escreva aqui. Salva sozinho.">' + esc(PREF.notas || "") + '</textarea><div class="st" id="st-notas">Só você vê estas notas.</div></div>';
   if(id === "setor"){
     if(!ME.setor) return '<p class="vazio">Seu setor ainda não foi definido. Um supervisor define isso em Configurações gerais.</p>';
     const s = P.SETORES.find(x => x.id === ME.setor);
     const pags = s ? P.paginasVisiveis(perms(), s) : [];
-    return '<p class="vazio" style="margin-top:0">' + esc(P.nomeSetor(ME.setor)) + '</p>' + (pags.length ? '<div class="atalhos">' + pags.map(atalhoHtml).join("") + '</div>' : '<p class="vazio">Ainda não há painéis do seu setor no CORA Wainer.</p>');
+    return '<p class="vazio" style="margin-top:0">' + esc(P.nomeSetor(ME.setor)) + '</p>' + (pags.length ? '<div class="atalhos">' + pags.map(p => atalhoHtml(p)).join("") + '</div>' : '<p class="vazio">Ainda não há painéis do seu setor no CORA Wainer.</p>');
   }
   if(id === "agenda") return agendaHtml();
   return cache[id] || '<p class="vazio">Carregando…</p>';
