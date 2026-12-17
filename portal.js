@@ -228,6 +228,8 @@ const SETORES = [
      desc:"Ajuste das notas e do potencial entre áreas e liberação da devolutiva para cada pessoa."},
     {id:"dp.pdi", perm:"dp.avaliacao", grupo:"Avaliação de desempenho", nome:"PDI", href:"dp/#pdi", icon:"stairs",
      desc:"Plano de desenvolvimento individual: ações, prazos, responsáveis e andamento."},
+    {id:"dp.chamados", perm:"dp.avaliacao", grupo:"Atendimento", nome:"Chamados do DP", href:"chamados/#area-dp", icon:"chat",
+     desc:"Pedidos da equipe ao Departamento Pessoal (férias, ponto, holerite, benefícios, documentos), com prazo por urgência. Só quem abriu, o DP e a Diretoria veem."},
     {id:"dp.ciclos", perm:"dp.avaliacao", grupo:"Configuração", nome:"Ciclos e participantes", href:"dp/#ciclos", icon:"cal",
      desc:"Criar, abrir e encerrar ciclos, definir as datas de cada fase e quem participa."},
     {id:"dp.acesso", perm:"dp.avaliacao", grupo:"Configuração", nome:"Quem acessa", href:"dp/#acesso", icon:"shield",

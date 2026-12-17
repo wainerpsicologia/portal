@@ -4,7 +4,7 @@
 // Escopo autorizado: calendar.events (lê os compromissos e grava as sessões da clínica de quem pediu "Enviar minhas sessões").
 // Segredo: GOOGLE_SA_KEY (o JSON da chave da conta de serviço).
 // Chamada pelo n8n a cada 15 minutos com a chave de serviço do Supabase. Corpo opcional: {"email": "fulano@wainerpsicologia.com.br"} para uma pessoa só.
-// Também grava os prazos dos chamados abertos (Chamados do CORA Wainer) como eventos de dia inteiro no Google Agenda de sistemas@:
+// Também grava os prazos dos chamados de sistemas abertos (Chamados do CORA Wainer; os do Departamento Pessoal não entram) como eventos de dia inteiro no Google Agenda de sistemas@:
 // muda o prazo ou o status → o evento muda; chamado concluído ou cancelado → o evento sai (tabela chamado_google_eventos).
 // Também pode ser chamada pelo próprio psicólogo (login do CORA Wainer, botão "Atualizar agora" na Minha agenda): só lê e envia a agenda dele.
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -87,7 +87,7 @@ const AGENDA_SISTEMAS = "sistemas@" + DOMINIO;
 const PRIO_EMOJI: Record<string, string> = { Urgente: "🔴", Alta: "🟠", "Média": "🟡", Baixa: "🟢" };
 // deno-lint-ignore no-explicit-any
 async function enviarChamados(sb: any, sa: any) {
-  const { data: cs, error } = await sb.from("chamados").select("id,titulo,prioridade,status,prazo,responsavel,sistema,solicitante").not("status", "in", "(Concluído,Cancelado)").not("prazo", "is", null);
+  const { data: cs, error } = await sb.from("chamados").select("id,titulo,prioridade,status,prazo,responsavel,sistema,solicitante").eq("area", "sistemas").not("status", "in", "(Concluído,Cancelado)").not("prazo", "is", null);
   if (error) throw new Error(error.message);
   const ja = (await sb.from("chamado_google_eventos").select("*")).data || [];
   const { data: us } = await sb.from("portal_usuarios").select("email,nome");
