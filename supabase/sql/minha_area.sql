@@ -278,6 +278,7 @@ drop trigger if exists minha_tarefas_aviso on minha_tarefas;
 create trigger minha_tarefas_aviso after insert or update on minha_tarefas for each row execute function minha_tarefas_aviso_trg();
 
 -- ---------- RPCs da tela ----------
+-- ATENÇÃO: minha_area_info() foi redefinida em avaliacao_desempenho.sql (inclui avaliacao, av_equipe e dp). Rode aquele arquivo depois deste.
 -- o que a pessoa tem na Minha área
 create or replace function minha_area_info() returns jsonb language sql stable security definer set search_path = public as $$
   with eu as (select portal_meu_email() e)

@@ -52,7 +52,8 @@ const IC = {
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
   pie: '<path d="M12 3v9h9"/><circle cx="12" cy="12" r="9"/>',
   pasta: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
-  compass: '<circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4z"/>'
+  compass: '<circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4z"/>',
+  dp: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17a3.5 3.5 0 0 1 7 0M15 9h3M15 13h3"/>'
 };
 
 /* ---------- tema claro/escuro: um só para o CORA Wainer inteiro ----------
@@ -218,6 +219,25 @@ const SETORES = [
      desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
   ]},
   {id:"administrativo", nome:"Administrativo", desc:"Rotinas e documentos administrativos.", paginas:[]},
+  {id:"dp", nome:"Departamento Pessoal", desc:"Avaliação de desempenho 180°: ciclos, acompanhamento, calibração, 9-Box e PDI. Os dados reais só abrem para o DP e a Diretoria; os outros veem uma demonstração fictícia.", paginas:[
+    {id:"dp.avaliacao", grupo:"Avaliação de desempenho", nome:"Painel do ciclo", href:"dp/#painel", icon:"chart",
+     desc:"Quem já fez a autoavaliação, quem o líder já avaliou, prazos de cada fase, filtro por líder e lembrete aos pendentes."},
+    {id:"dp.resultado", perm:"dp.avaliacao", grupo:"Avaliação de desempenho", nome:"Resultado e 9-Box", href:"dp/#resultado", icon:"grid",
+     desc:"Colaborador contra líder, competência por competência, e a matriz de desempenho e potencial."},
+    {id:"dp.calibracao", perm:"dp.avaliacao", grupo:"Avaliação de desempenho", nome:"Calibração", href:"dp/#calibracao", icon:"target",
+     desc:"Ajuste das notas e do potencial entre áreas e liberação da devolutiva para cada pessoa."},
+    {id:"dp.pdi", perm:"dp.avaliacao", grupo:"Avaliação de desempenho", nome:"PDI", href:"dp/#pdi", icon:"stairs",
+     desc:"Plano de desenvolvimento individual: ações, prazos, responsáveis e andamento."},
+    {id:"dp.ciclos", perm:"dp.avaliacao", grupo:"Configuração", nome:"Ciclos e participantes", href:"dp/#ciclos", icon:"cal",
+     desc:"Criar, abrir e encerrar ciclos, definir as datas de cada fase e quem participa."},
+    {id:"dp.acesso", perm:"dp.avaliacao", grupo:"Configuração", nome:"Quem acessa", href:"dp/#acesso", icon:"shield",
+     desc:"Quem é do Departamento Pessoal e o que cada pessoa vê da avaliação."},
+    {id:"dp.previa", perm:"dp.avaliacao", grupo:"Configuração", nome:"Prévia das telas", href:"dp/#previa", icon:"user",
+     desc:"Como o colaborador e o líder veem a avaliação na Minha área, com pessoas fictícias."},
+    {id:"dp.mural", nome:"Publicar avisos do setor no mural", oculta:true, desc:"Supervisor do setor: publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início, só para quem é do setor."},
+    {id:"dp.manual", ajuda:true, nome:"Manual e dúvidas", grupo:"Ajuda", href:"ajuda/#dp", icon:"book",
+     desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
+  ]},
   {id:"integracoes", nome:"Integrações", desc:"Como os sistemas conversam: fluxos do n8n, origens, destinos, erros e pendências.", paginas:[
     {id:"integracoes.mapa", nome:"Mapa de integrações", href:"integracoes/", icon:"integracoes",
      desc:"Sistemas ligados ao n8n, fluxos ativos e em preparação, e os erros e pendências das automações."},
@@ -356,7 +376,7 @@ function primeiroNome(u){
 }
 
 /* setor de trabalho da pessoa (diferente das permissões) */
-const SETORES_PESSOA = [["financeiro","Financeiro"],["comercial","Comercial"],["marketing","Marketing"],["educacional","Educacional"],["administrativo","Administrativo"],["integracoes","Integrações e sistemas"],["diretoria","Diretoria"],["clinica","Clínica"]];
+const SETORES_PESSOA = [["financeiro","Financeiro"],["comercial","Comercial"],["marketing","Marketing"],["educacional","Educacional"],["administrativo","Administrativo"],["dp","Departamento Pessoal"],["integracoes","Integrações e sistemas"],["diretoria","Diretoria"],["clinica","Clínica"]];
 const nomeSetor = id => (SETORES_PESSOA.find(x => x[0] === id) || [null, ""])[1];
 function iniciais(u){ const n = ((u && (u.nome || u.email)) || "?").replace(/@.*/, "").replace(/[._]/g, " ").trim().split(/\s+/); return ((n[0] || "?")[0] + (n.length > 1 ? n[n.length - 1][0] : "")).toUpperCase(); }
 function avatar(u, tam){ tam = tam || 40; const st = 'width:'+tam+'px;height:'+tam+'px;font-size:'+Math.round(tam*.38)+'px';
@@ -458,7 +478,7 @@ function navSetorHtml(o){
   let minhaSub = '';
   if(o.setor === "minha"){ // Minha área: itens da própria pessoa, logo abaixo do link
     const mi = o.minha || {}, item = (k, ic, nome) => '<a href="' + base + 'minha/#' + k + '"' + (o.pagina === "minha." + k ? ' aria-current="page"' : '') + '>' + icon(ic) + esc(nome) + '</a>';
-    minhaSub = '<div class="sub">' + item("tarefas", "check", "Minhas tarefas") + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.equipe ? item("equipe", "users", "Minha equipe") : '') + '</div>';
+    minhaSub = '<div class="sub">' + item("tarefas", "check", "Minhas tarefas") + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.avaliacao ? item("avaliacao", "award", "Minha avaliação") : '') + (mi.equipe ? item("equipe", "users", "Minha equipe") : '') + (mi.av_equipe ? item("avaliar", "target", "Avaliar a equipe") : '') + '</div>';
   }
   const fixos = '<a href="' + (base || "./") + '"' + (o.inicioAtual ? ' aria-current="page"' : '') + '>' + icon("home") + 'Início</a>'
     + (ativo ? '<a href="' + base + 'minha/" data-pt-minha-nav' + (o.setor === "minha" ? ' aria-current="page"' : '') + '>' + icon("user") + 'Minha área</a>' + minhaSub + '<a href="' + base + 'arquivos/" data-pt-arq-nav' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>'

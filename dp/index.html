@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Departamento Pessoal · CORA Wainer</title>
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest?v=3">
+<meta name="theme-color" content="#073f3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="../favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../portal.css?v=202612171300">
+<link rel="stylesheet" href="../paineis.css?v=202612171245">
+<link rel="stylesheet" href="../cores.css?v=202612171130">
+<link rel="stylesheet" href="../movel.css?v=202612171130">
+<style>
+main{max-width:1240px}
+.dp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}
+.dp-head h1{margin:0}.dp-head p{margin:6px 0 0;color:var(--muted);font-weight:600;max-width:70ch}
+.dp-head .acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dp-demo{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;background:var(--atencao-suave);color:var(--atencao-texto);border-radius:14px;padding:10px 14px;font-weight:700;font-size:14px;margin-bottom:14px}
+.dp-demo button,.dp-demo a{font:inherit;font-size:13px;font-weight:800;color:inherit;background:none;border:1px solid currentColor;border-radius:10px;padding:5px 10px;cursor:pointer;text-decoration:none}
+.dp-priv{display:flex;gap:10px;align-items:center;background:var(--marca-suave);color:var(--marca);border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:700;margin-bottom:14px}
+.dp-priv svg{width:18px;height:18px;flex:none}
+.dp-dash{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:14px}@media(max-width:900px){.dp-dash{grid-template-columns:1fr}}
+.dp-big{background:var(--origem);color:#fffdf8;border-radius:18px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:250px}
+.dp-big .n{font-size:clamp(70px,9vw,112px);font-weight:800;line-height:.9;margin-top:6px}.dp-big .n span{color:var(--crescimento)}
+.dp-big small{color:#b9d3cb;font-weight:700;font-size:13.5px}
+.dp-big .meter{height:10px;background:rgba(255,255,255,.14);border-radius:6px;overflow:hidden}.dp-big .meter i{display:block;height:100%;background:var(--crescimento)}
+.dp-big p{margin:10px 0 0}
+.dp-strips{display:grid;gap:8px}
+.dp-strip{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 16px;font-weight:700}
+.dp-strip small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+.dp-strip b{font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.dp-strip .bar{grid-column:1/-1;height:6px;background:var(--surface-2);border-radius:4px}.dp-strip .bar i{display:block;height:100%;background:var(--marca);border-radius:4px}
+.dp-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.dp-card h2{font-size:17px;margin:0 0 6px}
+.dp-two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:1050px){.dp-two{grid-template-columns:1fr}}
+@media(min-width:1051px){.dp-two.dp-cal{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.dp-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px}
+.dp-bar label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.dp-bar select{min-width:240px}
+.dp select,.dp input[type=text],.dp input[type=date],.dp input[type=number]{border:1px solid var(--line-strong,var(--line));background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;box-sizing:border-box}
+.dp table{width:100%;border-collapse:collapse;font-size:14px}
+.dp th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.03em}
+.dp td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.dp td small{display:block;color:var(--muted);font-weight:600;font-size:12.5px}
+.dp td input[type=number]{width:90px}
+.dp input[type=checkbox]{width:20px;height:20px;accent-color:var(--marca)}
+.dp .lk{white-space:nowrap;border:0;background:none;color:var(--marca);font:inherit;font-weight:800;cursor:pointer;padding:4px;text-decoration:none}
+.dp .dif-hi{color:var(--critico-texto);font-weight:800}
+.dp-areas{display:grid;gap:10px;margin-top:10px}.dp-ar{display:grid;grid-template-columns:120px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}
+.dp-ar .av-tr{height:14px}.dp-ar .av-tr i{background:var(--marca)}
+.dp-vazio{background:var(--surface);border:1px dashed var(--line-strong,var(--line));border-radius:16px;padding:22px;text-align:center;color:var(--muted);font-weight:600}
+.dp-alerta{background:var(--critico-suave);color:var(--critico-texto);border-radius:14px;padding:10px 14px;font-weight:700;font-size:14px;margin-bottom:14px}
+.dp-g5{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+.dp-g5 label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.dp-ac{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.dp-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin-top:10px}
+.dp-pes{display:flex;gap:10px;align-items:center;background:var(--surface-2);border-radius:12px;padding:8px 10px;font-size:14px}
+.dp-pes b{display:block}.dp-pes small{color:var(--muted);font-weight:600}.dp-pes .x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;width:32px;height:32px;border-radius:8px}.dp-pes .x:hover{color:var(--critico-texto)}
+.dp-pes input{flex:none}
+.dp-sit{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:800}
+.dp-sit.aberto{background:var(--ok-suave);color:var(--ok)}.dp-sit.preparacao{background:var(--atencao-suave);color:var(--atencao-texto)}.dp-sit.encerrado{background:var(--surface-2);color:var(--muted)}
+.dp-perg{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}.dp-perg li{margin:3px 0}.dp-perg b{color:var(--ink)}
+.dp-prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-top:10px}
+.dp-prev a{display:grid;gap:3px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:inherit;text-decoration:none}
+.dp-prev a:hover{border-color:var(--marca)}.dp-prev small{color:var(--muted);font-weight:600}
+@media(max-width:640px){
+  .dp-big{min-height:0;padding:16px;gap:12px}.dp-big .n{font-size:64px}.dp-strip b{font-size:22px}
+  .dp table.stack thead{display:none}.dp table.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}
+  .dp table.stack td{border:0;padding:3px 0;display:flex;gap:10px;align-items:center}
+  .dp table.stack td::before{content:attr(data-l);min-width:6.8em;flex:none;color:var(--muted);font-size:12.5px;font-weight:700}
+  .dp-bar select{min-width:0;width:100%}
+}
+</style>
+</head>
+<body>
+<main id="main" class="dp"><p>Carregando…</p></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js?v=202612171130"></script>
+<script src="../portal.js?v=202612171830"></script>
+<script src="../avaliacao.js?v=202612171830"></script>
+<script>
+"use strict";
+/* Departamento Pessoal: avaliação de desempenho 180° (painel do ciclo, resultado e 9-Box, calibração, PDI, ciclos e quem acessa).
+   Dados reais só para quem está em dp_membros (Maria Vitória, Patrick e a Diretoria) ou no setor Diretoria: a regra fica no banco
+   (supabase/sql/avaliacao_desempenho.sql) e nem o acesso total (*) abre as avaliações.
+   Quem não é do DP (ex.: a administração do CORA Wainer) vê só a DEMONSTRAÇÃO, com pessoas e notas fictícias guardadas no navegador. */
+const P = window.Portal, A = window.AV, sb = P.sb, esc = P.esc, $ = id => document.getElementById(id);
+const D = {eu: null, gestao: false, demo: true, dados: null, sel: "", fl: "", ciclo: null, membros: null, pessoas: null, todos: null};
+const PAGS = {painel: "dp.avaliacao", resultado: "dp.resultado", calibracao: "dp.calibracao", pdi: "dp.pdi", ciclos: "dp.ciclos", acesso: "dp.acesso", previa: "dp.previa"};
+const num = A.num, dBr = A.dBr;
+const toast = A.aviso;
+async function rpc(n, a){ const {data, error} = await sb.rpc(n, a || {}); if(error) throw error; return data; }
+
+/* ---------- dados reais (Supabase) ---------- */
+const REAL = {
+  carregar: id => rpc("av_painel", {p_ciclo: id || null}),
+  calibrar: (c, e, n, pt) => rpc("av_calibrar", {p_ciclo: c, p_pessoa: e, p_nota: n, p_potencial: pt}),
+  liberar: (c, e, l) => rpc("av_liberar", {p_ciclo: c, p_pessoa: e, p_liberar: l}),
+  reabrir: (c, e, t) => rpc("av_reabrir", {p_ciclo: c, p_pessoa: e, p_tipo: t}),
+  pdiSalvar: x => rpc("av_pdi_salvar", {p: x}),
+  pdiExcluir: id => rpc("av_pdi_excluir", {p_id: id}),
+  cicloSalvar: x => rpc("av_ciclo_salvar", {p: x}),
+  cicloExcluir: id => rpc("av_ciclo_excluir", {p_ciclo: id}),
+  participantes: (c, inc, tir) => rpc("av_participantes_definir", {p_ciclo: c, p_incluir: inc, p_tirar: tir}),
+  lembrete: c => rpc("av_lembrete", {p_ciclo: c}),
+  membros: () => rpc("dp_membros_listar"),
+  membro: (e, i) => rpc("dp_membro_definir", {p_email: e, p_incluir: i})
+};
+
+/* ---------- demonstração: pessoas, notas e textos fictícios, só neste navegador ---------- */
+const DEMO_K = "cora-dp-demo-v1";
+const DEMO = {
+  db: null,
+  ler(){ if(this.db) return this.db; try{ this.db = JSON.parse(localStorage.getItem(DEMO_K) || "null"); }catch(_){} if(!this.db || !this.db.ciclos) this.db = demoGerar(); return this.db; },
+  gravar(){ try{ localStorage.setItem(DEMO_K, JSON.stringify(this.db)); }catch(_){} },
+  zerar(){ this.db = demoGerar(); this.gravar(); },
+  ciclo(id){ const db = this.ler(); return db.ciclos.find(c => c.id === id) || db.ciclos.find(c => c.situacao === "aberto") || db.ciclos[0]; },
+  regs(id){ return this.ler().regs[id] || []; },
+  reg(c, e){ return this.regs(c).find(r => r.email === e); },
+  lideres(r){ const l = DEMO_LIDERES[r.lider] || {email: r.lider, nome: (this.ler().pessoas.find(x => x.email === r.lider) || {}).nome || r.lider}; return [l]; },
+  ver(r, modo){
+    const a = r.auto && r.auto.enviado_em, g = r.gest && r.gest.enviado_em, lib = !!r.liberado_em;
+    const v = {email: r.email, nome: r.nome, cargo: r.cargo, setor: r.setor, foto_url: null, lideres: this.lideres(r), auto_enviado: !!a, gest_enviado: !!g, auto_em: a || null, gest_em: g || null, liberado_em: r.liberado_em || null};
+    const cp = x => x ? JSON.parse(JSON.stringify(x)) : x;
+    if(r.auto && (modo === "eu" || (modo === "gestao" && a) || (modo === "lider" && a && g))) v.auto = cp(r.auto);
+    if(r.gest && (modo === "lider" || (modo === "gestao" && g) || (modo === "eu" && lib && g))){ v.gest = cp(r.gest); if(modo === "eu") v.gest.potencial = null; }
+    if(modo !== "eu"){ v.cal = r.cal; v.pot = r.potCal || (r.gest && r.gest.potencial) || null; v.pot_calibrado = !!r.potCal; }
+    else if(lib) v.cal = r.cal;
+    if(modo !== "eu" || lib) v.pdi = cp(r.pdi || []);
+    return v;
+  },
+  async carregar(id){
+    const db = this.ler(), c = this.ciclo(id);
+    return {eu: {email: "demo", diretor: true}, ciclos: db.ciclos.map(x => ({id: x.id, nome: x.nome, situacao: x.situacao, inicio_auto: x.inicio_auto, participantes: this.regs(x.id).length})),
+      ciclo: c || null, pessoas: c ? this.regs(c.id).map(r => this.ver(r, "gestao")) : [],
+      candidatos: db.pessoas.filter(p => !c || !this.regs(c.id).some(r => r.email === p.email)).map(p => ({email: p.email, nome: p.nome, setor: p.setor, cargo: p.cargo, padrao: true})),
+      modelo_padrao: MODELO};
+  },
+  async salvar(c, e, tipo, d, env){
+    const r = this.reg(c, e); if(!r) throw new Error("Pessoa não encontrada.");
+    const k = tipo === "auto" ? "auto" : "gest";
+    if(r[k] && r[k].enviado_em) throw new Error("Esta avaliação já foi enviada.");
+    const notas = {}, just = {}, ab = {};
+    MODELO.competencias.forEach(q => { const v = +d.notas[q.id]; if(v >= 1 && v <= 4){ notas[q.id] = v; if((v === 1 || v === 4) && String(d.just[q.id] || "").trim()) just[q.id] = String(d.just[q.id]).trim(); } });
+    MODELO.abertas.forEach(q => { if(String(d.abertas[q.id] || "").trim()) ab[q.id] = String(d.abertas[q.id]).trim(); });
+    r[k] = {notas, just, abertas: ab, enviado_em: env ? A.hoje() : null};
+    if(k === "gest"){ r.gest.potencial = d.pot || null; r.gest.autor = r.lider; r.gest.autor_nome = this.lideres(r)[0].nome; }
+    this.gravar(); return this.ver(r, tipo === "auto" ? "eu" : "lider");
+  },
+  async reabrir(c, e, t){ const r = this.reg(c, e), k = t === "auto" ? "auto" : "gest"; if(r.liberado_em) throw new Error("A devolutiva já foi liberada. Bloqueie a devolutiva antes de reabrir."); if(r[k]) r[k].enviado_em = null; this.gravar(); },
+  async calibrar(c, e, n, pt){ const r = this.reg(c, e); r.cal = n; r.potCal = pt || null; this.gravar(); },
+  async liberar(c, e, l){ const r = this.reg(c, e); if(l && !(r.auto && r.auto.enviado_em && r.gest && r.gest.enviado_em)) throw new Error("A devolutiva só é liberada com as duas avaliações enviadas."); r.liberado_em = l ? A.hoje() : null; this.gravar(); },
+  async pdiSalvar(x){
+    const db = this.ler(); let reg = null;
+    if(x.id){ for(const cid in db.regs) for(const y of db.regs[cid]) if((y.pdi || []).some(z => z.id === x.id)) reg = y; }
+    else reg = this.reg(x.ciclo_id, x.pessoa);
+    if(!reg) throw new Error("Pessoa não encontrada.");
+    reg.pdi = reg.pdi || [];
+    if(x.id){ const z = reg.pdi.find(y => y.id === x.id); Object.assign(z, {acao: x.acao, como: x.como, prazo: x.prazo, responsavel: x.responsavel, status: x.status}); }
+    else reg.pdi.push({id: "demo-" + Date.now().toString(36), acao: x.acao, como: x.como || "", prazo: x.prazo, responsavel: x.responsavel || "Colaborador", status: x.status || "A fazer"});
+    this.gravar(); },
+  async pdiExcluir(id){ const db = this.ler(); for(const cid in db.regs) for(const y of db.regs[cid]) y.pdi = (y.pdi || []).filter(z => z.id !== id); this.gravar(); },
+  async cicloSalvar(x){ const db = this.ler();
+    if(!(x.inicio_auto <= x.fim_auto && x.fim_auto <= x.fim_gestor && x.fim_gestor <= x.fim_calibracao && x.fim_calibracao <= x.fim_devolutiva)) throw new Error("As datas precisam seguir a ordem: autoavaliação, líder, calibração e devolutiva.");
+    if(!String(x.nome || "").trim()) throw new Error("Dê um nome ao ciclo.");
+    let c = db.ciclos.find(y => y.id === x.id);
+    if(!c){ c = {id: "demo-c" + Date.now().toString(36), modelo: MODELO, situacao: "preparacao"}; db.ciclos.unshift(c); db.regs[c.id] = db.pessoas.map(p => Object.assign({}, p, {auto: null, gest: null, cal: null, potCal: null, liberado_em: null, pdi: []})); }
+    Object.assign(c, {nome: x.nome.trim(), inicio_auto: x.inicio_auto, fim_auto: x.fim_auto, fim_gestor: x.fim_gestor, fim_calibracao: x.fim_calibracao, fim_devolutiva: x.fim_devolutiva});
+    if(x.situacao) c.situacao = x.situacao;
+    this.gravar(); return c.id; },
+  async cicloExcluir(id){ const db = this.ler(); const c = db.ciclos.find(y => y.id === id); if(c.situacao !== "preparacao") throw new Error("Só dá para excluir um ciclo em preparação."); db.ciclos = db.ciclos.filter(y => y.id !== id); delete db.regs[id]; this.gravar(); },
+  async participantes(c, inc, tir){ const db = this.ler(), l = db.regs[c], fic = [];
+    (inc || []).forEach(e => { if(!l.some(r => r.email === e)){ const p = db.pessoas.find(x => x.email === e); if(p) l.push(Object.assign({}, p, {auto: null, gest: null, cal: null, potCal: null, liberado_em: null, pdi: []})); } });
+    (tir || []).forEach(e => { const r = l.find(x => x.email === e); if(r && ((r.auto && r.auto.enviado_em) || (r.gest && r.gest.enviado_em))) fic.push(e); else db.regs[c] = db.regs[c].filter(x => x.email !== e); });
+    this.gravar(); return {nao_retirados: fic}; },
+  async lembrete(c){ const l = this.regs(c); return {autoavaliacoes: l.filter(r => !(r.auto && r.auto.enviado_em)).length, lideres: l.filter(r => !(r.gest && r.gest.enviado_em)).length}; },
+  async membros(){ return this.ler().membros; },
+  async membro(e, i){ const db = this.ler(); if(i){ const p = db.pessoas.find(x => x.email === e) || {email: e, nome: e}; if(!db.membros.some(m => m.email === e)) db.membros.push({email: e, nome: p.nome, cargo: p.cargo, setor: p.setor, incluido_em: A.hoje()}); } else db.membros = db.membros.filter(m => m.email !== e); this.gravar(); }
+};
+const MODELO = {competencias: [
+  {id: "com", bloco: "A", nome: "Comunicação", pergunta: "Comunica ideias de forma clara, objetiva e adapta a linguagem ao público?"},
+  {id: "col", bloco: "A", nome: "Colaboração", pergunta: "Ajuda colegas de outras áreas e contribui para um ambiente de trabalho positivo?"},
+  {id: "pro", bloco: "A", nome: "Protagonismo", pergunta: "Antecipa problemas e propõe soluções sem esperar ser cobrado?"},
+  {id: "tec", bloco: "B", nome: "Qualidade técnica", pergunta: "Aplica os conhecimentos técnicos necessários para resolver os desafios da função?"},
+  {id: "pra", bloco: "B", nome: "Cumprimento de prazos", pergunta: "As entregas são feitas dentro do prazo e com baixo índice de retrabalho?"}],
+  abertas: [
+  {id: "cont", nome: "Continue fazendo", pergunta: "Qual foi a principal entrega ou comportamento positivo neste ciclo?"},
+  {id: "come", nome: "Comece a fazer", pergunta: "O que precisa ser desenvolvido ou ajustado para o próximo nível?"},
+  {id: "pare", nome: "Pare de fazer", pergunta: "Existe algum hábito ou atitude que está atrapalhando os resultados?"}]};
+const DEMO_LIDERES = {"diretoria@exemplo.demo": {email: "diretoria@exemplo.demo", nome: "Diretoria (fictícia)"}};
+function demoGerar(){
+  let s = 20261217; const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648, pick = l => l[Math.floor(rnd() * l.length)];
+  const dia = n => { const d = new Date(); d.setDate(d.getDate() + n); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const L = [["Helena Prado", "Supervisora Comercial", "comercial"], ["Otávio Rezende", "Supervisor Educacional", "educacional"], ["Simone Vasconcelos", "Supervisora de Marketing", "marketing"], ["Renato Lacerda", "Supervisor Financeiro", "financeiro"]];
+  const C = [["Ana Clara Moura", "Assistente Comercial Jr", "comercial"], ["Bruno Teixeira", "Assistente Comercial Pleno", "comercial"], ["Camila Rocha", "Consultora de Vendas", "comercial"],
+    ["Diego Furtado", "Assistente de Atendimento Jr", "educacional"], ["Elisa Campos", "Analista Pedagógica", "educacional"], ["Fábio Nunes", "Analista de Audiovisual Jr", "educacional"], ["Giovana Pires", "Assistente de Secretaria", "educacional"],
+    ["Heitor Assis", "Analista de Marketing Pleno", "marketing"], ["Isabela Lago", "Designer Jr", "marketing"], ["João Pedro Sales", "Assistente de Marketing Jr", "marketing"],
+    ["Karen Dutra", "Assistente Financeiro Jr", "financeiro"], ["Lucas Bittencourt", "Analista Financeiro Jr", "financeiro"], ["Marina Quintela", "Auxiliar Administrativo", "administrativo"], ["Natália Brandão", "Assistente de DP Jr", "administrativo"]];
+  const em = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, ".").replace(/\.$/, "") + "@exemplo.demo";
+  const lid = {comercial: em(L[0][0]), educacional: em(L[1][0]), marketing: em(L[2][0]), financeiro: em(L[3][0]), administrativo: em(L[3][0])};
+  const pessoas = L.map(x => ({email: em(x[0]), nome: x[0], cargo: x[1], setor: x[2], lider: "diretoria@exemplo.demo"}))
+    .concat(C.map(x => ({email: em(x[0]), nome: x[0], cargo: x[1], setor: x[2], lider: lid[x[2]]})));
+  const CONT = ["Organizou a rotina de retornos e zerou as pendências da semana.", "Assumiu o atendimento das turmas novas sem perder a qualidade.", "Criou um checklist que reduziu o retrabalho do time.", "Foi referência para os colegas nas dúvidas do sistema.", "Cumpriu todas as entregas do lançamento no prazo."];
+  const COME = ["Registrar os combinados por escrito depois das reuniões.", "Pedir ajuda mais cedo quando o prazo estiver em risco.", "Estudar as regras do produto para responder com autonomia.", "Planejar a semana na segunda-feira com prioridades claras.", "Dar retorno aos colegas de outras áreas no mesmo dia."];
+  const PARE = ["Deixar mensagens sem resposta no fim do dia.", "Começar várias tarefas ao mesmo tempo sem concluir.", "Refazer o trabalho dos outros em vez de dar feedback.", "Aceitar prazos que já sabe que não vai cumprir.", "Nada relevante neste ciclo."];
+  const JUST4 = ["Conduziu sozinho a virada do processo em novembro, sem nenhum erro.", "Foi citado por três áreas como apoio decisivo no fechamento do mês."];
+  const JUST1 = ["Perdeu dois prazos combinados em outubro e não avisou antes.", "Precisou de revisão em quase todas as entregas do ciclo."];
+  const resp = (base, gest) => { const n = {}, j = {};
+    MODELO.competencias.forEach(q => { let v = Math.max(1, Math.min(4, base + (rnd() < .3 ? 1 : rnd() < .25 ? -1 : 0) + (gest && rnd() < .2 ? -1 : 0))); n[q.id] = v; if(v === 4) j[q.id] = pick(JUST4); if(v === 1) j[q.id] = pick(JUST1); });
+    return {notas: n, just: j, abertas: {cont: pick(CONT), come: pick(COME), pare: pick(PARE)}}; };
+  const ciclo = {id: "demo-2026-2", nome: "2026 · 2º semestre (demonstração)", inicio_auto: dia(-24), fim_auto: dia(-4), fim_gestor: dia(9), fim_calibracao: dia(20), fim_devolutiva: dia(36), situacao: "aberto", modelo: MODELO};
+  const regs = pessoas.map((p, i) => {
+    const r = Object.assign({}, p, {auto: null, gest: null, cal: null, potCal: null, liberado_em: null, pdi: []});
+    const base = 2 + Math.floor(rnd() * 2.2), sit = i % 6; // 0-2: completas, 3: só auto, 4: só líder, 5: pendente
+    if(sit <= 3){ r.auto = resp(Math.min(4, base + (rnd() < .5 ? 1 : 0)), false); r.auto.enviado_em = dia(-10 + (i % 5)); }
+    if(sit <= 2 || sit === 4){ r.gest = resp(base, true); r.gest.potencial = 1 + Math.floor(rnd() * 3); r.gest.enviado_em = dia(-2 + (i % 3)); r.gest.autor = p.lider; }
+    if(i === 3 && r.gest){ r.cal = 3.4; }
+    if((i === 1 || i === 7 || i === 12) && r.auto && r.gest){ r.liberado_em = dia(-1);
+      r.pdi = [{id: "p" + i + "a", acao: "Curso de comunicação escrita", como: "Fazer o curso interno e aplicar nos e-mails às famílias", prazo: dia(40), responsavel: "Colaborador", status: "Em andamento"},
+               {id: "p" + i + "b", acao: "1:1 quinzenal com o líder", como: "Revisar prioridades e travas da quinzena", prazo: dia(-2), responsavel: "Líder", status: "A fazer"},
+               {id: "p" + i + "c", acao: "Mapear o processo de matrícula", como: "Desenhar o passo a passo com a Secretaria", prazo: dia(25), responsavel: "Colaborador", status: "Concluído"}]; }
+    return r;
+  });
+  const anterior = {id: "demo-2026-1", nome: "2026 · 1º semestre (demonstração)", inicio_auto: dia(-200), fim_auto: dia(-185), fim_gestor: dia(-170), fim_calibracao: dia(-160), fim_devolutiva: dia(-145), situacao: "encerrado", modelo: MODELO};
+  const regsAnt = pessoas.slice(0, 10).map(p => { const r = Object.assign({}, p, {auto: resp(3, false), gest: resp(3, true), cal: null, potCal: null, liberado_em: dia(-150), pdi: []}); r.auto.enviado_em = dia(-190); r.gest.enviado_em = dia(-175); r.gest.potencial = 2; return r; });
+  const membros = [["Patrícia Moraes", "Analista de Departamento Pessoal"], ["Rodrigo Siqueira", "Encarregado Administrativo"], ["Diretor A (fictício)", "Diretor"], ["Diretor B (fictício)", "Diretor"]].map(x => ({email: em(x[0]), nome: x[0], cargo: x[1], setor: x[1] === "Diretor" ? "diretoria" : "administrativo", incluido_em: dia(-30)}));
+  return {ciclos: [ciclo, anterior], regs: {[ciclo.id]: regs, [anterior.id]: regsAnt}, pessoas, membros};
+}
+
+const ST = () => D.demo ? DEMO : REAL;
+
+/* ---------- rotas e moldura ---------- */
+function rota(){ const [a, b, c, d] = location.hash.replace(/^#\/?/, "").split("/"); return {pag: PAGS[a] ? a : "painel", b: b ? decodeURIComponent(b) : "", c: c ? decodeURIComponent(c) : "", d: d ? decodeURIComponent(d) : ""}; }
+function faixa(){
+  if(!D.demo) return D.gestao ? '<div class="dp-priv">' + P.icon("shield") + '<span>Dados reais. Só o Departamento Pessoal e a Diretoria abrem esta área; a pessoa e o supervisor veem apenas o que é deles, na Minha área.</span></div>' : '';
+  return '<div class="dp-demo"><span>Demonstração com pessoas e notas fictícias. Nada aqui é da equipe real e o que você muda fica só neste navegador.</span><span style="display:flex;gap:8px;flex-wrap:wrap">'
+    + '<button type="button" data-dp="demo-zerar">Recomeçar a demonstração</button>' + (D.gestao ? '<button type="button" data-dp="modo-real">Voltar aos dados reais</button>' : '') + '</span></div>';
+}
+function cab(t, sub, acoes){ return '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#dp">Departamento Pessoal</a><span>›</span><span>' + esc(t) + '</span></nav>' + faixa()
+  + '<div class="dp-head"><div><h1>' + esc(t) + '</h1>' + (sub ? '<p>' + sub + '</p>' : '') + '</div><div class="acoes">' + (acoes || '') + (D.gestao && !D.demo ? '<button type="button" class="btn" data-dp="modo-demo">Ver demonstração</button>' : '') + '</div></div>'; }
+function seletorCiclo(){ const l = (D.dados && D.dados.ciclos) || []; if(l.length < 2) return ''; return '<label>Ciclo<select data-dp-ciclo>' + l.map(c => '<option value="' + esc(c.id) + '"' + (D.ciclo && c.id === D.ciclo.id ? ' selected' : '') + '>' + esc(c.nome) + ' · ' + esc(A.SIT[c.situacao] || "") + '</option>').join("") + '</select></label>'; }
+function seletorPessoa(){ const L = pessoas(); return '<label>Colaborador<select data-dp-pessoa>' + L.map(p => '<option value="' + esc(p.email) + '"' + (p.email === D.sel ? ' selected' : '') + '>' + esc(p.nome) + (p.setor ? ' · ' + esc(P.nomeSetor(p.setor) || p.setor) : '') + '</option>').join("") + '</select></label>'; }
+const pessoas = () => (D.dados && D.dados.pessoas) || [];
+const atual = () => pessoas().find(p => p.email === D.sel) || pessoas()[0];
+const semCiclo = () => '<div class="dp-vazio">Nenhum ciclo de avaliação ainda. Crie o primeiro em <a href="#ciclos">Ciclos e participantes</a>.</div>';
+const lider = p => (p.lideres || []).map(l => l.nome || l.email).join(", ") || "";
+
+async function carregar(id){ D.dados = await ST().carregar(id || (D.ciclo && D.ciclo.id)); D.ciclo = D.dados.ciclo; if(!pessoas().some(p => p.email === D.sel)) D.sel = (pessoas()[0] || {}).email || ""; }
+async function render(){
+  const r = rota();
+  P.shellAtualizar({pagina: PAGS[r.pag]});
+  window.AV.F.ctl = null; window.AV.F.pdi = null;
+  if(r.pag === "previa"){ await telaPrevia(r); return; }
+  if(!D.dados) await carregar();
+  if((r.pag === "resultado" || r.pag === "pdi") && r.b) D.sel = r.b.toLowerCase();
+  await ({painel: telaPainel, resultado: telaResultado, calibracao: telaCalibracao, pdi: telaPdi, ciclos: telaCiclos, acesso: telaAcesso})[r.pag]();
+  document.title = ({painel: "Painel do ciclo", resultado: "Resultado e 9-Box", calibracao: "Calibração", pdi: "PDI", ciclos: "Ciclos e participantes", acesso: "Quem acessa"})[r.pag] + " · Departamento Pessoal · CORA Wainer";
+}
+window.addEventListener("hashchange", () => render().catch(erro));
+function erro(e){ $("main").innerHTML = '<h1>Departamento Pessoal</h1><div class="dp-vazio">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
+
+/* ---------- Painel do ciclo ---------- */
+async function telaPainel(){
+  const c = D.ciclo, L = pessoas();
+  if(!c){ $("main").innerHTML = cab("Painel do ciclo", "Autoavaliação e avaliação do líder com as mesmas perguntas, seguidas de calibração, devolutiva e PDI.") + semCiclo(); return; }
+  const n = L.length, a = L.filter(p => p.auto_enviado).length, g = L.filter(p => p.gest_enviado).length, cc = L.filter(p => p.auto_enviado && p.gest_enviado).length, lb = L.filter(p => p.liberado_em).length;
+  const fs = L.map(p => A.final(p, c.modelo)).filter(x => x != null), m = fs.length ? fs.reduce((s, x) => s + x, 0) / fs.length : null, pc = n ? Math.round(cc / n * 100) : 0;
+  const ci = A.faseAtual(c), fz = A.fases(c), left = ci >= 0 ? Math.max(0, Math.round((new Date(fz[ci][1] + "T12:00") - new Date(A.hoje() + "T12:00")) / 864e5)) : 0;
+  const pct = x => n ? Math.round(x / n * 100) : 0;
+  const strips = [["Total de avaliados", n, "", 1], ["Autoavaliações concluídas", pct(a) + "%", a + " de " + n, n ? a / n : 0], ["Avaliações dos líderes concluídas", pct(g) + "%", g + " de " + n, n ? g / n : 0], ["Devolutivas liberadas", pct(lb) + "%", lb + " de " + n, n ? lb / n : 0], ["Média geral", num(m), "escala de 1 a 4", m ? m / 4 : 0]];
+  const semL = L.filter(p => !(p.lideres || []).length), lids = [...new Set(L.map(lider))].sort(), pend = L.filter(p => !(p.auto_enviado && p.gest_enviado)).length;
+  const F = L.filter(p => !D.fl || lider(p) === D.fl || (D.fl === "-" && !lider(p)));
+  $("main").innerHTML = cab(c.nome, 'Situação: <span class="dp-sit ' + c.situacao + '">' + esc(A.SIT[c.situacao]) + '</span> · autoavaliação de ' + dBr(c.inicio_auto) + ' a ' + dBr(c.fim_auto) + '.', '')
+    + (seletorCiclo() ? '<div class="dp-bar">' + seletorCiclo() + '</div>' : '')
+    + (semL.length && !D.demo ? '<div class="dp-alerta">' + semL.length + ' pessoa' + (semL.length > 1 ? 's' : '') + ' sem supervisor definido: o líder não consegue avaliar. Defina o supervisor de cada setor em Configurações gerais › Supervisores.</div>' : '')
+    + '<div class="dp-dash"><section class="dp-big"><div><small>Avaliações 180° concluídas</small><div class="n">' + pc + '<span>%</span></div></div><div><div class="meter"><i style="width:' + pc + '%"></i></div><p>' + cc + ' de ' + n + ' pessoas com as duas avaliações enviadas. '
+    + (c.situacao === "preparacao" ? 'O ciclo ainda está em preparação: ninguém foi avisado.' : ci >= 0 ? 'Fase atual: <b>' + fz[ci][0] + '</b>, ' + (left === 0 ? 'o prazo termina hoje' : left + ' dia' + (left > 1 ? 's' : '') + ' para o prazo') + '.' : 'Ciclo encerrado.') + '</p></div></section>'
+    + '<div class="dp-strips">' + strips.map(s => '<div class="dp-strip"><div>' + s[0] + '<small>' + s[2] + '</small></div><b>' + s[1] + '</b><div class="bar"><i style="width:' + Math.round(s[3] * 100) + '%"></i></div></div>').join("") + '</div></div>'
+    + A.fasesHtml(c)
+    + '<div class="dp-head" style="margin-top:22px"><div><h2 style="margin:0;font-size:20px">Colaboradores</h2></div><div class="acoes"><select data-dp-fl aria-label="Filtrar por líder"><option value="">Todos os líderes</option>' + lids.map(l => '<option value="' + esc(l || "-") + '"' + (D.fl === (l || "-") ? ' selected' : '') + '>' + (l ? 'Líder: ' + esc(l) : 'Sem líder definido') + '</option>').join("") + '</select>'
+    + (c.situacao === "aberto" ? '<button type="button" class="btn" data-dp="lembrete">Enviar lembrete aos ' + pend + ' pendentes</button>' : '') + '</div></div>'
+    + '<div class="dp-card" style="padding:4px 14px"><table class="stack"><thead><tr><th>Colaborador</th><th>Setor</th><th>Líder</th><th>Status</th><th>Devolutiva</th><th></th></tr></thead><tbody>'
+    + F.map(p => '<tr><td data-l="Pessoa"><span><b>' + esc(p.nome) + '</b><small>' + esc(p.cargo || "") + '</small></span></td><td data-l="Setor">' + esc(P.nomeSetor(p.setor) || p.setor || "—") + '</td><td data-l="Líder">' + (esc(lider(p)) || '<span class="dif-hi">sem líder</span>') + '</td><td data-l="Status">' + A.chip(p) + '</td>'
+      + '<td data-l="Devolutiva">' + (p.liberado_em ? '<span class="av-chip ok">Liberada</span>' : '<span class="av-chip neu">Bloqueada</span>') + '</td><td><a class="lk" href="#resultado/' + encodeURIComponent(p.email) + '">' + (p.auto_enviado || p.gest_enviado ? 'Ver resultado' : 'Ver') + '</a></td></tr>').join("")
+    + '</tbody></table>' + (F.length ? '' : '<p class="av-nota" style="padding:12px 0">Ninguém neste filtro.</p>') + '</div>';
+}
+
+/* ---------- Resultado e 9-Box ---------- */
+async function telaResultado(){
+  const c = D.ciclo; if(!c){ $("main").innerHTML = cab("Resultado e 9-Box") + semCiclo(); return; }
+  const p = atual(); if(!p){ $("main").innerHTML = cab("Resultado e 9-Box") + '<div class="dp-vazio">Nenhum participante neste ciclo.</div>'; return; }
+  const ok = p.auto_enviado || p.gest_enviado, aberto = c.situacao === "aberto";
+  const reab = (!p.liberado_em && aberto ? (p.auto_enviado ? '<button type="button" class="btn" data-dp="reabrir" data-t="auto">Reabrir autoavaliação</button>' : '') + (p.gest_enviado ? '<button type="button" class="btn" data-dp="reabrir" data-t="gestor">Reabrir avaliação do líder</button>' : '') : '');
+  $("main").innerHTML = cab("Resultado e 9-Box", "Percepção do colaborador contra a do líder, competência por competência, e a posição de cada pessoa entre desempenho e potencial.")
+    + '<div class="dp-bar">' + seletorCiclo() + seletorPessoa() + '<span>' + A.chip(p) + '</span></div>'
+    + '<div class="dp-two"><section class="dp-card"><h2>' + esc(p.nome) + '</h2><p class="av-nota">' + esc([p.cargo, P.nomeSetor(p.setor), lider(p) ? "líder " + lider(p) : "sem líder definido"].filter(Boolean).join(" · ")) + '</p>'
+    + (ok ? (!(p.auto_enviado && p.gest_enviado) ? '<div class="av-topo" style="margin-top:8px"><span>' + (p.auto_enviado ? 'Falta a avaliação do líder.' : 'Falta a autoavaliação.') + ' O comparativo fica completo quando as duas forem enviadas.</span></div>' : '') + A.compHtml(p, c.modelo, {completo: true, nomeAuto: "Colaborador"})
+      : '<p style="margin:14px 0">Nenhuma das duas avaliações foi enviada ainda.</p>')
+    + (reab ? '<div class="dp-ac">' + reab + '</div>' : '')
+    + (p.liberado_em ? '<p class="av-nota" style="margin-top:10px">Devolutiva liberada em ' + dBr(p.liberado_em) + '. Para reabrir uma avaliação, bloqueie a devolutiva na Calibração.</p>' : '') + '</section>'
+    + '<section class="dp-card"><h2>Matriz 9-Box</h2><p class="av-nota">Eixo vertical: potencial (do líder ou calibrado). Eixo horizontal: nota final (calibrada, ou a média do líder). Clique num nome para ver o comparativo.</p>' + A.nineBox(pessoas(), c.modelo, p.email) + '</section></div>';
+}
+
+/* ---------- Calibração ---------- */
+async function telaCalibracao(){
+  const c = D.ciclo; if(!c){ $("main").innerHTML = cab("Calibração") + semCiclo(); return; }
+  const L = pessoas(), areas = [...new Set(L.map(p => p.setor || "—"))];
+  const am = areas.map(a => { const v = L.filter(p => (p.setor || "—") === a).map(p => A.final(p, c.modelo)).filter(x => x != null); return [a, v.length ? v.reduce((s, x) => s + x, 0) / v.length : null, v.length]; });
+  $("main").innerHTML = cab("Calibração", "DP, Diretoria e lideranças comparam as notas entre áreas e ajustam as discrepantes antes da devolutiva. Deixe a nota calibrada em branco para manter a média do líder.")
+    + (seletorCiclo() ? '<div class="dp-bar">' + seletorCiclo() + '</div>' : '')
+    + '<div class="dp-two dp-cal"><section class="dp-card" style="padding:6px 14px"><table class="stack"><thead><tr><th>Colaborador</th><th>Auto</th><th>Líder</th><th>Diferença</th><th>Nota calibrada</th><th>Potencial</th><th>Devolutiva liberada</th></tr></thead><tbody>'
+    + L.map(p => { const a = A.media(p.auto, c.modelo), g = A.media(p.gest, c.modelo), df = a != null && g != null ? g - a : null;
+      return '<tr><td data-l="Pessoa"><span><b>' + esc(p.nome) + '</b><small>' + esc([P.nomeSetor(p.setor), lider(p) ? "líder " + lider(p) : ""].filter(Boolean).join(" · ")) + '</small></span></td><td data-l="Auto">' + num(a) + '</td><td data-l="Líder">' + num(g) + '</td>'
+        + '<td data-l="Diferença" class="' + (df != null && Math.abs(df) >= .5 ? 'dif-hi' : '') + '">' + (df == null ? '—' : (df > 0 ? '+' : '') + num(df)) + '</td>'
+        + '<td data-l="Calibrada">' + (p.gest_enviado ? '<input type="number" min="1" max="4" step="0.1" value="' + (p.cal ?? '') + '" placeholder="' + num(g) + '" data-dp-cal="' + esc(p.email) + '" aria-label="Nota calibrada de ' + esc(p.nome) + '">' : '<small>Aguardando líder</small>') + '</td>'
+        + '<td data-l="Potencial">' + (p.gest_enviado ? '<select data-dp-pot="' + esc(p.email) + '" aria-label="Potencial de ' + esc(p.nome) + '">' + [1, 2, 3].map(k => '<option value="' + k + '"' + (p.pot === k ? ' selected' : '') + '>' + A.POT[k] + '</option>').join("") + '</select>' : '—') + '</td>'
+        + '<td data-l="Devolutiva">' + (p.gest_enviado && p.auto_enviado ? '<input type="checkbox" data-dp-lib="' + esc(p.email) + '"' + (p.liberado_em ? ' checked' : '') + ' aria-label="Devolutiva liberada para ' + esc(p.nome) + '">' : '—') + '</td></tr>'; }).join("")
+    + '</tbody></table></section><section class="dp-card"><h2>Nota final por área</h2><p class="av-nota">Áreas muito acima ou abaixo das demais pedem conversa na calibração.</p><div class="dp-areas">'
+    + am.map(([a, m, k]) => '<div class="dp-ar"><span>' + esc(P.nomeSetor(a) || a) + '<small class="av-nota" style="display:block;margin:0">' + k + ' avaliad' + (k === 1 ? 'o' : 'os') + '</small></span><span class="av-tr"><i style="width:' + (m ? m * 25 : 0) + '%"></i></span><b>' + num(m) + '</b></div>').join("") + '</div>'
+    + '<p class="av-nota" style="margin-top:14px">Diferença em vermelho: autoavaliação e líder distantes em meio ponto ou mais na média. Ao liberar a devolutiva, a pessoa recebe um aviso e passa a ver a avaliação do líder, a nota final e o PDI na Minha área. O potencial nunca aparece para ela.</p></section></div>';
+}
+
+/* ---------- PDI ---------- */
+async function telaPdi(){
+  const c = D.ciclo; if(!c){ $("main").innerHTML = cab("PDI") + semCiclo(); return; }
+  const p = atual(); if(!p){ $("main").innerHTML = cab("PDI") + '<div class="dp-vazio">Nenhum participante neste ciclo.</div>'; return; }
+  $("main").innerHTML = cab("PDI", "Plano de desenvolvimento individual, montado por líder e colaborador na devolutiva. O líder também monta pela Minha área.")
+    + '<div class="dp-bar">' + seletorCiclo() + seletorPessoa() + '<span>' + A.chip(p) + '</span></div>'
+    + (A.pdiContexto(p) ? '<section class="dp-card"><h2>Ponto de partida</h2>' + A.pdiContexto(p) + '</section>' : '')
+    + '<section class="dp-card"><h2>Ações de ' + esc(p.nome) + '</h2>' + A.pdiHtml(p, {editar: c.situacao !== "encerrado"}) + '</section>';
+  window.AV.F.pdi = {ciclo: c, email: p.email, lista: () => p.pdi, salvar: x => ST().pdiSalvar(x), excluir: id => ST().pdiExcluir(id), depois: async () => { await carregar(c.id); await telaPdi(); }};
+}
+
+/* ---------- Ciclos e participantes ---------- */
+async function telaCiclos(){
+  const c = D.ciclo, l = (D.dados && D.dados.ciclos) || [], L = pessoas(), cand = (D.dados && D.dados.candidatos) || [], m = (c && c.modelo) || D.dados.modelo_padrao || MODELO;
+  const campos = x => '<div class="dp-g5"><label style="grid-column:1/-1">Nome do ciclo<input type="text" name="nome" maxlength="80" value="' + esc(x.nome || "") + '" placeholder="Ex.: 2027 · 1º semestre"></label>'
+    + [["inicio_auto", "Início da autoavaliação"], ["fim_auto", "Fim da autoavaliação"], ["fim_gestor", "Fim da avaliação do líder"], ["fim_calibracao", "Fim da calibração"], ["fim_devolutiva", "Fim da devolutiva e PDI"]].map(([k, t]) => '<label>' + t + '<input type="date" name="' + k + '" value="' + esc(x[k] || "") + '" required></label>').join("") + '</div>';
+  $("main").innerHTML = cab("Ciclos e participantes", "Crie o ciclo em preparação, confira quem participa e abra quando estiver tudo certo: cada pessoa recebe um aviso para fazer a autoavaliação.")
+    + (l.length ? '<div class="dp-bar">' + (seletorCiclo() || '<span><b>' + esc(c.nome) + '</b></span>') + '</div>' : '')
+    + (c ? '<section class="dp-card"><h2>' + esc(c.nome) + ' <span class="dp-sit ' + c.situacao + '">' + esc(A.SIT[c.situacao]) + '</span></h2><form id="f-ciclo">' + campos(c)
+      + '<div class="dp-ac"><button class="btn primary" type="submit">Salvar datas</button>'
+      + (c.situacao === "preparacao" ? '<button class="btn" type="button" data-dp="sit" data-v="aberto">Abrir o ciclo e avisar as ' + L.length + ' pessoas</button><button class="btn" type="button" data-dp="excluir-ciclo" style="color:var(--critico-texto)">Excluir ciclo</button>'
+        : c.situacao === "aberto" ? '<button class="btn" type="button" data-dp="sit" data-v="encerrado">Encerrar o ciclo</button>' : '<button class="btn" type="button" data-dp="sit" data-v="aberto">Reabrir o ciclo</button>') + '</div></form></section>'
+      + '<section class="dp-card"><h2>Participantes (' + L.length + ')</h2><p class="av-nota">Quem não tem supervisor definido aparece com aviso: a autoavaliação funciona, mas ninguém consegue fazer a avaliação do líder. Pessoas com alguma avaliação enviada não saem do ciclo.</p>'
+      + '<div class="dp-lista">' + L.map(p => '<div class="dp-pes"><span><b>' + esc(p.nome) + '</b><small>' + esc(P.nomeSetor(p.setor) || "") + ' · ' + (lider(p) ? 'líder ' + esc(lider(p)) : '<span class="dif-hi">sem líder</span>') + '</small></span>' + (c.situacao !== "encerrado" ? '<button type="button" class="x" data-dp="tirar" data-v="' + esc(p.email) + '" aria-label="Tirar do ciclo">×</button>' : '') + '</div>').join("") + '</div>'
+      + (cand.length && c.situacao !== "encerrado" ? '<h3 style="margin:18px 0 0;font-size:15px">Incluir no ciclo</h3><div class="dp-lista">' + cand.map(p => '<label class="dp-pes"><input type="checkbox" data-dp-inc="' + esc(p.email) + '"><span><b>' + esc(p.nome || p.email) + '</b><small>' + esc([P.nomeSetor(p.setor), p.cargo].filter(Boolean).join(" · ")) + '</small></span></label>').join("") + '</div><div class="dp-ac"><button type="button" class="btn" data-dp="incluir">Incluir os marcados</button></div>' : '')
+      + '</section>' : '')
+    + '<section class="dp-card"><h2>' + (c ? 'Novo ciclo' : 'Criar o primeiro ciclo') + '</h2><p class="av-nota">O ciclo nasce em preparação, já com todas as pessoas ativas (menos a Diretoria, os psicólogos da Clínica e as contas de sistema). Ninguém é avisado até você abrir.</p><form id="f-novo">' + campos({}) + '<div class="dp-ac"><button class="btn primary" type="submit">Criar ciclo</button></div></form></section>'
+    + '<section class="dp-card"><h2>Perguntas do ciclo</h2><p class="av-nota">Escala de 1 a 4, justificativa obrigatória nas notas 1 e 4, as mesmas perguntas para colaborador e líder.</p><ol class="dp-perg">' + m.competencias.map(q => '<li><b>' + esc(q.nome) + '</b> · ' + esc(q.pergunta) + '</li>').join("") + m.abertas.map(q => '<li><b>' + esc(q.nome) + '</b> · ' + esc(q.pergunta) + '</li>').join("") + '<li><b>Potencial</b> (só o líder) · Baixo, Médio ou Alto</li></ol></section>';
+  const ler = f => { const o = {}; ["nome", "inicio_auto", "fim_auto", "fim_gestor", "fim_calibracao", "fim_devolutiva"].forEach(k => o[k] = f.elements[k].value); return o; };
+  const fc = $("f-ciclo"); if(fc) fc.onsubmit = async e => { e.preventDefault(); try{ await ST().cicloSalvar(Object.assign(ler(fc), {id: c.id, situacao: c.situacao})); toast("Ciclo salvo."); await carregar(c.id); telaCiclos(); }catch(er){ toast(er.message || er); } };
+  $("f-novo").onsubmit = async e => { e.preventDefault(); const o = ler(e.target); if(Object.values(o).some(v => !v)){ toast("Preencha o nome e as cinco datas."); return; }
+    try{ const id = await ST().cicloSalvar(o); toast("Ciclo criado em preparação."); await carregar(id); telaCiclos(); }catch(er){ toast(er.message || er); } };
+}
+
+/* ---------- Quem acessa ---------- */
+async function telaAcesso(){
+  const ms = await ST().membros() || [];
+  const dir = D.demo || (D.dados && D.dados.eu && D.dados.eu.diretor);
+  if(dir && !D.demo && !D.todos){ const {data} = await sb.rpc("portal_pessoas"); D.todos = (data || []).map(p => Object.assign(p, {email: String(p.email).toLowerCase()})); }
+  const todos = D.demo ? DEMO.ler().pessoas : (D.todos || []), fora = todos.filter(p => !ms.some(m => m.email === p.email));
+  $("main").innerHTML = cab("Quem acessa", "Quem vê as avaliações de todo mundo. A regra fica no banco: nem o acesso total nem as Configurações gerais abrem estes dados.")
+    + '<section class="dp-card"><h2>Departamento Pessoal</h2><p class="av-nota">Veem e administram todas as avaliações: ciclos, respostas, calibração, devolutiva e PDI. Quem é do setor Diretoria também vê, mesmo fora desta lista.</p><div class="dp-lista">'
+    + ms.map(m => '<div class="dp-pes">' + P.avatar(m, 36) + '<span><b>' + esc(m.nome || m.email) + '</b><small>' + esc(m.cargo || P.nomeSetor(m.setor) || "") + '</small></span>' + (dir ? '<button type="button" class="x" data-dp="membro-tirar" data-v="' + esc(m.email) + '" aria-label="Tirar do DP">×</button>' : '') + '</div>').join("") + '</div>'
+    + (dir ? '<div class="dp-ac"><select id="m-novo"><option value="">Incluir alguém no DP…</option>' + fora.map(p => '<option value="' + esc(p.email) + '">' + esc(p.nome || p.email) + '</option>').join("") + '</select><button type="button" class="btn" data-dp="membro-incluir">Incluir</button></div>' : '<p class="av-nota" style="margin-top:10px">Só a Diretoria inclui ou tira pessoas desta lista.</p>') + '</section>'
+    + '<section class="dp-card"><h2>O que cada um vê</h2><table><tbody>'
+    + [["A própria pessoa", "Na Minha área: a autoavaliação dela; depois da devolutiva liberada, a avaliação do líder, a nota final e o PDI. Nunca vê o potencial nem a 9-Box."],
+       ["O supervisor (líder)", "Na Minha área › Avaliar a equipe: o formulário do líder para cada pessoa da equipe; a autoavaliação só depois de enviar a dele; potencial e PDI."],
+       ["Departamento Pessoal e Diretoria", "Tudo, de todas as pessoas, nesta área: painel, respostas enviadas, calibração, 9-Box, devolutiva e PDI. Rascunhos não aparecem."],
+       ["Qualquer outra pessoa", "Nada. Inclui quem tem acesso total ou Configurações gerais: no lugar dos dados reais, vê a demonstração fictícia."]].map(x => '<tr><td style="width:30%"><b>' + x[0] + '</b></td><td>' + x[1] + '</td></tr>').join("") + '</tbody></table></section>';
+}
+
+/* ---------- Prévia das telas (sempre com dados fictícios) ---------- */
+async function telaPrevia(r){
+  const db = DEMO.ler(), c = DEMO.ciclo(), regs = DEMO.regs(c.id);
+  const banner = t => '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#dp">Departamento Pessoal</a><span>›</span><a href="#previa">Prévia das telas</a><span>›</span><span>' + esc(t) + '</span></nav><div class="dp-demo"><span>Prévia com dados fictícios: é assim que a pessoa vê a Minha área. O que você preencher aqui fica só neste navegador.</span><a href="#previa">← Voltar às prévias</a></div><div id="pv-el"></div>';
+  const api = {salvar: (...a) => DEMO.salvar(...a), reabrir: (...a) => DEMO.reabrir(...a), pdiSalvar: x => DEMO.pdiSalvar(x), pdiExcluir: id => DEMO.pdiExcluir(id), recarregar: () => render()};
+  if(r.b === "colab" && r.c){
+    const g = regs.find(x => x.email === r.c); if(!g){ location.hash = "previa"; return; }
+    $("main").innerHTML = banner("Minha avaliação de " + g.nome);
+    const o = D.pvM && D.pvM.email === g.email ? D.pvM : (D.pvM = {email: g.email, api});
+    o.el = $("pv-el"); o.itens = db.ciclos.filter(x => x.situacao !== "preparacao" && DEMO.reg(x.id, g.email)).map(x => ({ciclo: x, pessoa: DEMO.ver(DEMO.reg(x.id, g.email), "eu")}));
+    A.telaMinha(o); return;
+  }
+  if(r.b === "lider" && r.c){
+    const nomeL = (db.pessoas.find(x => x.email === r.c) || DEMO_LIDERES[r.c] || {}).nome || r.c;
+    $("main").innerHTML = banner("Avaliar a equipe · " + nomeL);
+    const o = D.pvL && D.pvL.lid === r.c ? D.pvL : (D.pvL = {lid: r.c, api, lider: nomeL, href: e => "#previa/lider/" + encodeURIComponent(r.c) + "/" + encodeURIComponent(e)});
+    o.el = $("pv-el"); o.itens = db.ciclos.filter(x => x.situacao !== "preparacao").map(x => ({ciclo: x, pessoas: DEMO.regs(x.id).filter(y => y.lider === r.c).map(y => DEMO.ver(y, "lider"))})).filter(x => x.pessoas.length);
+    o.sel = Object.assign({ciclo: c.id}, o.sel, {email: r.d || ""});
+    A.telaLider(o); return;
+  }
+  const lids = [...new Set(regs.map(x => x.lider))].filter(e => e !== "diretoria@exemplo.demo");
+  $("main").innerHTML = cab("Prévia das telas", "Veja e teste, com pessoas fictícias, exatamente o que cada colaborador e cada líder vê na Minha área. Use para configurar as visualizações sem tocar em dados reais.")
+    + (D.demo ? '' : '<div class="dp-demo"><span>As prévias usam sempre a demonstração fictícia, mesmo para o DP.</span></div>')
+    + '<section class="dp-card"><h2>Como o colaborador vê (Minha área › Minha avaliação)</h2><div class="dp-prev">' + regs.filter(x => x.lider !== "diretoria@exemplo.demo").map(x => { const v = DEMO.ver(x, "gestao"); return '<a href="#previa/colab/' + encodeURIComponent(x.email) + '"><b>' + esc(x.nome) + '</b><small>' + esc(x.cargo) + '</small><span>' + A.chip(v) + (x.liberado_em ? ' <span class="av-chip ok">Devolutiva liberada</span>' : '') + '</span></a>'; }).join("") + '</div></section>'
+    + '<section class="dp-card"><h2>Como o líder vê (Minha área › Avaliar a equipe)</h2><div class="dp-prev">' + lids.map(e => { const p = db.pessoas.find(x => x.email === e) || {nome: e}, eq = regs.filter(x => x.lider === e); return '<a href="#previa/lider/' + encodeURIComponent(e) + '"><b>' + esc(p.nome) + '</b><small>' + esc(p.cargo || "") + '</small><small>' + eq.filter(x => x.gest && x.gest.enviado_em).length + ' de ' + eq.length + ' avaliações enviadas</small></a>'; }).join("") + '</div></section>';
+}
+
+/* ---------- ações ---------- */
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-dp],[data-av-chip]"); if(!b) return;
+  if(b.dataset.avChip){ location.hash = "resultado/" + encodeURIComponent(b.dataset.avChip); return; }
+  const a = b.dataset.dp, c = D.ciclo, st = ST();
+  try{
+    if(a === "modo-demo" || a === "modo-real"){ D.demo = a === "modo-demo"; try{ sessionStorage.setItem("dp-modo", D.demo ? "demo" : "real"); }catch(_){} D.dados = null; D.ciclo = null; D.sel = ""; await render(); }
+    else if(a === "demo-zerar"){ if(!confirm("Recomeçar a demonstração com os dados fictícios do início?")) return; DEMO.zerar(); D.pvM = D.pvL = null; for(const k in localStorage) if(/^av-rasc:demo-/.test(k)) localStorage.removeItem(k); if(D.demo){ D.dados = null; D.ciclo = null; } await render(); toast("Demonstração recomeçada."); }
+    else if(a === "lembrete"){ if(!confirm("Enviar um aviso (sino e celular) para quem ainda não fez a autoavaliação e para os líderes com avaliação pendente?")) return; const r = await st.lembrete(c.id); toast(D.demo ? "Na demonstração nenhum aviso é enviado (" + r.autoavaliacoes + " autoavaliações e " + r.lideres + " líderes pendentes)." : "Lembrete enviado: " + r.autoavaliacoes + " autoavaliações e " + r.lideres + " avisos a líderes."); }
+    else if(a === "reabrir"){ const t = b.dataset.t; if(!confirm("Reabrir " + (t === "auto" ? "a autoavaliação" : "a avaliação do líder") + "? Ela volta a ser rascunho até ser enviada de novo.")) return; await st.reabrir(c.id, D.sel, t); toast("Reaberta."); await carregar(c.id); await render(); }
+    else if(a === "sit"){ const v = b.dataset.v, msg = v === "aberto" && c.situacao === "preparacao" ? "Abrir o ciclo? Cada participante recebe um aviso para fazer a autoavaliação." : v === "encerrado" ? "Encerrar o ciclo? Ninguém mais consegue responder; resultados e PDI continuam visíveis." : "Reabrir o ciclo para respostas?";
+      if(!confirm(msg)) return; await st.cicloSalvar(Object.assign({}, c, {situacao: v})); toast("Ciclo " + (v === "aberto" ? "aberto." : "encerrado.")); await carregar(c.id); await render(); }
+    else if(a === "excluir-ciclo"){ if(!confirm("Excluir o ciclo em preparação “" + c.nome + "”?")) return; await st.cicloExcluir(c.id); D.ciclo = null; await carregar(); await render(); toast("Ciclo excluído."); }
+    else if(a === "tirar"){ const r = await st.participantes(c.id, [], [b.dataset.v]); toast((r.nao_retirados || []).length ? "Esta pessoa já tem avaliação enviada e continua no ciclo." : "Retirada do ciclo."); await carregar(c.id); await render(); }
+    else if(a === "incluir"){ const l = [...document.querySelectorAll("[data-dp-inc]:checked")].map(x => x.dataset.dpInc); if(!l.length){ toast("Marque quem incluir."); return; } await st.participantes(c.id, l, []); toast(l.length + " pessoa(s) incluída(s)."); await carregar(c.id); await render(); }
+    else if(a === "membro-incluir"){ const v = $("m-novo").value; if(!v) return; await st.membro(v, true); toast("Incluída no Departamento Pessoal."); await render(); }
+    else if(a === "membro-tirar"){ if(!confirm("Tirar esta pessoa do Departamento Pessoal? Ela deixa de ver as avaliações de todos.")) return; await st.membro(b.dataset.v, false); toast("Retirada do Departamento Pessoal."); await render(); }
+  }catch(er){ toast(er.message || String(er)); }
+});
+document.addEventListener("change", async e => {
+  const t = e.target, c = D.ciclo, st = ST();
+  try{
+    if(t.matches("[data-dp-ciclo]")){ await carregar(t.value); await render(); }
+    else if(t.matches("[data-dp-pessoa]")){ D.sel = t.value; const r = rota(); history.replaceState(null, "", "#" + r.pag + "/" + encodeURIComponent(t.value)); await render(); }
+    else if(t.matches("[data-dp-fl]")){ D.fl = t.value; await render(); }
+    else if(t.dataset.dpCal != null || t.dataset.dpPot != null){
+      const em = t.dataset.dpCal || t.dataset.dpPot, p = pessoas().find(x => x.email === em);
+      const inp = document.querySelector('[data-dp-cal="' + em + '"]'), sel = document.querySelector('[data-dp-pot="' + em + '"]');
+      let n = inp && inp.value !== "" ? Math.min(4, Math.max(1, Math.round(parseFloat(inp.value.replace(",", ".")) * 10) / 10)) : null; if(isNaN(n)) n = null;
+      let pt = sel ? +sel.value : null; if(t.dataset.dpCal != null && !p.pot_calibrado) pt = null; // mudar só a nota não fixa o potencial
+      await st.calibrar(c.id, em, n, pt); toast("Calibração salva."); await carregar(c.id); await render();
+    }
+    else if(t.dataset.dpLib != null){
+      if(t.checked && !confirm("Liberar a devolutiva? A pessoa recebe um aviso e passa a ver a avaliação do líder, a nota final e o PDI.")){ t.checked = false; return; }
+      await st.liberar(c.id, t.dataset.dpLib, t.checked); toast(t.checked ? "Devolutiva liberada." : "Devolutiva bloqueada."); await carregar(c.id); await render();
+    }
+  }catch(er){ toast(er.message || String(er)); await render(); }
+});
+
+/* ---------- início ---------- */
+(async () => {
+  const {data: {session}} = await sb.auth.getSession();
+  if(!session){ location.replace("../?volta=" + encodeURIComponent("dp/" + location.hash)); return; }
+  try{ D.eu = await P.eu(); }catch(_){}
+  P.shell({base: "../", eu: D.eu, setor: "dp", pagina: PAGS[rota().pag], sub: []});
+  if(!D.eu || !D.eu.ativo){ $("main").innerHTML = '<h1>Departamento Pessoal</h1><div class="dp-vazio">Seu acesso ao CORA Wainer não está ativo.</div>'; return; }
+  try{ D.gestao = !!(await rpc("av_gestao")); }catch(_){ D.gestao = false; }
+  let modo = null; try{ modo = sessionStorage.getItem("dp-modo"); }catch(_){}
+  D.demo = !D.gestao || modo === "demo";
+  try{ await render(); }catch(er){ erro(er); }
+})();
+</script>
+</body>
+</html>

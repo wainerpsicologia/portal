@@ -303,5 +303,47 @@ integracoes: {
     ["Quem pode editar projetos?", "Quem tem a permissão Editar projetos."]
   ],
   manuais: []
+},
+
+/* ============================== DEPARTAMENTO PESSOAL ============================== */
+dp: {
+  cor: "var(--dado-3)",
+  intro: "A avaliação de desempenho 180°: a pessoa se avalia, o líder avalia com as mesmas perguntas, o DP calibra, libera a devolutiva e acompanha o PDI. Só o DP e a Diretoria veem os dados de todos; quem não é do DP vê uma demonstração com pessoas fictícias.",
+  comecar: [
+    ["cal", "Crie o ciclo", "Em Ciclos e participantes, dê um nome, as datas das quatro fases e confira quem participa."],
+    ["bell", "Abra o ciclo", "Ao abrir, cada participante recebe um aviso para fazer a autoavaliação na Minha área."],
+    ["chart", "Acompanhe", "No Painel do ciclo, veja quem falta e envie lembretes."],
+    ["target", "Calibre e libere", "Na Calibração, ajuste notas e potencial e libere a devolutiva de cada pessoa."]
+  ],
+  paginas: {
+    "dp.avaliacao": ["Percentual de avaliações concluídas e fase atual", "Lista de participantes com status, líder e devolutiva", "Filtro por líder e lembrete aos pendentes"],
+    "dp.resultado": ["Comparativo colaborador × líder por competência, com gaps", "Respostas abertas lado a lado", "Matriz 9-Box", "Reabrir uma avaliação enviada"],
+    "dp.calibracao": ["Nota calibrada e potencial de cada pessoa", "Média por área", "Liberar ou bloquear a devolutiva"],
+    "dp.pdi": ["Ações, como fazer, prazo, responsável e situação", "Ponto de partida tirado das respostas abertas"],
+    "dp.ciclos": ["Criar, abrir, encerrar e excluir ciclos", "Datas de cada fase", "Incluir e tirar participantes", "Perguntas do ciclo"],
+    "dp.acesso": ["Quem é do Departamento Pessoal", "O que cada pessoa vê"],
+    "dp.previa": ["Ver como o colaborador e o líder veem a Minha área, com pessoas fictícias"]
+  },
+  guias: [
+    {t: "Rodar um ciclo do começo ao fim", ic: "cal", passos: [
+      ["cal", "Crie o ciclo", "Ciclos e participantes › Novo ciclo. Ele nasce em preparação, sem avisar ninguém."],
+      ["users", "Confira os participantes", "Tire quem não deve ser avaliado e veja quem está sem líder: sem supervisor definido, ninguém faz a avaliação do líder."],
+      ["bell", "Abra", "Abrir o ciclo avisa cada participante."],
+      ["chart", "Acompanhe e cobre", "No Painel do ciclo, Enviar lembrete avisa quem falta e os líderes pendentes."],
+      ["target", "Calibre", "Na Calibração, ajuste a nota final e o potencial quando precisar."],
+      ["check", "Libere a devolutiva", "Marque Devolutiva liberada depois da conversa: a pessoa passa a ver o resultado e o PDI."],
+      ["stairs", "Acompanhe o PDI", "Líder e DP montam as ações; a pessoa atualiza a situação."]]},
+    {t: "Corrigir uma avaliação já enviada", ic: "edit", passos: [
+      ["grid", "Abra Resultado e 9-Box", "Escolha a pessoa."],
+      ["edit", "Reabra", "Use Reabrir autoavaliação ou Reabrir avaliação do líder. Se a devolutiva estiver liberada, bloqueie antes na Calibração."]]}
+  ],
+  faq: [
+    ["Quem vê a avaliação de uma pessoa?", "Ela mesma, o supervisor dela, o Departamento Pessoal e a Diretoria. Nem quem administra o CORA Wainer vê: essa pessoa abre só a demonstração fictícia."],
+    ["Por que o líder não vê a autoavaliação?", "Ela só aparece depois que o líder envia a avaliação dele, para não influenciar as notas."],
+    ["A pessoa vê o potencial?", "Não. O potencial e a 9-Box ficam só com o líder, o DP e a Diretoria."],
+    ["Alguém está sem líder no painel.", "O supervisor de cada setor é definido em Configurações gerais › Supervisores. Sem isso, ninguém consegue fazer a avaliação do líder dessa pessoa."],
+    ["Quem é do Departamento Pessoal?", "Está em Quem acessa. Só a Diretoria inclui ou tira pessoas."]
+  ],
+  manuais: []
 }
 };

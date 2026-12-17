@@ -87,10 +87,11 @@ dialog.mi-dlg::backdrop{background:rgba(4,20,30,.45)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612171800"></script>
+<script src="../portal.js?v=202612171830"></script>
+<script src="../avaliacao.js?v=202612171830"></script>
 <script>
 "use strict";
-/* Minha área: Minhas tarefas, Meus feedbacks e Minha equipe (só para supervisores).
+/* Minha área: Minhas tarefas, Meus feedbacks, Minha avaliação (desempenho 180°), Minha equipe e Avaliar a equipe (só para supervisores).
    Banco (supabase/sql/minha_area.sql): minha_tarefas, fb_registros, fb_versoes, fb_comentarios, fb_perfil,
    portal_supervisores e as RPCs minha_area_info, minha_equipe e fb_ciente. Quem vê o quê é decidido pelas regras (RLS)
    do banco: feedbacks e perfil profissional só para a própria pessoa e o supervisor dela. */
@@ -119,6 +120,8 @@ async function render(){
   const r = rota();
   if(r.aba === "feedbacks" && !S.info.feedbacks && /^[0-9a-f-]{36}$/.test(r.b)){ menu("minha.tarefas"); await telaTarefas(); abrirFeedback(r.b); return; }
   if(r.aba === "feedbacks" && S.info.feedbacks){ menu("minha.feedbacks"); await telaFeedbacks(); if(/^[0-9a-f-]{36}$/.test(r.b)) abrirFeedback(r.b); return; }
+  if(r.aba === "avaliacao"){ menu("minha.avaliacao"); await telaAvaliacao(); return; }
+  if(r.aba === "avaliar" && S.info.av_equipe){ menu("minha.avaliar"); await telaAvaliar(r.b); return; }
   if(r.aba === "equipe" && S.info.equipe){ menu("minha.equipe"); if(r.b){ await telaPessoa(r.b); if(/^[0-9a-f-]{36}$/.test(r.c)) abrirFeedback(r.c); } else await telaEquipe(); return; }
   menu("minha.tarefas"); await telaTarefas();
 }
@@ -280,7 +283,7 @@ async function telaEquipe(){
   S.equipe = Array.isArray(data) ? data : [];
   const dias = d => d ? Math.floor((Date.now() - new Date(d + "T12:00")) / 864e5) : null;
   $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span><span>Minha equipe</span></nav>'
-    + '<div class="mi-top"><div><h1>Minha equipe</h1><p>Quem responde a você. Registre feedbacks, acompanhe a ciência e passe tarefas.</p></div></div>' + PRIV.replace("Só você e o seu supervisor veem esta área", "Os feedbacks de cada pessoa só são vistos por ela e por você")
+    + '<div class="mi-top"><div><h1>Minha equipe</h1><p>Quem responde a você. Registre feedbacks, acompanhe a ciência e passe tarefas.</p></div>' + (S.info.av_equipe ? '<a class="btn primary" href="#avaliar">Avaliação de desempenho da equipe</a>' : '') + '</div>' + PRIV.replace("Só você e o seu supervisor veem esta área", "Os feedbacks de cada pessoa só são vistos por ela e por você")
     + (S.equipe.length ? '<div class="mi-eq">' + S.equipe.map(p => { const d = dias(p.ultimo_feedback);
         return '<a class="mi-p" href="#equipe/' + encodeURIComponent(p.email) + '">' + P.avatar(p, 46) + '<span style="min-width:0"><b>' + esc(p.nome || p.email) + '</b><small>' + esc([p.cargo, P.nomeSetor(p.setor)].filter(Boolean).join(" · ")) + '</small>'
           + '<span class="mi-m">' + (d == null ? '<span class="tag hoje">Sem feedback ainda</span>' : d > 60 ? '<span class="tag atr">Último feedback há ' + d + ' dias</span>' : '<span class="tag">Último feedback há ' + d + (d === 1 ? ' dia' : ' dias') + '</span>')
@@ -308,6 +311,39 @@ async function telaPessoa(email){
     const {error} = await sb.from("fb_perfil").upsert(v); $("pf-msg").textContent = error ? "Não salvou: " + error.message : "Salvo.";
   };
   document.title = (p.nome || p.email) + " · Minha equipe · CORA Wainer";
+}
+
+/* ---------- avaliação de desempenho (avaliacao.js + supabase/sql/avaliacao_desempenho.sql) ---------- */
+const PRIV_AV = '<div class="mi-priv">' + P.icon("shield") + '<span>Só você, o seu supervisor, o Departamento Pessoal e a Diretoria veem a sua avaliação. Ninguém mais, nem quem administra o CORA Wainer.</span></div>';
+const AV_API = {
+  async salvar(ciclo, email, tipo, d, enviar){
+    const {data, error} = await sb.rpc("av_salvar", {p_ciclo: ciclo, p_pessoa: email, p_tipo: tipo, p_notas: d.notas || {}, p_just: d.just || {}, p_abertas: d.abertas || {}, p_potencial: d.pot || null, p_enviar: !!enviar});
+    if(error) throw error; return data;
+  },
+  async reabrir(ciclo, email, tipo){ const {error} = await sb.rpc("av_reabrir", {p_ciclo: ciclo, p_pessoa: email, p_tipo: tipo}); if(error) throw error; },
+  async pdiSalvar(x){ const {data, error} = await sb.rpc("av_pdi_salvar", {p: x}); if(error) throw error; return data; },
+  async pdiExcluir(id){ const {error} = await sb.rpc("av_pdi_excluir", {p_id: id}); if(error) throw error; },
+  recarregar: () => render()
+};
+const AVS = {minha: null, lider: null};
+async function telaAvaliacao(){
+  const {data, error} = await sb.rpc("av_minha"); if(error) throw error;
+  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span><span>Minha avaliação</span></nav>' + PRIV_AV + '<div id="av-el"></div>';
+  const o = AVS.minha || (AVS.minha = {api: AV_API});
+  o.el = $("av-el"); o.itens = Array.isArray(data) ? data : [];
+  window.AV.telaMinha(o);
+  document.title = "Minha avaliação · CORA Wainer";
+}
+async function telaAvaliar(email){
+  const {data, error} = await sb.rpc("av_equipe"); if(error) throw error;
+  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span>' + (email ? '<a href="#avaliar">Avaliar a equipe</a><span>›</span><span>' + esc(nome(email)) + '</span>' : '<span>Avaliar a equipe</span>') + '</nav>'
+    + PRIV_AV.replace("a sua avaliação", "a avaliação de cada pessoa").replace("Só você, o seu supervisor,", "Só a pessoa, você (supervisor),") + '<div id="av-el"></div>';
+  const o = AVS.lider || (AVS.lider = {api: AV_API, lider: (S.eu && S.eu.nome) || S.me, href: e => "#avaliar/" + encodeURIComponent(e)});
+  o.el = $("av-el"); o.itens = Array.isArray(data) ? data : [];
+  o.sel = Object.assign({}, o.sel, {email: email ? email.toLowerCase() : ""});
+  if(o.sel.email && !o.itens.some(x => x.ciclo.id === o.sel.ciclo && (x.pessoas || []).some(p => p.email === o.sel.email))){ const it = o.itens.find(x => (x.pessoas || []).some(p => p.email === o.sel.email)); if(it) o.sel.ciclo = it.ciclo.id; }
+  window.AV.telaLider(o);
+  document.title = (email ? nome(email) + " · " : "") + "Avaliar a equipe · CORA Wainer";
 }
 
 /* ---------- cliques ---------- */
