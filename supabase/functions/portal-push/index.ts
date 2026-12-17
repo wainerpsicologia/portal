@@ -17,7 +17,7 @@ async function config() {
   const { data, error } = await sb.rpc("portal_push_config");
   if (error || !data) throw new Error("config: " + (error?.message || "vazia"));
   CFG = data as Record<string, string>;
-  webpush.setVapidDetails("mailto:mkt@wainerpsicologia.com.br", CFG.portal_vapid_publica, CFG.portal_vapid_privada);
+  webpush.setVapidDetails("mailto:sistemas@wainerpsicologia.com.br", CFG.portal_vapid_publica, CFG.portal_vapid_privada);
   return CFG;
 }
 
