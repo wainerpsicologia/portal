@@ -438,7 +438,7 @@ function setoresAccHtml(o){
 function navSetorHtml(o){
   const base = o.base || "", perms = (o.eu && o.eu.ativo && o.eu.permissoes) || [];
   const subHtml = it => { if(!(o.sub && o.sub.length)) return ''; let g = null; return '<div class="sub">' + o.sub.map(x => { let t = ''; if(x.grupo && x.grupo !== g){ g = x.grupo; t = '<div class="sub-t">' + esc(g) + '</div>'; } return t + '<a href="' + esc(x.href) + '"' + (x.atual ? ' aria-current="page"' : '') + '>' + (x.svg || (x.ic ? icon(x.ic) : '')) + esc(x.nome) + '</a>'; }).join("") + '</div>'; };
-  // Início, Minha área e Meus arquivos ficam sempre no topo do menu, em qualquer tela
+  // Início, Minha área, Meus arquivos e Chamados ficam sempre no topo do menu, em qualquer tela
   const ativo = !!(o.eu && o.eu.ativo);
   let minhaSub = '';
   if(o.setor === "minha"){ // Minha área: itens da própria pessoa, logo abaixo do link
@@ -446,7 +446,8 @@ function navSetorHtml(o){
     minhaSub = '<div class="sub">' + item("tarefas", "check", "Minhas tarefas") + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.equipe ? item("equipe", "users", "Minha equipe") : '') + '</div>';
   }
   const fixos = '<a href="' + (base || "./") + '"' + (o.inicioAtual ? ' aria-current="page"' : '') + '>' + icon("home") + 'Início</a>'
-    + (ativo ? '<a href="' + base + 'minha/" data-pt-minha-nav' + (o.setor === "minha" ? ' aria-current="page"' : '') + '>' + icon("user") + 'Minha área</a>' + minhaSub + '<a href="' + base + 'arquivos/" data-pt-arq-nav' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>' : '');
+    + (ativo ? '<a href="' + base + 'minha/" data-pt-minha-nav' + (o.setor === "minha" ? ' aria-current="page"' : '') + '>' + icon("user") + 'Minha área</a>' + minhaSub + '<a href="' + base + 'arquivos/" data-pt-arq-nav' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>'
+      + '<a href="' + base + 'chamados/"' + (o.pagina === "chamados" ? ' aria-current="page"' : '') + '>' + icon("chat") + 'Chamados</a>' : '');
   if(o.pagina && o.sub && o.sub.length > 1 && !o.admin && !(paginaPorId(o.pagina) || {}).subs) menuSubs({[o.pagina]: o.sub});
   const lista = setoresAccHtml(Object.assign({}, o, {subHtml}));
   let h = fixos + (lista ? '<div class="nav-t">Setores</div>' + lista : '');
@@ -539,7 +540,7 @@ function shell(o){
   side.innerHTML = '<a class="marca" href="' + base + '"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>CORA</b></span></a>'
     + '<a class="me" href="' + base + '" title="Ir para o meu início">' + avatar(eu, 42) + '<span class="t"><b>' + esc(eu.nome || eu.email || "Meu início") + '</b><small>' + esc([eu.cargo, nomeSetor(eu.setor)].filter(Boolean).join(" · ") || eu.email || "") + '</small></span></a>'
     + '<nav class="nav" id="shell-nav">' + navSetorHtml(o) + '</nav>'
-    + '<div class="nav pe">' + instalarBotao() + (eu.ativo ? '<a href="' + base + 'chamados/"' + (o.pagina === "chamados" ? ' aria-current="page"' : '') + '>' + icon("chat") + 'Chamados</a>' : '') + (tem((eu.ativo && eu.permissoes) || [], "config") && !o.admin ? '<a href="' + base + 'config/">' + icon("config") + 'Configurações gerais</a>' : '') + '<button type="button" id="shell-sair">' + icon("out") + 'Sair</button></div>';
+    + '<div class="nav pe">' + instalarBotao() + (tem((eu.ativo && eu.permissoes) || [], "config") && !o.admin ? '<a href="' + base + 'config/">' + icon("config") + 'Configurações gerais</a>' : '') + '<button type="button" id="shell-sair">' + icon("out") + 'Sair</button></div>';
   const wrap = document.createElement("div"); wrap.className = "shell"; wrap.append(side, cont);
   document.body.prepend(wrap);
   document.getElementById("shell-sair").onclick = async () => { await sb.auth.signOut(); location.href = base || "./"; };
@@ -726,6 +727,10 @@ const quando = s => { const d = new Date(s), m = (Date.now() - d) / 60000; if(m 
 /* avisos da equipe (notificações entre pessoas, avisos.js) entram na mesma lista, com id "p<número>" */
 const equipe = () => (window.PortalAvisos && window.PortalAvisos.recebidas()) || [];
 function sinoLista(){ return equipe().concat(FERR.avisos).sort((a, b) => String(b.criada_em).localeCompare(String(a.criada_em))); }
+// link de notificação: relativo à raiz do portal; o que é do portal abre na mesma aba (ex.: chamados/#24 abre a janela do chamado)
+const RAIZ_PORTAL = (() => { const sc = document.currentScript || document.querySelector('script[src*="portal.js"]'); try{ return new URL(".", sc ? sc.src : location.href).href; }catch(_){ return location.href; } })();
+function linkPortal(u){ try{ return new URL(u, RAIZ_PORTAL).href; }catch(_){ return u; } }
+function linkExterno(u){ try{ return new URL(u, RAIZ_PORTAL).origin !== location.origin; }catch(_){ return true; } }
 function sinoPintar(){
   const n = sinoLista().filter(a => !a.lida).length;
   document.querySelectorAll("[data-pt-sino]").forEach(b => { const bd = b.querySelector(".pt-bdg"); bd.hidden = !n; bd.textContent = n >= 20 ? "20+" : n; b.setAttribute("aria-label", n ? "Notificações: " + n + (n > 1 ? " não lidas" : " não lida") : "Notificações"); });
@@ -734,7 +739,7 @@ function sinoPintar(){
   pop.innerHTML = '<header><b>Notificações</b><span style="display:flex;gap:4px">' + (window.PortalAvisos ? '<button type="button" class="pt-lk" data-pt-notificar>+ Notificar alguém</button>' : '') + (n ? '<button type="button" class="pt-lk" data-pt-todas>Marcar todas como lidas</button>' : '') + '</span></header>'
     + '<div class="pt-l">' + (FERR.erroAvisos ? '<div class="pt-vazio">Não consegui ler suas notificações.</div>' : !l.length ? '<div class="pt-vazio">Nenhuma notificação para você. Tudo em dia.</div>'
     : l.map(a => '<div class="pt-av' + (a.lida ? ' lida' : '') + '"><span class="pt-dot"></span><div class="pt-tx"><b>' + esc(a.titulo || a.tipo || "Aviso") + '</b>' + (a.mensagem ? '<p>' + esc(a.mensagem) + '</p>' : '')
-      + '<small>' + esc([a.tipo, quando(a.criada_em)].filter(Boolean).join(" · ")) + (a.link ? ' · <a href="' + esc(a.link) + '" target="_blank" rel="noopener" data-pt-abrir="' + esc(a.id) + '">Abrir</a>' : '') + '</small></div>'
+      + '<small>' + esc([a.tipo, quando(a.criada_em)].filter(Boolean).join(" · ")) + (a.link ? ' · <a href="' + esc(linkPortal(a.link)) + '"' + (linkExterno(a.link) ? ' target="_blank" rel="noopener"' : '') + ' data-pt-abrir="' + esc(a.id) + '">Abrir</a>' : '') + '</small></div>'
       + (a.lida ? '' : '<button type="button" class="pt-ok" data-pt-lida="' + esc(a.id) + '" title="Marcar como lida" aria-label="Marcar como lida">' + icon("check") + '</button>') + '</div>').join("")) + '</div>'
     + '<footer>Avisos da equipe, do CORA e das automações para ' + esc((FERR.eu && FERR.eu.email) || "você") + '.' + (window.PortalAvisos ? ' <button type="button" class="pt-lk" data-pt-vertodas>Ver todas e enviadas</button>' : '') + '</footer>';
 }
@@ -780,7 +785,7 @@ function ferramentas(o){
   box.querySelector(".pt-pop").addEventListener("click", e => {
     e.stopPropagation();
     const l = e.target.closest("[data-pt-lida]"); if(l){ avisoLido(l.dataset.ptLida); return; }
-    const a = e.target.closest("[data-pt-abrir]"); if(a){ avisoLido(a.dataset.ptAbrir); return; }
+    const a = e.target.closest("[data-pt-abrir]"); if(a){ avisoLido(a.dataset.ptAbrir); if(!a.target) sinoAbrir(false); return; }
     if(e.target.closest("[data-pt-todas]")) avisosTodos();
     if(e.target.closest("[data-pt-notificar]") && window.PortalAvisos){ sinoAbrir(false); window.PortalAvisos.abrir("notif", null, "nova"); }
     if(e.target.closest("[data-pt-vertodas]") && window.PortalAvisos){ sinoAbrir(false); window.PortalAvisos.abrir("notif"); }
@@ -821,7 +826,7 @@ if(document.readyState === "loading") document.addEventListener("DOMContentLoade
 else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, subtree: true}); }
 
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
-(function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612171130"); s.defer = true; document.head.appendChild(s); })();
+(function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612171510"); s.defer = true; document.head.appendChild(s); })();
 
 window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, setoresAccHtml, menuSubs, subsDe, paginaDoSub, paginaPorId, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();

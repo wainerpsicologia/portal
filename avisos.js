@@ -220,7 +220,9 @@ function quando(t){
   return d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"});
 }
 function dia(t){ const d = new Date(t), h = new Date(); h.setHours(0,0,0,0); if(d >= h) return "Hoje"; if(d >= new Date(h - 864e5)) return "Ontem"; return d.toLocaleDateString("pt-BR", {weekday: "long", day: "2-digit", month: "long"}); }
-function linkSeguro(u){ if(!u) return ""; try{ const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x.href : ""; }catch(_){ return ""; } }
+// links das notificações são relativos à raiz do portal (ex.: "chamados/#24"), não à página aberta
+const RAIZ = (() => { const sc = document.querySelector('script[src*="portal.js"]'); try{ return new URL(".", sc ? sc.src : location.href).href; }catch(_){ return location.href; } })();
+function linkSeguro(u){ if(!u) return ""; try{ const x = new URL(u, RAIZ); return /^https?:$/.test(x.protocol) ? x.href : ""; }catch(_){ return ""; } }
 function linkTexto(t){ return esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
 function tam(b){ return b > 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
 const ehIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
