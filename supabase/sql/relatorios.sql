@@ -293,3 +293,6 @@ end $$;
 revoke all on function public.rel_where(text, jsonb, text), public.rel_colunas(text) from public, anon, authenticated;
 revoke all on function public.rel_catalogo(), public.rel_consultar(text, jsonb, int, text), public.rel_valores(text, text), public.rel_salvar(jsonb), public.rel_excluir(uuid), public.rel_pode(text) from public, anon;
 grant execute on function public.rel_catalogo(), public.rel_consultar(text, jsonb, int, text), public.rel_valores(text, text), public.rel_salvar(jsonb), public.rel_excluir(uuid), public.rel_pode(text) to authenticated;
+
+-- 17/12/2026: rel.alunos_matriculas ganhou "Saída" (Cancelamento/Trancamento, pelo status da matrícula) e "Data da saída"
+-- (data de cancelamento ou de trancamento), para filtrar todas as saídas de um período num filtro só. Migração rel_alunos_matriculas_saida.
