@@ -57,26 +57,6 @@ a.me{text-decoration:none}
 .nav .sub .sub-t{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--hi);opacity:.8;padding:12px 10px 3px}
 .nav .sub .sub-t:first-child{padding-top:4px}
 .nav .pag-t{margin:12px 10px 2px;font-size:10px}
-/* setores em sanfona */
-details.pt-acc{margin:1px 0}
-details.pt-acc > summary{list-style:none;display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:11px;color:rgba(255,255,255,.86);font-weight:600;font-size:14.5px;cursor:pointer;user-select:none;margin:0;font-family:inherit}
-details.pt-acc > summary::-webkit-details-marker{display:none}
-details.pt-acc > summary:hover{background:rgba(255,255,255,.09);color:#fff}
-details.pt-acc > summary:focus-visible{outline:2px solid var(--hi);outline-offset:1px}
-details.pt-acc > summary svg{width:18px;height:18px;flex:none}
-details.pt-acc > summary .acc-n{flex:1;min-width:0}
-details.pt-acc > summary .acc-seta{width:15px;height:15px;opacity:.6;transition:transform .15s}
-details.pt-acc[open] > summary .acc-seta{transform:rotate(90deg)}
-details.pt-acc.atual > summary{margin:0;color:#fff;font-family:var(--display);font-weight:700;font-size:15.5px}
-details.pt-acc.atual > summary > svg:first-child{color:var(--hi)}
-details.pt-acc > .acc-c{margin:2px 0 8px 19px;padding-left:8px;border-left:1px solid rgba(255,255,255,.15)}
-details.pt-acc > .acc-c > a{font-size:14px;padding:8px 10px}
-details.pt-acc .acc-c a.acc-geral{font-size:12.5px;opacity:.75;padding:6px 10px}
-details.pt-acc .acc-c a.acc-geral svg{width:14px;height:14px}
-details.pt-acc .visao-sel{margin:4px 0 6px}
-details.pt-acc .acc-c .sub{margin-left:14px}
-details.pt-acc .acc-c a{width:auto}
-@media (prefers-reduced-motion:reduce){ details.pt-acc > summary .acc-seta{transition:none} }
 @media (max-width:370px){ .topbar .tb-marca b{display:none} }
 
 /* nenhuma página rola para o lado: o que for mais largo que a tela fica dentro do próprio quadro (tabelas e gráficos rolam por dentro) */

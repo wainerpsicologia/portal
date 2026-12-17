@@ -364,6 +364,9 @@ document.addEventListener("toggle", e => {
   let l = accAbertos().filter(x => x !== d.dataset.acc); if(d.open) l.push(d.dataset.acc);
   try{ localStorage.setItem(ACC_K, JSON.stringify(l)); }catch(_){}
 }, true);
+/* o estilo vai junto do menu, porque nem toda página carrega shell.css */
+const ACC_CSS = 'details.pt-acc{margin:1px 0} details.pt-acc > summary{list-style:none;display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:11px;color:rgba(255,255,255,.86);font-weight:600;font-size:14.5px;cursor:pointer;user-select:none;margin:0;font-family:inherit} details.pt-acc > summary::-webkit-details-marker{display:none} details.pt-acc > summary:hover{background:rgba(255,255,255,.09);color:#fff} details.pt-acc > summary:focus-visible{outline:2px solid var(--hi);outline-offset:1px} details.pt-acc > summary svg{width:18px;height:18px;flex:none} details.pt-acc > summary .acc-n{flex:1;min-width:0} details.pt-acc > summary .acc-seta{width:15px;height:15px;opacity:.6;transition:transform .15s} details.pt-acc[open] > summary .acc-seta{transform:rotate(90deg)} details.pt-acc.atual > summary{margin:0;color:#fff;font-family:var(--display);font-weight:700;font-size:15.5px} details.pt-acc.atual > summary > svg:first-child{color:var(--hi)} details.pt-acc > .acc-c{margin:2px 0 8px 19px;padding-left:8px;border-left:1px solid rgba(255,255,255,.15)} details.pt-acc > .acc-c > a{font-size:14px;padding:8px 10px} details.pt-acc .acc-c a.acc-geral{font-size:12.5px;opacity:.75;padding:6px 10px} details.pt-acc .acc-c a.acc-geral svg{width:14px;height:14px} details.pt-acc .visao-sel{margin:4px 0 6px} details.pt-acc .acc-c .sub{margin-left:14px} details.pt-acc .acc-c a{width:auto} @media (prefers-reduced-motion:reduce){ details.pt-acc > summary .acc-seta{transition:none} }';
+function accCss(){ if(document.getElementById("pt-acc-css")) return; const st = document.createElement("style"); st.id = "pt-acc-css"; st.textContent = ACC_CSS; document.head.appendChild(st); }
 const ACC_SETA = '<svg class="acc-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function setorAccHtml(s, o, perms, base, subHtml){
   const atual = s.id === o.setor, pags = paginasVisiveis(perms, s);
@@ -378,7 +381,7 @@ function setorAccHtml(s, o, perms, base, subHtml){
 /* todos os setores que a pessoa vê, em sanfona (o menu do Financeiro também usa: sem = setor que já tem menu próprio) */
 function setoresAccHtml(o){
   o = o || {}; const base = o.base || "", perms = (o.eu && o.eu.ativo && o.eu.permissoes) || o.perms || [];
-  setTimeout(ferrPintarNav, 0);
+  accCss(); setTimeout(ferrPintarNav, 0);
   return setoresVisiveis(perms).filter(s => s.id !== o.sem).map(s => setorAccHtml(s, o, perms, base, o.subHtml)).join("");
 }
 function navSetorHtml(o){
