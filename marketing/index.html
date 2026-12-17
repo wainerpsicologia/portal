@@ -400,6 +400,11 @@ body.com-shell .conteudo > .topbar.pt-tem + .app{margin-top:0}
   .lml3{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lmi .tag{font-size:10.5px;padding:1px 7px}
 }
+.dhfiltros{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:0 0 12px}
+.dhf{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted, #5b6f6b)}
+.dhf select,.dhf input{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line, #ddd);background:var(--surface, #fff);color:inherit;min-width:150px}
+.dhq{flex:1 1 200px}.dhq input{width:100%}
+.dhtab td{vertical-align:top}.dhtab .nw{white-space:nowrap}.dhtab .dhm{font-size:13px;color:var(--muted, #5b6f6b);max-width:520px}
 </style>
 <link rel="stylesheet" href="../shell.css?v=202612171130">
 <link rel="stylesheet" href="../cores.css?v=202612171130">
@@ -551,9 +556,9 @@ const TODAS_VIEWS = [
 ];
 /* No CORA Wainer, a distribuição de leads fica no Comercial (marketing/?modulo=comercial) */
 /* No Comercial, cada aba da distribuição vira uma página do menu lateral (id "distribuicao/<aba>") */
-const DIST_SUB = [['acomp', 'Painel do dia', 'geral'], ['decisoes', 'Leads recebidos', 'lista'], ['equipe', 'Consultoras e folgas', 'pessoas'], ['quem', 'Quem atende o quê', 'rodizio'], ['regras', 'Regras da fila', 'nota'], ['posse', 'Prazo de posse', 'alerta'], ['excl', 'Campanhas exclusivas', 'etq'], ['doc', 'Como funciona', 'chat']];
+const DIST_SUB = [['acomp', 'Painel do dia', 'geral'], ['decisoes', 'Leads recebidos', 'lista'], ['equipe', 'Consultoras e folgas', 'pessoas'], ['quem', 'Quem atende o quê', 'rodizio'], ['regras', 'Regras da fila', 'nota'], ['posse', 'Prazo de posse', 'alerta'], ['excl', 'Campanhas exclusivas', 'etq'], ['hist', 'Histórico de alterações', 'lista'], ['doc', 'Como funciona', 'chat']];
 /* menu do Controle do Bot: agrupado pelo que a pessoa quer fazer */
-const DIST_GRUPO = { acomp: 'Acompanhar', decisoes: 'Acompanhar', equipe: 'Equipe', quem: 'Equipe', regras: 'Regras do bot', posse: 'Regras do bot', excl: 'Regras do bot', doc: 'Ajuda' };
+const DIST_GRUPO = { acomp: 'Acompanhar', decisoes: 'Acompanhar', equipe: 'Equipe', quem: 'Equipe', regras: 'Regras do bot', posse: 'Regras do bot', excl: 'Regras do bot', hist: 'Acompanhar', doc: 'Ajuda' };
 const VIEWS = MODULO === 'comercial'
   ? (() => { const d = DIST_SUB.map(([k, n, i]) => ({ id: 'distribuicao/' + k, nome: n, ic: i, grp: DIST_GRUPO[k] })); const c = Object.assign({}, TODAS_VIEWS.find(v => v.id === 'consultoras'), { nome: 'Desempenho das consultoras', grp: 'Acompanhar' }); return [d[0], d[1], c].concat(d.slice(2)); })()
   : TODAS_VIEWS.filter(v => !DIST_IDS.includes(v.id));
@@ -1611,7 +1616,7 @@ const EXTRA = { instagram: extraInstagram, email: extraEmail, visao: vVendasCana
 const T_PED = 'keEDiSJLJVqRXtQL';
 S.dist = {}; S.dTab = 'acomp'; S.dGrupo = 'pos'; S.dPend = null; S.dEd = { pesos: {}, cfg: {}, prod: {}, prazo: {} };
 const PD_URL = 'https://wainerpsicologiacognitiva.pipedrive.com/deal/';
-const D_TABS = [['acomp', 'Painel do dia'], ['decisoes', 'Leads recebidos'], ['equipe', 'Consultoras e folgas'], ['quem', 'Quem atende o quê'], ['regras', 'Regras'], ['posse', 'Prazo de posse'], ['excl', 'Campanhas exclusivas'], ['doc', 'Como funciona']];
+const D_TABS = [['acomp', 'Painel do dia'], ['decisoes', 'Leads recebidos'], ['equipe', 'Consultoras e folgas'], ['quem', 'Quem atende o quê'], ['regras', 'Regras'], ['posse', 'Prazo de posse'], ['excl', 'Campanhas exclusivas'], ['hist', 'Histórico'], ['doc', 'Como funciona']];
 S.dReg = { per: 'hoje', cons: 'todas', bot: 'todos' };
 const GRUPO_NOME = { pos: 'Pós-graduações', ftcc: 'Formação em TCC', ead: 'Extensão / EAD', wainer_play: 'Wainer Play', fte: 'Formação em TE', raciocinio: 'Raciocínio Clínico', eventos: 'Eventos', desconhecido: 'Produto desconhecido' };
 const REGRA_NOME = { manual: 'Encaminhamento manual', manual_externa: 'Manual (fora do rodízio)', mensal: 'Igualar no mês', fila: 'Fila 1 para 1', exclusiva: 'Campanha exclusiva', negocio_aberto: 'Já tinha negócio aberto', sem_consultora: 'Sem consultora' };
@@ -1654,9 +1659,59 @@ function vDistribuicao() {
     + '<span class="help">Atualizado às ' + esc(dQuando(D.gerado_em)) + (dPode() ? '' : ' · só leitura: seu acesso não inclui alterar a distribuição') + '</span></div>';
   if (S.dPend) h += '<div class="banner info">' + esc(S.dPend.msg) + ' O n8n aplica em até 2 minutos e esta tela se atualiza sozinha.</div>';
   if (MODULO !== 'comercial') h += '<div class="dtabs">' + D_TABS.map(t => '<button type="button" class="chip" data-dact="tab" data-v="' + t[0] + '" aria-pressed="' + (S.dTab === t[0]) + '">' + esc(t[1]) + '</button>').join('') + '</div>';
-  const f = { acomp: dAcomp, equipe: dEquipe, quem: dQuem, regras: dRegras, posse: dPosse, excl: dExcl, decisoes: dDecisoes, doc: dDoc }[S.dTab] || dAcomp;
+  const f = { acomp: dAcomp, equipe: dEquipe, quem: dQuem, regras: dRegras, posse: dPosse, excl: dExcl, decisoes: dDecisoes, hist: dHist, doc: dDoc }[S.dTab] || dAcomp;
   return h + f(D);
 }
+/* Histórico de alterações: tudo o que mudou nas regras e cadastros do Controle do Bot (tabela dist_historico, gravada por gatilho no banco). */
+function dHist() {
+  const H = S.dHist;
+  if (!H || H.dias !== (S.dHistDias || 30)) { if (!S.dHistCarregando) dHistCarregar(); return dPainel('Histórico de alterações', 'Carregando…', '<p class="help">Carregando o histórico…</p>'); }
+  if (H.erro) return dPainel('Histórico de alterações', '', '<div class="banner warn">Não consegui ler o histórico: ' + esc(H.erro) + '</div>');
+  const f = S.dHistF || {}, q = (f.q || '').toLowerCase();
+  const l = H.linhas.filter(r => (!f.quem || r.quem === f.quem) && (!f.area || r.area === f.area) && (!q || [r.registro, r.mudancas, r.quem, r.area].join(' ').toLowerCase().includes(q)));
+  const uniq = k => [...new Set(H.linhas.map(r => r[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const sel = (id, rot, op, val) => '<label class="dhf">' + rot + '<select id="' + id + '"><option value="">Todos</option>' + op.map(o => '<option' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select></label>';
+  const quando = iso => { const d = new Date(iso); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+  const filtros = '<div class="dhfiltros"><label class="dhf">Período<select id="dhDias">' + [[7, 'Últimos 7 dias'], [30, 'Últimos 30 dias'], [90, 'Últimos 90 dias'], [365, 'Último ano']].map(([v, n]) => '<option value="' + v + '"' + (v === (S.dHistDias || 30) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>'
+    + sel('dhQuem', 'Quem', uniq('quem'), f.quem) + sel('dhArea', 'Área', uniq('area'), f.area)
+    + '<label class="dhf dhq">Buscar<input id="dhQ" type="search" value="' + esc(f.q || '') + '" placeholder="consultora, produto, campo…"></label>'
+    + '<button type="button" class="btn" data-dact="histcsv">Exportar planilha</button></div>';
+  const tab = l.length ? '<div class="tbl"><table class="dhtab"><thead><tr><th>Quando</th><th>Quem</th><th>Área</th><th>O quê</th><th>O que mudou</th></tr></thead><tbody>'
+    + l.slice(0, 400).map(r => '<tr><td class="nw">' + esc(quando(r.em)) + '</td><td>' + esc(r.quem) + (r.origem === 'automação' ? ' <span class="tag">automático</span>' : '') + '</td><td>' + esc(r.area) + '</td><td><b>' + esc(r.acao) + '</b> ' + esc(r.registro || '') + '</td><td class="dhm">' + esc(r.mudancas || '—') + '</td></tr>').join('')
+    + '</tbody></table></div>' + (l.length > 400 ? '<p class="help">Mostrando 400 de ' + l.length + '. Use os filtros ou exporte a planilha para ver tudo.</p>' : '')
+    : '<p class="help">Nenhuma alteração nesse período' + (q || f.quem || f.area ? ' com esses filtros' : '') + '. O registro começou em 17/12/2026.</p>';
+  return dPainel('Histórico de alterações', l.length + ' alteraç' + (l.length === 1 ? 'ão' : 'ões') + ' · quem mudou, quando e o quê', filtros + tab);
+}
+async function dHistCarregar() {
+  S.dHistCarregando = true; const dias = S.dHistDias || 30;
+  try {
+    const P = window.Portal; if (!P || !P.sb) throw new Error('portal não carregado');
+    const { data, error } = await P.sb.rpc('dist_historico_lista', { p_dias: dias, p_limite: 5000 });
+    if (error) throw error;
+    S.dHist = { dias, linhas: data || [] };
+  } catch (e) { S.dHist = { dias, linhas: [], erro: (e && e.message) || String(e) }; }
+  S.dHistCarregando = false; render();
+}
+document.addEventListener('change', e => {
+  const id = e.target && e.target.id; if (!/^dh(Dias|Quem|Area)$/.test(id || '')) return;
+  if (id === 'dhDias') { S.dHistDias = Number(e.target.value); S.dHist = null; }
+  else { S.dHistF = Object.assign({}, S.dHistF, { [id === 'dhQuem' ? 'quem' : 'area']: e.target.value }); }
+  render();
+});
+document.addEventListener('input', e => {
+  if (!e.target || e.target.id !== 'dhQ') return;
+  clearTimeout(S.dHistT); const v = e.target.value;
+  S.dHistT = setTimeout(() => { S.dHistF = Object.assign({}, S.dHistF, { q: v }); render(); const i = document.getElementById('dhQ'); if (i) { i.focus(); i.setSelectionRange(v.length, v.length); } }, 300);
+});
+function dHistCsv() {
+  const H = S.dHist; if (!H) return;
+  const f = S.dHistF || {}, q = (f.q || '').toLowerCase();
+  const l = H.linhas.filter(r => (!f.quem || r.quem === f.quem) && (!f.area || r.area === f.area) && (!q || [r.registro, r.mudancas, r.quem, r.area].join(' ').toLowerCase().includes(q)));
+  const c = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const csv = '\ufeff' + [['Quando', 'Quem', 'Origem', 'Área', 'Ação', 'O quê', 'O que mudou'].map(c).join(';')].concat(l.map(r => [new Date(r.em).toLocaleString('pt-BR'), r.quem, r.origem, r.area, r.acao, r.registro, r.mudancas].map(c).join(';'))).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'Historico Controle do Bot ' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+}
+
 function dPainel(t, sub, corpo, extra) { return '<section class="panel"><div class="ph"><div><h3>' + esc(t) + '</h3>' + (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>' + (extra || '') + '</div>' + corpo + '</section>'; }
 function dSw(c) {
   const st = dStatus(c, 'central'), sd = dStatus(c, 'disparos'); const on = st === 'ONLINE';
@@ -2053,7 +2108,7 @@ $('#conteudo').addEventListener('change', e => {
   else if (t === 'prazo') { const st = s.dataset.s, k = s.dataset.k; const o = S.dEd.prazo[st] = S.dEd.prazo[st] || {}; o[k] = s.type === 'checkbox' ? s.checked : k === 'prazo_horas' ? Number(s.value || 0) : s.value; }
 });
 $('#conteudo').addEventListener('click', e => {
-  const b = e.target.closest('[data-dact]'); if (!b || b.disabled) return; const a = b.dataset.dact; const v = id => { const x = document.getElementById(id); return x ? x.value.trim() : ''; };
+  const b = e.target.closest('[data-dact]'); if (!b || b.disabled) return; const a = b.dataset.dact; if (a === 'histcsv') { dHistCsv(); return; } const v = id => { const x = document.getElementById(id); return x ? x.value.trim() : ''; };
   if (a === 'tab') { if (MODULO === 'comercial') irPara('distribuicao/' + b.dataset.v); else { S.dTab = b.dataset.v; render(); } }
   else if (a === 'calmes') { const [y, m] = S.dCal.split('-').map(Number); const d = new Date(y, m - 1 + Number(b.dataset.v), 1); S.dCal = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); render(); }
   else if (a === 'calday') { const k = b.dataset.v, fds = b.dataset.fds === 'true'; const ex = dPausasAtuais()[k]; let estado;
