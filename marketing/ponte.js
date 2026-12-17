@@ -7,7 +7,7 @@ const P = window.Portal, sb = P.sb;
 window.__modulo = new URLSearchParams(location.search).get('modulo') === 'comercial' ? 'comercial' : 'marketing';
 document.addEventListener('DOMContentLoaded', () => {
   if(window.__modulo !== 'comercial') return;
-  document.title = 'Controle do Bot · Comercial · Wainer';
+  document.title = 'Bot · Comercial · CORA Wainer';
   const n = document.getElementById('modnome'); if(n) n.textContent = 'Comercial';
   const e = document.getElementById('eyebrow'); if(e) e.textContent = 'Comercial';
   const v = document.querySelector('.foot .voltar'); if(v) v.setAttribute('href', '../#comercial');
@@ -30,10 +30,11 @@ const pronto = (async () => {
   const montar = () => {
     if(document.body.classList.contains('com-shell')) return;
     const sub = typeof window.__subNav === 'function' ? window.__subNav() : [];
-    P.shell({base: '../', eu, setor: com ? 'comercial' : 'marketing', pagina: com ? 'comercial.leads' : (typeof window.__paginaAtual === 'function' ? window.__paginaAtual() : 'marketing.painel'), sub});
+    const pag = typeof window.__paginaAtual === 'function' ? window.__paginaAtual() : (com ? 'comercial.bot_leads' : 'marketing.painel');
+    P.shell({base: '../', eu, setor: com ? 'comercial' : 'marketing', pagina: pag, sub});
     const e = document.getElementById('eyebrow');
-    if(e) e.innerHTML = '<a href="../">Início</a><span>›</span><a href="../#' + (com ? 'comercial' : 'marketing') + '">' + (com ? 'Comercial' : 'Marketing') + '</a><span>›</span><span>' + (com ? 'Controle do Bot' : 'Painel de Marketing') + '</span>';
-    window.__montarNavPortal = () => { if(!com && window.__paginaAtual) P.shellAtualizar({pagina: window.__paginaAtual()}); };
+    if(e) e.innerHTML = '<a href="../">Início</a><span>›</span><a href="../#' + (com ? 'comercial' : 'marketing') + '">' + (com ? 'Comercial' : 'Marketing') + '</a><span>›</span><span>' + (com ? ((P.paginaPorId(pag) || {}).nome || 'Bot') : 'Painel de Marketing') + '</span>';
+    window.__montarNavPortal = () => { if(window.__paginaAtual) P.shellAtualizar({pagina: window.__paginaAtual()}); };
   };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();
   return eu;

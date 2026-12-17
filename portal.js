@@ -73,11 +73,23 @@ const icon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 /* Para adicionar uma página nova: inclua em "paginas" do setor com id "setor.pagina". */
 const SETORES = [
   {id:"comercial", nome:"Comercial", desc:"Leads, funil de vendas e consultoras.", paginas:[
-    {id:"comercial.vendas", nome:"Vendas do mês", href:"vendas/#painel", icon:"chart",
-     desc:"Resultado do mês por consultora, produto e site, com metas, performance, evolução semanal e conferência das vendas."},
+    {id:"comercial.painel", perm:"comercial.vendas", grupo:"Vendas", nome:"Painel de vendas", href:"vendas/#painel", icon:"chart",
+     desc:"Resultado do mês e desempenho de cada consultora: vendas contra a meta, evolução semana a semana, leads recebidos e conversão.",
+     subs:[["Painel de vendas", "vendas/#painel"], ["Evolução do mês", "vendas/#evolucao"], ["Desempenho das consultoras", "vendas/#performance", "Consultoras"], ["Leads e conversão por consultora", "marketing/?modulo=comercial#consultoras", "Consultoras"]]},
+    {id:"comercial.vendas", grupo:"Vendas", nome:"Vendas do mês", href:"vendas/#resumo", icon:"coins",
+     desc:"Acompanhamento de todas as vendas do mês, como na planilha de vendas: resumo, lista de vendas para conferir, metas e de onde vêm os dados.",
+     subs:[["Resumo do mês", "vendas/#resumo", "Acompanhar"], ["Todas as vendas (conferir)", "vendas/#lista", "Acompanhar"], ["Metas", "vendas/#metas", "Configurar"], ["De onde vêm os dados", "vendas/#automacoes", "Configurar"]]},
     {id:"comercial.vendas_conferir", nome:"Conferir vendas", oculta:true, desc:"Marcar e desmarcar a conferência das vendas no CORA Wainer."},
     {id:"comercial.vendas_metas", nome:"Cadastrar metas", oculta:true, desc:"Criar e alterar metas, consultores e produtos das Vendas do mês."},
-    {id:"comercial.leads", nome:"Controle do Bot", href:"marketing/?modulo=comercial", icon:"comercial",
+    {id:"comercial.bot_leads", perm:"comercial.leads", grupo:"Bot", nome:"Leads", href:"marketing/?modulo=comercial#distribuicao/acomp", icon:"target",
+     desc:"Leads que o bot distribuiu: painel do dia, cada lead recebido e para quem foi, e o histórico de alterações.",
+     subs:[["Painel do dia", "marketing/?modulo=comercial#distribuicao/acomp"], ["Leads recebidos", "marketing/?modulo=comercial#distribuicao/decisoes"], ["Histórico de alterações", "marketing/?modulo=comercial#distribuicao/hist"]]},
+    {id:"comercial.bot_campanhas", perm:"comercial.leads", grupo:"Bot", nome:"Campanhas", href:"marketing/?modulo=comercial#distribuicao/excl", icon:"sparkle",
+     desc:"Campanhas exclusivas: quais campanhas vão direto para uma consultora, fora da fila."},
+    {id:"comercial.bot_config", perm:"comercial.leads", grupo:"Bot", nome:"Configurações", href:"marketing/?modulo=comercial#distribuicao/equipe", icon:"config",
+     desc:"Consultoras e folgas, quem atende cada produto, regras da fila e prazo de posse do lead.",
+     subs:[["Consultoras e folgas", "marketing/?modulo=comercial#distribuicao/equipe"], ["Quem atende o quê", "marketing/?modulo=comercial#distribuicao/quem"], ["Regras da fila", "marketing/?modulo=comercial#distribuicao/regras"], ["Prazo de posse", "marketing/?modulo=comercial#distribuicao/posse"], ["Como funciona", "marketing/?modulo=comercial#distribuicao/doc"]]},
+    {id:"comercial.leads", nome:"Ver o bot (leads, campanhas e configurações)", oculta:true,
      desc:"Fila das consultoras, quem atende o quê, regras, prazo de posse, folgas e registro de entradas."},
     {id:"comercial.leads_alterar", nome:"Alterar a distribuição de leads", oculta:true,
      desc:"Permite mudar consultoras, pesos, regras, prazos e folgas da distribuição."},
@@ -176,7 +188,7 @@ const SETORES = [
   {id:"diretoria", nome:"Diretoria", desc:"Indicadores de vendas e do educacional em gráficos, e atalhos para os painéis de vendas e acadêmico.", paginas:[
     {id:"diretoria.painel", nome:"Painel da Diretoria", href:"diretoria/", icon:"chart",
      desc:"Vendas do mês contra a meta, evolução mensal, consultoras, produtos e origens; alunos ativos, matrículas novas, saídas, engajamento, níveis e score."},
-    {id:"diretoria.vendas", nome:"Vendas do mês", href:"vendas/?de=diretoria", icon:"chart",
+    {id:"diretoria.vendas", oculta:true, nome:"Vendas do mês (pelo Comercial)", href:"vendas/?de=diretoria", icon:"chart",
      desc:"O painel de vendas do Comercial: resultado do mês por consultora, produto e site, metas e evolução."},
     {id:"diretoria.academico", nome:"Painel Acadêmico", href:"academico/?de=diretoria", icon:"educacional",
      desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução e relatórios."},
@@ -365,7 +377,7 @@ document.addEventListener("toggle", e => {
   try{ localStorage.setItem(ACC_K, JSON.stringify(l)); }catch(_){}
 }, true);
 /* o estilo vai junto do menu, porque nem toda página carrega shell.css */
-const ACC_CSS = '.pag-l{display:flex;align-items:center;gap:2px} .pag-l > a{flex:1;min-width:0;width:auto!important} details.pt-acc .acc-c .pag-l > a{font-size:14px;padding:8px 10px} .pag-seta{flex:none;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:9px;background:none;color:rgba(255,255,255,.7);cursor:pointer;padding:0} .pag-seta:hover{background:rgba(255,255,255,.1);color:#fff} .pag-seta svg{width:14px;height:14px;transition:transform .15s} .pag-seta[aria-expanded="true"] svg{transform:rotate(90deg)} .pag-l + .sub[hidden]{display:none!important} details.pt-acc .acc-c .sub{margin-left:14px} details.pt-acc .acc-c a{width:auto} details.pt-acc{margin:1px 0} details.pt-acc > summary{list-style:none;display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:11px;color:rgba(255,255,255,.86);font-weight:600;font-size:14.5px;cursor:pointer;user-select:none;margin:0;font-family:inherit} details.pt-acc > summary::-webkit-details-marker{display:none} details.pt-acc > summary:hover{background:rgba(255,255,255,.09);color:#fff} details.pt-acc > summary:focus-visible{outline:2px solid var(--hi);outline-offset:1px} details.pt-acc > summary svg{width:18px;height:18px;flex:none} details.pt-acc > summary .acc-n{flex:1;min-width:0} details.pt-acc > summary .acc-seta{width:15px;height:15px;opacity:.6;transition:transform .15s} details.pt-acc[open] > summary .acc-seta{transform:rotate(90deg)} details.pt-acc.atual > summary{margin:0;color:#fff;font-family:var(--display);font-weight:700;font-size:15.5px} details.pt-acc.atual > summary > svg:first-child{color:var(--hi)} details.pt-acc > .acc-c{margin:2px 0 8px 19px;padding-left:8px;border-left:1px solid rgba(255,255,255,.15)} details.pt-acc > .acc-c > a{font-size:14px;padding:8px 10px} details.pt-acc .acc-c a.acc-geral{font-size:12.5px;opacity:.75;padding:6px 10px} details.pt-acc .acc-c a.acc-geral svg{width:14px;height:14px} details.pt-acc .visao-sel{margin:4px 0 6px} details.pt-acc .acc-c .sub{margin-left:14px} details.pt-acc .acc-c a{width:auto} @media (prefers-reduced-motion:reduce){ details.pt-acc > summary .acc-seta{transition:none} }';
+const ACC_CSS = '.pag-l{display:flex;align-items:center;gap:2px} .pag-l > a{flex:1;min-width:0;width:auto!important} details.pt-acc .acc-c .pag-l > a{font-size:14px;padding:8px 10px} .pag-seta{flex:none;display:grid;place-items:center;width:28px;height:28px;margin-left:2px;border:1px solid rgba(255,255,255,.22);border-radius:8px;background:rgba(255,255,255,.06);color:#fff;cursor:pointer;padding:0} .pag-seta:hover{background:rgba(255,255,255,.1);color:#fff} .pag-seta svg{width:15px;height:15px;stroke-width:2.6;transition:transform .15s} .pag-seta[aria-expanded="true"] svg{transform:rotate(90deg)} .pag-l + .sub[hidden]{display:none!important} details.pt-acc .acc-c .sub{margin-left:14px} details.pt-acc .acc-c a{width:auto} details.pt-acc{margin:1px 0} details.pt-acc > summary{list-style:none;display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:11px;color:rgba(255,255,255,.86);font-weight:600;font-size:14.5px;cursor:pointer;user-select:none;margin:0;font-family:inherit} details.pt-acc > summary::-webkit-details-marker{display:none} details.pt-acc > summary:hover{background:rgba(255,255,255,.09);color:#fff} details.pt-acc > summary:focus-visible{outline:2px solid var(--hi);outline-offset:1px} details.pt-acc > summary svg{width:18px;height:18px;flex:none} details.pt-acc > summary .acc-n{flex:1;min-width:0} details.pt-acc > summary .acc-seta{width:15px;height:15px;opacity:.6;transition:transform .15s} details.pt-acc[open] > summary .acc-seta{transform:rotate(90deg)} details.pt-acc.atual > summary{margin:0;color:#fff;font-family:var(--display);font-weight:700;font-size:15.5px} details.pt-acc.atual > summary > svg:first-child{color:var(--hi)} details.pt-acc > .acc-c{margin:2px 0 8px 19px;padding-left:8px;border-left:1px solid rgba(255,255,255,.15)} details.pt-acc > .acc-c > a{font-size:14px;padding:8px 10px} details.pt-acc .acc-c a.acc-geral{font-size:12.5px;opacity:.75;padding:6px 10px} details.pt-acc .acc-c a.acc-geral svg{width:14px;height:14px} details.pt-acc .visao-sel{margin:4px 0 6px} details.pt-acc .acc-c .sub{margin-left:14px} details.pt-acc .acc-c a{width:auto} @media (prefers-reduced-motion:reduce){ details.pt-acc > summary .acc-seta{transition:none} }';
 function accCss(){ if(document.getElementById("pt-acc-css")) return; const st = document.createElement("style"); st.id = "pt-acc-css"; st.textContent = ACC_CSS; document.head.appendChild(st); }
 /* submenus das páginas: cada página, ao abrir, guarda os itens dela neste aparelho (portal_menu_subs);
    assim o menu mostra a setinha da página e os itens sem precisar abrir a página de novo */
@@ -388,6 +400,11 @@ document.addEventListener("click", e => {
   const k = "pg:" + b.dataset.pagSub; let l = accAbertos().filter(x => x !== k); if(abrir) l.push(k);
   try{ localStorage.setItem(ACC_K, JSON.stringify(l)); }catch(_){}
 });
+/* submenus fixos do catálogo (página com "subs": [[nome, href, grupo]], href a partir da raiz do CORA Wainer).
+   Usado pelo menu e pelas próprias telas (vendas/, marketing/?modulo=comercial) para montar o submenu da página. */
+function paginaPorId(id){ for(const s of SETORES){ const p = s.paginas.find(x => x.id === id); if(p) return p; } return null; }
+function paginaDoSub(href){ for(const s of SETORES) for(const p of s.paginas) if(p.subs && p.subs.some(x => x[1] === href)) return p.id; return null; }
+function subsDe(id, base, hrefAtual){ const p = paginaPorId(id); return ((p && p.subs) || []).map(([nome, href, grupo]) => ({nome, grupo: grupo || "", href: (base || "") + href, atual: href === hrefAtual})); }
 const ACC_SETA = '<svg class="acc-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function setorAccHtml(s, o, perms, base, subHtml){
   const atual = s.id === o.setor, pags = paginasVisiveis(perms, s);
@@ -400,7 +417,7 @@ function setorAccHtml(s, o, perms, base, subHtml){
     const link = '<a href="' + (p.externo ? esc(p.href) + '" target="_blank" rel="noopener' : base + p.href) + '"' + (at ? ' aria-current="page"' : '') + '>' + icon(p.icon || "chart") + esc(p.nome) + '</a>';
     const subAt = at && subHtml ? subHtml() : '';
     if(subAt) return t + '<div class="pag-l">' + link + '<button type="button" class="pag-seta" data-pag-sub="' + esc(p.id) + '" data-atual="1" aria-expanded="true" title="Mostrar ou esconder os itens desta tela">' + ACC_SETA + '</button></div>' + subAt;
-    const l = !p.externo && subs[p.id];
+    const l = !p.externo && (p.subs ? subsDe(p.id, base) : subs[p.id]);
     if(l && l.length > 1){ const ab = abertos.includes("pg:" + p.id); return t + '<div class="pag-l">' + link + '<button type="button" class="pag-seta" data-pag-sub="' + esc(p.id) + '" aria-expanded="' + ab + '" title="Mostrar ou esconder os itens desta tela">' + ACC_SETA + '</button></div><div class="sub"' + (ab ? '' : ' hidden') + '>' + subLinks(l) + '</div>'; }
     return t + link;
   }).join("") || '<span class="vazio" style="padding:8px 10px;color:rgba(255,255,255,.6)">Ainda não há páginas neste setor.</span>';
@@ -428,7 +445,7 @@ function navSetorHtml(o){
   }
   const fixos = '<a href="' + (base || "./") + '"' + (o.inicioAtual ? ' aria-current="page"' : '') + '>' + icon("home") + 'Início</a>'
     + (ativo ? '<a href="' + base + 'minha/" data-pt-minha-nav' + (o.setor === "minha" ? ' aria-current="page"' : '') + '>' + icon("user") + 'Minha área</a>' + minhaSub + '<a href="' + base + 'arquivos/" data-pt-arq-nav' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>' : '');
-  if(o.pagina && o.sub && o.sub.length > 1 && !o.admin) menuSubs({[o.pagina]: o.sub});
+  if(o.pagina && o.sub && o.sub.length > 1 && !o.admin && !(paginaPorId(o.pagina) || {}).subs) menuSubs({[o.pagina]: o.sub});
   const lista = setoresAccHtml(Object.assign({}, o, {subHtml}));
   let h = fixos + (lista ? '<div class="nav-t">Setores</div>' + lista : '');
   if(o.admin) h += '<div class="nav-t">Administração</div><a href="' + base + 'config/" aria-current="page">' + icon("config") + esc(CONFIG_PERM.nome) + '</a>' + subHtml();
@@ -804,7 +821,7 @@ else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, sub
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
 (function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612171130"); s.defer = true; document.head.appendChild(s); })();
 
-window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, setoresAccHtml, menuSubs, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
+window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, setoresAccHtml, menuSubs, subsDe, paginaDoSub, paginaPorId, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();
 
 /* tour guiado (manual de primeiro acesso): carregado em todas as páginas que usam o portal.js */

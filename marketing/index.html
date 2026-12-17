@@ -451,8 +451,8 @@ body.com-shell .conteudo > .topbar.pt-tem + .app{margin-top:0}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612171320"></script>
-<script src="ponte.js?v=202612171245"></script>
+<script src="../portal.js?v=202612171450"></script>
+<script src="ponte.js?v=202612171450"></script>
 <script>(function(){
 'use strict';
 const PROJECT = 'OiSHBdSPwTtWHEkd';
@@ -560,7 +560,7 @@ const DIST_SUB = [['acomp', 'Painel do dia', 'geral'], ['decisoes', 'Leads receb
 /* menu do Controle do Bot: agrupado pelo que a pessoa quer fazer */
 const DIST_GRUPO = { acomp: 'Acompanhar', decisoes: 'Acompanhar', equipe: 'Equipe', quem: 'Equipe', regras: 'Regras do bot', posse: 'Regras do bot', excl: 'Regras do bot', hist: 'Acompanhar', doc: 'Ajuda' };
 const VIEWS = MODULO === 'comercial'
-  ? (() => { const d = DIST_SUB.map(([k, n, i]) => ({ id: 'distribuicao/' + k, nome: n, ic: i, grp: DIST_GRUPO[k] })); const c = Object.assign({}, TODAS_VIEWS.find(v => v.id === 'consultoras'), { nome: 'Desempenho das consultoras', grp: 'Acompanhar' }); return [d[0], d[1], c].concat(d.slice(2)); })()
+  ? (() => { const d = DIST_SUB.map(([k, n, i]) => ({ id: 'distribuicao/' + k, nome: n, ic: i, grp: DIST_GRUPO[k] })); const c = Object.assign({}, TODAS_VIEWS.find(v => v.id === 'consultoras'), { nome: 'Leads e conversão por consultora', grp: 'Acompanhar' }); return [d[0], d[1], c].concat(d.slice(2)); })()
   : TODAS_VIEWS.filter(v => !DIST_IDS.includes(v.id));
 const chaveView = () => view === 'distribuicao' ? 'distribuicao/' + S.dTab : view;
 let view = VIEWS[0].id;
@@ -2414,8 +2414,9 @@ const RENDER = { etiquetas: vEtiquetas, saldo: vSaldo, observacoes: vObservacoes
 S.sort = {};
 // No Marketing, cada grupo de seções é uma página do menu do CORA Wainer (portal.js, mktGrupo) e as seções do grupo são o submenu dela
 function grupoAtual() { const v = VIEWS.find(x => x.id === chaveView()) || VIEWS[0]; return v.grp; }
-function paginaAtual() { if (MODULO === 'comercial' || !window.Portal) return 'comercial.leads'; const s = window.Portal.SETORES.find(x => x.id === 'marketing'); const p = s && s.paginas.find(x => x.mktGrupo === grupoAtual()); return p ? p.id : 'marketing.painel'; }
-function subNav() { const g = MODULO === 'comercial' ? null : grupoAtual(); return VIEWS.filter(v => !g || v.grp === g).map(v => ({ nome: v.nome, href: '#' + v.id, atual: v.id === chaveView(), grupo: g ? '' : v.grp, svg: ic(I[v.ic]) })); }
+const comHref = () => 'marketing/?modulo=comercial#' + chaveView();
+function paginaAtual() { if (MODULO === 'comercial') return (window.Portal && window.Portal.paginaDoSub(comHref())) || 'comercial.bot_leads'; if (!window.Portal) return 'marketing.painel'; const s = window.Portal.SETORES.find(x => x.id === 'marketing'); const p = s && s.paginas.find(x => x.mktGrupo === grupoAtual()); return p ? p.id : 'marketing.painel'; }
+function subNav() { if (MODULO === 'comercial' && window.Portal) return window.Portal.subsDe(paginaAtual(), '../', comHref()).map(x => Object.assign(x, { href: x.href.replace('../marketing/?modulo=comercial#', '#') })); const g = MODULO === 'comercial' ? null : grupoAtual(); return VIEWS.filter(v => !g || v.grp === g).map(v => ({ nome: v.nome, href: '#' + v.id, atual: v.id === chaveView(), grupo: g ? '' : v.grp, svg: ic(I[v.ic]) })); }
 window.__paginaAtual = paginaAtual;
 window.__subNav = subNav;
 function montarNav() {

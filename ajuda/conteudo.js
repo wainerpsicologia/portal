@@ -10,7 +10,7 @@ comercial: {
   comecar: [
     ["chart", "Veja o mês", "Abra Vendas do mês para ver quanto já foi vendido, a meta e quem vendeu o quê."],
     ["check", "Confira as vendas", "Na aba Conferir vendas, marque cada venda conferida. Só as conferidas contam na meta das consultoras."],
-    ["target", "Acompanhe os leads", "No Controle do Bot, veja a fila das consultoras e quem está recebendo cada tipo de lead."]
+    ["target", "Acompanhe os leads", "Em Bot › Leads, veja o painel do dia e quem recebeu cada lead."]
   ],
   paginas: {
     "comercial.vendas": ["Resumo do mês com valor vendido e número de vendas", "Desempenho de cada consultora contra a meta", "Evolução semana a semana", "Conferência das vendas e cadastro de metas"],
@@ -27,7 +27,7 @@ comercial: {
       ["target", "Vá na aba Metas", "Escolha o mês."],
       ["edit", "Preencha a meta de cada consultora e produto", "Salve. O painel passa a comparar o vendido com a meta."]]},
     {t: "Mudar a distribuição de leads", ic: "users", passos: [
-      ["target", "Abra o Controle do Bot", "Comercial › Controle do Bot."],
+      ["target", "Abra o bot", "Comercial › Bot › Leads, Campanhas ou Configurações."],
       ["users", "Escolha a consultora ou a regra", "Dá para mudar quem atende cada produto, os pesos, o prazo de posse e as folgas."],
       ["check", "Salve", "Vale para os próximos leads que entrarem. Precisa da permissão Alterar a distribuição de leads."]]}
   ],
@@ -35,7 +35,7 @@ comercial: {
     ["Por que uma venda não aparece na meta da consultora?", "Só entram na meta as vendas conferidas. Confira a venda em Vendas do mês › Conferir vendas."],
     ["De onde vêm as vendas do painel?", "Das planilhas \"Vendas <mês>\" e das automações do Pipedrive e do site. A aba \"De onde vêm os dados\" explica cada origem."],
     ["Como funciona a distribuição das Pós?", "As Pós são igualadas entre as consultoras no mês, pela contagem do Pipedrive. Wainer Play, Extensão e FTCC têm filas próprias, uma para uma."],
-    ["Uma consultora está de folga. O que faço?", "No Controle do Bot, marque a folga dela. Enquanto estiver de folga, ela sai da fila e os leads vão para as outras."],
+    ["Uma consultora está de folga. O que faço?", "Em Bot › Configurações › Consultoras e folgas, marque a folga dela. Enquanto estiver de folga, ela sai da fila e os leads vão para as outras."],
     ["Não consigo editar metas nem a distribuição.", "Essas ações pedem permissões separadas: Cadastrar metas e Alterar a distribuição de leads. Peça a quem administra o CORA Wainer em Configurações gerais."],
     ["O número do painel é diferente do Pipedrive.", "O painel considera a data da venda e só as vendas válidas do mês. Confira na aba Conferir vendas se a venda está no mês certo e com a consultora certa."]
   ],

@@ -288,14 +288,17 @@ async function render(recarregar){
   let id = location.hash.replace("#", "") || "painel"; if(!TELAS[id]) id = "painel";
   if(id !== atual){ st.q = ""; st.f = {}; st.so = ""; }
   atual = id;
-  const nav = {base: "../", eu: EU, setor: DIR ? "diretoria" : "comercial", pagina: DIR ? "diretoria.vendas" : "comercial.vendas", sub: MENU.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === id}))};
+  // no Comercial, as telas ficam em duas páginas do menu: Painel de vendas e Vendas do mês (submenus no catálogo do portal.js)
+  const pgId = P.paginaDoSub("vendas/#" + id) || "comercial.vendas", pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
+  const nav = DIR ? {base: "../", eu: EU, setor: "diretoria", pagina: "diretoria.vendas", sub: MENU.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === id}))}
+    : {base: "../", eu: EU, setor: "comercial", pagina: pgId, sub: P.subsDe(pgId, "../", "vendas/#" + id).map(x => Object.assign(x, {href: x.href.replace(/^\.\.\/vendas\/(?=#)/, "")}))};
   if(!shellFeito){ P.shell(nav); shellFeito = true; } else P.shellAtualizar(nav);
   const nome = MENU.find(x => x[0] === id)[1]; document.title = nome + " · Vendas · CORA Wainer";
   const meses = [...new Set(SYNC.map(s => s.mes).concat([mesAtual()]))].sort().reverse();
   const m = $("main");
   const pos = $("q") ? $("q").selectionStart : null, tinhaFoco = document.activeElement && document.activeElement.id === "q";
   const s = SYNC.find(x => x.mes === MES);
-  m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#comercial">Comercial</a><span>›</span><span>Vendas do mês</span></nav>'
+  m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#comercial">Comercial</a><span>›</span><span>' + esc(DIR ? "Vendas do mês" : pg.nome) + '</span></nav>'
     + '<div class="topo"><h1>' + esc(nome) + '</h1><div class="mesbox"><button type="button" data-mes="-1" aria-label="Mês anterior">‹</button><select class="sel" id="sel-mes">' + meses.map(x => '<option value="' + x + '"' + (x === MES ? " selected" : "") + '>' + nomeMes(x) + '</option>').join("") + '</select><button type="button" data-mes="1" aria-label="Próximo mês">›</button></div></div>'
     + '<div class="sync">' + (s ? 'Planilha <b>' + esc(s.planilha_nome || "") + '</b> · atualizada ' + new Date(s.lido_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) + (s.erro ? ' · <span class="mau-t">' + esc(s.erro) + '</span>' : '') : 'A planilha deste mês ainda não foi lida pelo n8n.') + '</div><div id="corpo"><p class="hint">Carregando…</p></div>';
   if(id === "painel"){
@@ -352,7 +355,7 @@ window.addEventListener("hashchange", () => render());
   if(!session){ location.replace("../?volta=" + encodeURIComponent("vendas/" + location.hash)); return; }
   try{ EU = await P.eu(); }catch(_){}
   if(!EU || !P.tem(EU.permissoes, "comercial.vendas")){
-    P.shell({base: "../", eu: EU, setor: DIR ? "diretoria" : "comercial", pagina: DIR ? "diretoria.vendas" : "comercial.vendas"});
+    P.shell({base: "../", eu: EU, setor: DIR ? "diretoria" : "comercial", pagina: DIR ? "diretoria.vendas" : "comercial.painel"});
     $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui as Vendas do mês. Peça a liberação a um supervisor em Configurações gerais.</p>'; return;
   }
   PODE_CONF = P.tem(EU.permissoes, "comercial.vendas_conferir");
