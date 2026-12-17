@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Contratos e títulos · Financeiro · Cora Wainer</title>
+<link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="manifest" href="../../manifest.webmanifest?v=3">
+<meta name="theme-color" content="#073f3e">
+<link rel="icon" href="../../favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../portal.css?v=202612171300">
+<link rel="stylesheet" href="../../paineis.css?v=202612171245">
+<style>
+.topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.topo h1{margin:0}
+.sync{font-size:12.5px;color:var(--muted);font-weight:600;margin:4px 0 16px}
+.sync b{color:var(--ink)}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.filtros input[type=search]{flex:1 1 240px;min-width:200px}
+.filtros input,.filtros select{border:1px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:8px 10px;font:inherit;color:var(--ink)}
+.filtros label.tg{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.btn{border:1px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--accent)}
+.sit{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:800}
+.sit.v{background:var(--rose-soft,#f6e1da);color:var(--rose,#a8473a)}
+.sit.a{background:var(--accent-soft);color:var(--accent)}
+.org{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+td small{display:block;color:var(--muted);font-size:12px}
+.mais{display:flex;justify-content:center;gap:10px;align-items:center;margin:12px 0 30px;font-size:13px;color:var(--muted);font-weight:600}
+.hb button{all:unset;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb button:hover{text-decoration:underline}
+.hb button[aria-pressed="true"]{color:var(--accent);font-weight:800}
+.nota{font-size:12.5px;color:var(--muted);margin:-6px 0 14px}
+.sync,.nota,#tot{font-family:"Mona Sans","Segoe UI",system-ui,sans-serif}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.kpi b{font-size:24px;white-space:nowrap}
+.filtros label.tg{flex-direction:row!important;margin:0;white-space:nowrap}
+.filtros label.tg input[type=checkbox]{width:auto;margin:0}
+.sit{white-space:nowrap}
+.abas{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.abas button{all:unset;cursor:pointer;padding:8px 14px;border-radius:99px;border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--muted);background:var(--surface)}
+.abas button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.abas b{font-variant-numeric:tabular-nums;margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chips button{all:unset;cursor:pointer;padding:5px 11px;border-radius:99px;border:1px solid var(--line);font-size:12.5px;font-weight:700;color:var(--muted);background:var(--surface)}
+.chips button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+tr.lin{cursor:pointer}tr.lin:hover td{background:var(--surface-2)}
+.sit.c{background:var(--teal-soft);color:var(--teal)}.sit.g{background:var(--sunken);color:var(--muted)}.sit.am{background:var(--amber-soft);color:var(--amber)}
+.sug b{display:block;font-size:13px}.sug small{display:block;margin-bottom:4px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+td.vv{color:var(--rose,#a8473a);font-weight:700}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+@media (max-width:700px){.hm{display:none}}
+</style>
+</head>
+<body>
+<main id="main"><p>Carregando…</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../../config.js?v=202612171130"></script>
+<script src="../../portal.js?v=202612171610"></script>
+<script src="../contrato.js?v=202612171600"></script>
+<script>
+/* Financeiro › Contratos e títulos: todos os contratos do Cora (com busca e filtros) e os títulos que estão sem contrato.
+   Cada linha abre a ficha do contrato (../contrato.js). Dados: RPCs fin_contratos_lista e fin_titulos_sem_contrato (supabase/sql/fin_contratos.sql).
+   Endereços: #contratos (padrão), #soltos e #soltos?q=<busca>, #c=<IDContrato> abre um contrato. */
+(async () => {
+"use strict";
+const P = window.Portal, sb = P.sb, $ = id => document.getElementById(id), esc = P.esc;
+const {data:{session}} = await sb.auth.getSession();
+if(!session){ location.replace('../../?volta=' + encodeURIComponent('financeiro/contratos/')); return; }
+let EU = null; try{ EU = await P.eu(); }catch(_){}
+const perms = (EU && EU.ativo && EU.permissoes) || [];
+P.shell({base: '../../', eu: EU, setor: 'financeiro', pagina: 'financeiro.contratos'});
+const main = $('main');
+if(!['financeiro.contratos', 'financeiro.titulos', 'financeiro.receber'].some(k => P.tem(perms, k))){
+  main.innerHTML = '<h1>Contratos e títulos</h1><p class="vazio">Você ainda não tem a permissão Financeiro › Contratos e títulos. Peça a quem administra o Cora Wainer em Configurações gerais.</p>'; return;
+}
+const brl = v => (Number(v) || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
+const brl0 = v => (Number(v) || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL', maximumFractionDigits: 0});
+const num = v => (Number(v) || 0).toLocaleString('pt-BR');
+const dt = d => d ? String(d).slice(0, 10).split('-').reverse().join('/') : '—';
+const sitCls = s => /vencid|inadimpl|divergên/i.test(s || '') ? 'v' : /andamento|a vencer|aberto/i.test(s || '') ? 'a' : /quitad|pago/i.test(s || '') ? 'c' : /trancad|cancel/i.test(s || '') ? 'am' : 'g';
+const POR = 50;
+const F = {aba: 'contratos', busca: '', status: '', filtro: '', pag: 0, sBusca: '', sAbertos: true, sPag: 0};
+const lerHash = () => { const h = decodeURIComponent(location.hash.slice(1)); if(h.startsWith('soltos')){ F.aba = 'soltos'; const m = h.match(/q=(.*)$/); if(m){ F.sBusca = m[1]; F.sPag = 0; } } else if(h.startsWith('c=')){ F.aba = 'contratos'; FinContrato.abrir({contrato: h.slice(2)}); } else F.aba = 'contratos'; };
+
+main.innerHTML = `
+<div class="topo"><div><nav class="crumbs"><a href="../../">Início</a><span>›</span><a href="../../#financeiro">Financeiro</a><span>›</span><span>Contratos e títulos</span></nav><h1>Contratos e títulos</h1></div></div>
+<p class="nota">Todos os contratos dos alunos que estão no Cora, com as parcelas, os pagamentos e as renegociações de cada um. Toque num contrato para ver tudo. Os títulos que ainda não estão ligados a um contrato ficam na aba ao lado, para ligar ao contrato certo.</p>
+<div class="abas" role="tablist"><button type="button" data-aba="contratos">Contratos <b id="n-c"></b></button><button type="button" data-aba="soltos">Títulos sem contrato <b id="n-s"></b></button></div>
+<section id="s-contratos"></section><section id="s-soltos" hidden></section>`;
+
+function abas(){
+  document.querySelectorAll('[data-aba]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.aba === F.aba)));
+  $('s-contratos').hidden = F.aba !== 'contratos'; $('s-soltos').hidden = F.aba !== 'soltos';
+}
+document.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { F.aba = b.dataset.aba; history.replaceState(null, '', '#' + F.aba); abas(); (F.aba === 'soltos' ? soltos : contratos)(); });
+
+/* ---------- contratos ---------- */
+$('s-contratos').innerHTML = `
+<div class="kpis" id="c-kpis"></div>
+<div class="filtros"><input type="search" id="c-busca" placeholder="Buscar por aluno, CPF, curso, turma ou código do contrato"><select id="c-status"><option value="">Todos os status</option></select><button class="btn" id="c-limpar" type="button">Limpar</button></div>
+<div class="chips" id="c-chips"></div>
+<p class="sync" id="c-tot"></p>
+<div class="tblw"><table class="dt"><thead><tr><th>Aluno</th><th>Curso e turma</th><th>Status</th><th class="n hm">Contratado</th><th class="n hm">Recebido</th><th class="n">Em aberto</th><th class="n">Vencido</th></tr></thead><tbody id="c-tb"></tbody></table></div>
+<div class="mais" id="c-mais"></div>`;
+const FILTROS = [['', 'Todos'], ['vencido', 'Com parcela vencida'], ['aberto', 'Com valor em aberto'], ['divergencia', 'Com divergência'], ['sem_titulos', 'Sem nenhuma parcela']];
+let statusFeito = false;
+async function contratos(){
+  $('c-tb').innerHTML = '<tr><td colspan="7">Carregando…</td></tr>';
+  const {data, error} = await sb.rpc('fin_contratos_lista', {p_busca: F.busca, p_status: F.status, p_filtro: F.filtro, p_limite: POR, p_offset: F.pag * POR});
+  if(error){ $('c-tb').innerHTML = '<tr><td colspan="7">Não consegui ler os contratos: ' + esc(error.message) + '</td></tr>'; return; }
+  $('n-c').textContent = num(data.n);
+  $('c-kpis').innerHTML = [['Contratos', num(data.n), ''], ['Contratado', brl0(data.contratado), ''], ['Recebido', brl0(data.recebido), 'ok'], ['Em aberto', brl0(data.aberto), ''], ['Vencido', brl0(data.vencido), data.vencido > 0 ? 'mau' : '']]
+    .map(([l, v, c]) => `<div class="kpi ${c}"><span>${l}</span><b>${v}</b></div>`).join('');
+  if(!statusFeito && !F.busca && !F.filtro){ statusFeito = true; const st = Object.entries(data.status || {}).sort((a, b) => b[1] - a[1]);
+    $('c-status').innerHTML = '<option value="">Todos os status</option>' + st.map(([k, n]) => `<option value="${esc(k)}">${esc(k)} (${num(n)})</option>`).join(''); $('c-status').value = F.status; }
+  $('c-chips').innerHTML = FILTROS.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${F.filtro === k}">${n}</button>`).join('');
+  $('c-chips').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { F.filtro = b.dataset.f; F.pag = 0; contratos(); });
+  $('c-tot').innerHTML = '<b>' + num(data.n) + '</b> contratos' + (F.busca || F.status || F.filtro ? ' com esses filtros' : '') + ' · ordenados pelo maior valor vencido';
+  const ls = data.linhas || [];
+  $('c-tb').innerHTML = ls.map(c => `<tr class="lin" data-c="${esc(c.IDContrato)}" tabindex="0"><td><b>${esc(c.nome || c.IDAluno)}</b><small>${esc(c.cpf || '')}</small></td>
+    <td>${esc(c.curso || c.ItemVendido || c.IDCurso || '—')}<small>${esc([c.turma, c.DataContrato || c.DataVenda ? 'desde ' + dt(c.DataContrato || c.DataVenda) : ''].filter(Boolean).join(' · '))}</small></td>
+    <td><span class="sit ${sitCls(c.StatusContrato)}">${esc(c.StatusContrato || '—')}</span></td><td class="n hm">${brl(c.ValorContratado)}</td><td class="n hm">${brl(c.ValorRecebido)}</td>
+    <td class="n">${Number(c.ValorEmAberto) > 0 ? brl(c.ValorEmAberto) : '—'}</td><td class="n ${Number(c.ValorVencido) > 0 ? 'vv' : ''}">${Number(c.ValorVencido) > 0 ? brl(c.ValorVencido) : '—'}</td></tr>`).join('')
+    || '<tr><td colspan="7" class="vazio">Nenhum contrato com esses filtros.</td></tr>';
+  $('c-tb').querySelectorAll('[data-c]').forEach(r => { r.onclick = () => FinContrato.abrir({contrato: r.dataset.c}); r.onkeydown = e => { if(e.key === 'Enter') r.click(); }; });
+  paginas('c-mais', data.n, F.pag, p => { F.pag = p; contratos(); });
+}
+let tc = null;
+$('c-busca').oninput = () => { clearTimeout(tc); tc = setTimeout(() => { F.busca = $('c-busca').value.trim(); F.pag = 0; contratos(); }, 350); };
+$('c-status').onchange = () => { F.status = $('c-status').value; F.pag = 0; contratos(); };
+$('c-limpar').onclick = () => { Object.assign(F, {busca: '', status: '', filtro: '', pag: 0}); $('c-busca').value = ''; $('c-status').value = ''; contratos(); };
+
+/* ---------- títulos sem contrato ---------- */
+$('s-soltos').innerHTML = `
+<div class="kpis" id="s-kpis"></div>
+<div class="filtros"><input type="search" id="s-busca" placeholder="Buscar por aluno, CPF, descrição, origem ou código do título"><label class="tg"><input type="checkbox" id="s-ab" checked>Só os que estão em aberto</label><button class="btn" id="s-limpar" type="button">Limpar</button></div>
+<p class="nota" id="s-nota"></p>
+<div class="tblw"><table class="dt"><thead><tr><th>Vencimento</th><th>Aluno</th><th class="hm">Descrição</th><th class="n">Valor</th><th>Situação</th><th>Contrato sugerido</th></tr></thead><tbody id="s-tb"></tbody></table></div>
+<div class="mais" id="s-mais"></div>`;
+async function soltos(){
+  $('s-busca').value = F.sBusca; $('s-ab').checked = F.sAbertos;
+  $('s-tb').innerHTML = '<tr><td colspan="6">Carregando…</td></tr>';
+  const {data, error} = await sb.rpc('fin_titulos_sem_contrato', {p_busca: F.sBusca, p_so_abertos: F.sAbertos, p_limite: POR, p_offset: F.sPag * POR});
+  if(error){ $('s-tb').innerHTML = '<tr><td colspan="6">Não consegui ler: ' + esc(error.message) + '</td></tr>'; return; }
+  if(!F.sBusca) $('n-s').textContent = num(data.n);
+  const pm = data.por_motivo || {};
+  $('s-kpis').innerHTML = [['Títulos sem contrato', num(data.n), data.n ? 'atencao' : 'ok'], ['Valor', brl0(data.v), ''], ['Sem contrato', num(pm['Sem contrato'] || 0), ''], ['Contrato apagado', num(pm['Contrato não existe mais'] || 0), ''], ['Aluno não encontrado', num(pm['Aluno não encontrado'] || 0), '']]
+    .filter(([l, v], i) => i < 3 || v !== '0').map(([l, v, c]) => `<div class="kpi ${c}"><span>${l}</span><b>${v}</b></div>`).join('');
+  $('s-nota').textContent = 'Sem contrato, a parcela não entra nos totais do contrato nem na conferência do aluno. Toque num título para ver os contratos do aluno e ligar ao certo.' + (data.pode_vincular ? ' Quando o Cora acha um contrato que bate (vencimento no período e mesmo valor da parcela), ele aparece como sugestão.' : ' Só quem administra o Contas a Receber pode ligar.');
+  const ls = data.linhas || [];
+  $('s-tb').innerHTML = ls.map(t => `<tr class="lin" data-t="${esc(t.IDTitulo)}" tabindex="0"><td>${dt(t.DataVencimento)}</td><td><b>${esc(t.nome || 'Aluno ' + (t.IDAluno || '?'))}</b><small>${esc(t.cpf || '')}${t.n_contratos ? ' · ' + t.n_contratos + (t.n_contratos === 1 ? ' contrato' : ' contratos') : ' · sem contratos'}</small></td>
+    <td class="hm">${esc(t.Descricao || '')}<small>${esc(t.Origem || '')}</small></td><td class="n">${brl(t.ValorPrevisto)}</td><td><span class="sit ${sitCls(t.estado)}">${esc(t.estado)}</span>${t.motivo !== 'Sem contrato' ? '<small>' + esc(t.motivo) + '</small>' : ''}</td>
+    <td class="sug">${t.sugestao ? `<b>${esc(t.sugestao.curso || t.sugestao.item || t.sugestao.IDContrato)}</b><small>${esc([t.sugestao.turma, t.sugestao.IDContrato].filter(Boolean).join(' · '))}</small>${data.pode_vincular ? `<button class="btn sm pri" type="button" data-lig="${esc(t.IDTitulo)}" data-ct="${esc(t.sugestao.IDContrato)}">Ligar</button>` : ''}` : '<small>Ver contratos do aluno</small>'}</td></tr>`).join('')
+    || '<tr><td colspan="6" class="vazio">' + (F.sBusca ? 'Nenhum título sem contrato com essa busca.' : 'Todos os títulos estão ligados a um contrato.') + '</td></tr>';
+  $('s-tb').querySelectorAll('[data-t]').forEach(r => { r.onclick = e => { if(e.target.closest('[data-lig]')) return; FinContrato.abrir({titulo: r.dataset.t}); }; r.onkeydown = e => { if(e.key === 'Enter') r.click(); }; });
+  $('s-tb').querySelectorAll('[data-lig]').forEach(b => b.onclick = async () => {
+    if(b.dataset.ok !== '1'){ b.dataset.ok = '1'; b.textContent = 'Confirmar'; setTimeout(() => { if(b.isConnected){ b.dataset.ok = ''; b.textContent = 'Ligar'; } }, 4000); return; }
+    b.disabled = true; b.textContent = 'Ligando…';
+    const {error} = await sb.rpc('fin_vincular_titulo', {p_titulo: b.dataset.lig, p_contrato: b.dataset.ct, p_motivo: 'Sugestão aceita em Contratos e títulos'});
+    if(error){ b.disabled = false; b.textContent = 'Ligar'; alert('Não consegui ligar: ' + error.message); return; }
+    soltos();
+  });
+  paginas('s-mais', data.n, F.sPag, p => { F.sPag = p; soltos(); });
+}
+let ts = null;
+$('s-busca').oninput = () => { clearTimeout(ts); ts = setTimeout(() => { F.sBusca = $('s-busca').value.trim(); F.sPag = 0; soltos(); }, 350); };
+$('s-ab').onchange = () => { F.sAbertos = $('s-ab').checked; F.sPag = 0; soltos(); };
+$('s-limpar').onclick = () => { F.sBusca = ''; F.sAbertos = true; F.sPag = 0; history.replaceState(null, '', '#soltos'); soltos(); };
+document.addEventListener('fincontrato:ligado', () => { if(F.aba === 'soltos') soltos(); else contratos(); });
+
+function paginas(id, n, pag, ir){
+  const tot = Math.ceil((n || 0) / POR);
+  $(id).innerHTML = tot > 1 ? `<button class="btn" type="button" data-p="${pag - 1}" ${pag ? '' : 'disabled'}>Anteriores</button>Página ${pag + 1} de ${num(tot)}<button class="btn" type="button" data-p="${pag + 1}" ${pag + 1 < tot ? '' : 'disabled'}>Próximos</button>` : '';
+  $(id).querySelectorAll('[data-p]').forEach(b => b.onclick = () => { ir(+b.dataset.p); window.scrollTo({top: 0, behavior: 'smooth'}); });
+}
+
+lerHash(); abas();
+window.addEventListener('hashchange', () => { lerHash(); abas(); (F.aba === 'soltos' ? soltos : contratos)(); });
+if(F.aba === 'soltos'){ soltos(); contratos(); } else { contratos(); sb.rpc('fin_titulos_sem_contrato', {p_limite: 1}).then(({data}) => { if(data) $('n-s').textContent = num(data.n); }); }
+})();
+</script>
+</body>
+</html>

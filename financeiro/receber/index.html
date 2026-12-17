@@ -20,8 +20,9 @@
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../../config.js?v=202612171130"></script>
-<script src="../../portal.js?v=202612171540"></script>
+<script src="../../portal.js?v=202612171610"></script>
 <script src="../ponte.js?v=202612171520"></script>
+<script src="../contrato.js?v=202612171610"></script>
 </head>
 <body>
 
@@ -1265,6 +1266,7 @@ details>summary{padding-block:6px;cursor:pointer}
   <div class="albody">
     <div class="algrid" id="al-info"></div>
     <section class="card"><div class="ch"><h3>Parcelas em aberto</h3><span class="help" id="al-tit-h"></span></div><div class="mtable" id="al-tit"></div></section>
+    <section class="card" id="al-cora-sec"><div class="ch"><h3>No Cora Wainer: contratos e parcelas</h3><span class="help">tudo o que o aluno comprou, pagou e deve, com as parcelas de cada contrato</span></div><div id="al-cora"></div></section>
     <section class="card"><div class="ch"><h3>Situação</h3></div>
       <div class="frm">
         <label>Situação da cobrança<select id="al-status"></select></label>
@@ -1651,6 +1653,7 @@ function fillAluno(first){const a=findAl(openKey);if(!a){$('al-dlg').close();ret
   const tl=a.tel||d.tel;if(tl){const w=waLink(tl);const lk=el('a',null,tl);if(w){lk.href=w;lk.target='_blank';lk.rel='noopener'}f('Telefone',lk)}else f('Telefone','—');
   f('Em aberto',a.ativo?money(a.valor):'Regularizado');f('Atraso',a.tit.length?(a.dias>0?a.dias+' dias':'vence '+br(a.oldest)):'—');f('Parcelas',String(a.tit.length));
   $('al-tit-h').textContent=a.tit.length&&a.base?'valor original '+money(a.base):'';
+  if(first&&window.FinContrato){const cpf=(a.cpf||a.tit.map(t=>t[9]).find(Boolean)||'').replace(/\D/g,'');const box=$('al-cora');$('al-cora-sec').hidden=false;if(cpf.length===11)FinContrato.aluno(box,{cpf});else box.innerHTML='<p class="help">Sem CPF nesta cobrança para achar o aluno no Cora.</p>'}else if(first)$('al-cora-sec').hidden=true;
   tbl($('al-tit'),['Vencimento','Descrição','Turma','Valor atual','Planilha'],a.tit.slice().sort((x,y)=>x[0].localeCompare(y[0])).map(t=>({cells:[br(t[0]),t[5]||'—',t[7],money(t[4]),[t[6],t[8]].filter(Boolean).join(' · ')||'—']})),null,{num:[3],empty:a.ativo?'Sem títulos na planilha atual (só o acordo).':'Este aluno não está na última planilha de títulos em aberto.'});
   const ro=!canWrite;
   if(first||document.activeElement!==$('al-status')){selOpts($('al-status'),ST_ORDER.map(k=>[k,ST[k]]).concat(a.ativo?[]:[['regularizado','Regularizado']]),a.status)}

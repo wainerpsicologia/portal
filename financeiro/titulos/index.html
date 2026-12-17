@@ -42,13 +42,15 @@ td small{display:block;color:var(--muted);font-size:12px}
 .filtros label.tg{flex-direction:row!important;margin:0;white-space:nowrap}
 .filtros label.tg input[type=checkbox]{width:auto;margin:0}
 .sit{white-space:nowrap}
+tr.lin{cursor:pointer}tr.lin:hover td{background:var(--surface-2)}
 </style>
 </head>
 <body>
 <main id="main"><p>Carregando…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../../config.js?v=202612171130"></script>
-<script src="../../portal.js?v=202612171540"></script>
+<script src="../contrato.js?v=202612171610"></script>
+<script src="../../portal.js?v=202612171610"></script>
 <script>
 (async () => {
 "use strict";
@@ -73,7 +75,7 @@ main.innerHTML = `
 <div class="topo"><div><nav class="crumbs"><a href="../../">Início</a><span>›</span><a href="../../#financeiro">Financeiro</a><span>›</span><span>Títulos a receber</span></nav><h1>Títulos a receber</h1></div>
   <div style="display:flex;gap:8px"><button class="btn" id="b-csv" type="button">Baixar planilha (CSV)</button></div></div>
 <p class="sync" id="sync">Lendo…</p>
-<p class="nota">Tudo o que está em aberto: títulos do CORA (Sophia, Asaas, Pagar.me e demais origens) e contas a receber do Omie das 4 empresas. Nada precisa ser importado: o CORA é atualizado pelas integrações e o Omie é lido de hora em hora nos dias úteis.</p>
+<p class="nota">Tudo o que está em aberto: títulos do CORA (Sophia, Asaas, Pagar.me e demais origens) e contas a receber do Omie das 4 empresas. Toque num título do CORA para abrir o contrato dele, com todas as parcelas e pagamentos. Nada precisa ser importado: o CORA é atualizado pelas integrações e o Omie é lido de hora em hora nos dias úteis.</p>
 <div class="kpis" id="kpis"></div>
 <div class="dois"><div class="painel"><h3>Por origem</h3><div id="g-origem"></div></div><div class="painel"><h3>Por mês de vencimento</h3><div id="g-mes"></div></div></div>
 <div class="filtros">
@@ -123,7 +125,7 @@ async function lista(){
   const ls = data.linhas || [];
   $('tot').innerHTML = '<b>' + (data.n || 0).toLocaleString('pt-BR') + '</b> títulos · <b>' + brl(data.v) + '</b>' + (F.origem ? ' · origem ' + esc(F.origem) + ' <button class="btn" id="tira-o" type="button" style="padding:2px 8px">tirar</button>' : '');
   if($('tira-o')) $('tira-o').onclick = () => { F.origem = ''; F.pag = 0; lista(); resumo(); };
-  $('tb').innerHTML = ls.map(t => `<tr${t.situacao === 'Vencido' ? '' : ''}><td>${dt(t.venc)}</td><td><span class="sit ${t.situacao === 'Vencido' ? 'v' : 'a'}">${t.situacao}</span>${t.estimativa ? '<small>estimativa</small>' : ''}</td>
+  $('tb').innerHTML = ls.map(t => `<tr${t.fonte === 'CORA' ? ` class="lin" data-fc-titulo="${esc(t.id)}" tabindex="0" title="Abrir o contrato deste título"` : ''}><td>${dt(t.venc)}</td><td><span class="sit ${t.situacao === 'Vencido' ? 'v' : 'a'}">${t.situacao}</span>${t.estimativa ? '<small>estimativa</small>' : ''}</td>
     <td><b>${esc(t.nome || '—')}</b><small>${esc([t.cpf, t.tel].filter(Boolean).join(' · '))}</small></td><td>${esc(t.grupo || '')}</td><td>${esc(t.descricao || '')}</td>
     <td class="org">${esc(t.origem)}<small>${esc(t.id)}</small></td><td class="n">${brl(t.valor)}</td></tr>`).join('') || '<tr><td colspan="7" class="vazio">Nenhum título com esses filtros.</td></tr>';
   const pags = Math.ceil((data.n || 0) / POR);

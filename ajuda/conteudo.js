@@ -214,7 +214,8 @@ financeiro: {
   paginas: {
     "financeiro.caixa": ["Dia a dia: saldos, movimentação, previsão e contas a pagar", "Fechamento: visão do ano, mês detalhado, demonstrativo e apresentação", "Importar a base do Omie e os extratos dos bancos"],
     "financeiro.receber": ["Painel de inadimplência das Pós e Formações", "Fila de cobrança com régua, mensagens e registro de contato", "Acordos, trancamentos e importações"],
-    "financeiro.titulos": ["Todos os títulos em aberto, vencidos e a vencer", "CORA (Sophia, Asaas, Pagar.me) e Omie das 4 empresas", "Por origem e por mês"]
+    "financeiro.titulos": ["Todos os títulos em aberto, vencidos e a vencer", "CORA (Sophia, Asaas, Pagar.me) e Omie das 4 empresas", "Por origem e por mês", "Toque num título do CORA para abrir o contrato dele"],
+    "financeiro.contratos": ["Todos os contratos dos alunos no Cora, com busca e filtros (vencidos, em aberto, divergência)", "Ficha do contrato: parcelas, pagamentos, renegociações e outros contratos do aluno", "Títulos sem contrato, com sugestão do contrato certo para ligar"]
   },
   guias: [
     {t: "Cobrar um aluno em atraso", ic: "note", passos: [
