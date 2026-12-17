@@ -51,11 +51,11 @@ const PORTAL = [
 /* telas principais de cada setor: id da página no menu → o que ela faz */
 const TELAS = {
   comercial: [
-    ["comercial.painel", "Painel de vendas", "O resultado do mês e o desempenho de cada consultora: vendas contra a meta, evolução, leads recebidos e conversão."],
-    ["comercial.vendas", "Vendas do mês", "Todas as vendas do mês, como na planilha de vendas: resumo, lista para conferir, metas e de onde vêm os dados."],
-    ["comercial.bot_leads", "Leads do bot", "O painel do dia e cada lead que o bot distribuiu, com a consultora que recebeu."],
-    ["comercial.bot_campanhas", "Campanhas do bot", "Campanhas exclusivas, que vão direto para uma consultora fora da fila."],
-    ["comercial.bot_config", "Configurações do bot", "Consultoras e folgas, quem atende cada produto, regras da fila e prazo de posse."],
+    ["comercial.painel", "Painel de vendas", "O painel de vendas do mês, para acompanhar o resultado do dia a dia."],
+    ["comercial.vendas", "Vendas do mês", "O acompanhamento da equipe: resumo do mês, vendas da semana, evolução, origem das vendas e a lista de todas as vendas."],
+    ["comercial.desempenho", "Desempenho das consultoras", "Só para a gestão: resultado e meta de cada consultora, leads por pessoa e conversão."],
+    ["comercial.bot_leads", "Bot · Leads", "Só para a gestão: o painel do dia e cada lead que o bot distribuiu."],
+    ["comercial.bot_config", "Bot · Configurações", "Só para a gestão: consultoras e folgas, quem atende cada produto, regras da fila e prazo de posse."],
     ["comercial.relatorios_listas", "Pesquisar e exportar", "Monte listas da base de dados do jeito que precisar e baixe em planilha.", [
       {sel: "#main .rl-sug, main .rl-sug", opc: 1, tempo: 2500, t: "Sugestões prontas", d: "Listas que a equipe mais usa, já montadas. Clique para abrir e mude o que quiser: filtros, colunas e ordem."},
       {sel: "#main .rl-fontes, main .rl-fontes", opc: 1, t: "Comece do zero", d: "Ou escolha a **base** (alunos, matrículas, títulos, pacientes…), filtre por qualquer coluna, escolha as colunas e **baixe em planilha**."},

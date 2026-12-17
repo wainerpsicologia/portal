@@ -4,7 +4,10 @@
 const P = window.Portal, sb = P.sb, esc = P.esc, C = window.VendasCalc, PV = window.VendasPainel;
 const $ = id => document.getElementById(id);
 const DIR = new URLSearchParams(location.search).get("de") === "diretoria"; // aberto pela área Diretoria
-const MENU = [["painel", "Painel de vendas", "Acompanhar"], ["resumo", "Resumo do mês", "Acompanhar"], ["evolucao", "Evolução do mês", "Acompanhar"], ["performance", "Desempenho das consultoras", "Acompanhar"], ["lista", "Conferir vendas", "Conferir"], ["metas", "Metas", "Configurar"], ["automacoes", "De onde vêm os dados", "Configurar"]];
+const MENU = [["painel", "Painel de vendas", "Acompanhar"], ["resumo", "Resumo do mês", "Acompanhar"], ["semana", "Vendas da semana", "Acompanhar"], ["evolucao", "Evolução do mês", "Acompanhar"], ["origem", "Origem das vendas", "Acompanhar"], ["performance", "Desempenho das consultoras", "Gestão"], ["lista", "Conferir vendas", "Conferir"], ["metas", "Metas", "Gestão"], ["automacoes", "De onde vêm os dados", "Configurar"]];
+/* telas com dados por consultora: só para a gestão comercial (permissão comercial.leads) */
+const GESTAO = ["performance", "metas"];
+let PODE_GESTAO = false;
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 let EU = null, PODE_CONF = false, PODE_METAS = false, CAD = {produtos: [], consultores: []}, SYNC = [], MES = null, DADOS = null, LEADS = null, shellFeito = false;
 const st = {q: "", f: {}, so: ""};
@@ -32,7 +35,7 @@ async function carregar(mes){
   const [v, m, l, d, pr, co] = await Promise.all([
     sb.from("vendas_v").select("*").eq("mes", mes).order("dia", {ascending: true}).limit(5000),
     sb.from("vendas_metas").select("*").eq("mes", mes),
-    sb.rpc("vendas_leads_mes", {p_mes: mes}),
+    PODE_GESTAO ? sb.rpc("vendas_leads_mes", {p_mes: mes}) : Promise.resolve({data: []}),
     sb.from("vendas_metas_def").select("*").eq("mes", mes).order("ordem").order("id"),
     sb.from("vendas_produtos").select("*").order("ordem").order("nome"),
     sb.from("vendas_consultores").select("*").order("ordem").order("nome")]);
@@ -49,13 +52,52 @@ function telaResumo(){
   const proj = R.ritmo.atual ? T.consultoras * R.ritmo.fator : null;
   let h = kpis([
     {n: "Faturamento do mês", v: R$(T.geral), d: "consultoras + site"},
-    {n: "Consultoras (conferidas)", v: R$(T.consultoras), d: T.metaConsultoras ? pct(T.consultoras, T.metaConsultoras) + " da meta de " + R$(T.metaConsultoras) : ""},
+    {n: "Equipe de consultoras (conferidas)", v: R$(T.consultoras), d: T.metaConsultoras ? pct(T.consultoras, T.metaConsultoras) + " da meta da equipe" : ""},
     {n: "Site / marketing", v: R$(T.site), d: R.marketingTotal.meta ? pct(R.marketingTotal.realizado, R.marketingTotal.meta) + " da meta de " + R$(R.marketingTotal.meta) : ""},
     {n: "Vendas", v: num(T.vendas), d: "ticket médio " + R$(T.ticket)},
-    proj !== null ? {n: "Projeção das consultoras", v: R$(proj), d: "no ritmo de " + R.ritmo.diasPassados + " de " + R.ritmo.diasMes + " dias"} : null,
+    proj !== null ? {n: "Projeção da equipe", v: R$(proj), d: "no ritmo de " + R.ritmo.diasPassados + " de " + R.ritmo.diasMes + " dias"} : null,
     {n: "A conferir", v: num(T.aConferir), d: R$(T.valorAConferir), tom: T.aConferir ? "atencao" : "ok"}].filter(Boolean));
 
-  // metas individuais
+  // meta da equipe (total das consultoras), sem separar por pessoa
+  if(T.metaConsultoras) h += '<div class="grafico"><h3>Meta da equipe de consultoras</h3><div class="big-meta"><b>' + R$(T.consultoras) + '</b> de ' + R$(T.metaConsultoras) + ' · ' + pct(T.consultoras, T.metaConsultoras) + (T.metaConsultoras > T.consultoras ? ' · faltam ' + R$(T.metaConsultoras - T.consultoras) : ' · meta batida') + '</div>' + barra(T.consultoras, T.metaConsultoras, R.ritmo) + '</div>';
+  // cursos longos e breves: totais por produto
+  h += '<h2 class="sec">Cursos longos · Instituto de Pós-Graduação</h2>' + tabela([["Curso", c => '<b>' + esc(c.curso) + '</b>'], ["Valor", c => R$(c.valor), 1], ["Inscrições", c => c.inscricoes, 1], ["Ticket", c => c.inscricoes ? R$(c.valor / c.inscricoes) : "—", 1]], R.pos.cursos,
+    '<tr class="tot"><td>Total</td><td class="n">' + R$(R.pos.valor) + '</td><td class="n">' + R.pos.inscricoes + (R.pos.metaInscricoes ? ' / ' + R.pos.metaInscricoes : '') + '</td><td class="n">' + (R.pos.inscricoes ? R$(R.pos.valor / R.pos.inscricoes) : "—") + '</td></tr>');
+  h += '<h2 class="sec">Cursos breves · vendas das consultoras</h2>' + tabela([["Produto", b => '<b>' + esc(b.grupo) + '</b>'], ["Valor", b => R$(b.valor), 1], ["Vendas", b => b.vendas, 1]], R.breves,
+    '<tr class="tot"><td>Total</td><td class="n">' + R$(R.breves.reduce((t, b) => t + b.valor, 0)) + '</td><td class="n">' + R.breves.reduce((t, b) => t + b.vendas, 0) + '</td></tr>');
+  // marketing / site
+  h += '<h2 class="sec">Marketing · vendas do site</h2>' + tabela([["Produto", m => '<b>' + esc(m.rot) + '</b>'], ["Meta", m => m.meta ? R$(m.meta) : "—", 1], ["Realizado", m => '<b>' + R$(m.realizado) + '</b>' + (m.meta ? barra(m.realizado, m.meta, R.ritmo) : ''), 1],
+    ["Vendas", m => m.vendas + (m.aConferir ? ' <span class="at-t" title="' + esc(R$2(m.valorAConferir)) + '">(' + m.aConferir + ' a conferir)</span>' : ''), 1], ["Faltam", m => m.falta === null ? "—" : R$(m.falta), 1]],
+    R.marketing, '<tr class="tot"><td>Total</td><td class="n">' + R$(R.marketingTotal.meta) + '</td><td class="n">' + R$(R.marketingTotal.realizado) + '</td><td></td><td class="n">' + R$(R.marketingTotal.falta) + '</td></tr>')
+    + '<p class="nota">Como na planilha, o site soma todas as vendas das abas "- SITE", conferidas ou não. Nas consultoras só entram as conferidas.</p>';
+
+  const metasEq = R.metasDef.filter(d => !d.consultor);
+  if(metasEq.length) h += '<h2 class="sec">Metas da equipe</h2>' + tabela([["Meta", d => '<b>' + esc(d.nome) + '</b><div class="hint">' + esc((d.consultor || "Toda a equipe") + " · " + (d.produto ? d.produto.nome : "Todos os produtos")) + '</div>'],
+    ["Meta", d => valorMeta(d, d.meta), 1], ["Realizado", d => '<b>' + valorMeta(d, d.realizado) + '</b>', 1], ["Atingido", d => (d.pct === null ? "—" : Math.round(d.pct * 100) + "%") + barra(d.realizado, Number(d.meta), R.ritmo), 1], ["Falta", d => valorMeta(d, d.falta), 1]], metasEq);
+  if(R.eventos.length) h += '<h2 class="sec">Eventos e outras vendas do site</h2>' + tabela([["Evento / produto", e => '<b>' + esc(e.grupo) + '</b>'], ["Valor", e => R$(e.valor), 1], ["Inscrições", e => e.inscricoes + (e.meta ? ' <span class="hint">/ ' + e.meta + '</span>' : ''), 1]], R.eventos);
+  return h;
+}
+
+function telaPerformance(){
+  const R = DADOS.R, T = R.total;
+  const leads = {}; (LEADS || []).forEach(l => { const k = l.consultora; leads[k] = leads[k] || {total: 0, pos: 0}; leads[k].total += Number(l.leads); if(l.grupo === "pos") leads[k].pos += Number(l.leads); });
+  const lista = R.consultoras.filter(c => c.realizado || c.meta);
+  const h0 = '<div class="cards">' + lista.map((c, i) => {
+    const ld = leads[c.nome];
+    const conv = ld && ld.pos ? c.pos.inscricoes / ld.pos : null;
+    const proj = R.ritmo.atual ? c.realizado * R.ritmo.fator : null;
+    return '<div class="cons"><div class="cab"><span class="pos">' + (i + 1) + 'º</span><h3>' + esc(c.nome) + '</h3></div>'
+      + '<div class="big">' + R$(c.realizado) + '</div><div class="sub2">' + (c.meta ? Math.round(c.pct * 100) + '% da meta de ' + R$(c.meta) + (c.falta ? ' · faltam ' + R$(c.falta) : ' · meta batida') : 'sem meta na planilha') + '</div>'
+      + barra(c.realizado, c.meta, R.ritmo)
+      + (proj !== null && c.meta ? '<div class="sub2">No ritmo atual fecha o mês em <b>' + R$(proj) + '</b> (' + Math.round(proj / c.meta * 100) + '%)</div>' : '')
+      + '<div class="mini-k"><div><b>' + c.vendas + '</b><span>vendas</span></div><div><b>' + R$(c.ticket) + '</b><span>ticket médio</span></div><div><b>' + c.pos.inscricoes + (c.pos.meta ? '<small class="hint">/' + c.pos.meta + '</small>' : '') + '</b><span>inscrições Pós</span></div>'
+      + '<div><b>' + (ld ? num(ld.total) : "—") + '</b><span>leads no mês</span></div><div><b>' + (conv === null ? "—" : (conv * 100).toFixed(1).replace(".", ",") + "%") + '</b><span>conversão Pós</span></div><div><b>' + (c.tempoMedio === null ? "—" : c.tempoMedio.toFixed(1).replace(".", ",") + " d") + '</b><span>tempo médio de venda</span></div></div>'
+      + '<div class="sub2" style="margin-top:6px">' + (c.compras || c.recompras ? c.compras + ' compras · ' + c.recompras + ' recompras · ' : '') + (c.aConferir ? '<span class="at-t">' + c.aConferir + ' a conferir</span>' : 'tudo conferido') + '</div>'
+      + (c.origens.length ? '<div class="sub2">Origens: ' + c.origens.slice(0, 4).map(([o, n]) => esc(o) + ' (' + n + ')').join(", ") + '</div>' : '') + '</div>';
+  }).join("") + '</div>';
+  let h = '<div class="aviso-g">Tela restrita à gestão comercial: não compartilhe prints com a equipe.</div>' + h0;
+  h += graficoAcumulado();
+  // metas individuais (vieram do Resumo do mês)
   h += '<h2 class="sec">Metas individuais</h2>' + tabela([
     ["Consultora", c => '<b>' + esc(c.nome) + '</b>'], ["Meta", c => R$(c.meta), 1], ["Realizado", c => '<b>' + R$(c.realizado) + '</b>', 1],
     ["Atingido", c => '<span class="' + (c.pct >= 1 ? "ok-t" : "") + '">' + (c.pct === null ? "—" : Math.round(c.pct * 100) + "%") + '</span>' + barra(c.realizado, c.meta, R.ritmo), 1],
@@ -73,36 +115,9 @@ function telaResumo(){
   h += '<h2 class="sec">Cursos breves · vendas das consultoras</h2>' + tabela([["Consultora", c => '<b>' + esc(c.nome) + '</b>']].concat(gs.map(g => [g, c => R$(c.breves[g] || 0), 1])),
     R.consultoras, '<tr class="tot"><td>Total</td>' + R.breves.map(b => '<td class="n">' + R$(b.valor) + '</td>').join("") + '</tr>');
 
-  // marketing / site
-  h += '<h2 class="sec">Marketing · vendas do site</h2>' + tabela([["Produto", m => '<b>' + esc(m.rot) + '</b>'], ["Meta", m => m.meta ? R$(m.meta) : "—", 1], ["Realizado", m => '<b>' + R$(m.realizado) + '</b>' + (m.meta ? barra(m.realizado, m.meta, R.ritmo) : ''), 1],
-    ["Vendas", m => m.vendas + (m.aConferir ? ' <span class="at-t" title="' + esc(R$2(m.valorAConferir)) + '">(' + m.aConferir + ' a conferir)</span>' : ''), 1], ["Faltam", m => m.falta === null ? "—" : R$(m.falta), 1]],
-    R.marketing, '<tr class="tot"><td>Total</td><td class="n">' + R$(R.marketingTotal.meta) + '</td><td class="n">' + R$(R.marketingTotal.realizado) + '</td><td></td><td class="n">' + R$(R.marketingTotal.falta) + '</td></tr>')
-    + '<p class="nota">Como na planilha, o site soma todas as vendas das abas "- SITE", conferidas ou não. Nas consultoras só entram as conferidas.</p>';
-
-  if(R.metasDef.length) h += '<h2 class="sec">Metas cadastradas no CORA Wainer</h2>' + tabela([["Meta", d => '<b>' + esc(d.nome) + '</b><div class="hint">' + esc((d.consultor || "Toda a equipe") + " · " + (d.produto ? d.produto.nome : "Todos os produtos")) + '</div>'],
-    ["Meta", d => valorMeta(d, d.meta), 1], ["Realizado", d => '<b>' + valorMeta(d, d.realizado) + '</b>', 1], ["Atingido", d => (d.pct === null ? "—" : Math.round(d.pct * 100) + "%") + barra(d.realizado, Number(d.meta), R.ritmo), 1], ["Falta", d => valorMeta(d, d.falta), 1]], R.metasDef);
-  if(R.eventos.length) h += '<h2 class="sec">Eventos e outras vendas do site</h2>' + tabela([["Evento / produto", e => '<b>' + esc(e.grupo) + '</b>'], ["Valor", e => R$(e.valor), 1], ["Inscrições", e => e.inscricoes + (e.meta ? ' <span class="hint">/ ' + e.meta + '</span>' : ''), 1]], R.eventos);
-  return h;
-}
-
-function telaPerformance(){
-  const R = DADOS.R;
-  const leads = {}; (LEADS || []).forEach(l => { const k = l.consultora; leads[k] = leads[k] || {total: 0, pos: 0}; leads[k].total += Number(l.leads); if(l.grupo === "pos") leads[k].pos += Number(l.leads); });
-  const lista = R.consultoras.filter(c => c.realizado || c.meta);
-  let h = '<div class="cards">' + lista.map((c, i) => {
-    const ld = leads[c.nome];
-    const conv = ld && ld.pos ? c.pos.inscricoes / ld.pos : null;
-    const proj = R.ritmo.atual ? c.realizado * R.ritmo.fator : null;
-    return '<div class="cons"><div class="cab"><span class="pos">' + (i + 1) + 'º</span><h3>' + esc(c.nome) + '</h3></div>'
-      + '<div class="big">' + R$(c.realizado) + '</div><div class="sub2">' + (c.meta ? Math.round(c.pct * 100) + '% da meta de ' + R$(c.meta) + (c.falta ? ' · faltam ' + R$(c.falta) : ' · meta batida') : 'sem meta na planilha') + '</div>'
-      + barra(c.realizado, c.meta, R.ritmo)
-      + (proj !== null && c.meta ? '<div class="sub2">No ritmo atual fecha o mês em <b>' + R$(proj) + '</b> (' + Math.round(proj / c.meta * 100) + '%)</div>' : '')
-      + '<div class="mini-k"><div><b>' + c.vendas + '</b><span>vendas</span></div><div><b>' + R$(c.ticket) + '</b><span>ticket médio</span></div><div><b>' + c.pos.inscricoes + (c.pos.meta ? '<small class="hint">/' + c.pos.meta + '</small>' : '') + '</b><span>inscrições Pós</span></div>'
-      + '<div><b>' + (ld ? num(ld.total) : "—") + '</b><span>leads no mês</span></div><div><b>' + (conv === null ? "—" : (conv * 100).toFixed(1).replace(".", ",") + "%") + '</b><span>conversão Pós</span></div><div><b>' + (c.tempoMedio === null ? "—" : c.tempoMedio.toFixed(1).replace(".", ",") + " d") + '</b><span>tempo médio de venda</span></div></div>'
-      + '<div class="sub2" style="margin-top:6px">' + (c.compras || c.recompras ? c.compras + ' compras · ' + c.recompras + ' recompras · ' : '') + (c.aConferir ? '<span class="at-t">' + c.aConferir + ' a conferir</span>' : 'tudo conferido') + '</div>'
-      + (c.origens.length ? '<div class="sub2">Origens: ' + c.origens.slice(0, 4).map(([o, n]) => esc(o) + ' (' + n + ')').join(", ") + '</div>' : '') + '</div>';
-  }).join("") + '</div>';
-  h += graficoAcumulado();
+  const metasInd = R.metasDef.filter(d => d.consultor);
+  if(metasInd.length) h += '<h2 class="sec">Metas cadastradas por consultora</h2>' + tabela([["Meta", d => '<b>' + esc(d.nome) + '</b><div class="hint">' + esc(d.consultor + " · " + (d.produto ? d.produto.nome : "Todos os produtos")) + '</div>'],
+    ["Meta", d => valorMeta(d, d.meta), 1], ["Realizado", d => '<b>' + valorMeta(d, d.realizado) + '</b>', 1], ["Atingido", d => (d.pct === null ? "—" : Math.round(d.pct * 100) + "%") + barra(d.realizado, Number(d.meta), R.ritmo), 1], ["Falta", d => valorMeta(d, d.falta), 1]], metasInd);
   h += '<p class="nota">Leads no mês: negócios criados no Pipedrive para a consultora no mês (dados da distribuição). Conversão Pós: inscrições na Pós ÷ leads de Pós recebidos. Tempo médio de venda: da criação do negócio ao ganho, nas vendas da Pós. A linha fina na barra mostra onde a consultora deveria estar hoje no ritmo da meta.</p>';
   return h;
 }
@@ -162,6 +177,48 @@ function telaEvolucao(){
       + ((i % 5 === 0 || i === R.diario.length - 1) ? '<text x="' + (xx + bw / 2 - 2) + '" y="' + (H + 15) + '" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">' + (i + 1) + '</text>' : ''); });
   svg += '</svg>';
   h += '<div class="grafico" style="margin-top:18px"><h3>Vendas por dia</h3>' + svg + '<div class="leg"><span><i style="background:var(--dado-1)"></i>Consultoras</span><span><i style="background:var(--dado-2)"></i>Site</span></div></div>';
+  return h;
+}
+
+/* vendas que entram nas somas: consultoras só conferidas; site e outros canais, todas (como na planilha) */
+const contam = l => l.filter(v => v.canal === "Consultora" ? v.conferida : true);
+const barrasH = (l, tot) => '<div class="hbars">' + l.map(([rot, val, extra]) => '<div class="hb"><span class="hb-r">' + esc(rot) + '</span><span class="hb-b"><i style="width:' + (tot ? Math.max(1, val / tot * 100) : 0) + '%"></i></span><span class="hb-v"><b>' + R$(val) + '</b>' + (extra ? ' <small class="hint">' + extra + '</small>' : '') + '</span></div>').join("") + '</div>';
+
+function telaSemana(){
+  const R = DADOS.R, sem = R.semanas, hojeD = new Date().getDate();
+  const atual = MES === mesAtual() ? (sem.find(x => hojeD >= x.ini && hojeD <= x.fim) || sem[sem.length - 1]) : sem[sem.length - 1];
+  const n = Number(st.f.sem) || atual.n, S = sem.find(x => x.n === n) || atual, A = sem.find(x => x.n === n - 1);
+  const dentro = (v, s) => { const d = +String(v.dia || "").slice(8, 10); return s && d >= s.ini && d <= s.fim; };
+  const vs = contam(DADOS.vendas), l = vs.filter(v => dentro(v, S)), la = A ? vs.filter(v => dentro(v, A)) : [];
+  const tot = C.soma(l), totA = C.soma(la), var_ = totA ? (tot - totA) / totA : null;
+  const cons = l.filter(v => v.canal === "Consultora"), site = l.filter(v => v.canal !== "Consultora");
+  let h = '<div class="bar">' + sem.map(x => '<button class="chip" type="button" data-sem="' + x.n + '" aria-pressed="' + (x.n === S.n) + '">' + esc(x.rot) + ' · ' + x.ini + '–' + x.fim + (x === atual && MES === mesAtual() ? ' (esta)' : '') + '</button>').join("") + '</div>';
+  h += kpis([
+    {n: "Faturamento da semana", v: R$(tot), d: var_ === null ? "" : (var_ >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(var_ * 100)) + "% em relação à " + A.rot.toLowerCase(), tom: var_ === null ? "" : var_ >= 0 ? "ok" : "atencao"},
+    {n: "Consultoras (conferidas)", v: R$(C.soma(cons)), d: cons.length + " vendas"},
+    {n: "Site / marketing", v: R$(C.soma(site)), d: site.length + " vendas"},
+    {n: "Vendas", v: num(l.length), d: l.length ? "ticket médio " + R$(tot / l.length) : ""}]);
+  const grupos = C.contar(l, v => v.grupo || "Sem produto").map(([g]) => { const x = l.filter(v => (v.grupo || "Sem produto") === g); return [g, C.soma(x), x.length + (x.length === 1 ? " venda" : " vendas")]; }).sort((a, b) => b[1] - a[1]);
+  h += '<div class="dois"><div class="grafico"><h3>Por produto</h3>' + (grupos.length ? barrasH(grupos, Math.max(...grupos.map(g => g[1]))) : '<p class="hint">Nenhuma venda nesta semana.</p>') + '</div>';
+  const dias = []; for(let d = S.ini; d <= S.fim; d++){ const iso = MES + "-" + String(d).padStart(2, "0"), x = l.filter(v => String(v.dia).slice(0, 10) === iso); dias.push([new Date(iso + "T12:00").toLocaleDateString("pt-BR", {weekday: "short", day: "2-digit"}), C.soma(x), x.length ? x.length + (x.length === 1 ? " venda" : " vendas") : ""]); }
+  h += '<div class="grafico"><h3>Por dia</h3>' + barrasH(dias, Math.max(1, ...dias.map(d => d[1]))) + '</div></div>';
+  h += '<h2 class="sec">Vendas da semana</h2>' + tabela([["Data", v => fd(v.dia)], ["Aluno", v => '<b>' + esc(v.aluno || "") + '</b>'], ["Produto", v => esc(v.grupo || "") + (v.curso && v.curso !== v.grupo ? '<div class="hint">' + esc(v.curso) + '</div>' : '')], ["Canal", v => esc(v.canal || "")], ["Origem", v => esc(v.origem || "—")], ["Valor", v => '<b>' + R$2(v.valor) + '</b>', 1]],
+    l.slice().sort((a, b) => String(b.dia).localeCompare(String(a.dia))).map(v => Object.assign({_attr: ' data-venda="' + esc(v.id) + '"', _cls: "lin"}, v)));
+  h += '<p class="nota">Semanas do mês contadas a partir do dia 1, como na Evolução. Consultoras: só vendas conferidas; site: todas, como na planilha.</p>';
+  return h;
+}
+
+function telaOrigem(){
+  const vs = contam(DADOS.vendas), tot = C.soma(vs);
+  const agrupa = f => { const m = {}; vs.forEach(v => { const k = f(v) || "Sem origem"; (m[k] = m[k] || []).push(v); }); return Object.entries(m).map(([k, x]) => [k, C.soma(x), x.length]).sort((a, b) => b[1] - a[1]); };
+  const porOrigem = agrupa(v => v.origem), porCanal = agrupa(v => v.canal), porForma = agrupa(v => v.forma || v.canal_venda || "Não informado");
+  const lin = l => l.map(([k, val, n]) => [k, val, n + (n === 1 ? " venda" : " vendas") + " · " + pct(val, tot)]);
+  let h = kpis([{n: "Faturamento do mês", v: R$(tot), d: vs.length + " vendas"}, {n: "Origens diferentes", v: num(porOrigem.length)}, {n: "Maior origem", v: porOrigem[0] ? esc(porOrigem[0][0]) : "—", d: porOrigem[0] ? pct(porOrigem[0][1], tot) + " do faturamento" : ""}]);
+  h += '<div class="dois"><div class="grafico"><h3>Por canal</h3>' + barrasH(lin(porCanal), Math.max(1, ...porCanal.map(x => x[1]))) + '</div><div class="grafico"><h3>Por forma de pagamento</h3>' + barrasH(lin(porForma.slice(0, 8)), Math.max(1, ...porForma.map(x => x[1]))) + '</div></div>';
+  h += '<div class="grafico" style="margin-top:14px"><h3>Por origem da venda</h3>' + barrasH(lin(porOrigem.slice(0, 15)), Math.max(1, ...porOrigem.map(x => x[1]))) + (porOrigem.length > 15 ? '<p class="hint">Mais ' + (porOrigem.length - 15) + ' origens na tabela abaixo.</p>' : '') + '</div>';
+  const grupos = [...new Set(vs.map(v => v.grupo || "Sem produto"))].sort((a, b) => C.soma(vs.filter(v => (v.grupo || "Sem produto") === b)) - C.soma(vs.filter(v => (v.grupo || "Sem produto") === a))).slice(0, 6);
+  h += '<h2 class="sec">Origem × produto</h2>' + tabela([["Origem", r => '<b>' + esc(r[0]) + '</b>']].concat(grupos.map(g => [g, r => { const x = vs.filter(v => (v.origem || "Sem origem") === r[0] && (v.grupo || "Sem produto") === g); return x.length ? R$(C.soma(x)) + ' <small class="hint">(' + x.length + ')</small>' : '<span class="hint">—</span>'; }, 1]), [["Total", r => '<b>' + R$(r[1]) + '</b>', 1]]), porOrigem);
+  h += '<p class="nota">Origem como está na planilha de vendas (coluna de origem). Consultoras: só vendas conferidas; site: todas.</p>';
   return h;
 }
 
@@ -282,15 +339,16 @@ function fichaVenda(id, obj){
 }
 
 /* ---------- roteamento ---------- */
-const TELAS = {painel: () => "", resumo: telaResumo, performance: telaPerformance, evolucao: telaEvolucao, lista: telaLista, metas: telaMetas, automacoes: telaAutomacoes};
+const TELAS = {painel: () => "", resumo: telaResumo, semana: telaSemana, origem: telaOrigem, performance: telaPerformance, evolucao: telaEvolucao, lista: telaLista, metas: telaMetas, automacoes: telaAutomacoes};
 let atual = null;
 async function render(recarregar){
   let id = location.hash.replace("#", "") || "painel"; if(!TELAS[id]) id = "painel";
   if(id !== atual){ st.q = ""; st.f = {}; st.so = ""; }
   atual = id;
   // no Comercial, as telas ficam em duas páginas do menu: Painel de vendas e Vendas do mês (submenus no catálogo do portal.js)
-  const pgId = P.paginaDoSub("vendas/#" + id) || "comercial.vendas", pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
-  const nav = DIR ? {base: "../", eu: EU, setor: "diretoria", pagina: "diretoria.vendas", sub: MENU.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === id}))}
+  if(GESTAO.includes(id) && !PODE_GESTAO){ history.replaceState(null, "", "#resumo"); id = "resumo"; }
+  const pgId = id === "painel" ? "comercial.painel" : (P.paginaDoSub("vendas/#" + id) || "comercial.vendas"), pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
+  const nav = DIR ? {base: "../", eu: EU, setor: "diretoria", pagina: "diretoria.vendas", sub: MENU.filter(([k]) => PODE_GESTAO || !GESTAO.includes(k)).map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === id}))}
     : {base: "../", eu: EU, setor: "comercial", pagina: pgId, sub: P.subsDe(pgId, "../", "vendas/#" + id).map(x => Object.assign(x, {href: x.href.replace(/^\.\.\/vendas\/(?=#)/, "")}))};
   if(!shellFeito){ P.shell(nav); shellFeito = true; } else P.shellAtualizar(nav);
   const nome = MENU.find(x => x[0] === id)[1]; document.title = nome + " · Vendas · CORA Wainer";
@@ -333,6 +391,7 @@ document.addEventListener("click", async e => {
       marketing: {nome: "Marketing · " + ch, medida: "valor", canal: "Site", produto_id: (prodG((C.MKT.find(m => m[0] === ch) || [])[1]) || {}).id},
       evento_inscricoes: {nome: "Inscrições · " + ch, medida: "quantidade", canal: "Site", produto_id: (prodG(ch) || {}).id}}[t];
     formulario("meta", Object.assign({meta: mt}, mk)); return; }
+  const sm = e.target.closest("[data-sem]"); if(sm){ st.f.sem = sm.dataset.sem; render(); return; }
   const so = e.target.closest("[data-so]"); if(so){ st.so = st.so === so.dataset.so ? "" : so.dataset.so; render(); return; }
   const ck = e.target.closest("[data-conf]"); if(ck){
     if(!PODE_CONF){ e.preventDefault(); return; }
@@ -360,6 +419,7 @@ window.addEventListener("hashchange", () => render());
   }
   PODE_CONF = P.tem(EU.permissoes, "comercial.vendas_conferir");
   PODE_METAS = P.tem(EU.permissoes, "comercial.vendas_metas");
+  PODE_GESTAO = P.tem(EU.permissoes, "comercial.leads");
   const {data} = await sb.from("vendas_sync").select("mes,planilha_nome,linhas,lido_em,erro").order("mes", {ascending: false});
   SYNC = data || [];
   let salvo = null; try{ salvo = sessionStorage.getItem("vendas_mes"); }catch(_){}

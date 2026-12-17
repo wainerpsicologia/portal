@@ -347,7 +347,7 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=202612171130"></script>
-<script src="portal.js?v=202612171450"></script>
+<script src="portal.js?v=202612171520"></script>
 <script src="mural.js?v=202612161300"></script>
 <script>
 (function(){
@@ -370,7 +370,7 @@ const WIDGETS = [
   {id:"agenda", nome:"Minha agenda", desc:"Calendário do mês com tudo que é seu: tarefas e prazos, aulas, sessões da clínica, compromissos e Google Agenda.", icon:"cal", larg:"larga"},
   {id:"avisos", nome:"Meus avisos do CORA", desc:"Tarefas, chamados, aulas e erros que o CORA mandou para você.", icon:"bell", larg:""},
   {id:"academico", nome:"Resumo acadêmico", desc:"Alunos ativos nas turmas em andamento e movimentações do mês.", icon:"educacional", larg:"", perm:"educacional.academico"},
-  {id:"leads", nome:"Entrada de leads", desc:"Leads que chegaram hoje: por bot, por consultora e os mais recentes.", icon:"comercial", larg:"", perm:["comercial.leads", "marketing.painel"]},
+  {id:"leads", nome:"Entrada de leads", desc:"Leads que chegaram hoje: por bot, por produto e os mais recentes (por consultora só para a gestão comercial).", icon:"comercial", larg:"", perm:["comercial.leads", "marketing.painel"]},
   {id:"matriculas", nome:"Novas matrículas", desc:"Matrículas de hoje, da semana e do mês, e as mais recentes.", icon:"educacional", larg:"", perm:["educacional.alunos", "educacional.academico"]},
   {id:"integracoes", nome:"Erros das automações", desc:"Erros e pendências dos fluxos do n8n nos últimos 7 dias.", icon:"alert", larg:"", perm:"integracoes.mapa"},
   {id:"setor", nome:"Meu setor", desc:"Os painéis do setor em que você trabalha.", icon:"home", larg:""},
@@ -574,7 +574,7 @@ async function carregarAsync(){
       h = '<div class="nums"><div class="num ok"><b>' + data.hoje + '</b><span>leads hoje</span></div><div class="num"><b>' + (dif >= 0 ? "+" : "") + dif + '</b><span>vs. ontem até esta hora</span></div></div>'
         + '<div class="chips-w">' + Object.entries(BOT).filter(([k]) => pb[k]).map(([k, n]) => '<span>' + n + ' <b>' + pb[k] + '</b></span>').join("") + '</div>'
         + (data.por_consultora.length ? '<div class="chips-w">' + data.por_consultora.map(([k, n]) => '<span' + (k === "Sem consultora" ? ' class="mau"' : '') + '>' + esc(k) + ' <b>' + n + '</b></span>').join("") + '</div>' : '')
-        + (data.ultimas.length ? '<div class="lista" style="margin-top:12px">' + data.ultimas.slice(0, 6).map(e => '<div class="li"><span class="dot"></span><div><b>' + esc(e.produto || "(sem produto)") + '</b><span>' + hm(e.em) + ' · ' + esc(BOT[e.bot] || e.bot) + (e.origem ? ' · ' + esc(e.origem) : '') + ' → ' + esc(e.consultora || "sem consultora") + '</span></div></div>').join("") + '</div>' : '<p class="vazio">Nenhum lead hoje ainda.</p>')
+        + (data.ultimas.length ? '<div class="lista" style="margin-top:12px">' + data.ultimas.slice(0, 6).map(e => '<div class="li"><span class="dot"></span><div><b>' + esc(e.produto || "(sem produto)") + '</b><span>' + hm(e.em) + ' · ' + esc(BOT[e.bot] || e.bot) + (e.origem ? ' · ' + esc(e.origem) : '') + (P.tem((ME && ME.permissoes) || [], "comercial.leads") ? ' → ' + esc(e.consultora || "sem consultora") : '') + '</span></div></div>').join("") + '</div>' : '<p class="vazio">Nenhum lead hoje ainda.</p>')
         + '<div class="meta">Central, Disparos e Meta · <a class="mais" href="marketing/?modulo=comercial#distribuicao/decisoes">Abrir o Registro de entradas →</a></div>';
     }
     cache.leads = h; pinta("leads", h, data && data.atualizado_em ? "atualizado " + hm(data.atualizado_em) : "");

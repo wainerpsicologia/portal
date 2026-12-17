@@ -13,7 +13,7 @@ comercial: {
     ["target", "Acompanhe os leads", "Em Bot › Leads, veja o painel do dia e quem recebeu cada lead."]
   ],
   paginas: {
-    "comercial.vendas": ["Resumo do mês com valor vendido e número de vendas", "Desempenho de cada consultora contra a meta", "Evolução semana a semana", "Conferência das vendas e cadastro de metas"],
+    "comercial.vendas": ["Resumo do mês com o total da equipe, por produto e do site", "Vendas da semana, com comparação com a semana anterior", "Evolução semana a semana", "Origem das vendas por canal, forma de pagamento e origem", "Lista de todas as vendas para conferir"],
     "comercial.leads": ["Fila das consultoras e de quem é a vez", "Quem atende cada produto (Pós, Wainer Play, Extensão, FTCC)", "Prazo de posse do lead, folgas e regras", "Registro de todas as entradas de leads"]
   },
   guias: [
