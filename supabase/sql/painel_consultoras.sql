@@ -167,3 +167,5 @@ begin
 end $$;
 drop trigger if exists com_acesso_mudou on moodle_liberacoes;
 create trigger com_acesso_mudou after insert or update on moodle_liberacoes for each row execute function com_acesso_mudou();
+
+-- plano de comissão: ver a migração com_comissao_planos (tabela com versões por vigente_desde, seed do plano de dez/2026)

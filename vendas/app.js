@@ -4,10 +4,10 @@
 const P = window.Portal, sb = P.sb, esc = P.esc, C = window.VendasCalc, PV = window.VendasPainel;
 const $ = id => document.getElementById(id);
 const DIR = new URLSearchParams(location.search).get("de") === "diretoria"; // aberto pela área Diretoria
-const MENU = [["minhas", "Painel das consultoras", "Acompanhar"], ["painel", "Painel de vendas", "Acompanhar"], ["resumo", "Resumo do mês", "Acompanhar"], ["semana", "Vendas da semana", "Acompanhar"], ["evolucao", "Evolução do mês", "Acompanhar"], ["origem", "Origem das vendas", "Acompanhar"], ["performance", "Desempenho das consultoras", "Gestão"], ["lista", "Conferir vendas", "Conferir"], ["metas", "Metas", "Gestão"], ["automacoes", "De onde vêm os dados", "Configurar"]];
+const MENU = [["minhas", "Painel das consultoras", "Acompanhar"], ["painel", "Painel de vendas", "Acompanhar"], ["resumo", "Resumo do mês", "Acompanhar"], ["semana", "Vendas da semana", "Acompanhar"], ["evolucao", "Evolução do mês", "Acompanhar"], ["origem", "Origem das vendas", "Acompanhar"], ["performance", "Desempenho das consultoras", "Gestão"], ["lista", "Todas as vendas", "Acompanhar"], ["conferir", "Conferência das vendas", "Gestão"], ["metas", "Metas", "Gestão"], ["comissao", "Plano de comissão e aceleradores", "Gestão"], ["automacoes", "De onde vêm os dados", "Configurar"]];
 /* telas com dados por consultora: só para a gestão comercial (permissão comercial.leads) */
-const GESTAO = ["performance", "metas"];
-let PODE_GESTAO = false;
+const GESTAO = ["performance", "metas", "comissao", "conferir"];
+let PODE_GESTAO = false, PLANOS = null;
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 let EU = null, PODE_CONF = false, PODE_METAS = false, CAD = {produtos: [], consultores: []}, SYNC = [], MES = null, DADOS = null, LEADS = null, shellFeito = false;
 const st = {q: "", f: {}, so: ""};
@@ -44,6 +44,7 @@ async function carregar(mes){
   DADOS = {vendas: v.data || [], metas: m.data || [], defs: d.data || []};
   DADOS.R = C.calcular(DADOS.vendas, DADOS.metas, mes, {defs: DADOS.defs, produtos: CAD.produtos, consultores: CAD.consultores});
   LEADS = l.error ? null : (l.data || []);
+  if(!PLANOS){ const {data: pl} = await sb.from("com_comissao_planos").select("*").order("vigente_desde"); PLANOS = pl || []; }
 }
 
 /* ---------- telas ---------- */
@@ -280,6 +281,9 @@ function telaMinhas(){
     ["Perto de vencer a posse", num((d.posse_vencendo || []).length), (d.posse_vencendo || []).length ? "veja abaixo" : "tudo em dia", "var(--dado-4)"]].filter(Boolean);
   h += '<div class="mv-quick">' + quick.map(([n, v, sub, cor]) => '<div class="mv-q" style="--q:' + cor + '"><span>' + esc(n) + '</span><b>' + v + '</b><small>' + esc(sub) + '</small></div>').join("") + '</div>';
 
+  // comissão prevista
+  h += cardComissao(c.nome_venda);
+
   // 3. precisa de atenção
   const ag = d.aguardando || [], pv = d.posse_vencendo || [];
   const passo = n => '<div class="mv-passos">' + ETAPAS_MV.map(([a, b, rot], i) => { const at = ETAPAS_MV.findIndex(e => e[0] === n.stage_id || e[1] === n.stage_id); return '<span class="' + (i < at ? "feito" : i === at ? "agora" : "") + '">' + rot + '</span>'; }).join("") + '</div>';
@@ -327,7 +331,116 @@ function telaMinhas(){
   return '<div class="mv">' + h + '</div>';
 }
 
-function telaLista(){
+/* ---------- comissão: plano (com_comissao_planos) vigente no mês, faixas sobre o atingimento da meta e aceleradores ---------- */
+const planoDe = mes => (PLANOS || []).filter(p => p.vigente_desde <= mes).sort((a, b) => b.vigente_desde.localeCompare(a.vigente_desde))[0] || null;
+const pctBR = x => (Math.round(x * 10000) / 100).toLocaleString("pt-BR", {maximumFractionDigits: 2}) + "%";
+function casaForma(v, a){
+  const f = norm(v.forma || v.canal_venda || ""); if(!f) return false;
+  if(!(a.forma_inclui || []).some(x => f.includes(norm(x)))) return false;
+  if((a.forma_exclui || []).some(x => x && f.includes(norm(x)))) return false;
+  const pc = parseInt(String(v.parcelas || "").trim(), 10);
+  if(a.parcelas_max && !isNaN(pc) && pc > a.parcelas_max) return false;
+  return true;
+}
+function semanasComissao(mes){ // semanas do mês (como na Evolução), com a 5ª somada à 4ª
+  const sem = C.semanas(mes).map(x => Object.assign({}, x));
+  if(sem.length > 4){ sem[3].fim = sem[sem.length - 1].fim; sem.length = 4; }
+  return sem;
+}
+function comissaoDe(nome, opc){
+  opc = opc || {};
+  const R = DADOS.R, plano = planoDe(MES); if(!plano) return null;
+  const eu = R.consultoras.find(x => norm(x.nome) === norm(nome)) || {realizado: 0, meta: null};
+  const regras = plano.regras || {}, grupos = regras.grupos || [];
+  const minhas = DADOS.vendas.filter(v => v.canal === "Consultora" && v.conferida && norm(v.consultora) === norm(nome));
+  const real = opc.projetar && R.ritmo.atual ? eu.realizado * R.ritmo.fator : eu.realizado;
+  const pct = eu.meta ? real / eu.meta : null;
+  const faixas = (plano.faixas || []).slice().sort((a, b) => a.de - b.de);
+  const faixa = pct === null ? null : faixas.filter(f => pct >= f.de).pop() || null;
+  const prox = pct === null ? null : faixas.find(f => f.de > pct && f.pct > (faixa ? faixa.pct : 0)) || null;
+  const base = faixa ? real * faixa.pct : 0;
+  const hojeD = new Date().getDate(), mesAt = MES === mesAtual();
+  const acel = (plano.aceleradores || []).map(a => {
+    if(a.tipo === "por_venda"){
+      const q = minhas.filter(v => (!grupos.length || grupos.includes(v.grupo)) && casaForma(v, a)), n = Math.floor(q.length / (a.a_cada || 1));
+      return {nome: a.nome, desc: a.descricao, valor: n * (a.valor || 0), qtd: q.length, falta: (a.a_cada || 1) > 1 ? (a.a_cada - q.length % a.a_cada) : null, a_cada: a.a_cada || 1, unit: a.valor, vendas: q};
+    }
+    if(a.tipo === "metas_semanais"){
+      const metaSem = eu.meta ? eu.meta / (regras.semanas_divisor || 4) : null;
+      const sem = semanasComissao(MES).map(w => { const val = C.soma(minhas.filter(v => { const d = +String(v.dia).slice(8, 10); return d >= w.ini && d <= w.fim; })); return {rot: w.rot, ini: w.ini, fim: w.fim, val, bateu: metaSem !== null && val >= metaSem, futura: mesAt && w.ini > hojeD}; });
+      const bat = sem.filter(w => w.bateu).length;
+      const f = (a.faixas || []).slice().sort((x, y) => y.semanas - x.semanas).find(x => bat >= x.semanas);
+      return {nome: a.nome, desc: a.descricao, valor: f ? f.valor : 0, qtd: bat, semanas: sem, metaSem, faixas: a.faixas};
+    }
+    return {nome: a.nome, valor: 0, qtd: 0};
+  });
+  const totAcel = acel.reduce((t, x) => t + x.valor, 0);
+  return {plano, eu, real, pct, faixa, prox, faltaProx: prox && eu.meta ? Math.max(0, prox.de * eu.meta - real) : null, base, acel, totAcel, total: base + totAcel};
+}
+function cardComissao(nome){
+  const c = comissaoDe(nome); if(!c) return '<div class="mv-vazio">Nenhum plano de comissão cadastrado para este mês.</div>';
+  const p = DADOS.R.ritmo.atual ? comissaoDe(nome, {projetar: true}) : null;
+  let h = '<section class="mv-com"><div class="mv-com-top"><div><span class="mv-ola">Previsão da comissão</span><h3>' + R$2(c.total) + '</h3><p>' + (c.eu.meta ? 'Com ' + Math.round(c.pct * 100) + '% da meta hoje' + (p ? ' · se mantiver o ritmo, fecha em <b>' + R$2(p.total) + '</b>' : '') : 'Sem meta cadastrada: a comissão por faixa depende da meta.') + '</p></div>'
+    + '<div class="mv-faixas">' + (c.plano.faixas || []).slice().sort((a, b) => a.de - b.de).map(f => '<span class="' + (c.faixa && f.de === c.faixa.de ? "agora" : c.pct !== null && c.pct >= f.de ? "feito" : "") + '"><b>' + pctBR(f.pct) + '</b><small>' + (f.ate === null || f.ate === undefined ? "≥ " + Math.round(f.de * 100) + "%" : f.de === 0 ? "< " + Math.round((f.ate + 0.0001) * 100) + "%" : Math.round(f.de * 100) + "–" + Math.floor(f.ate * 100) + "%") + '</small></span>').join("") + '</div></div>';
+  h += '<div class="mv-com-linhas"><div class="mv-com-l"><span>Comissão da faixa' + (c.faixa ? ' (' + pctBR(c.faixa.pct) + ' sobre ' + R$(c.real) + ')' : '') + '</span><b>' + R$2(c.base) + '</b></div>'
+    + c.acel.map(a => '<div class="mv-com-l"><span>' + esc(a.nome) + '<small>' + (a.semanas ? a.qtd + ' de 4 metas semanais batidas' + (a.metaSem ? ' (meta semanal ' + R$(a.metaSem) + ')' : '') : a.qtd + (a.qtd === 1 ? ' venda' : ' vendas') + (a.a_cada > 1 ? ' · faltam ' + a.falta + ' para o próximo bônus' : '')) + '</small></span><b>' + R$2(a.valor) + '</b></div>').join("")
+    + '<div class="mv-com-l tot"><span>Total previsto</span><b>' + R$2(c.total) + '</b></div></div>';
+  if(c.prox && c.faltaProx) h += '<p class="mv-com-dica">💡 Faltam <b>' + R$(c.faltaProx) + '</b> para subir para a faixa de <b>' + pctBR(c.prox.pct) + '</b> (' + Math.round(c.prox.de * 100) + '% da meta).</p>';
+  const sem = (c.acel.find(a => a.semanas) || {}).semanas;
+  if(sem) h += '<div class="mv-sem">' + sem.map(w => '<span class="' + (w.bateu ? "ok" : w.futura ? "fut" : "") + '"><b>' + esc(w.rot) + '</b><small>' + w.ini + '–' + w.fim + '</small><em>' + (w.futura ? "—" : R$(w.val)) + '</em></span>').join("") + '</div>';
+  h += '<p class="hint" style="margin:8px 0 0">Previsão com as vendas conferidas até agora. O valor final é fechado pela gestão comercial.</p></section>';
+  return h;
+}
+
+function telaComissao(){
+  const plano = planoDe(MES), R = DADOS.R;
+  let h = '<div class="aviso-g">Tela da gestão comercial. As consultoras veem só a própria previsão no Painel das consultoras.</div>';
+  const cons = R.consultoras.filter(c => c.realizado || c.meta);
+  if(plano) h += '<h2 class="sec">Previsão de comissão · ' + esc(nomeMes(MES)) + '</h2>' + tabela([["Consultora", c => '<b>' + esc(c.nome) + '</b>'], ["Meta", c => c.meta ? Math.round(c.realizado / c.meta * 100) + "%" : "—", 1], ["Faixa", c => { const x = comissaoDe(c.nome); return x && x.faixa ? pctBR(x.faixa.pct) : "0%"; }, 1],
+    ["Comissão da faixa", c => R$2(comissaoDe(c.nome).base), 1], ["Aceleradores", c => R$2(comissaoDe(c.nome).totAcel), 1], ["Total previsto", c => '<b>' + R$2(comissaoDe(c.nome).total) + '</b>', 1],
+    ["No ritmo atual", c => R.ritmo.atual ? R$2(comissaoDe(c.nome, {projetar: true}).total) : "—", 1]], cons);
+  const p = plano || {faixas: [], aceleradores: [], regras: {grupos: [], semanas_divisor: 4}}, ed = PODE_METAS, dis = ed ? "" : " disabled";
+  const inp = (n, v, extra) => '<input class="sel" name="' + n + '" value="' + esc(v === null || v === undefined ? "" : v) + '"' + (extra || "") + dis + '>';
+  h += '<h2 class="sec">Plano de comissão' + (plano ? ' <span class="hint">· vigente desde ' + esc(nomeMes(plano.vigente_desde)) + (plano.atualizado_por ? ', por ' + esc(String(plano.atualizado_por).split("@")[0]) : '') + '</span>' : '') + '</h2>';
+  h += '<form id="f-com" class="com-ed"><div class="grafico"><h3>Comissão sobre o faturamento total, pelo atingimento da meta</h3><table class="dt"><thead><tr><th>De (% da meta)</th><th>Até (% da meta)</th><th>Comissão (%)</th>' + (ed ? '<th></th>' : '') + '</tr></thead><tbody id="com-faixas">'
+    + (p.faixas || []).slice().sort((a, b) => a.de - b.de).map(f => '<tr><td>' + inp("de", Math.round(f.de * 10000) / 100, ' type="number" step="0.01"') + '</td><td>' + inp("ate", f.ate === null || f.ate === undefined ? "" : Math.round(f.ate * 10000) / 100, ' type="number" step="0.01" placeholder="sem limite"') + '</td><td>' + inp("pct", Math.round(f.pct * 10000) / 100, ' type="number" step="0.01"') + '</td>' + (ed ? '<td><button class="chip" type="button" data-com-del="1">Tirar</button></td>' : '') + '</tr>').join("")
+    + '</tbody></table>' + (ed ? '<button class="chip" type="button" data-com-add="faixa">+ Faixa</button>' : '') + '</div>';
+  h += '<div class="grafico" style="margin-top:12px"><h3>Aceleradores</h3>';
+  (p.aceleradores || []).forEach((a, i) => {
+    h += '<fieldset class="com-ac" data-i="' + i + '" data-tipo="' + esc(a.tipo) + '" data-id="' + esc(a.id || "") + '"><legend>' + esc(a.nome) + '</legend><div class="com-g"><label>Nome' + inp("nome", a.nome) + '</label><label>Descrição' + inp("descricao", a.descricao || "") + '</label>';
+    if(a.tipo === "por_venda") h += '<label>A cada (vendas)' + inp("a_cada", a.a_cada || 1, ' type="number" min="1"') + '</label><label>Bônus (R$)' + inp("valor", a.valor, ' type="number" step="0.01"') + '</label>'
+      + '<label>Forma de pagamento contém (separe por ;)' + inp("forma_inclui", (a.forma_inclui || []).join(" ; ")) + '</label><label>E não contém' + inp("forma_exclui", (a.forma_exclui || []).join(" ; ")) + '</label><label>Parcelas no máximo' + inp("parcelas_max", a.parcelas_max || "", ' type="number" min="1" placeholder="qualquer"') + '</label>';
+    else h += '<label>Faixas (semanas batidas = bônus R$; vale a maior)' + inp("faixas", (a.faixas || []).map(f => f.semanas + "=" + f.valor).join(" ; "), ' placeholder="3=150 ; 4=200"') + '</label>';
+    h += '</div></fieldset>';
+  });
+  h += '</div><div class="grafico" style="margin-top:12px"><h3>Regras gerais</h3><div class="com-g"><label>Produtos que contam nos aceleradores de venda (separe por ;)' + inp("grupos", (p.regras.grupos || []).join(" ; ")) + '</label><label>Meta semanal = meta do mês ÷' + inp("semanas_divisor", p.regras.semanas_divisor || 4, ' type="number" min="1"') + '</label></div>'
+    + '<p class="hint">Meta semanal: semanas do mês a partir do dia 1 (1–7, 8–14, 15–21 e 22 até o fim do mês). Só as vendas conferidas contam. Pix integral: forma "pix" sem outra forma junto e em 1 parcela. Cartão no valor integral: cartão parcelado ou de crédito, sem recorrência.</p></div>';
+  if(ed) h += '<div class="bar" style="margin-top:12px"><button class="btn primary" type="submit">Salvar plano a partir de ' + esc(nomeMes(MES)) + '</button><span class="hint" id="com-msg">Os meses anteriores continuam com o plano que valia na época.</span></div>';
+  else h += '<p class="hint">Só quem tem a permissão “Cadastrar metas” altera o plano.</p>';
+  return h + '</form>';
+}
+async function salvarComissao(f){
+  const num_ = x => { const n = parseFloat(String(x).replace(",", ".")); return isNaN(n) ? null : n; };
+  const lst = x => String(x || "").split(";").map(t => t.trim()).filter(Boolean);
+  const faixas = [...f.querySelectorAll("#com-faixas tr")].map(tr => { const g = n => tr.querySelector('[name="' + n + '"]').value; const de = num_(g("de")), ate = num_(g("ate")), pc = num_(g("pct")); return de === null || pc === null ? null : {de: de / 100, ate: ate === null ? null : ate / 100, pct: pc / 100}; }).filter(Boolean).sort((a, b) => a.de - b.de);
+  const acel = [...f.querySelectorAll(".com-ac")].map(fs => { const g = n => { const e = fs.querySelector('[name="' + n + '"]'); return e ? e.value : ""; };
+    const a = {id: fs.dataset.id || undefined, nome: g("nome").trim(), descricao: g("descricao").trim(), tipo: fs.dataset.tipo};
+    if(a.tipo === "por_venda") Object.assign(a, {a_cada: Math.max(1, parseInt(g("a_cada"), 10) || 1), valor: num_(g("valor")) || 0, forma_inclui: lst(g("forma_inclui")), forma_exclui: lst(g("forma_exclui")), parcelas_max: parseInt(g("parcelas_max"), 10) || null});
+    else a.faixas = lst(g("faixas")).map(t => { const [w, v] = t.split("="); return {semanas: parseInt(w, 10), valor: num_(v)}; }).filter(x => x.semanas && x.valor !== null);
+    return a; });
+  const regras = {grupos: lst(f.querySelector('[name="grupos"]').value), semanas_divisor: Math.max(1, parseInt(f.querySelector('[name="semanas_divisor"]').value, 10) || 4)};
+  if(!faixas.length){ $("com-msg").textContent = "Cadastre pelo menos uma faixa."; return; }
+  const {error} = await sb.from("com_comissao_planos").upsert({vigente_desde: MES, faixas, aceleradores: acel, regras}, {onConflict: "vigente_desde"});
+  if(error){ $("com-msg").textContent = "Não salvou: " + error.message; return; }
+  PLANOS = null; await render(true); const m = $("com-msg"); if(m) m.textContent = "Plano salvo a partir de " + nomeMes(MES) + ".";
+}
+document.addEventListener("submit", e => { if(e.target.id === "f-com"){ e.preventDefault(); salvarComissao(e.target); } });
+document.addEventListener("click", e => {
+  const d = e.target.closest("[data-com-del]"); if(d){ d.closest("tr").remove(); return; }
+  const a = e.target.closest("[data-com-add]"); if(a){ const tb = $("com-faixas"); const tr = document.createElement("tr"); tr.innerHTML = '<td><input class="sel" name="de" type="number" step="0.01"></td><td><input class="sel" name="ate" type="number" step="0.01" placeholder="sem limite"></td><td><input class="sel" name="pct" type="number" step="0.01"></td><td><button class="chip" type="button" data-com-del="1">Tirar</button></td>'; tb.appendChild(tr); }
+});
+
+function telaLista(conferir){
   const vs = DADOS.vendas;
   const uni = k => [...new Set(vs.map(v => v[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const sel = (k, rot, vals) => '<select class="sel" data-f="' + k + '"><option value="">' + rot + ': todos</option>' + vals.map(v => '<option' + (st.f[k] === v ? " selected" : "") + '>' + esc(v) + '</option>').join("") + '</select>';
@@ -339,12 +452,12 @@ function telaLista(){
     + '<button class="chip" type="button" data-so="pendentes" aria-pressed="' + (st.so === "pendentes") + '">A conferir (' + pend.length + ')</button><button class="chip" type="button" data-so="conferidas" aria-pressed="' + (st.so === "conferidas") + '">Conferidas</button>'
     + '<span class="hint">' + l.length + ' vendas · ' + R$2(C.soma(l)) + '</span></div>';
   h += tabela([
-    ["Conferida", v => '<input type="checkbox" class="chk-conf" data-conf="' + esc(v.id) + '"' + (v.conferida ? " checked" : "") + (PODE_CONF ? "" : " disabled") + ' title="' + (v.conferida_no_portal ? "Conferida no CORA Wainer por " + esc(v.conferida_por || "") : "Caixinha da planilha") + '">' + (v.conferida_no_portal ? ' <span class="tag-portal">portal</span>' : '')],
+    ["Conferida", v => '<input type="checkbox" class="chk-conf" data-conf="' + esc(v.id) + '"' + (v.conferida ? " checked" : "") + (conferir && PODE_CONF ? "" : " disabled") + ' title="' + (v.conferida_no_portal ? "Conferida no CORA Wainer por " + esc(v.conferida_por || "") : "Caixinha da planilha") + '">' + (v.conferida_no_portal ? ' <span class="tag-portal">portal</span>' : '')],
     ["Data", v => fd(v.dia)], ["Aluno", v => '<b>' + esc(v.aluno || "") + '</b>' + (v.telefone ? '<div class="hint">' + esc(v.telefone) + '</div>' : '')],
     ["Produto", v => esc(v.grupo) + (v.curso && v.curso !== v.grupo ? '<div class="hint">' + esc(v.curso) + '</div>' : '')], ["Canal", v => esc(v.canal)], ["Consultora", v => esc(v.consultora || "—")],
     ["Valor", v => '<b>' + R$2(v.valor) + '</b>' + (v.parcelas ? '<div class="hint">' + esc(v.parcelas) + 'x' + (v.valor_parcela ? ' de ' + R$2(v.valor_parcela) : '') + '</div>' : ''), 1],
     ["Pagamento", v => esc(v.forma || v.canal_venda || "")], ["Origem", v => esc(v.origem || "")]], l.map(v => Object.assign({_attr: ' data-venda="' + esc(v.id) + '"', _cls: "lin"}, v)));
-  h += '<p class="nota">' + (PODE_CONF ? "Marque ou desmarque a conferência aqui: vale no CORA Wainer por cima da caixinha da planilha (aparece a etiqueta “portal”)." : "Só quem tem a permissão “Conferir vendas” pode marcar a conferência.") + ' Clique na linha para ver todos os dados da venda.</p>';
+  h += '<p class="nota">' + (!conferir ? "Para marcar a conferência, use Gestão comercial › Conferência das vendas." : PODE_CONF ? "Marque ou desmarque a conferência aqui: vale no CORA Wainer por cima da caixinha da planilha (aparece a etiqueta “portal”)." : "Só quem tem a permissão “Conferir vendas” pode marcar a conferência.") + ' Clique na linha para ver todos os dados da venda.</p>';
   return h;
 }
 
@@ -444,15 +557,15 @@ function fichaVenda(id, obj){
 }
 
 /* ---------- roteamento ---------- */
-const TELAS = {minhas: () => telaMinhas(), painel: () => "", resumo: telaResumo, semana: telaSemana, origem: telaOrigem, performance: telaPerformance, evolucao: telaEvolucao, lista: telaLista, metas: telaMetas, automacoes: telaAutomacoes};
+const TELAS = {minhas: () => telaMinhas(), comissao: () => telaComissao(), conferir: () => telaLista(true), painel: () => "", resumo: telaResumo, semana: telaSemana, origem: telaOrigem, performance: telaPerformance, evolucao: telaEvolucao, lista: telaLista, metas: telaMetas, automacoes: telaAutomacoes};
 let atual = null;
 async function render(recarregar){
   let id = location.hash.replace("#", "") || "painel"; if(!TELAS[id]) id = "painel";
-  if(id !== atual){ st.q = ""; st.f = {}; st.so = ""; }
+  if(id !== atual){ st.q = ""; st.f = {}; st.so = id === "conferir" ? "pendentes" : ""; }
   atual = id;
   // no Comercial, as telas ficam em duas páginas do menu: Painel de vendas e Vendas do mês (submenus no catálogo do portal.js)
   if(GESTAO.includes(id) && !PODE_GESTAO){ history.replaceState(null, "", "#resumo"); id = "resumo"; }
-  const pgId = id === "minhas" ? "comercial.consultoras" : id === "painel" ? "comercial.painel" : (P.paginaDoSub("vendas/#" + id) || "comercial.vendas"), pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
+  const pgId = id === "minhas" ? "comercial.consultoras" : id === "conferir" ? "comercial.conferencia" : id === "painel" ? "comercial.painel" : (P.paginaDoSub("vendas/#" + id) || "comercial.vendas"), pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
   const nav = DIR ? {base: "../", eu: EU, setor: "diretoria", pagina: "diretoria.vendas", sub: MENU.filter(([k]) => PODE_GESTAO || !GESTAO.includes(k)).map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === id}))}
     : {base: "../", eu: EU, setor: "comercial", pagina: pgId, sub: P.subsDe(pgId, "../", "vendas/#" + id).map(x => Object.assign(x, {href: x.href.replace(/^\.\.\/vendas\/(?=#)/, "")}))};
   if(!shellFeito){ P.shell(nav); shellFeito = true; } else P.shellAtualizar(nav);

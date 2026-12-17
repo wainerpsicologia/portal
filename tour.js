@@ -51,12 +51,12 @@ const PORTAL = [
 /* telas principais de cada setor: id da página no menu → o que ela faz */
 const TELAS = {
   comercial: [
-    ["comercial.consultoras", "Painel das consultoras", "Suas vendas do mês: quanto falta da meta, o que aguarda conferência, pagamento ou contrato, acesso dos alunos e negócios perto de vencer o prazo de posse. Só você vê o seu."],
+    ["comercial.consultoras", "Painel das consultoras", "Suas vendas do mês: quanto falta da meta, previsão da comissão, o que aguarda conferência, pagamento ou contrato, acesso dos alunos e prazo de posse. Só você vê o seu."],
     ["comercial.painel", "Painel de vendas", "O painel de vendas do mês, para acompanhar o resultado do dia a dia."],
     ["comercial.vendas", "Vendas do mês", "O acompanhamento da equipe: resumo do mês, vendas da semana, evolução, origem das vendas e a lista de todas as vendas."],
-    ["comercial.desempenho", "Desempenho das consultoras", "Só para a gestão: resultado e meta de cada consultora, leads por pessoa e conversão."],
-    ["comercial.bot_leads", "Bot · Leads", "Só para a gestão: o painel do dia e cada lead que o bot distribuiu."],
-    ["comercial.bot_config", "Bot · Configurações", "Só para a gestão: consultoras e folgas, quem atende cada produto, regras da fila e prazo de posse."],
+    ["comercial.bot_leads", "Leads", "Só para a gestão: o painel do dia, cada lead que o bot distribuiu e as campanhas exclusivas."],
+    ["comercial.metas", "Metas e comissão", "Só para a gestão: metas do mês, plano de comissão e aceleradores, com a previsão de cada consultora."],
+    ["comercial.equipe_bot", "Consultoras no bot", "Só para a gestão: online e offline, folgas e quem atende cada produto."],
     ["comercial.relatorios_listas", "Pesquisar e exportar", "Monte listas da base de dados do jeito que precisar e baixe em planilha.", [
       {sel: "#main .rl-sug, main .rl-sug", opc: 1, tempo: 2500, t: "Sugestões prontas", d: "Listas que a equipe mais usa, já montadas. Clique para abrir e mude o que quiser: filtros, colunas e ordem."},
       {sel: "#main .rl-fontes, main .rl-fontes", opc: 1, t: "Comece do zero", d: "Ou escolha a **base** (alunos, matrículas, títulos, pacientes…), filtre por qualquer coluna, escolha as colunas e **baixe em planilha**."},
