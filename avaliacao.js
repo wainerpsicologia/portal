@@ -284,7 +284,7 @@ document.addEventListener("change", async e => {
 function telaMinha(o){
   F.ctl = null; F.pdi = null;
   const el = o.el;
-  if(!o.itens.length){ el.innerHTML = '<div class="av-lock">Você ainda não tem avaliação de desempenho. Quando o Departamento Pessoal abrir um ciclo, ele aparece aqui e você recebe um aviso.</div>'; return; }
+  if(!o.itens.length){ el.innerHTML = '<div class="av-cab"><h1>Minha avaliação</h1><p>Avaliação de desempenho 180°: a sua autoavaliação, o resultado depois da devolutiva e o seu PDI.</p></div>' + (o.aviso || '') + '<div class="av-lock">Nenhum ciclo de avaliação aberto para você agora. Quando o Departamento Pessoal abrir o próximo, ele aparece aqui e você recebe um aviso.</div>'; return; }
   const it = o.itens.find(x => x.ciclo.id === o.sel) || o.itens[0], c = it.ciclo, p = it.pessoa, lib = !!p.liberado_em;
   o.sel = c.id;
   const ctl = o._ctl && o._ctl.ciclo.id === c.id ? o._ctl : (o._ctl = {ciclo: c, email: p.email, tipo: "auto", erros: null, d: rascunho(c, p.email, "auto", p.auto)});
@@ -315,7 +315,7 @@ function telaMinha(o){
 function telaLider(o){
   F.ctl = null; F.pdi = null;
   const el = o.el;
-  if(!o.itens.length){ el.innerHTML = '<div class="av-lock">Ninguém da sua equipe está num ciclo de avaliação aberto.</div>'; return; }
+  if(!o.itens.length){ el.innerHTML = '<div class="av-cab"><h1>Avaliar a equipe</h1><p>Avaliação de desempenho 180° de cada pessoa da sua equipe, com as mesmas perguntas da autoavaliação.</p></div>' + (o.aviso || '') + '<div class="av-lock">Nenhum ciclo de avaliação aberto para a sua equipe agora. Quando o Departamento Pessoal abrir o próximo, cada pessoa aparece aqui para você avaliar.</div>'; return; }
   const it = o.itens.find(x => x.ciclo.id === (o.sel && o.sel.ciclo)) || o.itens[0], c = it.ciclo, T = it.pessoas || [];
   const p = o.sel && o.sel.email ? T.find(x => x.email === o.sel.email) : null;
   const dn = T.filter(x => x.gest_enviado).length;

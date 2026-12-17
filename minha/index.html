@@ -87,8 +87,8 @@ dialog.mi-dlg::backdrop{background:rgba(4,20,30,.45)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612171830"></script>
-<script src="../avaliacao.js?v=202612171900"></script>
+<script src="../portal.js?v=202612171930"></script>
+<script src="../avaliacao.js?v=202612171930"></script>
 <script>
 "use strict";
 /* Minha área: Minhas tarefas, Meus feedbacks, Minha avaliação (desempenho 180°), Minha equipe e Avaliar a equipe (só para supervisores).
@@ -121,7 +121,7 @@ async function render(){
   if(r.aba === "feedbacks" && !S.info.feedbacks && /^[0-9a-f-]{36}$/.test(r.b)){ menu("minha.tarefas"); await telaTarefas(); abrirFeedback(r.b); return; }
   if(r.aba === "feedbacks" && S.info.feedbacks){ menu("minha.feedbacks"); await telaFeedbacks(); if(/^[0-9a-f-]{36}$/.test(r.b)) abrirFeedback(r.b); return; }
   if(r.aba === "avaliacao"){ menu("minha.avaliacao"); await telaAvaliacao(); return; }
-  if(r.aba === "avaliar" && S.info.av_equipe){ menu("minha.avaliar"); await telaAvaliar(r.b); return; }
+  if(r.aba === "avaliar" && (S.info.equipe || S.info.av_equipe)){ menu("minha.avaliar"); await telaAvaliar(r.b); return; }
   if(r.aba === "equipe" && S.info.equipe){ menu("minha.equipe"); if(r.b){ await telaPessoa(r.b); if(/^[0-9a-f-]{36}$/.test(r.c)) abrirFeedback(r.c); } else await telaEquipe(); return; }
   menu("minha.tarefas"); await telaTarefas();
 }
@@ -283,7 +283,7 @@ async function telaEquipe(){
   S.equipe = Array.isArray(data) ? data : [];
   const dias = d => d ? Math.floor((Date.now() - new Date(d + "T12:00")) / 864e5) : null;
   $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span><span>Minha equipe</span></nav>'
-    + '<div class="mi-top"><div><h1>Minha equipe</h1><p>Quem responde a você. Registre feedbacks, acompanhe a ciência e passe tarefas.</p></div>' + (S.info.av_equipe ? '<a class="btn primary" href="#avaliar">Avaliação de desempenho da equipe</a>' : '') + '</div>' + PRIV.replace("Só você e o seu supervisor veem esta área", "Os feedbacks de cada pessoa só são vistos por ela e por você")
+    + '<div class="mi-top"><div><h1>Minha equipe</h1><p>Quem responde a você. Registre feedbacks, acompanhe a ciência e passe tarefas.</p></div>' + '<a class="btn primary" href="#avaliar">Avaliação de desempenho da equipe</a>' + '</div>' + PRIV.replace("Só você e o seu supervisor veem esta área", "Os feedbacks de cada pessoa só são vistos por ela e por você")
     + (S.equipe.length ? '<div class="mi-eq">' + S.equipe.map(p => { const d = dias(p.ultimo_feedback);
         return '<a class="mi-p" href="#equipe/' + encodeURIComponent(p.email) + '">' + P.avatar(p, 46) + '<span style="min-width:0"><b>' + esc(p.nome || p.email) + '</b><small>' + esc([p.cargo, P.nomeSetor(p.setor)].filter(Boolean).join(" · ")) + '</small>'
           + '<span class="mi-m">' + (d == null ? '<span class="tag hoje">Sem feedback ainda</span>' : d > 60 ? '<span class="tag atr">Último feedback há ' + d + ' dias</span>' : '<span class="tag">Último feedback há ' + d + (d === 1 ? ' dia' : ' dias') + '</span>')
