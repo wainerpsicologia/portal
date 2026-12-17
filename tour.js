@@ -50,7 +50,11 @@ const PORTAL = [
 const TELAS = {
   comercial: [
     ["comercial.vendas", "Vendas do mês", "Resultado do mês por consultora, produto e site, com metas, evolução e a conferência das vendas."],
-    ["comercial.leads", "Controle do Bot", "A fila das consultoras: quem atende cada produto, regras, folgas e o registro de cada lead que entrou."]],
+    ["comercial.leads", "Controle do Bot", "A fila das consultoras: quem atende cada produto, regras, folgas e o registro de cada lead que entrou."],
+    ["comercial.relatorios_listas", "Pesquisar e exportar", "Monte listas da base de dados do jeito que precisar e baixe em planilha.", [
+      {sel: "#main .rl-sug, main .rl-sug", opc: 1, tempo: 2500, t: "Sugestões prontas", d: "Listas que a equipe mais usa, já montadas. Clique para abrir e mude o que quiser: filtros, colunas e ordem."},
+      {sel: "#main .rl-fontes, main .rl-fontes", opc: 1, t: "Comece do zero", d: "Ou escolha a **base** (alunos, matrículas, títulos, pacientes…), filtre por qualquer coluna, escolha as colunas e **baixe em planilha**."},
+      {sel: "#main .rl-salvos, main .rl-salvos", opc: 1, t: "Relatórios salvos", d: "Salve a lista que você montou para usar de novo: só para você, para o seu setor ou para a empresa toda."}]]],
   marketing: [
     ["marketing.painel", "Resultados", "Visão geral do mês: leads gerados para o Comercial e vendas que vieram do marketing."],
     ["marketing.anuncios", "Anúncios", "Meta Ads e Google Ads: investimento, resultados, saldo e alertas."],
@@ -69,7 +73,11 @@ const TELAS = {
       {pag: "cora/#ped-gravacoes", sel: ".pd-agbar", tempo: 6000, t: "Agenda de gravações", d: "A semana do estúdio. Presenciais em verde, remotas em roxo; choque de horário aparece em vermelho. Cada gravação marcada aqui vai sozinha para o **Google Agenda do estúdio**."},
       {pag: "cora/#ped-gravacoes", sel: ".pd-agbar .btn.primary", opc: 1, tempo: 3000, acao: "Abrir Marcar gravação", t: "Marcar uma gravação", d: "Escolha o projeto, o dia e o horário (Manhã, Tarde ou Integral). Dá para marcar vários dias de uma vez. Para mudar a data, use **Reagendar**: a antiga fica no histórico."}]],
     ["educacional.calendario", "Calendário", "Aulas, lives, avaliações e práticas de todas as turmas, dia a dia."],
-    ["educacional.acompanhamento", "Engajamento e certificação", "Engajamento no Moodle e quem já pode certificar."]],
+    ["educacional.acompanhamento", "Engajamento e certificação", "Engajamento no Moodle e quem já pode certificar."],
+    ["educacional.relatorios_listas", "Pesquisar e exportar", "Monte listas da base de dados do jeito que precisar e baixe em planilha.", [
+      {sel: "#main .rl-sug, main .rl-sug", opc: 1, tempo: 2500, t: "Sugestões prontas", d: "Listas que a equipe mais usa, já montadas. Clique para abrir e mude o que quiser: filtros, colunas e ordem."},
+      {sel: "#main .rl-fontes, main .rl-fontes", opc: 1, t: "Comece do zero", d: "Ou escolha a **base** (alunos, matrículas, títulos, pacientes…), filtre por qualquer coluna, escolha as colunas e **baixe em planilha**."},
+      {sel: "#main .rl-salvos, main .rl-salvos", opc: 1, t: "Relatórios salvos", d: "Salve a lista que você montou para usar de novo: só para você, para o seu setor ou para a empresa toda."}]]],
   clinica: [
     ["clinica.minha_agenda", "Meu dia", "Para o psicólogo: o dia, os próximos atendimentos e os avisos."],
     ["clinica.minha.agenda", "Minha agenda", "Suas sessões do dia e da semana, com os compromissos do Google."],
@@ -77,16 +85,28 @@ const TELAS = {
     ["clinica.minha.repasses", "Meus repasses", "O que você vai receber: atendido, pago, fechado e recebido."],
     ["clinica.agenda", "Agenda da clínica", "Todos os profissionais por dia e semana: marcar, remarcar, confirmar e registrar a sessão."],
     ["clinica.pacientes", "Pacientes", "Cadastro, valores por serviço, histórico de sessões e contas em aberto."],
-    ["clinica.financeiro", "Financeiro da clínica", "Resumo do mês, cobranças, faturamento pelo Omie e repasse dos psicólogos."]],
+    ["clinica.financeiro", "Financeiro da clínica", "Resumo do mês, cobranças, faturamento pelo Omie e repasse dos psicólogos."],
+    ["clinica.relatorios_listas", "Pesquisar e exportar", "Monte listas da base de dados do jeito que precisar e baixe em planilha.", [
+      {sel: "#main .rl-sug, main .rl-sug", opc: 1, tempo: 2500, t: "Sugestões prontas", d: "Listas que a equipe mais usa, já montadas. Clique para abrir e mude o que quiser: filtros, colunas e ordem."},
+      {sel: "#main .rl-fontes, main .rl-fontes", opc: 1, t: "Comece do zero", d: "Ou escolha a **base** (alunos, matrículas, títulos, pacientes…), filtre por qualquer coluna, escolha as colunas e **baixe em planilha**."},
+      {sel: "#main .rl-salvos, main .rl-salvos", opc: 1, t: "Relatórios salvos", d: "Salve a lista que você montou para usar de novo: só para você, para o seu setor ou para a empresa toda."}]]],
   financeiro: [
     ["financeiro.caixa", "Caixa Wainer", "Saldos dos bancos, contas a pagar, previsão e fechamento do mês pelo Omie."],
     ["financeiro.receber", "Contas a Receber", "Cobrança dos alunos: fila, régua de mensagens, acordos e trancamentos."],
-    ["financeiro.titulos", "Títulos a receber", "Tudo o que está em aberto, do CORA e do Omie, por origem e por mês."]],
+    ["financeiro.titulos", "Títulos a receber", "Tudo o que está em aberto, do CORA e do Omie, por origem e por mês."],
+    ["financeiro.relatorios_listas", "Pesquisar e exportar", "Monte listas da base de dados do jeito que precisar e baixe em planilha.", [
+      {sel: "#main .rl-sug, main .rl-sug", opc: 1, tempo: 2500, t: "Sugestões prontas", d: "Listas que a equipe mais usa, já montadas. Clique para abrir e mude o que quiser: filtros, colunas e ordem."},
+      {sel: "#main .rl-fontes, main .rl-fontes", opc: 1, t: "Comece do zero", d: "Ou escolha a **base** (alunos, matrículas, títulos, pacientes…), filtre por qualquer coluna, escolha as colunas e **baixe em planilha**."},
+      {sel: "#main .rl-salvos, main .rl-salvos", opc: 1, t: "Relatórios salvos", d: "Salve a lista que você montou para usar de novo: só para você, para o seu setor ou para a empresa toda."}]]],
   diretoria: [
     ["diretoria.painel", "Painel da Diretoria", "Os principais números de vendas e do educacional em gráficos."],
     ["diretoria.vendas", "Vendas do mês", "O painel de vendas do Comercial, completo."],
     ["diretoria.academico", "Painel Acadêmico", "O painel do Educacional: turmas, ativos e movimentações."],
-    ["diretoria.score", "Score e níveis", "O manual completo de como o Score Wainer (0 a 1000) e o nível da jornada (1 a 6) de cada aluno são calculados."]],
+    ["diretoria.score", "Score e níveis", "O manual completo de como o Score Wainer (0 a 1000) e o nível da jornada (1 a 6) de cada aluno são calculados."],
+    ["diretoria.relatorios_listas", "Pesquisar e exportar", "Monte listas da base de dados do jeito que precisar e baixe em planilha.", [
+      {sel: "#main .rl-sug, main .rl-sug", opc: 1, tempo: 2500, t: "Sugestões prontas", d: "Listas que a equipe mais usa, já montadas. Clique para abrir e mude o que quiser: filtros, colunas e ordem."},
+      {sel: "#main .rl-fontes, main .rl-fontes", opc: 1, t: "Comece do zero", d: "Ou escolha a **base** (alunos, matrículas, títulos, pacientes…), filtre por qualquer coluna, escolha as colunas e **baixe em planilha**."},
+      {sel: "#main .rl-salvos, main .rl-salvos", opc: 1, t: "Relatórios salvos", d: "Salve a lista que você montou para usar de novo: só para você, para o seu setor ou para a empresa toda."}]]],
   integracoes: [
     ["integracoes.mapa", "Mapa de integrações", "Os sistemas ligados ao n8n, os fluxos e os erros e pendências das automações."],
     ["integracoes.mapeamento", "Mapeamento do CORA", "Como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie e demais sistemas."],
