@@ -8,8 +8,12 @@ const REL_MOT = {
   financeiro: ["Parcelas em atraso", "var(--v-roxo)"], acesso_fim: ["Acesso terminando", "var(--v-azul)"], certificar: ["Pronto para certificar", "var(--ok)"]
 };
 const REL_NIVEL = {urgente: ["Urgente", "var(--critico)"], alta: ["Alta", "var(--atencao)"], media: ["Média", "var(--marca)"]};
-const REL_CANAIS = ["WhatsApp", "Ligação", "E-mail", "Presencial", "Outro"];
-const REL_RES = ["Conversou", "Não atendeu", "Deixou recado", "Resolvido", "Pediu para não ser contatado"];
+/* mesmos campos e valores da aba COMUNICACOES_ALUNOS do CORA (o fluxo do n8n "PORTAL · Contatos com alunos ⇄ CORA" copia nos dois sentidos) */
+const REL_CANAIS = ["WhatsApp", "Ligação", "E-mail", "Presencial"];
+const REL_MOTIVO_CONTATO = ["Baixo engajamento", "Muitos dias sem acessar o Moodle", "Nunca acessou o Moodle", "Documentação pendente", "Parcelas em atraso", "Acesso terminando", "Pronto para certificar", "Outro"];
+const REL_MOTIVO_DE = {nunca_acessou: "Nunca acessou o Moodle", risco: "Muitos dias sem acessar o Moodle", atencao: "Baixo engajamento", doc_ajuste: "Documentação pendente", doc_pendente: "Documentação pendente", financeiro: "Parcelas em atraso", acesso_fim: "Acesso terminando", certificar: "Pronto para certificar"};
+const REL_MOTIVO_ALUNO = ["Não respondeu ao contato", "Falta de tempo / rotina", "Questões de saúde ou pessoais", "Questões financeiras", "Dificuldade com o Moodle ou o acesso", "Dificuldade com o conteúdo", "Outro"];
+const REL_RES = ["Sem retorno do aluno", "Vai retomar os estudos", "Acesso resolvido", "Vai pedir trancamento ou cancelamento", "Pediu para não ser contatado"];
 const REL_DIAS = 7; // quem foi contatado há menos de 7 dias sai da fila (volta na data de retorno)
 const REL = {mais: 60};
 
@@ -45,6 +49,13 @@ function relCss(){
 .rel-ac .reg{background:var(--marca);border-color:var(--marca);color:#fff}
 .rel-ac .off{opacity:.45;pointer-events:none}
 .rel-mais{display:flex;justify-content:center;margin:14px 0}
+.rel-bar{display:grid;grid-template-columns:minmax(200px,2fr) repeat(3,minmax(150px,1fr));gap:8px;margin:0 0 8px}
+.rel-bar input[type=search],.rel-bar select{width:100%;box-sizing:border-box;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;min-width:0}
+.rel-bar2{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 10px}
+.rel-wp{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);font-weight:600}.rel-wp svg{width:14px;height:14px}.rel-wp a{color:var(--marca);font-weight:700}
+.rel-csv{margin-left:auto;display:inline-flex!important;align-items:center;gap:6px;width:auto!important;height:auto!important;flex-direction:row!important}
+.rel-csv svg{width:16px!important;height:16px!important;flex:none}
+@media (max-width:800px){ .rel-bar{grid-template-columns:1fr 1fr} .rel-bar input[type=search]{grid-column:1/-1} .rel-csv{margin-left:0} }
 .rel-chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
 .rel-f{display:flex;flex-direction:column;gap:12px}
 .rel-f label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted)}
@@ -53,6 +64,8 @@ function relCss(){
 .rel-f .ops{display:flex;flex-wrap:wrap;gap:6px}
 .rel-f .ops label{flex-direction:row;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:999px;padding:5px 10px;color:var(--ink);cursor:pointer}
 .rel-f .ops label:has(input:checked){border-color:var(--marca);background:var(--marca-suave)}
+.tag-cora{display:inline-block;margin-left:4px;font-size:11px;font-weight:800;border-radius:999px;padding:0 7px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.tag-cora.ok{background:var(--ok-suave);color:var(--ok);border-color:transparent}.tag-cora.erro{background:var(--critico-suave);color:var(--critico-texto);border-color:transparent}
 .rel-hist{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
 .rel-hist div{background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:13px}
 .rel-hist small{display:block;color:var(--muted);font-weight:700}
@@ -96,10 +109,11 @@ async function telaRelacionamento(m){
       {n: "Urgentes", v: base.filter(a => a.nivel === "urgente").length, filtro: "urgente", tom: "mau"},
       {n: "Retornos para hoje", v: retornos.length, filtro: "retorno", tom: retornos.length ? "atencao" : ""}])
     + '<div class="rel-mots" role="group" aria-label="Motivo">' + Object.entries(REL_MOT).map(([k, [n, c]]) => '<button type="button" data-filtro="' + k + '" aria-pressed="' + (filtro === k) + '"><i style="background:' + c + '"></i>' + esc(n) + ' <b>' + num(cnt(k)) + '</b></button>').join("") + '</div>'
-    + '<div class="bar"><input type="search" id="q" placeholder="Buscar aluno, e-mail ou turma" value="' + esc(st.q) + '">' + selecao("curso", "Curso", cursos, f.curso) + selecao("turma", "Turma", turmas, f.turma)
-    + '<select class="sel" data-f="ordem"><option value=""' + (f.ordem ? '' : ' selected') + '>Ordem: prioridade</option><option value="nome"' + (f.ordem === "nome" ? ' selected' : '') + '>Ordem: nome</option></select>'
-    + '<label class="rel-chk"><input type="checkbox" id="rel-cont"' + (f.contatados ? ' checked' : '') + '> Mostrar quem já foi contatado</label>'
-    + '<button class="btn sm" type="button" id="rel-csv">' + P.icon("baixar") + ' Baixar lista</button></div>'
+    + '<div class="rel-bar"><input type="search" id="q" placeholder="Buscar aluno, e-mail ou turma" value="' + esc(st.q) + '">' + selecao("curso", "Curso", cursos, f.curso) + selecao("turma", "Turma", turmas, f.turma)
+    + '<select class="sel" data-f="ordem"><option value=""' + (f.ordem ? '' : ' selected') + '>Ordem: prioridade</option><option value="nome"' + (f.ordem === "nome" ? ' selected' : '') + '>Ordem: nome</option></select></div>'
+    + '<div class="rel-bar2"><label class="rel-chk"><input type="checkbox" id="rel-cont"' + (f.contatados ? ' checked' : '') + '> Mostrar também quem já foi contatado</label>'
+    + '<span class="rel-wp">' + P.icon("activity") + 'O Wainer Play fica fora desta lista: renovações em <a href="#wp-assinantes">Wainer Play › Assinantes</a></span>'
+    + '<button class="btn sm rel-csv" type="button" id="rel-csv">' + P.icon("baixar") + '<span>Baixar lista</span></button></div>'
     + '<p class="hint" style="margin:-4px 0 12px">' + num(lista.length) + ' aluno(s) · os mais urgentes primeiro. Quem foi contatado sai da fila por ' + REL_DIAS + ' dias ou até a data de retorno marcada.</p>'
     + (lista.length ? '<div class="rel-lista">' + lista.slice(0, REL.mais).map(relCartao).join("") + '</div>' + (lista.length > REL.mais ? '<div class="rel-mais"><button class="btn" type="button" id="rel-mais">Mostrar mais ' + Math.min(60, lista.length - REL.mais) + ' de ' + num(lista.length - REL.mais) + '</button></div>' : '')
       : '<div class="empty">Ninguém para chamar com esses filtros. 🎉</div>')
@@ -124,34 +138,44 @@ function relCartao(a){
     + '<a class="' + (tel ? '' : 'off') + '" href="' + (tel ? 'tel:+' + tel : '#') + '">' + P.icon("activity") + 'Ligar</a>'
     + '<a class="' + (a.email ? '' : 'off') + '" href="' + (a.email ? 'mailto:' + esc(a.email) : '#') + '">' + P.icon("mail") + 'E-mail</a>'
     + '<button type="button" class="reg" data-rel-reg="' + esc(a.id) + '">' + P.icon("check") + 'Registrar contato</button></div>'
-    + (u ? '<div class="ult' + (ret ? ' ret' : '') + '">Último contato: ' + esc(new Date(u.em).toLocaleDateString("pt-BR")) + ' · ' + esc(u.canal) + ' · ' + esc(u.resultado) + ' · por ' + esc(String(u.por || "").split("@")[0].replace(/\./g, " ")) + (u.observacao ? ' · “' + esc(u.observacao.slice(0, 140)) + '”' : '') + (u.retorno ? ' · retorno ' + (ret ? '<b>para hoje</b>' : 'em ' + esc(new Date(u.retorno + "T12:00").toLocaleDateString("pt-BR"))) : '') + '</div>' : '')
+    + (u ? '<div class="ult' + (ret ? ' ret' : '') + '">Último contato: ' + esc(new Date(u.em).toLocaleDateString("pt-BR")) + ' · ' + esc(u.canal || "") + (u.motivo_contato ? ' · ' + esc(u.motivo_contato) : '') + (u.resultado ? ' · <b>' + esc(u.resultado) + '</b>' : '') + (u.motivo_aluno ? ' · ' + esc(u.motivo_aluno) : '') + ' · por ' + esc(String(u.por || "").split("@")[0].replace(/\./g, " ")) + (u.origem === "cora" ? ' <span class="tag-cora">no app CORA</span>' : '') + (u.observacao ? ' · “' + esc(u.observacao.slice(0, 140)) + '”' : '') + (u.retorno ? ' · próximo contato ' + (ret ? '<b>hoje</b>' : 'em ' + esc(new Date(u.retorno + "T12:00").toLocaleDateString("pt-BR"))) : '') + '</div>' : '')
     + '</article>';
 }
 async function relRegistrar(id){
   const a = (D.rel || []).find(x => x.id === id); if(!a) return;
   const {data: hist} = await sb.from("rel_contatos").select("*").eq("IDAluno", id).order("em", {ascending: false}).limit(20);
   const tipos = [...new Set(a.motivos.map(x => x.tipo))];
+  const mats = [...new Set(a.motivos.map(x => x.mat).filter(Boolean).concat(a.mats || []))];
+  const turmaDaMat = m => { const x = a.motivos.find(y => y.mat === m); return x && x.turma ? turmaNome(x.turma) : ""; };
+  const motPadrao = REL_MOTIVO_DE[tipos[0]] || "Baixo engajamento";
+  const op = (l, sel) => l.map(v => '<option' + (v === sel ? ' selected' : '') + '>' + esc(v) + '</option>').join("");
+  const sync = h => h.origem === "cora" ? '<span class="tag-cora">no app CORA</span>' : h.cora_status === "Enviado" ? '<span class="tag-cora ok">copiado no CORA</span>' : h.cora_status === "Falhou" ? '<span class="tag-cora erro" title="' + esc(h.cora_erro || "") + '">não foi para o CORA</span>' : h.cora_status ? '<span class="tag-cora">' + esc(h.cora_status) + '</span>' : '<span class="tag-cora">indo para o CORA…</span>';
   $("dlg").innerHTML = '<form class="dlg rel-f" id="rel-f"><h2>Registrar contato · ' + esc(a.nome || id) + '</h2>'
-    + '<label>Por onde<span class="ops">' + REL_CANAIS.map((c, i) => '<label><input type="radio" name="canal" value="' + c + '"' + (i === 0 ? ' checked' : '') + '>' + c + '</label>').join("") + '</span></label>'
-    + '<label>Como foi<span class="ops">' + REL_RES.map((c, i) => '<label><input type="radio" name="resultado" value="' + c + '"' + (i === 0 ? ' checked' : '') + '>' + c + '</label>').join("") + '</span></label>'
-    + '<label>Assuntos tratados<span class="ops">' + tipos.map(t => '<label><input type="checkbox" name="mot" value="' + t + '" checked>' + esc((REL_MOT[t] || [t])[0]) + '</label>').join("") + '</span></label>'
-    + '<label>O que foi combinado<textarea name="obs" rows="3" placeholder="Ex.: vai acessar o Moodle hoje à noite; pediu o link da aula gravada"></textarea></label>'
-    + '<div class="g2"><label>Retornar em (opcional)<input type="date" name="retorno" min="' + relIso() + '"></label></div>'
-    + ((hist || []).length ? '<div><b class="hint">Contatos anteriores</b><div class="rel-hist">' + hist.map(h => '<div><small>' + esc(new Date(h.em).toLocaleString("pt-BR", {dateStyle: "short", timeStyle: "short"})) + ' · ' + esc(h.canal) + ' · ' + esc(h.resultado) + ' · ' + esc(String(h.por).split("@")[0]) + '</small>' + esc(h.observacao || "") + '</div>').join("") + '</div></div>' : '')
+    + '<p class="hint" style="margin:-6px 0 0">O contato fica salvo aqui e vai sozinho para o CORA (aba de comunicações com o aluno) em até 5 minutos.</p>'
+    + '<div class="g2"><label>Matrícula<select name="mat" required>' + mats.map(m => '<option value="' + esc(m) + '">' + esc(m) + (turmaDaMat(m) ? ' · ' + esc(turmaDaMat(m)) : '') + '</option>').join("") + '</select></label>'
+    + '<label>Data do contato<input type="date" name="data" value="' + relIso() + '" max="' + relIso() + '" required></label></div>'
+    + '<label>Canal<span class="ops">' + REL_CANAIS.map((c, i) => '<label><input type="radio" name="canal" value="' + c + '"' + (i === 0 ? ' checked' : '') + '>' + c + '</label>').join("") + '</span></label>'
+    + '<div class="g2"><label>Motivo do contato<select name="motc">' + op(REL_MOTIVO_CONTATO, motPadrao) + '</select></label>'
+    + '<label>O que o aluno disse<select name="mota"><option value="">—</option>' + op(REL_MOTIVO_ALUNO) + '</select></label></div>'
+    + '<label>Resultado<select name="resultado"><option value="">—</option>' + op(REL_RES) + '</select></label>'
+    + '<label>Observações<textarea name="obs" rows="3" placeholder="Ex.: vai acessar o Moodle hoje à noite; pediu o link da aula gravada"></textarea></label>'
+    + '<div class="g2"><label>Próximo contato (opcional)<input type="date" name="retorno" min="' + relIso() + '"></label></div>'
+    + ((hist || []).length ? '<div><b class="hint">Contatos anteriores</b><div class="rel-hist">' + hist.map(h => '<div><small>' + esc(new Date(h.em).toLocaleString("pt-BR", {dateStyle: "short", timeStyle: "short"})) + ' · ' + esc(h.canal || "") + (h.motivo_contato ? ' · ' + esc(h.motivo_contato) : '') + (h.resultado ? ' · ' + esc(h.resultado) : '') + ' · ' + esc(String(h.por).split("@")[0]) + ' ' + sync(h) + '</small>' + esc([h.motivo_aluno, h.observacao].filter(Boolean).join(" · ")) + '</div>').join("") + '</div></div>' : '')
     + '<div class="hint" id="rel-msg"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" data-fechar="1">Cancelar</button><button class="btn primary" type="submit">Salvar contato</button></div></form>';
   $("dlg").showModal();
   $("rel-f").onsubmit = async e => {
     e.preventDefault(); const F = e.target.elements, b = e.target.querySelector("[type=submit]"); b.disabled = true;
-    const reg = {IDAluno: id, canal: F.canal.value, resultado: F.resultado.value, motivos: [...e.target.querySelectorAll('[name=mot]:checked')].map(x => x.value), observacao: F.obs.value.trim() || null, retorno: F.retorno.value || null, por: String(EU.email || "").toLowerCase()};
+    const reg = {IDAluno: id, id_matricula: F.mat.value || null, data_contato: F.data.value, canal: F.canal.value, motivo_contato: F.motc.value, motivo_aluno: F.mota.value || null,
+      resultado: F.resultado.value || null, motivos: tipos, observacao: F.obs.value.trim() || null, retorno: F.retorno.value || null, por: String(EU.email || "").toLowerCase()};
     const {error} = await sb.from("rel_contatos").insert(reg);
     if(error){ b.disabled = false; $("rel-msg").textContent = "Não salvou: " + error.message; return; }
-    a.ultimo = {em: new Date().toISOString(), por: reg.por, canal: reg.canal, resultado: reg.resultado, observacao: reg.observacao, retorno: reg.retorno};
+    a.ultimo = {em: new Date().toISOString(), por: reg.por, canal: reg.canal, resultado: reg.resultado, observacao: reg.observacao, retorno: reg.retorno, motivo_contato: reg.motivo_contato, motivo_aluno: reg.motivo_aluno, origem: "portal"};
     $("dlg").close(); render(true);
   };
 }
 function relCsv(l){
   const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-  const linhas = [["Aluno", "Prioridade", "Telefone", "E-mail", "Turmas", "Motivos", "Último contato", "Resultado", "Retorno"]].concat(l.map(a => [a.nome, (REL_NIVEL[a.nivel] || [""])[0], relTelFmt(a.tel || a.tel2), a.email, (a.turmas || []).map(turmaNome).join(" | "), a.motivos.map(x => (REL_MOT[x.tipo] || [x.tipo])[0] + ": " + x.texto).join(" | "), a.ultimo ? new Date(a.ultimo.em).toLocaleDateString("pt-BR") : "", a.ultimo ? a.ultimo.resultado : "", a.ultimo && a.ultimo.retorno ? a.ultimo.retorno : ""]));
+  const linhas = [["Aluno", "Prioridade", "Telefone", "E-mail", "Turmas", "Motivos", "Último contato", "Resultado", "Próximo contato"]].concat(l.map(a => [a.nome, (REL_NIVEL[a.nivel] || [""])[0], relTelFmt(a.tel || a.tel2), a.email, (a.turmas || []).map(turmaNome).join(" | "), a.motivos.map(x => (REL_MOT[x.tipo] || [x.tipo])[0] + ": " + x.texto).join(" | "), a.ultimo ? new Date(a.ultimo.em).toLocaleDateString("pt-BR") : "", a.ultimo ? a.ultimo.resultado : "", a.ultimo && a.ultimo.retorno ? a.ultimo.retorno : ""]));
   const b = new Blob(["\ufeff" + linhas.map(r => r.map(q).join(";")).join("\r\n")], {type: "text/csv;charset=utf-8"});
   const x = document.createElement("a"); x.href = URL.createObjectURL(b); x.download = "Quem chamar " + relIso() + ".csv"; document.body.appendChild(x); x.click(); x.remove();
 }
