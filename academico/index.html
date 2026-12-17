@@ -241,6 +241,12 @@ body.com-shell > .shell > .conteudo > header.top{display:block}
 .com-shell .head h1{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .com-shell .head p{font-family:var(--serif,Georgia,serif);font-weight:400;font-size:15px}
 @media (max-width:640px){.acad-barra{padding-top:12px}.acad-dados{width:100%;margin-left:0;justify-content:space-between}}
+tr.lin-aluno{cursor:pointer}tr.lin-aluno:hover td{background:var(--surface-2,rgba(0,0,0,.03))}tr.lin-aluno:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+dialog.dlg-aluno{border:1px solid var(--line);border-radius:20px;padding:0;background:var(--surface);color:var(--ink);width:min(560px,94vw);max-height:90vh}
+dialog.dlg-aluno::backdrop{background:rgba(4,20,30,.45)}
+.da-c{padding:22px;overflow:auto;max-height:90vh;box-sizing:border-box}.da-h{display:flex;gap:10px;align-items:flex-start}.da-h h2{margin:0;font-size:20px}
+.da-h button{margin-left:auto;border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:var(--muted)}
+.da-c dl{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:6px 14px;margin:14px 0 0;font-size:14px}.da-c dt{color:var(--muted);font-weight:700}.da-c dd{margin:0}
 </style>
 <link rel="stylesheet" href="../cores.css?v=202612171130">
 <link rel="stylesheet" href="../movel.css?v=202612171130">
@@ -822,8 +828,9 @@ function vTurma(id){
   list = list.slice().sort((a,b) => { const A = a[k], B = b[k]; if(A == null && B == null) return 0; if(A == null) return 1; if(B == null) return -1; return (typeof A === "number" || A instanceof Date ? A-B : String(A).localeCompare(String(B),"pt-BR"))*dir; });
   const th = (key,lbl,cls) => '<th class="sort'+(cls?' '+cls:'')+'" data-sort="'+esc(key)+'">'+esc(lbl)+(ui.rosterSort===key?(ui.rosterDir>0?' ↑':' ↓'):'')+'</th>';
   h += '<section class="panel mt" id="alunos-turma"><h2>Alunos</h2><div class="filters" style="margin:8px 0 12px"><select id="f-rsit" aria-label="Situação"><option value="">Todas as situações</option>'+sits.map(s => '<option'+(s===ui.rosterSit?' selected':'')+'>'+s+'</option>').join("")+'</select><input id="f-rq" type="search" placeholder="Buscar aluno" value="'+esc(ui.rosterQ)+'"></div>';
+  ROSTER = list;
   h += list.length ? '<div class="tbl-wrap"><table><thead><tr>'+th("Aluno","Aluno")+th("Situação da matrícula","Matrícula")+th("Data de entrada","Entrada")+th("Data de saída","Saída")+th("Conclusão no Moodle (%)","Conclusão")+th("Dias sem acesso","Sem acesso","num")+th("Status do engajamento","Engajamento")+'</tr></thead><tbody>'+list.map(x =>
-    '<tr><td><b>'+esc(x["Aluno"])+'</b><div class="small muted">'+esc(x["Matrícula"])+(x["E-mail"]?' · '+esc(x["E-mail"]):'')+'</div></td><td>'+chipMat(x["Situação da matrícula"])+'</td><td>'+esc(fmtD(x["Data de entrada"]))+'</td><td>'+esc(fmtD(x["Data de saída"]))+'</td><td>'+(x["Conclusão no Moodle (%)"]==null?'<span class="small muted">—</span>':'<div class="mini"><div class="prog" style="height:8px"><div style="width:'+Math.min(100,x["Conclusão no Moodle (%)"])+'%"></div></div></div><div class="small" style="font-weight:700">'+x["Conclusão no Moodle (%)"]+'%</div>')+'</td><td class="num">'+(x["Dias sem acesso"]==null?'—':int(x["Dias sem acesso"])+' d')+'</td><td>'+chipEng(x["Status do engajamento"])+'</td></tr>').join("")+'</tbody></table></div>' : '<div class="empty">Nenhum aluno com esses filtros.</div>';
+    '<tr class="lin-aluno" data-aluno-row="'+esc(x["Matrícula"])+'" tabindex="0" title="Abrir os detalhes do aluno"><td><b>'+esc(x["Aluno"])+'</b><div class="small muted">'+esc(x["Matrícula"])+(x["E-mail"]?' · '+esc(x["E-mail"]):'')+'</div></td><td>'+chipMat(x["Situação da matrícula"])+'</td><td>'+esc(fmtD(x["Data de entrada"]))+'</td><td>'+esc(fmtD(x["Data de saída"]))+'</td><td>'+(x["Conclusão no Moodle (%)"]==null?'<span class="small muted">—</span>':'<div class="mini"><div class="prog" style="height:8px"><div style="width:'+Math.min(100,x["Conclusão no Moodle (%)"])+'%"></div></div></div><div class="small" style="font-weight:700">'+x["Conclusão no Moodle (%)"]+'%</div>')+'</td><td class="num">'+(x["Dias sem acesso"]==null?'—':int(x["Dias sem acesso"])+' d')+'</td><td>'+chipEng(x["Status do engajamento"])+'</td></tr>').join("")+'</tbody></table></div>' : '<div class="empty">Nenhum aluno com esses filtros.</div>';
   return h + '</section>';
 }
 const chipMat = s => '<span class="chip '+({"Ativa":"ok","Trancada":"warn","Cancelada":"bad","Transferida":"info"}[s]||"")+'">'+esc(s||"—")+'</span>';
@@ -1192,7 +1199,24 @@ main.addEventListener("input", e => {
   if(id === "f-q"){ ui.q = v; clearTimeout(qT); qT = setTimeout(render, 200); }
   if(id === "f-rq"){ ui.rosterQ = v; clearTimeout(qT); qT = setTimeout(render, 200); }
 });
+var ROSTER = [];
+/* detalhes do aluno: quem tem a tela Alunos abre a ficha completa do CORA Wainer; os outros veem um resumo aqui */
+function abrirAluno(mat){
+  const x = ROSTER.find(r => String(r["Matrícula"]) === String(mat)); if(!x) return;
+  const id = x._m && x._m.IDAluno, perms = (window.EU_ACAD && EU_ACAD.permissoes) || [];
+  if(id && window.Portal && Portal.tem(perms, "educacional.alunos")){ location.href = "../cora/#aluno/" + encodeURIComponent(id); return; }
+  let d = document.getElementById("dlg-aluno");
+  if(!d){ d = document.createElement("dialog"); d.id = "dlg-aluno"; d.className = "dlg-aluno"; document.body.appendChild(d); d.addEventListener("click", ev => { if(ev.target === d || ev.target.closest("[data-fecha]")) d.close(); }); }
+  const campos = ["Matrícula","Curso","Turma","Situação da matrícula","Data de entrada","Data de saída","Fim do acesso","E-mail","Telefone","Cidade","UF","Conclusão no Moodle (%)","Último acesso ao Moodle","Dias sem acesso","Status do engajamento","Situação da documentação"];
+  const val = k => { const v = x[k]; if(v == null || v === "") return null; if(v instanceof Date) return fmtD(v); if(k === "Conclusão no Moodle (%)") return v + "%"; if(k === "Dias sem acesso") return v + " dias"; return String(v); };
+  d.innerHTML = '<div class="da-c"><div class="da-h"><h2>'+esc(x["Aluno"])+'</h2><button type="button" data-fecha aria-label="Fechar">×</button></div><dl>'
+    + campos.map(k => [k, val(k)]).filter(([, v]) => v).map(([k, v]) => '<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join("") + '</dl>'
+    + '<p class="small muted" style="margin:12px 0 0">A ficha completa (score, todas as matrículas e financeiro) fica em Educacional › Alunos, para quem tem essa tela liberada.</p></div>';
+  d.showModal();
+}
+main.addEventListener("keydown", e => { if(e.key === "Enter"){ const r = e.target.closest("[data-aluno-row]"); if(r) abrirAluno(r.dataset.alunoRow); } });
 main.addEventListener("click", e => {
+  const ar = e.target.closest("[data-aluno-row]"); if(ar){ abrirAluno(ar.dataset.alunoRow); return; }
   const lt = e.target.closest("[data-ltipo]"); if(lt){ ui.listTipo = lt.dataset.ltipo; render(); return; }
   const cb = e.target.closest("[data-cat]"); if(cb){ ui.cat = cb.dataset.cat; ui.curso = ""; render(); return; }
   const go = e.target.closest("[data-go]"); if(go){ location.hash = go.dataset.go; return; }
@@ -1227,7 +1251,7 @@ render();
   const {data:pode, error:ePode} = await sb.rpc("portal_tem", {p: "educacional.academico"});
   if(ePode || pode !== true){ mcpState = "denied"; render(); return; }
   mcpState = "ok";
-  try{ const eu = await Portal.eu(); const dir = new URLSearchParams(location.search).get("de") === "diretoria";
+  try{ const eu = await Portal.eu(); window.EU_ACAD = eu; const dir = new URLSearchParams(location.search).get("de") === "diretoria";
     // mesmo cabeçalho das outras páginas: caminho (Início › setor › página) com a situação dos dados e o Atualizar à direita
     const barra = document.createElement("div"); barra.className = "acad-barra";
     barra.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#' + (dir ? "diretoria" : "educacional") + '">' + (dir ? "Diretoria" : "Educacional") + '</a><span>›</span><span>Painel Acadêmico</span></nav><div class="acad-dados"></div>';
