@@ -49,7 +49,7 @@ begin
     'chamados/#' || v_id
   from portal_usuarios u left join portal_grupos g on g.id = u.grupo
   where u.ativo is not false and lower(u.email) <> v_eu
-    and case when v_area = 'dp' then lower(u.email) in (select email from dp_membros)
+    and case when v_area = 'dp' then lower(u.email) in (select email from dp_membros where recebe_chamados)
              else (coalesce(g.permissoes,'{}') || coalesce(u.permissoes_extras,'{}')) && array['*','integracoes','integracoes.chamados'] end;
   return v_id;
 end $$;
@@ -124,3 +124,8 @@ end $$;
 
 revoke execute on function chamado_gerente(text), chamado_pode_ver(text, text), chamado_areas(), chamado_abrir(text, text, text, text, text) from anon, public;
 grant execute on function chamado_gerente(text), chamado_pode_ver(text, text), chamado_areas(), chamado_abrir(text, text, text, text, text) to authenticated;
+
+-- 17/12/2026: o aviso de chamado novo para o DP vai só para quem está marcado em dp_membros.recebe_chamados (a Maria Vitória).
+-- Patrick e a Diretoria continuam vendo e respondendo, só não recebem o aviso. (chamado_abrir foi refeito com esse filtro.)
+alter table dp_membros add column if not exists recebe_chamados boolean not null default false;
+update dp_membros set recebe_chamados = (email = 'maria.dias@wainerpsicologia.com.br');
