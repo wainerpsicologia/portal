@@ -478,7 +478,7 @@ function navSetorHtml(o){
   let minhaSub = '';
   if(o.setor === "minha"){ // Minha área: itens da própria pessoa, logo abaixo do link
     const mi = o.minha || {}, item = (k, ic, nome) => '<a href="' + base + 'minha/#' + k + '"' + (o.pagina === "minha." + k ? ' aria-current="page"' : '') + '>' + icon(ic) + esc(nome) + '</a>';
-    minhaSub = '<div class="sub">' + item("tarefas", "check", "Minhas tarefas") + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.feedbacks || mi.avaliacao ? item("avaliacao", "award", "Minha avaliação") : '') + (mi.equipe ? item("equipe", "users", "Minha equipe") : '') + (mi.equipe || mi.av_equipe ? item("avaliar", "target", "Avaliar a equipe") : '') + '</div>';
+    minhaSub = '<div class="sub">' + item("tarefas", "check", "Minhas tarefas") + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.feedbacks || mi.avaliacao ? item("avaliacao", "award", "Minha avaliação") : '') + (mi.equipe ? item("equipe", "users", "Minha equipe") : '') + (mi.equipe || mi.av_equipe || mi.av_teste ? item("avaliar", "target", "Avaliar a equipe") : '') + '</div>';
   }
   const fixos = '<a href="' + (base || "./") + '"' + (o.inicioAtual ? ' aria-current="page"' : '') + '>' + icon("home") + 'Início</a>'
     + (ativo ? '<a href="' + base + 'minha/" data-pt-minha-nav' + (o.setor === "minha" ? ' aria-current="page"' : '') + '>' + icon("user") + 'Minha área</a>' + minhaSub + '<a href="' + base + 'arquivos/" data-pt-arq-nav' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>'

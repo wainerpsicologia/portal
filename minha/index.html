@@ -87,8 +87,8 @@ dialog.mi-dlg::backdrop{background:rgba(4,20,30,.45)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612171930"></script>
-<script src="../avaliacao.js?v=202612171930"></script>
+<script src="../portal.js?v=202612172030"></script>
+<script src="../avaliacao.js?v=202612172030"></script>
 <script>
 "use strict";
 /* Minha área: Minhas tarefas, Meus feedbacks, Minha avaliação (desempenho 180°), Minha equipe e Avaliar a equipe (só para supervisores).
@@ -121,7 +121,7 @@ async function render(){
   if(r.aba === "feedbacks" && !S.info.feedbacks && /^[0-9a-f-]{36}$/.test(r.b)){ menu("minha.tarefas"); await telaTarefas(); abrirFeedback(r.b); return; }
   if(r.aba === "feedbacks" && S.info.feedbacks){ menu("minha.feedbacks"); await telaFeedbacks(); if(/^[0-9a-f-]{36}$/.test(r.b)) abrirFeedback(r.b); return; }
   if(r.aba === "avaliacao"){ menu("minha.avaliacao"); await telaAvaliacao(); return; }
-  if(r.aba === "avaliar" && (S.info.equipe || S.info.av_equipe)){ menu("minha.avaliar"); await telaAvaliar(r.b); return; }
+  if(r.aba === "avaliar" && (S.info.equipe || S.info.av_equipe || S.info.av_teste)){ menu("minha.avaliar"); await telaAvaliar(r.b); return; }
   if(r.aba === "equipe" && S.info.equipe){ menu("minha.equipe"); if(r.b){ await telaPessoa(r.b); if(/^[0-9a-f-]{36}$/.test(r.c)) abrirFeedback(r.c); } else await telaEquipe(); return; }
   menu("minha.tarefas"); await telaTarefas();
 }
@@ -143,7 +143,7 @@ function linhaTarefa(t, paraOutro){
     + '<button type="button" class="tt" data-tarefa="' + t.id + '"><b>' + esc(t.titulo) + '</b><span class="mi-m">' + prazoTag(t)
     + (t.status === "Fazendo" ? '<span class="tag mar">Fazendo</span>' : '') + '<span class="tag">' + esc(t.prioridade) + '</span>'
     + (paraOutro ? '<span>para ' + esc(nome(t.dono)) + '</span>' : t.criada_por !== S.me ? '<span>de ' + esc(nome(t.criada_por)) + '</span>' : '')
-    + (t.feedback_id ? '<span class="tag mar">combinado de feedback</span>' : '')
+    + (t.feedback_id ? '<span class="tag mar">combinado de feedback</span>' : '') + (t.chamado_id ? '<span class="tag mar">chamado #' + t.chamado_id + '</span>' : '')
     + ((t.checklist || []).length ? '<span>' + t.checklist.filter(c => c.ok).length + '/' + t.checklist.length + ' itens</span>' : '') + '</span></button></div>';
 }
 async function telaTarefas(){
@@ -161,9 +161,10 @@ async function telaTarefas(){
 }
 function dlgTarefa(t, dono){
   const nova = !t; t = t || {titulo: "", descricao: "", prazo: "", prioridade: "Média", status: "A fazer", checklist: [], criada_por: S.me, dono: dono || S.me};
-  const pode = t.criada_por === S.me, ro = pode ? '' : ' disabled';
+  const pode = t.criada_por === S.me && !t.chamado_id, ro = pode ? '' : ' disabled';
   dlg('<form id="f-t"><div class="hd"><h2>' + (nova ? (t.dono !== S.me ? 'Nova tarefa para ' + esc(nome(t.dono)) : 'Nova tarefa') : 'Tarefa') + '</h2><button type="button" class="x" data-x aria-label="Fechar">×</button></div>'
-    + (!pode ? '<p class="meta">Passada por ' + esc(nome(t.criada_por)) + '. Você pode mudar a situação e marcar os itens.</p>' : '')
+    + (t.chamado_id ? '<p class="meta">Tarefa do <a href="../chamados/#' + t.chamado_id + '">chamado #' + t.chamado_id + '</a>: título, prazo e prioridade vêm do chamado. Ao marcar como <b>Fazendo</b>, o chamado fica Em andamento; ao marcar como <b>Feita</b>, o chamado é concluído e quem abriu recebe um aviso.</p>'
+      : !pode ? '<p class="meta">Passada por ' + esc(nome(t.criada_por)) + '. Você pode mudar a situação e marcar os itens.</p>' : '')
     + '<label>Título<input type="text" name="titulo" required maxlength="200" value="' + esc(t.titulo) + '"' + ro + '></label>'
     + '<label>Detalhes<textarea name="descricao" style="min-height:70px"' + ro + '>' + esc(t.descricao || "") + '</textarea></label>'
     + '<div class="g2"><label>Prazo<input type="date" name="prazo" value="' + esc(t.prazo || "") + '"' + ro + '></label>'
@@ -326,20 +327,40 @@ const AV_API = {
   recarregar: () => render()
 };
 const AVS = {minha: null, lider: null};
+/* Sistemas: veem a avaliação a qualquer momento, com o "Perfil de teste" fictício (avaliacao.js › AV.demo), sem dado real de ninguém */
+const sistemas = () => S.eu && (S.eu.grupo === "sistemas" || S.me === "sistemas@wainerpsicologia.com.br");
+const modoTeste = () => { if(!sistemas()) return false; try{ return sessionStorage.getItem("av-real") !== "1"; }catch(_){ return true; } };
+function faixaTeste(real){
+  return '<div class="mi-priv" style="background:var(--atencao-suave);color:var(--atencao-texto)">' + P.icon("user") + '<span style="flex:1">' + (real ? 'Você está vendo a sua avaliação real.' : '<b>Perfil de teste dos Sistemas.</b> Pessoas, notas e respostas fictícias, sempre com um ciclo aberto, para ver e testar estas telas. O que você preenche fica só neste navegador.') + '</span>'
+    + '<button type="button" class="btn sm" data-av-teste="' + (real ? '1' : '0') + '">' + (real ? 'Ver o perfil de teste' : 'Ver a minha avaliação real') + '</button></div>';
+}
 async function telaAvaliacao(){
+  if(modoTeste()){
+    $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span><span>Minha avaliação</span></nav><div id="av-el"></div>';
+    const D = window.AV.demo, o = AVS.teste || (AVS.teste = {api: D.api(() => render())});
+    o.el = $("av-el"); o.itens = D.minha(D.TESTE); o.aviso = faixaTeste(false);
+    window.AV.telaMinha(o); document.title = "Minha avaliação (perfil de teste) · CORA Wainer"; return;
+  }
   const {data, error} = await sb.rpc("av_minha"); if(error) throw error;
   $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span><span>Minha avaliação</span></nav><div id="av-el"></div>';
   const o = AVS.minha || (AVS.minha = {api: AV_API});
-  o.el = $("av-el"); o.itens = Array.isArray(data) ? data : []; o.aviso = PRIV_AV;
+  o.el = $("av-el"); o.itens = Array.isArray(data) ? data : []; o.aviso = PRIV_AV + (sistemas() ? faixaTeste(true) : '');
   window.AV.telaMinha(o);
   document.title = "Minha avaliação · CORA Wainer";
 }
 async function telaAvaliar(email){
+  if(modoTeste()){
+    $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span><span>Avaliar a equipe</span></nav><div id="av-el"></div>';
+    const D = window.AV.demo, o = AVS.testeL || (AVS.testeL = {api: D.api(() => render()), lider: "Perfil de teste", href: e => "#avaliar/" + encodeURIComponent(e)});
+    o.el = $("av-el"); o.itens = D.lider(D.TESTE); o.aviso = faixaTeste(false);
+    o.sel = {ciclo: (o.sel && o.sel.ciclo) || (o.itens[0] && o.itens[0].ciclo.id), email: email ? email.toLowerCase() : ""};
+    window.AV.telaLider(o); document.title = "Avaliar a equipe (perfil de teste) · CORA Wainer"; return;
+  }
   const {data, error} = await sb.rpc("av_equipe"); if(error) throw error;
   $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span>' + (email ? '<a href="#avaliar">Avaliar a equipe</a><span>›</span><span>' + esc(nome(email)) + '</span>' : '<span>Avaliar a equipe</span>') + '</nav>'
     + '<div id="av-el"></div>';
   const o = AVS.lider || (AVS.lider = {api: AV_API, lider: (S.eu && S.eu.nome) || S.me, href: e => "#avaliar/" + encodeURIComponent(e)});
-  o.el = $("av-el"); o.itens = Array.isArray(data) ? data : []; o.aviso = PRIV_AV.replace("a sua avaliação", "a avaliação de cada pessoa").replace("Só você, o seu supervisor,", "Só a pessoa, você (supervisor),");
+  o.el = $("av-el"); o.itens = Array.isArray(data) ? data : []; o.aviso = (sistemas() ? faixaTeste(true) : '') + PRIV_AV.replace("a sua avaliação", "a avaliação de cada pessoa").replace("Só você, o seu supervisor,", "Só a pessoa, você (supervisor),");
   o.sel = Object.assign({}, o.sel, {email: email ? email.toLowerCase() : ""});
   if(o.sel.email && !o.itens.some(x => x.ciclo.id === o.sel.ciclo && (x.pessoas || []).some(p => p.email === o.sel.email))){ const it = o.itens.find(x => (x.pessoas || []).some(p => p.email === o.sel.email)); if(it) o.sel.ciclo = it.ciclo.id; }
   window.AV.telaLider(o);
@@ -347,6 +368,7 @@ async function telaAvaliar(email){
 }
 
 /* ---------- cliques ---------- */
+document.addEventListener("click", e => { const b = e.target.closest("[data-av-teste]"); if(!b) return; try{ sessionStorage.setItem("av-real", b.dataset.avTeste === "1" ? "0" : "1"); }catch(_){} render(); });
 document.addEventListener("click", async e => {
   const t = e.target.closest("[data-filtro],[data-nova],[data-tarefa],[data-fb],[data-fb-novo],[data-tarefa-para]"); if(!t) return;
   if(t.dataset.filtro){ S.filtro = t.dataset.filtro; telaTarefas(); }
@@ -371,7 +393,7 @@ document.addEventListener("change", async e => {
   if(!S.eu || !S.eu.ativo){ P.shell({base: "../", eu: S.eu}); $("main").innerHTML = '<h1>Minha área</h1><div class="mi-vazio">Seu acesso ao CORA Wainer não está ativo.</div>'; return; }
   S.me = String(S.eu.email || "").toLowerCase();
   const [info, pes] = await Promise.all([sb.rpc("minha_area_info"), sb.rpc("portal_pessoas")]);
-  S.info = info.data || {}; S.pessoas = (pes.data || []).map(p => Object.assign(p, {email: String(p.email || "").toLowerCase()}));
+  S.info = info.data || {}; if(sistemas()) S.info.av_teste = true; S.pessoas = (pes.data || []).map(p => Object.assign(p, {email: String(p.email || "").toLowerCase()}));
   try{ await render(); }catch(er){ $("main").innerHTML = '<h1>Minha área</h1><div class="mi-vazio">Não consegui carregar: ' + esc(er.message || er) + '</div>'; }
   let tm = null; sb.channel("minha-tarefas").on("postgres_changes", {event: "*", schema: "public", table: "minha_tarefas"}, () => { clearTimeout(tm); tm = setTimeout(() => { if(!$("dlg").open) render(); }, 700); }).subscribe();
 })();

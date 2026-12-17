@@ -24,7 +24,7 @@ main{max-width:none}
 .ch-top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .ch-top h1{margin:0}
 .ch-top p{margin:4px 0 0;color:var(--muted);font-weight:600;font-size:14px}
-.ch-top .btn{margin-left:auto}
+.ch-top .btn{margin-left:auto}.ch-top .btn+.btn{margin-left:0}.ch-dlg .tarefa-v{grid-column:1/-1}
 .ch-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .ch-bar input[type=search],.ch-bar select{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px}
 .ch-bar input[type=search]{flex:1 1 220px;min-width:0}
@@ -85,7 +85,13 @@ dialog.ch-dlg{width:min(760px,96vw)}
 .prios input{margin-top:2px}
 .prios label:has(input:checked){border-color:var(--marca);background:var(--marca-suave)}
 .ch-msg{font-size:13px;font-weight:700;color:var(--critico-texto)}
-@media (max-width:700px){ .kb{grid-auto-columns:86vw} .ch-top .btn{margin-left:0;width:100%} }
+@media (max-width:700px){ .kb{grid-auto-columns:86vw} .ch-top .btn,.ch-top .btn+.btn{margin-left:0;width:100%} }
+.pz{display:inline-block;border-radius:999px;padding:0 7px;font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--muted)}
+.pz.atr{background:var(--critico-suave);color:var(--critico-texto)}.pz.hoje{background:var(--atencao-suave);color:var(--atencao-texto)}
+.prz{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0}
+.prz label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.prz input{border:1px solid var(--line-strong);border-radius:12px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
+.tarefa-v{font-size:13px;font-weight:600;color:var(--muted);background:var(--surface-2);border-radius:12px;padding:8px 12px}
 </style>
 </head>
 <body>
@@ -96,7 +102,7 @@ dialog.ch-dlg{width:min(760px,96vw)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612171930"></script>
+<script src="../portal.js?v=202612172030"></script>
 <script>
 "use strict";
 /* Chamados: qualquer pessoa do CORA Wainer abre chamados e acompanha os seus; quem tem a permissão
@@ -114,7 +120,7 @@ const IC = {
   clipe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.6-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>',
   mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
 };
-const S = {eu: null, gestor: false, lista: [], pessoas: [], q: "", prio: "", sistema: "", quem: "", modo: "kanban", velhos: false, arrastando: null};
+const S = {prazos: {Urgente: 1, Alta: 3, "Média": 7, Baixa: 20}, eu: null, gestor: false, lista: [], pessoas: [], q: "", prio: "", sistema: "", quem: "", modo: "kanban", velhos: false, arrastando: null};
 try{ const v = JSON.parse(localStorage.getItem("chamados-filtros") || "{}"); Object.assign(S, {modo: v.modo || "kanban", velhos: !!v.velhos}); }catch(_){}
 const guardar = () => { try{ localStorage.setItem("chamados-filtros", JSON.stringify({modo: S.modo, velhos: S.velhos})); }catch(_){} };
 
@@ -123,6 +129,18 @@ const nomeCurto = e => (pessoa(e).nome || e).split(" ")[0];
 const dataBr = d => d ? new Date(d).toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit", year: "2-digit"}) : "";
 const dataHora = d => d ? new Date(d).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"}) : "";
 function idade(d){ const h = (Date.now() - new Date(d).getTime()) / 36e5; if(h < 1) return "agora"; if(h < 24) return Math.round(h) + " h"; const dd = Math.round(h / 24); return dd + (dd === 1 ? " dia" : " dias"); }
+/* prazo de conclusão por urgência (tabela chamado_prazos, em dias úteis) */
+const hojeIso = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const aberto = c => !["Concluído","Cancelado"].includes(c.status);
+function diasUteis(n){ const d = new Date(hojeIso() + "T12:00"); while(d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); let k = n; while(k > 0){ d.setDate(d.getDate() + 1); if(d.getDay() !== 0 && d.getDay() !== 6) k--; } return d.toISOString().slice(0, 10); }
+const dBr = d => d ? String(d).slice(0, 10).split("-").reverse().join("/") : "";
+function prazoTag(c){
+  if(!c.prazo || !aberto(c)) return '';
+  const h = hojeIso();
+  return c.prazo < h ? '<span class="pz atr" title="Prazo de conclusão">Atrasado · ' + dBr(c.prazo).slice(0, 5) + '</span>'
+    : c.prazo === h ? '<span class="pz hoje" title="Prazo de conclusão">Vence hoje</span>' : '<span class="pz" title="Prazo de conclusão">Até ' + dBr(c.prazo).slice(0, 5) + '</span>';
+}
+const prazoTxt = n => n === 0 ? "no mesmo dia útil" : n === 1 ? "1 dia útil" : n + " dias úteis";
 const nrm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 async function carregar(){
@@ -145,11 +163,11 @@ function filtrados(){
 function pintar(){
   const L = filtrados();
   const abertos = S.lista.filter(c => !["Concluído","Cancelado"].includes(c.status));
-  const urg = abertos.filter(c => c.prioridade === "Urgente").length;
+  const urg = abertos.filter(c => c.prioridade === "Urgente").length, atr = abertos.filter(c => c.prazo && c.prazo < hojeIso()).length;
   const semana = S.lista.filter(c => c.status === "Concluído" && c.concluido_em && Date.now() - new Date(c.concluido_em).getTime() < 7 * 864e5).length;
   const solics = [...new Set(S.lista.map(c => c.solicitante.toLowerCase()))].sort((a, b) => pessoa(a).nome.localeCompare(pessoa(b).nome));
-  let h = '<div class="ch-top"><div><h1>' + (S.gestor ? "Chamados" : "Meus chamados") + '</h1><p>' + (S.gestor ? "Pedidos de ajuste e melhoria de toda a equipe. Arraste os cartões entre as colunas para mudar o status." : "Peça ajustes e melhorias nos sistemas e acompanhe cada pedido por aqui.") + '</p></div><button type="button" class="btn primary" data-novo>' + IC.mais.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px;margin-right:6px"') + 'Abrir chamado</button></div>';
-  h += '<div class="ch-kpis"><span><b>' + abertos.length + '</b>em aberto</span>' + (urg ? '<span style="color:var(--critico-texto)"><b style="color:var(--critico-texto)">' + urg + '</b>urgente' + (urg > 1 ? 's' : '') + '</span>' : '') + '<span><b>' + semana + '</b>concluído' + (semana === 1 ? '' : 's') + ' nos últimos 7 dias</span></div>';
+  let h = '<div class="ch-top"><div><h1>' + (S.gestor ? "Chamados" : "Meus chamados") + '</h1><p>' + (S.gestor ? "Pedidos de ajuste e melhoria de toda a equipe. Arraste os cartões entre as colunas para mudar o status." : "Peça ajustes e melhorias nos sistemas e acompanhe cada pedido por aqui.") + '</p></div>' + (S.gestor ? '<button type="button" class="btn" data-prazos>Prazos por urgência</button>' : '') + '<button type="button" class="btn primary" data-novo>' + IC.mais.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px;margin-right:6px"') + 'Abrir chamado</button></div>';
+  h += '<div class="ch-kpis"><span><b>' + abertos.length + '</b>em aberto</span>' + (urg ? '<span style="color:var(--critico-texto)"><b style="color:var(--critico-texto)">' + urg + '</b>urgente' + (urg > 1 ? 's' : '') + '</span>' : '') + (atr ? '<span style="color:var(--critico-texto)"><b style="color:var(--critico-texto)">' + atr + '</b>fora do prazo</span>' : '') + '<span><b>' + semana + '</b>concluído' + (semana === 1 ? '' : 's') + ' nos últimos 7 dias</span></div>';
   h += '<div class="ch-bar"><input type="search" id="f-q" placeholder="Buscar por número, título, texto ou pessoa" value="' + esc(S.q) + '" aria-label="Buscar chamados">'
     + '<select id="f-prio" aria-label="Prioridade"><option value="">Todas as prioridades</option>' + PRIOS.map(([p]) => '<option' + (S.prio === p ? ' selected' : '') + '>' + p + '</option>').join("") + '</select>'
     + '<select id="f-sis" aria-label="Sistema"><option value="">Todos os sistemas</option>' + SISTEMAS.map(s => '<option' + (S.sistema === s ? ' selected' : '') + '>' + esc(s) + '</option>').join("") + '</select>'
@@ -178,7 +196,7 @@ function cartao(c, larga){
   return '<button type="button" class="cd p-' + esc(c.prioridade) + '" data-id="' + c.id + '"' + (S.gestor && !larga ? ' draggable="true"' : '') + '>'
     + '<span class="t"><small>#' + c.id + '</small>' + esc(c.titulo) + '</span>'
     + '<span class="m">' + P.avatar(sol, 20) + esc(S.gestor ? sol.nome : "Você") + ' · ' + esc(c.sistema) + (larga ? ' <span class="st ' + esc(c.status) + '">' + esc(c.status) + '</span>' : '')
-    + '<span class="sp"><span class="pr ' + esc(c.prioridade) + '">' + esc(c.prioridade) + '</span>' + (anx ? '<span title="Anexos">' + IC.clipe + anx + '</span>' : '') + (c.conversa_id ? '<span title="Tem conversa">' + IC.chat + '</span>' : '') + '<span title="' + esc(dataHora(c.criado_em)) + '">' + esc(["Concluído","Cancelado"].includes(c.status) ? dataBr(c.concluido_em || c.atualizado_em) : idade(c.criado_em)) + '</span></span></span>'
+    + '<span class="sp"><span class="pr ' + esc(c.prioridade) + '">' + esc(c.prioridade) + '</span>' + prazoTag(c) + (anx ? '<span title="Anexos">' + IC.clipe + anx + '</span>' : '') + (c.conversa_id ? '<span title="Tem conversa">' + IC.chat + '</span>' : '') + '<span title="' + esc(dataHora(c.criado_em)) + '">' + esc(["Concluído","Cancelado"].includes(c.status) ? dataBr(c.concluido_em || c.atualizado_em) : idade(c.criado_em)) + '</span></span></span>'
     + (c.responsavel ? '<span class="m">Com ' + esc(nomeCurto(c.responsavel)) + '</span>' : '')
     + '</button>';
 }
@@ -225,7 +243,7 @@ async function abrirChamado(id){
   if(location.hash !== "#" + c.id) history.replaceState(null, "", "#" + c.id);
   const sol = pessoa(c.solicitante);
   let h = '<div class="hd"><div><div class="meta"><span>#' + c.id + '</span><span class="st ' + esc(c.status) + '">' + esc(c.status) + '</span><span class="pr ' + esc(c.prioridade) + '">' + esc(c.prioridade) + '</span><span>' + esc(c.sistema) + '</span></div><h2>' + esc(c.titulo) + '</h2></div><button type="button" class="x" data-fechar aria-label="Fechar">×</button></div>'
-    + '<div class="meta">' + P.avatar(sol, 26) + '<span>Aberto por <b style="color:var(--ink)">' + esc(sol.nome) + '</b> em ' + esc(dataHora(c.criado_em)) + '</span>' + (c.responsavel ? '<span>· com ' + esc(pessoa(c.responsavel).nome) + '</span>' : '') + (c.concluido_em ? '<span>· concluído em ' + esc(dataHora(c.concluido_em)) + '</span>' : '') + (c.codigo_cora ? '<span>· veio do CORA (' + esc(c.codigo_cora) + ')</span>' : '') + '</div>'
+    + '<div class="meta">' + P.avatar(sol, 26) + '<span>Aberto por <b style="color:var(--ink)">' + esc(sol.nome) + '</b> em ' + esc(dataHora(c.criado_em)) + '</span>' + (c.responsavel ? '<span>· com ' + esc(pessoa(c.responsavel).nome) + '</span>' : '') + (c.prazo && aberto(c) ? '<span>· prazo ' + dBr(c.prazo) + (c.prazo_manual ? ' (definido à mão)' : '') + '</span> ' + prazoTag(c) : '') + (c.concluido_em ? '<span>· concluído em ' + esc(dataHora(c.concluido_em)) + '</span>' : '') + (c.codigo_cora ? '<span>· veio do CORA (' + esc(c.codigo_cora) + ')</span>' : '') + '</div>'
     + '<div class="txt">' + esc(c.descricao || "") + '</div>'
     + '<div class="anx" id="anx"></div>'
     + (c.resposta && !S.gestor ? '<div class="resp"><b>Resposta</b>' + esc(c.resposta) + '</div>' : '');
@@ -235,6 +253,8 @@ async function abrirChamado(id){
       + '<label class="f">Prioridade<select id="e-prio">' + PRIOS.map(([p]) => '<option' + (c.prioridade === p ? ' selected' : '') + '>' + p + '</option>').join("") + '</select></label>'
       + '<label class="f">Sistema<select id="e-sis">' + [...new Set([...SISTEMAS, c.sistema])].map(s => '<option' + (c.sistema === s ? ' selected' : '') + '>' + esc(s) + '</option>').join("") + '</select></label>'
       + '<label class="f">Responsável<select id="e-resp"><option value="">Ninguém ainda</option>' + S.pessoas.map(p => '<option value="' + esc(p.email) + '"' + (String(c.responsavel || "").toLowerCase() === p.email ? ' selected' : '') + '>' + esc(p.nome || p.email) + '</option>').join("") + '</select></label>'
+      + '<label class="f">Prazo de conclusão<input type="date" id="e-prazo" value="' + esc(c.prazo || "") + '"><small style="font-weight:600">' + (c.prazo_manual ? 'Definido à mão. <a href="#" data-prazo-auto>Voltar ao prazo da urgência</a>' : 'Pela urgência: ' + prazoTxt(S.prazos[c.prioridade] ?? 7) + ' a partir da abertura.') + '</small></label>'
+      + '<div class="f larga tarefa-v">' + (c.responsavel ? 'Este chamado está nas <b>Minhas tarefas</b> de ' + esc(pessoa(c.responsavel).nome) + ', com o mesmo prazo. Quando a tarefa for marcada como feita, o chamado é concluído.' : 'Ao escolher um responsável, o chamado vira uma tarefa na Minha área dele, com o mesmo prazo.') + '</div>'
       + '<label class="f larga">Resposta para quem abriu (a pessoa recebe uma notificação)<textarea id="e-resposta" placeholder="Ex.: Feito! Agora o relatório traz também as Formações em TE.">' + esc(c.resposta || "") + '</textarea></label></div>';
   }
   h += '<div class="acoes"><button type="button" class="btn" data-conversa>' + IC.chat + (c.conversa_id ? 'Abrir a conversa' : 'Conversar sobre este chamado') + '</button>'
@@ -276,12 +296,27 @@ async function abrirConversa(id){
   setTimeout(abre, 350);
 }
 
+/* ---------- prazos por urgência (quem gere os chamados) ---------- */
+function formPrazos(){
+  $("novo").innerHTML = '<div class="hd"><h2>Prazos por urgência</h2><button type="button" class="x" data-fechar aria-label="Fechar">×</button></div>'
+    + '<p style="margin:0;font-size:14px;color:var(--muted)">Dias úteis (segunda a sexta) para concluir o chamado, contados da abertura. O prazo aparece no cartão, vira o prazo da tarefa do responsável e vai para o Google Agenda de sistemas@. Ao salvar, os chamados abertos sem prazo à mão são recalculados.</p>'
+    + '<div class="prz">' + PRIOS.map(([p, d]) => '<label>' + p + ' · ' + esc(d) + '<input type="number" min="0" max="120" step="1" id="pz-' + p + '" value="' + (S.prazos[p] ?? 7) + '"></label>').join("") + '</div>'
+    + '<div class="acoes"><span class="ch-msg" id="pz-msg"></span><span class="dir"><button type="button" class="btn" data-fechar>Cancelar</button><button type="button" class="btn primary" id="pz-ok">Salvar prazos</button></span></div>';
+  $("dlg-novo").showModal();
+  $("pz-ok").onclick = async () => {
+    const v = {}; PRIOS.forEach(([p]) => v[p] = Math.max(0, Math.min(120, parseInt($("pz-" + p).value, 10) || 0)));
+    const {error} = await sb.rpc("chamado_prazos_salvar", {p: v});
+    if(error){ $("pz-msg").textContent = error.message; return; }
+    S.prazos = v; $("dlg-novo").close(); await carregar(); pintar();
+  };
+}
+
 /* ---------- abrir chamado ---------- */
 function formNovo(){
   $("novo").innerHTML = '<div class="hd"><h2>Abrir chamado</h2><button type="button" class="x" data-fechar aria-label="Fechar">×</button></div>'
     + '<label class="f">Título<input type="text" id="n-titulo" maxlength="140" placeholder="Ex.: Relatório de acompanhamento não traz a FTE" required></label>'
     + '<label class="f">Em qual sistema?<select id="n-sis">' + SISTEMAS.map(s => '<option>' + esc(s) + '</option>').join("") + '</select></label>'
-    + '<div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)">Prioridade<div class="prios">' + PRIOS.map(([p, d]) => '<label><input type="radio" name="n-prio" value="' + p + '"' + (p === "Média" ? ' checked' : '') + '><span><b>' + p + '</b>' + esc(d) + '</span></label>').join("") + '</div></div>'
+    + '<div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)">Prioridade<div class="prios">' + PRIOS.map(([p, d]) => '<label><input type="radio" name="n-prio" value="' + p + '"' + (p === "Média" ? ' checked' : '') + '><span><b>' + p + '</b>' + esc(d) + '<small style="display:block;font-weight:600;opacity:.8">Prazo: ' + prazoTxt(S.prazos[p] ?? 7) + ' (até ' + dBr(diasUteis(S.prazos[p] ?? 7)) + ')</small></span></label>').join("") + '</div></div>'
     + '<label class="f">O que você precisa?<textarea id="n-desc" placeholder="Conte o que aconteceu ou o que gostaria que mudasse. Se for um erro, diga onde estava e o que esperava ver." required></textarea></label>'
     + '<label class="f">Imagens ou arquivos (opcional)<input type="file" id="n-arq" multiple></label>'
     + '<div class="acoes"><span class="ch-msg" id="n-msg"></span><span class="dir"><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn primary" id="n-ok">Enviar chamado</button></span></div>';
@@ -289,6 +324,7 @@ function formNovo(){
 }
 $("novo").addEventListener("submit", async e => {
   e.preventDefault();
+  if(!$("n-titulo")){ if($("pz-ok")) $("pz-ok").click(); return; }
   const titulo = $("n-titulo").value.trim(), desc = $("n-desc").value.trim();
   if(!titulo || !desc){ $("n-msg").textContent = "Preencha o título e o que você precisa."; return; }
   const b = $("n-ok"); b.disabled = true; b.textContent = "Enviando…"; $("n-msg").textContent = "";
@@ -306,6 +342,8 @@ $("novo").addEventListener("submit", async e => {
 document.addEventListener("click", async e => {
   if(e.target.closest("[data-fechar]")){ const d = e.target.closest("dialog"); if(d) d.close(); return; }
   if(e.target.closest("[data-novo]")){ formNovo(); return; }
+  if(e.target.closest("[data-prazos]")){ formPrazos(); return; }
+  if(e.target.closest("[data-prazo-auto]")){ e.preventDefault(); const i = $("e-prazo"); i.value = ""; i.dataset.auto = "1"; e.target.closest("small").textContent = "Volta ao prazo da urgência ao salvar."; return; }
   const m = e.target.closest("[data-modo]"); if(m){ S.modo = m.dataset.modo; guardar(); pintar(); return; }
   const cd = e.target.closest(".cd[data-id]"); if(cd){ abrirChamado(cd.dataset.id); return; }
   const id = +($("ver").dataset.id || 0);
@@ -314,6 +352,9 @@ document.addEventListener("click", async e => {
     const b = e.target.closest("[data-salvar]"); b.disabled = true; b.textContent = "Salvando…";
     const campos = {status: $("e-status").value, prioridade: $("e-prio").value, sistema: $("e-sis").value, responsavel: $("e-resp").value, resposta: $("e-resposta").value};
     const c = S.lista.find(x => x.id === id);
+    const pz = $("e-prazo").value;
+    if($("e-prazo").dataset.auto) campos.prazo = "";
+    else if(c && pz && pz !== c.prazo) campos.prazo = pz;
     if(c && c.status !== campos.status) campos.ordem = Math.max(0, ...S.lista.filter(x => x.status === campos.status).map(x => x.ordem)) + 1000;
     const {data, error} = await sb.rpc("chamado_salvar", {p_id: id, p_campos: campos});
     if(error){ $("e-msg").textContent = "Não consegui salvar: " + error.message; b.disabled = false; b.textContent = "Salvar"; return; }
@@ -338,7 +379,8 @@ window.addEventListener("hashchange", () => { const m = location.hash.match(/^#(
   S.eu = eu;
   P.shell({base: "../", eu, pagina: "chamados"});
   try{
-    const [g, pes] = await Promise.all([sb.rpc("chamado_gestor"), sb.rpc("portal_pessoas")]);
+    const [g, pes, pz] = await Promise.all([sb.rpc("chamado_gestor"), sb.rpc("portal_pessoas"), sb.from("chamado_prazos").select("prioridade,dias_uteis")]);
+    (pz.data || []).forEach(x => S.prazos[x.prioridade] = x.dias_uteis);
     S.gestor = !!g.data;
     S.pessoas = (pes.data || []).map(p => Object.assign(p, {email: (p.email || "").toLowerCase()})).sort((a, b) => String(a.nome || a.email).localeCompare(String(b.nome || b.email)));
     await carregar(); pintar();

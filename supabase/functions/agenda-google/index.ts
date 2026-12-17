@@ -4,6 +4,8 @@
 // Escopo autorizado: calendar.events (lê os compromissos e grava as sessões da clínica de quem pediu "Enviar minhas sessões").
 // Segredo: GOOGLE_SA_KEY (o JSON da chave da conta de serviço).
 // Chamada pelo n8n a cada 15 minutos com a chave de serviço do Supabase. Corpo opcional: {"email": "fulano@wainerpsicologia.com.br"} para uma pessoa só.
+// Também grava os prazos dos chamados abertos (Chamados do CORA Wainer) como eventos de dia inteiro no Google Agenda de sistemas@:
+// muda o prazo ou o status → o evento muda; chamado concluído ou cancelado → o evento sai (tabela chamado_google_eventos).
 // Também pode ser chamada pelo próprio psicólogo (login do CORA Wainer, botão "Atualizar agora" na Minha agenda): só lê e envia a agenda dele.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -80,6 +82,43 @@ async function enviarSessoes(sb: any, sa: any, p: Pro, ligado: boolean) {
   return { email, gravadas, removidas };
 }
 
+// prazos dos chamados → Google Agenda de sistemas@ (evento de dia inteiro no dia do prazo)
+const AGENDA_SISTEMAS = "sistemas@" + DOMINIO;
+const PRIO_EMOJI: Record<string, string> = { Urgente: "🔴", Alta: "🟠", "Média": "🟡", Baixa: "🟢" };
+// deno-lint-ignore no-explicit-any
+async function enviarChamados(sb: any, sa: any) {
+  const { data: cs, error } = await sb.from("chamados").select("id,titulo,prioridade,status,prazo,responsavel,sistema,solicitante").not("status", "in", "(Concluído,Cancelado)").not("prazo", "is", null);
+  if (error) throw new Error(error.message);
+  const ja = (await sb.from("chamado_google_eventos").select("*")).data || [];
+  const { data: us } = await sb.from("portal_usuarios").select("email,nome");
+  const nome = (e: string) => ((us || []).find((u: { email: string }) => String(u.email).toLowerCase() === String(e || "").toLowerCase()) || {}).nome || e || "";
+  const at = await tokenDe(sa, AGENDA_SISTEMAS); const H = { Authorization: "Bearer " + at, "Content-Type": "application/json" };
+  let gravados = 0, removidos = 0; const vivos = new Set<number>();
+  for (const c of cs || []) {
+    vivos.add(c.id);
+    const id = "cham" + (await hex("chamado:" + c.id)).slice(0, 40);
+    const fimDia = new Date(c.prazo + "T12:00:00Z"); fimDia.setUTCDate(fimDia.getUTCDate() + 1);
+    const corpo = { summary: (PRIO_EMOJI[c.prioridade] || "") + " Prazo do chamado #" + c.id + " · " + c.titulo,
+      description: "Prioridade " + c.prioridade + " · " + c.status + " · " + (c.sistema || "") + "\nResponsável: " + (c.responsavel ? nome(c.responsavel) : "ninguém ainda") + "\nAberto por: " + nome(c.solicitante) + "\n\nhttps://cora.wainerpsicologia.com.br/chamados/#" + c.id,
+      start: { date: c.prazo }, end: { date: fimDia.toISOString().slice(0, 10) }, transparency: "transparent",
+      extendedProperties: { private: { wainer_chamado: String(c.id) } } };
+    const assin = await hex(JSON.stringify(corpo)), atual = ja.find((x: { chamado_id: number }) => x.chamado_id === c.id);
+    if (atual && atual.assinatura === assin) continue;
+    let r = await fetch(API + "/" + id, { method: "PUT", headers: H, body: JSON.stringify(corpo) });
+    if (r.status === 404) r = await fetch(API, { method: "POST", headers: H, body: JSON.stringify({ id, ...corpo }) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error("Google (chamado #" + c.id + "): " + (j.error?.message || r.status)); }
+    await sb.from("chamado_google_eventos").upsert({ chamado_id: c.id, evento_id: id, assinatura: assin, atualizado_em: new Date().toISOString() });
+    gravados++;
+  }
+  for (const x of ja) {
+    if (vivos.has(x.chamado_id)) continue;
+    const r = await fetch(API + "/" + x.evento_id, { method: "DELETE", headers: H });
+    if (!r.ok && r.status !== 404 && r.status !== 410) continue;
+    await sb.from("chamado_google_eventos").delete().eq("chamado_id", x.chamado_id); removidos++;
+  }
+  return { email: AGENDA_SISTEMAS, gravados, removidos };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   // o n8n (chave de serviço do Supabase) roda para todos; o psicólogo logado roda só para ele
@@ -154,6 +193,11 @@ Deno.serve(async (req) => {
     if (!soEmail && pedido.email && contaDo(p) !== pedido.email.toLowerCase()) continue;
     try { envios.push(await enviarSessoes(sb, sa, p, ligado)); } catch (e) { envios.push({ email: contaDo(p), erro: String((e as Error).message || e) }); }
   }
-  const erros = [...res.filter((r) => r.erro), ...envios.filter((r) => r.erro)];
-  return json({ configurado: true, pessoas: res.length, com_erro: erros.length, erros, eventos: res.reduce((t, r) => t + (r.eventos || 0), 0), sessoes_enviadas: envios.reduce((t, r) => t + (r.gravadas || 0), 0), envios });
+  // prazos dos chamados na agenda de sistemas@ (só na rodada geral do n8n, ou quando pedem sistemas@)
+  let chamados: { email: string; gravados?: number; removidos?: number; erro?: string } | null = null;
+  if (!soEmail && (!pedido.email || pedido.email.toLowerCase() === AGENDA_SISTEMAS)) {
+    try { chamados = await enviarChamados(sb, sa); } catch (e) { chamados = { email: AGENDA_SISTEMAS, erro: String((e as Error).message || e) }; }
+  }
+  const erros = [...res.filter((r) => r.erro), ...envios.filter((r) => r.erro), ...(chamados && chamados.erro ? [chamados] : [])];
+  return json({ configurado: true, pessoas: res.length, com_erro: erros.length, erros, eventos: res.reduce((t, r) => t + (r.eventos || 0), 0), sessoes_enviadas: envios.reduce((t, r) => t + (r.gravadas || 0), 0), envios, chamados });
 });

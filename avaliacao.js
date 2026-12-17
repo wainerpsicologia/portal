@@ -344,5 +344,146 @@ function telaLider(o){
   seta();
 }
 
-window.AV = {ESCALA, POT, BOX, STS, RESP, SIT, num, dBr, hoje, media, final, banda, status, chip, fases, faseAtual, fasesHtml, validar, formHtml, rascunho, compHtml, nineBox, pdiHtml, pdiContexto, telaMinha, telaLider, aviso, F, lideresTxt};
+/* ---------- demonstração: pessoas, notas e textos fictícios, só no navegador ----------
+   Usada pelo DP (quem não é do DP vê só isto) e pelo perfil de teste dos Sistemas na Minha área. Nada aqui é da equipe real. */
+const diaRel = n => { const d = new Date(); d.setDate(d.getDate() + n); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const DEMO_K = "cora-dp-demo-v2";
+const TESTE = "perfil.teste@exemplo.demo";
+const DEMO = {
+  db: null,
+  ler(){
+    if(this.db) return this.db;
+    try{ this.db = JSON.parse(localStorage.getItem(DEMO_K) || "null"); }catch(_){}
+    if(!this.db || !this.db.ciclos) this.db = demoGerar();
+    // o ciclo de demonstração fica sempre aberto e dentro do período da autoavaliação, em qualquer dia
+    const c = this.db.ciclos.find(x => x.id === "demo-aberto"); if(c) Object.assign(c, {inicio_auto: diaRel(-10), fim_auto: diaRel(7), fim_gestor: diaRel(17), fim_calibracao: diaRel(27), fim_devolutiva: diaRel(40), situacao: "aberto"});
+    return this.db;
+  },
+  gravar(){ try{ localStorage.setItem(DEMO_K, JSON.stringify(this.db)); }catch(_){} },
+  zerar(){ this.db = demoGerar(); this.gravar(); },
+  ciclo(id){ const db = this.ler(); return db.ciclos.find(c => c.id === id) || db.ciclos.find(c => c.situacao === "aberto") || db.ciclos[0]; },
+  regs(id){ return this.ler().regs[id] || []; },
+  reg(c, e){ return this.regs(c).find(r => r.email === e); },
+  lideres(r){ const l = DEMO_LIDERES[r.lider] || {email: r.lider, nome: (this.ler().pessoas.find(x => x.email === r.lider) || {}).nome || r.lider}; return [l]; },
+  ver(r, modo){
+    const a = r.auto && r.auto.enviado_em, g = r.gest && r.gest.enviado_em, lib = !!r.liberado_em;
+    const v = {email: r.email, nome: r.nome, cargo: r.cargo, setor: r.setor, foto_url: null, lideres: this.lideres(r), auto_enviado: !!a, gest_enviado: !!g, auto_em: a || null, gest_em: g || null, liberado_em: r.liberado_em || null};
+    const cp = x => x ? JSON.parse(JSON.stringify(x)) : x;
+    if(r.auto && (modo === "eu" || (modo === "gestao" && a) || (modo === "lider" && a && g))) v.auto = cp(r.auto);
+    if(r.gest && (modo === "lider" || (modo === "gestao" && g) || (modo === "eu" && lib && g))){ v.gest = cp(r.gest); if(modo === "eu") v.gest.potencial = null; }
+    if(modo !== "eu"){ v.cal = r.cal; v.pot = r.potCal || (r.gest && r.gest.potencial) || null; v.pot_calibrado = !!r.potCal; }
+    else if(lib) v.cal = r.cal;
+    if(modo !== "eu" || lib) v.pdi = cp(r.pdi || []);
+    return v;
+  },
+  async carregar(id){
+    const db = this.ler(), c = this.ciclo(id);
+    return {eu: {email: "demo", diretor: true}, ciclos: db.ciclos.map(x => ({id: x.id, nome: x.nome, situacao: x.situacao, inicio_auto: x.inicio_auto, participantes: this.regs(x.id).length})),
+      ciclo: c || null, pessoas: c ? this.regs(c.id).map(r => this.ver(r, "gestao")) : [],
+      candidatos: db.pessoas.filter(p => !c || !this.regs(c.id).some(r => r.email === p.email)).map(p => ({email: p.email, nome: p.nome, setor: p.setor, cargo: p.cargo, padrao: true})),
+      modelo_padrao: MODELO};
+  },
+  async salvar(c, e, tipo, d, env){
+    const r = this.reg(c, e); if(!r) throw new Error("Pessoa não encontrada.");
+    const k = tipo === "auto" ? "auto" : "gest";
+    if(r[k] && r[k].enviado_em) throw new Error("Esta avaliação já foi enviada.");
+    const notas = {}, just = {}, ab = {};
+    MODELO.competencias.forEach(q => { const v = +d.notas[q.id]; if(v >= 1 && v <= 4){ notas[q.id] = v; if((v === 1 || v === 4) && String(d.just[q.id] || "").trim()) just[q.id] = String(d.just[q.id]).trim(); } });
+    MODELO.abertas.forEach(q => { if(String(d.abertas[q.id] || "").trim()) ab[q.id] = String(d.abertas[q.id]).trim(); });
+    r[k] = {notas, just, abertas: ab, enviado_em: env ? hoje() : null};
+    if(k === "gest"){ r.gest.potencial = d.pot || null; r.gest.autor = r.lider; r.gest.autor_nome = this.lideres(r)[0].nome; }
+    this.gravar(); return this.ver(r, tipo === "auto" ? "eu" : "lider");
+  },
+  async reabrir(c, e, t){ const r = this.reg(c, e), k = t === "auto" ? "auto" : "gest"; if(r.liberado_em) throw new Error("A devolutiva já foi liberada. Bloqueie a devolutiva antes de reabrir."); if(r[k]) r[k].enviado_em = null; this.gravar(); },
+  async calibrar(c, e, n, pt){ const r = this.reg(c, e); r.cal = n; r.potCal = pt || null; this.gravar(); },
+  async liberar(c, e, l){ const r = this.reg(c, e); if(l && !(r.auto && r.auto.enviado_em && r.gest && r.gest.enviado_em)) throw new Error("A devolutiva só é liberada com as duas avaliações enviadas."); r.liberado_em = l ? hoje() : null; this.gravar(); },
+  async pdiSalvar(x){
+    const db = this.ler(); let reg = null;
+    if(x.id){ for(const cid in db.regs) for(const y of db.regs[cid]) if((y.pdi || []).some(z => z.id === x.id)) reg = y; }
+    else reg = this.reg(x.ciclo_id, x.pessoa);
+    if(!reg) throw new Error("Pessoa não encontrada.");
+    reg.pdi = reg.pdi || [];
+    if(x.id){ const z = reg.pdi.find(y => y.id === x.id); Object.assign(z, {acao: x.acao, como: x.como, prazo: x.prazo, responsavel: x.responsavel, status: x.status}); }
+    else reg.pdi.push({id: "demo-" + Date.now().toString(36), acao: x.acao, como: x.como || "", prazo: x.prazo, responsavel: x.responsavel || "Colaborador", status: x.status || "A fazer"});
+    this.gravar(); },
+  async pdiExcluir(id){ const db = this.ler(); for(const cid in db.regs) for(const y of db.regs[cid]) y.pdi = (y.pdi || []).filter(z => z.id !== id); this.gravar(); },
+  async cicloSalvar(x){ const db = this.ler();
+    if(!(x.inicio_auto <= x.fim_auto && x.fim_auto <= x.fim_gestor && x.fim_gestor <= x.fim_calibracao && x.fim_calibracao <= x.fim_devolutiva)) throw new Error("As datas precisam seguir a ordem: autoavaliação, líder, calibração e devolutiva.");
+    if(!String(x.nome || "").trim()) throw new Error("Dê um nome ao ciclo.");
+    let c = db.ciclos.find(y => y.id === x.id);
+    if(!c){ c = {id: "demo-c" + Date.now().toString(36), modelo: MODELO, situacao: "preparacao"}; db.ciclos.unshift(c); db.regs[c.id] = db.pessoas.map(p => Object.assign({}, p, {auto: null, gest: null, cal: null, potCal: null, liberado_em: null, pdi: []})); }
+    Object.assign(c, {nome: x.nome.trim(), inicio_auto: x.inicio_auto, fim_auto: x.fim_auto, fim_gestor: x.fim_gestor, fim_calibracao: x.fim_calibracao, fim_devolutiva: x.fim_devolutiva});
+    if(x.situacao) c.situacao = x.situacao;
+    this.gravar(); return c.id; },
+  async cicloExcluir(id){ const db = this.ler(); const c = db.ciclos.find(y => y.id === id); if(c.situacao !== "preparacao") throw new Error("Só dá para excluir um ciclo em preparação."); db.ciclos = db.ciclos.filter(y => y.id !== id); delete db.regs[id]; this.gravar(); },
+  async participantes(c, inc, tir){ const db = this.ler(), l = db.regs[c], fic = [];
+    (inc || []).forEach(e => { if(!l.some(r => r.email === e)){ const p = db.pessoas.find(x => x.email === e); if(p) l.push(Object.assign({}, p, {auto: null, gest: null, cal: null, potCal: null, liberado_em: null, pdi: []})); } });
+    (tir || []).forEach(e => { const r = l.find(x => x.email === e); if(r && ((r.auto && r.auto.enviado_em) || (r.gest && r.gest.enviado_em))) fic.push(e); else db.regs[c] = db.regs[c].filter(x => x.email !== e); });
+    this.gravar(); return {nao_retirados: fic}; },
+  async lembrete(c){ const l = this.regs(c); return {autoavaliacoes: l.filter(r => !(r.auto && r.auto.enviado_em)).length, lideres: l.filter(r => !(r.gest && r.gest.enviado_em)).length}; },
+  async membros(){ return this.ler().membros; },
+  async membro(e, i){ const db = this.ler(); if(i){ const p = db.pessoas.find(x => x.email === e) || {email: e, nome: e}; if(!db.membros.some(m => m.email === e)) db.membros.push({email: e, nome: p.nome, cargo: p.cargo, setor: p.setor, incluido_em: hoje()}); } else db.membros = db.membros.filter(m => m.email !== e); this.gravar(); }
+};
+const MODELO = {competencias: [
+  {id: "com", bloco: "A", nome: "Comunicação", pergunta: "Comunica ideias de forma clara, objetiva e adapta a linguagem ao público?"},
+  {id: "col", bloco: "A", nome: "Colaboração", pergunta: "Ajuda colegas de outras áreas e contribui para um ambiente de trabalho positivo?"},
+  {id: "pro", bloco: "A", nome: "Protagonismo", pergunta: "Antecipa problemas e propõe soluções sem esperar ser cobrado?"},
+  {id: "tec", bloco: "B", nome: "Qualidade técnica", pergunta: "Aplica os conhecimentos técnicos necessários para resolver os desafios da função?"},
+  {id: "pra", bloco: "B", nome: "Cumprimento de prazos", pergunta: "As entregas são feitas dentro do prazo e com baixo índice de retrabalho?"}],
+  abertas: [
+  {id: "cont", nome: "Continue fazendo", pergunta: "Qual foi a principal entrega ou comportamento positivo neste ciclo?"},
+  {id: "come", nome: "Comece a fazer", pergunta: "O que precisa ser desenvolvido ou ajustado para o próximo nível?"},
+  {id: "pare", nome: "Pare de fazer", pergunta: "Existe algum hábito ou atitude que está atrapalhando os resultados?"}]};
+const DEMO_LIDERES = {"diretoria@exemplo.demo": {email: "diretoria@exemplo.demo", nome: "Diretoria (fictícia)"}};
+function demoGerar(){
+  let s = 20261217; const rnd = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648, pick = l => l[Math.floor(rnd() * l.length)];
+  const dia = diaRel;
+  const L = [["Helena Prado", "Supervisora Comercial", "comercial"], ["Otávio Rezende", "Supervisor Educacional", "educacional"], ["Simone Vasconcelos", "Supervisora de Marketing", "marketing"], ["Renato Lacerda", "Supervisor Financeiro", "financeiro"]];
+  const C = [["Ana Clara Moura", "Assistente Comercial Jr", "comercial"], ["Bruno Teixeira", "Assistente Comercial Pleno", "comercial"], ["Camila Rocha", "Consultora de Vendas", "comercial"],
+    ["Diego Furtado", "Assistente de Atendimento Jr", "educacional"], ["Elisa Campos", "Analista Pedagógica", "educacional"], ["Fábio Nunes", "Analista de Audiovisual Jr", "educacional"], ["Giovana Pires", "Assistente de Secretaria", "educacional"],
+    ["Heitor Assis", "Analista de Marketing Pleno", "marketing"], ["Isabela Lago", "Designer Jr", "marketing"], ["João Pedro Sales", "Assistente de Marketing Jr", "marketing"],
+    ["Karen Dutra", "Assistente Financeiro Jr", "financeiro"], ["Lucas Bittencourt", "Analista Financeiro Jr", "financeiro"], ["Marina Quintela", "Auxiliar Administrativo", "administrativo"], ["Natália Brandão", "Assistente de DP Jr", "administrativo"]];
+  const em = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]+/g, ".").replace(/\.$/, "") + "@exemplo.demo";
+  const lid = {comercial: em(L[0][0]), educacional: em(L[1][0]), marketing: em(L[2][0]), financeiro: em(L[3][0]), administrativo: TESTE};
+  const pessoas = L.map(x => ({email: em(x[0]), nome: x[0], cargo: x[1], setor: x[2], lider: "diretoria@exemplo.demo"}))
+    .concat([{email: TESTE, nome: "Perfil de teste", cargo: "Perfil fictício dos Sistemas", setor: "integracoes", lider: em(L[0][0])}])
+    .concat(C.map(x => ({email: em(x[0]), nome: x[0], cargo: x[1], setor: x[2], lider: lid[x[2]]})));
+  const CONT = ["Organizou a rotina de retornos e zerou as pendências da semana.", "Assumiu o atendimento das turmas novas sem perder a qualidade.", "Criou um checklist que reduziu o retrabalho do time.", "Foi referência para os colegas nas dúvidas do sistema.", "Cumpriu todas as entregas do lançamento no prazo."];
+  const COME = ["Registrar os combinados por escrito depois das reuniões.", "Pedir ajuda mais cedo quando o prazo estiver em risco.", "Estudar as regras do produto para responder com autonomia.", "Planejar a semana na segunda-feira com prioridades claras.", "Dar retorno aos colegas de outras áreas no mesmo dia."];
+  const PARE = ["Deixar mensagens sem resposta no fim do dia.", "Começar várias tarefas ao mesmo tempo sem concluir.", "Refazer o trabalho dos outros em vez de dar feedback.", "Aceitar prazos que já sabe que não vai cumprir.", "Nada relevante neste ciclo."];
+  const JUST4 = ["Conduziu sozinho a virada do processo em novembro, sem nenhum erro.", "Foi citado por três áreas como apoio decisivo no fechamento do mês."];
+  const JUST1 = ["Perdeu dois prazos combinados em outubro e não avisou antes.", "Precisou de revisão em quase todas as entregas do ciclo."];
+  const resp = (base, gest) => { const n = {}, j = {};
+    MODELO.competencias.forEach(q => { let v = Math.max(1, Math.min(4, base + (rnd() < .3 ? 1 : rnd() < .25 ? -1 : 0) + (gest && rnd() < .2 ? -1 : 0))); n[q.id] = v; if(v === 4) j[q.id] = pick(JUST4); if(v === 1) j[q.id] = pick(JUST1); });
+    return {notas: n, just: j, abertas: {cont: pick(CONT), come: pick(COME), pare: pick(PARE)}}; };
+  const ciclo = {id: "demo-aberto", nome: "Ciclo de demonstração (sempre aberto)", inicio_auto: dia(-10), fim_auto: dia(7), fim_gestor: dia(17), fim_calibracao: dia(27), fim_devolutiva: dia(40), situacao: "aberto", modelo: MODELO};
+  const regs = pessoas.map((p, i) => {
+    const r = Object.assign({}, p, {auto: null, gest: null, cal: null, potCal: null, liberado_em: null, pdi: []});
+    const base = 2 + Math.floor(rnd() * 2.2), sit = i % 6; // 0-2: completas, 3: só auto, 4: só líder, 5: pendente
+    if(sit <= 3){ r.auto = resp(Math.min(4, base + (rnd() < .5 ? 1 : 0)), false); r.auto.enviado_em = dia(-10 + (i % 5)); }
+    if(sit <= 2 || sit === 4){ r.gest = resp(base, true); r.gest.potencial = 1 + Math.floor(rnd() * 3); r.gest.enviado_em = dia(-2 + (i % 3)); r.gest.autor = p.lider; }
+    if(i === 3 && r.gest){ r.cal = 3.4; }
+    if((i === 1 || i === 7 || i === 12) && r.auto && r.gest){ r.liberado_em = dia(-1);
+      r.pdi = [{id: "p" + i + "a", acao: "Curso de comunicação escrita", como: "Fazer o curso interno e aplicar nos e-mails às famílias", prazo: dia(40), responsavel: "Colaborador", status: "Em andamento"},
+               {id: "p" + i + "b", acao: "1:1 quinzenal com o líder", como: "Revisar prioridades e travas da quinzena", prazo: dia(-2), responsavel: "Líder", status: "A fazer"},
+               {id: "p" + i + "c", acao: "Mapear o processo de matrícula", como: "Desenhar o passo a passo com a Secretaria", prazo: dia(25), responsavel: "Colaborador", status: "Concluído"}]; }
+    return r;
+  });
+  // perfil de teste: autoavaliação em branco; equipe com uma pessoa já autoavaliada e outra pendente
+  regs.forEach(r => { if(r.email === TESTE || r.lider === TESTE){ r.auto = null; r.gest = null; r.cal = null; r.liberado_em = null; r.pdi = []; } });
+  const mq = regs.find(r => r.email === em("Marina Quintela")); if(mq){ mq.auto = resp(3, false); mq.auto.enviado_em = dia(-3); }
+  const anterior = {id: "demo-2026-1", nome: "2026 · 1º semestre (demonstração)", inicio_auto: dia(-200), fim_auto: dia(-185), fim_gestor: dia(-170), fim_calibracao: dia(-160), fim_devolutiva: dia(-145), situacao: "encerrado", modelo: MODELO};
+  const regsAnt = pessoas.slice(0, 10).concat(pessoas.filter(p => p.email === TESTE)).map(p => { const r = Object.assign({}, p, {auto: resp(3, false), gest: resp(3, true), cal: null, potCal: null, liberado_em: dia(-150), pdi: []}); r.auto.enviado_em = dia(-190); r.gest.enviado_em = dia(-175); r.gest.potencial = 2; if(p.email === TESTE) r.pdi = [{id: "demo-t1", acao: "Documentar as automações do setor", como: "Uma página por fluxo no manual do portal", prazo: dia(20), responsavel: "Colaborador", status: "Em andamento"}, {id: "demo-t2", acao: "1:1 mensal com a liderança", como: "Revisar prioridades do mês", prazo: dia(-5), responsavel: "Líder", status: "A fazer"}]; return r; });
+  const membros = [["Patrícia Moraes", "Analista de Departamento Pessoal"], ["Rodrigo Siqueira", "Encarregado Administrativo"], ["Diretor A (fictício)", "Diretor"], ["Diretor B (fictício)", "Diretor"]].map(x => ({email: em(x[0]), nome: x[0], cargo: x[1], setor: x[1] === "Diretor" ? "diretoria" : "administrativo", incluido_em: dia(-30)}));
+  return {ciclos: [ciclo, anterior], regs: {[ciclo.id]: regs, [anterior.id]: regsAnt}, pessoas, membros};
+}
+
+
+/* api da demonstração para as telas (telaMinha / telaLider) */
+function demoApi(recarregar){ return {salvar: (...a) => DEMO.salvar(...a), reabrir: (...a) => DEMO.reabrir(...a), pdiSalvar: x => DEMO.pdiSalvar(x), pdiExcluir: id => DEMO.pdiExcluir(id), recarregar}; }
+function demoMinha(email){ const db = DEMO.ler(); return db.ciclos.filter(x => x.situacao !== "preparacao" && DEMO.reg(x.id, email)).map(x => ({ciclo: x, pessoa: DEMO.ver(DEMO.reg(x.id, email), "eu")})); }
+function demoLider(email){ const db = DEMO.ler(); return db.ciclos.filter(x => x.situacao !== "preparacao").map(x => ({ciclo: x, pessoas: DEMO.regs(x.id).filter(y => y.lider === email).map(y => DEMO.ver(y, "lider"))})).filter(x => x.pessoas.length); }
+DEMO.MODELO = MODELO; DEMO.LIDERES = DEMO_LIDERES; DEMO.TESTE = TESTE; DEMO.api = demoApi; DEMO.minha = demoMinha; DEMO.lider = demoLider;
+
+window.AV = {demo: DEMO, ESCALA, POT, BOX, STS, RESP, SIT, num, dBr, hoje, media, final, banda, status, chip, fases, faseAtual, fasesHtml, validar, formHtml, rascunho, compHtml, nineBox, pdiHtml, pdiContexto, telaMinha, telaLider, aviso, F, lideresTxt};
 })();
