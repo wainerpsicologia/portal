@@ -83,6 +83,8 @@ const SETORES = [
     {id:"comercial.bot_leads", perm:"comercial.leads", grupo:"Leads", nome:"Leads", href:"marketing/?modulo=comercial#distribuicao/acomp", icon:"target",
      desc:"Leads que o bot distribuiu: painel do dia, cada lead recebido e para quem foi, e as campanhas exclusivas.",
      subs:[["Painel do dia", "marketing/?modulo=comercial#distribuicao/acomp"], ["Leads recebidos", "marketing/?modulo=comercial#distribuicao/decisoes"], ["Campanhas exclusivas", "marketing/?modulo=comercial#distribuicao/excl"]]},
+    {id:"comercial.supervisor", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Painel do supervisor", href:"vendas/#supervisor", icon:"gauge",
+     desc:"Dashboard da gestão do time: previsão da meta, leads do dia e origem, time (status, meta, conversão, posse), distribuição dos leads no mês, pagamentos e contratos em andamento e ações sugeridas."},
     {id:"comercial.metas", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Metas e comissão", href:"vendas/#metas", icon:"award",
      desc:"Definição das metas do mês, plano de comissão por faixa de atingimento e aceleradores, com a previsão de comissão de cada consultora.",
      subs:[["Metas do mês", "vendas/#metas"], ["Plano de comissão e aceleradores", "vendas/#comissao"]]},

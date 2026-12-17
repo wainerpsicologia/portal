@@ -4,9 +4,9 @@
 const P = window.Portal, sb = P.sb, esc = P.esc, C = window.VendasCalc, PV = window.VendasPainel;
 const $ = id => document.getElementById(id);
 const DIR = new URLSearchParams(location.search).get("de") === "diretoria"; // aberto pela área Diretoria
-const MENU = [["minhas", "Painel das consultoras", "Acompanhar"], ["painel", "Painel de vendas", "Acompanhar"], ["resumo", "Resumo do mês", "Acompanhar"], ["semana", "Vendas da semana", "Acompanhar"], ["evolucao", "Evolução do mês", "Acompanhar"], ["origem", "Origem das vendas", "Acompanhar"], ["performance", "Desempenho das consultoras", "Gestão"], ["lista", "Todas as vendas", "Acompanhar"], ["conferir", "Conferência das vendas", "Gestão"], ["metas", "Metas", "Gestão"], ["comissao", "Plano de comissão e aceleradores", "Gestão"], ["automacoes", "De onde vêm os dados", "Configurar"]];
+const MENU = [["supervisor", "Painel do supervisor", "Gestão"], ["minhas", "Painel das consultoras", "Acompanhar"], ["painel", "Painel de vendas", "Acompanhar"], ["resumo", "Resumo do mês", "Acompanhar"], ["semana", "Vendas da semana", "Acompanhar"], ["evolucao", "Evolução do mês", "Acompanhar"], ["origem", "Origem das vendas", "Acompanhar"], ["performance", "Desempenho das consultoras", "Gestão"], ["lista", "Todas as vendas", "Acompanhar"], ["conferir", "Conferência das vendas", "Gestão"], ["metas", "Metas", "Gestão"], ["comissao", "Plano de comissão e aceleradores", "Gestão"], ["automacoes", "De onde vêm os dados", "Configurar"]];
 /* telas com dados por consultora: só para a gestão comercial (permissão comercial.leads) */
-const GESTAO = ["performance", "metas", "comissao", "conferir"];
+const GESTAO = ["performance", "metas", "comissao", "conferir", "supervisor"];
 let PODE_GESTAO = false, PLANOS = null;
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 let EU = null, PODE_CONF = false, PODE_METAS = false, CAD = {produtos: [], consultores: []}, SYNC = [], MES = null, DADOS = null, LEADS = null, shellFeito = false;
@@ -183,7 +183,7 @@ function telaEvolucao(){
 
 /* vendas que entram nas somas: consultoras só conferidas; site e outros canais, todas (como na planilha) */
 const contam = l => l.filter(v => v.canal === "Consultora" ? v.conferida : true);
-const barrasH = (l, tot) => '<div class="hbars">' + l.map(([rot, val, extra]) => '<div class="hb"><span class="hb-r">' + esc(rot) + '</span><span class="hb-b"><i style="width:' + (tot ? Math.max(1, val / tot * 100) : 0) + '%"></i></span><span class="hb-v"><b>' + R$(val) + '</b>' + (extra ? ' <small class="hint">' + extra + '</small>' : '') + '</span></div>').join("") + '</div>';
+const barrasH = (l, tot, fmt) => '<div class="hbars">' + l.map(([rot, val, extra]) => '<div class="hb"><span class="hb-r">' + esc(rot) + '</span><span class="hb-b"><i style="width:' + (tot ? Math.max(1, val / tot * 100) : 0) + '%"></i></span><span class="hb-v"><b>' + (fmt ? fmt(val) : R$(val)) + '</b>' + (extra ? ' <small class="hint">' + extra + '</small>' : '') + '</span></div>').join("") + '</div>';
 
 function telaSemana(){
   const R = DADOS.R, sem = R.semanas, hojeD = new Date().getDate();
@@ -440,6 +440,115 @@ document.addEventListener("click", e => {
   const a = e.target.closest("[data-com-add]"); if(a){ const tb = $("com-faixas"); const tr = document.createElement("tr"); tr.innerHTML = '<td><input class="sel" name="de" type="number" step="0.01"></td><td><input class="sel" name="ate" type="number" step="0.01" placeholder="sem limite"></td><td><input class="sel" name="pct" type="number" step="0.01"></td><td><button class="chip" type="button" data-com-del="1">Tirar</button></td>'; tb.appendChild(tr); }
 });
 
+/* ---------- Painel do supervisor comercial (só gestão): leads do dia, time, distribuição, andamento, previsão e ações ---------- */
+let SUP = null, SUP_CHAVE = "";
+async function carregarSup(recarregar){
+  if(!recarregar && SUP && SUP_CHAVE === MES && Date.now() - SUP._em < 120000) return;
+  const {data, error} = await sb.rpc("com_supervisor", {p_mes: MES}); if(error) throw error;
+  SUP = data || {}; SUP._em = Date.now(); SUP_CHAVE = MES;
+}
+const CORES_SP = ["var(--dado-1)", "var(--dado-2)", "var(--dado-4)", "var(--dado-5)", "var(--dado-3)", "#8f7fd6", "#5aa9d6", "var(--dado-outros)"];
+const GRUPO_COR = {pos: "var(--dado-1)", ftcc: "var(--dado-2)", fte: "var(--dado-4)", ead: "var(--dado-5)", wainer_play: "#8f7fd6", raciocinio: "#5aa9d6", eventos: "var(--dado-3)", desconhecido: "var(--dado-outros)"};
+const GRUPO_NOME = {pos: "Pós", ftcc: "Formação TCC", fte: "Formação TE", ead: "EAD", wainer_play: "Wainer Play", raciocinio: "Raciocínio Clínico", eventos: "Eventos", desconhecido: "Outros"};
+function barrasV(l, cor){ // colunas verticais [[rótulo, valor]]
+  const max = Math.max(1, ...l.map(x => x[1]));
+  return '<div class="sp-cols">' + l.map(([r, v]) => '<div class="sp-col" title="' + esc(r + ': ' + v) + '"><i style="height:' + Math.max(2, v / max * 100) + '%;background:' + (cor || "var(--dado-1)") + '"></i><small>' + esc(r) + '</small></div>').join("") + '</div>';
+}
+function donut(l){
+  const tot = l.reduce((t, x) => t + x[1], 0) || 1; let a = 0;
+  const seg = l.map((x, i) => { const ini = a; a += x[1] / tot; return CORES_SP[i % CORES_SP.length] + ' ' + (ini * 360) + 'deg ' + (a * 360) + 'deg'; }).join(",");
+  return '<div class="sp-donut-w"><div class="sp-donut" style="background:conic-gradient(' + seg + ')"><span><b>' + tot + '</b><small>leads</small></span></div><div class="sp-leg">'
+    + l.map((x, i) => '<div><i style="background:' + CORES_SP[i % CORES_SP.length] + '"></i><span>' + esc(x[0]) + '</span><b>' + x[1] + '</b><small>' + Math.round(x[1] / tot * 100) + '%</small></div>').join("") + '</div></div>';
+}
+function telaSupervisor(){
+  const S = SUP || {}, R = DADOS.R, T = R.total, cs = S.consultoras || [];
+  const agora = new Date(), hojeISO = agora.toISOString().slice(0, 10).replace(/\d{4}-\d{2}-\d{2}/, x => x);
+  const esperado = R.ritmo.atual ? R.ritmo.diasPassados / R.ritmo.diasMes : null;
+  const proj = R.ritmo.atual ? T.consultoras * R.ritmo.fator : null, metaEq = T.metaConsultoras || 0, pctEq = metaEq ? T.consultoras / metaEq : null;
+  const restam = R.ritmo.atual ? Math.max(1, R.ritmo.diasMes - R.ritmo.diasPassados) : null;
+  const vendasHoje = DADOS.vendas.filter(v => String(v.dia).slice(0, 10) === mesAtual() + "-" + String(agora.getDate()).padStart(2, "0"));
+  const pend = DADOS.vendas.filter(v => !v.conferida);
+  const meta = n => R.consultoras.find(x => norm(x.nome) === norm(n)) || {};
+  let h = '<div class="mv sp">';
+  // 1. previsão da meta da equipe
+  const tom = pctEq === null ? "" : pctEq >= 1 ? "ok" : esperado !== null && pctEq < esperado * 0.85 ? "at" : "ok";
+  h += '<section class="mv-hero ' + tom + '"><div class="mv-hero-tx"><span class="mv-ola">Previsão da meta da equipe · ' + esc(nomeMes(MES)) + '</span>'
+    + (metaEq ? '<h2>' + (proj !== null ? 'No ritmo atual, o time fecha em <b>' + R$(proj) + '</b>' : 'O time vendeu <b>' + R$(T.consultoras) + '</b>') + '</h2><p>' + (proj !== null ? Math.round(proj / metaEq * 100) + '% da meta de ' + R$(metaEq) + (metaEq > T.consultoras ? ' · faltam ' + R$(metaEq - T.consultoras) + (restam ? ' (≈ ' + R$((metaEq - T.consultoras) / restam) + ' por dia)' : '') : ' · meta batida 🎉') : '') + '</p>'
+      + '<div class="mv-barra"><i style="width:' + Math.min(100, pctEq * 100) + '%"></i>' + (esperado !== null ? '<em style="left:' + Math.min(100, esperado * 100) + '%"></em>' : '') + '</div><div class="mv-barra-leg"><span><b>' + R$(T.consultoras) + '</b> conferido</span><span>meta <b>' + R$(metaEq) + '</b></span></div>'
+      : '<h2>Sem meta da equipe cadastrada</h2><p>Cadastre as metas em Gestão comercial › Metas e comissão.</p>')
+    + '</div>' + (metaEq ? '<div class="mv-anel-w">' + anel(pctEq) + '<div class="mv-anel-n"><b>' + Math.round(pctEq * 100) + '%</b><span>da meta</span></div></div>' : '') + '</section>';
+  // 2. números do dia
+  const lh = S.leads_hoje || 0, lo = S.leads_ontem_ate_agora || 0, var_ = lo ? (lh - lo) / lo : null;
+  h += '<div class="mv-quick">' + [
+    ["Leads hoje", num(lh), var_ === null ? "" : (var_ >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(var_ * 100)) + "% vs ontem no mesmo horário", "var(--dado-1)"],
+    ["Média de leads/dia (7 dias)", String(S.leads_media_7d || 0).replace(".", ","), "para comparar com hoje", "var(--dado-3)"],
+    ["Vendas lançadas hoje", num(vendasHoje.length), R$(C.soma(vendasHoje)), "var(--dado-5)"],
+    ["Pagamento e contrato em andamento", num((S.andamento || []).length), "negócios a caminho do ganho", "var(--dado-2)"],
+    ["Vendas a conferir", num(pend.length), R$(C.soma(pend)), "var(--dado-4)"]].map(([n, v, sub, cor]) => '<div class="mv-q" style="--q:' + cor + '"><span>' + esc(n) + '</span><b>' + v + '</b><small>' + esc(sub) + '</small></div>').join("") + '</div>';
+
+  // 3. ações sugeridas
+  const acoes = [];
+  const add = (nivel, txt, onde) => acoes.push({nivel, txt, onde});
+  if(metaEq && proj !== null && proj < metaEq) add(proj < metaEq * 0.85 ? "mau" : "at", 'No ritmo atual o time fecha em <b>' + Math.round(proj / metaEq * 100) + '%</b> da meta. Faltam <b>' + R$(metaEq - T.consultoras) + '</b>: alinhe com o time uma meta diária de <b>' + R$((metaEq - T.consultoras) / restam) + '</b> e priorize os negócios em Negociação e Fechamento.');
+  cs.forEach(c => { const m = meta(c.curto); if(m.meta && esperado !== null){ const p = m.realizado / m.meta; if(p < esperado * 0.8) add("at", '<b>' + esc(c.curto) + '</b> está em <b>' + Math.round(p * 100) + '%</b> da meta (o esperado hoje é ' + Math.round(esperado * 100) + '%). Vale uma conversa individual e revisar a carteira dela.'); } });
+  cs.filter(c => c.posse_vencendo >= 10).forEach(c => add("at", '<b>' + esc(c.curto) + '</b> tem <b>' + c.posse_vencendo + '</b> negócios perto de vencer o prazo de posse: priorizar contato hoje.'));
+  cs.filter(c => c.abertos && c.sem_atividade_7d / c.abertos > 0.5).forEach(c => add("info", '<b>' + esc(c.curto) + '</b> tem <b>' + c.sem_atividade_7d + '</b> de ' + c.abertos + ' negócios abertos sem atividade há mais de 7 dias: fazer uma limpeza (registrar atividade ou marcar como perdido).'));
+  const mediaPerd = cs.reduce((t, c) => t + c.mes_perdidos, 0) / (cs.length || 1);
+  cs.filter(c => mediaPerd > 20 && c.mes_perdidos < mediaPerd * 0.2).forEach(c => add("info", '<b>' + esc(c.curto) + '</b> marcou só <b>' + c.mes_perdidos + '</b> negócios perdidos no mês (média do time: ' + Math.round(mediaPerd) + '). Pode estar acumulando negócios parados no funil.'));
+  const pos = cs.map(c => c.mes_leads_pos), mediaPos = pos.reduce((a, b) => a + b, 0) / (pos.length || 1);
+  if(cs.length > 1 && mediaPos && (Math.max(...pos) - Math.min(...pos)) / mediaPos > 0.15){ const mx = cs.reduce((a, b) => a.mes_leads_pos >= b.mes_leads_pos ? a : b), mn = cs.reduce((a, b) => a.mes_leads_pos <= b.mes_leads_pos ? a : b); add("info", 'Leads de Pós no mês desiguais: <b>' + esc(mx.curto) + '</b> recebeu ' + mx.mes_leads_pos + ' e <b>' + esc(mn.curto) + '</b> ' + mn.mes_leads_pos + '. Confira folgas e status no bot (Consultoras no bot).'); }
+  const conv = cs.map(c => c.mes_leads ? c.mes_ganhos / c.mes_leads : 0), mConv = conv.reduce((a, b) => a + b, 0) / (conv.length || 1);
+  cs.forEach((c, i) => { if(mConv && c.mes_leads >= 30 && conv[i] < mConv * 0.6) add("info", 'Conversão de <b>' + esc(c.curto) + '</b> abaixo do time (' + (conv[i] * 100).toFixed(1).replace(".", ",") + '% vs ' + (mConv * 100).toFixed(1).replace(".", ",") + '%): acompanhar abordagens e follow-ups.'); });
+  const hora = agora.getHours(), util = agora.getDay() > 0 && agora.getDay() < 6 && hora >= 8 && hora < 18;
+  if(util) cs.filter(c => c.central === "OFFLINE" && !c.folga).forEach(c => add("mau", '<b>' + esc(c.curto) + '</b> está <b>OFFLINE</b> no bot da Central em horário comercial, sem folga registrada.'));
+  if(lo >= 10 && var_ !== null && var_ < -0.3) add("at", 'Os leads de hoje estão <b>' + Math.abs(Math.round(var_ * 100)) + '% abaixo</b> de ontem no mesmo horário. Vale avisar o Marketing.');
+  const and_ = S.andamento || [], dias = d => d ? (Date.now() - new Date(d)) / 864e5 : 0;
+  const linkVelho = and_.filter(n => n.stage_id === 99 && dias(n.desde) > 2), contVelho = and_.filter(n => n.stage_id === 101 && dias(n.desde) > 2 && n.contrato !== "Assinado");
+  if(linkVelho.length) add("at", '<b>' + linkVelho.length + '</b> ' + (linkVelho.length === 1 ? 'negócio' : 'negócios') + ' em Link de pagamento há mais de 2 dias: cobrar retorno do cliente.');
+  if(contVelho.length) add("at", '<b>' + contVelho.length + '</b> ' + (contVelho.length === 1 ? 'contrato enviado' : 'contratos enviados') + ' há mais de 2 dias sem assinatura: lembrar o cliente.');
+  if(pend.length) add("info", '<b>' + pend.length + '</b> vendas aguardando conferência (' + R$(C.soma(pend)) + '). Elas só contam na meta depois de conferidas.', "conferir");
+  const ordem = {mau: 0, at: 1, info: 2};
+  acoes.sort((a, b) => ordem[a.nivel] - ordem[b.nivel]);
+  h += '<h2 class="sec">💡 Ações sugeridas para hoje</h2>' + (acoes.length ? '<div class="sp-acoes">' + acoes.map(a => '<div class="sp-acao ' + a.nivel + '"><span class="sp-acao-i">' + icMv(a.nivel === "info" ? "ok" : a.nivel) + '</span><p>' + a.txt + (a.onde ? ' <a href="#' + a.onde + '">Abrir</a>' : '') + '</p></div>').join("") + '</div>' : '<div class="mv-vazio">Nada pedindo atenção agora. 👏</div>');
+
+  // 4. leads do dia
+  const hh = S.hoje_hora || [], horas = []; for(let i = 7; i <= Math.max(19, ...hh.map(x => x[0])); i++){ const x = hh.find(y => y[0] === i); horas.push([i + "h", x ? x[1] : 0]); }
+  h += '<h2 class="sec">Leads de hoje</h2><div class="mv-duas"><section class="mv-card"><header><h3>Origem</h3><span class="hint">' + (S.hoje_bot || []).map(b => esc({central: "Central", disparos: "Disparos", meta: "Meta"}[b[0]] || b[0]) + ' ' + b[1]).join(" · ") + '</span></header>' + ((S.hoje_origem || []).length ? donut((S.hoje_origem || []).slice(0, 7).concat((S.hoje_origem || []).length > 7 ? [["Outras", (S.hoje_origem || []).slice(7).reduce((t, x) => t + x[1], 0)]] : [])) : '<div class="mv-vazio">Nenhum lead hoje ainda.</div>') + '</section>'
+    + '<section class="mv-card"><header><h3>Por hora e por consultora</h3></header>' + barrasV(horas) + '<div class="sp-chips">' + (S.hoje_consultora || []).map(c => '<span>' + esc(c[0]) + ' <b>' + c[1] + '</b></span>').join("") + '</div>'
+    + '<h4 class="sp-h4">Produtos mais procurados</h4>' + barrasH((S.hoje_produto || []).slice(0, 6).map(x => [x[0], x[1], ""]), Math.max(1, ...(S.hoje_produto || []).map(x => x[1])), num) + '</section></div>';
+
+  // 5. time
+  h += '<h2 class="sec">Time</h2><div class="sp-time">' + cs.map(c => {
+    const m = meta(c.curto), p = m.meta ? m.realizado / m.meta : null, cv = c.mes_leads ? c.mes_ganhos / c.mes_leads : null;
+    const st = c.folga ? ["at", "Folga até " + fd(c.folga)] : c.central === "ONLINE" ? ["ok", "Online"] : ["mau", "Offline"];
+    const fun = c.funil || {}, etapas = ["Novos leads", "FUP", "Apresentação", "Negociação", "Fechamento", "Link de pagamento", "Pagamento confirmado", "Contrato"], totF = etapas.reduce((t, e) => t + (fun[e] || 0), 0) || 1;
+    return '<div class="sp-cons"><div class="sp-cons-top"><span class="sp-av">' + esc(c.curto[0]) + '</span><div><b>' + esc(c.nome) + '</b><span class="sp-st ' + st[0] + '"><i></i>' + esc(st[1]) + (c.disparos && c.disparos !== c.central ? ' · Disparos ' + esc(c.disparos.toLowerCase()) : '') + '</span></div>'
+      + (p !== null ? '<span class="sp-pct ' + (esperado !== null && p < esperado * 0.8 ? "at" : "ok") + '">' + Math.round(p * 100) + '%<small>da meta</small></span>' : '') + '</div>'
+      + (p !== null ? '<div class="mv-barra fina"><i style="width:' + Math.min(100, p * 100) + '%"></i>' + (esperado !== null ? '<em style="left:' + esperado * 100 + '%"></em>' : '') + '</div>' : '')
+      + '<div class="sp-nums"><div><b>' + R$(m.realizado || 0) + '</b><small>vendido</small></div><div><b>' + c.leads_hoje + '</b><small>leads hoje</small></div><div><b>' + c.mes_leads + '</b><small>leads no mês</small></div><div><b>' + (cv === null ? "—" : (cv * 100).toFixed(1).replace(".", ",") + "%") + '</b><small>conversão</small></div></div>'
+      + '<div class="sp-funil" title="Negócios abertos por etapa">' + etapas.filter(e => fun[e]).map((e, i) => '<i style="width:' + (fun[e] / totF * 100) + '%;background:' + CORES_MV[i % CORES_MV.length] + '" title="' + esc(e + ": " + fun[e]) + '"></i>').join("") + '</div><small class="hint">' + c.abertos + ' negócios abertos · ' + c.mes_ganhos + ' ganhos e ' + c.mes_perdidos + ' perdidos no mês</small>'
+      + '<div class="sp-alerta">' + (c.posse_vencendo ? '<span class="at">' + c.posse_vencendo + ' perto de vencer a posse</span>' : '') + (c.sem_atividade_7d ? '<span>' + c.sem_atividade_7d + ' sem atividade há 7+ dias</span>' : '') + '</div>'
+      + '<button class="chip" type="button" data-ver-cons="' + esc(c.email) + '">Ver o painel dela</button></div>'; }).join("") + '</div>';
+
+  // 6. distribuição mensal
+  const gr = ["pos", "ftcc", "fte", "ead", "wainer_play", "raciocinio", "eventos", "desconhecido"];
+  const maxL = Math.max(1, ...cs.map(c => c.mes_leads)), media = cs.reduce((t, c) => t + c.mes_leads, 0) / (cs.length || 1);
+  h += '<h2 class="sec">Distribuição dos leads no mês</h2><section class="mv-card"><div class="sp-dist">' + cs.map(c => '<div class="sp-dist-l"><span>' + esc(c.curto) + '</span><div class="sp-dist-b">' + gr.filter(g => (c.mes_por_grupo || {})[g]).map((g, i) => '<i style="width:' + (c.mes_por_grupo[g] / maxL * 100) + '%;background:' + GRUPO_COR[g] + '" title="' + esc((GRUPO_NOME[g] || g) + ": " + c.mes_por_grupo[g]) + '"></i>').join("") + '<em style="left:' + (media / maxL * 100) + '%" title="Média do time"></em></div><b>' + c.mes_leads + '</b><small class="' + (Math.abs(c.mes_leads - media) / (media || 1) > 0.15 ? "at-t" : "hint") + '">' + (c.mes_leads >= media ? "+" : "") + Math.round(c.mes_leads - media) + ' vs média</small></div>').join("") + '</div>'
+    + '<div class="sp-leg-h">' + gr.filter(g => cs.some(c => (c.mes_por_grupo || {})[g])).map(g => '<span><i style="background:' + GRUPO_COR[g] + '"></i>' + esc(GRUPO_NOME[g] || g) + '</span>').join("") + '<span><i class="linha"></i>média do time</span></div>'
+    + '<h4 class="sp-h4">Leads por dia no mês</h4>' + barrasV((S.mes_leads_dia || []).map(x => [String(+String(x[0]).slice(8, 10)), x[1]]), "var(--dado-3)") + '</section>';
+
+  // 7. pagamentos e contratos em andamento
+  h += '<h2 class="sec">Pagamentos e contratos em andamento</h2>' + (and_.length ? '<section class="mv-card">' + and_.map(n => '<a class="mv-item" href="' + PIPE(n.id) + '" target="_blank" rel="noopener"><span class="mv-cd ' + (dias(n.desde) > 2 ? "mau" : "at") + '">' + Math.floor(dias(n.desde)) + ' d</span><span class="mv-it"><b>' + esc(n.pessoa || n.titulo) + ' <span class="hint">· ' + esc(n.consultora || "") + '</span></b><small>' + esc(n.titulo || "") + (n.cobranca ? ' · cobrança: ' + esc(String(n.cobranca).replace(/_/g, " ")) : '') + (n.contrato ? ' · contrato ' + esc(n.contrato).toLowerCase() : '') + '</small><div class="mv-passos">' + ETAPAS_MV.map(([a, b, rot], i) => { const at = ETAPAS_MV.findIndex(e => e[0] === n.stage_id); return '<span class="' + (i < at ? "feito" : i === at ? "agora" : "") + '">' + rot + '</span>'; }).join("") + '</div></span><span class="mv-seta">↗</span></a>').join("") + '</section>'
+    : '<div class="mv-vazio">Nenhum negócio em Link de pagamento, Pagamento confirmado ou Contrato agora.</div>');
+
+  // 8. funil do time
+  const ft = (S.funil_total || []).filter(x => x[2] <= 8);
+  if(ft.length){ const mx = Math.max(...ft.map(x => x[1])); h += '<h2 class="sec">Funil do time (negócios abertos)</h2><section class="mv-card sp-funil-t">' + ft.map((x, i) => '<div><span>' + esc(x[0]) + '</span><i style="width:' + Math.max(2, x[1] / mx * 100) + '%;background:' + CORES_MV[i % CORES_MV.length] + '"></i><b>' + num(x[1]) + '</b></div>').join("") + '</section>'; }
+  h += '<p class="nota">Leads: entradas do bot (Central e Disparos) e formulários da Meta. Distribuição e funil: negócios do funil comercial no Pipedrive, pela dona atual. Meta e vendido: vendas conferidas da planilha de vendas. Atualiza ao abrir a tela (e a cada 5 minutos).</p>';
+  return h + '</div>';
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-ver-cons]"); if(b){ CONS_SEL = b.dataset.verCons; location.hash = "#minhas"; } });
+
 function telaLista(conferir){
   const vs = DADOS.vendas;
   const uni = k => [...new Set(vs.map(v => v[k]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
@@ -557,7 +666,7 @@ function fichaVenda(id, obj){
 }
 
 /* ---------- roteamento ---------- */
-const TELAS = {minhas: () => telaMinhas(), comissao: () => telaComissao(), conferir: () => telaLista(true), painel: () => "", resumo: telaResumo, semana: telaSemana, origem: telaOrigem, performance: telaPerformance, evolucao: telaEvolucao, lista: telaLista, metas: telaMetas, automacoes: telaAutomacoes};
+const TELAS = {supervisor: () => telaSupervisor(), minhas: () => telaMinhas(), comissao: () => telaComissao(), conferir: () => telaLista(true), painel: () => "", resumo: telaResumo, semana: telaSemana, origem: telaOrigem, performance: telaPerformance, evolucao: telaEvolucao, lista: telaLista, metas: telaMetas, automacoes: telaAutomacoes};
 let atual = null;
 async function render(recarregar){
   let id = location.hash.replace("#", "") || "painel"; if(!TELAS[id]) id = "painel";
@@ -565,7 +674,7 @@ async function render(recarregar){
   atual = id;
   // no Comercial, as telas ficam em duas páginas do menu: Painel de vendas e Vendas do mês (submenus no catálogo do portal.js)
   if(GESTAO.includes(id) && !PODE_GESTAO){ history.replaceState(null, "", "#resumo"); id = "resumo"; }
-  const pgId = id === "minhas" ? "comercial.consultoras" : id === "conferir" ? "comercial.conferencia" : id === "painel" ? "comercial.painel" : (P.paginaDoSub("vendas/#" + id) || "comercial.vendas"), pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
+  const pgId = id === "supervisor" ? "comercial.supervisor" : id === "minhas" ? "comercial.consultoras" : id === "conferir" ? "comercial.conferencia" : id === "painel" ? "comercial.painel" : (P.paginaDoSub("vendas/#" + id) || "comercial.vendas"), pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
   const nav = DIR ? {base: "../", eu: EU, setor: "diretoria", pagina: "diretoria.vendas", sub: MENU.filter(([k]) => PODE_GESTAO || !GESTAO.includes(k)).map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === id}))}
     : {base: "../", eu: EU, setor: "comercial", pagina: pgId, sub: P.subsDe(pgId, "../", "vendas/#" + id).map(x => Object.assign(x, {href: x.href.replace(/^\.\.\/vendas\/(?=#)/, "")}))};
   if(!shellFeito){ P.shell(nav); shellFeito = true; } else P.shellAtualizar(nav);
@@ -583,6 +692,7 @@ async function render(recarregar){
     try{ await PV.carregar(sb, recarregar); PV.render($("corpo"), {esc}); }catch(e){ $("corpo").innerHTML = '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
   } else try{
     if(recarregar || !DADOS || DADOS.mes !== MES){ await carregar(MES); DADOS.mes = MES; }
+    if(id === "supervisor"){ m.querySelector(".sync") && (m.querySelector(".sync").style.display = "none"); await carregarSup(recarregar); }
     if(id === "minhas"){ m.querySelector(".sync") && (m.querySelector(".sync").style.display = "none"); await carregarMinhas(recarregar); }
     $("corpo").innerHTML = TELAS[id]();
   }catch(e){ $("corpo").innerHTML = '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }

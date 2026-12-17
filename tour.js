@@ -55,6 +55,7 @@ const TELAS = {
     ["comercial.painel", "Painel de vendas", "O painel de vendas do mês, para acompanhar o resultado do dia a dia."],
     ["comercial.vendas", "Vendas do mês", "O acompanhamento da equipe: resumo do mês, vendas da semana, evolução, origem das vendas e a lista de todas as vendas."],
     ["comercial.bot_leads", "Leads", "Só para a gestão: o painel do dia, cada lead que o bot distribuiu e as campanhas exclusivas."],
+    ["comercial.supervisor", "Painel do supervisor", "Só para a gestão: previsão da meta do time, leads do dia, cada consultora, distribuição dos leads, pagamentos e contratos em andamento e ações sugeridas."],
     ["comercial.metas", "Metas e comissão", "Só para a gestão: metas do mês, plano de comissão e aceleradores, com a previsão de cada consultora."],
     ["comercial.equipe_bot", "Consultoras no bot", "Só para a gestão: online e offline, folgas e quem atende cada produto."],
     ["comercial.relatorios_listas", "Pesquisar e exportar", "Monte listas da base de dados do jeito que precisar e baixe em planilha.", [
