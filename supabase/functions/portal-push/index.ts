@@ -8,7 +8,7 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const BASE = "https://portal.wainerpsicologia.com.br/";
+const BASE = "https://cora.wainerpsicologia.com.br/";
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
 let CFG: Record<string, string> | null = null;

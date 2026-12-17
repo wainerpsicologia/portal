@@ -61,7 +61,7 @@ returns table(para text, nome text, chave text, vars jsonb)
 language plpgsql stable security definer set search_path = public as $$
 declare
   hoje date := email_agora()::date;
-  url text := 'https://portal.wainerpsicologia.com.br/';
+  url text := 'https://cora.wainerpsicologia.com.br/';
   agenda boolean := p_forcar or email_na_hora(p);
 begin
   if p_gat = 'mural_novo' then

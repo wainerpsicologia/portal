@@ -155,9 +155,9 @@ label.chk input{width:18px;height:18px;margin:0;flex:none}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612171130"></script>
-<script src="emails.js?v=202612171130"></script>
-<script src="docs.js?v=202612171150"></script>
+<script src="../portal.js?v=202612171205"></script>
+<script src="emails.js?v=202612171205"></script>
+<script src="docs.js?v=202612171205"></script>
 <script>
 (function(){
 "use strict";
@@ -415,7 +415,7 @@ async function montarExport(completa){
   const uso = completa ? await manuaisDeUso() : [];
   const hoje = new Date().toLocaleDateString("pt-BR"), titulo = completa ? "CORA Wainer · Documentação completa" : "CORA Wainer · Documentação técnica";
   const sumario = (l) => l.map((x, i) => '<li><a href="#' + x.id + '">' + esc(x.titulo) + '</a></li>').join("");
-  const corpo = '<div class="capa"><h1>' + esc(titulo) + '</h1><p>Documentação para quem desenvolve e mantém o CORA Wainer' + (completa ? ', com os manuais de uso de cada setor e os textos dos tours guiados' : '') + '.</p><p>Conteúdo atualizado em ' + new Date(D.atualizado + "T12:00").toLocaleDateString("pt-BR") + ' · exportado em ' + hoje + ' · https://portal.wainerpsicologia.com.br</p></div>'
+  const corpo = '<div class="capa"><h1>' + esc(titulo) + '</h1><p>Documentação para quem desenvolve e mantém o CORA Wainer' + (completa ? ', com os manuais de uso de cada setor e os textos dos tours guiados' : '') + '.</p><p>Conteúdo atualizado em ' + new Date(D.atualizado + "T12:00").toLocaleDateString("pt-BR") + ' · exportado em ' + hoje + ' · https://cora.wainerpsicologia.com.br</p></div>'
     + '<h3>Sumário</h3>' + (completa ? '<p><b>Parte 1 · Documentação técnica</b></p>' : '') + '<ol class="sumario">' + sumario(tec) + '</ol>' + (completa ? '<p><b>Parte 2 · Manuais de uso</b></p><ol class="sumario">' + sumario(uso) + '</ol>' : '')
     + (completa ? '<div class="parte">Parte 1 · Documentação técnica</div>' : '') + tec.map(x => '<h2 id="' + x.id + '">' + esc(x.titulo) + '</h2>' + x.html).join("")
     + (completa ? '<div class="parte">Parte 2 · Manuais de uso</div>' + uso.map(x => '<h2 id="' + x.id + '">' + esc(x.titulo) + '</h2>' + x.html).join("") : '');

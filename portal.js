@@ -413,7 +413,7 @@ const SVG_TELA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 function passosApp(pl){
   const p = (ic, t) => '<li><span class="pi-ic">' + ic + '</span><span>' + t + '</span></li>';
   if(pl.so === "ios"){
-    if(!pl.safari) return '<p class="pi-aviso">No iPhone, a instalação só funciona pelo <b>Safari</b>. Copie o endereço <b>portal.wainerpsicologia.com.br</b> e abra no Safari.</p><ol>' + p(SVG_COMP, 'No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta para cima).') + p(SVG_MAIS, 'Role e toque em <b>Adicionar à Tela de Início</b>.') + p(icon("check"), 'Toque em <b>Adicionar</b>.') + '</ol>';
+    if(!pl.safari) return '<p class="pi-aviso">No iPhone, a instalação só funciona pelo <b>Safari</b>. Copie o endereço <b>cora.wainerpsicologia.com.br</b> e abra no Safari.</p><ol>' + p(SVG_COMP, 'No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta para cima).') + p(SVG_MAIS, 'Role e toque em <b>Adicionar à Tela de Início</b>.') + p(icon("check"), 'Toque em <b>Adicionar</b>.') + '</ol>';
     return '<ol>' + p(SVG_COMP, 'Toque em <b>Compartilhar</b>, o quadrado com a seta para cima (na barra de baixo do Safari ou no alto, no iPad).') + p(SVG_MAIS, 'Role a lista e toque em <b>Adicionar à Tela de Início</b>.') + p(icon("check"), 'Confirme em <b>Adicionar</b>. O ícone do Grupo Wainer aparece na tela inicial.') + '</ol><p class="pi-dica">Para receber notificações no iPhone, abra o CORA Wainer pelo ícone instalado e ative as notificações no sino.</p>';
   }
   if(pl.so === "android"){
@@ -421,7 +421,7 @@ function passosApp(pl){
     return '<ol>' + p(SVG_PONTOS, 'Toque nos <b>três pontinhos ⋮</b> no canto de cima do Chrome.') + p(SVG_MAIS, 'Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).') + p(icon("check"), 'Confirme em <b>Instalar</b>. O ícone aparece na tela inicial e na lista de apps.') + '</ol>';
   }
   if(pl.safari && pl.mac) return '<ol>' + p(SVG_COMP, 'No Safari, abra o menu <b>Arquivo</b> (ou o botão Compartilhar).') + p(SVG_MAIS, 'Clique em <b>Adicionar ao Dock</b>.') + p(icon("check"), 'Clique em <b>Adicionar</b>. O CORA Wainer abre como app pelo Dock.') + '</ol>';
-  if(pl.firefox) return '<p class="pi-aviso">O Firefox não instala sites como app. Abra <b>portal.wainerpsicologia.com.br</b> no <b>Google Chrome</b> ou no <b>Microsoft Edge</b> e clique em Instalar o app de novo.</p>';
+  if(pl.firefox) return '<p class="pi-aviso">O Firefox não instala sites como app. Abra <b>cora.wainerpsicologia.com.br</b> no <b>Google Chrome</b> ou no <b>Microsoft Edge</b> e clique em Instalar o app de novo.</p>';
   return '<ol>' + p(SVG_TELA, 'Na barra de endereço, clique no ícone de <b>instalar</b> (um monitor com uma seta), à direita do endereço.') + p(SVG_PONTOS, 'Se não aparecer, abra o menu <b>⋮</b> do ' + (pl.edge ? 'Edge › <b>Aplicativos</b> › <b>Instalar este site como aplicativo</b>' : 'Chrome › <b>Transmitir, salvar e compartilhar</b> › <b>Instalar página como app</b>') + '.') + p(icon("check"), 'Clique em <b>Instalar</b>. O CORA Wainer ganha janela própria e atalho na área de trabalho e no menu Iniciar.') + '</ol>';
 }
 async function instalarApp(){

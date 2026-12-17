@@ -11,7 +11,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const AGENDA = "agendaestudio@wainerpsicologia.com.br";
 const ESCOPO = "https://www.googleapis.com/auth/calendar.events";
 const API = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
-const PORTAL = "https://portal.wainerpsicologia.com.br/cora/#ped-gravacoes";
+const PORTAL = "https://cora.wainerpsicologia.com.br/cora/#ped-gravacoes";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-segredo", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json", ...CORS } });
 const hex = async (t: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, "0")).join("");
