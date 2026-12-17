@@ -296,3 +296,4 @@ grant execute on function public.rel_catalogo(), public.rel_consultar(text, json
 
 -- 17/12/2026: rel.alunos_matriculas ganhou "Saída" (Cancelamento/Trancamento, pelo status da matrícula) e "Data da saída"
 -- (data de cancelamento ou de trancamento), para filtrar todas as saídas de um período num filtro só. Migração rel_alunos_matriculas_saida.
+-- 17/12/2026: rel.movimentacoes ganhou Concluída em, Solução da retenção, Transferido para, Data do contato, CPF, E-mail e Telefone (migração rel_movimentacoes_detalhes).
