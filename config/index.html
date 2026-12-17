@@ -155,7 +155,7 @@ label.chk input{width:18px;height:18px;margin:0;flex:none}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612171205"></script>
+<script src="../portal.js?v=202612171215"></script>
 <script src="emails.js?v=202612171205"></script>
 <script src="docs.js?v=202612171205"></script>
 <script>
@@ -545,9 +545,12 @@ function dlgPrimeiro(email){
   const u = st.usuarios.find(x => x.email === email) || {email};
   abrir('<h2>Enviar o primeiro acesso?</h2><p class="hint">'+esc(u.nome || email)+' recebe em <b>'+esc(email)+'</b> um e-mail do <b>CORA Wainer</b> com uma <b>senha provisória</b> e o link do CORA Wainer. No primeiro login, o CORA Wainer obriga a criar uma senha nova.</p>'
     + (u.trocar_senha === false ? '<p class="hint" style="color:var(--amber)">Essa pessoa já criou a própria senha. Reenviar troca a senha dela pela provisória.</p>' : '')
+    + (st.eu && st.eu.email && st.eu.email.toLowerCase() === String(email).toLowerCase() ? '<p class="hint" style="color:var(--rose)"><b>Este é o seu usuário.</b> Ao enviar, sua senha vira a provisória e você sai do CORA Wainer na hora: depois é só entrar de novo com a senha do e-mail.</p>' : '')
     + '<div class="dmsg"></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Enviar e-mail</button></div>',
     async () => {
       const r = await P.admin({acao:"primeiro_acesso", email});
+      // a senha provisória encerra as sessões da pessoa: se for você, volta para o login
+      if(st.eu && st.eu.email && st.eu.email.toLowerCase() === String(email).toLowerCase()){ await sb.auth.signOut({scope: "local"}); location.href = "../"; return; }
       await carregar(); render();
       if(r && r.status === "enviado") toast("E-mail de primeiro acesso enviado para " + email + ".");
       else if(r && r.configurado === false) toast("E-mail na fila: ele sai assim que a chave do Google estiver configurada.");

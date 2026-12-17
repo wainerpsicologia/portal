@@ -295,6 +295,8 @@ function trocarSenhaObrigatoria(u){
     if(/^wainer-/i.test(s1)){ msg.className = "r e"; msg.textContent = "Escolha uma senha diferente da provisória."; return; }
     const b = f.querySelector("button"); b.disabled = true; b.textContent = "Salvando…";
     const {error} = await sb.auth.updateUser({password: s1});
+    // sessão encerrada (ex.: a senha provisória foi reenviada depois deste login): entra de novo com a senha do e-mail
+    if(error && /session/i.test(error.message || "") ){ msg.className = "r e"; msg.textContent = "Sua sessão foi encerrada porque um novo acesso foi enviado. Entre de novo com a senha provisória do último e-mail."; b.textContent = "Entrar de novo"; b.disabled = false; f.onsubmit = async ev => { ev.preventDefault(); await sb.auth.signOut({scope: "local"}); location.href = new URL("./", document.querySelector('script[src*="portal.js"]').src).href; }; return; }
     if(error){ b.disabled = false; b.textContent = "Salvar e entrar no CORA Wainer"; msg.className = "r e"; msg.textContent = /same|different/i.test(error.message) ? "Escolha uma senha diferente da provisória." : "Não salvou: " + error.message; return; }
     await sb.rpc("portal_senha_trocada");
     msg.textContent = "Senha criada! Abrindo o CORA Wainer…";
