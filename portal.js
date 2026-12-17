@@ -264,8 +264,11 @@ async function eu(){
   return data;
 }
 /* Primeiro acesso: quem entrou com senha provisória precisa criar a própria senha antes de usar o CORA Wainer. */
-function trocarSenhaObrigatoria(u){
+async function sairParaLogin(){ try{ await sb.auth.signOut({scope: "local"}); }catch(_){} try{ Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); }catch(_){} location.href = new URL("./", document.querySelector('script[src*="portal.js"]').src).href; }
+async function trocarSenhaObrigatoria(u){
   if(document.getElementById("pt-senha")) return;
+  // sessão já encerrada no servidor (ex.: um novo acesso foi enviado depois deste login): volta direto para o login
+  try{ const {error: eSess} = await sb.auth.getUser(); if(eSess){ await sairParaLogin(); return; } }catch(_){}
   const st = document.createElement("style");
   st.textContent = "#pt-senha{position:fixed;inset:0;z-index:10000;background:rgba(7,63,62,.72);display:grid;place-items:center;padding:16px;font-family:inherit}"
     + "#pt-senha .c{background:var(--surface,#fffdf8);color:var(--ink,#073f3e);border-radius:20px;max-width:430px;width:100%;padding:26px;box-shadow:0 30px 80px rgba(0,0,0,.35)}"
@@ -281,9 +284,10 @@ function trocarSenhaObrigatoria(u){
     + '<label>Nova senha<input type="password" name="s1" autocomplete="new-password" required minlength="8"></label>'
     + '<div class="ok"><span data-r="8">8 ou mais caracteres</span><span data-r="n">um número</span><span data-r="l">uma letra</span></div>'
     + '<label>Repita a nova senha<input type="password" name="s2" autocomplete="new-password" required></label>'
-    + '<div class="r" aria-live="polite"></div><button type="submit">Salvar e entrar no CORA Wainer</button></form>';
+    + '<div class="r" aria-live="polite"></div><button type="submit">Salvar e entrar no CORA Wainer</button><p style="margin:12px 0 0;text-align:center;font-size:13px"><a href="#" data-pt-sair-senha style="color:inherit;font-weight:700">Sair e entrar com outra senha</a></p></form>';
   document.body.appendChild(d);
   const f = d.querySelector("form"), msg = d.querySelector(".r");
+  d.querySelector("[data-pt-sair-senha]").onclick = ev => { ev.preventDefault(); sairParaLogin(); };
   const regras = v => ({"8": v.length >= 8, n: /\d/.test(v), l: /[a-zA-ZÀ-ÿ]/.test(v)});
   f.s1.oninput = () => { const r = regras(f.s1.value); d.querySelectorAll("[data-r]").forEach(x => x.classList.toggle("v", r[x.dataset.r])); };
   setTimeout(() => f.s1.focus(), 50);
@@ -296,7 +300,7 @@ function trocarSenhaObrigatoria(u){
     const b = f.querySelector("button"); b.disabled = true; b.textContent = "Salvando…";
     const {error} = await sb.auth.updateUser({password: s1});
     // sessão encerrada (ex.: a senha provisória foi reenviada depois deste login): entra de novo com a senha do e-mail
-    if(error && /session/i.test(error.message || "") ){ msg.className = "r e"; msg.textContent = "Sua sessão foi encerrada porque um novo acesso foi enviado. Entre de novo com a senha provisória do último e-mail."; b.textContent = "Entrar de novo"; b.disabled = false; f.onsubmit = async ev => { ev.preventDefault(); await sb.auth.signOut({scope: "local"}); location.href = new URL("./", document.querySelector('script[src*="portal.js"]').src).href; }; return; }
+    if(error && /session/i.test(error.message || "") ){ msg.className = "r e"; msg.textContent = "Sua sessão foi encerrada porque um novo acesso foi enviado. Entre de novo com a senha provisória do último e-mail."; b.textContent = "Entrar de novo"; b.disabled = false; f.onsubmit = ev => { ev.preventDefault(); sairParaLogin(); }; return; }
     if(error){ b.disabled = false; b.textContent = "Salvar e entrar no CORA Wainer"; msg.className = "r e"; msg.textContent = /same|different/i.test(error.message) ? "Escolha uma senha diferente da provisória." : "Não salvou: " + error.message; return; }
     await sb.rpc("portal_senha_trocada");
     msg.textContent = "Senha criada! Abrindo o CORA Wainer…";
