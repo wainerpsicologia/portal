@@ -277,7 +277,7 @@ dialog.dlg-aluno::backdrop{background:rgba(4,20,30,.45)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612171330"></script>
+<script src="../portal.js?v=202612171400"></script>
 <script>
 (function(){
 "use strict";
@@ -574,17 +574,17 @@ function render(){
 }
 
 /* ---------- filtros ---------- */
-function scopeTurmas(){ return (M.turmaRows||[]).filter(r => (!ui.cat || r["Categoria"] === ui.cat) && (!ui.curso || r["Curso"] === ui.curso)); }
+function scopeTurmas(){ return (M.turmaRows||[]).filter(r => (!ui.cat ? r["Categoria"] !== "Wainer Play" : r["Categoria"] === ui.cat) && (!ui.curso || r["Curso"] === ui.curso)); }
 function scopeMats(){ return scopeTurmas().flatMap(r => r._ms); }
 function catSeg(){
-  return '<div class="segctl" role="tablist" aria-label="Categoria">'+[["Pós-graduação","Pós-graduação"],["Formação","Formações"],["Wainer Play","Wainer Play"],["","Todas"]].map(([v,l]) => '<button type="button" role="tab" data-cat="'+esc(v)+'" aria-selected="'+(ui.cat===v)+'">'+esc(l)+'</button>').join("")+'</div>';
+  return '<div class="segctl" role="tablist" aria-label="Categoria">'+[["","Pós e Formações"],["Pós-graduação","Pós-graduação"],["Formação","Formações"],["Wainer Play","Wainer Play"]].map(([v,l]) => '<button type="button" role="tab" data-cat="'+esc(v)+'" aria-selected="'+(ui.cat===v)+'">'+esc(l)+'</button>').join("")+'</div>';
 }
 function filterBar(extra){
-  const cursos = [...new Set((M.turmas||[]).filter(t => !ui.cat || t._cat === ui.cat).map(t => t._curso))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  const cursos = [...new Set((M.turmas||[]).filter(t => !ui.cat ? t._cat !== "Wainer Play" : t._cat === ui.cat).map(t => t._curso))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
   return '<div class="filters">'+catSeg()+(cursos.length > 1 ? '<select id="f-curso" aria-label="Curso"><option value="">Todos os cursos</option>'+cursos.map(c => '<option'+(c===ui.curso?' selected':'')+'>'+esc(c)+'</option>').join("")+'</select>' : '')+(extra||"")+'</div>';
 }
 function janelaSel(){ return '<select id="f-janela" aria-label="Período"><option value="6"'+(ui.janela===6?' selected':'')+'>Últimos 6 meses</option><option value="12"'+(ui.janela===12?' selected':'')+'>Últimos 12 meses</option><option value="24"'+(ui.janela===24?' selected':'')+'>Últimos 24 meses</option></select>'; }
-const scopeName = () => ui.curso || (ui.cat === "Formação" ? "Formações" : ui.cat || "Pós, formações e Wainer Play");
+const scopeName = () => ui.curso || (ui.cat === "Formação" ? "Formações" : ui.cat || "Pós e Formações");
 
 /* ---------- gráficos ---------- */
 const MOV_C = {"Entradas":"var(--teal)","Cancelamentos":"var(--rose)","Trancamentos":"var(--amber)","Transferências":"var(--blue)","Conclusões e expirados":"var(--grey)"};
@@ -688,7 +688,7 @@ function vVisao(){
   // comparação por categoria
   if(!ui.cat){
     h += '<section class="panel mt" id="comparativo"><h2>Comparativo por categoria</h2><p class="desc">Situação atual e do mês corrente.</p><div class="tbl-wrap"><table><thead><tr><th>Categoria</th><th class="num">Turmas</th><th class="num">Ativos</th><th class="num">Var. no mês</th><th class="num">Entradas</th><th class="num">Saídas</th><th class="num">Evasão do mês</th><th class="num">Evasão média 12m</th></tr></thead><tbody>'+
-      CATS.map(c => { const trs = (M.turmaRows||[]).filter(r => r["Categoria"] === c); const s12 = series(trs.flatMap(r => r._ms), monthsBack(12)), a = s12[11], b = s12[10]; const ev = s12.slice(0,-1).map(x=>x.evasao).filter(v=>v!=null); return '<tr><td><button type="button" class="link-btn" data-cat="'+esc(c)+'">'+esc(c)+'</button></td><td class="num">'+int(trs.length)+'</td><td class="num"><b>'+int(trs.reduce((s,r)=>s+r["Alunos ativos"],0))+'</b></td><td class="num">'+deltaTag(b && b.ativos ? delta(a.ativos,b.ativos) : null)+'</td><td class="num">'+int(a.entradas)+'</td><td class="num">'+int(a.saidas)+'</td><td class="num">'+fmtPct(a.evasao)+'</td><td class="num">'+fmtPct(ev.length?ev.reduce((x,y)=>x+y,0)/ev.length:null)+'</td></tr>'; }).join("")+'</tbody></table></div></section>';
+      CATS.filter(c => c !== "Wainer Play").map(c => { const trs = (M.turmaRows||[]).filter(r => r["Categoria"] === c); const s12 = series(trs.flatMap(r => r._ms), monthsBack(12)), a = s12[11], b = s12[10]; const ev = s12.slice(0,-1).map(x=>x.evasao).filter(v=>v!=null); return '<tr><td><button type="button" class="link-btn" data-cat="'+esc(c)+'">'+esc(c)+'</button></td><td class="num">'+int(trs.length)+'</td><td class="num"><b>'+int(trs.reduce((s,r)=>s+r["Alunos ativos"],0))+'</b></td><td class="num">'+deltaTag(b && b.ativos ? delta(a.ativos,b.ativos) : null)+'</td><td class="num">'+int(a.entradas)+'</td><td class="num">'+int(a.saidas)+'</td><td class="num">'+fmtPct(a.evasao)+'</td><td class="num">'+fmtPct(ev.length?ev.reduce((x,y)=>x+y,0)/ev.length:null)+'</td></tr>'; }).join("")+'</tbody></table></div></section>';
   }
   // andamento das turmas
   h += '<section class="panel mt" id="andamento-turmas"><h2>Andamento das turmas</h2><p class="desc">Ativos de cada turma nos últimos 12 meses, variação no mês e evasão acumulada (saídas sobre o total de matrículas da turma).</p><div class="tbl-wrap"><table><thead><tr><th>Turma</th><th>Últimos 12 meses</th><th class="num">Ativos</th><th class="num">Var. no mês</th><th class="num">Entradas no mês</th><th class="num">Saídas no mês</th><th class="num">Retenção</th><th class="num">Evasão acum.</th></tr></thead><tbody>'+

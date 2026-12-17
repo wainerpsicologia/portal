@@ -15,11 +15,17 @@ const SECOES = [
     ["alunos", "Buscar aluno", ""], ["jornada", "Níveis da jornada", ""], ["matriculas-mes", "Matrículas do mês", "Entradas e saídas"], ["movimentacoes", "Movimentações", "Entradas e saídas"], ["trancados", "Trancados", "Entradas e saídas"], ["cancelados", "Cancelados", "Entradas e saídas"]]},
   {id: "acompanhamento", pagina: "educacional.acompanhamento", nome: "Engajamento e certificação", itens: [
     ["relacionamento", "Quem chamar (Relacionamento)"], ["engajamento", "Engajamento no Moodle"], ["certificacao", "Certificação"], ["documentacao", "Documentação"]]},
+  {id: "wainerplay", pagina: "educacional.wainerplay", nome: "Wainer Play", itens: [
+    ["wp-painel", "Visão geral"], ["wp-saidas", "Cancelamentos e trancamentos"], ["wp-assinantes", "Assinantes"]]},
   {id: "secretaria", pagina: "educacional.secretaria", nome: "Secretaria", itens: [
     ["docs-secretaria", "Documentos dos alunos"], ["emails", "E-mails do educacional"], ["zapsign", "Contratos (ZapSign)"]]},
   {id: "ajuda", pagina: "educacional.faq", nome: "Ajuda do CORA", itens: [["ajuda", "Perguntas frequentes"]]}
 ];
 const TELAS = {};
+/* Wainer Play (curso WPLAY, assinatura pela Hotmart) tem área própria; nas outras telas de saídas ele fica de fora, com a opção de incluir */
+const WP_ID = "WPLAY";
+const foraWP = idCurso => !st.f.wp && idCurso === WP_ID;
+const wpChk = () => '<label class="chk" title="O Wainer Play tem área própria em Educacional › Wainer Play"><input type="checkbox" data-wp="1"' + (st.f.wp ? " checked" : "") + '> Incluir Wainer Play</label>';
 let EU = null;
 let LISTA = [], ABRIR = null;
 const D = {}; // dados carregados

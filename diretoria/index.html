@@ -111,7 +111,7 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612171330"></script>
+<script src="../portal.js?v=202612171400"></script>
 <script>
 "use strict";
 /* Painel da Diretoria: indicadores de vendas e educacionais em gráficos (RPC diretoria_indicadores). */
@@ -238,7 +238,7 @@ async function render(){
   h += '<div class="dr-kpis">'
     + kpi("Alunos ativos", num(E.alunos_ativos), num(E.matriculas_ativas) + ' matrículas ativas', true)
     + kpi("Novos alunos no mês", num(E.novos_mes), 'primeira matrícula em ' + esc(mesLongo(D.mes).split(" ")[0]))
-    + kpi("Saídas no mês", num(saiMes.cancel + saiMes.tranc), num(saiMes.cancel) + ' cancelamentos · ' + num(saiMes.tranc) + ' trancamentos')
+    + kpi("Saídas no mês", num(saiMes.cancel + saiMes.tranc), num(saiMes.cancel) + ' cancelamentos · ' + num(saiMes.tranc) + ' trancamentos (sem Wainer Play)')
     + kpi("Progresso médio no Moodle", num(eng.pct_medio) + '%', num(eng.abaixo_turma) + ' de ' + num(eng.acompanhadas) + ' abaixo da média da turma')
     + kpi("Sem acessar há 30 dias", num(eng.sem_acesso_30), 'matrículas ativas com Moodle')
     + kpi("Documentação pendente", num(E.doc_pendente), num(E.doc_aprovada) + ' aprovadas')
@@ -248,7 +248,7 @@ async function render(){
     + leg([{nome: "Pós e Especialização", cor: C[2]}, {nome: "Formações", cor: C[0]}, {nome: "Cursos online", cor: C[1]}, {nome: "Eventos", cor: C[3]}])
     + barrasMes(ent, [{k: "pos", nome: "Pós e Especialização", cor: C[2]}, {k: "formacoes", nome: "Formações", cor: C[0]}, {k: "online", nome: "Cursos online", cor: C[1]}, {k: "eventos", nome: "Eventos", cor: C[3]}], {rotulo: "Matrículas novas por mês"})
     + tabela(["Mês", "Pós", "Formações", "Online", "Eventos"], ent.map(r => [mesLongo(r.mes), num(r.pos), num(r.formacoes), num(r.online), num(r.eventos)])) + '</section>'
-    + '<section class="dr-p"><h3>Cancelamentos e trancamentos</h3><div class="sub">Por mês, pela data da movimentação</div>'
+    + '<section class="dr-p"><h3>Cancelamentos e trancamentos</h3><div class="sub">Por mês, pela data da movimentação · sem o Wainer Play, que tem área própria em Educacional › Wainer Play</div>'
     + leg([{nome: "Cancelamentos", cor: C[3], lin: true}, {nome: "Trancamentos", cor: C[2], lin: true}])
     + linhasMes(sai, [{k: "cancel", nome: "Cancelamentos", cor: C[3]}, {k: "tranc", nome: "Trancamentos", cor: C[2]}], {rotulo: "Cancelamentos e trancamentos por mês"})
     + tabela(["Mês", "Cancelamentos", "Trancamentos"], sai.map(r => [mesLongo(r.mes), num(r.cancel), num(r.tranc)])) + '</section>'

@@ -1,8 +1,8 @@
 /* ---------- roteamento ---------- */
 let atual = null;
 const secaoDe = k => SECOES.find(s => s.itens.some(i => i[0] === k));
-const podeSecao = s => EU && P.tem(EU.permissoes, s.pagina);
-const DESC = {academica: "Gestão acadêmica do CORA, lida da planilha a cada 10 minutos.", pedagogico: "Projetos pedagógicos de cada curso, da orientação ao lançamento, e a agenda de gravações do estúdio.", calendario: "Aulas, lives, avaliações e práticas de todas as turmas, do calendário geral do CORA (atualiza a cada 10 minutos).", alunos: "Alunos, matrículas e movimentações do CORA.", acompanhamento: "Engajamento no Moodle, certificação e documentação das turmas.", secretaria: "Documentação, e-mails e documentos legais.", ajuda: "Passo a passo do CORA, com busca."};
+const podeSecao = s => { if(!EU) return false; const pg = (P.SETORES.find(x => x.id === "educacional") || {paginas: []}).paginas.find(p => p.id === s.pagina); return P.tem(EU.permissoes, (pg && pg.perm) || s.pagina); };
+const DESC = {wainerplay: "A assinatura do Wainer Play, separada das pós e formações: assinantes, entradas, saídas, churn e renovações.", academica: "Gestão acadêmica do CORA, lida da planilha a cada 10 minutos.", pedagogico: "Projetos pedagógicos de cada curso, da orientação ao lançamento, e a agenda de gravações do estúdio.", calendario: "Aulas, lives, avaliações e práticas de todas as turmas, do calendário geral do CORA (atualiza a cada 10 minutos).", alunos: "Alunos, matrículas e movimentações do CORA.", acompanhamento: "Engajamento no Moodle, certificação e documentação das turmas.", secretaria: "Documentação, e-mails e documentos legais.", ajuda: "Passo a passo do CORA, com busca."};
 async function render(manterBusca){
   let id = decodeURIComponent(location.hash.replace("#", "")) || "painel";
   const velho = {pedagogico: "ped-projetos", producao: "ped-producao", kanban: "ped-producao", gravacoes: "ped-gravacoes"}[id]; if(velho){ history.replaceState(null, "", "#" + velho); id = velho; }
@@ -47,6 +47,7 @@ document.addEventListener("change", e => {
   const s = e.target.closest("[data-f]"); if(s){ st.f[s.dataset.f] = s.value; render(true); return; }
   if(e.target.closest("[data-turma-sel]")){ st.turma = e.target.value; render(true); return; }
   if(e.target.closest("[data-todos]")){ st.f.todos = e.target.checked; render(true); }
+  if(e.target.closest("[data-wp]")){ st.f.wp = e.target.checked; render(true); }
 });
 window.addEventListener("hashchange", () => { if($("dlg").open) $("dlg").close(); render(); });
 

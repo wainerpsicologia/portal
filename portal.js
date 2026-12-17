@@ -107,7 +107,7 @@ const SETORES = [
   ]},
   {id:"educacional", nome:"Educacional", desc:"Turmas, alunos e acompanhamento acadêmico.", paginas:[
     {id:"educacional.academico", nome:"Painel Acadêmico", grupo:"Visão geral", href:"academico/", icon:"chart",
-     desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução mensal e relatórios."},
+     desc:"Turmas de pós e formações (o Wainer Play tem área própria): ativos, movimentações do mês, evolução mensal e relatórios."},
     {id:"educacional.cora", nome:"Turmas e cursos", grupo:"Gestão",  href:"cora/#painel", icon:"grid",
      desc:"Painel de turmas, cursos, catálogo, cronogramas, agenda do time e professores."},
     {id:"educacional.alunos", nome:"Alunos", grupo:"Gestão", href:"cora/#alunos", icon:"user",
@@ -120,6 +120,8 @@ const SETORES = [
      desc:"Aulas, lives, avaliações e práticas de todas as turmas por dia, com suporte, plantão, checklist de preparo e conflitos de agenda."},
     {id:"educacional.acompanhamento", nome:"Engajamento e certificação", grupo:"Gestão", href:"cora/#relacionamento", icon:"chart",
      desc:"Quem o Relacionamento precisa chamar, engajamento no Moodle, quem já pode certificar e documentação das turmas."},
+    {id:"educacional.wainerplay", perm:"educacional.academico", nome:"Wainer Play", grupo:"Gestão", href:"cora/#wp-painel", icon:"activity",
+     desc:"A assinatura do Wainer Play à parte: assinantes ativos, entradas, cancelamentos e trancamentos por mês, churn, motivos e quem está com o acesso vencendo."},
     {id:"educacional.secretaria", nome:"Secretaria", grupo:"Gestão", href:"cora/#docs-secretaria", icon:"note",
      desc:"Documentação dos alunos, e-mails do educacional e documentos legais do ZapSign."},
     {id:"educacional.relatorios_listas", geral:true, nome:"Pesquisar e exportar", grupo:"Gestão", href:"relatorios/#educacional", icon:"busca",
@@ -760,6 +762,6 @@ window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLi
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612171330", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612171400", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();

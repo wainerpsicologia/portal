@@ -65,7 +65,7 @@ begin
     union all
     -- acesso terminando
     select mt.aid, mt.mid, mt.cid, mt.tid, 'acesso_fim', 'media', 'Acesso termina em ' || to_char(mt.fim, 'DD/MM/YYYY') || ' (' || (mt.fim - hoje) || ' dias)'
-    from mat mt where mt.fim between hoje and hoje + 30
+    from mat mt where mt.fim between hoje and hoje + 30 and mt.cid <> 'WPLAY'  -- renovação do Wainer Play fica na área própria
     union all
     -- pronto para certificar
     select mt.aid, mt.mid, mt.cid, mt.tid, 'certificar', 'media', 'Pronto para certificar: 1 ano completo e documentação aprovada'
