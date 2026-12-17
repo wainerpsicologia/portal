@@ -3,7 +3,7 @@
 // (escopo calendar.events). Segredo: GOOGLE_SA_KEY.
 // Quem chama:
 //  - o banco, a cada gravação marcada, mudada, cancelada ou apagada (gatilho ped_gravacoes_google, cabeçalho x-segredo do Vault);
-//  - o portal, com o login de quem pode mexer nas gravações (botão "Sincronizar com o Google" da agenda): {todos: true}.
+//  - o CORA Wainer, com o login de quem pode mexer nas gravações (botão "Sincronizar com o Google" da agenda): {todos: true}.
 // Corpo: {id: "<uuid da gravação>"} | {apagar: "<id do evento>"} | {todos: true}.
 // Agendada, Confirmada e Realizada ficam no Google; Reagendada e Cancelada saem de lá.
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -55,7 +55,7 @@ async function sincronizar(sb: any, H: Record<string, string>, g: Grav) {
     summary: "🎬 " + curto(p.titulo) + (g.professor ? " · " + curto(g.professor, 40) : "") + (g.status === "Confirmada" ? " ✓" : g.status === "Realizada" ? " (realizada)" : ""),
     location: g.modalidade === "Remota" ? "Remota (online)" : (g.local || "Estúdio Wainer"),
     description: ["Gravação do Pedagógico · " + g.modalidade + " · " + g.status, p.tipo_produto ? "Produto: " + p.tipo_produto + (p.curso_id ? " (" + p.curso_id + ")" : "") : "",
-      g.operador ? "Operador: " + g.operador : "", g.observacoes ? "Obs.: " + g.observacoes : "", "Marcada no Portal Wainer: " + PORTAL, "Para mudar, use o portal (as mudanças feitas aqui no Google não voltam para o portal)."].filter(Boolean).join("\n"),
+      g.operador ? "Operador: " + g.operador : "", g.observacoes ? "Obs.: " + g.observacoes : "", "Marcada no CORA Wainer: " + PORTAL, "Para mudar, use o CORA Wainer (as mudanças feitas aqui no Google não voltam para o CORA Wainer)."].filter(Boolean).join("\n"),
     start: { dateTime: g.data + "T" + ini + ":00", timeZone: "America/Sao_Paulo" }, end: { dateTime: g.data + "T" + fim + ":00", timeZone: "America/Sao_Paulo" },
     colorId: g.modalidade === "Remota" ? "7" : "10", transparency: "opaque", extendedProperties: { private: { wainer_gravacao: g.id } },
   };

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Painel da Diretoria · Portal Wainer</title>
+<title>Painel da Diretoria · CORA Wainer</title>
 <link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
-<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="manifest" href="../manifest.webmanifest?v=3">
 <meta name="theme-color" content="#073f3e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,8 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../portal.css?v=202612161450">
 <link rel="stylesheet" href="../paineis.css?v=202612141550">
-<link rel="stylesheet" href="../cores.css?v=202612152330">
-<link rel="stylesheet" href="../movel.css?v=202612141550">
+<link rel="stylesheet" href="../cores.css?v=202612171130">
+<link rel="stylesheet" href="../movel.css?v=202612171130">
 <style>
 .dr-sec{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
 .dr-sec h2{margin:0;font-size:19px}
@@ -110,8 +110,8 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
 <div id="tip" role="tooltip"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../config.js?v=202612152300"></script>
-<script src="../portal.js?v=202612171100"></script>
+<script src="../config.js?v=202612171130"></script>
+<script src="../portal.js?v=202612171130"></script>
 <script>
 "use strict";
 /* Painel da Diretoria: indicadores de vendas e educacionais em gráficos (RPC diretoria_indicadores). */
@@ -185,9 +185,9 @@ const sec = (ic, t, s) => '<div class="dr-sec"><span class="ic">' + P.icon(ic) +
 function telaScore(){
   const m = $("main");
   m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#diretoria">Diretoria</a><span>›</span><span>Score e níveis</span></nav>'
-    + '<h1>Score e níveis</h1><p>Como o portal calcula o Score Wainer e o nível da jornada de cada aluno. Os números aparecem na ficha do aluno, na busca de alunos e no Painel da Diretoria.</p>'
+    + '<h1>Score e níveis</h1><p>Como o CORA Wainer calcula o Score Wainer e o nível da jornada de cada aluno. Os números aparecem na ficha do aluno, na busca de alunos e no Painel da Diretoria.</p>'
     + comoCalcula().replace('<details class="cc" id="como-calcula">', '<details class="cc so" id="como-calcula" open>');
-  document.title = "Score e níveis · Diretoria · Portal Wainer";
+  document.title = "Score e níveis · Diretoria · CORA Wainer";
 }
 const ehScore = () => location.hash === "#score";
 let ultimaTela = null;

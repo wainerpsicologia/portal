@@ -1,5 +1,5 @@
 /* ---------- Pedagógico: projetos, produção e agenda de gravações ----------
-   Base própria do portal (Supabase): ped_projetos, ped_gravacoes, ped_registros, ped_etapas.
+   Base própria do CORA Wainer (Supabase): ped_projetos, ped_gravacoes, ped_registros, ped_etapas.
    Ver: educacional.pedagogico (ou educacional.cora). Editar projetos: educacional.pedagogico_editar.
    Marcar e editar gravações: educacional.gravacoes_editar (ou pedagogico_editar).
    Cada gravação marcada, mudada ou cancelada vai sozinha para o Google Agenda do estúdio (Edge Function gravacoes-google). */
@@ -33,7 +33,7 @@ const ativaG = g => g.status === "Agendada" || g.status === "Confirmada";
 const proximaG = id => gravsDe(id).find(g => ativaG(g) && g.data >= HOJE);
 const atrasado = p => p.prazo_producao && p.prazo_producao < HOJE && !p.liberado_em && !["Concluído", "Cancelado"].includes(p.situacao);
 const nomeCurso = id => id ? cursoNome(id) : "";
-function pdAviso(){ return '<div class="aviso pd-aviso"><b>Lugar oficial do pedagógico.</b> Projetos e gravações agora são editados aqui no portal' + (pdPodeGrav() ? '' : ' (seu grupo só vê; para editar, peça a permissão em Configurações gerais)') + '. A planilha "Gerenciamento dos projetos pedagógicos" e o Pedagógico do CORA ficam só para consulta.</div>'; }
+function pdAviso(){ return '<div class="aviso pd-aviso"><b>Lugar oficial do pedagógico.</b> Projetos e gravações agora são editados aqui no CORA Wainer' + (pdPodeGrav() ? '' : ' (seu grupo só vê; para editar, peça a permissão em Configurações gerais)') + '. A planilha "Gerenciamento dos projetos pedagógicos" e o Pedagógico do CORA ficam só para consulta.</div>'; }
 function pdBarraEtapa(p){ const e = etapaAtual(p), pct = e.lista.length ? Math.round(e.feitas / e.lista.length * 100) : 0;
   return '<div class="pd-et"><b>' + esc(e.atual ? e.atual.nome : "Concluída") + '</b><i><em style="width:' + pct + '%"></em></i><small>' + e.feitas + '/' + e.lista.length + '</small></div>'; }
 

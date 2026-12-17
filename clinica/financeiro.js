@@ -72,7 +72,7 @@ CL.TELAS.painel = async el => {
       de: l.filter(s => s.status === "Desmarcado").length, ab: l.filter(s => ["Agendado", "Confirmado"].includes(s.status)).length, v: l.filter(s => s.status === "Realizado" || s.status === "Falta sem aviso").reduce((a, s) => a + Number(s.valor_cobrado || 0), 0)}; }).sort((a, b) => b.v - a.v);
   h += '<h2 class="sec">Por profissional</h2>' + CL.tabela([["Profissional", p => '<b>' + esc(p.nome) + '</b>'], ["Realizadas", p => p.re, 1], ["Faltas sem aviso", p => p.fs, 1], ["Faltas justificadas", p => p.fj, 1], ["Desmarcadas", p => p.de, 1], ["Sem registro", p => p.ab ? '<b class="at-t">' + p.ab + '</b>' : 0, 1], ["Produção", p => '<b>' + CL.R$(p.v) + '</b>', 1]], pros, "Nenhuma sessão no mês.");
   const fora = ses.filter(s => !s.cobrar && (s.status === "Realizado" || s.status === "Falta sem aviso")).length;
-  if(fora) h += '<p class="nota">' + fora + ' sessão(ões) deste mês vieram do histórico do AppSheet e ficaram fora das cobranças (já tratadas fora do portal).</p>';
+  if(fora) h += '<p class="nota">' + fora + ' sessão(ões) deste mês vieram do histórico do AppSheet e ficaram fora das cobranças (já tratadas fora do CORA Wainer).</p>';
   el.innerHTML = h;
 };
 

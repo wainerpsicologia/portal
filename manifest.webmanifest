@@ -1,7 +1,7 @@
 {
-  "name": "Portal Wainer",
-  "short_name": "Wainer",
-  "description": "Portal interno do Grupo Wainer: painéis, notificações e mensagens da equipe.",
+  "name": "CORA Wainer",
+  "short_name": "CORA Wainer",
+  "description": "Sistema interno do Grupo Wainer: painéis, notificações e mensagens da equipe.",
   "lang": "pt-BR",
   "id": "./",
   "start_url": "./?app=1",

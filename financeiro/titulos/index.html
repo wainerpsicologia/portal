@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Títulos a receber · Financeiro · Portal Wainer</title>
+<title>Títulos a receber · Financeiro · CORA Wainer</title>
 <link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml">
-<link rel="manifest" href="../../manifest.webmanifest?v=2">
+<link rel="manifest" href="../../manifest.webmanifest?v=3">
 <meta name="theme-color" content="#073f3e">
 <link rel="icon" href="../../favicon-32.png?v=2" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
@@ -47,8 +47,8 @@ td small{display:block;color:var(--muted);font-size:12px}
 <body>
 <main id="main"><p>Carregando…</p></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../../config.js?v=202612152300"></script>
-<script src="../../portal.js?v=202612171100"></script>
+<script src="../../config.js?v=202612171130"></script>
+<script src="../../portal.js?v=202612171130"></script>
 <script>
 (async () => {
 "use strict";
@@ -60,7 +60,7 @@ const perms = (EU && EU.ativo && EU.permissoes) || [];
 P.shell({base: '../../', eu: EU, setor: 'financeiro', pagina: 'financeiro.titulos'});
 const main = $('main');
 if(!P.tem(perms, 'financeiro.titulos') && !P.tem(perms, 'financeiro.receber')){
-  main.innerHTML = '<h1>Títulos a receber</h1><p class="vazio">Você ainda não tem a permissão Financeiro › Títulos a receber. Peça a quem administra o portal em Configurações gerais.</p>'; return;
+  main.innerHTML = '<h1>Títulos a receber</h1><p class="vazio">Você ainda não tem a permissão Financeiro › Títulos a receber. Peça a quem administra o CORA Wainer em Configurações gerais.</p>'; return;
 }
 const brl = v => (Number(v) || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
 const brl0 = v => (Number(v) || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL', maximumFractionDigits: 0});

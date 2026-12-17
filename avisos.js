@@ -1,4 +1,4 @@
-/* Portal Wainer: notificações entre pessoas, Mensagens (chat interno) e app instalável com push.
+/* CORA Wainer: notificações entre pessoas, Mensagens (chat interno) e app instalável com push.
    Carregado pelo portal.js em todas as páginas.
    - Notificações: entram no sino da barra comum (Portal.ferramentas) junto com os avisos do CORA;
      a gaveta lateral mostra recebidas e enviadas e o formulário "Notificar alguém".
@@ -337,7 +337,7 @@ function htmlNovaNotif(){
   const setores = P.SETORES_PESSOA.filter(s => PESSOAS.some(p => p.setor === s[0] && p.email !== meu()));
   return '<div class="av-bd"><form class="av-f" id="av-fn">'
     + '<div class="av-bar"><button type="button" class="av-x" data-ac="volta" aria-label="Voltar">' + IC.volta + '</button><b style="font-size:15px">Nova notificação</b></div>'
-    + '<label>Para quem<select id="av-alvo"><option value="pessoas">Escolher pessoas</option>' + setores.map(s => '<option value="setor:' + s[0] + '">Todo o setor ' + esc(s[1]) + '</option>').join("") + '<option value="todos">Todas as pessoas do portal</option></select></label>'
+    + '<label>Para quem<select id="av-alvo"><option value="pessoas">Escolher pessoas</option>' + setores.map(s => '<option value="setor:' + s[0] + '">Todo o setor ' + esc(s[1]) + '</option>').join("") + '<option value="todos">Todas as pessoas do CORA Wainer</option></select></label>'
     + '<div id="av-escolha"><input type="search" class="av-filtro" placeholder="Buscar pessoa…" style="margin-bottom:6px"><div class="av-ps">' + opcoesPessoas() + '</div></div>'
     + '<label>Título<input id="av-tit" maxlength="160" required placeholder="Ex.: Campanha de Pós no ar"></label>'
     + '<label>Mensagem<textarea id="av-txt" maxlength="2000" placeholder="Detalhes (opcional)"></textarea></label>'
@@ -353,7 +353,7 @@ async function enviarNotif(e){
   const args = {p_titulo: $("av-tit").value, p_texto: $("av-txt").value, p_link: $("av-lk").checked ? location.href : null, p_para: null, p_setor: null, p_todos: false};
   if(alvo === "todos") args.p_todos = true; else if(alvo.startsWith("setor:")) args.p_setor = alvo.slice(6); else args.p_para = para;
   if(alvo === "pessoas" && !para.length){ err.textContent = "Escolha pelo menos uma pessoa."; err.hidden = false; return; }
-  if(alvo === "todos" && !confirm("Enviar esta notificação para todas as pessoas do portal?")) return;
+  if(alvo === "todos" && !confirm("Enviar esta notificação para todas as pessoas do CORA Wainer?")) return;
   $("av-env").disabled = true;
   const {data, error} = await sb.rpc("portal_notificar", args);
   if(error){ err.textContent = error.message; err.hidden = false; $("av-env").disabled = false; return; }
@@ -413,7 +413,7 @@ async function ativarPush(){
     if(!pushSuportado()) throw new Error(ehIOS() && !instalado() ? "No iPhone, instale o app primeiro (Compartilhar › Adicionar à Tela de Início)." : "Este navegador não recebe notificações.");
     const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
     marcarOferta(perm === "granted" ? "feito" : "recusado");
-    if(perm !== "granted") throw new Error("As notificações estão bloqueadas para o portal. Libere nas configurações do navegador e tente de novo.");
+    if(perm !== "granted") throw new Error("As notificações estão bloqueadas para o CORA Wainer. Libere nas configurações do navegador e tente de novo.");
     const r = await registrarSW(); if(!r) throw new Error("Não consegui preparar o app neste navegador.");
     await navigator.serviceWorker.ready;
     let s = await r.pushManager.getSubscription();
@@ -434,10 +434,10 @@ async function desativarPush(){
 function htmlPush(){
   let h = "";
   if(!PUSH_ATIVO){
-    if(ehIOS() && !instalado()) h += '<div class="av-push">' + IC.cel + '<div class="av-tx"><b>Receba os avisos no iPhone</b>No Safari, toque em Compartilhar › "Adicionar à Tela de Início" e abra o portal pelo ícone Wainer. Depois ative as notificações aqui.</div></div>';
-    else if(pushSuportado() && Notification.permission === "default" && ofertaVista() !== "recusado") h += '<div class="av-push">' + IC.sino + '<div class="av-tx"><b>Avisos com o portal fechado</b>Mensagens e notificações neste ' + (celular() ? "celular" : "computador") + ', com som.</div><button type="button" class="av-btn pri" data-ac="push">Ativar</button></div>';
+    if(ehIOS() && !instalado()) h += '<div class="av-push">' + IC.cel + '<div class="av-tx"><b>Receba os avisos no iPhone</b>No Safari, toque em Compartilhar › "Adicionar à Tela de Início" e abra o CORA Wainer pelo ícone Wainer. Depois ative as notificações aqui.</div></div>';
+    else if(pushSuportado() && Notification.permission === "default" && ofertaVista() !== "recusado") h += '<div class="av-push">' + IC.sino + '<div class="av-tx"><b>Avisos com o CORA Wainer fechado</b>Mensagens e notificações neste ' + (celular() ? "celular" : "computador") + ', com som.</div><button type="button" class="av-btn pri" data-ac="push">Ativar</button></div>';
   }
-  if(INSTALAR && !instalado()) h += '<div class="av-push">' + IC.cel + '<div class="av-tx"><b>Instale o Portal Wainer</b>Ícone na tela inicial e abre como app.</div><button type="button" class="av-btn pri" data-ac="instalar">Instalar</button></div>';
+  if(INSTALAR && !instalado()) h += '<div class="av-push">' + IC.cel + '<div class="av-tx"><b>Instale o CORA Wainer</b>Ícone na tela inicial e abre como app.</div><button type="button" class="av-btn pri" data-ac="instalar">Instalar</button></div>';
   if(PUSH_ERRO) h += '<p class="av-err">' + esc(PUSH_ERRO) + '</p>';
   return h;
 }
@@ -450,9 +450,9 @@ function redesenharPush(){ if(gavetaAberta() && VISTA_N === "lista") desenharGav
 async function acaoPush(a){
   if(a === "push") return ativarPush();
   if(a === "pushoff") return desativarPush();
-  if(a === "pushteste"){ await sb.rpc("portal_push_testar"); toast("Teste enviado", "O aviso chega em alguns segundos, com o portal em segundo plano ou fechado."); return; }
+  if(a === "pushteste"){ await sb.rpc("portal_push_testar"); toast("Teste enviado", "O aviso chega em alguns segundos, com o CORA Wainer em segundo plano ou fechado."); return; }
   if(a === "som"){ try{ localStorage.setItem("portal-som", somLigado() ? "0" : "1"); }catch(_){} if(somLigado()) tocar("msg"); redesenharPush(); return; }
-  if(a === "instalar" && INSTALAR){ INSTALAR.prompt(); const r = await INSTALAR.userChoice.catch(() => null); INSTALAR = null; if(r && r.outcome === "accepted") toast("Portal instalado", "Procure o ícone Wainer na tela inicial."); redesenharPush(); }
+  if(a === "instalar" && INSTALAR){ INSTALAR.prompt(); const r = await INSTALAR.userChoice.catch(() => null); INSTALAR = null; if(r && r.outcome === "accepted") toast("CORA Wainer instalado", "Procure o ícone Wainer na tela inicial."); redesenharPush(); }
 }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); INSTALAR = e; redesenharPush(); });
 function ofertaVista(){ try{ return localStorage.getItem("portal-push-oferta"); }catch(_){ return null; } }
@@ -464,7 +464,7 @@ function ofertaPush(){
     if(PUSH_ATIVO || ofertaVista() || Notification.permission !== "default" || document.querySelector(".av-toast.oferta")) return;
     marcarOferta("mostrada");
     const t = document.createElement("div"); t.className = "av-toast oferta"; t.style.cursor = "default";
-    t.innerHTML = '<b>Receber mensagens e notificações do portal ' + (celular() ? "no celular" : "neste computador") + '?</b>Avisa com som, mesmo com o portal fechado.<div class="av-bar" style="margin-top:8px"><span class="av-sp"></span><button type="button" class="av-btn">Agora não</button><button type="button" class="av-btn pri">Ativar</button></div>';
+    t.innerHTML = '<b>Receber mensagens e notificações do CORA Wainer ' + (celular() ? "no celular" : "neste computador") + '?</b>Avisa com som, mesmo com o CORA Wainer fechado.<div class="av-bar" style="margin-top:8px"><span class="av-sp"></span><button type="button" class="av-btn">Agora não</button><button type="button" class="av-btn pri">Ativar</button></div>';
     const [nao, sim] = t.querySelectorAll("button");
     nao.onclick = () => { t.remove(); marcarOferta("recusado"); };
     sim.onclick = () => { t.remove(); ativarPush(); };

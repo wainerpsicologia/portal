@@ -1,5 +1,5 @@
 -- Clínica › Minha agenda (área do psicólogo): preferências, visão do dia, pacientes, repasses e Google Agenda.
--- Só psicólogos cadastrados e ativos em clin_profissionais (tipo Psicólogo), ligados ao login do portal, com a página clinica.minha_agenda.
+-- Só psicólogos cadastrados e ativos em clin_profissionais (tipo Psicólogo), ligados ao login do CORA Wainer, com a página clinica.minha_agenda.
 -- Quem tem clinica.cadastros (ou *) pode "ver como" qualquer psicólogo.
 
 create table if not exists clin_profissional_prefs (
@@ -188,6 +188,6 @@ $$;
 
 revoke execute on function clin_minhas_prefs(text, jsonb), clin_minha_visao(text), clin_meus_pacientes(text), clin_meus_repasses(text), clin_google_ocupado(date, date, text[]), clin_sou_psicologo(), clin_pode_ver_pro(text), clin_pro_emails(text) from anon;
 
--- grupo do portal para os psicólogos (só a área Minha agenda da Clínica)
+-- grupo do CORA Wainer para os psicólogos (só a área Minha agenda da Clínica)
 insert into portal_grupos(id, nome, descricao, permissoes) values ('psicologos', 'Psicólogos da clínica', 'Só a área Minha agenda da Clínica: agenda, pacientes, horários, vagas, repasses e Google Agenda do próprio psicólogo.', array['clinica.minha_agenda'])
 on conflict (id) do nothing;

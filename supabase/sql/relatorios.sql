@@ -1,5 +1,5 @@
 -- Relatórios: a equipe pesquisa na base e exporta listas (página relatorios/).
--- Cada "fonte" é uma visão no schema rel (fora da API) com colunas de nome amigável; rel_fontes diz quem pode usar cada uma (permissões do portal).
+-- Cada "fonte" é uma visão no schema rel (fora da API) com colunas de nome amigável; rel_fontes diz quem pode usar cada uma (permissões do CORA Wainer).
 -- rel_consultar monta a consulta com filtros validados (colunas conferidas na visão, operadores fixos, valores como literal).
 -- rel_salvos: relatórios salvos (meus, do meu setor ou da empresa). rel_exportacoes: registro de cada exportação (quem, o quê, quantas linhas).
 

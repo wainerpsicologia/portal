@@ -156,7 +156,7 @@ CL.vagaTexto = id => { const f = prefsDe(id); if(!f) return ""; return f.aceita_
 /* ---------- tela: agenda (todos ou só o meu) ---------- */
 async function telaAgenda(el, minha){
   const eu = minha ? euMinha() : null;
-  if(minha && !eu){ el.innerHTML = '<h1>Minha agenda</h1><div class="empty">Seu e-mail de login (' + esc(CL.eu.email) + ') não está ligado a nenhum profissional da clínica. Peça para a recepção preencher o "E-mail de login no portal" no seu cadastro em Cadastros e configurações › Profissionais.</div>'; return; }
+  if(minha && !eu){ el.innerHTML = '<h1>Minha agenda</h1><div class="empty">Seu e-mail de login (' + esc(CL.eu.email) + ') não está ligado a nenhum profissional da clínica. Peça para a recepção preencher o "E-mail de login no CORA Wainer" no seu cadastro em Cadastros e configurações › Profissionais.</div>'; return; }
   const ativos = CL.prosAtivos();
   const selPros = minha ? [eu.id] : (A.pros && A.pros.length ? A.pros : ativos.map(p => p.id));
   const de = A.modo === "dia" ? A.data : CL.segunda(A.data), ate = A.modo === "dia" ? A.data : CL.addDias(de, 6);

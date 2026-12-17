@@ -16,7 +16,7 @@ const minutos = s => { const m = String(s || "").match(/^(\d{1,2}):(\d{2})/); re
 const diaInteiro = e => /^sim|true|verdadeiro/i.test(e.EventoDiaInteiro || "") || (!hm(e.HoraInicio) || hm(e.HoraInicio) === "00:00") && (!hm(e.HoraFim) || hm(e.HoraFim) === "00:00");
 const pessoaLogin = s => String(s || "").trim() ? String(s).trim().split(/[.\s_]+/).filter(Boolean).map(p => p[0].toUpperCase() + p.slice(1)).join(" ") : "";
 const limpa = s => String(s || "").replace(/\s+/g, " ").trim();
-/* suporte: logins separados por vírgula; nome e foto vêm dos usuários do portal (portal_fotos_equipe) */
+/* suporte: logins separados por vírgula; nome e foto vêm dos usuários do CORA Wainer (portal_fotos_equipe) */
 let FOTOS = null;
 async function carregarFotos(){ if(FOTOS) return FOTOS; FOTOS = {}; try{ const {data} = await sb.rpc("portal_fotos_equipe"); (data || []).forEach(x => FOTOS[x.login] = x); }catch(_){} return FOTOS; }
 const suportes = e => String(e.Suporte || "").split(/[,;\/]+/).map(x => x.trim().toLowerCase()).filter(Boolean);

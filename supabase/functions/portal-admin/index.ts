@@ -1,4 +1,4 @@
-// Portal Wainer · portal-admin (Configurações gerais › Usuários)
+// CORA Wainer · portal-admin (Configurações gerais › Usuários)
 // Ações (só quem tem "config"): listar_logins, criar, senha, primeiro_acesso, remover.
 // criar e senha definem uma senha provisória: a pessoa é obrigada a criar a própria senha no próximo acesso
 // (portal_usuarios.trocar_senha). primeiro_acesso gera uma senha provisória, põe o e-mail de primeiro acesso na fila
@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
 
     if (acao === "primeiro_acesso") {
       const { data: row } = await admin.from("portal_usuarios").select("email,ativo").ilike("email", email).maybeSingle();
-      if (!row) return json({ erro: "Essa pessoa não está cadastrada no portal." }, 404);
+      if (!row) return json({ erro: "Essa pessoa não está cadastrada no CORA Wainer." }, 404);
       if (row.ativo === false) return json({ erro: "O acesso dessa pessoa está desativado. Ative antes de enviar." }, 400);
       const senha = senhaProvisoria();
       await definirSenha(admin, email, senha);

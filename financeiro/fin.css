@@ -1,8 +1,8 @@
-/* Painel Financeiro (Caixa Wainer e Contas a Receber): identidade do portal sobre a estrutura original dos painéis.
+/* Painel Financeiro (Caixa Wainer e Contas a Receber): identidade do CORA Wainer sobre a estrutura original dos painéis.
    Carregado por último. Não muda a organização das telas: troca cores, fontes e transforma o menu lateral
-   do painel no menu do portal (Financeiro › páginas, com as seções do painel como submenu). */
+   do painel no menu do CORA Wainer (Financeiro › páginas, com as seções do painel como submenu). */
 
-/* ---------- tokens: os nomes dos painéis apontam para o manual de cores do portal ---------- */
+/* ---------- tokens: os nomes dos painéis apontam para o manual de cores do CORA Wainer ---------- */
 html:root[data-painel], html:root[data-painel][data-mode]{
   --brand:#073f3e; --brand-2:#21776a; --brand-hi:#9ed86b; --on-brand:#ffffff; --on-brand-dim:rgba(255,255,255,.74); --brand-line:rgba(255,255,255,.14);
   --bg:var(--fundo); --surface:var(--superficie); --sunken:var(--superficie-2); --field:var(--superficie); --hover:var(--superficie-2);
@@ -23,7 +23,7 @@ html:root[data-painel][data-mode="dark"]{
 html[data-painel] body{font-family:var(--body);background:var(--bg);color:var(--fg)}
 html[data-painel] h1, html[data-painel] h2, html[data-painel] h3{font-family:var(--display)}
 
-/* ---------- faixa do título: sem fundo colorido, como as páginas do portal ---------- */
+/* ---------- faixa do título: sem fundo colorido, como as páginas do CORA Wainer ---------- */
 html[data-painel] .band{background:none;box-shadow:none;color:var(--fg);
   --on-brand:var(--texto); --on-brand-dim:var(--texto-suave); --brand-hi:var(--marca); --brand-line:var(--linha)}
 html[data-painel] .band::before, html[data-painel] .band::after{display:none}
@@ -39,7 +39,7 @@ html[data-painel] .band .status{color:var(--texto-suave)}
 html[data-painel] .phead .fresh{border-color:var(--linha);background:var(--superficie);color:var(--texto-suave)}
 html[data-painel] .phead .fresh:hover{color:var(--texto);background:var(--superficie-2)}
 
-/* ---------- menu lateral = menu do portal ---------- */
+/* ---------- menu lateral = menu do CORA Wainer ---------- */
 @media (min-width:621px){
   html[data-painel]{--railw:272px;--railx:272px}
   html[data-painel] body, html[data-painel].railopen body{padding-left:272px}
@@ -81,7 +81,7 @@ html[data-painel] .phead .fresh:hover{color:var(--texto);background:var(--superf
 .rail.psb .psb-sub .nvi .ndot{position:static!important;margin-left:auto}
 .rail.psb .psb-pe{margin-top:auto;display:flex;flex-direction:column;gap:2px;padding-top:14px}
 
-/* ---------- estrutura comum do portal ----------
+/* ---------- estrutura comum do CORA Wainer ----------
    Barra do topo igual à das outras páginas (menu, marca, Buscar, notificações, mensagens e tema).
    No computador ela mostra só as ferramentas, no alto à direita; no celular o menu lateral vira gaveta (sem barra embaixo). */
 html[data-painel] .band .themebtn, html[data-painel] .band .kcmdbtn, html[data-painel] .band .portalbtn{display:none!important}
@@ -95,7 +95,7 @@ html[data-painel] .band .themebtn, html[data-painel] .band .kcmdbtn, html[data-p
   .topbar.pt-topo > .tb-marca{display:flex;align-items:center;gap:8px;min-width:0;flex:1;color:#fff;text-decoration:none}
   .topbar.pt-topo > .tb-marca svg{width:28px;height:auto;flex:none;color:#9ed86b}
   .topbar.pt-topo > .tb-marca b{font-family:var(--display);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* menu lateral do portal em gaveta */
+  /* menu lateral do CORA Wainer em gaveta */
   html[data-painel] .rail.psb{display:flex!important;flex-direction:column;position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:60;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px));gap:4px;overflow:auto;
     background:radial-gradient(90% 40% at 0% 100%,rgba(158,216,107,.22) 0%,rgba(158,216,107,0) 70%),linear-gradient(180deg,#21776a 0%,#073f3e 55%);color:#fff;transform:translateX(-102%);transition:transform .3s cubic-bezier(.16,1,.3,1)}
   html[data-painel] body.pt-gaveta .rail.psb{transform:none;box-shadow:0 0 0 100vmax rgba(4,20,30,.45)}

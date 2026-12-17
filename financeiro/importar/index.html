@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Trazer dados dos artefatos · Financeiro · Portal Wainer</title>
+<title>Trazer dados dos artefatos · Financeiro · CORA Wainer</title>
 <link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml">
-<link rel="manifest" href="../../manifest.webmanifest?v=2">
+<link rel="manifest" href="../../manifest.webmanifest?v=3">
 <meta name="theme-color" content="#073f3e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Wainer">
+<meta name="apple-mobile-web-app-title" content="CORA Wainer">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,18 +34,18 @@
 <main>
   <nav class="crumbs"><a href="../../">Início</a><span>›</span><a href="../../#financeiro">Financeiro</a><span>›</span><span>Trazer dados dos artefatos</span></nav>
   <h1>Trazer dados dos artefatos</h1>
-  <p class="log" style="margin:6px 0 18px">Uso único: leva para o portal os dados que estavam no Caixa Wainer e no Contas a Receber do Claude (contas a pagar, extratos, importações, anexos, equipe, alunos em cobrança, contatos, acordos e histórico).</p>
+  <p class="log" style="margin:6px 0 18px">Uso único: leva para o CORA Wainer os dados que estavam no Caixa Wainer e no Contas a Receber do Claude (contas a pagar, extratos, importações, anexos, equipe, alunos em cobrança, contatos, acordos e histórico).</p>
   <section class="caixa-imp" id="box">
     <p>Escolha os arquivos <b>Dados Caixa Wainer para o portal.json.gz</b> e <b>Dados Contas a Receber para o portal.json.gz</b>. Pode escolher os dois de uma vez.</p>
-    <label class="chk"><input type="checkbox" id="manter" checked>Não substituir o que já foi alterado no portal</label>
+    <label class="chk"><input type="checkbox" id="manter" checked>Não substituir o que já foi alterado no CORA Wainer</label>
     <div class="linha"><label class="btn-p" style="cursor:pointer">Escolher arquivos<input type="file" id="arq" accept=".gz,.json" multiple hidden></label><span class="log" id="nomes"></span></div>
     <div class="barra"><i id="bar"></i></div>
     <p class="log" id="log"></p>
   </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../../config.js?v=202612152300"></script>
-<script src="../../portal.js?v=202612171100"></script>
+<script src="../../config.js?v=202612171130"></script>
+<script src="../../portal.js?v=202612171130"></script>
 <script>
 (async () => {
   const P = window.Portal, sb = P.sb, $ = id => document.getElementById(id);
@@ -94,7 +94,7 @@
         }
         feitos += l.length; $('bar').style.width = Math.round(feitos / Math.max(1, total) * 100) + '%';
       }
-      log('Pronto: ' + feitos + ' registros levados para o portal.' + (manter ? ' O que já existia no portal foi mantido.' : ''));
+      log('Pronto: ' + feitos + ' registros levados para o CORA Wainer.' + (manter ? ' O que já existia no CORA Wainer foi mantido.' : ''));
     }catch(e){ log('Parou no meio: ' + (e && e.message || e) + '. Pode escolher os arquivos de novo: o que já entrou não é duplicado.'); }
   };
 })();

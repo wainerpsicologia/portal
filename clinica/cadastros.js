@@ -7,7 +7,7 @@ const proOpts = () => CL.cad.pros.map(p => [p.id, p.nome + (p.status !== "Ativo"
 /* tipo: t texto · n número · r dinheiro · p percentual · b sim/não · s lista · d data · h hora · a texto longo */
 const CAD = {
   profissionais: {tabela: "clin_profissionais", nome: "Profissionais", ordem: "nome", campos: [
-    ["nome", "Nome", "t", 1], ["email", "E-mail", "t"], ["email_login", "E-mail de login no portal (se for outro)", "t"], ["telefone", "Telefone", "t"], ["tipo", "Tipo", "t"], ["especialidade", "Especialidade", "t"], ["conselho", "Conselho (CRP)", "t"],
+    ["nome", "Nome", "t", 1], ["email", "E-mail", "t"], ["email_login", "E-mail de login no CORA Wainer (se for outro)", "t"], ["telefone", "Telefone", "t"], ["tipo", "Tipo", "t"], ["especialidade", "Especialidade", "t"], ["conselho", "Conselho (CRP)", "t"],
     ["duracao_min", "Duração padrão (min)", "n"], ["atende_online", "Atende online", "b"], ["atende_presencial", "Atende presencial", "b"], ["status", "Situação", "s", 0, ["Ativo", "Inativo", "Férias"]], ["cor", "Cor na agenda (opcional)", "t"]],
     colunas: [["Nome", x => '<b>' + esc(x.nome) + '</b><br><small>' + esc(x.id) + '</small>'], ["E-mail", x => esc(x.email || "—") + (x.email_login ? '<br><small>login: ' + esc(x.email_login) + '</small>' : '')], ["Duração", x => (x.duracao_min || "—") + " min"], ["Situação", x => '<span class="pill' + (x.status === "Ativo" ? " v" : "") + '">' + esc(x.status) + '</span>']],
     filtro: x => CAD._inativos || x.status === "Ativo"},
@@ -48,7 +48,7 @@ CL.TELAS.cadastros = async (el, rota) => {
     + (c.nota ? '<p class="hint">' + esc(c.nota) + '</p>' : '')
     + (c.filtro ? '<p class="hint">' + l.length + ' de ' + todos + ' · <a href="#" data-cad-inativos>' + (CAD._inativos ? "esconder inativos" : "mostrar inativos") + '</a></p>' : '')
     + CL.tabela(c.colunas, l.map(x => Object.assign({_attr: k === "profissionais" ? ' class="lin" data-pro-ficha="' + esc(x.id) + '"' : pode ? ' class="lin" data-cad-ed="' + esc(x.id) + '"' : ''}, x)), "Nada cadastrado.");
-  if(k === "profissionais" && CL.euPro === null && CL.eu) h += '<p class="nota">Para o psicólogo ver a própria agenda em "Minha agenda", o e-mail de login dele no portal precisa estar no "E-mail" ou no "E-mail de login no portal" do cadastro.</p>';
+  if(k === "profissionais" && CL.euPro === null && CL.eu) h += '<p class="nota">Para o psicólogo ver a própria agenda em "Minha agenda", o e-mail de login dele no CORA Wainer precisa estar no "E-mail" ou no "E-mail de login no CORA Wainer" do cadastro.</p>';
   el.innerHTML = h;
 };
 

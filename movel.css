@@ -1,4 +1,4 @@
-/* Portal Wainer no celular. Carregado por último em todas as páginas.
+/* CORA Wainer no celular. Carregado por último em todas as páginas.
    Tabelas com 4 colunas ou mais viram cartões (cada célula com o nome da coluna, que o portal.js preenche em data-label). */
 @media (max-width:640px){
   .conteudo main, body.com-shell .conteudo > main{padding:18px 14px 56px}

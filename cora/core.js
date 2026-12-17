@@ -2,7 +2,7 @@
 "use strict";
 const P = window.Portal, sb = P.sb, esc = P.esc;
 const $ = id => document.getElementById(id);
-/* Seções do CORA: cada uma é uma página do setor Educacional no portal */
+/* Seções do CORA: cada uma é uma página do setor Educacional no CORA Wainer */
 const SECOES = [
   {id: "academica", pagina: "educacional.cora", nome: "Turmas e cursos", itens: [
     ["painel", "Painel de turmas", "Turmas"], ["turmas", "Turmas", "Turmas"], ["cronogramas", "Cronogramas", "Turmas"], ["professores", "Professores", "Turmas"],

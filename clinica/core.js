@@ -1,5 +1,5 @@
-/* Clínica Wainer no portal: base comum (dados de apoio, permissões, formatos, diálogo, rotas).
-   Dados no Supabase (tabelas clin_*), importados uma vez do AppSheet da Clínica; daqui em diante tudo é feito no portal. */
+/* Clínica Wainer no CORA Wainer: base comum (dados de apoio, permissões, formatos, diálogo, rotas).
+   Dados no Supabase (tabelas clin_*), importados uma vez do AppSheet da Clínica; daqui em diante tudo é feito no CORA Wainer. */
 (function(){
 "use strict";
 const P = window.Portal, sb = P.sb, esc = P.esc;
@@ -137,7 +137,7 @@ CL.render = async (recarregar) => {
   const tela = CL.TELAS[r];
   const atual = pag.sub.find(([k]) => k === h) || pag.sub.find(([k]) => k === r);
   const nomeMinha = minhaSub && CL.MINHA_SUBS ? (CL.MINHA_SUBS.find(x => x[0] === minhaSub) || [])[1] : "";
-  document.title = (nomeMinha || (atual ? atual[1] : pag.nome)) + " · Clínica · Portal Wainer";
+  document.title = (nomeMinha || (atual ? atual[1] : pag.nome)) + " · Clínica · CORA Wainer";
   const m = $("main");
   m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#clinica">Clínica</a><span>›</span><span>' + esc(pag.nome) + '</span></nav><div id="corpo"><p class="hint">Carregando…</p></div>';
   try{ if(recarregar) await CL.carregarCadastros(); await tela($("corpo"), CL.rota()); }
@@ -153,7 +153,7 @@ CL.iniciar = async () => {
   CL.pode = {agenda: P.tem(perms, "clinica.agenda"), minha: P.tem(perms, "clinica.minha_agenda"), pacientes: P.tem(perms, "clinica.pacientes"), fin: P.tem(perms, "clinica.financeiro"), cad: P.tem(perms, "clinica.cadastros")};
   CL.pode.verPaciente = CL.pode.agenda || CL.pode.pacientes || CL.pode.fin;
   CL.pode.editarPaciente = CL.pode.verPaciente;
-  /* busca rápida do portal (Ctrl K): pacientes por nome, código ou CPF */
+  /* busca rápida do CORA Wainer (Ctrl K): pacientes por nome, código ou CPF */
   if(CL.pode.verPaciente && P.busca) P.busca.fonte({grupo: "Pacientes", ic: "user", min: 2, buscar: async q => {
     const t = q.replace(/[%,()*]/g, " ").trim(), dig = t.replace(/\D/g, "");
     const f = ["nome.ilike.%" + t + "%", "id.ilike.%" + t + "%"]; if(dig.length >= 3) f.push("cpf.ilike.%" + dig + "%");

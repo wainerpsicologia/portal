@@ -1,4 +1,4 @@
-/* Contas a Receber no portal: importação direto do CORA.
+/* Contas a Receber no CORA Wainer: importação direto do CORA.
    - Títulos em aberto: RPC fin_receber_titulos (títulos A receber/Vencido já vencidos, das turmas em andamento,
      de todas as origens do CORA: Sophia, Asaas e Pagar.me), no mesmo formato de linha da planilha.
    - Alunos ativos: RPC fin_receber_ativos (matrículas Ativa por curso e turma).

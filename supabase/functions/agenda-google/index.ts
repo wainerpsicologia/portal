@@ -1,10 +1,10 @@
-// Edge Function agenda-google: copia o Google Agenda de cada pessoa do portal para a tabela agenda_externa,
+// Edge Function agenda-google: copia o Google Agenda de cada pessoa do CORA Wainer para a tabela agenda_externa,
 // que aparece na "Minha agenda" do Início. Usa uma conta de serviço do Google com delegação em todo o domínio
 // (Google Workspace › Segurança › Controles de API › Delegação em todo o domínio).
 // Escopo autorizado: calendar.events (lê os compromissos e grava as sessões da clínica de quem pediu "Enviar minhas sessões").
 // Segredo: GOOGLE_SA_KEY (o JSON da chave da conta de serviço).
 // Chamada pelo n8n a cada 15 minutos com a chave de serviço do Supabase. Corpo opcional: {"email": "fulano@wainerpsicologia.com.br"} para uma pessoa só.
-// Também pode ser chamada pelo próprio psicólogo (login do portal, botão "Atualizar agora" na Minha agenda): só lê e envia a agenda dele.
+// Também pode ser chamada pelo próprio psicólogo (login do CORA Wainer, botão "Atualizar agora" na Minha agenda): só lê e envia a agenda dele.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const DOMINIO = "wainerpsicologia.com.br";
@@ -57,7 +57,7 @@ async function enviarSessoes(sb: any, sa: any, p: Pro, ligado: boolean) {
     const id = "clin" + (await hex(s.id)).slice(0, 40);
     const local = s.modalidade === "Online" ? "Online" : "Clínica Wainer" + (s.sala_id && nomeSl[s.sala_id] ? " · " + nomeSl[s.sala_id] : "");
     const corpo = { summary: "Sessão · " + curto(s.clin_pacientes?.nome || "") + (s.status === "Confirmado" ? " ✓" : ""), location: local,
-      description: "Marcada no Portal Wainer (Clínica). " + (nomeSv[s.servico_id] || "") + " · " + s.status + ".\nAlterações de horário: pela recepção ou pela Minha agenda do portal.",
+      description: "Marcada no CORA Wainer (Clínica). " + (nomeSv[s.servico_id] || "") + " · " + s.status + ".\nAlterações de horário: pela recepção ou pela Minha agenda do CORA Wainer.",
       start: { dateTime: s.data + "T" + String(s.inicio).slice(0, 8), timeZone: "America/Sao_Paulo" }, end: { dateTime: s.data + "T" + String(s.fim).slice(0, 8), timeZone: "America/Sao_Paulo" },
       visibility: "private", transparency: "opaque", extendedProperties: { private: { wainer_sessao: s.id } } };
     const assin = await hex(JSON.stringify(corpo)), atual = ja.find((x: { sessao_id: string }) => x.sessao_id === s.id);

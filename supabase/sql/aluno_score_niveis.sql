@@ -1,5 +1,5 @@
--- Score Wainer e Níveis da jornada do aluno (ficha do aluno no portal, cora/#aluno/<id>)
--- Lido pelo portal em cora/aluno.js (RPC aluno_indicadores) e cora/jornada.js (RPC cora_niveis_resumo).
+-- Score Wainer e Níveis da jornada do aluno (ficha do aluno no CORA Wainer, cora/#aluno/<id>)
+-- Lido pelo CORA Wainer em cora/aluno.js (RPC aluno_indicadores) e cora/jornada.js (RPC cora_niveis_resumo).
 -- Só quem tem educacional.alunos lê. As funções devolvem só números e textos prontos, nunca linhas de títulos.
 
 -- 0) valor em reais no formato brasileiro

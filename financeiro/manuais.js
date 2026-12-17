@@ -61,7 +61,7 @@ window.MANUAIS_FIN = [
     "b": [
      {
       "ul": [
-       "O painel é restrito à gestão financeira. Para entrar, acesse o Portal Wainer com o seu e-mail da Wainer e abra Financeiro › Caixa Wainer. A permissão Financeiro › Caixa Wainer é dada em Configurações gerais do portal.",
+       "O painel é restrito à gestão financeira. Para entrar, acesse o CORA Wainer com o seu e-mail da Wainer e abra Financeiro › Caixa Wainer. A permissão Financeiro › Caixa Wainer é dada em Configurações gerais do CORA Wainer.",
        "Quem ainda não foi liberado vê a mensagem \"Seu acesso a este painel ainda não foi liberado\". A conta aparece em **Configurações › Equipe** para um administrador liberar.",
        "Todos os dados (base do Omie, extratos, contas a pagar e configurações) são compartilhados entre os administradores: o que um lança, os outros veem."
       ]
@@ -71,7 +71,7 @@ window.MANUAIS_FIN = [
      },
      {
       "ol": [
-       "Em **Configurações gerais** do portal, cadastre o e-mail da pessoa e dê a permissão **Financeiro › Caixa Wainer**. Sem isso ela não consegue abrir os dados.",
+       "Em **Configurações gerais** do CORA Wainer, cadastre o e-mail da pessoa e dê a permissão **Financeiro › Caixa Wainer**. Sem isso ela não consegue abrir os dados.",
        "Em **Configurações › Equipe**, cadastre a pessoa com nome, cargo e e-mail.",
        "Peça para ela abrir o link. Depois, clique em **Liberar** na conta que aparecer aguardando e escolha o cadastro dela."
       ]
@@ -419,7 +419,7 @@ window.MANUAIS_FIN = [
      {
       "ol": [
        "Em Configurações, informe o nome, o e-mail da conta da pessoa e o perfil: **Equipe de cobrança** ou **Administrador**.",
-       "A pessoa precisa também da permissão **Financeiro › Contas a Receber** no portal (Configurações gerais). Ela entra pelo Portal Wainer › Financeiro.",
+       "A pessoa precisa também da permissão **Financeiro › Contas a Receber** no CORA Wainer (Configurações gerais). Ela entra pelo CORA Wainer › Financeiro.",
        "Quando a pessoa abrir com aquele e-mail, o acesso é liberado sozinho. Se ela abrir com outra conta, aparece em **Aguardando liberação**: clique em **Liberar como equipe** ou **Liberar como administrador**, ou use **Associar a um cadastro** para ligar a conta a uma pessoa já cadastrada que ainda não acessou.",
        "Para corrigir nome, e-mail ou perfil, ou desfazer a ligação de uma conta, clique no nome da pessoa na lista: abre a ficha com os dados, os módulos e os botões **Desassociar conta**, **Remover** e **Salvar alterações**."
       ]

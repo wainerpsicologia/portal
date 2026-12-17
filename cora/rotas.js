@@ -10,16 +10,16 @@ async function render(manterBusca){
   const idTurma = /^turma\//.test(id) ? id.slice(6) : null; if(idTurma) id = "painel";
   if(!TELAS[id] || !secaoDe(id)) id = "painel";
   let sec = secaoDe(id);
-  if(!podeSecao(sec)){ const outra = SECOES.find(podeSecao); if(!outra){ $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui o CORA no portal. Peça a liberação a um supervisor em Configurações gerais.</p>'; return; } sec = outra; id = outra.itens[0][0]; }
+  if(!podeSecao(sec)){ const outra = SECOES.find(podeSecao); if(!outra){ $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui o Gestão educacional no CORA Wainer. Peça a liberação a um supervisor em Configurações gerais.</p>'; return; } sec = outra; id = outra.itens[0][0]; }
   const tela = id;
   if(tela !== atual && !manterBusca){ st.q = ""; st.f = {}; st.filtro = null; }
   atual = tela; LISTA = []; ABRIR = null;
   const nav = {base: "../", eu: EU, setor: "educacional", pagina: sec.pagina, sub: sec.itens.length > 1 ? sec.itens.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === tela && !idAluno && !idTurma})) : []};
   if(!render.shell){ P.shell(nav); render.shell = true; } else P.shellAtualizar(nav);
-  const nome = sec.itens.find(x => x[0] === tela)[1]; document.title = nome + " · " + sec.nome + " · Portal Wainer";
+  const nome = sec.itens.find(x => x[0] === tela)[1]; document.title = nome + " · " + sec.nome + " · CORA Wainer";
   const m = $("main");
   m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#educacional">Educacional</a><span>›</span><span>' + esc(sec.nome) + '</span></nav><h1>' + esc(nome) + '</h1><p>' + esc(DESC[sec.id] || "") + '</p>'
-    + (sec.id === "pedagogico" ? '' : '<div class="aviso"><b>Somente leitura.</b> Cadastros e alterações continuam sendo feitos no CORA enquanto o portal é testado.</div>');
+    + (sec.id === "pedagogico" ? '' : '<div class="aviso"><b>Somente leitura.</b> Cadastros e alterações continuam sendo feitos no CORA enquanto o CORA Wainer é testado.</div>');
   const pos = $("q") ? $("q").selectionStart : null;
   try{ await Promise.all([tabela("turmas"), tabela("cursos")]); }catch(_){}
   if(idTurma && sec.id === "academica"){ m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#educacional">Educacional</a><span>›</span><a href="#painel">Painel de turmas</a><span>›</span><span>Análise da turma</span></nav>';

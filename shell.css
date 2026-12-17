@@ -76,7 +76,7 @@ body{max-width:100%}
 .setor-visao small{color:var(--texto-suave);font-size:13px}
 
 .side .pe .pt-instalar{color:var(--hi)}
-/* Páginas com o cabeçalho antigo (config, acadêmico, integrações, marketing): ele fica escondido enquanto o menu do portal monta,
+/* Páginas com o cabeçalho antigo (config, acadêmico, integrações, marketing): ele fica escondido enquanto o menu do CORA Wainer monta,
    para não piscar o layout antigo. Se o menu não montar em 3 s (ex.: sem login), o cabeçalho antigo aparece. */
 body:not(.com-shell) > header.top{animation:shellEsperar 3s steps(1,end) both}
 @keyframes shellEsperar{from{visibility:hidden;height:0;overflow:hidden;padding:0;border:0}to{visibility:visible}}

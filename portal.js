@@ -1,4 +1,4 @@
-/* Portal Wainer: catálogo de setores, permissões e utilidades comuns */
+/* CORA Wainer: catálogo de setores, permissões e utilidades comuns */
 (function(){
 "use strict";
 const CFG = window.PORTAL_CONFIG || {};
@@ -54,7 +54,7 @@ const IC = {
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15 9-2 4-4 2 2-4z"/>'
 };
 
-/* ---------- tema claro/escuro: um só para o portal inteiro ----------
+/* ---------- tema claro/escuro: um só para o CORA Wainer inteiro ----------
    Vale para todas as páginas, inclusive as que tinham botão próprio (Marketing, Acadêmico, Caixa e Contas a Receber). */
 const TEMA_CHAVES = ["portal-tema", "wainerlist-mode", "mkt-tema", "wainer-acad-theme"];
 function temaSalvo(){ try{ for(const k of TEMA_CHAVES){ const v = localStorage.getItem(k); if(v === "dark" || v === "light") return v; } }catch(_){} return null; }
@@ -74,7 +74,7 @@ const SETORES = [
   {id:"comercial", nome:"Comercial", desc:"Leads, funil de vendas e consultoras.", paginas:[
     {id:"comercial.vendas", nome:"Vendas do mês", href:"vendas/#painel", icon:"chart",
      desc:"Resultado do mês por consultora, produto e site, com metas, performance, evolução semanal e conferência das vendas."},
-    {id:"comercial.vendas_conferir", nome:"Conferir vendas", oculta:true, desc:"Marcar e desmarcar a conferência das vendas no portal."},
+    {id:"comercial.vendas_conferir", nome:"Conferir vendas", oculta:true, desc:"Marcar e desmarcar a conferência das vendas no CORA Wainer."},
     {id:"comercial.vendas_metas", nome:"Cadastrar metas", oculta:true, desc:"Criar e alterar metas, consultores e produtos das Vendas do mês."},
     {id:"comercial.leads", nome:"Controle do Bot", href:"marketing/?modulo=comercial", icon:"comercial",
      desc:"Fila das consultoras, quem atende o quê, regras, prazo de posse, folgas e registro de entradas."},
@@ -137,7 +137,7 @@ const SETORES = [
     {id:"clinica.minha.pacientes", perm:"clinica.minha_agenda", nome:"Meus pacientes", visao:"psicologo", href:"clinica/#minha/pacientes", icon:"users", desc:"Pacientes no seu nome ou que atenderam com você, com os detalhes de cada um."},
     {id:"clinica.minha.horarios", perm:"clinica.minha_agenda", nome:"Horários e vagas", visao:"psicologo", href:"clinica/#minha/horarios", icon:"clock", desc:"Se aceita novos pacientes, horários de atendimento e horários fechados."},
     {id:"clinica.minha.repasses", perm:"clinica.minha_agenda", nome:"Meus repasses", visao:"psicologo", href:"clinica/#minha/repasses", icon:"wallet", desc:"O que vai receber: atendido, pago pelo paciente, fechado e recebido."},
-    {id:"clinica.minha.google", perm:"clinica.minha_agenda", nome:"Google Agenda", visao:"psicologo", href:"clinica/#minha/google", icon:"google", desc:"Conectar a Google Agenda e escolher o que aparece no portal."},
+    {id:"clinica.minha.google", perm:"clinica.minha_agenda", nome:"Google Agenda", visao:"psicologo", href:"clinica/#minha/google", icon:"google", desc:"Conectar a Google Agenda e escolher o que aparece no CORA Wainer."},
     /* visão Equipe: recepção, financeiro e gestão da clínica */
     {id:"clinica.agenda", nome:"Agenda da clínica", visao:"equipe", grupo:"Agenda", href:"clinica/#agenda", icon:"cal",
      desc:"Agenda por dia e semana de todos os profissionais: marcar, remarcar, confirmar e registrar o que aconteceu em cada sessão."},
@@ -179,7 +179,7 @@ const SETORES = [
      desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução e relatórios."},
     {id:"diretoria.score", perm:"diretoria.painel", nome:"Score e níveis", href:"diretoria/#score", icon:"gauge",
      desc:"Manual de como o Score Wainer (0 a 1000) e o nível da jornada (1 a 6) de cada aluno são calculados."},
-    {id:"diretoria.mural", nome:"Publicar avisos para a empresa toda", oculta:true, desc:"Publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início para todas as pessoas do portal."},
+    {id:"diretoria.mural", nome:"Publicar avisos para a empresa toda", oculta:true, desc:"Publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início para todas as pessoas do CORA Wainer."},
     {id:"diretoria.relatorios_listas", geral:true, nome:"Pesquisar e exportar", href:"relatorios/#diretoria", icon:"busca",
      desc:"Pesquise na base de dados com filtros, escolha as colunas e baixe a lista em planilha. Dá para salvar e compartilhar o relatório."},
     {id:"diretoria.manual", ajuda:true, nome:"Manual e dúvidas", href:"ajuda/#diretoria", icon:"book",
@@ -263,7 +263,7 @@ async function eu(){
   if(data && data.trocar_senha) setTimeout(() => trocarSenhaObrigatoria(data), 0);
   return data;
 }
-/* Primeiro acesso: quem entrou com senha provisória precisa criar a própria senha antes de usar o portal. */
+/* Primeiro acesso: quem entrou com senha provisória precisa criar a própria senha antes de usar o CORA Wainer. */
 function trocarSenhaObrigatoria(u){
   if(document.getElementById("pt-senha")) return;
   const st = document.createElement("style");
@@ -281,7 +281,7 @@ function trocarSenhaObrigatoria(u){
     + '<label>Nova senha<input type="password" name="s1" autocomplete="new-password" required minlength="8"></label>'
     + '<div class="ok"><span data-r="8">8 ou mais caracteres</span><span data-r="n">um número</span><span data-r="l">uma letra</span></div>'
     + '<label>Repita a nova senha<input type="password" name="s2" autocomplete="new-password" required></label>'
-    + '<div class="r" aria-live="polite"></div><button type="submit">Salvar e entrar no portal</button></form>';
+    + '<div class="r" aria-live="polite"></div><button type="submit">Salvar e entrar no CORA Wainer</button></form>';
   document.body.appendChild(d);
   const f = d.querySelector("form"), msg = d.querySelector(".r");
   const regras = v => ({"8": v.length >= 8, n: /\d/.test(v), l: /[a-zA-ZÀ-ÿ]/.test(v)});
@@ -295,9 +295,9 @@ function trocarSenhaObrigatoria(u){
     if(/^wainer-/i.test(s1)){ msg.className = "r e"; msg.textContent = "Escolha uma senha diferente da provisória."; return; }
     const b = f.querySelector("button"); b.disabled = true; b.textContent = "Salvando…";
     const {error} = await sb.auth.updateUser({password: s1});
-    if(error){ b.disabled = false; b.textContent = "Salvar e entrar no portal"; msg.className = "r e"; msg.textContent = /same|different/i.test(error.message) ? "Escolha uma senha diferente da provisória." : "Não salvou: " + error.message; return; }
+    if(error){ b.disabled = false; b.textContent = "Salvar e entrar no CORA Wainer"; msg.className = "r e"; msg.textContent = /same|different/i.test(error.message) ? "Escolha uma senha diferente da provisória." : "Não salvou: " + error.message; return; }
     await sb.rpc("portal_senha_trocada");
-    msg.textContent = "Senha criada! Abrindo o portal…";
+    msg.textContent = "Senha criada! Abrindo o CORA Wainer…";
     setTimeout(() => { d.remove(); st.remove(); }, 600);
   };
 }
@@ -388,11 +388,11 @@ async function ferrPintarNav(){
 
 /* barra do topo (celular): menu, marca e ferramentas. A mesma em todas as páginas. */
 const MARCA_SVG = '<svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="44" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg>';
-function topoHtml(idMenu, base){ return '<button type="button" id="' + idMenu + '" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="tb-marca" href="' + (base || "./") + '" aria-label="Ir para o início">' + MARCA_SVG + '<b>Portal Wainer</b></a>'; }
+function topoHtml(idMenu, base){ return '<button type="button" id="' + idMenu + '" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><a class="tb-marca" href="' + (base || "./") + '" aria-label="Ir para o início">' + MARCA_SVG + '<b>CORA Wainer</b></a>'; }
 
 /* ---------- Instalar o app (atalho no rodapé do menu lateral) ----------
    Android e computador com Chrome/Edge: abre a instalação do navegador direto (evento beforeinstallprompt).
-   iPhone/iPad e navegadores sem instalação automática: mostra o passo a passo do aparelho. Some quando o portal já está aberto como app. */
+   iPhone/iPad e navegadores sem instalação automática: mostra o passo a passo do aparelho. Some quando o CORA Wainer já está aberto como app. */
 let PROMPT_APP = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); PROMPT_APP = e; });
 window.addEventListener("appinstalled", () => { PROMPT_APP = null; document.querySelectorAll(".pt-instalar:not(.pt-tour)").forEach(x => x.remove()); });
@@ -414,15 +414,15 @@ function passosApp(pl){
   const p = (ic, t) => '<li><span class="pi-ic">' + ic + '</span><span>' + t + '</span></li>';
   if(pl.so === "ios"){
     if(!pl.safari) return '<p class="pi-aviso">No iPhone, a instalação só funciona pelo <b>Safari</b>. Copie o endereço <b>portal.wainerpsicologia.com.br</b> e abra no Safari.</p><ol>' + p(SVG_COMP, 'No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta para cima).') + p(SVG_MAIS, 'Role e toque em <b>Adicionar à Tela de Início</b>.') + p(icon("check"), 'Toque em <b>Adicionar</b>.') + '</ol>';
-    return '<ol>' + p(SVG_COMP, 'Toque em <b>Compartilhar</b>, o quadrado com a seta para cima (na barra de baixo do Safari ou no alto, no iPad).') + p(SVG_MAIS, 'Role a lista e toque em <b>Adicionar à Tela de Início</b>.') + p(icon("check"), 'Confirme em <b>Adicionar</b>. O ícone do Grupo Wainer aparece na tela inicial.') + '</ol><p class="pi-dica">Para receber notificações no iPhone, abra o portal pelo ícone instalado e ative as notificações no sino.</p>';
+    return '<ol>' + p(SVG_COMP, 'Toque em <b>Compartilhar</b>, o quadrado com a seta para cima (na barra de baixo do Safari ou no alto, no iPad).') + p(SVG_MAIS, 'Role a lista e toque em <b>Adicionar à Tela de Início</b>.') + p(icon("check"), 'Confirme em <b>Adicionar</b>. O ícone do Grupo Wainer aparece na tela inicial.') + '</ol><p class="pi-dica">Para receber notificações no iPhone, abra o CORA Wainer pelo ícone instalado e ative as notificações no sino.</p>';
   }
   if(pl.so === "android"){
     if(pl.samsung) return '<ol>' + p(SVG_PONTOS, 'Toque no menu <b>☰</b> na barra de baixo do navegador Samsung.') + p(SVG_MAIS, 'Toque em <b>Adicionar página a</b> › <b>Tela de início</b>.') + p(icon("check"), 'Confirme em <b>Adicionar</b>.') + '</ol>';
     return '<ol>' + p(SVG_PONTOS, 'Toque nos <b>três pontinhos ⋮</b> no canto de cima do Chrome.') + p(SVG_MAIS, 'Toque em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).') + p(icon("check"), 'Confirme em <b>Instalar</b>. O ícone aparece na tela inicial e na lista de apps.') + '</ol>';
   }
-  if(pl.safari && pl.mac) return '<ol>' + p(SVG_COMP, 'No Safari, abra o menu <b>Arquivo</b> (ou o botão Compartilhar).') + p(SVG_MAIS, 'Clique em <b>Adicionar ao Dock</b>.') + p(icon("check"), 'Clique em <b>Adicionar</b>. O portal abre como app pelo Dock.') + '</ol>';
+  if(pl.safari && pl.mac) return '<ol>' + p(SVG_COMP, 'No Safari, abra o menu <b>Arquivo</b> (ou o botão Compartilhar).') + p(SVG_MAIS, 'Clique em <b>Adicionar ao Dock</b>.') + p(icon("check"), 'Clique em <b>Adicionar</b>. O CORA Wainer abre como app pelo Dock.') + '</ol>';
   if(pl.firefox) return '<p class="pi-aviso">O Firefox não instala sites como app. Abra <b>portal.wainerpsicologia.com.br</b> no <b>Google Chrome</b> ou no <b>Microsoft Edge</b> e clique em Instalar o app de novo.</p>';
-  return '<ol>' + p(SVG_TELA, 'Na barra de endereço, clique no ícone de <b>instalar</b> (um monitor com uma seta), à direita do endereço.') + p(SVG_PONTOS, 'Se não aparecer, abra o menu <b>⋮</b> do ' + (pl.edge ? 'Edge › <b>Aplicativos</b> › <b>Instalar este site como aplicativo</b>' : 'Chrome › <b>Transmitir, salvar e compartilhar</b> › <b>Instalar página como app</b>') + '.') + p(icon("check"), 'Clique em <b>Instalar</b>. O portal ganha janela própria e atalho na área de trabalho e no menu Iniciar.') + '</ol>';
+  return '<ol>' + p(SVG_TELA, 'Na barra de endereço, clique no ícone de <b>instalar</b> (um monitor com uma seta), à direita do endereço.') + p(SVG_PONTOS, 'Se não aparecer, abra o menu <b>⋮</b> do ' + (pl.edge ? 'Edge › <b>Aplicativos</b> › <b>Instalar este site como aplicativo</b>' : 'Chrome › <b>Transmitir, salvar e compartilhar</b> › <b>Instalar página como app</b>') + '.') + p(icon("check"), 'Clique em <b>Instalar</b>. O CORA Wainer ganha janela própria e atalho na área de trabalho e no menu Iniciar.') + '</ol>';
 }
 async function instalarApp(){
   if(appAberto()) return; ferrCss();
@@ -432,7 +432,7 @@ async function instalarApp(){
   if(!d){ d = document.createElement("dialog"); d.id = "pt-instalar-dlg"; d.className = "pt-inst"; document.body.appendChild(d); d.addEventListener("click", e => { if(e.target === d || e.target.closest("[data-fechar-inst]")) d.close(); }); }
   const abas = [["ios", "iPhone"], ["android", "Android"], ["pc", "Computador"]];
   const pinta = so => { const p2 = so === pl.so ? pl : {so}; d.querySelector(".pi-corpo").innerHTML = passosApp(p2); d.querySelectorAll("[data-pi]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pi === so))); };
-  d.innerHTML = '<div class="pi-box"><div class="pi-topo"><img src="' + new URL("icon-192.png?v=2", document.querySelector('script[src*="portal.js"]').src).href + '" alt=""><div><b>Instalar o Portal Wainer</b><span>Abre como app, com ícone na tela inicial e notificações.</span></div><button type="button" class="pi-x" data-fechar-inst aria-label="Fechar">×</button></div>'
+  d.innerHTML = '<div class="pi-box"><div class="pi-topo"><img src="' + new URL("icon-192.png?v=2", document.querySelector('script[src*="portal.js"]').src).href + '" alt=""><div><b>Instalar o CORA Wainer</b><span>Abre como app, com ícone na tela inicial e notificações.</span></div><button type="button" class="pi-x" data-fechar-inst aria-label="Fechar">×</button></div>'
     + '<p class="pi-sub">Passo a passo para ' + nome + ':</p><div class="pi-corpo"></div>'
     + '<div class="pi-abas"><span>Outro aparelho?</span>' + abas.map(([k, n]) => '<button type="button" data-pi="' + k + '">' + n + '</button>').join("") + '</div></div>';
   d.querySelectorAll("[data-pi]").forEach(b => b.onclick = () => pinta(b.dataset.pi));
@@ -448,9 +448,9 @@ function shell(o){
   tb.innerHTML = topoHtml("shell-menu", base);
   cont.prepend(tb);
   ferramentas({mount: tb, base, eu: o.eu});
-  const side = document.createElement("aside"); side.className = "side"; side.id = "shell-side"; side.setAttribute("aria-label", "Menu do portal");
+  const side = document.createElement("aside"); side.className = "side"; side.id = "shell-side"; side.setAttribute("aria-label", "Menu do CORA Wainer");
   const eu = o.eu || {};
-  side.innerHTML = '<a class="marca" href="' + base + '"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>Portal</b></span></a>'
+  side.innerHTML = '<a class="marca" href="' + base + '"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>CORA</b></span></a>'
     + '<a class="me" href="' + base + '" title="Ir para o meu início">' + avatar(eu, 42) + '<span class="t"><b>' + esc(eu.nome || eu.email || "Meu início") + '</b><small>' + esc([eu.cargo, nomeSetor(eu.setor)].filter(Boolean).join(" · ") || eu.email || "") + '</small></span></a>'
     + '<nav class="nav" id="shell-nav">' + navSetorHtml(o) + '</nav>'
     + '<div class="nav pe">' + instalarBotao() + (eu.ativo ? '<a href="' + base + 'arquivos/"' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("note") + 'Meus arquivos</a>' : '') + (eu.ativo ? '<a href="' + base + 'chamados/"' + (o.pagina === "chamados" ? ' aria-current="page"' : '') + '>' + icon("chat") + 'Chamados</a>' : '') + (tem((eu.ativo && eu.permissoes) || [], "config") && !o.admin ? '<a href="' + base + 'config/">' + icon("config") + 'Configurações gerais</a>' : '') + '<button type="button" id="shell-sair">' + icon("out") + 'Sair</button></div>';
@@ -571,21 +571,21 @@ function ferrCss(){ if(document.getElementById("pt-ferr-css")) return; const st 
 function ir(href){ if(/^https?:/i.test(href)){ window.open(href, "_blank", "noopener"); return; } location.href = href; }
 function itensFixos(){
   const base = FERR.base, eu = FERR.eu || {}, perms = (eu.ativo && eu.permissoes) || [], l = [];
-  l.push({g: "Ir para", t: "Início", sub: "Meu início no portal", ic: "home", href: base || "./"});
+  l.push({g: "Ir para", t: "Início", sub: "Meu início no CORA Wainer", ic: "home", href: base || "./"});
   if(SHELL && SHELL.sub) SHELL.sub.forEach(x => l.push({g: "Nesta página", t: x.nome, ic: "chart", href: x.href}));
   setoresVisiveis(perms).forEach(s => {
     const pags = paginasVisiveis(perms, s);
     pags.forEach(p => l.push({g: "Páginas", t: p.nome, sub: s.nome, kw: p.desc + " " + s.nome, ic: p.icon || "chart", href: base + p.href}));
     if(pags.length) l.push({g: "Setores", t: s.nome, sub: pags.length + (pags.length > 1 ? " páginas" : " página"), kw: s.desc, ic: s.id, href: base + "#" + s.id, so: true});
   });
-  if(eu.ativo) l.push({g: "Páginas", t: "Política de uso interno", sub: "Regras de uso do portal, LGPD, horário e regra da Clínica", kw: "politica lgpd privacidade regras uso silencio plantao clinica pacientes sigilo", ic: "note", href: base + "politica/"});
+  if(eu.ativo) l.push({g: "Páginas", t: "Política de uso interno", sub: "Regras de uso do CORA Wainer, LGPD, horário e regra da Clínica", kw: "politica lgpd privacidade regras uso silencio plantao clinica pacientes sigilo", ic: "note", href: base + "politica/"});
   if(eu.ativo) l.push({g: "Páginas", t: "Meus arquivos", sub: "Documentos, planilhas e apresentações no drive da Wainer", kw: "arquivos drive google docs planilha documento apresentação pasta upload enviar compartilhado", ic: "note", href: base + "arquivos/"});
   if(eu.ativo) l.push({g: "Páginas", t: "Chamados", sub: "Pedir ajustes e melhorias nos sistemas", kw: "chamado suporte pedido ajuste melhoria erro bug cora kanban", ic: "chat", href: base + "chamados/"});
   if(tem(perms, "config")) l.push({g: "Páginas", t: CONFIG_PERM.nome, sub: "Administração", kw: CONFIG_PERM.desc + " usuários grupos permissões documentação", ic: "config", href: base + "config/"});
   const esc2 = temaAtual() === "dark";
   l.push({g: "Ações", t: esc2 ? "Voltar ao modo claro" : "Ativar modo escuro", kw: "tema escuro claro dark noturno", ic: esc2 ? "sol" : "lua", go: temaAlternar, so: true});
   l.push({g: "Ações", t: "Ver notificações", kw: "avisos sino", ic: "bell", go: () => sinoAbrir(true), so: true});
-  l.push({g: "Ações", t: "Sair do portal", kw: "logout desconectar", ic: "out", go: async () => { await sb.auth.signOut(); location.href = base || "./"; }, so: true});
+  l.push({g: "Ações", t: "Sair do CORA Wainer", kw: "logout desconectar", ic: "out", go: async () => { await sb.auth.signOut(); location.href = base || "./"; }, so: true});
   return l;
 }
 let CMD = null;
@@ -678,7 +678,7 @@ function ferramentas(o){
   if(o.base != null) FERR.base = o.base; if(o.eu) FERR.eu = o.eu;
   if(!FERR.eu) eu().then(u => { if(u) FERR.eu = u; }).catch(() => {});
   const box = document.createElement("div"); box.className = "pt-ferr";
-  box.innerHTML = '<button type="button" class="pt-busca" data-pt-busca title="Busca rápida (' + (MAC ? "⌘ K" : "Ctrl K") + ')" aria-label="Buscar no portal">' + icon("busca") + '<span>Buscar</span><kbd>' + (MAC ? "⌘ K" : "Ctrl K") + '</kbd></button>'
+  box.innerHTML = '<button type="button" class="pt-busca" data-pt-busca title="Busca rápida (' + (MAC ? "⌘ K" : "Ctrl K") + ')" aria-label="Buscar no CORA Wainer">' + icon("busca") + '<span>Buscar</span><kbd>' + (MAC ? "⌘ K" : "Ctrl K") + '</kbd></button>'
     + '<div class="pt-sino-w"><button type="button" class="pt-ib" data-pt-sino aria-haspopup="true" aria-expanded="false" title="Notificações" aria-label="Notificações">' + icon("bell") + '<span class="pt-bdg" hidden></span></button><div class="pt-pop" hidden></div></div>'
     + '<button type="button" class="pt-ib" data-pt-chat title="Mensagens" aria-label="Mensagens">' + icon("chat") + '<span class="pt-bdg" data-av-b="chat" hidden></span></button>'
     + '<button type="button" class="pt-ib" data-pt-tema></button>';
@@ -733,7 +733,7 @@ if(document.readyState === "loading") document.addEventListener("DOMContentLoade
 else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, subtree: true}); }
 
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
-(function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612161245"); s.defer = true; document.head.appendChild(s); })();
+(function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612171130"); s.defer = true; document.head.appendChild(s); })();
 
 window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();
@@ -742,6 +742,6 @@ window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLi
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612171040", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612171130", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();

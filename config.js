@@ -1,4 +1,4 @@
-// Configuração pública do Portal Wainer. Não há segredo aqui: a chave abaixo é a chave pública
+// Configuração pública do CORA Wainer. Não há segredo aqui: a chave abaixo é a chave pública
 // do Supabase, feita para ficar no navegador. Quem protege os dados são as regras de acesso do banco.
 window.PORTAL_CONFIG = {
   supabaseUrl: "https://udrkosneptkoidnxyqjx.supabase.co",

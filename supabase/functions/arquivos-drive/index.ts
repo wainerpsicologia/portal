@@ -1,4 +1,4 @@
-// Edge Function arquivos-drive: "Meus arquivos" do portal.
+// Edge Function arquivos-drive: "Meus arquivos" do CORA Wainer.
 // Cada pessoa tem uma pasta própria e a pasta comum do setor dentro de um drive compartilhado do Google.
 // Estrutura no drive:  <Setor>/Comum do setor   e   <Setor>/Pessoas/<Nome da pessoa>
 // Acesso (dado pasta a pasta; as pessoas NÃO são membros do drive):
@@ -64,10 +64,10 @@ Deno.serve(async (req) => {
     const auth = req.headers.get("Authorization") || "";
     const usu = createClient(URL_SB, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
     const { data: { user } } = await usu.auth.getUser();
-    if (!user?.email) throw new Erro("Entre no portal para usar os arquivos.", 401);
+    if (!user?.email) throw new Erro("Entre no CORA Wainer para usar os arquivos.", 401);
     const eu = String(user.email).toLowerCase();
     const { data: pessoa } = await sb.from("portal_usuarios").select("email,nome,setor,ativo").ilike("email", eu).maybeSingle();
-    if (!pessoa?.ativo) throw new Erro("Seu acesso ao portal não está ativo.", 403);
+    if (!pessoa?.ativo) throw new Erro("Seu acesso ao CORA Wainer não está ativo.", 403);
     const perms: string[] = (await usu.rpc("portal_permissoes")).data || [];
     const total = perms.includes("*"), podeConfig = total || perms.includes("config");
     const supervisor = total || perms.includes("arquivos.equipe");
@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
       if (!m) throw new Erro("Cole o link do drive compartilhado (abra o drive no Google Drive e copie o endereço).");
       if (!eu.endsWith("@" + DOMINIO)) throw new Erro("Use uma conta @" + DOMINIO + ".");
       const d = await g(sa, eu, "GET", DRV + "/drives/" + m[1] + "?fields=id,name,capabilities");
-      if (!d.capabilities?.canAddChildren || !d.capabilities?.canShare) throw new Erro("Você precisa ser Administrador (Gerente) do drive \"" + d.name + "\" para ligá-lo ao portal.", 403);
+      if (!d.capabilities?.canAddChildren || !d.capabilities?.canShare) throw new Erro("Você precisa ser Administrador (Gerente) do drive \"" + d.name + "\" para ligá-lo ao CORA Wainer.", 403);
       if (cfg?.drive_id && cfg.drive_id !== d.id) { await sb.from("arq_pastas").delete().neq("id", ""); }
       await sb.from("arq_config").upsert({ id: 1, drive_id: d.id, drive_nome: d.name, admin_email: eu, atualizado_por: eu, atualizado_em: new Date().toISOString() });
       return json({ ok: true, drive: { id: d.id, nome: d.name } });
@@ -160,7 +160,7 @@ Deno.serve(async (req) => {
 
     if (!eu.endsWith("@" + DOMINIO)) throw new Erro("Os arquivos ficam no Google da Wainer: entre com uma conta @" + DOMINIO + ".", 403);
     const meu = await prepararPessoa(pessoa, supervisor);
-    // pastas que posso abrir no portal
+    // pastas que posso abrir no CORA Wainer
     const raizes: { id: string; nome: string; tipo: string; dono?: string }[] = [
       { id: meu.minha.id, nome: "Minha pasta", tipo: "pessoal" },
       { id: meu.comum.id, nome: "Comum · " + SETORES[meu.setor], tipo: "comum" },

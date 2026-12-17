@@ -1,4 +1,4 @@
-/* Ponte do Painel de Marketing: no portal, os dados vêm do Supabase (espelho das tabelas do n8n)
+/* Ponte do Painel de Marketing: no CORA Wainer, os dados vêm do Supabase (espelho das tabelas do n8n)
    e as anotações ficam na tabela mkt_docs. Mantém a mesma interface que o painel usava no Claude. */
 (function(){
 "use strict";
@@ -25,7 +25,7 @@ const pronto = (async () => {
   const perms = (eu && eu.ativo && eu.permissoes) || [];
   window.__podeDist = P.tem(perms, 'comercial.leads_alterar') || P.tem(perms, 'marketing.distribuicao');
   window.__podeVer = window.__modulo === 'comercial' ? P.tem(perms, 'comercial.leads') : P.tem(perms, 'marketing.painel');
-  // estrutura comum do portal: menu lateral (setor › páginas › submenu do painel), barra do topo e rodapé do menu
+  // estrutura comum do CORA Wainer: menu lateral (setor › páginas › submenu do painel), barra do topo e rodapé do menu
   const com = window.__modulo === 'comercial';
   const montar = () => {
     if(document.body.classList.contains('com-shell')) return;

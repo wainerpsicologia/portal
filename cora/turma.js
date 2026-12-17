@@ -88,7 +88,7 @@ async function paginaTurma(m, id){
   const meses = D.meses || [];
   const evasao = tuPct(canc + transf, tot), retencao = tot ? 100 - evasao : 0;
   const alunosAt = (D.alunos || []).filter(a => a.status === "Ativa");
-  document.title = T.nome + " · Turmas · Portal Wainer";
+  document.title = T.nome + " · Turmas · CORA Wainer";
 
   // alertas: o que olhar primeiro
   const al = [];

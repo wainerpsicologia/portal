@@ -1,7 +1,7 @@
 /* Ponte do Painel Financeiro (Caixa Wainer e Contas a Receber).
    Os dois painéis nasceram como artefatos do Claude e usam window.claude.use('db' | 'user' | 'mcp' | 'downloads' | 'assets').
-   Aqui a mesma interface é atendida pelo Supabase do portal:
-   - db: tabela fin_docs (painel, colecao, id, dados), com as regras de acesso do portal (financeiro.caixa / financeiro.receber)
+   Aqui a mesma interface é atendida pelo Supabase do CORA Wainer:
+   - db: tabela fin_docs (painel, colecao, id, dados), com as regras de acesso do CORA Wainer (financeiro.caixa / financeiro.receber)
    - mcp (só Caixa): fin_espelho (foto do Omie e fechamento, copiados do n8n) e fin_pedidos (pedir ao n8n para ler o Omie agora)
    - downloads: baixa o arquivo no navegador
    - anexos antigos (/_blob/<id>) ficam em fin_docs, coleção blobs; anexos novos vão em partes para a coleção attfiles
@@ -46,9 +46,9 @@ const snapCol = docs => ({docs, size: docs.length, empty: !docs.length, forEach:
 const limpar = d => JSON.parse(JSON.stringify(d === undefined ? null : d));
 const autoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 
-/* Quem entra é decidido pelas permissões do portal (Configurações gerais): Financeiro › Caixa/Contas a Receber para usar
+/* Quem entra é decidido pelas permissões do CORA Wainer (Configurações gerais): Financeiro › Caixa/Contas a Receber para usar
    e "_admin" para administrar. A equipe própria dos painéis não é mais editada aqui; a pessoa logada é incluída na lista
-   de acesso do painel na hora da leitura, com o tipo que a permissão do portal dá. */
+   de acesso do painel na hora da leitura, com o tipo que a permissão do CORA Wainer dá. */
 const ACESSO = PAINEL === 'caixa' ? ['cashcfg', 'access'] : ['access', 'config'];
 function comigo(col, id, dados){
   if(col !== ACESSO[0] || id !== ACESSO[1] || !pode || !meuEmail) return dados;
@@ -270,7 +270,7 @@ window.claude = { use: async name => {
 }};
 window.__fin = { pronto, painel: PAINEL, sb, pode: () => pode, dono: () => dono, eu: () => eu };
 
-/* ---------- menu lateral do portal: o menu do painel vira o submenu da página ---------- */
+/* ---------- menu lateral do CORA Wainer: o menu do painel vira o submenu da página ---------- */
 function montarMenu(){
   const fazer = () => {
     const rail = document.querySelector('.rail'); const nav = document.getElementById('nav');
@@ -279,7 +279,7 @@ function montarMenu(){
     const s = P.SETORES.find(x => x.id === 'financeiro');
     const pags = s ? P.paginasVisiveis(perms, s) : [];
     const topo = document.createElement('div'); topo.className = 'psb-topo';
-    topo.innerHTML = '<a class="marca" href="../../"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>Portal</b></span></a>'
+    topo.innerHTML = '<a class="marca" href="../../"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>CORA</b></span></a>'
       + '<a class="me" href="../../" title="Ir para o meu início">' + P.avatar(eu || {}, 42) + '<span class="t"><b>' + P.esc((eu && (eu.nome || eu.email)) || 'Meu início') + '</b><small>' + P.esc([eu && eu.cargo, P.nomeSetor(eu && eu.setor)].filter(Boolean).join(' · ') || (eu && eu.email) || '') + '</small></span></a>'
       + '<a class="voltar" href="../../">' + P.icon('home') + 'Todos os setores</a>'
       + '<div class="setor-t">' + P.icon('financeiro') + 'Financeiro</div>';
@@ -296,7 +296,7 @@ function montarMenu(){
     document.getElementById('psb-sair').onclick = async () => { await sb.auth.signOut(); location.href = '../../'; };
     document.documentElement.classList.remove('railopen');
     const pb = document.querySelector('.band .portalbtn'); if(pb){ pb.href = '../../'; pb.removeAttribute('target'); }
-    // barra do topo e ferramentas comuns do portal (iguais às outras páginas)
+    // barra do topo e ferramentas comuns do CORA Wainer (iguais às outras páginas)
     if(!document.querySelector('.pt-topo')){
       const tb = document.createElement('div'); tb.className = 'topbar pt-topo';
       tb.innerHTML = P.topoHtml('pt-menu', '../../');
@@ -313,7 +313,7 @@ function montarMenu(){
   };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fazer); else fazer();
 }
-/* tema: o painel usa data-mode; o manual de cores do portal usa data-theme */
+/* tema: o painel usa data-mode; o manual de cores do CORA Wainer usa data-theme */
 new MutationObserver(() => { const m = document.documentElement.getAttribute('data-mode'); if(m && document.documentElement.getAttribute('data-theme') !== m) document.documentElement.setAttribute('data-theme', m); })
   .observe(document.documentElement, {attributes: true, attributeFilter: ['data-mode']});
 })();

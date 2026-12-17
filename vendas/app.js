@@ -79,7 +79,7 @@ function telaResumo(){
     R.marketing, '<tr class="tot"><td>Total</td><td class="n">' + R$(R.marketingTotal.meta) + '</td><td class="n">' + R$(R.marketingTotal.realizado) + '</td><td></td><td class="n">' + R$(R.marketingTotal.falta) + '</td></tr>')
     + '<p class="nota">Como na planilha, o site soma todas as vendas das abas "- SITE", conferidas ou não. Nas consultoras só entram as conferidas.</p>';
 
-  if(R.metasDef.length) h += '<h2 class="sec">Metas cadastradas no portal</h2>' + tabela([["Meta", d => '<b>' + esc(d.nome) + '</b><div class="hint">' + esc((d.consultor || "Toda a equipe") + " · " + (d.produto ? d.produto.nome : "Todos os produtos")) + '</div>'],
+  if(R.metasDef.length) h += '<h2 class="sec">Metas cadastradas no CORA Wainer</h2>' + tabela([["Meta", d => '<b>' + esc(d.nome) + '</b><div class="hint">' + esc((d.consultor || "Toda a equipe") + " · " + (d.produto ? d.produto.nome : "Todos os produtos")) + '</div>'],
     ["Meta", d => valorMeta(d, d.meta), 1], ["Realizado", d => '<b>' + valorMeta(d, d.realizado) + '</b>', 1], ["Atingido", d => (d.pct === null ? "—" : Math.round(d.pct * 100) + "%") + barra(d.realizado, Number(d.meta), R.ritmo), 1], ["Falta", d => valorMeta(d, d.falta), 1]], R.metasDef);
   if(R.eventos.length) h += '<h2 class="sec">Eventos e outras vendas do site</h2>' + tabela([["Evento / produto", e => '<b>' + esc(e.grupo) + '</b>'], ["Valor", e => R$(e.valor), 1], ["Inscrições", e => e.inscricoes + (e.meta ? ' <span class="hint">/ ' + e.meta + '</span>' : ''), 1]], R.eventos);
   return h;
@@ -177,12 +177,12 @@ function telaLista(){
     + '<button class="chip" type="button" data-so="pendentes" aria-pressed="' + (st.so === "pendentes") + '">A conferir (' + pend.length + ')</button><button class="chip" type="button" data-so="conferidas" aria-pressed="' + (st.so === "conferidas") + '">Conferidas</button>'
     + '<span class="hint">' + l.length + ' vendas · ' + R$2(C.soma(l)) + '</span></div>';
   h += tabela([
-    ["Conferida", v => '<input type="checkbox" class="chk-conf" data-conf="' + esc(v.id) + '"' + (v.conferida ? " checked" : "") + (PODE_CONF ? "" : " disabled") + ' title="' + (v.conferida_no_portal ? "Conferida no portal por " + esc(v.conferida_por || "") : "Caixinha da planilha") + '">' + (v.conferida_no_portal ? ' <span class="tag-portal">portal</span>' : '')],
+    ["Conferida", v => '<input type="checkbox" class="chk-conf" data-conf="' + esc(v.id) + '"' + (v.conferida ? " checked" : "") + (PODE_CONF ? "" : " disabled") + ' title="' + (v.conferida_no_portal ? "Conferida no CORA Wainer por " + esc(v.conferida_por || "") : "Caixinha da planilha") + '">' + (v.conferida_no_portal ? ' <span class="tag-portal">portal</span>' : '')],
     ["Data", v => fd(v.dia)], ["Aluno", v => '<b>' + esc(v.aluno || "") + '</b>' + (v.telefone ? '<div class="hint">' + esc(v.telefone) + '</div>' : '')],
     ["Produto", v => esc(v.grupo) + (v.curso && v.curso !== v.grupo ? '<div class="hint">' + esc(v.curso) + '</div>' : '')], ["Canal", v => esc(v.canal)], ["Consultora", v => esc(v.consultora || "—")],
     ["Valor", v => '<b>' + R$2(v.valor) + '</b>' + (v.parcelas ? '<div class="hint">' + esc(v.parcelas) + 'x' + (v.valor_parcela ? ' de ' + R$2(v.valor_parcela) : '') + '</div>' : ''), 1],
     ["Pagamento", v => esc(v.forma || v.canal_venda || "")], ["Origem", v => esc(v.origem || "")]], l.map(v => Object.assign({_attr: ' data-venda="' + esc(v.id) + '"', _cls: "lin"}, v)));
-  h += '<p class="nota">' + (PODE_CONF ? "Marque ou desmarque a conferência aqui: vale no portal por cima da caixinha da planilha (aparece a etiqueta “portal”)." : "Só quem tem a permissão “Conferir vendas” pode marcar a conferência.") + ' Clique na linha para ver todos os dados da venda.</p>';
+  h += '<p class="nota">' + (PODE_CONF ? "Marque ou desmarque a conferência aqui: vale no CORA Wainer por cima da caixinha da planilha (aparece a etiqueta “portal”)." : "Só quem tem a permissão “Conferir vendas” pode marcar a conferência.") + ' Clique na linha para ver todos os dados da venda.</p>';
   return h;
 }
 
@@ -194,14 +194,14 @@ function telaMetas(){
   const acoes = (tipo, id) => PODE_METAS ? '<button class="chip" type="button" data-editar="' + tipo + '" data-id="' + id + '">Editar</button> <button class="chip" type="button" data-excluir="' + tipo + '" data-id="' + id + '">' + (tipo === "meta" ? "Excluir" : "Desativar") + '</button>' : '';
   let h = '<div class="bar">' + (PODE_METAS ? '<button class="btn primary" type="button" data-nova="meta">+ Nova meta</button><button class="btn" type="button" data-copiar="1">Copiar metas do mês anterior</button>' : '')
     + '<span class="hint">' + (PODE_METAS ? "Crie metas para uma consultora ou para a equipe toda, de um produto ou de todos, em valor (R$) ou em número de vendas." : "Só quem tem a permissão “Cadastrar metas” pode alterar.") + '</span></div>';
-  h += '<h2 class="sec">Metas cadastradas no portal · ' + esc(nomeMes(MES)) + '</h2>' + tabela([
+  h += '<h2 class="sec">Metas cadastradas no CORA Wainer · ' + esc(nomeMes(MES)) + '</h2>' + tabela([
     ["Meta", d => '<b>' + esc(d.nome) + '</b>'], ["Para", d => esc(d.consultor || "Toda a equipe")], ["Produto", d => esc(d.produto ? d.produto.nome : "Todos os produtos")], ["Canal", d => esc({Todos: "Consultoras e site", Consultora: "Consultoras", Site: "Site"}[d.canal] || d.canal)],
     ["Meta", d => valorMeta(d, d.meta), 1], ["Realizado", d => '<b>' + valorMeta(d, d.realizado) + '</b>', 1],
     ["Atingido", d => '<span class="' + (d.pct >= 1 ? "ok-t" : "") + '">' + (d.pct === null ? "—" : Math.round(d.pct * 100) + "%") + '</span>' + barra(d.realizado, Number(d.meta), R.ritmo), 1], ["Falta", d => valorMeta(d, d.falta), 1], ["", d => acoes("meta", d.id)]], defs);
-  h += '<p class="nota">Metas do portal valem por cima das do Quadro virtual quando são do mesmo tipo: meta individual (consultora, todos os produtos, em R$), inscrições na Pós (consultora, Instituto de Pós-Graduação, nº de vendas), marketing (equipe, produto, canal Site, em R$) e inscrições em eventos (equipe, produto, Site, nº de vendas).</p>';
+  h += '<p class="nota">Metas do CORA Wainer valem por cima das do Quadro virtual quando são do mesmo tipo: meta individual (consultora, todos os produtos, em R$), inscrições na Pós (consultora, Instituto de Pós-Graduação, nº de vendas), marketing (equipe, produto, canal Site, em R$) e inscrições em eventos (equipe, produto, Site, nº de vendas).</p>';
   const usado = {}; ["consultora", "inscricoes_pos", "marketing", "evento_inscricoes"].forEach(t => DADOS.metas.filter(m => m.tipo === t).forEach(m => { usado[t + m.chave] = R.metaDe(t, m.chave) !== Number(m.meta); }));
   h += '<h2 class="sec">Metas da planilha (Quadro virtual)</h2>' + tabela([["Tipo", m => esc(TIPOS_PLAN[m.tipo] || m.tipo)], ["Para", m => '<b>' + esc(m.chave) + '</b>'], ["Meta", m => /inscri/.test(m.tipo) ? num(m.meta) : R$2(m.meta), 1],
-    ["", m => usado[m.tipo + m.chave] ? '<span class="pill a">substituída por meta do portal</span>' : (PODE_METAS ? '<button class="chip" type="button" data-ajustar="' + esc(m.tipo) + '" data-chave="' + esc(m.chave) + '" data-meta="' + esc(m.meta) + '">Ajustar no portal</button>' : '')]],
+    ["", m => usado[m.tipo + m.chave] ? '<span class="pill a">substituída por meta do CORA Wainer</span>' : (PODE_METAS ? '<button class="chip" type="button" data-ajustar="' + esc(m.tipo) + '" data-chave="' + esc(m.chave) + '" data-meta="' + esc(m.meta) + '">Ajustar no CORA Wainer</button>' : '')]],
     DADOS.metas.slice().sort((a, b) => a.tipo.localeCompare(b.tipo)));
   h += '<h2 class="sec">Consultores</h2>' + (PODE_METAS ? '<div class="bar"><button class="btn" type="button" data-nova="consultor">+ Novo consultor</button><span class="hint">O nome tem que ser igual ao da coluna “Consultor(a)” da planilha (só o primeiro nome).</span></div>' : '')
     + tabela([["Nome na planilha", c => '<b>' + esc(c.nome) + '</b>'], ["Nome completo", c => esc(c.nome_completo || "")], ["Situação", c => c.ativo ? '<span class="pill v">Ativo</span>' : '<span class="pill">Inativo</span>'], ["", c => acoes("consultor", c.id)]], cons);
@@ -258,16 +258,16 @@ const PLUGA = [
 ];
 function telaAutomacoes(){
   const s = SYNC.find(x => x.mes === MES);
-  let h = '<h2 class="sec" style="margin-top:0">Como os dados chegam hoje</h2><p class="nota" style="margin-top:0">Etapa 1 (agora): a Pluga continua escrevendo na planilha “Vendas &lt;mês&gt; &lt;ano&gt;” e o n8n copia a planilha para o portal a cada 15 minutos, com os mesmos cálculos do Quadro virtual. '
+  let h = '<h2 class="sec" style="margin-top:0">Como os dados chegam hoje</h2><p class="nota" style="margin-top:0">Etapa 1 (agora): a Pluga continua escrevendo na planilha “Vendas &lt;mês&gt; &lt;ano&gt;” e o n8n copia a planilha para o CORA Wainer a cada 15 minutos, com os mesmos cálculos do Quadro virtual. '
     + (s ? 'Planilha deste mês: <b>' + esc(s.planilha_nome || "") + '</b>, ' + num(s.linhas) + ' vendas, lida em ' + new Date(s.lido_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) + '.' : 'Este mês ainda não foi lido.') + '</p>'
     + '<p class="nota">As abas das consultoras de EAD, Formação em TCC, Wainer Play e Raciocínio Clínico não têm automação: são preenchidas à mão na planilha.</p>'
     + '<h2 class="sec">Automações da Pluga que escrevem na planilha (pasta “Planilha de vendas”)</h2><div class="flux">'
     + PLUGA.map(p => '<div class="f"><h3>' + esc(p.nome) + ' <span class="pill ' + (/falha|outubro|não existe/i.test(p.status) ? "r" : "v") + '">' + esc(p.status) + '</span></h3><p><b>Quando:</b> ' + esc(p.filtro) + '</p><p><b>Aba:</b> ' + esc(p.aba) + '</p><p><b>Passos:</b> ' + esc(p.passos) + '</p><p><b>Colunas:</b> ' + esc(p.campos) + '</p></div>').join("") + '</div>'
-    + '<h2 class="sec">Etapa 2: como cada uma deve entrar no portal</h2><div class="flux"><div class="f">'
+    + '<h2 class="sec">Etapa 2: como cada uma deve entrar no CORA Wainer</h2><div class="flux"><div class="f">'
     + '<p>Um fluxo só no n8n substitui as 7 automações: <b>negócio ganho no Pipedrive</b> (webhook) → identifica o produto pelo título (mesma regra do Python da Pluga: Pós em TCC, Contextuais, Processos, Neurociências, Trauma; Formação em TCC; Formação em TE; EAD; Wainer Play; Raciocínio; Jornada; Workshop) → define o canal (funil VENDAS SITE = Site; os outros = Consultora, pelo proprietário) → grava a venda direto no Supabase (<code>vendas</code>, fonte “pipedrive”, com o ID do negócio, sem duplicar se o ganho disparar de novo).</p>'
     + '<p>Campos do negócio usados: título, valor, valor da taxa de matrícula, número de parcelas, valor da parcela, forma de pagamento, origem do lead, proprietário, data de criação, data do ganho, pessoa (nome, telefone, e-mail).</p>'
     + '<p>Durante a transição o fluxo também escreve a linha na planilha do mês (a aba certa, criando a aba se faltar), para a planilha continuar igual. Quando os números baterem por um mês, as automações da Pluga são desligadas e a planilha vira só cópia.</p>'
-    + '<p>As vendas lançadas à mão (EAD, FTCC, Wainer Play e Raciocínio das consultoras) passam a vir do mesmo ganho no Pipedrive; a conferência fica no portal.</p></div></div>';
+    + '<p>As vendas lançadas à mão (EAD, FTCC, Wainer Play e Raciocínio das consultoras) passam a vir do mesmo ganho no Pipedrive; a conferência fica no CORA Wainer.</p></div></div>';
   return h;
 }
 
@@ -276,7 +276,7 @@ function fichaVenda(id, obj){
   const campos = [["Data", fd(v.dia)], ["Aluno", v.aluno], ["Telefone", v.telefone], ["E-mail", v.email], ["Produto", v.grupo], ["Curso", v.curso], ["Canal", v.canal], ["Consultora", v.consultora],
     ["Valor", R$2(v.valor)], ["Matrícula", v.matricula ? R$2(v.matricula) : ""], ["Parcelas", v.parcelas], ["Valor da parcela", v.valor_parcela ? R$2(v.valor_parcela) : ""], ["Forma de pagamento", v.forma],
     ["Canal de venda", v.canal_venda], ["Origem", v.origem], ["Compra / recompra", v.compra], ["Criação do negócio", v.data_criacao], ["Tempo de venda", v.tempo_venda], ["Observações", v.obs],
-    ["Conferida", v.conferida ? "Sim" : "Não"], ["Conferência", v.conferida_no_portal ? "No portal, por " + (v.conferida_por || "") + " em " + new Date(v.conferida_em).toLocaleString("pt-BR") : "Caixinha da planilha"], ["Aba da planilha", v.aba + (v.linha ? " (linha " + v.linha + ")" : "")]];
+    ["Conferida", v.conferida ? "Sim" : "Não"], ["Conferência", v.conferida_no_portal ? "No CORA Wainer, por " + (v.conferida_por || "") + " em " + new Date(v.conferida_em).toLocaleString("pt-BR") : "Caixinha da planilha"], ["Aba da planilha", v.aba + (v.linha ? " (linha " + v.linha + ")" : "")]];
   $("dlg").innerHTML = '<div class="dlg"><h2>' + esc(v.aluno || "Venda") + '</h2><p class="hint" style="margin:0">' + esc(v.grupo + " · " + R$2(v.valor)) + '</p><dl class="kv">' + campos.filter(([, x]) => x !== null && x !== undefined && String(x).trim() !== "").map(([k, x]) => '<dt>' + esc(k) + '</dt><dd>' + esc(x) + '</dd>').join("") + '</dl><div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="btn primary" type="button" data-fechar="1">Fechar</button></div></div>';
   $("dlg").showModal();
 }
@@ -290,7 +290,7 @@ async function render(recarregar){
   atual = id;
   const nav = {base: "../", eu: EU, setor: DIR ? "diretoria" : "comercial", pagina: DIR ? "diretoria.vendas" : "comercial.vendas", sub: MENU.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === id}))};
   if(!shellFeito){ P.shell(nav); shellFeito = true; } else P.shellAtualizar(nav);
-  const nome = MENU.find(x => x[0] === id)[1]; document.title = nome + " · Vendas · Portal Wainer";
+  const nome = MENU.find(x => x[0] === id)[1]; document.title = nome + " · Vendas · CORA Wainer";
   const meses = [...new Set(SYNC.map(s => s.mes).concat([mesAtual()]))].sort().reverse();
   const m = $("main");
   const pos = $("q") ? $("q").selectionStart : null, tinhaFoco = document.activeElement && document.activeElement.id === "q";
@@ -300,7 +300,7 @@ async function render(recarregar){
     + '<div class="sync">' + (s ? 'Planilha <b>' + esc(s.planilha_nome || "") + '</b> · atualizada ' + new Date(s.lido_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) + (s.erro ? ' · <span class="mau-t">' + esc(s.erro) + '</span>' : '') : 'A planilha deste mês ainda não foi lida pelo n8n.') + '</div><div id="corpo"><p class="hint">Carregando…</p></div>';
   if(id === "painel"){
     m.querySelector(".mesbox").style.display = "none";
-    $("corpo").previousElementSibling.textContent = "Todas as planilhas de vendas copiadas para o portal, com filtros de período, responsável, categoria e conferência.";
+    $("corpo").previousElementSibling.textContent = "Todas as planilhas de vendas copiadas para o CORA Wainer, com filtros de período, responsável, categoria e conferência.";
     try{ await PV.carregar(sb, recarregar); PV.render($("corpo"), {esc}); }catch(e){ $("corpo").innerHTML = '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
   } else try{
     if(recarregar || !DADOS || DADOS.mes !== MES){ await carregar(MES); DADOS.mes = MES; }

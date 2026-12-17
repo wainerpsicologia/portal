@@ -30,7 +30,7 @@ function casa(v, d, prod){
 function calcular(vendas, metas, mes, extra){
   extra = extra || {}; const defs = extra.defs || [], produtos = extra.produtos || [], consultores = extra.consultores || [];
   const prodDe = id => produtos.find(p => String(p.id) === String(id)) || null;
-  // metas cadastradas no portal valem por cima das metas do Quadro virtual da planilha
+  // metas cadastradas no CORA Wainer valem por cima das metas do Quadro virtual da planilha
   const porCima = (tipo, chave) => {
     const g = tipo === "marketing" ? (MKT.find(m => m[0].toLowerCase() === String(chave).toLowerCase()) || [])[1] : chave;
     const d = defs.find(d => { const pr = prodDe(d.produto_id);
@@ -98,7 +98,7 @@ function calcular(vendas, metas, mes, extra){
   R.ritmo = {atual, diasPassados: atual ? hoje.getDate() : ult, diasMes: ult};
   R.ritmo.fator = R.ritmo.diasMes / Math.max(1, R.ritmo.diasPassados);
 
-  // metas cadastradas no portal (personalizadas)
+  // metas cadastradas no CORA Wainer (personalizadas)
   R.metasDef = defs.map(d => { const pr = prodDe(d.produto_id); const l = vendas.filter(v => casa(v, d, pr));
     const real = d.medida === "quantidade" ? l.length : soma(l);
     return Object.assign({}, d, {produto: pr, realizado: real, vendas: l.length, pct: d.meta ? real / d.meta : null, falta: Math.max(0, Number(d.meta) - real)}); });

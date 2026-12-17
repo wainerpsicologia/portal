@@ -1,17 +1,17 @@
 /* Configurações gerais › E-mails automáticos para o time.
    Cada e-mail = gatilho (o que dispara) + parâmetros (hora, dias…) + destinatários + assunto e texto com {{variáveis}}.
    Banco: portal_email_regras / portal_email_fila e RPCs email_* (supabase/sql/emails_automaticos.sql).
-   Envio: Edge Function portal-email, a cada 5 min (pg_cron), pelo Gmail da Wainer com o remetente portal@wainerpsicologia.com.br (portal_email_cfg). Negrito no texto: **assim**. */
+   Envio: Edge Function portal-email, a cada 5 min (pg_cron), pelo Gmail da Wainer com o remetente cora@wainerpsicologia.com.br (portal_email_cfg). Negrito no texto: **assim**. */
 (function(){
 "use strict";
 const P = window.Portal, sb = P.sb, esc = P.esc;
-const REMETENTE = "Portal Wainer Psicologia <portal@wainerpsicologia.com.br>";
+const REMETENTE = "CORA Wainer <cora@wainerpsicologia.com.br>";
 const DIAS = [[1,"seg"],[2,"ter"],[3,"qua"],[4,"qui"],[5,"sex"],[6,"sáb"],[7,"dom"]];
 const GAT = {
   mural_novo: {nome: "Aviso novo no mural", tipo: "evento", alvo: "pessoa", ic: "bell", quando: "Assim que o aviso entra no ar",
     para: "Cada pessoa que precisa ler o aviso (empresa toda ou o setor do aviso)",
     params: ["so_confirmacao"], vars: ["nome","titulo","texto","publico","autor","ate","acao"],
-    ex: {titulo: "Recesso de fim de ano", texto: "A Wainer fecha de 24/12 a 02/01.", publico: "a empresa toda", autor: "Ricardo Wainer", ate: "02/01", acao: "Este aviso pede que você confirme a leitura no portal.", link: "https://portal.wainerpsicologia.com.br/"}},
+    ex: {titulo: "Recesso de fim de ano", texto: "A Wainer fecha de 24/12 a 02/01.", publico: "a empresa toda", autor: "Ricardo Wainer", ate: "02/01", acao: "Este aviso pede que você confirme a leitura no CORA Wainer.", link: "https://portal.wainerpsicologia.com.br/"}},
   mural_lembrete: {nome: "Leitura pendente no mural", tipo: "agenda", alvo: "pessoa", ic: "alert", quando: "Uma vez por aviso, depois de alguns dias sem confirmação",
     para: "Quem ainda não confirmou a leitura do aviso",
     params: ["apos_dias","hora","semana"], vars: ["nome","titulo","dias","ate"],
@@ -132,7 +132,7 @@ function pintar(){
   if(S.carregando){ box.innerHTML = '<p class="em">Carregando…</p>'; return; }
   if(S.erro){ box.innerHTML = '<p class="em">Não consegui carregar: ' + esc(S.erro) + '</p>'; return; }
   const fila = S.hist.filter(h => h.status === "pendente" || h.status === "enviando").length, ult = S.hist.find(h => h.status === "enviado"), errs = S.hist.filter(h => h.status === "erro").length;
-  let h = '<div class="em-topo"><span class="ic">' + P.icon("mail") + '</span><div><b>Os e-mails saem como ' + esc(REMETENTE) + '</b><small>O portal confere os gatilhos a cada 15 minutos e manda pelo Gmail do marketing. Cada pessoa recebe cada ocorrência uma vez só. '
+  let h = '<div class="em-topo"><span class="ic">' + P.icon("mail") + '</span><div><b>Os e-mails saem como ' + esc(REMETENTE) + '</b><small>O CORA Wainer confere os gatilhos a cada 15 minutos e manda pelo Gmail do marketing. Cada pessoa recebe cada ocorrência uma vez só. '
     + (ult ? 'Último envio: ' + quando(ult.enviado_em) + '. ' : 'Nenhum e-mail enviado ainda. ') + (fila ? fila + ' na fila. ' : '') + (errs ? '<b style="display:inline;color:var(--critico-texto)">' + errs + ' com erro no histórico.</b>' : '') + '</small></div>'
     + '<button class="btn primary" type="button" data-em-novo>+ Novo e-mail</button></div>'
     + '<div class="em-sub"><button class="btn sm" type="button" data-em-aba="regras" aria-pressed="' + (S.aba === "regras") + '">E-mails (' + S.regras.length + ')</button><button class="btn sm" type="button" data-em-aba="hist" aria-pressed="' + (S.aba === "hist") + '">Histórico de envios</button></div>';
@@ -184,7 +184,7 @@ function destHtml(gid, d){
     + '<div><small><b>Setores</b></small><div class="em-chips">' + setores + '</div></div><div><small><b>Grupos de acesso</b></small><div class="em-chips">' + grupos + '</div></div>';
 }
 function editor(r){
-  r = r ? JSON.parse(JSON.stringify(r)) : {id: "", nome: "", descricao: "", gatilho: "tarefas_atrasadas", ativo: false, params: {hora: "08:00"}, dest: {}, assunto: "", corpo: "Olá, {{nome}}!\n\n", botao: "Abrir o portal"};
+  r = r ? JSON.parse(JSON.stringify(r)) : {id: "", nome: "", descricao: "", gatilho: "tarefas_atrasadas", ativo: false, params: {hora: "08:00"}, dest: {}, assunto: "", corpo: "Olá, {{nome}}!\n\n", botao: "Abrir o CORA Wainer"};
   S.ed = r;
   const d = dlg(), g = GAT[r.gatilho] || {vars: []};
   d.innerHTML = '<button type="button" class="em-x" data-em-fechar aria-label="Fechar">×</button><div class="em-ed"><form class="em-form" id="em-form" autocomplete="off">'

@@ -1,4 +1,4 @@
-/* Cores do Portal Wainer — manual "Portal Wainer" (sistema de design).
+/* Cores do CORA Wainer — manual "CORA Wainer" (sistema de design).
    Regra: cor serve para dizer algo, não para enfeitar.
    24 cores com nome: neutros, marca, status (ok / atenção / crítico) e dados (dado-1…5 + outros).
    Carregar por último no <head>: define os tokens e faz as variáveis antigas apontarem para eles.

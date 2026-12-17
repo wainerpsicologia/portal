@@ -1,4 +1,4 @@
-/* Tour guiado do Portal Wainer (manual de primeiro acesso).
+/* Tour guiado do CORA Wainer (manual de primeiro acesso).
    Escurece a tela, ilumina o lugar exato com uma seta e mostra um cartão curto com Voltar / Próximo.
    Tours: "portal" (apresentação, no Início) e um por setor (página do setor + telas principais).
    - Abre sozinho no primeiro acesso ao Início e oferece o tour do setor na primeira visita a cada setor.
@@ -21,15 +21,15 @@ const md = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
 const estreito = () => innerWidth <= 900;
 
-/* ---------- seletores comuns (Início, páginas com o menu do portal e Financeiro) ---------- */
+/* ---------- seletores comuns (Início, páginas com o menu do CORA Wainer e Financeiro) ---------- */
 const MENU = "#nav, #shell-nav, .psb-pags";
 const ITEM_ATUAL = '#shell-nav a[aria-current="page"], .psb-pags > a[aria-current="page"], #nav a[aria-current="page"]';
 const SUBMENU = "#shell-nav .sub, .psb-sub";
 
 /* ---------- textos ---------- */
 const PORTAL = [
-  {t: "Bem-vindo ao Portal Wainer", d: "Em 1 minuto você conhece o principal. Use **Próximo** ou as setas do teclado; **Esc** fecha."},
-  {sel: "#nav", menu: 1, t: "Menu do portal", d: "Aqui ficam os setores que você pode ver. Clique em um setor para abrir as telas dele."},
+  {t: "Bem-vindo ao CORA Wainer", d: "Em 1 minuto você conhece o principal. Use **Próximo** ou as setas do teclado; **Esc** fecha."},
+  {sel: "#nav", menu: 1, t: "Menu do CORA Wainer", d: "Aqui ficam os setores que você pode ver. Clique em um setor para abrir as telas dele."},
   {sel: "#b-me", menu: 1, t: "Seu perfil", acao: "Abrir meu perfil", d: "Seu nome, cargo e foto. Toque aqui para editar o seu perfil; nas outras telas, ele leva de volta ao seu início."},
   {sel: '#home-main [data-acao="personalizar"]', t: "Personalize o seu início", acao: "Abrir Personalizar", d: "Escolha os quadros, os atalhos e a ordem do que aparece nesta página."},
   {sel: "#mural", opc: 1, t: "Mural de avisos", d: "Comunicados da empresa e do seu setor. Alguns pedem que você confirme a leitura."},
@@ -38,9 +38,9 @@ const PORTAL = [
   {sel: ".pt-busca", t: "Busca rápida", acao: "Abrir a busca", d: "Ache qualquer tela, setor ou ação digitando." + (matchMedia("(pointer: coarse)").matches ? " Toque na lupa." : " Atalho: **" + (MAC ? "⌘ K" : "Ctrl K") + "**.")},
   {sel: "[data-pt-sino]", t: "Notificações", acao: "Abrir as notificações", d: "Avisos da equipe, do CORA e das automações. O número vermelho mostra os novos."},
   {sel: "[data-pt-chat]", t: "Mensagens", acao: "Abrir as mensagens", d: "Chat interno com a equipe: conversas, fotos e arquivos."},
-  {sel: "[data-pt-tema]", opc: 1, acao: "Experimentar", fica: 1, t: "Claro ou escuro", d: "Troca o portal entre o modo claro e o escuro."},
+  {sel: "[data-pt-tema]", opc: 1, acao: "Experimentar", fica: 1, t: "Claro ou escuro", d: "Troca o CORA Wainer entre o modo claro e o escuro."},
   {sel: ".pt-instalar:not(.pt-tour)", menu: 1, opc: 1, acao: "Instalar agora", t: "Instale o app", d: "Ganhe um ícone na tela inicial do celular ou do computador e receba notificações."},
-  {sel: '#nav a[href="config/"]', menu: 1, opc: 1, perm: "config", t: "Configurações gerais", d: "Usuários, grupos e permissões. Só para quem administra o portal."},
+  {sel: '#nav a[href="config/"]', menu: 1, opc: 1, perm: "config", t: "Configurações gerais", d: "Usuários, grupos e permissões. Só para quem administra o CORA Wainer."},
   {perm: "educacional.alunos", t: "Score e níveis dos alunos", d: "Todo aluno tem um **nível da jornada** (1 a 6, até onde já chegou com a Wainer) e um **Score Wainer** (0 a 1000, como está agora). Veja na tela de Alunos onde encontrar e como ler.", irTour: ["educacional", "educacional.alunos"], irRotulo: "Ver na tela de Alunos"},
   {sel: ".pt-tour", menu: 1, opc: 1, t: "Tour guiado", d: "Em qualquer tela, clique aqui para ver de novo onde fica cada coisa."},
   {fim: 1, t: "Pronto!", d: "Cada setor tem um **tour** próprio e um **Manual e dúvidas** no menu. Quer conhecer as telas de um setor agora?"}
@@ -107,7 +107,7 @@ function passos(id){
     {pag: "#" + id, t: S.nome, d: S.desc + " Vamos ver onde fica cada coisa."},
     {pag: "#" + id, sel: "#home-main .atalhos", t: "Telas do setor", d: "Cada cartão abre uma tela do setor. As mesmas telas ficam no menu."},
     {pag: "#" + id, sel: "#nav", menu: 1, t: "Menu do setor", d: "Dentro de um setor, o menu mostra só as telas dele. **Todos os setores** volta para o início."},
-    S.visoes ? {pag: "#" + id, sel: ".setor-visao", opc: 1, t: "Visões", d: "Este setor tem visões diferentes. Troque aqui; o portal lembra neste aparelho."} : null,
+    S.visoes ? {pag: "#" + id, sel: ".setor-visao", opc: 1, t: "Visões", d: "Este setor tem visões diferentes. Troque aqui; o CORA Wainer lembra neste aparelho."} : null,
     {pag: "#" + id, sel: "#ferr-sec", opc: 1, t: "Ferramentas do setor", d: "Links para os sistemas de fora que o setor usa. Também aparecem no menu."}
   ].filter(Boolean);
   (TELAS[id] || []).forEach(([pid, nome, d, extras]) => {
@@ -261,7 +261,7 @@ function pintar(s, carregando){
   card.innerHTML = '<div class="ptt-k"><span>' + k + ' de ' + n + '</span><i><b style="width:' + Math.round(k / n * 100) + '%"></b></i></div>'
     + '<h3>' + esc(s.t) + '</h3><p>' + (carregando && s.sel ? 'Procurando na tela…' : md(s.d)) + '</p>'
     + (s.acao && !carregando && T.alvo ? '<button type="button" class="ptt-faz" data-ptt="faz">' + P.icon("seta") + esc(s.acao) + (s.fica ? '' : ' para mim') + '</button><span class="ptt-dica">Ou toque você mesmo no botão destacado.' + (s.fica ? '' : ' O tour continua quando você fechar.') + '</span>' : '')
-    + (s.irTour ? '<button type="button" class="ptt-faz" data-ptt="irtour">' + P.icon("seta") + esc(s.irRotulo || "Ver agora") + '</button><span class="ptt-dica">Depois você volta ao portal pelo Início.</span>' : '')
+    + (s.irTour ? '<button type="button" class="ptt-faz" data-ptt="irtour">' + P.icon("seta") + esc(s.irRotulo || "Ver agora") + '</button><span class="ptt-dica">Depois você volta ao CORA Wainer pelo Início.</span>' : '')
     + (acoes ? '<div class="ptt-acoes">' + acoes + '</div>' : '')
     + '<div class="ptt-pe">' + (s.fim ? '' : '<button type="button" class="ptt-pular" data-ptt="pular">Pular tour</button>')
     + (T.i > 0 ? '<button type="button" class="b" data-ptt="volta">Voltar</button>' : (s.fim ? '' : ''))
@@ -377,14 +377,14 @@ function boasVindas(){
 `; document.head.appendChild(st); }
   const nome = EU && P.primeiroNome ? P.primeiroNome(EU) : "";
   const d = document.createElement("div"); d.className = "ptbv"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "ptbv-t");
-  d.innerHTML = '<div class="ptbv-c"><div class="ptbv-h"><span class="ptbv-m">' + (P.MARCA_SVG || "") + 'Portal Wainer Psicologia</span>'
+  d.innerHTML = '<div class="ptbv-c"><div class="ptbv-h"><span class="ptbv-m">' + (P.MARCA_SVG || "") + 'CORA Wainer</span>'
     + '<h2 id="ptbv-t">Que alegria ter você aqui' + (nome ? ', ' + esc(nome) : '') + '! 💚</h2>'
-    + '<p>Boas-vindas ao Portal Wainer Psicologia, o novo lugar de trabalho da nossa equipe.</p><span class="ptbv-tag">✨ Acesso prioritário</span></div>'
-    + '<div class="ptbv-b"><p>Você está entre as primeiras pessoas a usar o portal, e isso não foi por acaso: queremos construí-lo <b>junto com quem vive o dia a dia de cada setor</b>.</p>'
+    + '<p>Boas-vindas ao CORA Wainer, o novo lugar de trabalho da nossa equipe.</p><span class="ptbv-tag">✨ Acesso prioritário</span></div>'
+    + '<div class="ptbv-b"><p>Você está entre as primeiras pessoas a usar o CORA Wainer, e isso não foi por acaso: queremos construí-lo <b>junto com quem vive o dia a dia de cada setor</b>.</p>'
     + '<ul class="ptbv-l">'
     + '<li><i style="background:#e3f0ec">🧭</i><div><b>Explore à vontade</b><span>Estamos em fase de testes, então algumas telas ainda vão mudar e melhorar. Pode clicar em tudo!</span></div></li>'
-    + '<li><i style="background:#fbe9cf">💬</i><div><b>Sua opinião faz toda a diferença</b><span>Achou algo confuso, faltando ou com erro? Teve uma ideia? Conte pra gente pelas Mensagens do portal. Todo feedback é bem-vindo.</span></div></li>'
-    + '<li><i style="background:#f6e0da">🤝</i><div><b>Juntos, cada vez melhor</b><span>Cada sugestão vira ajuste para deixar o portal mais útil para o seu setor e para toda a equipe.</span></div></li>'
+    + '<li><i style="background:#fbe9cf">💬</i><div><b>Sua opinião faz toda a diferença</b><span>Achou algo confuso, faltando ou com erro? Teve uma ideia? Conte pra gente pelas Mensagens do CORA Wainer. Todo feedback é bem-vindo.</span></div></li>'
+    + '<li><i style="background:#f6e0da">🤝</i><div><b>Juntos, cada vez melhor</b><span>Cada sugestão vira ajuste para deixar o CORA Wainer mais útil para o seu setor e para toda a equipe.</span></div></li>'
     + '</ul><p class="ptbv-ob">Obrigado por embarcar nessa com a gente. Você é parte importante desta construção!</p>'
     + '<div class="ptbv-a"><button type="button" data-bv-n>Explorar por conta própria</button><button type="button" class="p" data-bv-s>Começar o tour →</button></div></div></div>';
   const sair = tour => { lsSet(BV, "1"); d.remove(); removeEventListener("keydown", tecla); if(tour) iniciar("portal", 1); else lsSet(FEITO("portal"), "1"); };
@@ -405,7 +405,7 @@ async function iniciar(id, i){
   T = {id, l, i: -1, els: null};
   ir(i || 0);
 }
-function disponiveis(){ return [{id: "portal", nome: "Portal Wainer"}].concat(setoresComTour().map(s => ({id: s.id, nome: s.nome}))); }
+function disponiveis(){ return [{id: "portal", nome: "CORA Wainer"}].concat(setoresComTour().map(s => ({id: s.id, nome: s.nome}))); }
 
 /* convite discreto para o tour do setor, na primeira visita a cada setor */
 function convite(setor){
@@ -420,7 +420,7 @@ function convite(setor){
   document.body.appendChild(d);
 }
 
-/* tour da tela aberta: o tour do setor a partir desta tela; no Início, o do portal */
+/* tour da tela aberta: o tour do setor a partir desta tela; no Início, o do CORA Wainer */
 async function iniciarTela(){
   await euPronto;
   const raiz = caminho(new URL(location.href)) === caminho(ROOT), h = location.hash.replace(/^#\/?/, "").split("/")[0];
@@ -454,7 +454,7 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 if(P.busca && P.busca.fonte) P.busca.fonte({grupo: "Tour guiado", min: 1, buscar: q => {
   q = String(q || "").toLowerCase();
   return disponiveis().filter(t => !q || ("tour guiado manual primeiro acesso ajuda " + t.nome).toLowerCase().includes(q))
-    .map(t => ({t: t.id === "portal" ? "Tour do portal" : "Tour do setor " + t.nome, sub: "Mostra onde fica cada coisa, passo a passo", ic: "book", go: () => iniciar(t.id)}));
+    .map(t => ({t: t.id === "portal" ? "Tour do CORA Wainer" : "Tour do setor " + t.nome, sub: "Mostra onde fica cada coisa, passo a passo", ic: "book", go: () => iniciar(t.id)}));
 }});
 
 /* retomar depois de trocar de página, abrir sozinho no primeiro acesso e convidar na primeira visita ao setor */

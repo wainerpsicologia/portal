@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Manual e dúvidas · Portal Wainer</title>
+<title>Manual e dúvidas · CORA Wainer</title>
 <link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
-<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="manifest" href="../manifest.webmanifest?v=3">
 <meta name="theme-color" content="#073f3e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,8 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../portal.css?v=202612161450">
 <link rel="stylesheet" href="../paineis.css?v=202612141550">
-<link rel="stylesheet" href="../cores.css?v=202612152330">
-<link rel="stylesheet" href="../movel.css?v=202612141550">
+<link rel="stylesheet" href="../cores.css?v=202612171130">
+<link rel="stylesheet" href="../movel.css?v=202612171130">
 <style>
 .aj-hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 24px;margin:6px 0 18px;background:linear-gradient(135deg,var(--origem,#073f3e),var(--marca,#21776a));color:#fff;display:flex;gap:18px;align-items:center}
 .aj-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07)}
@@ -157,10 +157,10 @@
 <main id="main"><p>Carregando…</p></main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../config.js?v=202612152300"></script>
-<script src="../portal.js?v=202612171100"></script>
-<script src="../financeiro/manuais.js?v=202612161300"></script>
-<script src="conteudo.js?v=202612161945"></script>
+<script src="../config.js?v=202612171130"></script>
+<script src="../portal.js?v=202612171130"></script>
+<script src="../financeiro/manuais.js?v=202612171130"></script>
+<script src="conteudo.js?v=202612171130"></script>
 <script>
 (function(){
 "use strict";
@@ -177,7 +177,7 @@ const setoresComManual = () => P.SETORES.filter(s => window.AJUDA[s.id] && P.pag
 
 function render(){
   const lista = setoresComManual();
-  if(!lista.length){ if(!render.feito){ P.shell({base: "../", eu: EU}); render.feito = true; } $("main").innerHTML = '<h1>Manual e dúvidas</h1><div class="empty">Você ainda não tem nenhum setor liberado no portal.</div>'; return; }
+  if(!lista.length){ if(!render.feito){ P.shell({base: "../", eu: EU}); render.feito = true; } $("main").innerHTML = '<h1>Manual e dúvidas</h1><div class="empty">Você ainda não tem nenhum setor liberado no CORA Wainer.</div>'; return; }
   let id = location.hash.replace("#", "").split("/")[0];
   if(!lista.some(s => s.id === id)){ id = lista[0].id; history.replaceState(null, "", "#" + id); }
   const S = P.SETORES.find(s => s.id === id), A = window.AJUDA[id];
@@ -186,7 +186,7 @@ function render(){
   mm.style.setProperty("--aj-ct", "color-mix(in srgb," + c1 + " 75%,var(--texto))");
   const nav = {base: "../", eu: EU, setor: id, pagina: id + ".manual", sub: []};
   if(!render.feito){ P.shell(nav); render.feito = true; } else P.shellAtualizar(nav);
-  document.title = "Manual e dúvidas · " + S.nome + " · Portal Wainer";
+  document.title = "Manual e dúvidas · " + S.nome + " · CORA Wainer";
   // as páginas do setor que a pessoa vê (nas duas visões, quando o setor tem visões)
   const pags = P.paginasTodas(perms(), S).filter(p => !p.ajuda && p.href);
   const visoes = S.visoes || [];
@@ -215,7 +215,7 @@ function render(){
   h += '<h2 class="aj-sec" id="aj-faq">' + P.icon("chat") + 'Perguntas frequentes<small>' + A.faq.length + ' respostas</small></h2>'
     + '<label class="aj-busca">' + P.icon("busca") + '<input type="search" id="aj-q" placeholder="Busque uma dúvida (ex.: meta, repasse, score)" value="' + esc(Q) + '"></label><div class="aj-faq" id="aj-faql"></div>';
   if(A.manuais.length) h += '<h2 class="aj-sec" id="aj-manuais">' + P.icon("book") + 'Manuais completos</h2><div class="aj-links">' + A.manuais.map(([n, href, d], i) => '<a href="../' + esc(href) + '"' + k(i + 1) + '>' + P.icon("book") + '<span><b>' + esc(n) + '</b><small>' + esc(d) + '</small></span></a>').join("") + '</div>';
-  h += '<div class="aj-fim">' + P.icon("chat") + '<div><b>Não achou o que procurava?</b><small>Mande uma mensagem pelo chat do portal (ícone de balão, no topo) para quem cuida do setor.</small></div></div>';
+  h += '<div class="aj-fim">' + P.icon("chat") + '<div><b>Não achou o que procurava?</b><small>Mande uma mensagem pelo chat do CORA Wainer (ícone de balão, no topo) para quem cuida do setor.</small></div></div>';
   $("main").innerHTML = h;
   pintarGuia(); pintarFaq(); pintarManual();
 }

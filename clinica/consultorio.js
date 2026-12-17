@@ -55,7 +55,7 @@ function cabecalho(p, sub, prefs){
     + '<div class="mc-tit"><h1>' + (sub ? esc(SUBS.find(s => s[0] === sub)[1]) : 'Olá, ' + esc(primeiro(p.nome))) + '</h1>'
     + '<p>' + (sub ? 'Minha agenda · ' + esc(CL.curto(p.nome)) : CL.DIAS[CL.dt(CL.hoje()).getDay()] + ', ' + CL.fd(CL.hoje()) + ' · ' + esc(p.especialidade || p.conselho || "Psicólogo")) + '</p></div>'
     + '<div class="mc-dir">'
-    + (podeVerComo() ? '<label class="ver-como2" title="' + esc(CL.euPro && CL.euPro.id === p.id ? 'Esta é a sua área.' : 'Você está vendo a área de ' + CL.curto(p.nome) + ' exatamente como ' + (/a$/i.test(primeiro(p.nome)) ? 'ela' : 'ele') + ' vê ao entrar no portal. Compromissos particulares do Google não aparecem para você.') + '">' + ic("olho") + '<span>Ver como</span><select id="mc-ver-como" class="sel">' + CL.opts(CL.prosAtivos().filter(psicologo).map(x => [x.id, x.nome]), p.id) + '</select></label>' : '')
+    + (podeVerComo() ? '<label class="ver-como2" title="' + esc(CL.euPro && CL.euPro.id === p.id ? 'Esta é a sua área.' : 'Você está vendo a área de ' + CL.curto(p.nome) + ' exatamente como ' + (/a$/i.test(primeiro(p.nome)) ? 'ela' : 'ele') + ' vê ao entrar no CORA Wainer. Compromissos particulares do Google não aparecem para você.') + '">' + ic("olho") + '<span>Ver como</span><select id="mc-ver-como" class="sel">' + CL.opts(CL.prosAtivos().filter(psicologo).map(x => [x.id, x.nome]), p.id) + '</select></label>' : '')
     + '<a class="mc-vaga ' + st[0] + '" href="#minha/horarios" title="' + st[2] + '">' + ic(st[1]) + '<span>' + st[2] + '</span></a></div></div>';
   h += '<nav class="mc-abas">' + SUBS.map(([k, n, i]) => '<a href="#minha' + (k ? "/" + k : "") + '" aria-current="' + (k === sub ? "page" : "false") + '">' + ic(i) + '<span>' + n + '</span></a>').join("") + '</nav>';
   return h;
@@ -222,7 +222,7 @@ async function google(el, p){
     + '</section><section class="mc-card"><header><h2>' + ic("olho") + 'O que fazer com ela</h2></header>'
     + sw("google_mostrar", "Mostrar meus compromissos do Google na minha agenda", "Aparecem em cinza na grade, com o título. Só você vê o título.", prefs.google_mostrar !== false)
     + sw("google_bloquear", "Avisar a recepção quando estou ocupado no Google", "Na Agenda da clínica aparece só “ocupado no Google”, sem o título, para ninguém marcar paciente em cima.", prefs.google_bloquear !== false)
-    + sw("google_enviar", "Enviar minhas sessões para o Google Agenda", "Cada sessão marcada no portal vira um evento particular no seu Google (primeiro nome e inicial do paciente), e some de lá quando é desmarcada.", !!prefs.google_enviar)
+    + sw("google_enviar", "Enviar minhas sessões para o Google Agenda", "Cada sessão marcada no CORA Wainer vira um evento particular no seu Google (primeiro nome e inicial do paciente), e some de lá quando é desmarcada.", !!prefs.google_enviar)
     + (con ? '' : '<p class="hint">Conecte primeiro para escolher.</p>') + '</section></div>'
     + '<p class="nota">' + ic("cadeado") + ' A ligação é feita pela conta Google da Wainer: ninguém precisa digitar senha aqui. Os compromissos particulares ficam visíveis só para você.</p>';
   el.innerHTML = h;

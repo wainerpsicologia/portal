@@ -1,6 +1,6 @@
-// Portal Wainer · portal-email
-// Envia os e-mails do portal (fila portal_email_fila) pelo Gmail da Wainer, com o remetente de portal_email_cfg
-// (padrão: Portal Wainer Psicologia <portal@wainerpsicologia.com.br>).
+// CORA Wainer · portal-email
+// Envia os e-mails do CORA Wainer (fila portal_email_fila) pelo Gmail da Wainer, com o remetente de portal_email_cfg
+// (padrão: CORA Wainer <cora@wainerpsicologia.com.br>).
 // Usa a conta de serviço do Google (segredo GOOGLE_SA_KEY) com delegação em todo o domínio e o escopo
 // https://www.googleapis.com/auth/gmail.send, agindo em nome de portal_email_cfg.conta_envio.
 // Chamado pelo pg_cron a cada 5 min (portal_email_disparar, cabeçalho x-segredo = vault portal_email_segredo)

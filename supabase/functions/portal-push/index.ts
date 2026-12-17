@@ -1,4 +1,4 @@
-// Portal Wainer · portal-push
+// CORA Wainer · portal-push
 // Chamado pelo banco (gatilhos portal_push_msg e portal_push_notif, via pg_net) a cada mensagem do chat
 // ou notificação nova. Envia o push para os aparelhos de quem recebe (tabela portal_push).
 // Autenticação: cabeçalho x-segredo igual ao segredo "portal_push_segredo" do Vault.
@@ -111,7 +111,7 @@ Deno.serve(async (req) => {
         const { data: sil } = await sb.rpc("portal_em_silencio", { p_email: email });
         if (sil === true) continue;
         const partes = [r.msg ? r.msg + (r.msg === 1 ? " mensagem" : " mensagens") : "", r.notif ? r.notif + (r.notif === 1 ? " aviso" : " avisos") : ""].filter(Boolean);
-        await enviar([email], { title: "Portal Wainer", body: "Fora do expediente chegaram " + partes.join(" e ") + ". Bom trabalho!", url: BASE + (r.msg ? "" : "?avisos=1"), tag: "resumo" });
+        await enviar([email], { title: "CORA Wainer", body: "Fora do expediente chegaram " + partes.join(" e ") + ". Bom trabalho!", url: BASE + (r.msg ? "" : "?avisos=1"), tag: "resumo" });
         await sb.from("portal_push_adiados").update({ enviado_em: new Date().toISOString() }).in("id", r.ids);
         enviados++;
       }
@@ -119,7 +119,7 @@ Deno.serve(async (req) => {
     }
 
     if (tipo === "teste") {
-      return json(await enviar([para], { title: "Portal Wainer", body: "Notificações ativadas neste aparelho ✅", url: BASE, tag: "teste" }));
+      return json(await enviar([para], { title: "CORA Wainer", body: "Notificações ativadas neste aparelho ✅", url: BASE, tag: "teste" }));
     }
     return json({ erro: "tipo desconhecido" }, 400);
   } catch (e) {

@@ -71,7 +71,7 @@ begin
           'publico', case when a.publico = 'empresa' then 'a empresa toda' else 'o setor ' || initcap(a.setor) end,
           'autor', coalesce((select u.nome from portal_usuarios u where lower(u.email) = a.criado_por), a.criado_por),
           'ate', to_char(a.fim at time zone 'America/Sao_Paulo', 'DD/MM'),
-          'acao', case when a.exige_confirmacao then 'Este aviso pede que você confirme a leitura no portal.' else '' end,
+          'acao', case when a.exige_confirmacao then 'Este aviso pede que você confirme a leitura no CORA Wainer.' else '' end,
           'link', url)
       from (select * from portal_mural m where not m.removido and m.inicio <= now() and m.fim > now()
               and (not coalesce((p->>'so_confirmacao')::boolean, true) or m.exige_confirmacao)
@@ -199,7 +199,7 @@ begin
     || '<div style="background:#073f3e;background:linear-gradient(135deg,#073f3e,#21776a);padding:18px 24px;color:#9ed86b;font-size:12px;font-weight:bold;letter-spacing:2px">CORA WAINER · PORTAL</div>'
     || '<div style="padding:24px;color:#073f3e;font-size:15px;line-height:1.55">' || corpo
     || case when coalesce(link,'') <> '' and coalesce(r.botao,'') <> '' then '<p style="margin:20px 0 4px"><a href="' || email_esc(link) || '" style="display:inline-block;background:#21776a;color:#ffffff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">' || email_esc(r.botao) || '</a></p>' else '' end
-    || '</div><div style="padding:14px 24px;border-top:1px solid #eee4d4;color:#6b7f7c;font-size:12px;line-height:1.45">E-mail automático do Portal Wainer (' || email_esc(r.nome) || '). Não precisa responder: dúvidas e sugestões pelo chat do portal.</div></div></div>';
+    || '</div><div style="padding:14px 24px;border-top:1px solid #eee4d4;color:#6b7f7c;font-size:12px;line-height:1.45">E-mail automático do CORA Wainer (' || email_esc(r.nome) || '). Não precisa responder: dúvidas e sugestões pelo chat do CORA Wainer.</div></div></div>';
 end $$;
 
 -- quem recebe um e-mail de lista (emails + setores + grupos), ou o filtro de setores para e-mails por pessoa
@@ -343,33 +343,33 @@ insert into portal_email_regras(id, nome, descricao, gatilho, ativo, params, des
 ('mural_novo', 'Aviso novo no mural', 'Quando um aviso que pede confirmação de leitura entra no mural, cada pessoa que precisa ler recebe por e-mail.', 'mural_novo', false,
  '{"so_confirmacao": true}', '{}',
  'Novo aviso para {{publico}}: {{titulo}}',
- E'Olá, {{nome}}!\n\n{{autor}} publicou um aviso para {{publico}} no mural do portal:\n\n{{titulo}}\n{{texto}}\n\n{{acao}} O aviso fica no ar até {{ate}}.', 'Abrir o portal', 'sistema'),
+ E'Olá, {{nome}}!\n\n{{autor}} publicou um aviso para {{publico}} no mural do CORA Wainer:\n\n{{titulo}}\n{{texto}}\n\n{{acao}} O aviso fica no ar até {{ate}}.', 'Abrir o CORA Wainer', 'sistema'),
 ('mural_lembrete', 'Lembrete de leitura pendente', 'Lembra quem ainda não confirmou a leitura de um aviso, alguns dias depois da publicação. Vai uma vez por aviso.', 'mural_lembrete', false,
  '{"apos_dias": 2, "hora": "09:00"}', '{}',
  'Falta confirmar a leitura: {{titulo}}',
- E'Olá, {{nome}}!\n\nO aviso "{{titulo}}" foi publicado há {{dias}} dia(s) e ainda está esperando a sua confirmação de leitura.\n\nLeva só um clique: abra o mural no início do portal e toque em "Li e estou ciente". O aviso fica no ar até {{ate}}.', 'Confirmar no portal', 'sistema'),
+ E'Olá, {{nome}}!\n\nO aviso "{{titulo}}" foi publicado há {{dias}} dia(s) e ainda está esperando a sua confirmação de leitura.\n\nLeva só um clique: abra o mural no início do CORA Wainer e toque em "Li e estou ciente". O aviso fica no ar até {{ate}}.', 'Confirmar no CORA Wainer', 'sistema'),
 ('tarefas_atrasadas', 'Minhas atividades atrasadas', 'Todo dia útil de manhã, cada pessoa recebe as atividades de projetos atrasadas ou vencendo hoje que estão com ela.', 'tarefas_atrasadas', false,
  '{"hora": "08:00", "antecedencia": 0}', '{}',
  '{{nome}}, você tem {{qtd}} atividade(s) para olhar hoje',
- E'Bom dia, {{nome}}!\n\nEstas atividades de projetos estão com você e já venceram ou vencem hoje:\n{{lista}}\nSe alguma já foi feita, marque como concluída no portal para ela sair da lista. Se o prazo mudou, ajuste a data.', 'Ver meus projetos', 'sistema'),
+ E'Bom dia, {{nome}}!\n\nEstas atividades de projetos estão com você e já venceram ou vencem hoje:\n{{lista}}\nSe alguma já foi feita, marque como concluída no CORA Wainer para ela sair da lista. Se o prazo mudou, ajuste a data.', 'Ver meus projetos', 'sistema'),
 ('clinica_agenda_dia', 'Agenda do dia (psicólogos)', 'Às 7h dos dias úteis, cada psicólogo recebe os atendimentos marcados para o dia. Só vai para quem tem sessão no dia.', 'clinica_agenda_dia', false,
  '{"hora": "07:00", "semana": [1,2,3,4,5,6]}', '{}',
  'Sua agenda de hoje: {{qtd}} atendimento(s)',
- E'Bom dia, {{nome}}!\n\nEstes são os seus atendimentos de hoje na Clínica Wainer:\n{{lista}}\nAlguma mudança? Atualize na sua área "Minha agenda" do portal, para a equipe ver também.', 'Abrir Minha agenda', 'sistema'),
+ E'Bom dia, {{nome}}!\n\nEstes são os seus atendimentos de hoje na Clínica Wainer:\n{{lista}}\nAlguma mudança? Atualize na sua área "Minha agenda" do CORA Wainer, para a equipe ver também.', 'Abrir Minha agenda', 'sistema'),
 ('erros_automacoes', 'Resumo de erros das automações', 'Todo dia útil de manhã, um resumo dos erros e pendências que as automações (n8n) registraram nas últimas 24 horas. Não envia nada se não houver erro.', 'erros_automacoes', false,
  '{"hora": "08:30", "enviar_vazio": false}', '{"emails": ["julia.ribeiro@wainerpsicologia.com.br"], "grupos": ["integracoes"]}',
  'Automações: {{erros}} erro(s) e {{pendencias}} pendência(s) nas últimas 24h',
- E'Olá, {{nome}}!\n\nAs automações registraram {{erros}} erro(s) e {{pendencias}} pendência(s) nas últimas 24 horas. Os mais frequentes:\n{{lista}}\nOs detalhes e o link de cada execução estão em Integrações, no portal.', 'Ver em Integrações', 'sistema'),
-('chat_nao_lidas', 'Mensagens não lidas no chat', 'Uma vez por dia útil, avisa quem tem mensagens do chat do portal sem ler há mais de 4 horas.', 'chat_nao_lidas', false,
+ E'Olá, {{nome}}!\n\nAs automações registraram {{erros}} erro(s) e {{pendencias}} pendência(s) nas últimas 24 horas. Os mais frequentes:\n{{lista}}\nOs detalhes e o link de cada execução estão em Integrações, no CORA Wainer.', 'Ver em Integrações', 'sistema'),
+('chat_nao_lidas', 'Mensagens não lidas no chat', 'Uma vez por dia útil, avisa quem tem mensagens do chat do CORA Wainer sem ler há mais de 4 horas.', 'chat_nao_lidas', false,
  '{"hora": "10:00", "horas": 4}', '{}',
- 'Você tem {{qtd}} mensagem(ns) esperando no portal',
- E'Olá, {{nome}}!\n\nTem gente esperando a sua resposta no chat do portal:\n{{lista}}\nAbra o portal e toque no balão de mensagens, no topo da tela.', 'Abrir o chat', 'sistema'),
+ 'Você tem {{qtd}} mensagem(ns) esperando no CORA Wainer',
+ E'Olá, {{nome}}!\n\nTem gente esperando a sua resposta no chat do CORA Wainer:\n{{lista}}\nAbra o CORA Wainer e toque no balão de mensagens, no topo da tela.', 'Abrir o chat', 'sistema'),
 ('resumo_semanal', 'Resumo da semana (diretoria)', 'Toda segunda-feira de manhã, os números da semana anterior: matrículas, cancelamentos, parcelas sem baixa, clínica e projetos.', 'resumo_semanal', false,
  '{"hora": "08:00", "semana": [1]}', '{"setores": ["diretoria"], "emails": ["julia.ribeiro@wainerpsicologia.com.br"]}',
  'Resumo da semana Wainer ({{periodo}})',
- E'Bom dia, {{nome}}!\n\nOs principais números da semana de {{periodo}}:\n{{lista}}\nOs painéis completos estão na área da Diretoria, no portal.', 'Abrir a Diretoria', 'sistema'),
-('novo_acesso', 'Boas-vindas a quem ganhou acesso', 'Quando alguém novo é cadastrado no portal, recebe um e-mail de boas-vindas com o link de acesso.', 'novo_acesso', false,
+ E'Bom dia, {{nome}}!\n\nOs principais números da semana de {{periodo}}:\n{{lista}}\nOs painéis completos estão na área da Diretoria, no CORA Wainer.', 'Abrir a Diretoria', 'sistema'),
+('novo_acesso', 'Boas-vindas a quem ganhou acesso', 'Quando alguém novo é cadastrado no CORA Wainer, recebe um e-mail de boas-vindas com o link de acesso.', 'novo_acesso', false,
  '{}', '{}',
  'Boas-vindas ao CORA Wainer, {{nome}}! 💚',
- E'Olá, {{nome}}!\n\nQue alegria ter você no CORA Wainer, o novo portal da Wainer Psicologia. Seu acesso já está liberado: é só entrar com o seu e-mail {{email}}.\n\nNo primeiro acesso, faça o tour guiado: em poucos minutos você conhece onde fica cada coisa.\n\nO portal está sendo construído junto com cada setor, então sua opinião vale muito. Achou algo confuso ou teve uma ideia? Conte pra gente pelo chat do portal.', 'Entrar no portal', 'sistema')
+ E'Olá, {{nome}}!\n\nQue alegria ter você no CORA Wainer, o novo CORA Wainer da Wainer Psicologia. Seu acesso já está liberado: é só entrar com o seu e-mail {{email}}.\n\nNo primeiro acesso, faça o tour guiado: em poucos minutos você conhece onde fica cada coisa.\n\nO portal está sendo construído junto com cada setor, então sua opinião vale muito. Achou algo confuso ou teve uma ideia? Conte pra gente pelo chat do CORA Wainer.', 'Entrar no CORA Wainer', 'sistema')
 on conflict (id) do nothing;

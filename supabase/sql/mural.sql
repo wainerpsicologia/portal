@@ -92,7 +92,7 @@ $$;
 create or replace function mural_publicar(p jsonb) returns uuid language plpgsql security definer set search_path = public as $$
 declare v_id uuid := nullif(p->>'id','')::uuid; v_setor text := case when p->>'publico' = 'setor' then nullif(p->>'setor','') end; a portal_mural;
 begin
-  if not portal_ativo() then raise exception 'Sem acesso ao portal.'; end if;
+  if not portal_ativo() then raise exception 'Sem acesso ao CORA Wainer.'; end if;
   if p->>'publico' not in ('empresa','setor') then raise exception 'Escolha para quem é o aviso.'; end if;
   if p->>'publico' = 'setor' and v_setor is null then raise exception 'Escolha o setor.'; end if;
   if not mural_pode_setor(v_setor) then raise exception 'Você não pode publicar avisos para %.', coalesce(v_setor, 'a empresa toda'); end if;

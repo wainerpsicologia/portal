@@ -152,7 +152,7 @@ async function paginaAluno(m, id){
   m.insertAdjacentHTML("beforeend", '<div id="alu"><p class="hint">Carregando a ficha…</p></div>');
   const A = ALU.dados || (ALU.dados = await carregarAluno(id));
   const a = A.a, nome = a.NomeCompleto || "Aluno " + id;
-  document.title = nome + " · Alunos · Portal Wainer";
+  document.title = nome + " · Alunos · CORA Wainer";
   const h1 = m.querySelector("h1"); if(h1) h1.textContent = nome;
   const cr = m.querySelector(".crumbs span:last-child"); if(cr) cr.textContent = nome;
   const desc = m.querySelector("h1 + p"); if(desc) desc.remove();

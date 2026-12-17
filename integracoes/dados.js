@@ -5,7 +5,7 @@ window.MAPA_INTEGRACOES = {
   n8n: "https://wainer.vps-kinghost.net/workflow/",
   sistemas: [
     {id:"n8n", nome:"n8n", tipo:"Orquestrador", desc:"Onde rodam as automações. Liga todos os sistemas abaixo.", centro:true},
-    {id:"supabase", nome:"Supabase", tipo:"Banco de dados", desc:"Projeto “Wainer Integrações”: espelho do CORA, filas, logs, auditorias, e-mails, distribuição e dados do portal."},
+    {id:"supabase", nome:"Supabase", tipo:"Banco de dados", desc:"Projeto “Wainer Integrações”: espelho do CORA, filas, logs, auditorias, e-mails, distribuição e dados do CORA Wainer."},
     {id:"cora", nome:"CORA (planilha + AppSheet)", tipo:"Gestão educacional", desc:"Planilha Gestão Educacional Wainer e app AppSheet: alunos, matrículas, contratos, títulos, turmas e a aba INTEGRAÇÕES."},
     {id:"pipedrive", nome:"Pipedrive", tipo:"CRM", desc:"Funil Novo, Vendas Site, projetos do educacional e conferência de dados antes do ganho."},
     {id:"botconversa", nome:"BotConversa", tipo:"WhatsApp", desc:"Dois robôs: Central NOVA (atendimento) e Disparos API."},
@@ -21,7 +21,7 @@ window.MAPA_INTEGRACOES = {
     {id:"zapsign", nome:"ZapSign", tipo:"Assinatura eletrônica", desc:"Documentos legais e aditivos gerados a partir do CORA."},
     {id:"meta", nome:"Meta (Ads, Instagram, WhatsApp)", tipo:"Mídia e redes", desc:"Campanhas, saldo das contas, artes, posts, stories e seguidores."},
     {id:"google", nome:"Google (Analytics, Ads, Gmail, Planilhas)", tipo:"Google", desc:"Acessos dos sites, planilha do script do Ads, e-mails do educacional e planilhas de vendas e entradas."},
-    {id:"portal", nome:"Portal Wainer", tipo:"Painéis internos", desc:"Este portal: lê o Supabase com login e permissões."}
+    {id:"portal", nome:"CORA Wainer", tipo:"Painéis internos", desc:"Este CORA Wainer: lê o Supabase com login e permissões."}
   ],
   processos: [
     {id:"leads", nome:"Entrada de leads e comercial", itens:[
@@ -32,7 +32,7 @@ window.MAPA_INTEGRACOES = {
       {nome:"DISTRIBUIÇÃO · Escolher consultora", de:["botconversa"], para:["pipedrive","supabase"], quando:"Webhook do bot", status:"ativo", desc:"Fila igualitária das Pós (Central e Disparos) e filas 1 para 1 dos demais produtos."},
       {nome:"DISTRIBUIÇÃO · Prazo de posse de Novos leads", de:["pipedrive"], para:["pipedrive","botconversa"], quando:"Agendado", status:"ativo", desc:"Redistribui quem passa de 24h em Novos leads (desligado nos fins de semana)."},
       {nome:"DISTRIBUIÇÃO · Reatribuir conversa quando muda a dona", de:["pipedrive"], para:["botconversa"], quando:"Webhook", status:"ativo", desc:"Troca de proprietário no Pipedrive muda o atribuído no BotConversa."},
-      {nome:"DISTRIBUIÇÃO · Espelho do Pipedrive, pedidos do portal e painel", de:["pipedrive","supabase"], para:["supabase"], quando:"A cada 2 min", status:"ativo", desc:"Gera os números da distribuição e aplica as alterações feitas no painel."},
+      {nome:"DISTRIBUIÇÃO · Espelho do Pipedrive, pedidos do CORA Wainer e painel", de:["pipedrive","supabase"], para:["supabase"], quando:"A cada 2 min", status:"ativo", desc:"Gera os números da distribuição e aplica as alterações feitas no painel."},
       {nome:"PIPEDRIVE · Conferência de dados e ganho", de:["pipedrive"], para:["pipedrive"], quando:"Negócio movido para GANHO", status:"ativo", desc:"Confere CPF, CEP e campos obrigatórios; dá o ganho ou deixa sinalizado com feedback."},
       {nome:"PIPEDRIVE · Conferência leve das vendas do site", de:["pipedrive"], para:["pipedrive"], quando:"Webhook", status:"ativo", desc:"Versão simplificada para as vendas que chegam pelo site."},
       {nome:"BOTCONVERSA · Finalizar conversa quando o negócio é perdido", de:["pipedrive"], para:["botconversa"], quando:"Negócio perdido", status:"ativo", desc:"Só finaliza quando todos os negócios da pessoa estão perdidos e a conversa é de uma consultora."},
@@ -87,7 +87,7 @@ window.MAPA_INTEGRACOES = {
       {nome:"Central de Relatórios · Sites e vendas da planilha", de:["google"], para:["n8n"], quando:"Diário", status:"ativo", desc:"Google Analytics dos três sites e planilhas mensais de vendas."},
       {nome:"RELATÓRIOS · Alerta por e-mail: saldo Meta e leads", de:["n8n"], para:["google"], quando:"Diário", status:"ativo", desc:"Aviso para mkt@ quando o saldo ou a média de leads preocupa."},
       {nome:"RELATÓRIOS · Google Ads (planilha do script)", de:["google"], para:["n8n"], quando:"—", status:"desligado", desc:"Entra quando o script do Google Ads estiver ligado."},
-      {nome:"PORTAL · Painel de Marketing → Supabase", de:["n8n"], para:["supabase","portal"], quando:"A cada 2 min", status:"ativo", desc:"Leva os dados do marketing para o portal e devolve ao n8n as alterações da distribuição.", wf:"iRHk7PIgOQgVLk7I"}
+      {nome:"PORTAL · Painel de Marketing → Supabase", de:["n8n"], para:["supabase","portal"], quando:"A cada 2 min", status:"ativo", desc:"Leva os dados do marketing para o CORA Wainer e devolve ao n8n as alterações da distribuição.", wf:"iRHk7PIgOQgVLk7I"}
     ]},
     {id:"legado", nome:"Integrações antigas (Pluga e manuais)", itens:[
       {nome:"Pluga · BotConversa → Pipedrive", de:["botconversa"], para:["pipedrive"], quando:"—", status:"desligado", desc:"Substituída pelo fluxo do n8n (duplicados e nomes trocados)."},

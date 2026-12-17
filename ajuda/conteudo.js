@@ -36,7 +36,7 @@ comercial: {
     ["De onde vêm as vendas do painel?", "Das planilhas \"Vendas <mês>\" e das automações do Pipedrive e do site. A aba \"De onde vêm os dados\" explica cada origem."],
     ["Como funciona a distribuição das Pós?", "As Pós são igualadas entre as consultoras no mês, pela contagem do Pipedrive. Wainer Play, Extensão e FTCC têm filas próprias, uma para uma."],
     ["Uma consultora está de folga. O que faço?", "No Controle do Bot, marque a folga dela. Enquanto estiver de folga, ela sai da fila e os leads vão para as outras."],
-    ["Não consigo editar metas nem a distribuição.", "Essas ações pedem permissões separadas: Cadastrar metas e Alterar a distribuição de leads. Peça a quem administra o portal em Configurações gerais."],
+    ["Não consigo editar metas nem a distribuição.", "Essas ações pedem permissões separadas: Cadastrar metas e Alterar a distribuição de leads. Peça a quem administra o CORA Wainer em Configurações gerais."],
     ["O número do painel é diferente do Pipedrive.", "O painel considera a data da venda e só as vendas válidas do mês. Confira na aba Conferir vendas se a venda está no mês certo e com a consultora certa."]
   ],
   manuais: [["Vendas do mês", "vendas/#automacoes", "De onde vêm os dados do painel"]]
@@ -64,7 +64,7 @@ marketing: {
       ["chart", "Abra Relatórios", "Marketing › Relatórios."],
       ["cal", "Escolha o mês", "O relatório junta leads, anúncios, redes, site e vendas do período."],
       ["edit", "Escreva as observações", "Registre o que funcionou e o que não funcionou. Fica guardado para os próximos meses."],
-      ["chart", "Apresente", "Mostre o relatório na reunião direto pelo portal."]]},
+      ["chart", "Apresente", "Mostre o relatório na reunião direto pelo CORA Wainer."]]},
     {t: "Ver se uma campanha está dando resultado", ic: "target", passos: [
       ["coins", "Abra Anúncios", "Veja investimento e resultados por campanha."],
       ["target", "Siga o funil pago", "Do clique ao lead e do lead à venda."],
@@ -118,8 +118,8 @@ educacional: {
       ["stairs", "Abra a Agenda de gravações", "Educacional › Pedagógico › Agenda de gravações."],
       ["edit", "Clique em + Marcar gravação", "Ou em “+ marcar” no dia da semana. Escolha o projeto, a data e o horário (Manhã, Tarde ou Integral)."],
       ["cal", "Mais de um dia?", "Escreva os outros dias em “Outros dias da mesma gravação” (ex.: 21/12/2026, 22/12/2026)."],
-      ["alert", "Veja o aviso de choque", "Se o estúdio ou o professor já estiver ocupado nesse horário, o portal avisa antes de salvar."],
-      ["check", "Marque", "A gravação entra na agenda do portal e no Google Agenda do estúdio."]]},
+      ["alert", "Veja o aviso de choque", "Se o estúdio ou o professor já estiver ocupado nesse horário, o CORA Wainer avisa antes de salvar."],
+      ["check", "Marque", "A gravação entra na agenda do CORA Wainer e no Google Agenda do estúdio."]]},
     {t: "Acompanhar a produção de uma disciplina", ic: "stairs", passos: [
       ["stairs", "Abra Pedagógico › Projetos", "Use os filtros de tipo, curso e situação ou busque pelo professor."],
       ["note", "Abra o projeto", "A ficha mostra as etapas, as gravações, os dados e o histórico."],
@@ -131,14 +131,14 @@ educacional: {
       ["check", "Siga o checklist", "Marque o preparo de cada aula e veja os conflitos de agenda."]]}
   ],
   faq: [
-    ["Onde ficam agora os projetos pedagógicos e a agenda de gravações?", "No portal: Educacional › Pedagógico. A planilha \"Gerenciamento dos projetos pedagógicos\" e o Pedagógico do CORA ficam só para consulta."],
+    ["Onde ficam agora os projetos pedagógicos e a agenda de gravações?", "No CORA Wainer: Educacional › Pedagógico. A planilha \"Gerenciamento dos projetos pedagógicos\" e o Pedagógico do CORA ficam só para consulta."],
     ["Como mudo a data de uma gravação?", "Abra a gravação e clique em Reagendar. A data antiga fica no histórico como \"Reagendada\" e sai do Google Agenda do estúdio; a nova entra no lugar."],
-    ["A gravação aparece no Google Agenda do estúdio?", "Sim, na agenda agendaestudio@wainerpsicologia.com.br. O \"G\" no cartão mostra que já foi. Mudanças feitas direto no Google não voltam para o portal: mude sempre pelo portal."],
+    ["A gravação aparece no Google Agenda do estúdio?", "Sim, na agenda agendaestudio@wainerpsicologia.com.br. O \"G\" no cartão mostra que já foi. Mudanças feitas direto no Google não voltam para o CORA Wainer: mude sempre pelo CORA Wainer."],
     ["Quem pode marcar gravações e mexer nos projetos?", "Quem tem as permissões \"Marcar e editar gravações\" e \"Editar projetos pedagógicos\" (Configurações gerais › Grupos). Os outros só veem."],
     ["O que é \"Já passaram sem confirmar\"?", "Gravações com data passada que ainda estão como Agendada. Marque como Realizada ou Reagende, para a produção andar."],
     ["Como o Score Wainer é calculado?", "Junta quatro pilares: adimplência, engajamento, relacionamento e estabilidade, com pesos que mudam pelo tipo de aluno. A explicação completa está em Diretoria › Score e níveis."],
     ["O que significam os níveis e as estrelas?", "O nível é o produto mais avançado que o aluno comprou (1 cortesia até 6 Formação em TE). As estrelas (★ a ★★★) contam quantos produtos ele tem dentro do nível."],
-    ["Posso alterar dados do aluno pelo portal?", "Ainda não. O portal é somente leitura: cadastros e alterações continuam sendo feitos no CORA."],
+    ["Posso alterar dados do aluno pelo CORA Wainer?", "Ainda não. O CORA Wainer é somente leitura: cadastros e alterações continuam sendo feitos no CORA."],
     ["Por que um aluno aparece \"Nunca acessou\" no Moodle?", "O Moodle não registrou nenhum acesso dele ao curso da turma. Pode ser falta de liberação, e-mail errado ou o aluno ainda não começou."],
     ["Quem vê o financeiro da turma e do aluno?", "Só quem tem Financeiro › Títulos, Educacional › Secretaria ou a Diretoria. Os outros veem o educacional sem os valores."],
     ["De onde vem o calendário?", "Do calendário geral do CORA, atualizado a cada 10 minutos."],
@@ -152,7 +152,7 @@ clinica: {
   cor: "var(--dado-1)",
   intro: "A Clínica tem duas visões. Psicólogo: o próprio dia, pacientes, vagas, repasses e Google Agenda. Equipe: agenda de todos, pacientes, financeiro e cadastros. Quem tem as duas alterna pelo botão Psicólogo | Equipe.",
   comecar: [
-    ["user", "Escolha a visão", "No topo do menu da Clínica: Psicólogo ou Equipe. O portal lembra a escolha neste aparelho."],
+    ["user", "Escolha a visão", "No topo do menu da Clínica: Psicólogo ou Equipe. O CORA Wainer lembra a escolha neste aparelho."],
     ["cal", "Abra o dia", "Psicólogo: Meu dia mostra as sessões de hoje e as próximas. Equipe: Agenda da clínica mostra todos."],
     ["check", "Registre cada sessão", "Toque na sessão e marque Realizada, Falta ou Desmarcada. É isso que gera a cobrança e o repasse."]
   ],
@@ -189,9 +189,9 @@ clinica: {
       ["edit", "Escolha o que fazer", "Mostrar seus compromissos, avisar a recepção quando estiver ocupado e enviar as sessões para o Google."]]}
   ],
   faq: [
-    ["Posso usar os contatos dos pacientes em campanhas ou listas de WhatsApp?", "Não, nunca. Dado de paciente é dado de saúde: não vai para RD, BotConversa de disparos, Pipedrive nem anúncios. O contato com o paciente é só para atendimento, agenda e cobrança. Veja a regra completa na Política de uso interno (busca do portal: \"política\")."],
-    ["O que posso escrever nas observações da sessão e no Google Agenda?", "Só agenda e cobrança. Nada clínico: prontuário e anotações ficam com o psicólogo, fora do portal. No Google Agenda, use o primeiro nome ou as iniciais do paciente."],
-    ["Quem vê a área do psicólogo?", "Só psicólogos cadastrados e ativos na Clínica, com o e-mail do portal ligado ao cadastro. Quem tem Cadastros da clínica usa \"Ver como\" para ver a área de cada um."],
+    ["Posso usar os contatos dos pacientes em campanhas ou listas de WhatsApp?", "Não, nunca. Dado de paciente é dado de saúde: não vai para RD, BotConversa de disparos, Pipedrive nem anúncios. O contato com o paciente é só para atendimento, agenda e cobrança. Veja a regra completa na Política de uso interno (busca do CORA Wainer: \"política\")."],
+    ["O que posso escrever nas observações da sessão e no Google Agenda?", "Só agenda e cobrança. Nada clínico: prontuário e anotações ficam com o psicólogo, fora do CORA Wainer. No Google Agenda, use o primeiro nome ou as iniciais do paciente."],
+    ["Quem vê a área do psicólogo?", "Só psicólogos cadastrados e ativos na Clínica, com o e-mail do CORA Wainer ligado ao cadastro. Quem tem Cadastros da clínica usa \"Ver como\" para ver a área de cada um."],
     ["O meu repasse está zerado. Por quê?", "O repasse só existe depois que o paciente paga. Sessões realizadas e ainda não pagas aparecem como \"Atendidas, aguardando o pagamento\", com uma estimativa."],
     ["A recepção vê os títulos da minha Google Agenda?", "Não. Para a recepção aparece só \"Ocupado no Google\". O título fica visível apenas para você."],
     ["Como mudo meu percentual de repasse?", "As regras de repasse ficam em Cadastros › Regras de repasse, com o financeiro ou a administração da clínica."],
@@ -237,7 +237,7 @@ financeiro: {
     ["Quando um aluno entra em trancamento?", "A regra automática considera 2 ou mais parcelas em aberto. A lista fica em Contas a Receber › Trancamentos, para o fechamento do mês."],
     ["De onde vêm os títulos?", "Do CORA (Sophia, Asaas e Pagar.me) e do Omie das 4 empresas. Títulos a receber junta tudo por origem e por mês."],
     ["Não vejo Importar dados nem Configurações.", "Essas áreas são só para administradores de cada sistema. Peça a quem administra o Caixa ou o Contas a Receber."],
-    ["Como dou acesso a alguém?", "Primeiro em Configurações gerais do portal (permissão da página). Depois, dentro do sistema, em Configurações › Equipe."]
+    ["Como dou acesso a alguém?", "Primeiro em Configurações gerais do CORA Wainer (permissão da página). Depois, dentro do sistema, em Configurações › Equipe."]
   ].concat(window.MANUAIS_FIN_FAQ || []),
   manuais: [],
   completos: window.MANUAIS_FIN || []

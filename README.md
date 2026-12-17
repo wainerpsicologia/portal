@@ -1,4 +1,4 @@
-# Portal Wainer
+# CORA Wainer
 
 Portal interno do Grupo Wainer, publicado no GitHub Pages em https://wainerpsicologia.github.io/portal/
 
@@ -8,7 +8,7 @@ Portal interno do Grupo Wainer, publicado no GitHub Pages em https://wainerpsico
 - `academico/` — Painel Acadêmico (setor Educacional).
 - `marketing/` — Painel de Marketing (setor Marketing). `ponte.js` liga o painel ao Supabase: lê o espelho `mkt_espelho` (copiado do n8n a cada 2 min pelo fluxo "PORTAL · Painel de Marketing → Supabase"), guarda anotações em `mkt_docs` e envia alterações da distribuição para `mkt_pedidos`.
 - `integracoes/` — Mapa de integrações (setor Integrações). A lista de fluxos fica em `integracoes/dados.js`; erros e pendências vêm da central de erros do Supabase. A aba Projetos (`integracoes/projetos.js`) lê e grava direto nas tabelas `proj_*` do Supabase (editar exige `integracoes.projetos_editar`, `educacional.calendario`, `diretoria`, `financeiro.caixa`, `financeiro.receber`, `financeiro.caixa_admin`, `financeiro.receber_admin`).
-- `cora/` — CORA no portal (só leitura), incluindo o Calendário educacional (`cora/calendario.js`), a ficha do aluno com o Score Wainer (`cora/aluno.js`) e os Níveis da jornada (`cora/jornada.js`). O cálculo do score e dos níveis fica no Supabase (`supabase/sql/aluno_score_niveis.sql`).
+- `cora/` — Gestão educacional no CORA Wainer (só leitura), incluindo o Calendário educacional (`cora/calendario.js`), a ficha do aluno com o Score Wainer (`cora/aluno.js`) e os Níveis da jornada (`cora/jornada.js`). O cálculo do score e dos níveis fica no Supabase (`supabase/sql/aluno_score_niveis.sql`).
 - `vendas/` — Vendas do mês (Comercial; a Diretoria abre com `?de=diretoria`).
 - `financeiro/` — Painel Financeiro: Caixa Wainer (`caixa/`) e Contas a Receber (`receber/`), vindos dos artefatos. `ponte.js` liga os dois ao Supabase (`fin_docs`, `fin_espelho`, `fin_pedidos`); o Omie chega pelo fluxo "PORTAL · Caixa Wainer" e os títulos vencidos pelo CORA (`fin_receber_titulos`).
 - `ajuda/` — Manual e dúvidas de cada setor (`ajuda/#<setor>`); conteúdo em `ajuda/conteudo.js`.
@@ -17,13 +17,13 @@ Portal interno do Grupo Wainer, publicado no GitHub Pages em https://wainerpsico
 - `avisos.js` — Notificações entre pessoas e Mensagens (chat estilo WhatsApp, em janelas) em todas as páginas: busca, fotos e arquivos (bucket privado `chat`), responder, apagar, vistos, digitando, online, som e ativação do push. Tabelas `portal_notificacoes`, `chat_conversas`, `chat_membros`, `chat_mensagens`, `portal_push`.
 - `manifest.webmanifest`, `sw.js`, `icon-*.png` — app instalável (ícone na tela inicial) e notificações push. O push sai da Edge Function `portal-push` (código em `supabase/functions/portal-push`), chamada pelo banco a cada mensagem ou notificação nova.
 - `cores.css`, `movel.css` — manual de cores e ajustes para celular (carregados em todas as páginas).
-- `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` — ícone do portal.
+- `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` — ícone do CORA Wainer.
 - `portal.js` — catálogo de setores e páginas, regras de permissão e utilidades comuns.
 - `portal.css` — visual comum.
 - `config.js` — endereço do Supabase e chave pública (anon). Não coloque chaves secretas aqui.
 
 ## Permissões
-Cada usuário tem um grupo (Supervisores, Integrações, Equipe ou outro criado no portal) e, se precisar, permissões extras.
+Cada usuário tem um grupo (Supervisores, Integrações, Equipe ou outro criado no CORA Wainer) e, se precisar, permissões extras.
 Chaves de permissão: `*` (tudo), o id do setor (ex.: `educacional`, vale para o setor inteiro),
 o id da página (ex.: `educacional.academico`, `marketing.painel`, `integracoes.mapa`, `integracoes.projetos`, `integracoes.projetos_editar`, `educacional.calendario`, `diretoria`), `marketing.distribuicao` (alterar a distribuição de leads) e `config` (Configurações gerais).
 

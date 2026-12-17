@@ -6,11 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Portal de Marketing · Wainer</title>
 <link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
-<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="manifest" href="../manifest.webmanifest?v=3">
 <meta name="theme-color" content="#073f3e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Wainer">
+<meta name="apple-mobile-web-app-title" content="CORA Wainer">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="../favicon-32.png?v=2" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
@@ -358,7 +358,7 @@ code.etqn.g{background:var(--ok-soft);color:var(--ok)} code.etqn.p{background:va
 }
 .pcal .pc{display:none}
 
-/* ---------- estrutura comum do portal (menu lateral, barra do topo e rodapé do menu vêm do portal.js) ---------- */
+/* ---------- estrutura comum do CORA Wainer (menu lateral, barra do topo e rodapé do menu vêm do portal.js) ---------- */
 body.com-shell #side, body.com-shell #scrim, body.com-shell #burger{display:none!important}
 body.com-shell .shell > .side{width:auto;gap:6px;z-index:40}
 @media (max-width:900px){ body.com-shell .shell > .side{width:min(300px,86vw)} }
@@ -401,9 +401,9 @@ body.com-shell .conteudo > .topbar.pt-tem + .app{margin-top:0}
   .lmi .tag{font-size:10.5px;padding:1px 7px}
 }
 </style>
-<link rel="stylesheet" href="../shell.css?v=202612161045">
-<link rel="stylesheet" href="../cores.css?v=202612152330">
-<link rel="stylesheet" href="../movel.css?v=202612141550">
+<link rel="stylesheet" href="../shell.css?v=202612171130">
+<link rel="stylesheet" href="../cores.css?v=202612171130">
+<link rel="stylesheet" href="../movel.css?v=202612171130">
 </head>
 <body>
 <div class="intro" id="intro" hidden aria-hidden="true">
@@ -415,12 +415,12 @@ body.com-shell .conteudo > .topbar.pt-tem + .app{margin-top:0}
 
 <div class="app">
   <aside class="side" id="side">
-    <button class="logo" id="logo" type="button" aria-label="Voltar ao Portal Wainer">
+    <button class="logo" id="logo" type="button" aria-label="Voltar ao CORA Wainer">
       <svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="40" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg>
       <span><b>Wainer</b><span id="modnome">Marketing</span></span>
     </button>
     <nav class="nav" id="nav"></nav>
-    <div class="foot" id="sidefoot"><a class="voltar" href="../">← Voltar ao Portal Wainer</a><button class="sair" id="btnSair" type="button">Sair</button><span>Dados do Pipedrive, Meta, Instagram, BotConversa e RD, atualizados pelo n8n a cada 10 minutos.</span></div>
+    <div class="foot" id="sidefoot"><a class="voltar" href="../">← Voltar ao CORA Wainer</a><button class="sair" id="btnSair" type="button">Sair</button><span>Dados do Pipedrive, Meta, Instagram, BotConversa e RD, atualizados pelo n8n a cada 10 minutos.</span></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <div class="main">
@@ -445,9 +445,9 @@ body.com-shell .conteudo > .topbar.pt-tem + .app{margin-top:0}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../config.js?v=202612152300"></script>
-<script src="../portal.js?v=202612171100"></script>
-<script src="ponte.js?v=202612161045"></script>
+<script src="../config.js?v=202612171130"></script>
+<script src="../portal.js?v=202612171130"></script>
+<script src="ponte.js?v=202612171130"></script>
 <script>(function(){
 'use strict';
 const PROJECT = 'OiSHBdSPwTtWHEkd';
@@ -549,7 +549,7 @@ const TODAS_VIEWS = [
   { id: 'relatorios', nome: 'Relatório por período', ic: 'pdf', grp: 'Relatórios' },
   { id: 'observacoes', nome: 'Observações e aprendizados', ic: 'nota', grp: 'Relatórios' }
 ];
-/* No portal, a distribuição de leads fica no Comercial (marketing/?modulo=comercial) */
+/* No CORA Wainer, a distribuição de leads fica no Comercial (marketing/?modulo=comercial) */
 /* No Comercial, cada aba da distribuição vira uma página do menu lateral (id "distribuicao/<aba>") */
 const DIST_SUB = [['acomp', 'Painel do dia', 'geral'], ['decisoes', 'Leads recebidos', 'lista'], ['equipe', 'Consultoras e folgas', 'pessoas'], ['quem', 'Quem atende o quê', 'rodizio'], ['regras', 'Regras da fila', 'nota'], ['posse', 'Prazo de posse', 'alerta'], ['excl', 'Campanhas exclusivas', 'etq'], ['doc', 'Como funciona', 'chat']];
 /* menu do Controle do Bot: agrupado pelo que a pessoa quer fazer */
@@ -720,7 +720,7 @@ const INFO = {
   'Saldo por conta': 'Saldo pré-pago, limite de gastos e valor a pagar de cada conta de anúncio, lidos da API da Meta a cada hora pelo n8n.',
   'Campanhas ligadas agora': 'Campanhas com status ativo na Meta e dentro da data de veiculação, com orçamento, gasto de ontem e resultados dos últimos 7 dias.',
   'Saldo nos últimos dias': 'Saldo disponível de cada conta (o menor entre saldo pré-pago e restante do limite) na última leitura de cada dia.',
-  'Observações sobre as campanhas': 'Anotações da equipe sobre desempenho, alertas e ajustes. Ficam salvas no portal para todos que têm acesso.',
+  'Observações sobre as campanhas': 'Anotações da equipe sobre desempenho, alertas e ajustes. Ficam salvas no CORA Wainer para todos que têm acesso.',
   'Gerar relatório em PDF': 'O PDF usa exatamente os mesmos dados e regras das telas, no período escolhido no topo.'
 };
 const info = l => INFO[CTX + '|' + l] || INFO[l] || '';
@@ -1415,7 +1415,7 @@ function vCatalogo() {
   (((S.dia.disparos || {}).atual || {}).campanhas || []).slice(0, 80).forEach(c => nomes.add(c.campanha));
   const linhas = [...nomes].map(n => ({ n, base: produtoBase(n), atual: produtoDe(n), manual: !!(S.mapa && S.mapa[n]) })).sort((a, b) => (a.atual === 'Outros' ? -1 : 0) - (b.atual === 'Outros' ? -1 : 0) || a.n.localeCompare(b.n));
   const sem = linhas.filter(l => l.atual === 'Outros').length;
-  h += panel('Como cada campanha foi lida', 'Meta Ads + BotConversa', (sem ? '<div class="banner warn">' + num(sem) + ' campanhas ainda sem produto. Escolha o produto certo na lista: a correção fica salva e vale para todo o portal.</div>' : '<div class="banner info">Todas as campanhas recentes foram ligadas a um produto.</div>') +
+  h += panel('Como cada campanha foi lida', 'Meta Ads + BotConversa', (sem ? '<div class="banner warn">' + num(sem) + ' campanhas ainda sem produto. Escolha o produto certo na lista: a correção fica salva e vale para todo o CORA Wainer.</div>' : '<div class="banner info">Todas as campanhas recentes foram ligadas a um produto.</div>') +
     '<div class="tbl"><table><thead><tr><th>Campanha (Meta ou disparo)</th><th>Produto identificado</th><th>Corrigir</th></tr></thead><tbody>' + linhas.map(l => '<tr><td>' + esc(l.n) + '</td><td><span class="tag ' + (l.atual === 'Outros' ? 'bad' : l.manual ? 'info' : 'ok') + '">' + esc(l.atual) + '</span>' + (l.manual ? ' <span class="tag plain">corrigido</span>' : '') + '</td><td>' + (db ? '<select data-act="mapa" data-n="' + esc(l.n) + '"><option value="">automático (' + esc(l.base) + ')</option>' + PRODUTOS.map(x => '<option' + (l.manual && x === l.atual ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select>' : '—') + '</td></tr>').join('') + '</tbody></table></div>',
     'Campanhas da Meta dos últimos 35 dias e os disparos mais recentes.');
   return h;
@@ -1755,7 +1755,7 @@ function dFila(D) {
   });
   t += '</tbody></table></div>';
   const sombra = dCfg('modo', 'sombra') !== 'ativo';
-  return dPainel('Fila agora', 'Quem recebeu o último lead (dona atual no Pipedrive) e a previsão das próximas pelas regras do portal, só com quem está ONLINE e sem folga. Nas Pós a fila anda em rodadas: todas recebem a cada volta e quem está atrás no mês recebe até ' + dCfg('teto_diario', 2) + ' seguidos.' + (sombra ? ' Em modo sombra o bot ainda usa a fila antiga: a previsão mostra o que o novo fluxo faria.' : '') + ' Encaminhamento manual não entra na fila.', t);
+  return dPainel('Fila agora', 'Quem recebeu o último lead (dona atual no Pipedrive) e a previsão das próximas pelas regras do CORA Wainer, só com quem está ONLINE e sem folga. Nas Pós a fila anda em rodadas: todas recebem a cada volta e quem está atrás no mês recebe até ' + dCfg('teto_diario', 2) + ' seguidos.' + (sombra ? ' Em modo sombra o bot ainda usa a fila antiga: a previsão mostra o que o novo fluxo faria.' : '') + ' Encaminhamento manual não entra na fila.', t);
 }
 function dQuem(D) {
   const cons = dCons(false); const prods = (D.produtos || []).filter(p => p.ativo);
@@ -1784,7 +1784,7 @@ function dFolga(c) { return !!(c.folga_ate && String(c.folga_ate).slice(0, 10) >
 function dEquipe(D) {
   const cons = dCons(false);
   const grupos = [...new Set((D.produtos || []).filter(p => p.modo === 'mensal').map(p => p.grupo))];
-  let h = '<div class="banner info">Folga, férias ou afastamento: use <b>Dar folga</b> e escolha o tipo. Não registre aqui atestado, doença ou diagnóstico: isso fica com o RH, fora do portal. A consultora para de receber todos os produtos de uma vez, sem mexer nos pesos, e fica OFFLINE nos dois bots. ONLINE/OFFLINE é só o status geral do dia (o campo Status de cada uma), não o de cada produto.</div>';
+  let h = '<div class="banner info">Folga, férias ou afastamento: use <b>Dar folga</b> e escolha o tipo. Não registre aqui atestado, doença ou diagnóstico: isso fica com o RH, fora do CORA Wainer. A consultora para de receber todos os produtos de uma vez, sem mexer nos pesos, e fica OFFLINE nos dois bots. ONLINE/OFFLINE é só o status geral do dia (o campo Status de cada uma), não o de cada produto.</div>';
   h += '<div class="dcards">' + cons.map(c => {
     const st = dStatus(c, 'central'); const on = st === 'ONLINE'; const folga = dFolga(c);
     const sit = !c.ativa ? ['Fora do rodízio', 'var(--line-strong)'] : folga ? [(c.folga_motivo === 'Férias' ? 'De férias até ' : c.folga_motivo === 'Afastamento' ? 'Afastada até ' : 'De folga até ') + dDia(c.folga_ate), 'var(--warn)'] : on ? ['Recebendo leads', 'var(--ok)'] : ['OFFLINE: não recebe agora', 'var(--bad)'];
@@ -1867,7 +1867,7 @@ function dDoc(D) {
     '<b>O lead chama no WhatsApp</b> pelo bot <b>Central</b> (site, LPs, e-mail, Instagram, quem chama direto) ou pelo bot <b>Disparos</b> (respostas às campanhas de disparo).',
     '<b>Formulários da Meta (Lead Ads):</b> o n8n lê os formulários ligados no Painel do dia a cada 2 minutos. O lead espera ' + ((D.meta || {}).espera_min || 30) + ' minutos: se chamar no WhatsApp nesse tempo, segue o caminho do bot; se não chamar, a fila <b>Pós · Meta Lead Ads</b> escolhe a consultora e o negócio é criado em Novos leads com Origem do Lead = Meta, e-mail e as respostas do formulário na anotação.',
     '<b>O filtro de produto</b> (Y3 na Central, Y2 nos Disparos) descobre o curso e preenche o Título do Negócio.',
-    '<b>O fluxo Y4 · Distribuição nova (n8n)</b> pergunta ao n8n quem deve atender. O n8n lê quem está ONLINE nos bots, aplica as regras deste portal e devolve o nome da consultora no campo <i>Quem vai atender</i>.',
+    '<b>O fluxo Y4 · Distribuição nova (n8n)</b> pergunta ao n8n quem deve atender. O n8n lê quem está ONLINE nos bots, aplica as regras deste CORA Wainer e devolve o nome da consultora no campo <i>Quem vai atender</i>.',
     '<b>A Fila de atendentes</b> (Y6 na Central, Y4 nos Disparos) passa a conversa para a consultora, manda a mensagem “Prontinho, a consultora vai te chamar por aqui” e cria ou atualiza o negócio no Pipedrive.',
     'Se o n8n não responder, o bot usa a fila antiga <b>Y5 · Distribuição Instituto</b> como reserva, para nenhum lead ficar sem atendimento.'
   ]));
@@ -1905,7 +1905,7 @@ function dDoc(D) {
   ]));
   h += dPainel('7. As automações no n8n', 'Pasta 13 · Distribuição de leads.', ul([
     '<b>Escolher consultora (webhook do bot)</b>: chamado pelo fluxo Y4 dos dois bots a cada lead.',
-    '<b>Espelho do Pipedrive, pedidos do portal e painel</b> (a cada 2 min): aplica o que é salvo neste portal, copia os negócios do Pipedrive, lê ONLINE/OFFLINE dos bots e atualiza esta tela.',
+    '<b>Espelho do Pipedrive, pedidos do CORA Wainer e painel</b> (a cada 2 min): aplica o que é salvo neste portal, copia os negócios do Pipedrive, lê ONLINE/OFFLINE dos bots e atualiza esta tela.',
     '<b>Reatribuir conversa no BotConversa quando muda a dona</b> (a cada 2 min).',
     '<b>Entradas do dia das planilhas</b> (a cada 5 min): alimenta os Leads recebidos.',
     '<b>Prazo de posse de Novos leads (redistribuir)</b> (a cada 10 min): só age com a redistribuição ligada e em dia com prazo ligado.'
@@ -2149,7 +2149,7 @@ const NOTA_TIPOS = { desempenho: 'Desempenho', alerta: 'Alerta', ajuste: 'Ajuste
 const notaVazia = () => ({ id: null, tipo: 'desempenho', campanha: '', data: hoje(), texto: '' });
 S.notas = []; S.notasPronto = false; S.notaDraft = notaVazia(); S.notaDel = null; S.notaF = 'todas';
 function notasLista() {
-  if (!db) return S.dbOk ? '<div class="banner warn">As observações ficam salvas no portal. Abra o portal entrando na sua conta do Claude para ver e registrar.</div>' : '<div class="skel"></div>';
+  if (!db) return S.dbOk ? '<div class="banner warn">As observações ficam salvas no CORA Wainer. Abra o CORA Wainer entrando na sua conta do Claude para ver e registrar.</div>' : '<div class="skel"></div>';
   if (!S.notasPronto) return '<div class="skel"></div>';
   const l = S.notas.filter(n => S.notaF === 'todas' || n.tipo === S.notaF).sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')) || String(b.criado_em || '').localeCompare(String(a.criado_em || '')));
   if (!l.length) return '<div class="empty">' + (S.notas.length ? 'Nenhuma observação desse tipo.' : 'Nenhuma observação ainda. Registre a primeira acima.') + '</div>';
@@ -2195,7 +2195,7 @@ $('#conteudo').addEventListener('click', e => {
   else if (a === 'filtro') { S.notaF = b.dataset.v; render(); }
   else if (a === 'cancelar') { S.notaDraft = notaVazia(); render(); }
   else if (a === 'editar') { const n = S.notas.find(x => x.id === b.dataset.id); if (n) { S.notaDraft = { id: n.id, tipo: n.tipo || 'desempenho', campanha: n.campanha || '', data: n.data || hoje(), texto: n.texto || '' }; render(); } }
-  else if (a === 'excluir' && db) { const id = b.dataset.id; if (S.notaDel !== id) { S.notaDel = id; clearTimeout(S.notaDelT); S.notaDelT = setTimeout(() => { S.notaDel = null; atualizarNotas(); }, 5000); atualizarNotas(); return; } S.notaDel = null; db.collection('notas_campanhas').doc(id).delete().catch(() => { $('#status').textContent = 'Não foi possível excluir. Você precisa ter permissão de edição no portal.'; }); }
+  else if (a === 'excluir' && db) { const id = b.dataset.id; if (S.notaDel !== id) { S.notaDel = id; clearTimeout(S.notaDelT); S.notaDelT = setTimeout(() => { S.notaDel = null; atualizarNotas(); }, 5000); atualizarNotas(); return; } S.notaDel = null; db.collection('notas_campanhas').doc(id).delete().catch(() => { $('#status').textContent = 'Não foi possível excluir. Você precisa ter permissão de edição no CORA Wainer.'; }); }
   else if (a === 'salvar' && db) {
     const d = S.notaDraft, msg = $('#notaMsg'); const texto = String(d.texto || '').trim();
     if (!texto) { msg.textContent = 'Escreva a observação.'; return; }
@@ -2203,7 +2203,7 @@ $('#conteudo').addEventListener('click', e => {
     b.disabled = true; msg.textContent = 'Salvando…';
     db.collection('notas_campanhas').doc(id).set({ tipo: NOTA_TIPOS[d.tipo] ? d.tipo : 'desempenho', campanha: String(d.campanha || '').trim(), data: d.data || hoje(), texto, criado_em: (ant && ant.criado_em) || agora, atualizado_em: agora })
       .then(() => { S.notaDraft = notaVazia(); render(); const m = $('#notaMsg'); if (m) m.textContent = 'Observação salva.'; })
-      .catch(() => { b.disabled = false; msg.textContent = 'Não foi possível salvar. Você precisa ter permissão de edição no portal.'; });
+      .catch(() => { b.disabled = false; msg.textContent = 'Não foi possível salvar. Você precisa ter permissão de edição no CORA Wainer.'; });
   }
 });
 /* ---------- observações (aprendizados) ---------- */
@@ -2217,7 +2217,7 @@ function obsCard(o) {
     (db ? '<div class="obsa"><button type="button" class="btn" data-oact="editar" data-id="' + esc(o.id) + '">Editar</button><button type="button" class="btn" data-oact="excluir" data-id="' + esc(o.id) + '">' + (S.obsDel === o.id ? 'Confirmar exclusão' : 'Excluir') + '</button></div>' : '') + '</article>';
 }
 function obsLista() {
-  if (!db) return S.dbOk ? '<div class="banner warn">As observações ficam salvas no portal. Abra o portal entrando na sua conta do Claude para ver e registrar.</div>' : '<div class="skel"></div>';
+  if (!db) return S.dbOk ? '<div class="banner warn">As observações ficam salvas no CORA Wainer. Abra o CORA Wainer entrando na sua conta do Claude para ver e registrar.</div>' : '<div class="skel"></div>';
   if (!S.obsPronto) return '<div class="skel"></div>';
   const l = obsFiltradas().sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')) || String(b.criado_em || '').localeCompare(String(a.criado_em || '')));
   if (!l.length) return '<div class="empty">' + (S.obs.length ? 'Nenhuma observação com esses filtros.' : 'Nenhuma observação ainda. Registre a primeira acima.') + '</div>';
@@ -2261,7 +2261,7 @@ async function salvarObs(b) {
     await db.collection('observacoes').doc(id).set(reg);
     S.obsDraft = obsVazio(); S.obsDraft.categoria = categoria; S.obsDraft.tipo = reg.tipo;
     render(); const m = $('#obsMsg'); if (m) m.textContent = 'Observação salva.';
-  } catch (e) { b.disabled = false; msg.textContent = 'Não foi possível salvar. Você precisa ter permissão de edição no portal.'; }
+  } catch (e) { b.disabled = false; msg.textContent = 'Não foi possível salvar. Você precisa ter permissão de edição no CORA Wainer.'; }
 }
 $('#conteudo').addEventListener('input', e => {
   const x = e.target.closest('[data-of]'); if (!x) return; const k = x.dataset.of;
@@ -2279,7 +2279,7 @@ $('#conteudo').addEventListener('click', e => {
     const id = b.dataset.id;
     if (S.obsDel !== id) { S.obsDel = id; clearTimeout(S.obsDelT); S.obsDelT = setTimeout(() => { S.obsDel = null; atualizarObs(); }, 5000); atualizarObs(); return; }
     S.obsDel = null; if (S.obsDraft.id === id) S.obsDraft = obsVazio();
-    db.collection('observacoes').doc(id).delete().catch(() => { $('#status').textContent = 'Não foi possível excluir. Você precisa ter permissão de edição no portal.'; });
+    db.collection('observacoes').doc(id).delete().catch(() => { $('#status').textContent = 'Não foi possível excluir. Você precisa ter permissão de edição no CORA Wainer.'; });
   }
   else if (a === 'salvar' && db) salvarObs(b);
 });
@@ -2357,14 +2357,14 @@ function vEtiquetas() {
 const RENDER = { etiquetas: vEtiquetas, saldo: vSaldo, observacoes: vObservacoes, distribuicao: vDistribuicao, sites: vSites, catalogo: vCatalogo, comercial: vComercial, mktvendas: vMarketingVendas, mensal: vMensal, visao: vVisao, instagram: vInstagram, meta: vMeta, google: vGoogle, funil: vFunil, disparos: vDisparos, site: vSite, email: vEmail, consultoras: vConsultoras, atendimento: vAtendimento, inconsistencias: vInconsistencias, relatorios: vRelatorios };
 /* ---------- navegação e render ---------- */
 S.sort = {};
-// No Marketing, cada grupo de seções é uma página do menu do portal (portal.js, mktGrupo) e as seções do grupo são o submenu dela
+// No Marketing, cada grupo de seções é uma página do menu do CORA Wainer (portal.js, mktGrupo) e as seções do grupo são o submenu dela
 function grupoAtual() { const v = VIEWS.find(x => x.id === chaveView()) || VIEWS[0]; return v.grp; }
 function paginaAtual() { if (MODULO === 'comercial' || !window.Portal) return 'comercial.leads'; const s = window.Portal.SETORES.find(x => x.id === 'marketing'); const p = s && s.paginas.find(x => x.mktGrupo === grupoAtual()); return p ? p.id : 'marketing.painel'; }
 function subNav() { const g = MODULO === 'comercial' ? null : grupoAtual(); return VIEWS.filter(v => !g || v.grp === g).map(v => ({ nome: v.nome, href: '#' + v.id, atual: v.id === chaveView(), grupo: g ? '' : v.grp, svg: ic(I[v.ic]) })); }
 window.__paginaAtual = paginaAtual;
 window.__subNav = subNav;
 function montarNav() {
-  // Com o menu do portal (estrutura comum), as páginas do painel são o submenu da página atual
+  // Com o menu do CORA Wainer (estrutura comum), as páginas do painel são o submenu da página atual
   if (document.body.classList.contains('com-shell') && window.Portal) { window.Portal.shellAtualizar({ pagina: paginaAtual(), sub: subNav() }); return; }
   let g = '', h = '';
   VIEWS.forEach(v => { if (v.grp !== g) { g = v.grp; h += '<div class="grp">' + esc(g) + '</div>'; } h += '<button type="button" data-v="' + v.id + '"' + (v.id === chaveView() ? ' aria-current="page"' : '') + '>' + ic(I[v.ic]) + esc(v.nome) + '</button>'; });
@@ -2384,7 +2384,7 @@ function render() {
   el.innerHTML = '<div class="view">' + (!['saldo', 'atendimento', 'inconsistencias', 'relatorios', 'mensal', 'catalogo', 'distribuicao', 'observacoes'].includes(view) ? '<div class="help">' + esc(rotuloPeriodo(P.ini, P.fim)) + ' · comparado com ' + esc(rotuloPeriodo(pa.ini, pa.fim)) + '</div>' : '') + corpo + '</div>';
 }
 function erroHtml(code) {
-  const m = { needs_reauth: 'A conexão com o n8n expirou. Reconecte o n8n em claude.ai › Configurações › Conectores.', server_not_connected: 'O conector do n8n não está adicionado na sua conta. Adicione em claude.ai › Configurações › Conectores.', not_in_manifest: 'O acesso ao n8n foi recusado para esta página.', approval_required: 'Esta página precisa da sua aprovação para ler o n8n.', blocked_by_policy: 'A política da organização bloqueia esta leitura.', server_unavailable: 'Não consegui ler os dados agora. Tente atualizar em instantes.', selection_required: 'Escolha qual conector do n8n usar no aviso do Claude.', sem_mcp: 'Seu acesso ainda não inclui o Painel de Marketing. Peça a liberação a um supervisor em Configurações gerais do portal.' };
+  const m = { needs_reauth: 'A conexão com o n8n expirou. Reconecte o n8n em claude.ai › Configurações › Conectores.', server_not_connected: 'O conector do n8n não está adicionado na sua conta. Adicione em claude.ai › Configurações › Conectores.', not_in_manifest: 'O acesso ao n8n foi recusado para esta página.', approval_required: 'Esta página precisa da sua aprovação para ler o n8n.', blocked_by_policy: 'A política da organização bloqueia esta leitura.', server_unavailable: 'Não consegui ler os dados agora. Tente atualizar em instantes.', selection_required: 'Escolha qual conector do n8n usar no aviso do Claude.', sem_mcp: 'Seu acesso ainda não inclui o Painel de Marketing. Peça a liberação a um supervisor em Configurações gerais do CORA Wainer.' };
   return '<div class="banner warn">' + esc(m[code] || 'Não foi possível ler os dados agora (' + code + ').') + (code !== 'sem_mcp' ? ' <button class="btn" data-act="recarregar" type="button" style="margin-left:8px">Tentar de novo</button>' : '') + '</div>';
 }
 function irPara(v) {
@@ -2573,7 +2573,7 @@ let tema = null; try { tema = localStorage.getItem('mkt-tema'); } catch (e) {}
 if (tema !== 'dark' && tema !== 'light') tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 aplicarTema(tema);
 $('#btnTema').addEventListener('click', () => { tema = tema === 'dark' ? 'light' : 'dark'; aplicarTema(tema); try { localStorage.setItem('mkt-tema', tema); } catch (e) {} });
-/* barra comum do portal (Buscar, notificações e modo escuro) no lugar do botão de tema daqui */
+/* barra comum do CORA Wainer (Buscar, notificações e modo escuro) no lugar do botão de tema daqui */
 if (window.Portal && window.Portal.ferramentas) { $('#btnTema').hidden = true; window.Portal.ferramentas({mount: $('#btnTema').parentNode, antes: $('#btnRef'), base: '../'}); }
 
 /* ---------- abertura ---------- */

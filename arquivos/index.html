@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Meus arquivos · Portal Wainer</title>
+<title>Meus arquivos · CORA Wainer</title>
 <link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
-<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="manifest" href="../manifest.webmanifest?v=3">
 <meta name="theme-color" content="#073f3e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,8 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../portal.css?v=202612161450">
 <link rel="stylesheet" href="../paineis.css?v=202612141550">
-<link rel="stylesheet" href="../cores.css?v=202612152330">
-<link rel="stylesheet" href="../movel.css?v=202612141550">
+<link rel="stylesheet" href="../cores.css?v=202612171130">
+<link rel="stylesheet" href="../movel.css?v=202612171130">
 <style>
 main{max-width:none}
 .ar-top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:6px}
@@ -79,8 +79,8 @@ dialog.ar-dlg{width:min(460px,94vw)}
 <dialog class="ar-dlg" id="dlg-nome"><form method="dialog" id="f-nome" class="dlg"></form></dialog>
 <input type="file" id="ar-arq" multiple hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="../config.js?v=202612152300"></script>
-<script src="../portal.js?v=202612171100"></script>
+<script src="../config.js?v=202612171130"></script>
+<script src="../portal.js?v=202612171130"></script>
 <script>
 "use strict";
 /* Meus arquivos: cada pessoa cria e envia arquivos do Google (Docs, Planilhas, Apresentações) para a própria pasta
@@ -107,8 +107,8 @@ const tam = b => { b = +b; if(!b) return "—"; return b < 1024 * 1024 ? Math.ma
 
 function telaConfig(e){
   let h = '<div class="ar-top"><div><h1>Meus arquivos</h1><p>Documentos, planilhas e apresentações no drive compartilhado da Wainer.</p></div></div>';
-  if(e.falta === "chave") h += '<div class="ar-conf"><b>Ainda falta ligar o Google ao portal.</b><p style="margin:0">A conta de serviço do Google da Wainer precisa estar salva no Supabase (segredo <code>GOOGLE_SA_KEY</code>) e liberada no Google Workspace com o escopo <code>https://www.googleapis.com/auth/drive</code>. Fale com quem cuida do portal.</p></div>';
-  else if(e.podeConfig) h += '<div class="ar-conf"><b>Escolha o drive compartilhado</b><ol><li>No Google Drive, crie (ou abra) o drive compartilhado que vai guardar os arquivos das pessoas. Você precisa ser <b>Administrador</b> dele.</li><li>Copie o endereço da página do drive e cole aqui.</li></ol><input id="ar-drive" placeholder="https://drive.google.com/drive/folders/…"><div><button class="btn primary" type="button" id="ar-ligar">Ligar ao portal</button></div><div id="ar-msg" class="ar-msg"></div><p class="hint" style="margin:0">O portal cria uma pasta por setor (com <b>Comum do setor</b> e <b>Pessoas</b>) e uma pasta para cada pessoa no primeiro acesso. As pessoas não entram como membros do drive: cada uma recebe acesso só às pastas dela.</p></div>';
+  if(e.falta === "chave") h += '<div class="ar-conf"><b>Ainda falta ligar o Google ao CORA Wainer.</b><p style="margin:0">A conta de serviço do Google da Wainer precisa estar salva no Supabase (segredo <code>GOOGLE_SA_KEY</code>) e liberada no Google Workspace com o escopo <code>https://www.googleapis.com/auth/drive</code>. Fale com quem cuida do CORA Wainer.</p></div>';
+  else if(e.podeConfig) h += '<div class="ar-conf"><b>Escolha o drive compartilhado</b><ol><li>No Google Drive, crie (ou abra) o drive compartilhado que vai guardar os arquivos das pessoas. Você precisa ser <b>Administrador</b> dele.</li><li>Copie o endereço da página do drive e cole aqui.</li></ol><input id="ar-drive" placeholder="https://drive.google.com/drive/folders/…"><div><button class="btn primary" type="button" id="ar-ligar">Ligar ao CORA Wainer</button></div><div id="ar-msg" class="ar-msg"></div><p class="hint" style="margin:0">O CORA Wainer cria uma pasta por setor (com <b>Comum do setor</b> e <b>Pessoas</b>) e uma pasta para cada pessoa no primeiro acesso. As pessoas não entram como membros do drive: cada uma recebe acesso só às pastas dela.</p></div>';
   else h += '<div class="empty">Os arquivos ainda não foram ligados a um drive compartilhado. Quem cuida das Configurações gerais faz isso uma vez.</div>';
   $("main").innerHTML = h;
 }
