@@ -355,35 +355,48 @@ async function enviarFoto(file, pasta){
    - pagina: id da página atual (fica destacada); sub: itens da página [{nome, href, atual}] mostrados embaixo dela
    - admin: modo Configurações gerais */
 let SHELL = null;
+/* setores em sanfona: o setor da tela atual vem aberto; os outros abrem ali mesmo, sem carregar outra página.
+   Quais ficaram abertos é guardado neste aparelho (portal_menu_abertos). */
+const ACC_K = "portal_menu_abertos";
+function accAbertos(){ try{ return JSON.parse(localStorage.getItem(ACC_K) || "[]") || []; }catch(_){ return []; } }
+document.addEventListener("toggle", e => {
+  const d = e.target; if(!(d && d.matches && d.matches("details.pt-acc")) || d.classList.contains("atual")) return;
+  let l = accAbertos().filter(x => x !== d.dataset.acc); if(d.open) l.push(d.dataset.acc);
+  try{ localStorage.setItem(ACC_K, JSON.stringify(l)); }catch(_){}
+}, true);
+const ACC_SETA = '<svg class="acc-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function setorAccHtml(s, o, perms, base, subHtml){
+  const atual = s.id === o.setor, pags = paginasVisiveis(perms, s);
+  let gp = null;
+  const itens = pags.map(p => { const at = atual && p.id === o.pagina; let t = ''; if(p.grupo && p.grupo !== gp && pags.some(x => x.grupo && x.grupo !== p.grupo)){ gp = p.grupo; t = '<div class="nav-t pag-t">' + esc(p.grupo) + '</div>'; } return t + '<a href="' + (p.externo ? esc(p.href) + '" target="_blank" rel="noopener' : base + p.href) + '"' + (at ? ' aria-current="page"' : '') + '>' + icon(p.icon || "chart") + esc(p.nome) + '</a>' + (at && subHtml ? subHtml() : ''); }).join("") || '<span class="vazio" style="padding:8px 10px;color:rgba(255,255,255,.6)">Ainda não há páginas neste setor.</span>';
+  const ferr = '<div class="ferr-nav" data-ferr-setor="' + esc(s.id) + '" data-ferr-base="' + esc(base) + '" data-ferr-edita="' + (["*", s.id, "config"].some(k => perms.includes(k)) ? 1 : 0) + '"></div>';
+  const aberto = atual || accAbertos().includes(s.id);
+  return '<details class="pt-acc' + (atual ? ' atual' : '') + '" data-acc="' + esc(s.id) + '"' + (aberto ? ' open' : '') + '><summary' + (atual ? ' class="setor-t"' : '') + '>' + icon(s.id) + '<span class="acc-n">' + esc(s.nome) + '</span>' + ACC_SETA + '</summary><div class="acc-c">'
+    + visaoSeletorHtml(perms, s, base) + itens + ferr
+    + '<a class="acc-geral" href="' + base + '#' + esc(s.id) + '">' + icon("grid") + 'Página do setor</a></div></details>';
+}
+/* todos os setores que a pessoa vê, em sanfona (o menu do Financeiro também usa: sem = setor que já tem menu próprio) */
+function setoresAccHtml(o){
+  o = o || {}; const base = o.base || "", perms = (o.eu && o.eu.ativo && o.eu.permissoes) || o.perms || [];
+  setTimeout(ferrPintarNav, 0);
+  return setoresVisiveis(perms).filter(s => s.id !== o.sem).map(s => setorAccHtml(s, o, perms, base, o.subHtml)).join("");
+}
 function navSetorHtml(o){
   const base = o.base || "", perms = (o.eu && o.eu.ativo && o.eu.permissoes) || [];
   const subHtml = it => { if(!(o.sub && o.sub.length)) return ''; let g = null; return '<div class="sub">' + o.sub.map(x => { let t = ''; if(x.grupo && x.grupo !== g){ g = x.grupo; t = '<div class="sub-t">' + esc(g) + '</div>'; } return t + '<a href="' + esc(x.href) + '"' + (x.atual ? ' aria-current="page"' : '') + '>' + (x.svg || (x.ic ? icon(x.ic) : '')) + esc(x.nome) + '</a>'; }).join("") + '</div>'; };
   // Início, Minha área e Meus arquivos ficam sempre no topo do menu, em qualquer tela
   const ativo = !!(o.eu && o.eu.ativo);
-  const fixos = '<a href="' + (base || "./") + '"' + (o.inicioAtual ? ' aria-current="page"' : '') + '>' + icon("home") + 'Início</a>'
-    + (ativo ? '<a href="' + base + 'minha/" data-pt-minha-nav' + (o.setor === "minha" ? ' aria-current="page"' : '') + '>' + icon("user") + 'Minha área</a><a href="' + base + 'arquivos/" data-pt-arq-nav' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>' : '');
-  let h = fixos + '<a class="voltar" href="' + (o.voltarHref || base || "./") + '">' + icon("grid") + 'Todos os setores</a>';
-  if(o.admin){
-    h += '<div class="setor-t">' + icon("config") + 'Administração</div><a href="' + base + 'config/" aria-current="page">' + icon("config") + esc(CONFIG_PERM.nome) + '</a>' + subHtml();
-    return h;
-  }
-  if(o.setor === "minha"){ // Minha área: só da própria pessoa
+  let minhaSub = '';
+  if(o.setor === "minha"){ // Minha área: itens da própria pessoa, logo abaixo do link
     const mi = o.minha || {}, item = (k, ic, nome) => '<a href="' + base + 'minha/#' + k + '"' + (o.pagina === "minha." + k ? ' aria-current="page"' : '') + '>' + icon(ic) + esc(nome) + '</a>';
-    return h + '<div class="setor-t">' + icon("user") + 'Minha área</div>' + item("tarefas", "check", "Minhas tarefas")
-      + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.equipe ? item("equipe", "users", "Minha equipe") : '');
+    minhaSub = '<div class="sub">' + item("tarefas", "check", "Minhas tarefas") + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.equipe ? item("equipe", "users", "Minha equipe") : '') + '</div>';
   }
-  const s = SETORES.find(x => x.id === o.setor);
-  if(!s){ // sem setor: lista os setores
-    h = fixos + '<div class="nav-t">Setores</div>';
-    return h + setoresVisiveis(perms).map(x => '<a href="' + base + '#' + x.id + '">' + icon(x.id) + esc(x.nome) + '</a>').join("");
-  }
-  h += '<div class="setor-t">' + icon(s.id) + esc(s.nome) + '</div>' + visaoSeletorHtml(perms, s, base);
-  const pags = paginasVisiveis(perms, s);
-  let gp = null;
-  h += pags.map(p => { const at = p.id === o.pagina; let t = ''; if(p.grupo && p.grupo !== gp && pags.some(x => x.grupo && x.grupo !== p.grupo)){ gp = p.grupo; t = '<div class="nav-t pag-t">' + esc(p.grupo) + '</div>'; } return t + '<a href="' + base + p.href + '"' + (at ? ' aria-current="page"' : '') + '>' + icon(p.icon || "chart") + esc(p.nome) + '</a>' + (at ? subHtml() : ''); }).join("") || '<span class="vazio" style="padding:8px 10px;color:rgba(255,255,255,.6)">Ainda não há páginas neste setor.</span>';
-  // ferramentas do setor (links de fora), preenchidas depois de ler portal_ferramentas
-  h += '<div class="ferr-nav" data-ferr-setor="' + esc(s.id) + '" data-ferr-base="' + esc(base) + '" data-ferr-edita="' + (["*", s.id, "config"].some(k => perms.includes(k)) ? 1 : 0) + '"></div>';
-  setTimeout(ferrPintarNav, 0);
+  const fixos = '<a href="' + (base || "./") + '"' + (o.inicioAtual ? ' aria-current="page"' : '') + '>' + icon("home") + 'Início</a>'
+    + (ativo ? '<a href="' + base + 'minha/" data-pt-minha-nav' + (o.setor === "minha" ? ' aria-current="page"' : '') + '>' + icon("user") + 'Minha área</a>' + minhaSub + '<a href="' + base + 'arquivos/" data-pt-arq-nav' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>' : '');
+  const lista = setoresAccHtml(Object.assign({}, o, {subHtml}));
+  let h = fixos + (lista ? '<div class="nav-t">Setores</div>' + lista : '');
+  if(o.admin) h += '<div class="nav-t">Administração</div><a href="' + base + 'config/" aria-current="page">' + icon("config") + esc(CONFIG_PERM.nome) + '</a>' + subHtml();
+  else if(o.comAdmin && tem(perms, "config")) h += '<div class="nav-t">Administração</div><a href="' + base + 'config/">' + icon("config") + esc(CONFIG_PERM.nome) + '</a>';
   return h;
 }
 /* ---------- ferramentas de cada setor (portal_ferramentas) ---------- */
@@ -755,7 +768,7 @@ else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, sub
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
 (function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612171130"); s.defer = true; document.head.appendChild(s); })();
 
-window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
+window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, setoresAccHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();
 
 /* tour guiado (manual de primeiro acesso): carregado em todas as páginas que usam o portal.js */

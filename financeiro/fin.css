@@ -119,3 +119,18 @@ html[data-painel="receber"] label.btn:has(#i-file), html[data-painel="receber"] 
 html[data-painel] .band .eyebrow{display:flex}
 html[data-painel] .band h1{font-size:clamp(24px,3vw,32px)!important;line-height:1.15}
 .rail.psb .psb-pe .pt-instalar{color:#9ed86b}
+/* outros setores em sanfona (mesmo visual do menu do CORA Wainer) */
+.rail.psb .psb-outros{display:flex;flex-direction:column;margin-top:8px}
+.rail.psb .psb-outros .nav-t{font-family:var(--display);font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.55);margin:12px 10px 4px}
+.rail.psb details.pt-acc > summary{list-style:none;display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:11px;color:rgba(255,255,255,.86);font-weight:600;font-size:14.5px;cursor:pointer;user-select:none}
+.rail.psb details.pt-acc > summary::-webkit-details-marker{display:none}
+.rail.psb details.pt-acc > summary:hover{background:rgba(255,255,255,.09);color:#fff}
+.rail.psb details.pt-acc > summary .acc-n{flex:1;min-width:0}
+.rail.psb details.pt-acc > summary .acc-seta{width:15px;height:15px;opacity:.6;transition:transform .15s}
+.rail.psb details.pt-acc[open] > summary .acc-seta{transform:rotate(90deg)}
+.rail.psb details.pt-acc > .acc-c{margin:2px 0 8px 19px;padding-left:8px;border-left:1px solid rgba(255,255,255,.15)}
+.rail.psb details.pt-acc .acc-c a{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:11px;color:rgba(255,255,255,.86);text-decoration:none;font-weight:600;font-size:14px}
+.rail.psb details.pt-acc .acc-c a:hover{background:rgba(255,255,255,.09);color:#fff}
+.rail.psb details.pt-acc .acc-c a.acc-geral{font-size:12.5px;opacity:.75;padding:6px 10px}
+.rail.psb details.pt-acc .acc-c .pag-t{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);margin:12px 10px 2px}
+.rail.psb details.pt-acc .visao-sel{display:none}

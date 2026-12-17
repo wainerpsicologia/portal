@@ -129,7 +129,7 @@ function passos(id){
   const l = [
     {pag: "#" + id, t: S.nome, d: S.desc + " Vamos ver onde fica cada coisa."},
     {pag: "#" + id, sel: "#home-main .atalhos", t: "Telas do setor", d: "Cada cartão abre uma tela do setor. As mesmas telas ficam no menu."},
-    {pag: "#" + id, sel: "#nav", menu: 1, t: "Menu do setor", d: "Dentro de um setor, o menu mostra só as telas dele. **Todos os setores** volta para o início."},
+    {pag: "#" + id, sel: "#nav", menu: 1, t: "Menu do setor", d: "O setor em que você está fica aberto no menu. Os outros setores abrem ali mesmo: clique no nome para ver as telas, sem sair desta página."},
     S.visoes ? {pag: "#" + id, sel: ".setor-visao", opc: 1, t: "Visões", d: "Este setor tem visões diferentes. Troque aqui; o CORA Wainer lembra neste aparelho."} : null,
     {pag: "#" + id, sel: "#ferr-sec", opc: 1, t: "Ferramentas do setor", d: "Links para os sistemas de fora que o setor usa. Também aparecem no menu."}
   ].filter(Boolean);
@@ -451,7 +451,7 @@ async function iniciarTela(){
   if(raiz){ iniciar(comTour.includes(h) ? h : "portal"); return; }
   if(/\/ajuda\/$/.test(location.pathname) && comTour.includes(h)){ iniciar(h); return; }
   // a tela aberta é uma das telas principais de algum setor: começa no passo dela
-  const setorShell = (document.querySelector("#shell-nav .setor-t, .psb-topo .setor-t") || {}).textContent || "";
+  const setorShell = (document.querySelector("#shell-nav .pt-acc.atual > summary, #nav .pt-acc.atual > summary, .psb-topo .setor-t") || {}).textContent || "";
   const ordem = comTour.slice().sort((a, b) => (setorShell.includes(nomeDe(b)) ? 1 : 0) - (setorShell.includes(nomeDe(a)) ? 1 : 0));
   // prefere a tela cujo endereço bate também no # (ex.: integracoes/#projetos, e não integracoes/)
   const hashDe = pag => alvoUrl(pag).hash.replace(/^#\/?/, "").split("/")[0], hAqui = location.hash.replace(/^#\/?/, "").split("/")[0];

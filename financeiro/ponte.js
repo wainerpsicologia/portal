@@ -281,7 +281,7 @@ function montarMenu(){
     const topo = document.createElement('div'); topo.className = 'psb-topo';
     topo.innerHTML = '<a class="marca" href="../../"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>CORA</b></span></a>'
       + '<a class="me" href="../../" title="Ir para o meu início">' + P.avatar(eu || {}, 42) + '<span class="t"><b>' + P.esc((eu && (eu.nome || eu.email)) || 'Meu início') + '</b><small>' + P.esc([eu && eu.cargo, P.nomeSetor(eu && eu.setor)].filter(Boolean).join(' · ') || (eu && eu.email) || '') + '</small></span></a>'
-      + '<a class="voltar" href="../../">' + P.icon('home') + 'Todos os setores</a>'
+      + '<a class="voltar" href="../../">' + P.icon('home') + 'Início</a>'
       + '<div class="setor-t">' + P.icon('financeiro') + 'Financeiro</div>';
     const lista = document.createElement('div'); lista.className = 'psb-pags';
     pags.forEach(p => {
@@ -292,7 +292,11 @@ function montarMenu(){
     if(!lista.querySelector('.psb-sub')){ const sub = document.createElement('div'); sub.className = 'psb-sub'; lista.appendChild(sub); sub.appendChild(nav); }
     const pe = document.createElement('div'); pe.className = 'psb-pe';
     pe.innerHTML = P.instalarBotao() + (P.tem(perms, 'config') ? '<a href="../../config/">' + P.icon('config') + 'Configurações gerais</a>' : '') + '<button type="button" id="psb-sair">' + P.icon('out') + 'Sair</button>';
-    rail.prepend(topo); topo.after(lista); rail.appendChild(pe);
+    // os outros setores em sanfona, para trocar de setor sem passar pelo início
+    const outros = document.createElement('nav'); outros.className = 'nav psb-outros';
+    const ac = P.setoresAccHtml({base: '../../', perms, sem: 'financeiro'});
+    if(ac) outros.innerHTML = '<div class="nav-t">Outros setores</div>' + ac;
+    rail.prepend(topo); topo.after(lista); if(ac) lista.after(outros); rail.appendChild(pe);
     document.getElementById('psb-sair').onclick = async () => { await sb.auth.signOut(); location.href = '../../'; };
     document.documentElement.classList.remove('railopen');
     const pb = document.querySelector('.band .portalbtn'); if(pb){ pb.href = '../../'; pb.removeAttribute('target'); }
