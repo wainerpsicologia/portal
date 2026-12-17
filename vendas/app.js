@@ -772,13 +772,16 @@ function fichaVenda(id, obj){
 /* ---------- roteamento ---------- */
 const TELAS = {pipedrive: () => telaPipedrive(), supervisor: () => telaSupervisor(), minhas: () => telaMinhas(), comissao: () => telaComissao(), conferir: () => telaLista(true), painel: () => "", resumo: telaResumo, semana: telaSemana, origem: telaOrigem, performance: telaPerformance, evolucao: telaEvolucao, lista: telaLista, metas: telaMetas, automacoes: telaAutomacoes};
 let atual = null;
+/* cada aba das vendas pertence a uma página do menu; a pessoa vê a aba se tiver a página (ou só aquela aba) */
+const paginaDaAba = id => ({pipedrive: "comercial.pipedrive", metas: "comercial.metas", comissao: "comercial.comissao", supervisor: "comercial.supervisor", minhas: "comercial.consultoras", conferir: "comercial.conferencia", painel: "comercial.painel"})[id] || P.paginaDoSub("vendas/#" + id) || "comercial.vendas";
+const abaLiberada = id => !!EU && P.temAba(EU.permissoes, paginaDaAba(id), id);
 async function render(recarregar){
   let id = location.hash.replace("#", "") || "painel"; if(!TELAS[id]) id = "painel";
   if(id !== atual){ st.q = ""; st.f = {}; st.so = id === "conferir" ? "pendentes" : ""; }
   atual = id;
   // no Comercial, as telas ficam em duas páginas do menu: Painel de vendas e Vendas do mês (submenus no catálogo do portal.js)
-  if(GESTAO.includes(id) && !PODE_GESTAO){ history.replaceState(null, "", "#resumo"); id = "resumo"; }
-  const pgId = id === "pipedrive" ? "comercial.pipedrive" : id === "metas" ? "comercial.metas" : id === "comissao" ? "comercial.comissao" : id === "supervisor" ? "comercial.supervisor" : id === "minhas" ? "comercial.consultoras" : id === "conferir" ? "comercial.conferencia" : id === "painel" ? "comercial.painel" : (P.paginaDoSub("vendas/#" + id) || "comercial.vendas"), pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
+  if(DIR ? (GESTAO.includes(id) && !PODE_GESTAO) : !abaLiberada(id)){ const ok = DIR ? "resumo" : (MENU.find(([k]) => abaLiberada(k)) || ["resumo"])[0]; history.replaceState(null, "", "#" + ok); id = ok; }
+  const pgId = paginaDaAba(id), pg = P.paginaPorId(pgId) || {nome: "Vendas do mês"};
   const nav = DIR ? {base: "../", eu: EU, setor: "diretoria", pagina: "diretoria.vendas", sub: MENU.filter(([k]) => PODE_GESTAO || !GESTAO.includes(k)).map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === id}))}
     : {base: "../", eu: EU, setor: "comercial", pagina: pgId, sub: P.subsDe(pgId, "../", "vendas/#" + id).map(x => Object.assign(x, {href: x.href.replace(/^\.\.\/vendas\/(?=#)/, "")}))};
   if(!shellFeito){ P.shell(nav); shellFeito = true; } else P.shellAtualizar(nav);
@@ -853,13 +856,13 @@ window.addEventListener("hashchange", () => render());
   const {data:{session}} = await sb.auth.getSession();
   if(!session){ location.replace("../?volta=" + encodeURIComponent("vendas/" + location.hash)); return; }
   try{ EU = await P.eu(); }catch(_){}
-  if(!EU || !P.tem(EU.permissoes, "comercial.vendas")){
+  if(!EU || !(DIR ? P.tem(EU.permissoes, "comercial.vendas") : MENU.some(([k]) => abaLiberada(k)))){
     P.shell({base: "../", eu: EU, setor: DIR ? "diretoria" : "comercial", pagina: DIR ? "diretoria.vendas" : "comercial.painel"});
     $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui as Vendas do mês. Peça a liberação a um supervisor em Configurações gerais.</p>'; return;
   }
   PODE_CONF = P.tem(EU.permissoes, "comercial.vendas_conferir");
   PODE_METAS = P.tem(EU.permissoes, "comercial.vendas_metas");
-  PODE_GESTAO = P.tem(EU.permissoes, "comercial.leads");
+  PODE_GESTAO = P.tem(EU.permissoes, "comercial.leads") || ["comercial.supervisor", "comercial.pipedrive", "comercial.metas", "comercial.comissao", "comercial.desempenho", "comercial.conferencia", "comercial.bot_config"].some(x => P.temAlgo(EU.permissoes, x));
   const {data} = await sb.from("vendas_sync").select("mes,planilha_nome,linhas,lido_em,erro").order("mes", {ascending: false});
   SYNC = data || [];
   let salvo = null; try{ salvo = sessionStorage.getItem("vendas_mes"); }catch(_){}

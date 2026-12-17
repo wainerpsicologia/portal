@@ -142,6 +142,19 @@ label.chk{display:flex !important;flex-direction:row !important;align-items:cent
 label.chk input{width:18px;height:18px;margin:0;flex:none}
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
 .prow{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tree details.tr-set{border:1px solid var(--line);border-radius:12px;padding:0}
+.tree details.tr-set > summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;font-size:14.5px}
+.tree label.tr-sn{margin:8px 0 2px}
+.tree details.tr-set > summary::-webkit-details-marker{display:none}
+.tree details.tr-set > summary::after{content:"›";margin-left:4px;font-size:18px;color:var(--muted);transition:transform .15s}
+.tree details.tr-set[open] > summary::after{transform:rotate(90deg)}
+.tree details.tr-set > summary small{margin-left:auto;color:var(--muted);font-weight:600;font-size:12px}
+.tree .tr-corpo{display:flex;flex-direction:column;gap:5px;padding:4px 12px 12px 14px;border-top:1px solid var(--line)}
+.tree .tr-g{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+.tree label.tr-pg{margin-left:4px}
+.tree label.tr-aba{margin-left:30px;font-weight:500;font-size:13.5px}
+.tree label.tr-fn{margin-left:30px;font-weight:500;font-size:13.5px;color:var(--muted)}
+.tree-dica{margin:2px 0 6px;color:var(--muted);font-size:13px;line-height:1.45}
 .tree-h{font-weight:800;font-size:13px;letter-spacing:.02em;color:var(--muted);margin:2px 0 6px}
 </style>
 <link rel="stylesheet" href="../cores.css?v=202612171130">
@@ -159,9 +172,9 @@ label.chk input{width:18px;height:18px;margin:0;flex:none}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612172320"></script>
+<script src="../portal.js?v=202612172330"></script>
 <script src="emails.js?v=202612171205"></script>
-<script src="docs.js?v=202612172200"></script>
+<script src="docs.js?v=202612171745"></script>
 <script>
 (function(){
 "use strict";
@@ -175,17 +188,32 @@ function slug(t){ return String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLo
 function senhaAleatoria(){ const c = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"; const a = new Uint32Array(12); crypto.getRandomValues(a); return Array.from(a, n => c[n % c.length]).join("") + "!"; }
 
 /* ---------- árvore de permissões ---------- */
+const ARV_ABERTOS = {};
 function arvore(nome, sel){
   sel = new Set(sel || []);
-  const all = sel.has("*");
-  const box = (key, label, cls, dis, chk) => '<label class="'+(cls||"")+(dis?" dis":"")+'"><input type="checkbox" name="'+nome+'" value="'+key+'"'+(chk?" checked":"")+(dis?" disabled":"")+'> '+esc(label)+'</label>';
+  const all = sel.has("*"), conhecidas = new Set(["*", "config", P.ARQ_PERM.id, "relatorios", P.BASE_PERM.id]);
+  const box = (key, label, cls, dis, chk, dica) => { conhecidas.add(key); return '<label class="'+(cls||"")+(dis?" dis":"")+'"'+(dica?' title="'+esc(dica)+'"':'')+'><input type="checkbox" name="'+nome+'" value="'+esc(key)+'"'+(chk?" checked":"")+(dis?" disabled":"")+'> <span>'+esc(label)+'</span></label>'; };
   let h = '<div class="tree" data-tree="'+nome+'">';
   h += box("*", "Acesso total (tudo, inclusive configurações)", "", false, all);
-  h += '<hr>';
-  P.SETORES.forEach(s => {
-    const sOn = all || sel.has(s.id);
-    h += box(s.id, s.nome + " — setor inteiro", "", all, sOn);
-    s.paginas.filter(p => !p.perm && !p.ajuda && !p.geral).forEach(p => { h += box(p.id, p.nome, "sub", all || sel.has(s.id), sOn || sel.has(p.id)); });
+  h += '<p class="tree-dica">Marque o setor inteiro, ou abra o setor e marque só as telas, as abas de cada tela e as funções que a pessoa pode usar. Quem tem a tela vê todas as abas dela.</p>';
+  P.SETORES.forEach(S => {
+    const sOn = all || sel.has(S.id);
+    const doSetor = [...sel].filter(k => k === S.id || k.startsWith(S.id + ".")).length;
+    const aberto = ARV_ABERTOS[nome + "|" + S.id] !== undefined ? ARV_ABERTOS[nome + "|" + S.id] : false;
+    h += '<details class="tr-set" data-set="'+esc(S.id)+'"'+(aberto?' open':'')+'><summary><b>' + esc(S.nome) + '</b><small>' + (sOn ? "setor inteiro" : doSetor ? doSetor + " marcada(s)" : "nada marcado") + '</small></summary><div class="tr-corpo">' + box(S.id, "Setor inteiro (todas as telas, abas e funções)", "tr-sn", all, sOn);
+    const pags = S.paginas.filter(p => !p.oculta && !p.ajuda && !p.geral).concat(S.paginas.filter(p => !p.oculta && (p.ajuda || p.geral)));
+    let g = null;
+    pags.forEach(p => {
+      const grp = p.ajuda ? "Junto com qualquer tela do setor" : p.geral ? "Pesquisar e exportar" : (p.grupo || (p.visao && S.visoes ? "Visão " + ((S.visoes.find(v => v[0] === p.visao) || [, p.visao])[1]) : ""));
+      if(grp && grp !== g){ g = grp; h += '<div class="tr-g">' + esc(grp) + '</div>'; }
+      const pOn = sOn || sel.has(p.id);
+      h += box(p.id, p.nome, "tr-pg", all || sOn, pOn, p.desc);
+      P.abasDe(p).forEach(([k, n]) => { const key = p.id + "#" + k; h += box(key, n, "tr-aba", all || sOn || sel.has(p.id), pOn || sel.has(key)); });
+      S.paginas.filter(f => f.oculta && f.de === p.id).forEach(f => { h += box(f.id, "Função: " + f.nome, "tr-fn", all || sOn, sOn || sel.has(f.id), f.desc); });
+    });
+    const soltas = S.paginas.filter(f => f.oculta && !f.de);
+    if(soltas.length){ h += '<div class="tr-g">Funções do setor</div>'; soltas.forEach(f => { h += box(f.id, f.nome, "tr-pg", all || sOn, sOn || sel.has(f.id), f.desc); }); }
+    h += '</div></details>';
   });
   h += '<hr>' + box("config", P.CONFIG_PERM.nome + " (usuários e permissões)", "", all, all || sel.has("config"));
   h += box(P.ARQ_PERM.id, P.ARQ_PERM.nome + " (supervisor)", "", all, all || sel.has(P.ARQ_PERM.id));
@@ -194,17 +222,21 @@ function arvore(nome, sel){
   h += box("relatorios", "Todas as bases, inclusive a base completa", "", all, relAll);
   (st.relFontes || []).forEach(f => { h += box("relatorios." + f.id, f.nome + " · " + (f.setor ? P.nomeSetor(f.setor) : ""), "sub", relAll, relAll || sel.has("relatorios." + f.id)); });
   h += box(P.BASE_PERM.id, P.BASE_PERM.nome + " (todas as bases numa planilha: dados pessoais e financeiros de todos)", "sub", relAll, relAll || sel.has(P.BASE_PERM.id));
+  // permissões marcadas que não estão mais no catálogo: ficam visíveis para não sumirem ao salvar
+  const outras = [...sel].filter(k => !conhecidas.has(k));
+  if(outras.length) h += '<hr><div class="tree-h">Outras permissões deste cadastro</div>' + outras.map(k => box(k, k, "", all, true)).join("");
   return h + '</div>';
 }
 function lerArvore(root, nome){
   const t = root.querySelector('[data-tree="'+nome+'"]');
   const on = [...t.querySelectorAll('input:checked:not(:disabled)')].map(i => i.value);
   if(on.includes("*")) return ["*"];
-  return on.filter(k => !(k.includes(".") && on.includes(k.split(".")[0])));
+  return on.filter(k => !(k.includes(".") && on.includes(k.split(".")[0])) && !(k.includes("#") && on.includes(k.split("#")[0])));
 }
 document.addEventListener("change", e => {
   const i = e.target; if(!i.matches('.tree input')) return;
   const t = i.closest(".tree"), nome = t.dataset.tree;
+  t.querySelectorAll("details.tr-set").forEach(d => { ARV_ABERTOS[nome + "|" + d.dataset.set] = d.open; });
   const sel = new Set([...t.querySelectorAll('input:checked:not(:disabled)')].map(x => x.value));
   if(!i.checked) sel.delete(i.value);
   t.outerHTML = arvore(nome, [...sel]);

@@ -26,9 +26,13 @@ const pronto = (async () => {
   window.__podeDist = P.tem(perms, 'comercial.leads_alterar') || P.tem(perms, 'marketing.distribuicao');
   // Comercial › bot: a gestão (comercial.leads) vê tudo; o Marketing vê só Leads (painel do dia, leads recebidos, campanhas) e Consultoras no bot
   const gestaoCom = P.tem(perms, 'comercial.leads'), leadsCom = P.tem(perms, 'comercial.bot_leads'), equipeCom = P.tem(perms, 'comercial.equipe_bot');
-  window.__podeVer = window.__modulo === 'comercial' ? (gestaoCom || leadsCom || equipeCom) : P.tem(perms, 'marketing.painel');
-  window.__comPermitidas = window.__modulo !== 'comercial' || gestaoCom ? null
-    : [].concat(leadsCom ? ['distribuicao/acomp', 'distribuicao/decisoes', 'distribuicao/excl'] : [], equipeCom ? ['distribuicao/equipe', 'distribuicao/quem'] : []);
+  // cada página do menu (e cada aba dela) tem permissão própria: lista das abas liberadas neste módulo (null = todas)
+  const setorMod = window.__modulo === 'comercial' ? 'comercial' : 'marketing';
+  const pags = ((P.SETORES.find(x => x.id === setorMod) || {}).paginas || []).filter(p => !p.oculta && (setorMod === 'marketing' ? p.mktGrupo : (p.subs || []).some(x => /^marketing\//.test(x[1]))));
+  const abasMod = p => setorMod === 'marketing' ? P.abasDe(p) : (p.subs || []).filter(x => /^marketing\//.test(x[1])).map(x => [P.chaveAba(x[1]), x[0]]);
+  const todas = pags.every(p => P.temPagina(perms, p)) || (setorMod === 'comercial' && gestaoCom);
+  window.__podeVer = pags.some(p => P.temAlgo(perms, p)) || (setorMod === 'comercial' && (gestaoCom || leadsCom || equipeCom));
+  window.__comPermitidas = todas ? null : [].concat(...pags.map(p => abasMod(p).filter(([k]) => P.temAba(perms, p, k)).map(([k]) => k)));
   // estrutura comum do CORA Wainer: menu lateral (setor › páginas › submenu do painel), barra do topo e rodapé do menu
   const com = window.__modulo === 'comercial';
   const montar = () => {

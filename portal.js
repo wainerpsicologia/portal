@@ -74,9 +74,9 @@ const icon = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 /* Para adicionar uma página nova: inclua em "paginas" do setor com id "setor.pagina". */
 const SETORES = [
   {id:"comercial", nome:"Comercial", desc:"Leads, funil de vendas e consultoras.", paginas:[
-    {id:"comercial.consultoras", perm:"comercial.paineis", grupo:"Vendas", nome:"Painel das consultoras", href:"vendas/#minhas", icon:"user",
+    {id:"comercial.consultoras", grupo:"Vendas", nome:"Painel das consultoras", href:"vendas/#minhas", icon:"user",
      desc:"Minhas vendas: quanto falta da meta, previsão da comissão, vendas do mês por produto, o que aguarda conferência, pagamento ou contrato, acesso dos alunos, prazo de posse e atualizações dos negócios. Cada consultora vê só o dela."},
-    {id:"comercial.painel", perm:"comercial.paineis", grupo:"Vendas", nome:"Painel de vendas", href:"vendas/#painel", icon:"chart",
+    {id:"comercial.painel", grupo:"Vendas", nome:"Painel de vendas", href:"vendas/#painel", icon:"chart",
      desc:"O painel de vendas do mês, para acompanhar o resultado do dia a dia."},
     {id:"comercial.vendas", grupo:"Vendas", nome:"Vendas do mês", href:"vendas/#resumo", icon:"coins",
      desc:"Acompanhamento da equipe, como na planilha de vendas: resumo do mês, vendas da semana, evolução, origem das vendas e a lista de todas as vendas.",
@@ -84,31 +84,28 @@ const SETORES = [
     {id:"comercial.bot_leads", grupo:"Leads", nome:"Leads", href:"marketing/?modulo=comercial#distribuicao/acomp", icon:"target",
      desc:"Leads que o bot distribuiu: painel do dia, cada lead recebido e para quem foi, e as campanhas exclusivas.",
      subs:[["Painel do dia", "marketing/?modulo=comercial#distribuicao/acomp"], ["Leads recebidos", "marketing/?modulo=comercial#distribuicao/decisoes"], ["Campanhas exclusivas", "marketing/?modulo=comercial#distribuicao/excl"]]},
-    {id:"comercial.supervisor", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Painel do supervisor", href:"vendas/#supervisor", icon:"gauge",
+    {id:"comercial.supervisor", grupo:"Gestão comercial", nome:"Painel do supervisor", href:"vendas/#supervisor", icon:"gauge",
      desc:"Dashboard da gestão do time: previsão da meta, leads do dia e origem, time (status, meta, conversão, posse), distribuição dos leads no mês, pagamentos e contratos em andamento e ações sugeridas."},
-    {id:"comercial.pipedrive", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Pipedrive × planilha", href:"vendas/#pipedrive", icon:"link",
+    {id:"comercial.pipedrive", grupo:"Gestão comercial", nome:"Pipedrive × planilha", href:"vendas/#pipedrive", icon:"link",
      desc:"Conferência da troca da planilha pelo Pipedrive: totais lado a lado, ganhos sem linha na planilha, valores diferentes, ganhos com valor zero e transferências de turma."},
-    {id:"comercial.metas", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Metas do mês", href:"vendas/#metas", icon:"target",
+    {id:"comercial.metas", grupo:"Gestão comercial", nome:"Metas do mês", href:"vendas/#metas", icon:"target",
      desc:"Definição das metas do mês de cada consultora e da equipe, por produto, em valor ou em número de vendas."},
-    {id:"comercial.comissao", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Comissão e aceleradores", href:"vendas/#comissao", icon:"award",
+    {id:"comercial.comissao", grupo:"Gestão comercial", nome:"Comissão e aceleradores", href:"vendas/#comissao", icon:"award",
      desc:"Plano de comissão por faixa de atingimento da meta e aceleradores, com a previsão de comissão de cada consultora no mês."},
-    {id:"comercial.desempenho", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Desempenho das consultoras", href:"vendas/#performance", icon:"gauge",
+    {id:"comercial.desempenho", grupo:"Gestão comercial", nome:"Desempenho das consultoras", href:"vendas/#performance", icon:"gauge",
      desc:"Resultado e meta de cada consultora, leads recebidos por pessoa e conversão.",
      subs:[["Desempenho e metas", "vendas/#performance"], ["Leads e conversão por consultora", "marketing/?modulo=comercial#consultoras"]]},
     {id:"comercial.equipe_bot", grupo:"Gestão comercial", nome:"Consultoras no bot", href:"marketing/?modulo=comercial#distribuicao/equipe", icon:"users",
      desc:"Online e offline das consultoras no bot, folgas e quem atende cada produto.",
      subs:[["Online, offline e folgas", "marketing/?modulo=comercial#distribuicao/equipe"], ["Quem atende o quê", "marketing/?modulo=comercial#distribuicao/quem"]]},
-    {id:"comercial.conferencia", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Conferência das vendas", href:"vendas/#conferir", icon:"check",
+    {id:"comercial.conferencia", grupo:"Gestão comercial", nome:"Conferência das vendas", href:"vendas/#conferir", icon:"check",
      desc:"Marcar e desmarcar a conferência das vendas do mês (vale no CORA Wainer por cima da caixinha da planilha)."},
-    {id:"comercial.bot_config", perm:"comercial.leads", grupo:"Gestão comercial", nome:"Configurações do bot", href:"marketing/?modulo=comercial#distribuicao/regras", icon:"config",
+    {id:"comercial.bot_config", grupo:"Gestão comercial", nome:"Configurações do bot", href:"marketing/?modulo=comercial#distribuicao/regras", icon:"config",
      desc:"Regras da fila, prazo de posse, histórico de alterações e como funciona a distribuição.",
      subs:[["Regras da fila", "marketing/?modulo=comercial#distribuicao/regras"], ["Prazo de posse", "marketing/?modulo=comercial#distribuicao/posse"], ["Histórico de alterações", "marketing/?modulo=comercial#distribuicao/hist"], ["Como funciona", "marketing/?modulo=comercial#distribuicao/doc"]]},
-    {id:"comercial.paineis", nome:"Painel das consultoras e Painel de vendas", oculta:true, desc:"Os dois painéis da equipe comercial no menu (o Marketing vê só Vendas do mês)."},
-    {id:"comercial.vendas_conferir", nome:"Conferir vendas", oculta:true, desc:"Marcar e desmarcar a conferência das vendas no CORA Wainer."},
-    {id:"comercial.vendas_metas", nome:"Cadastrar metas", oculta:true, desc:"Criar e alterar metas, consultores e produtos das Vendas do mês."},
-    {id:"comercial.leads", nome:"Gestão comercial (restrito)", oculta:true,
-     desc:"Dados sensíveis do comercial: desempenho e metas de cada consultora, leads por pessoa, conversão e o bot (fila, regras, campanhas e configurações). Dê só para a supervisão."},
-    {id:"comercial.leads_alterar", nome:"Alterar a distribuição de leads", oculta:true,
+    {id:"comercial.vendas_conferir", de:"comercial.conferencia", nome:"Conferir vendas", oculta:true, desc:"Marcar e desmarcar a conferência das vendas no CORA Wainer."},
+    {id:"comercial.vendas_metas", de:"comercial.metas", nome:"Cadastrar metas", oculta:true, desc:"Criar e alterar metas, consultores e produtos das Vendas do mês."},
+    {id:"comercial.leads_alterar", de:"comercial.bot_config", nome:"Alterar a distribuição de leads", oculta:true,
      desc:"Permite mudar consultoras, pesos, regras, prazos e folgas da distribuição."},
     {id:"comercial.mural", nome:"Publicar avisos do setor no mural", oculta:true, desc:"Supervisor do setor: publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início, só para quem é do setor."},
     {id:"comercial.relatorios_listas", geral:true, nome:"Pesquisar e exportar", href:"relatorios/#comercial", icon:"busca",
@@ -118,40 +115,40 @@ const SETORES = [
   ]},
   {id:"marketing", nome:"Marketing", desc:"Campanhas, redes sociais, RD e anúncios.", paginas:[
     // as seções do Painel de Marketing viram páginas do menu, como nos outros setores; todas usam a permissão marketing.painel
-    {id:"marketing.painel", nome:"Resultados", grupo:"Visão geral", href:"marketing/#visao", icon:"chart", mktGrupo:"Resultados",
+    {id:"marketing.painel", abas:[["visao","Visão geral"],["comercial","Leads para o comercial"],["mktvendas","Vendas do marketing"]], nome:"Resultados", grupo:"Visão geral", href:"marketing/#visao", icon:"chart", mktGrupo:"Resultados",
      desc:"Visão geral, leads para o comercial e vendas do marketing."},
-    {id:"marketing.anuncios", perm:"marketing.painel", nome:"Anúncios", grupo:"Canais", href:"marketing/#meta", icon:"marketing", mktGrupo:"Anúncios",
+    {id:"marketing.anuncios", abas:[["meta","Meta Ads"],["saldo","Saldo e alertas"],["google","Google Ads"],["funil","Funil pago"]], nome:"Anúncios", grupo:"Canais", href:"marketing/#meta", icon:"marketing", mktGrupo:"Anúncios",
      desc:"Meta Ads, saldo e alertas, Google Ads e funil pago."},
-    {id:"marketing.redes", perm:"marketing.painel", nome:"Redes e sites", grupo:"Canais", href:"marketing/#instagram", icon:"link", mktGrupo:"Redes e sites",
+    {id:"marketing.redes", abas:[["instagram","Instagram"],["site","Vendas do site"],["sites","Sites"]], nome:"Redes e sites", grupo:"Canais", href:"marketing/#instagram", icon:"link", mktGrupo:"Redes e sites",
      desc:"Instagram, vendas do site e acessos aos sites."},
-    {id:"marketing.mensagens", perm:"marketing.painel", nome:"Mensagens", grupo:"Canais", href:"marketing/#disparos", icon:"chat", mktGrupo:"Mensagens",
+    {id:"marketing.mensagens", abas:[["disparos","Disparos WhatsApp"],["etiquetas","Manual de etiquetas"],["email","E-mail (RD)"]], nome:"Mensagens", grupo:"Canais", href:"marketing/#disparos", icon:"chat", mktGrupo:"Mensagens",
      desc:"Disparos de WhatsApp, manual de etiquetas e e-mail (RD)."},
-    {id:"marketing.operacao", perm:"marketing.painel", nome:"Operação", grupo:"Gestão", href:"marketing/#consultoras", icon:"grid", mktGrupo:"Operação",
+    {id:"marketing.operacao", abas:[["consultoras","Consultoras"],["atendimento","Atendimento por setor"],["inconsistencias","Inconsistências nos dados"],["catalogo","Produtos e turmas"]], nome:"Operação", grupo:"Gestão", href:"marketing/#consultoras", icon:"grid", mktGrupo:"Operação",
      desc:"Consultoras, atendimento por setor, inconsistências nos dados e produtos e turmas."},
-    {id:"marketing.relatorios", perm:"marketing.painel", nome:"Relatórios", grupo:"Gestão", href:"marketing/#mensal", icon:"note", mktGrupo:"Relatórios",
+    {id:"marketing.relatorios", abas:[["mensal","Relatório do mês"],["relatorios","Relatório por período"],["observacoes","Observações e aprendizados"]], nome:"Relatórios", grupo:"Gestão", href:"marketing/#mensal", icon:"note", mktGrupo:"Relatórios",
      desc:"Relatório do mês, relatório por período e observações e aprendizados."},
     {id:"marketing.mural", nome:"Publicar avisos do setor no mural", oculta:true, desc:"Supervisor do setor: publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início, só para quem é do setor."},
     {id:"marketing.manual", ajuda:true, nome:"Manual e dúvidas", grupo:"Ajuda", href:"ajuda/#marketing", icon:"book",
      desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
   ]},
   {id:"educacional", nome:"Educacional", desc:"Turmas, alunos e acompanhamento acadêmico.", paginas:[
-    {id:"educacional.academico", nome:"Painel Acadêmico", grupo:"Visão geral", href:"academico/", icon:"chart",
+    {id:"educacional.academico", abas:[["visao-geral","Visão geral"],["movimentacoes","Movimentações do mês"],["turmas","Turmas"],["relatorios","Relatórios"]], nome:"Painel Acadêmico", grupo:"Visão geral", href:"academico/", icon:"chart",
      desc:"Turmas de pós e formações (o Wainer Play tem área própria): ativos, movimentações do mês, evolução mensal e relatórios."},
-    {id:"educacional.cora", nome:"Turmas e cursos", grupo:"Gestão",  href:"cora/#painel", icon:"grid",
+    {id:"educacional.cora", abas:[["painel","Painel de turmas"],["turmas","Turmas"],["cronogramas","Cronogramas"],["professores","Professores"],["cursos","Cursos"],["catalogo","Catálogo de disciplinas"]], nome:"Turmas e cursos", grupo:"Gestão",  href:"cora/#painel", icon:"grid",
      desc:"Painel de turmas, cursos, catálogo, cronogramas, agenda do time e professores."},
-    {id:"educacional.alunos", nome:"Alunos", grupo:"Gestão", href:"cora/#alunos", icon:"user",
+    {id:"educacional.alunos", abas:[["alunos","Buscar aluno"],["jornada","Níveis da jornada"],["matriculas-mes","Matrículas do mês"],["movimentacoes","Movimentações"],["trancados","Trancados"],["cancelados","Cancelados"]], nome:"Alunos", grupo:"Gestão", href:"cora/#alunos", icon:"user",
      desc:"Busca de alunos com a ficha completa, matrículas do mês, movimentações, trancados e cancelados."},
-    {id:"educacional.pedagogico", nome:"Pedagógico", grupo:"Gestão", href:"cora/#ped-projetos", icon:"stairs",
+    {id:"educacional.pedagogico", abas:[["ped-projetos","Projetos"],["ped-producao","Produção (kanban)"],["ped-gravacoes","Agenda de gravações"]], nome:"Pedagógico", grupo:"Gestão", href:"cora/#ped-projetos", icon:"stairs",
      desc:"Projetos pedagógicos (da orientação ao lançamento), kanban da produção e a agenda de gravações do estúdio, ligada ao Google Agenda."},
-    {id:"educacional.pedagogico_editar", nome:"Editar projetos pedagógicos", oculta:true, desc:"Criar e alterar projetos, marcar etapas da produção e mudar a situação."},
-    {id:"educacional.gravacoes_editar", nome:"Marcar e editar gravações", oculta:true, desc:"Agenda de gravações: marcar, reagendar, confirmar e cancelar gravações (vão para o Google Agenda do estúdio)."},
-    {id:"educacional.calendario", nome:"Calendário", grupo:"Gestão", href:"cora/#calendario", icon:"cal",
+    {id:"educacional.pedagogico_editar", de:"educacional.pedagogico", nome:"Editar projetos pedagógicos", oculta:true, desc:"Criar e alterar projetos, marcar etapas da produção e mudar a situação."},
+    {id:"educacional.gravacoes_editar", de:"educacional.pedagogico", nome:"Marcar e editar gravações", oculta:true, desc:"Agenda de gravações: marcar, reagendar, confirmar e cancelar gravações (vão para o Google Agenda do estúdio)."},
+    {id:"educacional.calendario", abas:[["calendario","Por dia"],["agenda","Mês inteiro"]], nome:"Calendário", grupo:"Gestão", href:"cora/#calendario", icon:"cal",
      desc:"Aulas, lives, avaliações e práticas de todas as turmas por dia, com suporte, plantão, checklist de preparo e conflitos de agenda."},
-    {id:"educacional.acompanhamento", nome:"Engajamento e certificação", grupo:"Gestão", href:"cora/#relacionamento", icon:"chart",
+    {id:"educacional.acompanhamento", abas:[["relacionamento","Quem chamar (Relacionamento)"],["engajamento","Engajamento no Moodle"],["certificacao","Certificação"],["documentacao","Documentação"]], nome:"Engajamento e certificação", grupo:"Gestão", href:"cora/#relacionamento", icon:"chart",
      desc:"Quem o Relacionamento precisa chamar, engajamento no Moodle, quem já pode certificar e documentação das turmas."},
-    {id:"educacional.wainerplay", perm:"educacional.academico", nome:"Wainer Play", grupo:"Gestão", href:"cora/#wp-painel", icon:"activity",
+    {id:"educacional.wainerplay", abas:[["wp-painel","Visão geral"],["wp-saidas","Cancelamentos e trancamentos"],["wp-assinantes","Assinantes"]], nome:"Wainer Play", grupo:"Gestão", href:"cora/#wp-painel", icon:"activity",
      desc:"A assinatura do Wainer Play à parte: assinantes ativos, entradas, cancelamentos e trancamentos por mês, churn, motivos e quem está com o acesso vencendo."},
-    {id:"educacional.secretaria", nome:"Secretaria", grupo:"Gestão", href:"cora/#docs-secretaria", icon:"note",
+    {id:"educacional.secretaria", abas:[["docs-secretaria","Documentos dos alunos"],["emails","E-mails do educacional"],["zapsign","Contratos (ZapSign)"]], nome:"Secretaria", grupo:"Gestão", href:"cora/#docs-secretaria", icon:"note",
      desc:"Documentação dos alunos, e-mails do educacional e documentos legais do ZapSign."},
     {id:"educacional.relatorios_listas", geral:true, nome:"Pesquisar e exportar", grupo:"Gestão", href:"relatorios/#educacional", icon:"busca",
      desc:"Pesquise na base de dados com filtros, escolha as colunas e baixe a lista em planilha. Dá para salvar e compartilhar o relatório."},
@@ -165,19 +162,19 @@ const SETORES = [
     /* visão Psicólogo: a área de cada psicólogo (consultorio.js) */
     {id:"clinica.minha_agenda", nome:"Meu dia", visao:"psicologo", href:"clinica/#minha", icon:"home",
      desc:"Só para os psicólogos da clínica: o dia, os próximos atendimentos, os próprios pacientes, horários e vagas para novos, repasses e a Google Agenda."},
-    {id:"clinica.minha.agenda", perm:"clinica.minha_agenda", nome:"Minha agenda", visao:"psicologo", href:"clinica/#minha/agenda", icon:"cal", desc:"Sessões do dia e da semana, com os compromissos do Google."},
-    {id:"clinica.minha.pacientes", perm:"clinica.minha_agenda", nome:"Meus pacientes", visao:"psicologo", href:"clinica/#minha/pacientes", icon:"users", desc:"Pacientes no seu nome ou que atenderam com você, com os detalhes de cada um."},
-    {id:"clinica.minha.horarios", perm:"clinica.minha_agenda", nome:"Horários e vagas", visao:"psicologo", href:"clinica/#minha/horarios", icon:"clock", desc:"Se aceita novos pacientes, horários de atendimento e horários fechados."},
-    {id:"clinica.minha.repasses", perm:"clinica.minha_agenda", nome:"Meus repasses", visao:"psicologo", href:"clinica/#minha/repasses", icon:"wallet", desc:"O que vai receber: atendido, pago pelo paciente, fechado e recebido."},
-    {id:"clinica.minha.google", perm:"clinica.minha_agenda", nome:"Google Agenda", visao:"psicologo", href:"clinica/#minha/google", icon:"google", desc:"Conectar a Google Agenda e escolher o que aparece no CORA Wainer."},
+    {id:"clinica.minha.agenda", nome:"Minha agenda", visao:"psicologo", href:"clinica/#minha/agenda", icon:"cal", desc:"Sessões do dia e da semana, com os compromissos do Google."},
+    {id:"clinica.minha.pacientes", nome:"Meus pacientes", visao:"psicologo", href:"clinica/#minha/pacientes", icon:"users", desc:"Pacientes no seu nome ou que atenderam com você, com os detalhes de cada um."},
+    {id:"clinica.minha.horarios", nome:"Horários e vagas", visao:"psicologo", href:"clinica/#minha/horarios", icon:"clock", desc:"Se aceita novos pacientes, horários de atendimento e horários fechados."},
+    {id:"clinica.minha.repasses", nome:"Meus repasses", visao:"psicologo", href:"clinica/#minha/repasses", icon:"wallet", desc:"O que vai receber: atendido, pago pelo paciente, fechado e recebido."},
+    {id:"clinica.minha.google", nome:"Google Agenda", visao:"psicologo", href:"clinica/#minha/google", icon:"google", desc:"Conectar a Google Agenda e escolher o que aparece no CORA Wainer."},
     /* visão Equipe: recepção, financeiro e gestão da clínica */
     {id:"clinica.agenda", nome:"Agenda da clínica", visao:"equipe", grupo:"Agenda", href:"clinica/#agenda", icon:"cal",
      desc:"Agenda por dia e semana de todos os profissionais: marcar, remarcar, confirmar e registrar o que aconteceu em cada sessão."},
     {id:"clinica.pacientes", nome:"Pacientes", visao:"equipe", grupo:"Atendimento", href:"clinica/#pacientes", icon:"user",
      desc:"Cadastro dos pacientes, valores por serviço, histórico de sessões e contas em aberto."},
-    {id:"clinica.financeiro", nome:"Financeiro da clínica", visao:"equipe", grupo:"Atendimento", href:"clinica/#painel", icon:"financeiro",
+    {id:"clinica.financeiro", abas:[["painel","Resumo do mês"],["faturamento","Faturamento (nota fiscal)"],["cobrancas","Cobranças"],["recebimentos","Recebimentos"],["repasses","Repasse dos psicólogos"]], nome:"Financeiro da clínica", visao:"equipe", grupo:"Atendimento", href:"clinica/#painel", icon:"financeiro",
      desc:"Resumo do mês, cobranças e recebimentos, faturamento mensal (nota fiscal / Omie) e repasse dos psicólogos."},
-    {id:"clinica.cadastros", nome:"Cadastros e configurações", visao:"equipe", grupo:"Configuração", href:"clinica/#cadastros", icon:"config",
+    {id:"clinica.cadastros", abas:[["cadastros","Profissionais"],["cadastros/disponibilidade","Horários disponíveis"],["cadastros/bloqueios","Bloqueios de agenda"],["cadastros/regras","Regras de repasse"],["cadastros/servicos","Serviços"],["cadastros/salas","Salas"],["cadastros/config","Cobrança e agenda"]], nome:"Cadastros e configurações", visao:"equipe", grupo:"Configuração", href:"clinica/#cadastros", icon:"config",
      desc:"Profissionais, serviços, salas, regras de repasse, disponibilidade, bloqueios e dados da cobrança."},
     {id:"clinica.mural", nome:"Publicar avisos do setor no mural", oculta:true, desc:"Supervisor do setor: publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início, só para quem é do setor."},
     {id:"clinica.relatorios_listas", geral:true, nome:"Pesquisar e exportar", visao:"equipe", href:"relatorios/#clinica", icon:"busca",
@@ -194,11 +191,11 @@ const SETORES = [
      desc:"Todos os títulos em aberto, vencidos e a vencer: CORA (Sophia, Asaas, Pagar.me) e Omie das 4 empresas, por origem e por mês."},
     {id:"financeiro.contratos", nome:"Contratos e títulos", href:"financeiro/contratos/", icon:"note",
      desc:"Todos os contratos dos alunos no Cora, com parcelas, pagamentos e renegociações de cada um, e os títulos sem contrato para ligar ao contrato certo."},
-    {id:"financeiro.contratos_admin", nome:"Ligar títulos a contratos", oculta:true,
+    {id:"financeiro.contratos_admin", de:"financeiro.contratos", nome:"Ligar títulos a contratos", oculta:true,
      desc:"Liga um título que está sem contrato ao contrato certo do mesmo aluno (fica registrado quem ligou e quando)."},
-    {id:"financeiro.caixa_admin", nome:"Administrar o Caixa Wainer", oculta:true,
+    {id:"financeiro.caixa_admin", de:"financeiro.caixa", nome:"Administrar o Caixa Wainer", oculta:true,
      desc:"Dono do Caixa: equipe e módulos de cada pessoa, cópia de segurança e restauração."},
-    {id:"financeiro.receber_admin", nome:"Administrar o Contas a Receber", oculta:true,
+    {id:"financeiro.receber_admin", de:"financeiro.receber", nome:"Administrar o Contas a Receber", oculta:true,
      desc:"Administrador do Contas a Receber em qualquer cadastro: equipe, importações e cópia de segurança."},
     {id:"financeiro.mural", nome:"Publicar avisos do setor no mural", oculta:true, desc:"Supervisor do setor: publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início, só para quem é do setor."},
     {id:"financeiro.relatorios_listas", geral:true, nome:"Pesquisar e exportar", href:"relatorios/#financeiro", icon:"busca",
@@ -213,7 +210,7 @@ const SETORES = [
      desc:"O painel de vendas do Comercial: resultado do mês por consultora, produto e site, metas e evolução."},
     {id:"diretoria.academico", nome:"Painel Acadêmico", href:"academico/?de=diretoria", icon:"educacional",
      desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução e relatórios."},
-    {id:"diretoria.score", perm:"diretoria.painel", nome:"Score e níveis", href:"diretoria/#score", icon:"gauge",
+    {id:"diretoria.score", nome:"Score e níveis", href:"diretoria/#score", icon:"gauge",
      desc:"Manual de como o Score Wainer (0 a 1000) e o nível da jornada (1 a 6) de cada aluno são calculados."},
     {id:"diretoria.mural", nome:"Publicar avisos para a empresa toda", oculta:true, desc:"Publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início para todas as pessoas do CORA Wainer."},
     {id:"diretoria.relatorios_listas", geral:true, nome:"Pesquisar e exportar", href:"relatorios/#diretoria", icon:"busca",
@@ -225,19 +222,19 @@ const SETORES = [
   {id:"dp", nome:"Departamento Pessoal", desc:"Avaliação de desempenho 180°: ciclos, acompanhamento, calibração, 9-Box e PDI. Os dados reais só abrem para o DP e a Diretoria; os outros veem uma demonstração fictícia.", paginas:[
     {id:"dp.avaliacao", grupo:"Avaliação de desempenho", nome:"Painel do ciclo", href:"dp/#painel", icon:"chart",
      desc:"Quem já fez a autoavaliação, quem o líder já avaliou, prazos de cada fase, filtro por líder e lembrete aos pendentes."},
-    {id:"dp.resultado", perm:"dp.avaliacao", grupo:"Avaliação de desempenho", nome:"Resultado e 9-Box", href:"dp/#resultado", icon:"grid",
+    {id:"dp.resultado", grupo:"Avaliação de desempenho", nome:"Resultado e 9-Box", href:"dp/#resultado", icon:"grid",
      desc:"Colaborador contra líder, competência por competência, e a matriz de desempenho e potencial."},
-    {id:"dp.calibracao", perm:"dp.avaliacao", grupo:"Avaliação de desempenho", nome:"Calibração", href:"dp/#calibracao", icon:"target",
+    {id:"dp.calibracao", grupo:"Avaliação de desempenho", nome:"Calibração", href:"dp/#calibracao", icon:"target",
      desc:"Ajuste das notas e do potencial entre áreas e liberação da devolutiva para cada pessoa."},
-    {id:"dp.pdi", perm:"dp.avaliacao", grupo:"Avaliação de desempenho", nome:"PDI", href:"dp/#pdi", icon:"stairs",
+    {id:"dp.pdi", grupo:"Avaliação de desempenho", nome:"PDI", href:"dp/#pdi", icon:"stairs",
      desc:"Plano de desenvolvimento individual: ações, prazos, responsáveis e andamento."},
-    {id:"dp.chamados", perm:"dp.avaliacao", grupo:"Atendimento", nome:"Chamados do DP", href:"chamados/?area=dp", icon:"chat",
+    {id:"dp.chamados", grupo:"Atendimento", nome:"Chamados do DP", href:"chamados/?area=dp", icon:"chat",
      desc:"Pedidos da equipe ao Departamento Pessoal (férias, ponto, holerite, benefícios, documentos), com prazo por urgência. Só quem abriu, o DP e a Diretoria veem."},
-    {id:"dp.ciclos", perm:"dp.avaliacao", grupo:"Configuração", nome:"Ciclos e participantes", href:"dp/#ciclos", icon:"cal",
+    {id:"dp.ciclos", grupo:"Configuração", nome:"Ciclos e participantes", href:"dp/#ciclos", icon:"cal",
      desc:"Criar, abrir e encerrar ciclos, definir as datas de cada fase e quem participa."},
-    {id:"dp.acesso", perm:"dp.avaliacao", grupo:"Configuração", nome:"Quem acessa", href:"dp/#acesso", icon:"shield",
+    {id:"dp.acesso", grupo:"Configuração", nome:"Quem acessa", href:"dp/#acesso", icon:"shield",
      desc:"Quem é do Departamento Pessoal e o que cada pessoa vê da avaliação."},
-    {id:"dp.previa", perm:"dp.avaliacao", grupo:"Configuração", nome:"Prévia das telas", href:"dp/#previa", icon:"user",
+    {id:"dp.previa", grupo:"Configuração", nome:"Prévia das telas", href:"dp/#previa", icon:"user",
      desc:"Como o colaborador e o líder veem a avaliação na Minha área, com pessoas fictícias."},
     {id:"dp.mural", nome:"Publicar avisos do setor no mural", oculta:true, desc:"Supervisor do setor: publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início, só para quem é do setor."},
     {id:"dp.manual", ajuda:true, nome:"Manual e dúvidas", grupo:"Ajuda", href:"ajuda/#dp", icon:"book",
@@ -250,7 +247,7 @@ const SETORES = [
      desc:"A aba INTEGRAÇÕES do CORA ao vivo: como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails."},
     {id:"integracoes.projetos", nome:"Projetos", href:"integracoes/#projetos", icon:"chart",
      desc:"Carteira de projetos da Wainer: andamento, fases, tarefas, prazos, atrasos e carga da equipe."},
-    {id:"integracoes.projetos_editar", nome:"Editar projetos", oculta:true, desc:"Criar e alterar projetos, fases, tarefas e pessoas, e marcar tarefas como concluídas."},
+    {id:"integracoes.projetos_editar", de:"integracoes.projetos", nome:"Editar projetos", oculta:true, desc:"Criar e alterar projetos, fases, tarefas e pessoas, e marcar tarefas como concluídas."},
     {id:"integracoes.chamados", nome:"Gerir chamados", oculta:true, desc:"Ver os chamados de todo mundo no kanban, mudar status, prioridade e responsável, e responder."},
     {id:"integracoes.mural", nome:"Publicar avisos do setor no mural", oculta:true, desc:"Supervisor do setor: publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início, só para quem é do setor."},
     {id:"integracoes.manual", ajuda:true, nome:"Manual e dúvidas", href:"ajuda/#integracoes", icon:"book",
@@ -265,6 +262,13 @@ const ARQ_PERM = {id:"arquivos.equipe", nome:"Meus arquivos: ver as pastas da eq
 const ALIAS = {"comercial.vendas": "diretoria.vendas", "educacional.academico": "diretoria.academico"};
 /* páginas do bot que o Marketing também vê; a gestão comercial (comercial.leads) vê todas */
 const IMPLICA = {"comercial.bot_leads": "comercial.leads", "comercial.equipe_bot": "comercial.leads"};
+/* permissões por tela: cada página do menu tem a sua (o id); cada submenu é "pagina#aba"; quem tem a página vê todas as abas.
+   Os dados que cada tela precisa (ex.: as telas da gestão comercial leem comercial.leads) são liberados no Supabase (portal_perm_dados). */
+const chaveAba = href => { const h = String(href || ""); const i = h.indexOf("#"); return i < 0 ? "" : decodeURIComponent(h.slice(i + 1)); };
+function abasDe(p){ p = typeof p === "string" ? paginaPorId(p) : p; if(!p) return []; if(p.abas) return p.abas; if(p.subs) return p.subs.map(([n, h]) => [chaveAba(h), n]); return []; }
+function temPagina(perms, p){ p = typeof p === "string" ? paginaPorId(p) : p; return !!p && tem(perms, p.id); }
+function temAba(perms, p, aba){ p = typeof p === "string" ? paginaPorId(p) : p; if(!p) return true; if(temPagina(perms, p)) return true; return (perms || []).includes(p.id + "#" + aba); }
+function temAlgo(perms, p){ p = typeof p === "string" ? paginaPorId(p) : p; if(!p) return false; return temPagina(perms, p) || (perms || []).some(x => x.startsWith(p.id + "#")); }
 function tem(perms, key){
   perms = perms || [];
   if(IMPLICA[key] && perms.includes(IMPLICA[key])) return true;
@@ -278,9 +282,9 @@ function tem(perms, key){
 /* só aparece o setor que tem alguma página para a pessoa (quem só publica avisos de um setor não ganha um setor vazio no menu) */
 function setoresVisiveis(perms){ return SETORES.filter(s => tem(perms, s.id) && paginasTodas(perms, s).length); }
 function paginasTodas(perms, setor){
-  // "Manual e dúvidas" aparece para quem vê qualquer outra página do setor
-  const outras = setor.paginas.filter(p => !p.oculta && !p.ajuda && !p.geral && tem(perms, p.perm || p.id));
-  return setor.paginas.filter(p => !p.oculta && (p.ajuda || p.geral ? outras.some(x => x.href) : tem(perms, p.perm || p.id)));
+  const outras = setor.paginas.filter(p => !p.oculta && !p.ajuda && !p.geral && temAlgo(perms, p));
+  // "Manual e dúvidas" vem junto com qualquer tela; "Pesquisar e exportar" só para quem tem a permissão dele (ou o setor inteiro)
+  return setor.paginas.filter(p => !p.oculta && (p.ajuda ? outras.some(x => x.href) : p.geral ? temPagina(perms, p) && outras.some(x => x.href) : temAlgo(perms, p)));
 }
 /* setores com mais de uma visão (Clínica: Psicólogo e Equipe). Quem tem as duas escolhe; a escolha fica guardada neste aparelho. */
 function visoesDe(perms, setor){ if(!setor.visoes) return []; const t = paginasTodas(perms, setor); return setor.visoes.filter(v => t.some(p => p.visao === v[0])); }
@@ -288,7 +292,7 @@ function visaoAtual(perms, setor){
   const vs = visoesDe(perms, setor); if(!vs.length) return null; if(vs.length === 1) return vs[0][0];
   let v = null; try{ v = localStorage.getItem("portal_visao_" + setor.id); }catch(_){}
   if(vs.some(x => x[0] === v)) return v;
-  return perms.includes(setor.paginas.find(p => p.visao === vs[0][0]).perm || setor.paginas.find(p => p.visao === vs[0][0]).id) ? vs[0][0] : vs[vs.length - 1][0];
+  return perms.includes(setor.paginas.find(p => p.visao === vs[0][0]).id) ? vs[0][0] : vs[vs.length - 1][0];
 }
 function visaoMudar(setorId, v){ try{ localStorage.setItem("portal_visao_" + setorId, v); }catch(_){} }
 function paginasVisiveis(perms, setor){ const t = paginasTodas(perms, setor), v = visaoAtual(perms, setor); return v ? t.filter(p => !p.visao || p.visao === v) : t; }
@@ -303,7 +307,7 @@ document.addEventListener("click", e => {
   visaoMudar(s.id, b.dataset.portalVisao);
   if(b.dataset.ficar){ window.dispatchEvent(new CustomEvent("portal-visao", {detail: {setor: s.id, visao: b.dataset.portalVisao}})); return; }
   let perms = []; try{ perms = (SHELL && SHELL.eu && SHELL.eu.permissoes) || []; }catch(_){}
-  const p = s.paginas.find(x => x.visao === b.dataset.portalVisao && (!perms.length || tem(perms, x.perm || x.id)));
+  const p = s.paginas.find(x => x.visao === b.dataset.portalVisao && (!perms.length || temAlgo(perms, x)));
   if(p) location.href = (b.dataset.base || "") + p.href;
 });
 
@@ -463,10 +467,10 @@ function setorAccHtml(s, o, perms, base, subHtml){
   const itens = pags.map(p => {
     const at = atual && p.id === o.pagina; let t = '';
     if(p.grupo && p.grupo !== gp && pags.some(x => x.grupo && x.grupo !== p.grupo)){ gp = p.grupo; t = '<div class="nav-t pag-t">' + esc(p.grupo) + '</div>'; }
-    const link = '<a href="' + (p.externo ? esc(p.href) + '" target="_blank" rel="noopener' : base + p.href) + '"' + (at ? ' aria-current="page"' : '') + '>' + icon(p.icon || "chart") + esc(p.nome) + '</a>';
+    const link = '<a href="' + (p.externo ? esc(p.href) + '" target="_blank" rel="noopener' : base + hrefPermitido(perms, p)) + '"' + (at ? ' aria-current="page"' : '') + '>' + icon(p.icon || "chart") + esc(p.nome) + '</a>';
     const subAt = at && subHtml ? subHtml() : '';
     if(subAt) return t + '<div class="pag-l">' + link + '<button type="button" class="pag-seta" data-pag-sub="' + esc(p.id) + '" data-atual="1" aria-expanded="true" title="Mostrar ou esconder os itens desta tela">' + ACC_SETA + '</button></div>' + subAt;
-    const l = !p.externo && (p.subs ? subsDe(p.id, base) : subs[p.id]);
+    const l = !p.externo && ((p.subs ? subsDe(p.id, base) : subs[p.id]) || []).filter(x => temAba(perms, p, chaveAba(x.href)));
     if(l && l.length > 1){ const ab = abertos.includes("pg:" + p.id); return t + '<div class="pag-l">' + link + '<button type="button" class="pag-seta" data-pag-sub="' + esc(p.id) + '" aria-expanded="' + ab + '" title="Mostrar ou esconder os itens desta tela">' + ACC_SETA + '</button></div><div class="sub"' + (ab ? '' : ' hidden') + '>' + subLinks(l) + '</div>'; }
     return t + link;
   }).join("") || '<span class="vazio" style="padding:8px 10px;color:rgba(255,255,255,.6)">Ainda não há páginas neste setor.</span>';
@@ -485,6 +489,7 @@ function setoresAccHtml(o){
 }
 function navSetorHtml(o){
   const base = o.base || "", perms = (o.eu && o.eu.ativo && o.eu.permissoes) || [];
+  if(o.pagina && o.sub && o.sub.length && paginaPorId(o.pagina)) o = Object.assign({}, o, {sub: o.sub.filter(x => temAba(perms, o.pagina, chaveAba(x.href)))});
   const subHtml = it => { if(!(o.sub && o.sub.length)) return ''; let g = null; return '<div class="sub">' + o.sub.map(x => { let t = ''; if(x.grupo && x.grupo !== g){ g = x.grupo; t = '<div class="sub-t">' + esc(g) + '</div>'; } return t + '<a href="' + esc(x.href) + '"' + (x.atual ? ' aria-current="page"' : '') + '>' + (x.svg || (x.ic ? icon(x.ic) : '')) + esc(x.nome) + '</a>'; }).join("") + '</div>'; };
   // Início, Minha área, Meus arquivos e Chamados ficam sempre no topo do menu, em qualquer tela
   const ativo = !!(o.eu && o.eu.ativo);
@@ -574,7 +579,29 @@ async function instalarApp(){
   pinta(pl.so); d.showModal();
 }
 
+/* endereço da página para quem só tem algumas abas dela: vai direto para a primeira aba liberada */
+function hrefPermitido(perms, p){
+  if(temPagina(perms, p)) return p.href;
+  if(p.subs){ const x = p.subs.find(([n, h]) => temAba(perms, p, chaveAba(h))); return x ? x[1] : p.href; }
+  const a = (p.abas || []).find(([k]) => temAba(perms, p, k)); return a ? p.href.split("#")[0] + "#" + a[0] : p.href;
+}
+/* quem abre uma tela ou aba que não tem liberada vai para a primeira que tem (no mesmo setor) */
+function guardarAcesso(o){
+  const perms = (o.eu && o.eu.ativo && o.eu.permissoes) || [], p = o.pagina && paginaPorId(o.pagina), base = o.base || "";
+  if(!o.eu || !p || p.oculta || p.ajuda || p.geral || perms.includes("*")) return false;
+  const ir = h => { const u = new URL(h, location.href); if(u.href === location.href) return false; location.replace(u.href); return true; };
+  if(!temAlgo(perms, p)){
+    const s = SETORES.find(x => x.paginas.includes(p)), outra = s && paginasVisiveis(perms, s).find(x => x.href && !x.ajuda && !x.geral && !x.externo);
+    return outra ? ir(base + hrefPermitido(perms, outra)) : false;
+  }
+  if(temPagina(perms, p)) return false;
+  const aba = chaveAba(location.hash ? "#" + location.hash.slice(1) : ""), abas = abasDe(p);
+  if(aba && !abas.some(([k]) => k === aba)) return false; // rota interna (ex.: ficha do aluno)
+  if(aba && temAba(perms, p, aba)) return false;
+  return ir(base + hrefPermitido(perms, p));
+}
 function shell(o){
+  if(guardarAcesso(o)) return;
   SHELL = o; const base = o.base || "";
   document.body.classList.add("com-shell");
   const cont = document.createElement("div"); cont.className = "conteudo";
@@ -599,6 +626,7 @@ function shell(o){
 /* atualiza a página/sub-itens destacados sem remontar o layout */
 function shellAtualizar(mud){
   if(!SHELL) return; Object.assign(SHELL, mud || {});
+  if(guardarAcesso(SHELL)) return;
   const n = document.getElementById("shell-nav"); if(n) n.innerHTML = navSetorHtml(SHELL);
 }
 
@@ -876,7 +904,7 @@ else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, sub
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
 (function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612171510"); s.defer = true; document.head.appendChild(s); })();
 
-window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, setoresAccHtml, menuSubs, subsDe, paginaDoSub, paginaPorId, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
+window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, setoresAccHtml, menuSubs, subsDe, paginaDoSub, paginaPorId, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}, temPagina, temAba, temAlgo, abasDe, chaveAba, hrefPermitido};
 })();
 
 /* tour guiado (manual de primeiro acesso): carregado em todas as páginas que usam o portal.js */

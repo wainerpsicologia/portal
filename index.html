@@ -347,7 +347,7 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=202612171130"></script>
-<script src="portal.js?v=202612172320"></script>
+<script src="portal.js?v=202612172330"></script>
 <script src="mural.js?v=202612161300"></script>
 <script>
 (function(){
@@ -370,7 +370,7 @@ const WIDGETS = [
   {id:"agenda", nome:"Minha agenda", desc:"Calendário do mês com tudo que é seu: tarefas e prazos, aulas, sessões da clínica, compromissos e Google Agenda.", icon:"cal", larg:"larga"},
   {id:"avisos", nome:"Meus avisos do CORA", desc:"Tarefas, chamados, aulas e erros que o CORA mandou para você.", icon:"bell", larg:""},
   {id:"academico", nome:"Resumo acadêmico", desc:"Alunos ativos nas turmas em andamento e movimentações do mês.", icon:"educacional", larg:"", perm:"educacional.academico"},
-  {id:"leads", nome:"Entrada de leads", desc:"Leads que chegaram hoje: por bot, por produto e os mais recentes (por consultora só para a gestão comercial).", icon:"comercial", larg:"", perm:["comercial.leads", "marketing.painel"]},
+  {id:"leads", nome:"Entrada de leads", desc:"Leads que chegaram hoje: por bot, por produto e os mais recentes (por consultora só para a gestão comercial).", icon:"comercial", larg:"", perm:["comercial.leads", "comercial.supervisor", "marketing.painel"]},
   {id:"matriculas", nome:"Novas matrículas", desc:"Matrículas de hoje, da semana e do mês, e as mais recentes.", icon:"educacional", larg:"", perm:["educacional.alunos", "educacional.academico"]},
   {id:"integracoes", nome:"Erros das automações", desc:"Erros e pendências dos fluxos do n8n nos últimos 7 dias.", icon:"alert", larg:"", perm:"integracoes.mapa"},
   {id:"setor", nome:"Meu setor", desc:"Os painéis do setor em que você trabalha.", icon:"home", larg:""},

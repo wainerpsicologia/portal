@@ -1,7 +1,8 @@
 /* ---------- roteamento ---------- */
 let atual = null;
 const secaoDe = k => SECOES.find(s => s.itens.some(i => i[0] === k));
-const podeSecao = s => { if(!EU) return false; const pg = (P.SETORES.find(x => x.id === "educacional") || {paginas: []}).paginas.find(p => p.id === s.pagina); return P.tem(EU.permissoes, (pg && pg.perm) || s.pagina); };
+const podeSecao = s => !!EU && P.temAlgo(EU.permissoes, s.pagina);
+const podeItem = (s, k) => !!EU && P.temAba(EU.permissoes, s.pagina, k);
 const DESC = {wainerplay: "A assinatura do Wainer Play, separada das pós e formações: assinantes, entradas, saídas, churn e renovações.", academica: "Gestão acadêmica do CORA, lida da planilha a cada 10 minutos.", pedagogico: "Projetos pedagógicos de cada curso, da orientação ao lançamento, e a agenda de gravações do estúdio.", calendario: "Aulas, lives, avaliações e práticas de todas as turmas, do calendário geral do CORA (atualiza a cada 10 minutos).", alunos: "Alunos, matrículas e movimentações do CORA.", acompanhamento: "Engajamento no Moodle, certificação e documentação das turmas.", secretaria: "Documentação, e-mails e documentos legais.", ajuda: "Passo a passo do CORA, com busca."};
 async function render(manterBusca){
   const qAntes = $("q"), tinhaFoco = !!qAntes && document.activeElement === qAntes, pos = qAntes ? qAntes.selectionStart : null, posFim = qAntes ? qAntes.selectionEnd : null;
@@ -11,7 +12,9 @@ async function render(manterBusca){
   const idTurma = /^turma\//.test(id) ? id.slice(6) : null; if(idTurma) id = "painel";
   if(!TELAS[id] || !secaoDe(id)) id = "painel";
   let sec = secaoDe(id);
-  if(!podeSecao(sec)){ const outra = SECOES.find(podeSecao); if(!outra){ $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui o Gestão educacional no CORA Wainer. Peça a liberação a um supervisor em Configurações gerais.</p>'; return; } sec = outra; id = outra.itens[0][0]; }
+  if(!podeSecao(sec)){ const outra = SECOES.find(podeSecao); if(!outra){ $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui o Gestão educacional no CORA Wainer. Peça a liberação a um supervisor em Configurações gerais.</p>'; return; } sec = outra; id = (outra.itens.find(i => podeItem(outra, i[0])) || outra.itens[0])[0]; history.replaceState(null, "", "#" + id); }
+  // só algumas abas da seção liberadas: abre a primeira liberada
+  if(!podeItem(sec, id) && sec.itens.some(i => i[0] === id)){ const it = sec.itens.find(i => podeItem(sec, i[0])); if(it){ id = it[0]; history.replaceState(null, "", "#" + id); } }
   const tela = id;
   if(tela !== atual && !manterBusca){ st.q = ""; st.f = {}; st.filtro = null; }
   atual = tela; LISTA = []; ABRIR = null;

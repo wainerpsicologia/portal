@@ -150,7 +150,8 @@ CL.iniciar = async () => {
   if(!session){ location.replace("../?volta=" + encodeURIComponent("clinica/" + location.hash)); return; }
   try{ CL.eu = await P.eu(); }catch(_){}
   const perms = (CL.eu && CL.eu.ativo && CL.eu.permissoes) || [];
-  CL.pode = {agenda: P.tem(perms, "clinica.agenda"), minha: P.tem(perms, "clinica.minha_agenda"), pacientes: P.tem(perms, "clinica.pacientes"), fin: P.tem(perms, "clinica.financeiro"), cad: P.tem(perms, "clinica.cadastros")};
+  const algo = id => P.temAlgo ? P.temAlgo(perms, id) : P.tem(perms, id);
+  CL.pode = {agenda: algo("clinica.agenda"), minha: ["clinica.minha_agenda", "clinica.minha.agenda", "clinica.minha.pacientes", "clinica.minha.horarios", "clinica.minha.repasses", "clinica.minha.google"].some(algo), pacientes: algo("clinica.pacientes"), fin: algo("clinica.financeiro"), cad: algo("clinica.cadastros")};
   CL.pode.verPaciente = CL.pode.agenda || CL.pode.pacientes || CL.pode.fin;
   CL.pode.editarPaciente = CL.pode.verPaciente;
   /* busca rápida do CORA Wainer (Ctrl K): pacientes por nome, código ou CPF */
