@@ -71,10 +71,85 @@ function telaInicio(){
     + (salvos.length ? '<h2 class="rl-sec">' + P.icon("note") + 'Relatórios salvos<small>seus e os compartilhados com você</small></h2><div class="rl-salvos">' + salvos.map(s => { const f = fonteDe(s.fonte) || {};
         return '<div class="rl-salvo" style="--k:' + corDe(s.fonte) + '"><button type="button" data-abrir-salvo="' + esc(s.id) + '"><b>' + esc(s.nome) + '</b><small>' + esc(s.descricao || f.nome || "") + '</small><em>' + P.icon(vis[s.visibilidade][0]) + vis[s.visibilidade][1] + (s.meu ? '' : ' · de ' + esc((s.dono_nome || s.dono).split(" ")[0])) + '</em></button>'
           + (s.meu ? '<button type="button" class="rl-x" data-excluir-salvo="' + esc(s.id) + '" title="Excluir" aria-label="Excluir ' + esc(s.nome) + '">×</button>' : '') + '</div>'; }).join("") + '</div>' : '')
+    + (podeBase() ? '<div class="rl-base"><div><b>' + P.icon("grid") + 'Base completa</b><p>Todos os dados de alunos, matrículas, contratos, títulos, pagamentos e renegociações, com todas as colunas, numa planilha com uma aba para cada base.</p></div><button type="button" class="btn primary" data-base-completa>Exportar base completa</button></div>' : '')
     + (sug.length ? '<h2 class="rl-sec">' + P.icon("sparkle") + 'Sugestões para começar<small>abre pronto; dá para mudar tudo</small></h2><div class="rl-sug">' + sug.map(x => '<button type="button" data-sug="' + SUGESTOES.indexOf(x) + '" style="--k:' + corDe(x.fonte) + '"><b>' + esc(x.nome) + '</b><small>' + esc(x.d) + '</small><em>' + esc(fonteDe(x.fonte).nome) + '</em></button>').join("") + '</div>' : '')
     + '<h2 class="rl-sec">' + P.icon("grid") + 'Ou comece do zero: escolha a base</h2><div class="rl-fontes">' + (minhas.length ? minhas : outras).map(cartaoFonte).join("") + '</div>'
     + (minhas.length && outras.length ? '<h3 class="rl-sub">Outras bases que você também pode usar</h3><div class="rl-fontes">' + outras.map(cartaoFonte).join("") + '</div>' : '');
 }
+/* ---------- Base completa (permissão relatorios.base_completa) ---------- */
+const BASES = [
+  {id: "alunos", aba: "Alunos", partes: ["alunos"]},
+  {id: "matriculas", aba: "Matrículas", partes: ["matriculas"]},
+  {id: "contratos", aba: "Contratos", partes: ["contratos"]},
+  {id: "titulos", aba: "Títulos", partes: ["titulos", "titulos_quitados"]},
+  {id: "pagamentos", aba: "Pagamentos", partes: ["pagamentos", "pagamentos_quitados"]},
+  {id: "renegociacoes", aba: "Renegociações", partes: ["renegociacoes"]}
+];
+const podeBase = () => P.tem((S.eu && S.eu.permissoes) || [], "relatorios.base_completa");
+let baseOcupada = false;
+async function abrirBaseCompleta(){
+  let d = document.getElementById("rl-dlg-base");
+  if(!d){ d = document.createElement("dialog"); d.id = "rl-dlg-base"; d.className = "rl-dlg"; document.body.appendChild(d); }
+  d.innerHTML = '<form method="dialog" class="rl-bf"><h2>Exportar base completa</h2><p class="rl-bh">Escolha as bases. Cada uma vira uma aba da planilha, com todas as colunas. Pode levar alguns minutos: deixe esta aba aberta até terminar.</p>'
+    + '<div class="rl-bl">' + BASES.map(b => '<label><input type="checkbox" name="b" value="' + b.id + '" checked> <span>' + b.aba + '</span><small data-tot="' + b.id + '">…</small></label>').join("") + '</div>'
+    + '<p class="rl-bh rl-lgpd">' + P.icon("alert") + 'A planilha tem CPF, contatos e dados financeiros de todos os alunos. Guarde só pelo tempo necessário, não envie por WhatsApp ou e-mail pessoal e apague depois de usar. A exportação fica registrada.</p>'
+    + '<div class="rl-bp" hidden><div class="rl-bbar"><i style="width:0%"></i></div><small></small></div>'
+    + '<div class="rl-bfoot"><button class="btn" type="button" data-base-fechar>Fechar</button><button class="btn primary" type="button" data-base-gerar>Gerar planilha (.xlsx)</button></div></form>';
+  d.showModal();
+  try{ const {data} = await sb.rpc("rel_base_totais"); if(data) Object.entries(data).forEach(([k, v]) => { const el = d.querySelector('[data-tot="' + k + '"]'); if(el) el.textContent = Number(v).toLocaleString("pt-BR") + " linhas"; }); }catch(_){}
+}
+function carregarXlsx(){
+  if(window.XLSX) return Promise.resolve();
+  return new Promise((ok, erro) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = ok; sc.onerror = () => erro(new Error("Não consegui carregar o gerador de planilhas.")); document.head.appendChild(sc); });
+}
+async function gerarBase(){
+  if(baseOcupada) return; baseOcupada = true;
+  const d = document.getElementById("rl-dlg-base"), escolhidas = [...d.querySelectorAll('input[name=b]:checked')].map(i => i.value);
+  const bp = d.querySelector(".rl-bp"), bar = bp.querySelector("i"), txt = bp.querySelector("small"), bt = d.querySelector("[data-base-gerar]");
+  if(!escolhidas.length){ baseOcupada = false; return; }
+  bp.hidden = false; bt.disabled = true;
+  const tot = {}; d.querySelectorAll("[data-tot]").forEach(el => tot[el.dataset.tot] = parseInt(el.textContent.replace(/\D/g, "")) || 0);
+  const totalGeral = escolhidas.reduce((a, k) => a + (tot[k] || 0), 0) || 1;
+  let feitas = 0;
+  try{
+    await carregarXlsx();
+    const wb = XLSX.utils.book_new(), resumo = [["Base", "Linhas"]];
+    for(const id of escolhidas){
+      const b = BASES.find(x => x.id === id); let cab = null; const linhas = [];
+      for(const parte of b.partes){
+        let depois = null;
+        for(;;){
+          const {data, error} = await sb.rpc("rel_base_pagina", {p_base: parte, p_depois: depois, p_limite: 5000});
+          if(error) throw new Error(error.message);
+          const l = (data && data.linhas) || [];
+          for(const r of l){
+            delete r.k;
+            if(!cab){ cab = Object.keys(r); }
+            linhas.push(cab.map(c => { const v = r[c]; return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + "T12:00:00") : (v && typeof v === "object" ? JSON.stringify(v) : v); }));
+          }
+          feitas += l.length;
+          bar.style.width = Math.min(100, Math.round(feitas / totalGeral * 100)) + "%";
+          txt.textContent = b.aba + ": " + linhas.length.toLocaleString("pt-BR") + " linhas…";
+          if(l.length < 5000 || !data.ultimo) break;
+          depois = data.ultimo;
+        }
+      }
+      const ws = XLSX.utils.aoa_to_sheet([cab || ["Sem dados"]].concat(linhas), {cellDates: true, dateNF: "dd/mm/yyyy"});
+      if(cab) ws["!autofilter"] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: linhas.length, c: cab.length - 1}})};
+      XLSX.utils.book_append_sheet(wb, ws, b.aba);
+      resumo.push([b.aba, linhas.length]);
+    }
+    resumo.push([], ["Gerado em", new Date().toLocaleString("pt-BR")], ["Por", (S.eu && S.eu.email) || ""], ["Atenção", "Dados pessoais e financeiros: uso interno, apague depois de usar (Política de uso interno, seção 6)."]);
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(resumo), "Sobre");
+    txt.textContent = "Montando o arquivo…";
+    await new Promise(r => setTimeout(r, 30));
+    const hoje = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, "Base completa Wainer " + hoje + ".xlsx", {compression: true});
+    bar.style.width = "100%"; txt.textContent = "Pronto! " + feitas.toLocaleString("pt-BR") + " linhas exportadas.";
+  }catch(e){ txt.textContent = "Não deu certo: " + (e.message || e); }
+  bt.disabled = false; baseOcupada = false;
+}
+
 function telaMontar(){
   const f = S.fonte, c = S.cfg, cols = f.colunas, sel = c.colunas || cols.map(x => x.nome);
   let h = '<div class="rl-topo"><button type="button" class="btn sm" data-voltar>‹ Bases</button><span class="rl-fic sm" style="--k:' + corDe(f.id) + '">' + P.icon(f.icone || "chart") + '</span><div><h1>' + esc(S.salvo ? S.salvo.nome : f.nome) + '</h1><p>' + esc(S.salvo ? f.nome + (S.salvo.descricao ? ' · ' + S.salvo.descricao : '') : f.descricao) + '</p></div></div>'
@@ -184,8 +259,12 @@ function dlgSalvar(){
 
 /* ---------- eventos ---------- */
 document.addEventListener("click", async e => {
-  const t = e.target; if(!t.closest || !t.closest("#main")) return;
+  const t = e.target; if(!t.closest) return;
+  if(t.closest("[data-base-gerar]")){ gerarBase(); return; }
+  if(t.closest("[data-base-fechar]")){ if(!baseOcupada) document.getElementById("rl-dlg-base").close(); return; }
+  if(!t.closest("#main")) return;
   const fo = t.closest("[data-fonte]"); if(fo){ abrirFonte(fo.dataset.fonte); return; }
+  if(t.closest("[data-base-completa]")){ abrirBaseCompleta(); return; }
   const sg = t.closest("[data-sug]"); if(sg){ const x = SUGESTOES[+sg.dataset.sug]; abrirFonte(x.fonte, x.cfg, {nome: x.nome, descricao: x.d, sugestao: true}); return; }
   const as = t.closest("[data-abrir-salvo]"); if(as){ const s = S.cat.salvos.find(x => x.id === as.dataset.abrirSalvo); if(s) abrirFonte(s.fonte, s.config, s); return; }
   const ex = t.closest("[data-excluir-salvo]"); if(ex){ if(ex.dataset.ok !== "1"){ ex.dataset.ok = "1"; ex.textContent = "excluir?"; setTimeout(() => { if(ex.isConnected){ ex.dataset.ok = ""; ex.textContent = "×"; } }, 3000); return; }

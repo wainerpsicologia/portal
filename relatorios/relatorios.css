@@ -94,3 +94,20 @@
 .rl-vals span{text-align:left}
 .rl-mini .lk{border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--marca);cursor:pointer;text-decoration:underline}
 @media (max-width:560px){.rl-topo{align-items:flex-start}.rl-topo .rl-fic{display:none}}
+
+.rl-base{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--marca,#21776a);border-radius:18px;padding:16px 18px;margin:0 0 8px}
+.rl-base b{display:flex;gap:8px;align-items:center;font-size:16.5px}.rl-base b svg{width:20px;height:20px}
+.rl-base p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:620px}
+dialog.rl-dlg{width:min(520px,94vw);border:0;border-radius:20px;padding:0;background:var(--surface);color:var(--ink)}
+.rl-bf{padding:22px;display:flex;flex-direction:column;gap:12px}.rl-bf h2{margin:0}
+.rl-bh{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.rl-lgpd{display:flex;gap:8px;align-items:flex-start;background:var(--amber-soft,#fbe9cf);color:var(--ink);padding:10px 12px;border-radius:12px;font-size:13px}.rl-lgpd svg{width:18px;height:18px;flex:none;margin-top:1px}
+.rl-bl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rl-bl label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-weight:700;font-size:14px;cursor:pointer}
+.rl-bl label small{margin-left:auto;color:var(--muted);font-weight:600;font-size:12px}
+.rl-bl input{width:17px;height:17px;margin:0}
+.rl-bbar{height:10px;border-radius:999px;background:var(--grey-soft,#ece6da);overflow:hidden}.rl-bbar i{display:block;height:100%;background:var(--marca,#21776a);transition:width .3s}
+.rl-bp small{display:block;margin-top:6px;color:var(--muted);font-weight:700;font-size:13px}
+.rl-bfoot{display:flex;gap:8px;justify-content:flex-end}
+@media (max-width:560px){.rl-bl{grid-template-columns:1fr}.rl-base .btn{width:100%;justify-content:center}}
+.rl-bl label{flex-direction:row !important;text-align:left}

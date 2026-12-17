@@ -201,6 +201,7 @@ const SETORES = [
   ]}
 ];
 const CONFIG_PERM = {id:"config", nome:"Configurações gerais", desc:"Criar usuários, grupos e definir permissões."};
+const BASE_PERM = {id:"relatorios.base_completa", nome:"Exportar a base completa", desc:"Pesquisar e exportar: baixar numa planilha todos os alunos, matrículas, contratos, títulos, pagamentos e renegociações, com todas as colunas."};
 const ARQ_PERM = {id:"arquivos.equipe", nome:"Meus arquivos: ver as pastas da equipe", desc:"Supervisor: além da própria pasta e da comum do setor, vê no drive as pastas de cada pessoa do seu setor."};
 
 /* páginas da Diretoria abrem os mesmos painéis de outros setores (a mesma regra está em portal_permissoes no Supabase) */
@@ -734,7 +735,7 @@ else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, sub
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
 (function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612161245"); s.defer = true; document.head.appendChild(s); })();
 
-window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
+window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();
 
 /* tour guiado (manual de primeiro acesso): carregado em todas as páginas que usam o portal.js */

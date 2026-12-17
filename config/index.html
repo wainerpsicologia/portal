@@ -154,9 +154,9 @@ label.chk input{width:18px;height:18px;margin:0;flex:none}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612152300"></script>
-<script src="../portal.js?v=202612171040"></script>
+<script src="../portal.js?v=202612171100"></script>
 <script src="emails.js?v=202612171040"></script>
-<script src="docs.js?v=202612171040"></script>
+<script src="docs.js?v=202612171110"></script>
 <script>
 (function(){
 "use strict";
@@ -184,6 +184,7 @@ function arvore(nome, sel){
   });
   h += '<hr>' + box("config", P.CONFIG_PERM.nome + " (usuários e permissões)", "", all, all || sel.has("config"));
   h += box(P.ARQ_PERM.id, P.ARQ_PERM.nome + " (supervisor)", "", all, all || sel.has(P.ARQ_PERM.id));
+  h += box(P.BASE_PERM.id, P.BASE_PERM.nome + " (dados pessoais e financeiros de todos)", "", all, all || sel.has(P.BASE_PERM.id));
   return h + '</div>';
 }
 function lerArvore(root, nome){
@@ -347,6 +348,7 @@ function catalogoHtml(){
     });
   });
   h += '<tr><td><b>' + esc(P.CONFIG_PERM.nome) + '</b></td><td><code>config</code></td><td><code>config/</code></td><td>' + esc(P.CONFIG_PERM.desc) + '</td></tr>';
+  h += '<tr><td><b>' + esc(P.BASE_PERM.nome) + '</b></td><td><code>' + P.BASE_PERM.id + '</code></td><td><code>relatorios/</code></td><td>' + esc(P.BASE_PERM.desc) + '</td></tr>';
   h += '<tr><td><b>' + esc(P.ARQ_PERM.nome) + '</b></td><td><code>' + P.ARQ_PERM.id + '</code></td><td><code>arquivos/</code></td><td>' + esc(P.ARQ_PERM.desc) + '</td></tr>';
   const al = Object.entries(P.ALIAS || {}); 
   return h + '</table>' + (al.length ? '<p><b>Equivalências</b> (uma chave libera os mesmos dados de outra): ' + al.map(([k, v]) => '<code>' + esc(v) + '</code> lê os dados de <code>' + esc(k) + '</code>').join("; ") + '.</p>' : '');
