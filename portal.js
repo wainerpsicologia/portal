@@ -365,13 +365,45 @@ document.addEventListener("toggle", e => {
   try{ localStorage.setItem(ACC_K, JSON.stringify(l)); }catch(_){}
 }, true);
 /* o estilo vai junto do menu, porque nem toda página carrega shell.css */
-const ACC_CSS = 'details.pt-acc{margin:1px 0} details.pt-acc > summary{list-style:none;display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:11px;color:rgba(255,255,255,.86);font-weight:600;font-size:14.5px;cursor:pointer;user-select:none;margin:0;font-family:inherit} details.pt-acc > summary::-webkit-details-marker{display:none} details.pt-acc > summary:hover{background:rgba(255,255,255,.09);color:#fff} details.pt-acc > summary:focus-visible{outline:2px solid var(--hi);outline-offset:1px} details.pt-acc > summary svg{width:18px;height:18px;flex:none} details.pt-acc > summary .acc-n{flex:1;min-width:0} details.pt-acc > summary .acc-seta{width:15px;height:15px;opacity:.6;transition:transform .15s} details.pt-acc[open] > summary .acc-seta{transform:rotate(90deg)} details.pt-acc.atual > summary{margin:0;color:#fff;font-family:var(--display);font-weight:700;font-size:15.5px} details.pt-acc.atual > summary > svg:first-child{color:var(--hi)} details.pt-acc > .acc-c{margin:2px 0 8px 19px;padding-left:8px;border-left:1px solid rgba(255,255,255,.15)} details.pt-acc > .acc-c > a{font-size:14px;padding:8px 10px} details.pt-acc .acc-c a.acc-geral{font-size:12.5px;opacity:.75;padding:6px 10px} details.pt-acc .acc-c a.acc-geral svg{width:14px;height:14px} details.pt-acc .visao-sel{margin:4px 0 6px} details.pt-acc .acc-c .sub{margin-left:14px} details.pt-acc .acc-c a{width:auto} @media (prefers-reduced-motion:reduce){ details.pt-acc > summary .acc-seta{transition:none} }';
+const ACC_CSS = '.pag-l{display:flex;align-items:center;gap:2px} .pag-l > a{flex:1;min-width:0;width:auto!important} details.pt-acc .acc-c .pag-l > a{font-size:14px;padding:8px 10px} .pag-seta{flex:none;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:9px;background:none;color:rgba(255,255,255,.7);cursor:pointer;padding:0} .pag-seta:hover{background:rgba(255,255,255,.1);color:#fff} .pag-seta svg{width:14px;height:14px;transition:transform .15s} .pag-seta[aria-expanded="true"] svg{transform:rotate(90deg)} .pag-l + .sub[hidden]{display:none!important} details.pt-acc .acc-c .sub{margin-left:14px} details.pt-acc .acc-c a{width:auto} details.pt-acc{margin:1px 0} details.pt-acc > summary{list-style:none;display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:11px;color:rgba(255,255,255,.86);font-weight:600;font-size:14.5px;cursor:pointer;user-select:none;margin:0;font-family:inherit} details.pt-acc > summary::-webkit-details-marker{display:none} details.pt-acc > summary:hover{background:rgba(255,255,255,.09);color:#fff} details.pt-acc > summary:focus-visible{outline:2px solid var(--hi);outline-offset:1px} details.pt-acc > summary svg{width:18px;height:18px;flex:none} details.pt-acc > summary .acc-n{flex:1;min-width:0} details.pt-acc > summary .acc-seta{width:15px;height:15px;opacity:.6;transition:transform .15s} details.pt-acc[open] > summary .acc-seta{transform:rotate(90deg)} details.pt-acc.atual > summary{margin:0;color:#fff;font-family:var(--display);font-weight:700;font-size:15.5px} details.pt-acc.atual > summary > svg:first-child{color:var(--hi)} details.pt-acc > .acc-c{margin:2px 0 8px 19px;padding-left:8px;border-left:1px solid rgba(255,255,255,.15)} details.pt-acc > .acc-c > a{font-size:14px;padding:8px 10px} details.pt-acc .acc-c a.acc-geral{font-size:12.5px;opacity:.75;padding:6px 10px} details.pt-acc .acc-c a.acc-geral svg{width:14px;height:14px} details.pt-acc .visao-sel{margin:4px 0 6px} details.pt-acc .acc-c .sub{margin-left:14px} details.pt-acc .acc-c a{width:auto} @media (prefers-reduced-motion:reduce){ details.pt-acc > summary .acc-seta{transition:none} }';
 function accCss(){ if(document.getElementById("pt-acc-css")) return; const st = document.createElement("style"); st.id = "pt-acc-css"; st.textContent = ACC_CSS; document.head.appendChild(st); }
+/* submenus das páginas: cada página, ao abrir, guarda os itens dela neste aparelho (portal_menu_subs);
+   assim o menu mostra a setinha da página e os itens sem precisar abrir a página de novo */
+const SUBS_K = "portal_menu_subs";
+function subsTodos(){ try{ return JSON.parse(localStorage.getItem(SUBS_K) || "{}") || {}; }catch(_){ return {}; } }
+function menuSubs(mapa){ // {idDaPagina: [{nome, grupo, href}]} com href relativo à página atual
+  const t = subsTodos(); let mudou = false;
+  Object.entries(mapa || {}).forEach(([id, l]) => {
+    const v = (l || []).map(x => { let h = x.href; try{ const u = new URL(x.href, location.href); h = u.pathname + u.search + u.hash; }catch(_){} return {nome: x.nome, grupo: x.grupo || "", href: h}; });
+    if(JSON.stringify(t[id] || null) !== JSON.stringify(v)){ t[id] = v; mudou = true; }
+  });
+  if(mudou) try{ localStorage.setItem(SUBS_K, JSON.stringify(t)); }catch(_){}
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-pag-sub]"); if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const sub = b.parentElement.nextElementSibling; if(!sub) return;
+  const abrir = sub.hidden; sub.hidden = !abrir; b.setAttribute("aria-expanded", abrir);
+  if(b.dataset.atual) return;
+  const k = "pg:" + b.dataset.pagSub; let l = accAbertos().filter(x => x !== k); if(abrir) l.push(k);
+  try{ localStorage.setItem(ACC_K, JSON.stringify(l)); }catch(_){}
+});
 const ACC_SETA = '<svg class="acc-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 function setorAccHtml(s, o, perms, base, subHtml){
   const atual = s.id === o.setor, pags = paginasVisiveis(perms, s);
   let gp = null;
-  const itens = pags.map(p => { const at = atual && p.id === o.pagina; let t = ''; if(p.grupo && p.grupo !== gp && pags.some(x => x.grupo && x.grupo !== p.grupo)){ gp = p.grupo; t = '<div class="nav-t pag-t">' + esc(p.grupo) + '</div>'; } return t + '<a href="' + (p.externo ? esc(p.href) + '" target="_blank" rel="noopener' : base + p.href) + '"' + (at ? ' aria-current="page"' : '') + '>' + icon(p.icon || "chart") + esc(p.nome) + '</a>' + (at && subHtml ? subHtml() : ''); }).join("") || '<span class="vazio" style="padding:8px 10px;color:rgba(255,255,255,.6)">Ainda não há páginas neste setor.</span>';
+  const subs = subsTodos(), abertos = accAbertos();
+  const subLinks = l => { let g = null; return l.map(x => { let t = ''; if(x.grupo && x.grupo !== g){ g = x.grupo; t = '<div class="sub-t">' + esc(g) + '</div>'; } return t + '<a href="' + esc(x.href) + '">' + esc(x.nome) + '</a>'; }).join(""); };
+  const itens = pags.map(p => {
+    const at = atual && p.id === o.pagina; let t = '';
+    if(p.grupo && p.grupo !== gp && pags.some(x => x.grupo && x.grupo !== p.grupo)){ gp = p.grupo; t = '<div class="nav-t pag-t">' + esc(p.grupo) + '</div>'; }
+    const link = '<a href="' + (p.externo ? esc(p.href) + '" target="_blank" rel="noopener' : base + p.href) + '"' + (at ? ' aria-current="page"' : '') + '>' + icon(p.icon || "chart") + esc(p.nome) + '</a>';
+    const subAt = at && subHtml ? subHtml() : '';
+    if(subAt) return t + '<div class="pag-l">' + link + '<button type="button" class="pag-seta" data-pag-sub="' + esc(p.id) + '" data-atual="1" aria-expanded="true" title="Mostrar ou esconder os itens desta tela">' + ACC_SETA + '</button></div>' + subAt;
+    const l = !p.externo && subs[p.id];
+    if(l && l.length > 1){ const ab = abertos.includes("pg:" + p.id); return t + '<div class="pag-l">' + link + '<button type="button" class="pag-seta" data-pag-sub="' + esc(p.id) + '" aria-expanded="' + ab + '" title="Mostrar ou esconder os itens desta tela">' + ACC_SETA + '</button></div><div class="sub"' + (ab ? '' : ' hidden') + '>' + subLinks(l) + '</div>'; }
+    return t + link;
+  }).join("") || '<span class="vazio" style="padding:8px 10px;color:rgba(255,255,255,.6)">Ainda não há páginas neste setor.</span>';
   const ferr = '<div class="ferr-nav" data-ferr-setor="' + esc(s.id) + '" data-ferr-base="' + esc(base) + '" data-ferr-edita="' + (["*", s.id, "config"].some(k => perms.includes(k)) ? 1 : 0) + '"></div>';
   const aberto = atual || accAbertos().includes(s.id);
   return '<details class="pt-acc' + (atual ? ' atual' : '') + '" data-acc="' + esc(s.id) + '"' + (aberto ? ' open' : '') + '><summary' + (atual ? ' class="setor-t"' : '') + '>' + icon(s.id) + '<span class="acc-n">' + esc(s.nome) + '</span>' + ACC_SETA + '</summary><div class="acc-c">'
@@ -396,6 +428,7 @@ function navSetorHtml(o){
   }
   const fixos = '<a href="' + (base || "./") + '"' + (o.inicioAtual ? ' aria-current="page"' : '') + '>' + icon("home") + 'Início</a>'
     + (ativo ? '<a href="' + base + 'minha/" data-pt-minha-nav' + (o.setor === "minha" ? ' aria-current="page"' : '') + '>' + icon("user") + 'Minha área</a>' + minhaSub + '<a href="' + base + 'arquivos/" data-pt-arq-nav' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>' : '');
+  if(o.pagina && o.sub && o.sub.length > 1 && !o.admin) menuSubs({[o.pagina]: o.sub});
   const lista = setoresAccHtml(Object.assign({}, o, {subHtml}));
   let h = fixos + (lista ? '<div class="nav-t">Setores</div>' + lista : '');
   if(o.admin) h += '<div class="nav-t">Administração</div><a href="' + base + 'config/" aria-current="page">' + icon("config") + esc(CONFIG_PERM.nome) + '</a>' + subHtml();
@@ -771,7 +804,7 @@ else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, sub
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
 (function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612171130"); s.defer = true; document.head.appendChild(s); })();
 
-window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, setoresAccHtml, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
+window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, setoresAccHtml, menuSubs, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}};
 })();
 
 /* tour guiado (manual de primeiro acesso): carregado em todas as páginas que usam o portal.js */

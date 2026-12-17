@@ -16,6 +16,9 @@ async function render(manterBusca){
   if(tela !== atual && !manterBusca){ st.q = ""; st.f = {}; st.filtro = null; }
   atual = tela; LISTA = []; ABRIR = null;
   const nav = {base: "../", eu: EU, setor: "educacional", pagina: sec.pagina, sub: sec.itens.length > 1 ? sec.itens.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === tela && !idAluno && !idTurma})) : []};
+  if(!render.shell){ // guarda os itens de todas as telas do educacional para o menu mostrar sem abrir cada uma
+    const m = {}; SECOES.filter(podeSecao).forEach(s => { if(s.itens.length > 1) m[s.pagina] = s.itens.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k})); }); P.menuSubs(m);
+  }
   if(!render.shell){ P.shell(nav); render.shell = true; } else P.shellAtualizar(nav);
   const nome = sec.itens.find(x => x[0] === tela)[1]; document.title = nome + " · " + sec.nome + " · CORA Wainer";
   const m = $("main");
