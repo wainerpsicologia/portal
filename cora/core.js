@@ -75,7 +75,7 @@ function ficha(titulo, sub, campos, extra){
     + '<div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="btn primary" type="button" data-fechar="1">Fechar</button></div></div>';
   $("dlg").showModal();
 }
-const tabelaHtml = (cols, linhas, attrs) => '<div class="tblw"><table class="dt"><thead><tr>' + cols.map(c => '<th>' + esc(c[0]) + '</th>').join("") + '</tr></thead><tbody>'
+const tabelaHtml = (cols, linhas, attrs) => '<div class="tblw"><table class="dt"><thead><tr>' + cols.map(c => '<th' + (c[2] ? ' class="n"' : '') + '>' + esc(c[0]) + '</th>').join("") + '</tr></thead><tbody>'
   + (linhas.length ? linhas.map((r, i) => '<tr class="lin' + (attrs && attrs(r) ? " " + attrs(r) : "") + '" data-i="' + i + '">' + cols.map(c => '<td' + (c[2] ? ' class="n"' : '') + '>' + c[1](r) + '</td>').join("") + '</tr>').join("") : '<tr><td colspan="' + cols.length + '" class="hint" style="padding:18px">Nada encontrado.</td></tr>') + '</tbody></table></div>';
 function selecao(id, rot, valores, atual){ const lb = id === "curso" ? cursoNome : id === "turma" ? turmaNome : (v => v); valores = valores.slice().sort((a, b) => String(lb(a)).localeCompare(String(lb(b)), "pt-BR")); return '<select class="sel" data-f="' + id + '"><option value="">' + esc(rot) + ': todos</option>' + valores.map(v => '<option value="' + esc(v) + '"' + (v === atual ? " selected" : "") + '>' + esc(lb(v)) + '</option>').join("") + '</select>'; }
 const unicos = (l, k) => [...new Set(l.map(x => x[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "pt-BR"));
