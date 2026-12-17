@@ -113,7 +113,7 @@ async function telaRelacionamento(m){
     + '<select class="sel" data-f="ordem"><option value=""' + (f.ordem ? '' : ' selected') + '>Ordem: prioridade</option><option value="nome"' + (f.ordem === "nome" ? ' selected' : '') + '>Ordem: nome</option></select></div>'
     + '<div class="rel-bar2"><label class="rel-chk"><input type="checkbox" id="rel-cont"' + (f.contatados ? ' checked' : '') + '> Mostrar também quem já foi contatado</label>'
     + '<span class="rel-wp">' + P.icon("activity") + 'O Wainer Play fica fora desta lista: renovações em <a href="#wp-assinantes">Wainer Play › Assinantes</a></span>'
-    + '<button class="btn sm rel-csv" type="button" id="rel-csv">' + P.icon("baixar") + '<span>Baixar lista</span></button></div>'
+    + '<button class="btn sm rel-csv" type="button" id="rel-csv">' + P.icon("baixar") + '<span>Baixar relatório (Excel)</span></button></div>'
     + '<p class="hint" style="margin:-4px 0 12px">' + num(lista.length) + ' aluno(s) · os mais urgentes primeiro. Quem foi contatado sai da fila por ' + REL_DIAS + ' dias ou até a data de retorno marcada.</p>'
     + (lista.length ? '<div class="rel-lista">' + lista.slice(0, REL.mais).map(relCartao).join("") + '</div>' + (lista.length > REL.mais ? '<div class="rel-mais"><button class="btn" type="button" id="rel-mais">Mostrar mais ' + Math.min(60, lista.length - REL.mais) + ' de ' + num(lista.length - REL.mais) + '</button></div>' : '')
       : '<div class="empty">Ninguém para chamar com esses filtros. 🎉</div>')
@@ -123,7 +123,7 @@ async function telaRelacionamento(m){
     + '<div>Só entram matrículas <b>ativas</b>. Os dados vêm do Moodle, da documentação e dos títulos do CORA e são relidos a cada abertura da tela.</div></div></details>';
   $("rel-cont").onchange = e => { st.f.contatados = e.target.checked; render(true); };
   const mais = $("rel-mais"); if(mais) mais.onclick = () => { REL.mais += 60; render(true); };
-  $("rel-csv").onclick = () => relCsv(lista);
+  $("rel-csv").onclick = e => relExcel(todos.filter(relNaFila), lista, !!(filtro || f.curso || f.turma || f.contatados || st.q), e.currentTarget);
 }
 function relCartao(a){
   const nv = REL_NIVEL[a.nivel] || REL_NIVEL.media, tel = relTel(a.tel || a.tel2), u = a.ultimo;
@@ -173,11 +173,34 @@ async function relRegistrar(id){
     $("dlg").close(); render(true);
   };
 }
-function relCsv(l){
-  const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-  const linhas = [["Aluno", "Prioridade", "Telefone", "E-mail", "Turmas", "Motivos", "Último contato", "Resultado", "Próximo contato"]].concat(l.map(a => [a.nome, (REL_NIVEL[a.nivel] || [""])[0], relTelFmt(a.tel || a.tel2), a.email, (a.turmas || []).map(turmaNome).join(" | "), a.motivos.map(x => (REL_MOT[x.tipo] || [x.tipo])[0] + ": " + x.texto).join(" | "), a.ultimo ? new Date(a.ultimo.em).toLocaleDateString("pt-BR") : "", a.ultimo ? a.ultimo.resultado : "", a.ultimo && a.ultimo.retorno ? a.ultimo.retorno : ""]));
-  const b = new Blob(["\ufeff" + linhas.map(r => r.map(q).join(";")).join("\r\n")], {type: "text/csv;charset=utf-8"});
-  const x = document.createElement("a"); x.href = URL.createObjectURL(b); x.download = "Quem chamar " + relIso() + ".csv"; document.body.appendChild(x); x.click(); x.remove();
+function relXlsxCarregar(){
+  if(window.XLSX) return Promise.resolve();
+  return new Promise((ok, erro) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = ok; sc.onerror = () => erro(new Error("Não consegui carregar o gerador de planilhas.")); document.head.appendChild(sc); });
+}
+// relatório em Excel: aba "Para chamar" com todos da fila (sem os filtros da tela) e, se houver filtro, aba "Com os filtros"
+async function relExcel(fila, lista, comFiltro, botao){
+  const rot = botao.querySelector("span"), txt = rot.textContent; botao.disabled = true; rot.textContent = "Gerando…";
+  try{
+    await relXlsxCarregar();
+    const data = v => { if(!v) return null; const d = new Date(String(v).length === 10 ? v + "T12:00:00" : v); return isNaN(d) ? null : d; };
+    const cab = ["Prioridade", "Aluno", "Telefone", "Telefone 2", "E-mail", "Curso", "Turma"].concat(Object.values(REL_MOT).map(x => x[0])).concat(["Último contato", "Feito por", "Canal", "Resultado", "Retornar em"]);
+    const linha = a => { const u = a.ultimo;
+      return [(REL_NIVEL[a.nivel] || [""])[0], a.nome, relTelFmt(a.tel), relTelFmt(a.tel2), a.email, (a.cursos || []).map(cursoNome).join(" | "), (a.turmas || []).map(turmaNome).join(" | ")]
+        .concat(Object.keys(REL_MOT).map(k => a.motivos.filter(x => x.tipo === k).map(x => x.texto).join(" | ") || ""))
+        .concat([u ? data(u.em) : null, u ? (u.por || "") : "", u ? (u.canal || "") : "", u ? (u.resultado || "") : "", u && u.retorno ? data(u.retorno) : null]); };
+    const aba = l => { const ws = XLSX.utils.aoa_to_sheet([cab].concat(l.map(linha)), {cellDates: true, dateNF: "dd/mm/yyyy"});
+      ws["!cols"] = cab.map((c, i) => ({wch: i === 1 ? 34 : i === 4 ? 30 : i >= 7 && i < 7 + Object.keys(REL_MOT).length ? 36 : 16})); ws["!autofilter"] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: l.length, c: cab.length - 1}})}; return ws; };
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, aba(fila), "Para chamar");
+    if(comFiltro) XLSX.utils.book_append_sheet(wb, aba(lista), "Com os filtros");
+    const resumo = [["Quem chamar (Relacionamento)"], ["Gerado em", new Date().toLocaleString("pt-BR")], [], ["Para chamar", fila.length], ["Urgentes", fila.filter(a => a.nivel === "urgente").length]]
+      .concat(Object.entries(REL_MOT).map(([k, [n]]) => [n, fila.filter(a => a.motivos.some(x => x.tipo === k)).length]))
+      .concat([[], ["A aba Para chamar tem todos que estão na fila hoje: matrículas ativas com algum motivo, sem contato nos últimos " + REL_DIAS + " dias (ou com retorno marcado até hoje). Quem pediu para não ser contatado fica de fora."]]);
+    const wr = XLSX.utils.aoa_to_sheet(resumo); wr["!cols"] = [{wch: 32}, {wch: 22}];
+    XLSX.utils.book_append_sheet(wb, wr, "Resumo");
+    XLSX.writeFile(wb, "Quem chamar " + relIso() + ".xlsx");
+  }catch(e){ alert("Não consegui gerar o relatório: " + (e.message || e)); }
+  finally{ botao.disabled = false; rot.textContent = txt; }
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-rel-reg]"); if(b) relRegistrar(b.dataset.relReg); });
 Object.assign(TELAS, {relacionamento: telaRelacionamento});
