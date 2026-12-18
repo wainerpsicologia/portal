@@ -107,3 +107,48 @@ end $do$;
 -- o grupo da equipe de Marketing ganha a tela
 update public.portal_grupos set permissoes = array_append(permissoes, 'marketing.calendario')
 where id = 'marketing' and not ('marketing.calendario' = any(permissoes));
+
+-- 18/12/2026 (2ª parte): produtos por categoria (lista base + criar novo item), objetivo, resultado e status "Não aconteceu"
+alter table public.mkt_conteudo add column if not exists objetivo text;
+alter table public.mkt_conteudo add column if not exists resultado text;
+alter table public.mkt_conteudo drop constraint if exists mkt_conteudo_status_check;
+alter table public.mkt_conteudo add constraint mkt_conteudo_status_check check (status in ('planejado','producao','revisao','aprovado','enviado','cancelado'));
+
+create table if not exists public.mkt_produtos (
+  id uuid primary key default gen_random_uuid(),
+  nome text not null unique,
+  categoria text not null default 'Outros',
+  ativo boolean not null default true,
+  ordem int not null default 100,
+  criado_por text default portal_meu_email(),
+  criado_em timestamptz not null default now()
+);
+alter table public.mkt_produtos enable row level security;
+drop policy if exists mkt_produtos_ler on public.mkt_produtos;
+drop policy if exists mkt_produtos_inserir on public.mkt_produtos;
+drop policy if exists mkt_produtos_alterar on public.mkt_produtos;
+create policy mkt_produtos_ler on public.mkt_produtos for select to authenticated using ((select portal_tem('marketing.calendario')));
+create policy mkt_produtos_inserir on public.mkt_produtos for insert to authenticated with check ((select portal_tem('marketing.calendario')));
+create policy mkt_produtos_alterar on public.mkt_produtos for update to authenticated using ((select portal_tem('marketing.calendario'))) with check ((select portal_tem('marketing.calendario')));
+revoke all on public.mkt_produtos from anon;
+grant select, insert, update on public.mkt_produtos to authenticated;
+
+-- lista base: produtos em andamento (Vendas do mês / Controle do Bot) agrupados por categoria
+insert into public.mkt_produtos(nome, categoria, ordem, criado_por) values
+ ('Pós em TCC','Pós-Graduação',10,'sistema'),('Pós em Contextuais','Pós-Graduação',11,'sistema'),('Pós em Processos','Pós-Graduação',12,'sistema'),
+ ('Pós em Neurociências','Pós-Graduação',13,'sistema'),('Pós em Trauma','Pós-Graduação',14,'sistema'),('Instituto de Pós (geral)','Pós-Graduação',19,'sistema'),
+ ('Formação em TCC','Formações',20,'sistema'),('Formação em TE','Formações',21,'sistema'),('Raciocínio Clínico','Formações',22,'sistema'),
+ ('EAD / Cursos de extensão','Cursos online',30,'sistema'),('Combos EAD','Cursos online',31,'sistema'),('Wainer Play','Cursos online',32,'sistema'),('Wainer Plus','Cursos online',33,'sistema'),
+ ('Supervisão','Eventos e encontros',40,'sistema'),('Lives','Eventos e encontros',41,'sistema'),('Congresso Wainer','Eventos e encontros',42,'sistema'),('Esquematize','Eventos e encontros',43,'sistema'),
+ ('Jornada Acadêmica','Eventos e encontros',44,'sistema'),('Simpósio','Eventos e encontros',45,'sistema'),('Workshop Ida e Joan','Eventos e encontros',46,'sistema'),
+ ('Marca Wainer (institucional)','Institucional',50,'sistema'),('Canal do YouTube','Institucional',51,'sistema'),('#EUSOUWAINER','Institucional',52,'sistema')
+on conflict (nome) do nothing;
+
+-- conteúdo que não aconteceu sai de Minhas tarefas
+do $do$ declare d text; begin
+  d := pg_get_functiondef('public.minhas_tarefas_externas()'::regprocedure);
+  if position('c.status <> ''cancelado''' in d) = 0 then
+    d := replace(d, 'eu.email <> '''' -- fim conteudo', 'eu.email <> '''' and c.status <> ''cancelado'' -- fim conteudo');
+    execute d;
+  end if;
+end $do$;

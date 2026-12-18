@@ -212,7 +212,7 @@ marketing: {
   ],
   paginas: {
     "marketing.painel": ["Leads do mês por produto e canal", "Vendas que vieram do marketing", "Comparação com o mês anterior"],
-    "marketing.calendario": ["Calendário do mês com disparos, posts nas redes e e-mails", "Entrega do material sempre 2 dias antes, também em Minhas tarefas do responsável", "Produção em kanban (planejado → publicado) e lista por prazo", "Revisão: comentar, pedir ajuste e aprovar, com aviso ao responsável"],
+    "marketing.calendario": ["Calendário do mês com disparos, posts nas redes e e-mails", "Entrega do material sempre 2 dias antes, também em Minhas tarefas do responsável", "Produção em kanban (planejado → publicado) e lista por prazo", "Revisão: comentar, pedir ajuste e aprovar, com aviso ao responsável", "Produto por categoria (Pós-Graduação, Formações, Cursos online, Eventos, Institucional), com \"＋ Criar novo produto\" no próprio formulário", "Objetivo, resultado (leads, cliques) e o status Não aconteceu"],
     "marketing.anuncios": ["Meta Ads: investimento, resultados, saldo e alertas", "Google Ads", "Funil pago: do clique à venda"],
     "marketing.redes": ["Instagram: alcance, seguidores e posts", "Vendas do site", "Acessos aos sites"],
     "marketing.mensagens": ["Disparos de WhatsApp (BotConversa)", "Manual das etiquetas de ganhos e perdidos", "E-mail marketing (RD Station)"],

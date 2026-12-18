@@ -121,3 +121,11 @@ dialog#dlg.gaveta .dlg-x{position:absolute;top:14px;right:16px;float:none;margin
   .form-g{grid-template-columns:1fr 1fr}
 }
 .cc .kc span.avatar,.cc-lin span.avatar{display:inline-grid;place-items:center;color:var(--brand);font-weight:800}
+.cc-ev.fora{opacity:.7;text-decoration:line-through;border-left-color:var(--critico);background:var(--critico-suave)}
+.cc-st.s-cancelado{background:var(--critico-suave);color:var(--critico-texto)}
+.cc-novo{background:var(--superficie-2);border:1px dashed var(--linha);border-radius:12px;padding:10px 12px;display:grid;gap:8px;font-size:13px}
+.cc-novo-g{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.cc-novo-g input[hidden]{display:none}
+.cc-novo-g #cc-np-novacat:not([hidden]){grid-column:1/-1;order:3}
+.cc-novo small{color:var(--texto-suave);font-weight:600}
+@media (max-width:760px){.cc-novo-g{grid-template-columns:1fr 1fr}}
