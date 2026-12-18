@@ -109,15 +109,24 @@ async function telaTarefas(semRecarregar){
   const porF = {}; abertas.forEach(u => (porF[faixa(u, h, em7)] = porF[faixa(u, h, em7)] || []).push(u));
   const ordem = (a, b) => String(a.prazo || "9").localeCompare(String(b.prazo || "9")) || ({Alta: 0, "Média": 1, Baixa: 2}[a.prio] ?? 1) - ({Alta: 0, "Média": 1, Baixa: 2}[b.prio] ?? 1) || (a.status === "Fazendo" ? -1 : 0);
   const origensComItens = Object.keys(ORIGENS).filter(k => U.some(u => u.origem === k));
+  if(location.hash === "#passadas" && !S.foco){ S.foco = "passadas"; history.replaceState(null, "", "#tarefas"); }
   const F = S.foco || "";
+  const passadas = S.tarefas.filter(t => t.criada_por === S.me && t.dono !== S.me), passAbertas = passadas.filter(t => t.status !== "Feita");
   // topo: título, anotar rápido, resumo (que também filtra) e visualização
   let h2 = '<nav class="crumbs"><a href="../">Início</a><span>›</span><span>Minha área</span></nav>'
     + '<div class="mi-top2"><div><h1>Minhas tarefas</h1><p>' + (abertas.length ? 'Você tem <b>' + abertas.length + '</b> ' + (abertas.length === 1 ? 'tarefa aberta' : 'tarefas abertas') + ((porF.atrasadas || []).length ? ', <b class="mi-red">' + porF.atrasadas.length + ' atrasada' + (porF.atrasadas.length > 1 ? 's' : '') + '</b>' : '') + ((porF.hoje || []).length ? ' e <b>' + porF.hoje.length + ' para hoje</b>' : '') + '.' : 'Nenhuma tarefa aberta. 🎉') + '</p></div>' + barraVisao() + '</div>'
-    + '<form class="mi-qa" id="qa" autocomplete="off"><span class="mi-qa-ic">+</span><input id="qa-t" maxlength="200" placeholder="Anotar uma tarefa… (Enter para salvar)" aria-label="Nova tarefa"><input type="date" id="qa-d" aria-label="Prazo (opcional)" title="Prazo (opcional)"><button type="submit" class="btn primary sm">Adicionar</button><button type="button" class="btn sm" data-nova title="Com detalhes, prioridade e checklist">Mais opções</button></form>'
+    + '<form class="mi-qa" id="qa" autocomplete="off"><span class="mi-qa-ic">+</span><input id="qa-t" maxlength="200" placeholder="Anotar uma tarefa… (Enter para salvar)" aria-label="Nova tarefa"><input type="date" id="qa-d" aria-label="Prazo (opcional)" title="Prazo (opcional)">' + (colegas().length ? '<select id="qa-p" aria-label="Para quem" title="Para quem">' + opcoesPara(S.me) + '</select>' : '') + '<button type="submit" class="btn primary sm">Adicionar</button><button type="button" class="btn sm" data-nova title="Com detalhes, prioridade e checklist">Mais opções</button></form>'
     + '<div class="mi-resumo" role="group" aria-label="Filtrar por prazo">' + FAIXAS.map(([k, n, c]) => { const q = (porF[k] || []).length; return '<button type="button" class="mi-rs ' + c + (q ? '' : ' zero') + '" data-foco="' + k + '" aria-pressed="' + (F === k) + '"><b>' + q + '</b><span>' + n + '</span></button>'; }).join("")
-    + '<button type="button" class="mi-rs ok" data-foco="feitas" aria-pressed="' + (F === "feitas") + '"><b>' + feitas.length + '</b><span>Concluídas</span></button></div>'
+    + '<button type="button" class="mi-rs ok" data-foco="feitas" aria-pressed="' + (F === "feitas") + '"><b>' + feitas.length + '</b><span>Concluídas</span></button>'
+    + (passadas.length || colegas().length ? '<button type="button" class="mi-rs' + (passAbertas.length ? '' : ' zero') + '" data-foco="passadas" aria-pressed="' + (F === "passadas") + '" title="Tarefas que você passou para alguém da equipe"><b>' + passAbertas.length + '</b><span>Passei para a equipe</span></button>' : '') + '</div>'
     + '<div class="mi-barra2">' + (origensComItens.length > 1 ? '<label class="mi-sel">' + P.icon("grid") + '<select id="mi-orig" aria-label="Origem"><option value="todas">Todas as origens</option>' + origensComItens.map(k => '<option value="' + k + '"' + (O === k ? ' selected' : '') + '>' + ORIGENS[k][0] + ' (' + U.filter(u => u.origem === k && u.status !== "Feita").length + ')</option>').join("") + '</select></label>' : '')
     + (F ? '<button type="button" class="chip" data-foco="">Ver todas ✕</button>' : '') + (S.vis === "kanban" ? '<button type="button" class="btn sm mi-colbt" data-colunas>⚙ Colunas do kanban</button>' : '') + '</div>';
+  if(F === "passadas"){
+    const ord = passadas.slice().sort((a, b) => (a.status === "Feita") - (b.status === "Feita") || String(a.prazo || "9").localeCompare(String(b.prazo || "9")));
+    $("main").innerHTML = h2 + (ord.length ? '<section class="mi-grupo"><h2><i></i>Tarefas que passei <span>' + passAbertas.length + ' abertas</span></h2><p class="meta" style="margin:0 0 8px">Você acompanha a situação; quem recebeu marca como Fazendo ou Feita, e você recebe um aviso quando ela for concluída.</p><div class="mi-lista">' + ord.map(t => linhaTarefa(t, true)).join("") + '</div></section>'
+      : '<div class="mi-vazio">Você ainda não passou tarefas para ninguém. Use o campo “Para quem” ao anotar uma tarefa.</div>');
+    document.title = "Tarefas que passei · CORA Wainer"; ligarQA(); return;
+  }
   if(S.vis === "kanban"){ $("main").innerHTML = h2 + quadroHtml(F && F !== "feitas" ? (porF[F] || []).concat(feitas) : todas); document.title = "Minhas tarefas · CORA Wainer"; ligarQA(); return; }
   let corpo = '';
   if(F === "feitas"){
@@ -139,9 +148,10 @@ function ligarQA(){
   const f = $("qa"); if(!f) return;
   f.onsubmit = async e => { e.preventDefault(); const t = $("qa-t").value.trim(); if(!t){ $("qa-t").focus(); return; }
     const b = f.querySelector("[type=submit]"); b.disabled = true;
-    const {error} = await sb.from("minha_tarefas").insert({dono: S.me, criada_por: S.me, titulo: t, prazo: $("qa-d").value || null});
+    const para = $("qa-p") ? $("qa-p").value : S.me;
+    const {error} = await sb.from("minha_tarefas").insert({dono: para, criada_por: S.me, titulo: t, prazo: $("qa-d").value || null});
     b.disabled = false; if(error){ toast("Não salvou: " + error.message); return; }
-    toast("Tarefa anotada. ✓"); await telaTarefas(); const n = $("qa-t"); if(n) n.focus(); };
+    toast(para !== S.me ? "Tarefa passada para " + nome(para) + ". ✓" : "Tarefa anotada. ✓"); await telaTarefas(); const n = $("qa-t"); if(n) n.focus(); };
 }
 
 /* ---------- Kanban ---------- */

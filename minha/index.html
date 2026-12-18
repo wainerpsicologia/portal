@@ -152,6 +152,7 @@ dialog.mi-dlg::backdrop{background:rgba(4,20,30,.45)}
 .mi-qa:focus-within{border-color:var(--marca);box-shadow:0 0 0 4px var(--marca-suave)}
 .mi-qa-ic{font-size:22px;font-weight:700;color:var(--marca);line-height:1}
 .mi-qa #qa-t{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);padding:8px 0;outline:none}
+.mi-qa #qa-p{border:1px solid var(--line);background:var(--superficie-2);color:var(--ink);border-radius:10px;padding:6px 8px;font:inherit;font-size:13px;max-width:180px}
 .mi-qa #qa-d{border:1px solid var(--line);background:var(--superficie-2);color:var(--ink);border-radius:10px;padding:6px 8px;font:inherit;font-size:13px}
 .mi-resumo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .mi-rs{display:flex;flex-direction:column;align-items:flex-start;gap:0;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:9px 12px;font:inherit;cursor:pointer;color:var(--ink);text-align:left;border-top:4px solid var(--dado-outros)}
@@ -197,7 +198,7 @@ dialog.mi-dlg::backdrop{background:rgba(4,20,30,.45)}
 @media (max-width:860px){.mi-resumo{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:640px){
   .mi-top2{align-items:flex-start}.mi-vis span{display:none}.mi-vis button{padding:7px 10px}
-  .mi-qa{flex-wrap:wrap;padding:8px 10px}.mi-qa #qa-t{flex-basis:calc(100% - 30px)}.mi-qa #qa-d{flex:1}.mi-qa [data-nova]{display:none}
+  .mi-qa{flex-wrap:wrap;padding:8px 10px}.mi-qa #qa-t{flex-basis:calc(100% - 30px)}.mi-qa #qa-d{flex:1}.mi-qa #qa-p{flex:1;max-width:none}.mi-qa [data-nova]{display:none}
   .mi-resumo{display:flex;overflow-x:auto;gap:6px;padding-bottom:2px}.mi-rs{flex:none;min-width:96px;padding:7px 10px}.mi-rs b{font-size:19px}
   .mi-row{padding:9px 11px;gap:10px;flex-wrap:wrap}.mi-row-b{flex-basis:calc(100% - 34px)}.mi-row .mi-pz{margin-left:30px}.mi-row-s{max-width:100%;white-space:normal}
 }
@@ -215,7 +216,7 @@ dialog.mi-dlg::backdrop{background:rgba(4,20,30,.45)}
 <script src="../portal.js?v=202612182030"></script>
 <script src="../avaliacao.js?v=202612172030"></script>
 <script src="../integracoes/projetos.js?v=202612181600"></script>
-<script src="tarefas.js?v=202612182030"></script>
+<script src="tarefas.js?v=202612182110"></script>
 <script>
 "use strict";
 /* Minha área: Minhas tarefas, Meus feedbacks, Minha avaliação (desempenho 180°), Minha equipe e Avaliar a equipe (só para supervisores).
@@ -275,6 +276,14 @@ function linhaTarefa(t, paraOutro){
     + (t.feedback_id ? '<span class="tag mar">combinado de feedback</span>' : '') + (t.chamado_id ? '<span class="tag mar">chamado #' + t.chamado_id + '</span>' : '')
     + ((t.checklist || []).length ? '<span>' + t.checklist.filter(c => c.ok).length + '/' + t.checklist.length + ' itens</span>' : '') + '</span></button></div>';
 }
+/* colegas de equipe = mesmo setor no CORA Wainer; qualquer pessoa pode passar tarefa para eles (regra mt_ins + minha_mesma_equipe) */
+function colegas(){
+  const eu = S.pessoas.find(p => p.email === S.me), st = eu && eu.setor;
+  const l = st ? S.pessoas.filter(p => p.setor === st && p.email !== S.me) : [];
+  (S.equipe || []).forEach(p => { const e = String(p.email || "").toLowerCase(); if(e && e !== S.me && !l.some(x => x.email === e)) l.push(Object.assign({}, p, {email: e})); });
+  return l.sort((a, b) => String(a.nome || a.email).localeCompare(String(b.nome || b.email), "pt-BR"));
+}
+function opcoesPara(sel){ return '<option value="' + esc(S.me) + '">Eu mesmo(a)</option>' + colegas().map(p => '<option value="' + esc(p.email) + '"' + (p.email === sel ? ' selected' : '') + '>' + esc(p.nome || p.email) + '</option>').join(""); }
 /* telaTarefas, lerExternas, kanban, produtividade e meus projetos: minha/tarefas.js */
 function dlgTarefa(t, dono){
   const nova = !t; t = t || {titulo: "", descricao: "", prazo: "", prioridade: "Média", status: "A fazer", checklist: [], criada_por: S.me, dono: dono || S.me};
@@ -282,6 +291,7 @@ function dlgTarefa(t, dono){
   dlg('<form id="f-t"><div class="hd"><h2>' + (nova ? (t.dono !== S.me ? 'Nova tarefa para ' + esc(nome(t.dono)) : 'Nova tarefa') : 'Tarefa') + '</h2><button type="button" class="x" data-x aria-label="Fechar">×</button></div>'
     + (t.chamado_id ? '<p class="meta">Tarefa do <a href="../chamados/#' + t.chamado_id + '">chamado #' + t.chamado_id + '</a>: título, prazo e prioridade vêm do chamado. Ao marcar como <b>Fazendo</b>, o chamado fica Em andamento; ao marcar como <b>Feita</b>, o chamado é concluído e quem abriu recebe um aviso.</p>'
       : !pode ? '<p class="meta">Passada por ' + esc(nome(t.criada_por)) + '. Você pode mudar a situação e marcar os itens.</p>' : '')
+    + (nova && colegas().length ? '<label>Para quem<select name="para">' + opcoesPara(t.dono) + '</select></label>' : '')
     + '<label>Título<input type="text" name="titulo" required maxlength="200" value="' + esc(t.titulo) + '"' + ro + '></label>'
     + '<label>Detalhes<textarea name="descricao" style="min-height:70px"' + ro + '>' + esc(t.descricao || "") + '</textarea></label>'
     + '<div class="g2"><label>Prazo<input type="date" name="prazo" value="' + esc(t.prazo || "") + '"' + ro + '></label>'
@@ -301,9 +311,10 @@ function dlgTarefa(t, dono){
     const campos = {status: f.status.value, checklist: ck};
     if(pode) Object.assign(campos, {titulo: f.titulo.value.trim(), descricao: f.descricao.value.trim() || null, prazo: f.prazo.value || null, prioridade: f.prioridade.value});
     if(pode && !campos.titulo){ $("t-msg").textContent = "Escreva o título."; return; }
-    const q = nova ? sb.from("minha_tarefas").insert(Object.assign(campos, {dono: t.dono, criada_por: S.me})) : sb.from("minha_tarefas").update(campos).eq("id", t.id);
+    const dono = nova && f.para ? f.para.value : t.dono;
+    const q = nova ? sb.from("minha_tarefas").insert(Object.assign(campos, {dono, criada_por: S.me})) : sb.from("minha_tarefas").update(campos).eq("id", t.id);
     const {error} = await q; if(error){ $("t-msg").textContent = "Não salvou: " + error.message; return; }
-    fechar(); render(); toast(nova ? "Tarefa criada." : "Tarefa salva.");
+    fechar(); render(); toast(nova ? (dono !== S.me ? "Tarefa passada para " + nome(dono) + "." : "Tarefa criada.") : "Tarefa salva.");
   };
 }
 
