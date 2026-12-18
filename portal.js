@@ -245,6 +245,7 @@ const SETORES = [
      desc:"Sistemas ligados ao n8n, fluxos ativos e em preparação, e os erros e pendências das automações."},
     {id:"integracoes.mapeamento", nome:"Mapeamento do CORA", href:"integracoes/#mapeamento", icon:"grid",
      desc:"A aba INTEGRAÇÕES do CORA ao vivo: como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails."},
+    {id:"integracoes.mapeamento_editar", de:"integracoes.mapeamento", nome:"Editar o mapeamento", oculta:true, desc:"Criar, alterar, desativar e reativar linhas do mapeamento das integrações (vale depois que a fonte passa da planilha para o Cora Wainer)."},
     {id:"integracoes.projetos", nome:"Projetos", href:"integracoes/#projetos", icon:"chart",
      desc:"Carteira de projetos da Wainer: andamento, fases, tarefas, prazos, atrasos e carga da equipe."},
     {id:"integracoes.projetos_editar", de:"integracoes.projetos", nome:"Editar projetos", oculta:true, desc:"Criar e alterar projetos, fases, tarefas e pessoas, e marcar tarefas como concluídas."},

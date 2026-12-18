@@ -489,7 +489,7 @@ integracoes: {
   ],
   paginas: {
     "integracoes.mapa": ["Sistemas e fluxos do n8n (ativos, em preparação, desligados)", "Erros e pendências das automações"],
-    "integracoes.mapeamento": ["Como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails"],
+    "integracoes.mapeamento": ["Como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails", "Histórico de cada linha: o que mudou, quando e quem", "Criar, editar e desativar linhas (com Editar o mapeamento, depois que a planilha deixar de ser a fonte)"],
     "integracoes.projetos": ["Carteira de projetos: andamento e fases", "Tarefas, prazos, atrasos e carga da equipe"]
   },
   guias: [
@@ -498,6 +498,11 @@ integracoes: {
       ["alert", "Veja o erro", "Qual fluxo, quando e a mensagem do erro."],
       ["compass", "Ache a origem", "No Mapeamento do CORA, confira se o curso ou a turma está ligado certo."],
       ["check", "Corrija e acompanhe", "Na próxima execução o erro deixa de aparecer."]]},
+    {t: "Cadastrar um curso ou turma novo no mapeamento", ic: "edit", passos: [
+      ["grid", "Abra o Mapeamento do CORA", "Integrações › Mapeamento do CORA › Nova linha."],
+      ["edit", "Preencha por sistema", "Origem da venda, curso e turma do CORA (digite o nome e escolha), título do produto no Pipedrive, Moodle, Omie, etiquetas do bot, RD e e-mail de liberação. Combo: todos os cursos numa linha só."],
+      ["check", "Clique em Conferir", "Vermelho impede salvar; amarelo é aviso (por exemplo, o mesmo título em outra linha ativa)."],
+      ["check", "Salve", "A linha ganha um ID VI… e as automações passam a usá-la. Enquanto a planilha for a fonte, o Salvar fica desligado e o cadastro continua na aba INTEGRAÇÕES."]]},
     {t: "Atualizar uma tarefa de projeto", ic: "grid", passos: [
       ["grid", "Abra Projetos", "Integrações › Projetos."],
       ["edit", "Abra a tarefa", "Mude prazo, responsável ou marque como concluída (precisa de Editar projetos)."]]}
@@ -505,7 +510,9 @@ integracoes: {
   faq: [
     ["Onde ficam os fluxos?", "No n8n da Wainer, em pastas numeradas por processo. O mapa mostra cada fluxo com o nome e a pasta."],
     ["Um curso novo não está indo para o Moodle ou o Pipedrive.", "Confira no Mapeamento do CORA se o curso e a turma têm os códigos de cada sistema preenchidos."],
-    ["Quem pode editar projetos?", "Quem tem a permissão Editar projetos."]
+    ["Quem pode editar projetos?", "Quem tem a permissão Editar projetos."],
+    ["Por que não consigo salvar no Mapeamento?", "Até a virada, a fonte do mapeamento é a aba INTEGRAÇÕES da planilha do CORA: o portal só confere. Depois da virada, salvar exige a permissão Editar o mapeamento."],
+    ["Dá para apagar uma linha do mapeamento?", "Não: desative. A linha some das automações, mas o histórico fica."]
   ],
   manuais: []
 },

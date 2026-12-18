@@ -116,6 +116,27 @@ dialog h2{font-size:20px;margin:0 0 2px}
 .kv dd{margin:0;font-weight:600;word-break:break-word}
 .kv dd.vz{color:var(--muted);font-weight:500;font-style:italic}
 @media (max-width:600px){.kv{grid-template-columns:1fr}}
+.mp-aviso{border:1px solid var(--line);background:var(--surface-2);border-radius:14px;padding:10px 14px;font-size:13.5px;margin:0 0 16px;display:flex;gap:10px;align-items:flex-start}
+.mp-aviso b{white-space:nowrap}.mp-aviso.portal{border-color:var(--teal);background:var(--teal-soft)}
+dialog.mp-ed{width:min(860px,96vw)}
+.mp-ed .grp{border-top:1px solid var(--line);padding-top:12px}
+.mp-ed .pj-fg{margin-top:8px}
+.mp-ms{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line-strong);border-radius:10px;padding:6px 8px;background:var(--surface)}
+.mp-ms input{border:0!important;padding:4px 2px!important;flex:1;min-width:160px;outline:none;background:transparent}
+.mp-tag{display:inline-flex;gap:6px;align-items:center;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:3px 4px 3px 9px;font-size:12.5px;font-weight:700}
+.mp-tag small{color:var(--muted);font-weight:600}
+.mp-tag button{border:0;background:transparent;color:inherit;cursor:pointer;font-weight:900;padding:0 4px}
+.mp-chks{display:flex;flex-wrap:wrap;gap:12px;padding:6px 0}
+.mp-res{margin-top:14px;display:grid;gap:6px}
+.mp-res div{border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600}
+.mp-res .e{background:var(--critico-suave);color:var(--critico-texto)}
+.mp-res .a{background:var(--atencao-suave);color:var(--atencao-texto)}
+.mp-res .o{background:var(--teal-soft);color:var(--teal)}
+.mp-hist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.mp-hist li{border-left:3px solid var(--accent-soft);padding:4px 0 4px 10px;font-size:13px}
+.mp-hist time{display:block;font-size:11.5px;font-weight:800;color:var(--accent)}
+.mp-hist .ch{color:var(--muted)}.mp-hist .ch b{color:var(--ink)}
+.nm{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
 
 /* ---------- aba Projetos (mais cor) ---------- */
 .pj-head{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}.pj-head>div:first-child{flex:1;min-width:260px}
@@ -207,10 +228,11 @@ dialog.pj-form{width:min(640px,94vw)}
 </div></header>
 <main id="main"><p>Carregando…</p></main>
 <dialog id="dlg-mp"></dialog>
+<dialog id="dlg-ed" class="mp-ed"></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612181050"></script>
+<script src="../portal.js?v=202612181130"></script>
 <script src="dados.js?v=202612181015"></script>
 <script src="projetos.js?v=202612161140"></script>
 <script>
@@ -333,7 +355,7 @@ const ROTULO = {IDIntegracao:"ID da integração", "TítuloPipedrive":"Título n
   IDMoodle:"Cursos no Moodle", IDCoortesMoodle:"Coortes no Moodle", DepartamentoOMIE:"Departamento no Omie", ProjetoOMIE:"Projeto no Omie", CodServicoOMIE:"Código do serviço no Omie", IDServicoOMIE:"ID do serviço no Omie", CidadePrestacaoOMIE:"Cidade da prestação (Omie)",
   IDTurmaSophia:"ID da turma no Sophia", TurmaSophia:"Turma no Sophia", SituacaoDeParaSophia:"De-para com o Sophia", IDProdutoHotmart:"ID do produto na Hotmart", NomesAlternativos:"Nomes alternativos", TipoOferta:"Tipo de oferta",
   EtiquetaGanhoBot:"Etiqueta de ganho", EtiquetaPerdidoBot:"Etiqueta de perdido", EtiquetaGanhoTurmaBot:"Etiqueta de ganho da turma", EtiquetaPerdidoTurmaBot:"Etiqueta de perdido da turma",
-  SegmentacaoGanhoRD:"Segmentação de alunos no RD", TagGanhoRD:"Tag de aluno no RD", IDModeloEmailLiberacao:"Modelo do e-mail de liberação", ModeloZapSign:"Modelo no ZapSign", Origem:"Origem da venda", Ativo:"Ativo"};
+  SegmentacaoGanhoRD:"Segmentação de alunos no RD", TagGanhoRD:"Tag de aluno no RD", IDModeloEmailLiberacao:"Modelo do e-mail de liberação", ModeloZapSign:"Modelo no ZapSign", Origem:"Origem da venda", Ativo:"Ativo", TipoOferta:"Tipo de oferta", NomeOficialContrato:"Nome oficial no contrato", CargaHorariaContrato:"Carga horária no contrato"};
 const rot = k => ROTULO[k] || k.replace(/([a-zà-ú])([A-Z])/g, "$1 $2");
 const mp = {linhas: null, erro: null, meta: null, q: "", origem: "", ativo: "ativos", falta: "", cols: []};
 const ativa = r => !/^n(ã|a)o$/i.test(String(r.Ativo || "").trim());
@@ -348,15 +370,25 @@ async function lerMapeamento(){
     if(error){ mp.erro = error.message; render(); return; }
     out = out.concat(data.map(x => x.dados)); if(data.length < 1000) break; de += 1000;
   }
-  const {data: meta} = await sb.from("portal_sync_meta").select("atualizado_em,conferido_em").eq("fonte", "cora_integracoes").maybeSingle();
-  mp.linhas = out; mp.meta = meta; mp.erro = null;
+  const [{data: meta}, {data: cfg}] = await Promise.all([
+    sb.from("portal_sync_meta").select("atualizado_em,conferido_em").eq("fonte", "cora_integracoes").maybeSingle(),
+    sb.from("cora_integracoes_cfg").select("fonte,mudado_por,mudado_em").maybeSingle()]);
+  mp.linhas = out; mp.meta = meta; mp.cfg = cfg || {fonte: "planilha"}; mp.erro = null;
   const cs = new Set(); out.forEach(r => Object.keys(r).forEach(k => cs.add(k))); mp.cols = [...cs];
   render();
 }
 function renderMapeamento(){
-  let h = abas() + '<div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1;min-width:260px"><h1>Mapeamento das integrações</h1><p>Espelho da aba INTEGRAÇÕES da planilha do CORA: como cada curso e turma se liga a cada sistema. Atualiza sozinho a cada 5 minutos'
-    + (mp.meta ? ' · última mudança em ' + new Date(mp.meta.atualizado_em).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"}) + ', conferido às ' + new Date(mp.meta.conferido_em).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}) : '') + '.</p></div>'
-    + '<div style="display:flex;gap:8px;margin-bottom:28px"><button class="chip" type="button" data-recarregar="1">Atualizar</button><a class="btn primary" href="' + PLANILHA + '" target="_blank" rel="noopener" style="text-decoration:none">Editar na planilha</a></div></div>';
+  const doPortal = fontePortal(), dt = x => new Date(x).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
+  let h = abas() + '<div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1;min-width:260px"><h1>Mapeamento das integrações</h1><p>'
+    + (doPortal ? 'Cadastro oficial de como cada curso e turma se liga a cada sistema (Pipedrive, Hotmart, Moodle, Sophia, Omie, bot, RD, e-mails e contratos). As automações leem daqui.'
+       : 'Espelho da aba INTEGRAÇÕES da planilha do CORA: como cada curso e turma se liga a cada sistema. Atualiza sozinho a cada 5 minutos'
+         + (mp.meta ? ' · última mudança em ' + dt(mp.meta.atualizado_em) + ', conferido às ' + new Date(mp.meta.conferido_em).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}) : '') + '.') + '</p></div>'
+    + '<div style="display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap"><button class="chip" type="button" data-recarregar="1">Atualizar</button>'
+    + (podeEditar() ? '<button class="btn' + (doPortal ? ' primary' : '') + '" type="button" data-mp-novo="1">Nova linha</button>' : '')
+    + (doPortal ? '' : '<a class="btn primary" href="' + PLANILHA + '" target="_blank" rel="noopener" style="text-decoration:none">Editar na planilha</a>') + '</div></div>';
+  if(mp.cfg && podeEditar()) h += doPortal
+    ? '<div class="mp-aviso portal"><b>Fonte: Cora Wainer</b><span>A planilha não manda mais neste mapeamento' + (mp.cfg.mudado_em ? ' (desde ' + dt(mp.cfg.mudado_em) + ')' : '') + '. Toda alteração fica no histórico da linha.</span></div>'
+    : '<div class="mp-aviso"><b>Fonte: planilha do CORA</b><span>A edição aqui ainda não foi liberada: até a virada, quem manda é a aba INTEGRAÇÕES (se o portal gravasse agora, a planilha apagaria a mudança em 5 minutos). Você já pode abrir o formulário e usar <b>Conferir</b> para testar as regras.</span></div>';
   if(mp.erro){ $("main").innerHTML = h + '<div class="empty">Não consegui ler o mapeamento: ' + esc(mp.erro) + '</div>'; return; }
   if(!mp.linhas){ $("main").innerHTML = h + '<p class="hint">Carregando…</p>'; return; }
   if(!mp.linhas.length){ $("main").innerHTML = h + '<div class="empty">O espelho ainda está vazio. Ele é preenchido pelo fluxo “PORTAL · Mapeamento de integrações” do n8n em até 5 minutos.</div>'; return; }
@@ -365,7 +397,7 @@ function renderMapeamento(){
   const ativas = mp.linhas.filter(ativa).length;
   const gs = GRUPOS.filter(g => temCol(g.chave));
   // cobertura
-  h += '<div class="kpis"><div class="kpi"><b>' + mp.linhas.length + '</b><span>linhas na aba INTEGRAÇÕES</span></div><div class="kpi"><b>' + ativas + '</b><span>ativas</span></div>'
+  h += '<div class="kpis"><div class="kpi"><b>' + mp.linhas.length + '</b><span>' + (doPortal ? 'linhas no mapeamento' : 'linhas na aba INTEGRAÇÕES') + '</span></div><div class="kpi"><b>' + ativas + '</b><span>ativas</span></div>'
     + origens.slice(0, 3).map(o => '<div class="kpi"><b>' + mp.linhas.filter(r => r.Origem === o).length + '</b><span>vindas de ' + esc(o) + '</span></div>').join("") + '</div>';
   h += '<section class="panel"><h2>Cobertura por sistema</h2><p>Quantas linhas ' + (mp.ativo === "ativos" ? "ativas " : "") + 'já têm o vínculo principal preenchido. Clique para ver só as que faltam.</p><div class="cob">'
     + gs.map(g => { const ap = base.filter(r => estado(g, r) !== "na"); const ok = ap.filter(r => estado(g, r) === "ok").length; const pc = ap.length ? Math.round(ok / ap.length * 100) : 0;
@@ -390,14 +422,164 @@ function renderMapeamento(){
 function detalheLinha(id){
   const r = (mp.linhas || []).find(x => x.IDIntegracao === id); if(!r) return;
   const usadas = new Set(["IDIntegracao", "Origem", "Ativo"]);
-  const val = k => { const v = String(r[k] || "").trim(); return v ? '<dd>' + esc(v) + '</dd>' : '<dd class="vz">não preenchido</dd>'; };
+  const val = k => { const v = String(r[k] || "").trim(); if(!v) return '<dd class="vz">não preenchido</dd>'; const n = nomesDe(k, v); return '<dd>' + esc(v) + (n ? '<span class="nm">' + esc(n) + '</span>' : '') + '</dd>'; };
   let h = '<h2>' + esc(r["TítuloPipedrive"] || r.IDCurso || r.IDIntegracao) + '</h2><p class="hint" style="margin:0">' + esc(r.IDIntegracao) + ' · origem ' + esc(r.Origem || "—") + ' · ' + (ativa(r) ? "ativa" : "inativa") + '</p>';
   GRUPOS.forEach(g => { const cs = g.cols.filter(temCol); if(!cs.length) return; cs.forEach(k => usadas.add(k)); const e = estado(g, r);
     h += '<div class="grp"><h3>' + esc(g.nome) + ' <span class="sis"><span class="' + e + '">' + (e === "ok" ? "ligado" : e === "no" ? "faltando" : "não se aplica") + '</span></span></h3><dl class="kv">' + cs.map(k => '<dt>' + esc(rot(k)) + '</dt>' + val(k)).join("") + '</dl></div>'; });
   const outras = mp.cols.filter(k => !usadas.has(k));
   if(outras.length) h += '<div class="grp"><h3>Outras colunas</h3><dl class="kv">' + outras.map(k => '<dt>' + esc(rot(k)) + '</dt>' + val(k)).join("") + '</dl></div>';
-  h += '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><a class="btn" href="' + PLANILHA + '" target="_blank" rel="noopener" style="text-decoration:none">Editar na planilha</a><button class="btn primary" type="button" data-fechar="1">Fechar</button></div>';
+  h += '<div class="grp"><h3>Histórico</h3><div id="mp-hist"><p class="hint">Carregando…</p></div></div>';
+  const ed = podeEditar(), doPortal = fontePortal();
+  h += '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap">'
+    + (ed && doPortal ? '<button class="btn" type="button" data-mp-ativo="' + esc(id) + '">' + (ativa(r) ? 'Desativar' : 'Reativar') + '</button>' : '')
+    + (doPortal ? '' : '<a class="btn" href="' + PLANILHA + '" target="_blank" rel="noopener" style="text-decoration:none">Editar na planilha</a>')
+    + (ed ? '<button class="btn' + (doPortal ? ' primary' : '') + '" type="button" data-mp-editar="' + esc(id) + '">' + (doPortal ? 'Editar' : 'Abrir no formulário') + '</button>' : '')
+    + '<button class="btn' + (ed && doPortal ? '' : ' primary') + '" type="button" data-fechar="1">Fechar</button></div>';
   $("dlg-mp").innerHTML = '<div class="dlg">' + h + '</div>'; $("dlg-mp").showModal();
+  lerHistorico(id);
+  if(!mp.listas) carregarListas().then(() => { if($("dlg-mp").open && $("mp-hist")) { const hi = $("mp-hist").innerHTML; detalheLinha(id); $("mp-hist").innerHTML = hi; } });
+}
+
+/* ---------- edição do mapeamento ---------- */
+const podeEditar = () => !!(EU && P.tem(EU.permissoes, "integracoes.mapeamento_editar"));
+const fontePortal = () => !!(mp.cfg && mp.cfg.fonte === "portal");
+const ORIGENS = ["Pipedrive", "Hotmart", "Sophia", "Outros"];
+const LISTA_DE = {IDCurso: "cursos", IDTurma: "turmas", IDMoodle: "moodle", IDCoortesMoodle: "coortes", IDModeloEmailLiberacao: "emails", ModeloZapSign: "zapsign"};
+const partes = v => String(v || "").split(/\s*[,;]\s*/).map(x => x.trim()).filter(Boolean);
+async function carregarListas(){
+  if(mp.listas) return mp.listas;
+  const {data, error} = await sb.rpc("cora_integracoes_listas");
+  if(error){ mp.listasErro = error.message; return null; }
+  mp.listas = data; mp.idx = {};
+  Object.keys(LISTA_DE).forEach(k => { const m = new Map(); (data[LISTA_DE[k]] || []).forEach(o => m.set(String(o.id), o)); mp.idx[k] = m; });
+  if(data.fonte) mp.cfg = data.fonte;
+  return data;
+}
+function nomesDe(k, v){
+  const m = mp.idx && mp.idx[k]; if(!m) return "";
+  return partes(v).map(x => { const o = m.get(x); return o ? (o.nome || x) : x + " (não encontrado)"; }).join(" · ");
+}
+async function lerHistorico(id){
+  const {data, error} = await sb.from("cora_integracoes_hist").select("acao,campos,antes,depois,motivo,por,em").eq("id_integracao", id).order("em", {ascending: false}).limit(30);
+  const el = $("mp-hist"); if(!el) return;
+  if(error){ el.innerHTML = '<p class="hint">Não consegui ler o histórico: ' + esc(error.message) + '</p>'; return; }
+  if(!data.length){ el.innerHTML = '<p class="hint">Sem alterações registradas desde 18/12/2026.</p>'; return; }
+  const AC = {criar: "Criada", alterar: "Alterada", ativar: "Reativada", desativar: "Desativada", planilha: "Mudou na planilha"};
+  const curto = v => { v = String(v ?? ""); return v ? (v.length > 60 ? v.slice(0, 60) + "…" : v) : "vazio"; };
+  el.innerHTML = '<ul class="mp-hist">' + data.map(x => {
+    const quem = x.por ? x.por.split("@")[0] : (x.acao === "planilha" ? "planilha do CORA" : "");
+    const camps = (x.campos || []).filter(c => c !== "IDIntegracao");
+    const ch = x.acao === "criar" ? '' : camps.slice(0, 6).map(c => '<div class="ch">' + esc(rot(c)) + ': ' + esc(curto(x.antes && x.antes[c])) + ' → <b>' + esc(curto(x.depois && x.depois[c])) + '</b></div>').join("") + (camps.length > 6 ? '<div class="ch">+ ' + (camps.length - 6) + ' campos</div>' : '');
+    return '<li><time>' + new Date(x.em).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"}) + ' · ' + esc(AC[x.acao] || x.acao) + (quem ? ' por ' + esc(quem) : '') + '</time>' + ch + (x.motivo ? '<div class="ch">Motivo: ' + esc(x.motivo) + '</div>' : '') + '</li>';
+  }).join("") + '</ul>';
+}
+// campo de vários valores (cursos, turmas, Moodle, ZapSign) com sugestões pelo nome
+function multi(k, v){
+  const lista = (mp.listas && mp.listas[LISTA_DE[k]]) || [];
+  return '<div class="mp-ms" data-ms="' + k + '">' + partes(v).map(x => tagMs(k, x)).join("")
+    + '<input list="dl-' + k + '" placeholder="Digite o código ou o nome…" aria-label="' + esc(rot(k)) + '"></div>'
+    + '<datalist id="dl-' + k + '">' + lista.map(o => '<option value="' + esc(o.id) + '">' + esc((o.nome || "") + (o.curso ? " · " + o.curso : "") + (o.sit ? " · " + o.sit : "")) + '</option>').join("") + '</datalist>';
+}
+function tagMs(k, x){
+  const o = mp.idx && mp.idx[k] && mp.idx[k].get(x);
+  return '<span class="mp-tag" data-v="' + esc(x) + '">' + esc(x) + (o && o.nome ? ' <small>' + esc(o.nome) + '</small>' : '') + '<button type="button" data-ms-tirar="1" aria-label="Tirar ' + esc(x) + '">×</button></span>';
+}
+function addMs(inp){
+  const box = inp.closest("[data-ms]"), k = box.dataset.ms, v = inp.value.trim(); if(!v) return;
+  const m = mp.idx && mp.idx[k]; let id = v;
+  if(m && !m.has(v)){ const achou = [...m.values()].find(o => (o.nome || "").toLowerCase() === v.toLowerCase()); if(achou) id = String(achou.id); }
+  if(![...box.querySelectorAll(".mp-tag")].some(t => t.dataset.v === id)) inp.insertAdjacentHTML("beforebegin", tagMs(k, id));
+  inp.value = "";
+}
+const valMs = k => [...document.querySelectorAll('[data-ms="' + k + '"] .mp-tag')].map(t => t.dataset.v).join(", ");
+const CAMPOS_TXT = {
+  pipedrive: [["TítuloPipedrive", 1], ["IDPipedrive"], ["NomesAlternativos", 1, "Separe por ponto e vírgula"]],
+  hotmart: [["IDProdutoHotmart", 0, "Vários produtos: separe por vírgula"]],
+  sophia: [["IDTurmaSophia"], ["TurmaSophia"], ["SituacaoDeParaSophia", 1]],
+  omie: [["DepartamentoOMIE"], ["ProjetoOMIE"], ["CodServicoOMIE"], ["IDServicoOMIE"], ["CidadePrestacaoOMIE", 1, "Vazio = Porto Alegre (turmas online)"]],
+  bot: [["EtiquetaGanhoBot", 0, "Até 20 caracteres"], ["EtiquetaPerdidoBot", 0, "Até 20 caracteres"], ["EtiquetaGanhoTurmaBot"], ["EtiquetaPerdidoTurmaBot"]],
+  rd: [["SegmentacaoGanhoRD"], ["TagGanhoRD"]]
+};
+const NO_FORM = new Set(["IDIntegracao", "Origem", "Ativo", "TipoOferta", "IDCurso", "IDTurma", "IDEdicao", "PrazoAcessoValor", "PrazoAcessoUnidade", "IDMoodle", "IDCoortesMoodle", "IDModeloEmailLiberacao", "ModeloZapSign", "NomeOficialContrato", "CargaHorariaContrato"].concat(Object.values(CAMPOS_TXT).flat().map(x => x[0])));
+async function abrirEditor(id){
+  $("dlg-mp").close();
+  const dlg = $("dlg-ed"); dlg.innerHTML = '<div class="dlg"><p class="hint">Carregando listas do CORA…</p></div>'; dlg.showModal();
+  await carregarListas();
+  const r = id ? Object.assign({}, (mp.linhas || []).find(x => x.IDIntegracao === id) || {}) : {Ativo: "Sim"};
+  mp.ed = {id: id || "", orig: r};
+  const campo = (rotulo, html, larg, dica) => '<label class="pj-f' + (larg ? ' larg' : '') + '"><span>' + esc(rotulo) + (dica ? ' <small class="hint">· ' + esc(dica) + '</small>' : '') + '</span>' + html + '</label>';
+  const txt = (k, larg, dica) => campo(rot(k), '<input name="' + esc(k) + '" value="' + esc(r[k] || "") + '"' + (/^Etiqueta(Ganho|Perdido)Bot$/.test(k) ? ' maxlength="20"' : '') + '>', larg, dica);
+  const box = (k, larg, dica) => '<div class="pj-f' + (larg ? ' larg' : '') + '"><span>' + esc(rot(k)) + (dica ? ' <small class="hint">· ' + esc(dica) + '</small>' : '') + '</span>' + multi(k, r[k]) + '</div>';
+  const sel = (k, ops, larg) => campo(rot(k), '<select name="' + esc(k) + '">' + ops.map(o => '<option value="' + esc(o[0]) + '"' + (String(r[k] || "") === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join("") + '</select>', larg);
+  const grupo = (t, corpo) => '<div class="grp"><h3>' + esc(t) + '</h3><div class="pj-fg">' + corpo + '</div></div>';
+  const origens = partes(r.Origem);
+  const emails = [["", "Nenhum"]].concat(((mp.listas || {}).emails || []).map(o => [o.id, o.id + " · " + o.nome + (o.ativo === false ? " (desativado)" : "")]));
+  const outras = Object.keys(r).filter(k => !NO_FORM.has(k));
+  let h = '<h2>' + (id ? 'Editar ' + esc(r["TítuloPipedrive"] || id) : 'Nova linha do mapeamento') + '</h2><p class="hint" style="margin:0">' + (id ? esc(id) : 'O ID (VI…) é criado ao salvar.')
+    + (fontePortal() ? '' : ' · <b>Só conferência:</b> salvar fica liberado na virada da fonte para o Cora Wainer.') + '</p>'
+    + (mp.listasErro ? '<div class="mp-res"><div class="e">Não consegui ler as listas do CORA: ' + esc(mp.listasErro) + '</div></div>' : '')
+    + '<form id="f-mp" autocomplete="off">'
+    + grupo("Venda", '<div class="pj-f larg"><span>Origem da venda</span><div class="mp-chks">' + ORIGENS.map(o => '<label class="pj-chk"><input type="checkbox" name="Origem" value="' + o + '"' + (origens.includes(o) ? ' checked' : '') + '> ' + o + '</label>').join("") + '</div></div>'
+      + sel("Ativo", [["Sim", "Sim"], ["Não", "Não"]]) + sel("TipoOferta", [["", "Curso avulso"], ["Combo", "Combo (vários cursos, um negócio)"]]))
+    + grupo("CORA", box("IDCurso", 1, "num combo, todos os cursos") + box("IDTurma", 1)
+      + campo(rot("IDEdicao"), '<input name="IDEdicao" list="dl-edicoes" value="' + esc(r.IDEdicao || "") + '"><datalist id="dl-edicoes">' + [...new Set(((mp.listas || {}).turmas || []).map(t => t.edicao).filter(Boolean))].map(e => '<option value="' + esc(e) + '">').join("") + '</datalist>')
+      + campo("Prazo de acesso (dias)", '<input name="PrazoAcessoValor" inputmode="numeric" value="' + esc(r.PrazoAcessoValor || "") + '">', 0, "vazio = regra do curso"))
+    + grupo("Pipedrive", CAMPOS_TXT.pipedrive.map(x => txt(...x)).join(""))
+    + grupo("Hotmart", CAMPOS_TXT.hotmart.map(x => txt(...x)).join(""))
+    + grupo("Moodle", box("IDMoodle", 1) + box("IDCoortesMoodle", 1, "combos entram pelas coortes"))
+    + grupo("Sophia", CAMPOS_TXT.sophia.map(x => txt(...x)).join(""))
+    + grupo("Omie", CAMPOS_TXT.omie.map(x => txt(...x)).join(""))
+    + grupo("BotConversa", CAMPOS_TXT.bot.map(x => txt(...x)).join(""))
+    + grupo("RD Station", CAMPOS_TXT.rd.map(x => txt(...x)).join(""))
+    + grupo("E-mail de liberação e contrato", sel("IDModeloEmailLiberacao", emails, 1) + box("ModeloZapSign", 1, "vazio = modelo pelo título do Pipedrive") + txt("NomeOficialContrato", 1) + txt("CargaHorariaContrato"))
+    + (outras.length ? grupo("Outras colunas", outras.map(k => txt(k)).join("")) : '')
+    + (id ? '<div class="grp"><div class="pj-fg">' + campo("Motivo da alteração", '<input name="_motivo" placeholder="Opcional: aparece no histórico">', 1) + '</div></div>' : '')
+    + '<div class="mp-res" id="mp-res"></div>'
+    + '<div class="pj-fb" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" type="button" data-ed-fechar="1">Cancelar</button><button class="btn" type="button" data-ed-conferir="1">Conferir</button>'
+    + '<button class="btn primary" type="submit"' + (fontePortal() ? '' : ' disabled title="Liberado na virada da fonte para o Cora Wainer"') + '>Salvar</button></div></form>';
+  dlg.innerHTML = '<div class="dlg">' + h + '</div>';
+  dlg.querySelector("form").addEventListener("submit", ev => { ev.preventDefault(); salvarEditor(); });
+}
+function dadosEditor(){
+  const f = $("f-mp"), d = Object.assign({}, mp.ed.orig);
+  f.querySelectorAll("input[name]:not([type=checkbox]),select[name]").forEach(i => { if(i.name !== "_motivo") d[i.name] = i.value.trim(); });
+  f.querySelectorAll(".mp-ms input").forEach(i => { if(i.value.trim()) addMs(i); });
+  Object.keys(LISTA_DE).filter(k => k !== "IDModeloEmailLiberacao").forEach(k => { d[k] = valMs(k); });
+  d.Origem = [...f.querySelectorAll('input[name="Origem"]:checked')].map(i => i.value).join(", ");
+  if(d.PrazoAcessoValor && !d.PrazoAcessoUnidade) d.PrazoAcessoUnidade = "dias";
+  delete d.IDIntegracao;
+  return d;
+}
+function mostrarRes(r, salvo){
+  const el = $("mp-res"); if(!el) return;
+  const e = r.erros || [], a = r.avisos || [];
+  el.innerHTML = e.map(x => '<div class="e">' + esc(x) + '</div>').join("") + a.map(x => '<div class="a">' + esc(x) + '</div>').join("")
+    + (!e.length ? '<div class="o">' + (salvo ? 'Salvo.' : 'Tudo certo para salvar' + (a.length ? ' (confira os avisos).' : '.')) + '</div>' : '');
+  el.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+async function conferirEditor(){
+  const {data, error} = await sb.rpc("cora_integracao_validar", {p_id: mp.ed.id, p_dados: dadosEditor()});
+  if(error){ mostrarRes({erros: [error.message]}); return; }
+  mostrarRes(data);
+}
+async function salvarEditor(){
+  const bt = $("f-mp").querySelector("[type=submit]"); bt.disabled = true;
+  const motivo = ($("f-mp").querySelector('[name="_motivo"]') || {}).value || null;
+  const {data, error} = await sb.rpc("cora_integracao_salvar", {p_id: mp.ed.id, p_dados: dadosEditor(), p_motivo: motivo});
+  bt.disabled = false;
+  if(error){ mostrarRes({erros: [error.message]}); return; }
+  if(!data.ok){ mostrarRes(data); return; }
+  mostrarRes(data, true);
+  await lerMapeamento();
+  setTimeout(() => { $("dlg-ed").close(); detalheLinha(data.id); }, data.avisos && data.avisos.length ? 1600 : 500);
+}
+async function alternarAtivo(id){
+  const r = (mp.linhas || []).find(x => x.IDIntegracao === id); if(!r) return;
+  const vai = ativa(r) ? "Não" : "Sim";
+  if(vai === "Não" && !confirm("Desativar " + id + "? As automações deixam de usar esta linha.")) return;
+  const {data, error} = await sb.rpc("cora_integracao_salvar", {p_id: id, p_dados: Object.assign({}, r, {Ativo: vai}), p_motivo: null});
+  if(error || !data.ok){ alert(error ? error.message : (data.erros || []).join("\n")); return; }
+  await lerMapeamento(); detalheLinha(id);
 }
 
 /* ---------- abas ---------- */
@@ -424,6 +606,12 @@ document.addEventListener("click", e => {
   if(abaAtual() === "projetos" && window.ProjetosAba && !e.target.closest("[data-fechar]") && window.ProjetosAba.clique(e, render)) return;
   const lin = e.target.closest("tr.lin"); if(lin){ detalheLinha(lin.dataset.id); return; }
   if(e.target.closest("[data-fechar]")){ $("dlg-mp").close(); return; }
+  if(e.target.closest("[data-mp-novo]")){ abrirEditor(""); return; }
+  const me = e.target.closest("[data-mp-editar]"); if(me){ abrirEditor(me.dataset.mpEditar); return; }
+  const ma = e.target.closest("[data-mp-ativo]"); if(ma){ alternarAtivo(ma.dataset.mpAtivo); return; }
+  if(e.target.closest("[data-ed-fechar]")){ $("dlg-ed").close(); return; }
+  if(e.target.closest("[data-ed-conferir]")){ conferirEditor(); return; }
+  const mt = e.target.closest("[data-ms-tirar]"); if(mt){ mt.closest(".mp-tag").remove(); return; }
   const fa = e.target.closest("[data-falta]"); if(fa){ mp.falta = mp.falta === fa.dataset.falta ? "" : fa.dataset.falta; render(); return; }
   if(e.target.closest("[data-recarregar]")){ mp.linhas = null; lerMapeamento(); return; }
   const g = e.target.closest("[data-s]"); if(g){ st.sel = st.sel === g.dataset.s ? null : g.dataset.s; render(); if(e.target.closest(".flow")) window.scrollTo({top:0, behavior:"smooth"}); return; }
@@ -431,6 +619,8 @@ document.addEventListener("click", e => {
   const d = e.target.closest("[data-dias]"); if(d){ st.dias = Number(d.dataset.dias); lerOcorrencias(); return; }
   if(e.target.closest("[data-limpar]")){ st.sel = null; render(); }
 });
+document.addEventListener("change", e => { if(e.target.closest(".mp-ms") && e.target.tagName === "INPUT") addMs(e.target); });
+document.addEventListener("keydown", e => { if(e.key === "Enter" && e.target.closest(".mp-ms") && e.target.tagName === "INPUT"){ e.preventDefault(); addMs(e.target); } });
 document.addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target.matches("g.nd")){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", {bubbles:true})); } });
 $("b-sair").addEventListener("click", async () => { await sb.auth.signOut(); location.href = "../"; });
 

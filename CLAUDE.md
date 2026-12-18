@@ -50,7 +50,7 @@ Se as linhas mudarem: `grep -n 'titulo:"' config/docs.js`.
   - `financeiro/` — `caixa/` e `receber/` (vindos de artefatos), `contratos/`, `titulos/`, `importar/`, `ponte.js` (liga ao Supabase), `contrato.js`, `receber-cora.js`, `manuais.js`.
   - `clinica/` — `core.js`, `agenda.js`, `pacientes.js`, `profissionais.js`, `financeiro.js`, `cadastros.js`, `consultorio.js` (Minha agenda do psicólogo), `cadastro/` (formulário público sem login).
   - `marketing/` (painel + `ponte.js`), `integracoes/` (`dados.js` = lista de fluxos, `projetos.js`), `chamados/`, `minha/` (Minha área), `dp/`, `diretoria/`, `relatorios/` (pesquisar e exportar), `arquivos/` (Meus arquivos/Drive), `config/` (usuários, grupos, `emails.js`, `docs.js`), `ajuda/` (`conteudo.js` = manual de cada setor), `politica/`.
-- `supabase/sql/*.sql` — SQL por funcionalidade (score, avaliação, chamados, clínica, contratos, minha área, mural, painéis, relatórios, e-mails).
+- `supabase/sql/*.sql` — SQL por funcionalidade (score, avaliação, chamados, clínica, contratos, minha área, mural, painéis, relatórios, e-mails, mapeamento das integrações).
 - `supabase/functions/` — Edge Functions: `portal-admin` (criar login/senha, exige `config`), `portal-perfil` (troca de perfil do responsável pelos sistemas ↔ sistemas@; quem é fica em `portal_resp_sistemas`), `portal-push`, `portal-email`, `agenda-google`, `arquivos-drive`, `gravacoes-google`.
 
 ### ⚠️ Arquivos enormes — nunca leia inteiros
