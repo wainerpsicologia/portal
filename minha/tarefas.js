@@ -58,55 +58,89 @@ function abrirU(u){
 /* ---------- pedaços ---------- */
 function prazoU(u){ return prazoTag({prazo: u.prazo, status: u.status}) + (u.hora && u.status !== "Feita" ? '<span>até ' + esc(String(u.hora).slice(0, 5)) + '</span>' : ''); }
 const nomeOrig = o => ({minha: "Minha tarefa", chamado: "Chamado", projeto: "Projeto", evento: "Evento do calendário"})[o];
-const tagO = u => '<span class="tag o-' + ORIGENS[u.origem][1] + '">' + nomeOrig(u.origem) + '</span>';
-function linhaU(u){ // projeto (editável) e evento (só leitura); as próprias usam linhaTarefa
-  const ro = somenteLeitura(u), feita = u.status === "Feita";
-  return '<div class="mi-t ext o-' + ORIGENS[u.origem][1] + (feita ? ' feita' : '') + '">'
-    + (ro ? '<span class="mi-ext-ic" title="' + (feita ? 'Concluída' : 'Em aberto') + ' · conclua no CORA">' + (feita ? '✓' : '') + '</span>' : '<input type="checkbox" data-feita-u="' + esc(u.k) + '"' + (feita ? ' checked' : '') + ' aria-label="Concluída">')
-    + '<button type="button" class="tt" data-u="' + esc(u.k) + '"><b>' + esc(u.titulo) + '</b><span class="mi-m">' + prazoU(u) + (u.status === "Fazendo" ? '<span class="tag mar">Fazendo</span>' : '') + tagO(u)
-    + (u.sub ? '<span>' + esc(u.sub) + '</span>' : '') + (feita && u.concluida_em ? '<span>concluída em ' + esc(dBr(u.concluida_em)) + '</span>' : '') + '<span class="mi-abrir">' + (ro ? 'abrir no calendário ↗' : 'abrir projeto') + '</span></span></button></div>';
+/* origem de cada tarefa: ícone e nome curto */
+const ORIG_IC = {minha: "note", chamado: "chat", projeto: "grid", evento: "cal"};
+const tagO = u => '<span class="mi-or o-' + ORIGENS[u.origem][1] + '">' + P.icon(ORIG_IC[u.origem]) + nomeOrig(u.origem) + '</span>';
+const prioDot = p => p ? '<span class="mi-pd p-' + esc(p) + '" title="Prioridade ' + esc(p) + '"><i></i>' + esc(p) + '</span>' : '';
+/* faixas de prazo (agrupam a lista e viram os filtros do topo) */
+const FAIXAS = [["atrasadas", "Atrasadas", "r"], ["hoje", "Hoje", "a"], ["semana", "Próximos 7 dias", "s"], ["depois", "Mais adiante", "d"], ["sem", "Sem prazo", "n"]];
+function faixa(u, h, em7){ if(!u.prazo) return "sem"; if(u.prazo < h) return "atrasadas"; if(u.prazo === h) return "hoje"; if(u.prazo <= em7) return "semana"; return "depois"; }
+function prazoCurto(u, h){
+  if(!u.prazo) return '';
+  const d = new Date(u.prazo + "T12:00"), dias = Math.round((d - new Date(h + "T12:00")) / 864e5);
+  const txt = u.status === "Feita" ? dBr(u.prazo).slice(0, 5) : dias < 0 ? (dias === -1 ? 'ontem' : 'há ' + (-dias) + ' dias') : dias === 0 ? 'hoje' : dias === 1 ? 'amanhã' : dias <= 6 ? d.toLocaleDateString("pt-BR", {weekday: "long"}).split("-")[0] : dBr(u.prazo).slice(0, 5);
+  const cls = u.status === "Feita" ? '' : dias < 0 ? ' r' : dias === 0 ? ' a' : '';
+  return '<span class="mi-pz' + cls + '" title="Prazo ' + esc(dBr(u.prazo)) + '">' + P.icon("cal") + esc(txt) + (u.hora && u.status !== "Feita" ? ' · até ' + esc(String(u.hora).slice(0, 5)) : '') + '</span>';
+}
+/* uma linha da lista, igual para todas as origens */
+function linhaU(u, h){
+  const ro = somenteLeitura(u), feita = u.status === "Feita", t = u.raw;
+  const ck = ro ? '<span class="mi-ck2 ro" title="Do calendário do CORA: conclua marcando OK no CORA">' + (feita ? '✓' : '🔒') + '</span>'
+    : t ? '<input type="checkbox" class="mi-ck2" data-feita="' + t.id + '"' + (feita ? ' checked' : '') + ' aria-label="Concluir">'
+    : '<input type="checkbox" class="mi-ck2" data-feita-u="' + esc(u.k) + '"' + (feita ? ' checked' : '') + ' aria-label="Concluir">';
+  const extra = t ? ((t.checklist || []).length ? '<span>☑ ' + t.checklist.filter(c => c.ok).length + '/' + t.checklist.length + '</span>' : '') + (t.feedback_id ? '<span>combinado de feedback</span>' : '') : '';
+  return '<div class="mi-row' + (feita ? ' feita' : '') + '">' + ck
+    + '<button type="button" class="mi-row-b" ' + (t ? 'data-tarefa="' + t.id + '"' : 'data-u="' + esc(u.k) + '"') + '><span class="mi-row-t">' + esc(u.titulo) + '</span>'
+    + '<span class="mi-row-m">' + tagO(u) + (u.sub ? '<span class="mi-row-s">' + esc(u.sub) + '</span>' : '') + (u.status === "Fazendo" ? '<span class="mi-faz">▶ Fazendo</span>' : '') + prioDot(u.prio) + extra
+    + (feita && u.concluida_em ? '<span>concluída ' + esc(dBr(u.concluida_em).slice(0, 5)) + '</span>' : '') + '</span></button>'
+    + prazoCurto(u, h) + '</div>';
 }
 function cardU(u, kanban){
-  const ro = somenteLeitura(u), e = etapa(u);
-  const pr = u.prio ? '<span class="mi-pr p-' + esc(u.prio) + '">' + esc(u.prio) + '</span>' : '';
+  const ro = somenteLeitura(u), e = etapa(u), h = hojeIso();
   const mover = kanban && S.cols ? '<select class="mi-mover" data-mover="' + esc(u.k) + '" aria-label="Mover para a coluna">' + S.cols.map(c => '<option value="' + c.id + '"' + (colunaDe(u).id === c.id ? ' selected' : '') + '>' + esc(c.nome) + '</option>').join("") + '</select>'
-    : (ro ? '' : '<select class="mi-stsel" data-st-u="' + esc(u.k) + '" aria-label="Situação">' + ["A fazer", "Fazendo", "Feita"].map(s => '<option' + (u.status === s ? ' selected' : '') + '>' + s + '</option>').join("") + '</select>');
-  return '<article class="mi-cd o-' + ORIGENS[u.origem][1] + ' e-' + e + (u.prio ? ' p-' + esc(u.prio) : '') + '" data-u="' + esc(u.k) + '"' + (kanban ? ' draggable="true"' : '') + ' tabindex="0">'
-    + '<div class="mi-cd-t">' + tagO(u) + pr + (ro ? '<span class="mi-ro" title="Só leitura: conclua no CORA">🔒</span>' : '') + '</div>'
+    : (ro ? '' : '<select class="mi-stsel" data-st-u="' + esc(u.k) + '" aria-label="Situação">' + ["A fazer", "Fazendo", "Feita"].map(x => '<option' + (u.status === x ? ' selected' : '') + '>' + x + '</option>').join("") + '</select>');
+  return '<article class="mi-cd o-' + ORIGENS[u.origem][1] + ' e-' + e + '" data-u="' + esc(u.k) + '"' + (kanban ? ' draggable="true"' : '') + ' tabindex="0">'
+    + '<div class="mi-cd-t">' + tagO(u) + (ro ? '<span class="mi-ro" title="Só leitura: conclua no CORA">🔒</span>' : '') + '</div>'
     + '<b>' + esc(u.titulo) + '</b>' + (u.sub ? '<small>' + esc(u.sub) + '</small>' : '')
-    + '<div class="mi-cd-p"><span class="mi-m">' + prazoU(u) + (!kanban && u.status === "Fazendo" ? '<span class="tag mar">Fazendo</span>' : '') + '</span>' + mover + '</div></article>';
+    + '<div class="mi-cd-p">' + prazoCurto(u, h) + prioDot(u.prio) + mover + '</div></article>';
 }
 function barraVisao(){
-  return '<div class="mi-vis" role="group" aria-label="Visualização">' + VISOES.map(([k, n, d]) => '<button type="button" data-vis="' + k + '" aria-pressed="' + (S.vis === k) + '">' + svg(d) + n + '</button>').join("") + '</div>';
+  return '<div class="mi-vis" role="group" aria-label="Visualização">' + VISOES.map(([k, n, d]) => '<button type="button" data-vis="' + k + '" aria-pressed="' + (S.vis === k) + '" title="Ver em ' + n.toLowerCase() + '">' + svg(d) + '<span>' + n + '</span></button>').join("") + '</div>';
 }
 
 /* ---------- Minhas tarefas ---------- */
 async function telaTarefas(semRecarregar){
   iniciarEstado();
   if(!semRecarregar) await Promise.all([lerTarefas(), lerExternas(), S.vis === "kanban" || !S.cols ? lerQuadro().catch(() => {}) : null]);
-  const U = S.U = unificar(), h = hojeIso(), O = S.origem;
-  const naOrigem = u => O === "todas" || u.origem === O;
-  const todas = U.filter(naOrigem);
-  const F = {abertas: u => u.status !== "Feita", hoje: u => u.status !== "Feita" && u.prazo && u.prazo <= h, feitas: u => u.status === "Feita"};
-  const porPrazo = (a, b) => (a.prazo ? 0 : 1) - (b.prazo ? 0 : 1) || String(a.prazo || "").localeCompare(String(b.prazo || "")) || ({Alta: 0, "Média": 1, Baixa: 2}[a.prio] ?? 1) - ({Alta: 0, "Média": 1, Baixa: 2}[b.prio] ?? 1);
-  const n = k => todas.filter(F[k]).length;
+  const U = S.U = unificar(), h = hojeIso(), O = S.origem, em7 = isoDia(new Date(Date.now() + 7 * 864e5));
+  const todas = U.filter(u => O === "todas" || u.origem === O);
+  const abertas = todas.filter(u => u.status !== "Feita"), feitas = todas.filter(u => u.status === "Feita");
+  const porF = {}; abertas.forEach(u => (porF[faixa(u, h, em7)] = porF[faixa(u, h, em7)] || []).push(u));
+  const ordem = (a, b) => String(a.prazo || "9").localeCompare(String(b.prazo || "9")) || ({Alta: 0, "Média": 1, Baixa: 2}[a.prio] ?? 1) - ({Alta: 0, "Média": 1, Baixa: 2}[b.prio] ?? 1) || (a.status === "Fazendo" ? -1 : 0);
   const origensComItens = Object.keys(ORIGENS).filter(k => U.some(u => u.origem === k));
+  const F = S.foco || "";
+  // topo: título, anotar rápido, resumo (que também filtra) e visualização
   let h2 = '<nav class="crumbs"><a href="../">Início</a><span>›</span><span>Minha área</span></nav>'
-    + '<div class="mi-top"><div><h1>Minhas tarefas</h1><p>Tudo o que é seu para fazer, num lugar só: o que você anotou, o que passaram para você, chamados, tarefas dos seus projetos e dos eventos do calendário.</p></div>'
-    + '<button class="btn primary" type="button" data-nova>+ Nova tarefa</button></div>'
-    + '<div class="mi-filtros">' + barraVisao()
-    + (S.vis !== "kanban" ? '<div class="mi-seg" role="group">' + [["abertas", "Abertas"], ["hoje", "Hoje e atrasadas"], ["feitas", "Feitas"]].map(([k, t]) => '<button type="button" data-filtro="' + k + '" aria-pressed="' + (S.filtro === k) + '">' + t + ' (' + n(k) + ')</button>').join("") + '</div>' : '')
-    + (origensComItens.length > 1 ? '<div class="mi-seg mi-orig" role="group" aria-label="Origem"><button type="button" data-origem="todas" aria-pressed="' + (O === "todas") + '">Todas</button>'
-      + origensComItens.map(k => '<button type="button" data-origem="' + k + '" aria-pressed="' + (O === k) + '">' + ORIGENS[k][0] + ' <small>' + U.filter(u => u.origem === k && u.status !== "Feita").length + '</small></button>').join("") + '</div>' : '')
-    + (S.vis === "kanban" ? '<button type="button" class="btn mi-colbt" data-colunas>Personalizar colunas</button>' : '') + '</div>';
-  if(S.vis === "kanban"){ $("main").innerHTML = h2 + quadroHtml(todas); document.title = "Minhas tarefas · CORA Wainer"; return; }
-  const lista = todas.filter(F[S.filtro]).sort((a, b) => S.filtro === "feitas" ? String(b.concluida_em || "").localeCompare(String(a.concluida_em || "")) : porPrazo(a, b)).slice(0, S.filtro === "feitas" ? 200 : 500);
-  const vazio = '<div class="mi-vazio">' + (S.filtro === "feitas" ? 'Nenhuma tarefa concluída ainda.' : S.filtro === "hoje" ? 'Nada para hoje nem atrasado. 🎉' : 'Nenhuma tarefa aberta. Use “+ Nova tarefa” para anotar o que precisa fazer.') + '</div>';
-  if(!lista.length) h2 += vazio;
-  else if(S.vis === "cards") h2 += '<div class="mi-cards">' + lista.map(u => cardU(u)).join("") + '</div>';
-  else h2 += '<div class="mi-lista">' + lista.map(u => u.raw ? linhaTarefa(u.raw) : linhaU(u)).join("") + '</div>';
-  $("main").innerHTML = h2;
+    + '<div class="mi-top2"><div><h1>Minhas tarefas</h1><p>' + (abertas.length ? 'Você tem <b>' + abertas.length + '</b> ' + (abertas.length === 1 ? 'tarefa aberta' : 'tarefas abertas') + ((porF.atrasadas || []).length ? ', <b class="mi-red">' + porF.atrasadas.length + ' atrasada' + (porF.atrasadas.length > 1 ? 's' : '') + '</b>' : '') + ((porF.hoje || []).length ? ' e <b>' + porF.hoje.length + ' para hoje</b>' : '') + '.' : 'Nenhuma tarefa aberta. 🎉') + '</p></div>' + barraVisao() + '</div>'
+    + '<form class="mi-qa" id="qa" autocomplete="off"><span class="mi-qa-ic">+</span><input id="qa-t" maxlength="200" placeholder="Anotar uma tarefa… (Enter para salvar)" aria-label="Nova tarefa"><input type="date" id="qa-d" aria-label="Prazo (opcional)" title="Prazo (opcional)"><button type="submit" class="btn primary sm">Adicionar</button><button type="button" class="btn sm" data-nova title="Com detalhes, prioridade e checklist">Mais opções</button></form>'
+    + '<div class="mi-resumo" role="group" aria-label="Filtrar por prazo">' + FAIXAS.map(([k, n, c]) => { const q = (porF[k] || []).length; return '<button type="button" class="mi-rs ' + c + (q ? '' : ' zero') + '" data-foco="' + k + '" aria-pressed="' + (F === k) + '"><b>' + q + '</b><span>' + n + '</span></button>'; }).join("")
+    + '<button type="button" class="mi-rs ok" data-foco="feitas" aria-pressed="' + (F === "feitas") + '"><b>' + feitas.length + '</b><span>Concluídas</span></button></div>'
+    + '<div class="mi-barra2">' + (origensComItens.length > 1 ? '<label class="mi-sel">' + P.icon("grid") + '<select id="mi-orig" aria-label="Origem"><option value="todas">Todas as origens</option>' + origensComItens.map(k => '<option value="' + k + '"' + (O === k ? ' selected' : '') + '>' + ORIGENS[k][0] + ' (' + U.filter(u => u.origem === k && u.status !== "Feita").length + ')</option>').join("") + '</select></label>' : '')
+    + (F ? '<button type="button" class="chip" data-foco="">Ver todas ✕</button>' : '') + (S.vis === "kanban" ? '<button type="button" class="btn sm mi-colbt" data-colunas>⚙ Colunas do kanban</button>' : '') + '</div>';
+  if(S.vis === "kanban"){ $("main").innerHTML = h2 + quadroHtml(F && F !== "feitas" ? (porF[F] || []).concat(feitas) : todas); document.title = "Minhas tarefas · CORA Wainer"; ligarQA(); return; }
+  let corpo = '';
+  if(F === "feitas"){
+    const l = feitas.sort((a, b) => String(b.concluida_em || "").localeCompare(String(a.concluida_em || ""))).slice(0, 200);
+    corpo = l.length ? (S.vis === "cards" ? '<div class="mi-cards">' + l.map(u => cardU(u)).join("") + '</div>' : '<div class="mi-grupo"><div class="mi-lista2">' + l.map(u => linhaU(u, h)).join("") + '</div></div>') : '<div class="mi-vazio">Nenhuma tarefa concluída ainda.</div>';
+  } else {
+    const grupos = FAIXAS.filter(([k]) => (!F || F === k) && (porF[k] || []).length);
+    corpo = grupos.map(([k, n, c]) => { const l = porF[k].sort(ordem);
+      return '<section class="mi-grupo g-' + c + '"><h2><i></i>' + n + ' <span>' + l.length + '</span></h2>' + (S.vis === "cards" ? '<div class="mi-cards">' + l.map(u => cardU(u)).join("") + '</div>' : '<div class="mi-lista2">' + l.map(u => linhaU(u, h)).join("") + '</div>') + '</section>'; }).join("")
+      || '<div class="mi-vazio">' + (F ? 'Nada aqui. 🎉' : 'Nenhuma tarefa aberta. Anote a próxima no campo acima.') + '</div>';
+    if(!F){ const lim = new Date(); lim.setDate(lim.getDate() - 7); const rec = feitas.filter(u => u.concluida_em && new Date(u.concluida_em) >= lim).sort((a, b) => String(b.concluida_em).localeCompare(String(a.concluida_em)));
+      if(rec.length) corpo += '<details class="mi-grupo g-ok"><summary><i></i>Concluídas nos últimos 7 dias <span>' + rec.length + '</span></summary><div class="mi-lista2">' + rec.map(u => linhaU(u, h)).join("") + '</div></details>'; }
+  }
+  $("main").innerHTML = h2 + corpo;
   document.title = "Minhas tarefas · CORA Wainer";
+  ligarQA();
+}
+function ligarQA(){
+  const f = $("qa"); if(!f) return;
+  f.onsubmit = async e => { e.preventDefault(); const t = $("qa-t").value.trim(); if(!t){ $("qa-t").focus(); return; }
+    const b = f.querySelector("[type=submit]"); b.disabled = true;
+    const {error} = await sb.from("minha_tarefas").insert({dono: S.me, criada_por: S.me, titulo: t, prazo: $("qa-d").value || null});
+    b.disabled = false; if(error){ toast("Não salvou: " + error.message); return; }
+    toast("Tarefa anotada. ✓"); await telaTarefas(); const n = $("qa-t"); if(n) n.focus(); };
 }
 
 /* ---------- Kanban ---------- */
@@ -121,7 +155,7 @@ function quadroHtml(todas){
   const vis = todas.filter(u => u.status !== "Feita" || (u.concluida_em && new Date(u.concluida_em) >= lim));
   const por = {}; vis.forEach(u => { const c = colunaDe(u); (por[c.id] = por[c.id] || []).push(u); });
   const ord = u => { const p = S.quadro[u.k]; return p && p.coluna === colunaDe(u).id ? p.ordem : 1e9; };
-  return '<p class="mi-nota">Arraste os cartões entre as colunas' + (matchMedia("(pointer:coarse)").matches ? ' (ou use “mover para” no cartão)' : '') + '. Mudar de etapa muda a situação da tarefa; tarefas do calendário (🔒) são concluídas no CORA. A coluna de concluídas mostra os últimos 14 dias.</p>'
+  return '<p class="mi-nota">' + (matchMedia("(pointer:coarse)").matches ? 'Use “mover para” no cartão' : 'Arraste os cartões') + ' para mudar de coluna. 🔒 = tarefa do calendário, concluída no CORA. Concluídas: últimos 14 dias.</p>'
     + '<div class="mi-kb">' + S.cols.map(c => { const l = (por[c.id] || []).sort((a, b) => ord(a) - ord(b) || String(a.prazo || "9").localeCompare(String(b.prazo || "9")));
       return '<section class="mi-kcol e-' + c.etapa + '" data-col="' + c.id + '"><header><i></i><b>' + esc(c.nome) + '</b><span>' + l.length + '</span>' + (norm2(c.nome) !== norm2(ETAPAS[c.etapa][0]) && norm2(c.nome) !== norm2(ETAPAS[c.etapa][1]) ? '<small>' + ETAPAS[c.etapa][0] + '</small>' : '') + '</header>'
         + '<div class="mi-kl">' + (l.map(u => cardU(u, true)).join("") || '<div class="mi-kvazio">Solte um cartão aqui</div>') + '</div></section>'; }).join("") + '</div>';
@@ -242,7 +276,7 @@ document.addEventListener("click", e => {
     if(window.ProjetosAba && window.ProjetosAba.clique(e, () => telaProjetos())) return;
   }
   const v = e.target.closest("[data-vis]"); if(v){ S.vis = v.dataset.vis; try{ localStorage.setItem("mi-vis", S.vis); }catch(_){} telaTarefas(!!S.cols); return; }
-  const og = e.target.closest("[data-origem]"); if(og){ S.origem = og.dataset.origem; telaTarefas(true); return; }
+  const fo = e.target.closest("[data-foco]"); if(fo){ const v = fo.dataset.foco; S.foco = S.foco === v ? "" : v; telaTarefas(true); return; }
   const pe = e.target.closest("[data-per]"); if(pe){ S.per = +pe.dataset.per; telaProdutividade(); return; }
   if(e.target.closest("[data-colunas]")){ dlgColunas(); return; }
   if(e.target.closest("select,input,a")) return;
@@ -253,6 +287,7 @@ document.addEventListener("change", async e => {
   const f = e.target.closest("[data-feita-u]"); if(f){ const u = achar(f.dataset.feitaU); if(u && await mudar(u, f.checked ? "Feita" : "A fazer")){ toast(f.checked ? "Tarefa concluída. ✓" : "Tarefa reaberta."); telaTarefas(true); } else f.checked = !f.checked; return; }
   const s = e.target.closest("[data-st-u]"); if(s){ const u = achar(s.dataset.stU); if(u && await mudar(u, s.value)){ toast(s.value === "Feita" ? "Tarefa concluída. ✓" : "Situação atualizada."); telaTarefas(true); } return; }
   const m = e.target.closest("[data-mover]"); if(m){ mover(m.dataset.mover, m.value); return; }
+  if(e.target.id === "mi-orig"){ S.origem = e.target.value; telaTarefas(true); return; }
 });
 // arrastar e soltar no kanban
 document.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest(".mi-kb .mi-cd"); if(!c) return; S.drag = c.dataset.u; c.classList.add("arrastando"); e.dataTransfer.effectAllowed = "move"; try{ e.dataTransfer.setData("text/plain", S.drag); }catch(_){} });

@@ -141,8 +141,57 @@ function cardProjeto(p){
     + '<div class="pj-card-pe">' + pillSt(p.status) + (() => { const env = envolvidos(p).map(x => x[0]); return '<span class="pj-gente" title="' + esc(env.length + (env.length === 1 ? ' envolvido' : ' envolvidos') + ': ' + env.map(nomeP).join(", ")) + '">' + env.slice(0, 4).map(i => pessoa(i, 26)).join("") + (env.length > 4 ? '<span class="pj-av pj-mais" style="width:26px;height:26px">+' + (env.length - 4) + '</span>' : '') + '</span>'; })() + prazoTag(p.prazo) + '</div></button>';
 }
 function redesenhar(){ if(MAIN && document.body.contains(MAIN) && /^#projetos(\/|$)/.test(location.hash)) render(MAIN, ABAS_HTML); if(pj.aberto && document.getElementById("dlg-mp").open) detalhe(pj.aberto); }
+/* ---------- Minha área › Meus projetos: visão simples (cards + minhas próximas tarefas) ---------- */
+function meuPapel(p){
+  if(String(p.raw.criado_por || "").toLowerCase() === ME) return "Você criou";
+  if(EU_IDS.has(p.coord)) return "Você coordena"; if(EU_IDS.has(p.sup)) return "Você supervisiona";
+  for(const [pp, l] of Object.entries(p.papeis)) if(l.some(i => EU_IDS.has(i))) return pp === "Visualização" ? "Você acompanha" : "Você está na equipe";
+  if(p.tarefas.some(t => EU_IDS.has(t.resp))) return "Você tem tarefas"; return "";
+}
+function cardPessoal(p){
+  const env = envolvidos(p).map(x => x[0]), minhas = p.tarefas.filter(t => EU_IDS.has(t.resp) && !t.feita);
+  const prox = p.tarefas.filter(t => !t.feita).sort((a, b) => (a.prazo ? a.prazo - 0 : 9e15) - (b.prazo ? b.prazo - 0 : 9e15))[0];
+  const papel = meuPapel(p), fim = /Concluído|Cancelado/.test(p.status);
+  return '<button type="button" class="pjp-card' + (fim ? ' fim' : '') + '" data-pj="' + esc(p.id) + '">'
+    + '<div class="pjp-top">' + pillSt(p.status) + (p.atrasadas ? '<span class="pjp-atr">' + p.atrasadas + ' atrasada' + (p.atrasadas > 1 ? 's' : '') + '</span>' : '') + '<span class="pjp-pz">' + (p.prazo ? 'até ' + fmt(p.prazo) : '') + '</span></div>'
+    + '<h3>' + esc(p.nome) + '</h3>' + (p.desc ? '<p>' + esc(p.desc) + '</p>' : '')
+    + '<div class="pjp-prog"><div class="pj-barra"><i style="width:' + p.pct + '%"></i></div><span><b>' + p.pct + '%</b> · ' + p.feitas + ' de ' + p.total + ' tarefas</span></div>'
+    + (minhas.length ? '<div class="pjp-minhas">✋ <b>' + minhas.length + '</b> ' + (minhas.length === 1 ? 'tarefa sua' : 'tarefas suas') + ' em aberto</div>' : prox ? '<div class="pjp-prox"><small>Próxima</small>' + esc(prox.nome) + '</div>' : (p.total ? '' : '<div class="pjp-prox"><small>Comece</small>Abra o projeto e crie a primeira tarefa</div>'))
+    + '<div class="pjp-pe"><span class="pj-gente">' + env.slice(0, 5).map(i => pessoa(i, 26)).join("") + (env.length > 5 ? '<span class="pj-av pj-mais" style="width:26px;height:26px">+' + (env.length - 5) + '</span>' : '') + '</span>'
+    + '<span class="pjp-env">' + (env.length > 1 ? 'Compartilhado · ' + env.length : 'Só você') + '</span>' + (papel ? '<span class="pjp-papel">' + esc(papel) + '</span>' : '') + '</div></button>';
+}
+function renderPessoal(main, abasHtml){
+  const D = pj.dados, q = pj.q.toLowerCase();
+  const base = D.projetos.filter(p => pj.todos || relacionado(p));
+  const criei = p => String(p.raw.criado_por || "").toLowerCase() === ME || EU_IDS.has(p.coord);
+  const abas = [["", "Todos", base], ["meus", "Que eu criei ou coordeno", base.filter(criei)], ["comigo", "Compartilhados comigo", base.filter(p => !criei(p))]];
+  const aba = abas.find(a => a[0] === (pj.aba || "")) || abas[0];
+  const lista = aba[2].filter(p => !q || (p.nome + " " + (p.desc || "") + " " + p.tarefas.map(t => t.nome).join(" ")).toLowerCase().includes(q));
+  const ativos = lista.filter(p => !/Concluído|Cancelado/.test(p.status)), fechados = lista.filter(p => /Concluído|Cancelado/.test(p.status));
+  const minhas = D.ativs.filter(t => EU_IDS.has(t.resp) && !t.feita && base.some(p => p.id === t.proj)).sort((a, b) => (a.prazo ? a.prazo - 0 : 9e15) - (b.prazo ? b.prazo - 0 : 9e15));
+  let h = abasHtml + '<div class="pjp-head"><div><h1>Meus projetos</h1><p>Organize trabalhos maiores em <b>fases</b> e <b>tarefas</b>, escolha quem faz cada uma e compartilhe com os envolvidos. As tarefas aparecem em <b>Minhas tarefas</b> de cada responsável.</p></div>'
+    + '<button class="btn primary" type="button" data-pj-novo="1">+ Novo projeto</button></div>';
+  if(!base.length){
+    main.innerHTML = h + '<div class="pjp-vazio"><b>Você ainda não tem projetos</b><ol><li><span>1</span>Crie o projeto e dê um prazo</li><li><span>2</span>Divida em fases (ex.: Planejamento, Execução)</li><li><span>3</span>Crie as tarefas e escolha o responsável</li><li><span>4</span>Compartilhe com quem está envolvido</li></ol><button class="btn primary" type="button" data-pj-novo="1">+ Criar meu primeiro projeto</button>'
+      + (VE_TODOS ? '<button class="chip" type="button" data-pj-todos="1">Ver todos os projetos da empresa</button>' : '') + '</div>'; return; }
+  h += '<div class="pjp-bar"><div class="mi-seg" role="group">' + abas.map(([k, n, l]) => '<button type="button" data-pj-aba="' + k + '" aria-pressed="' + (aba[0] === k) + '">' + n + ' <small>' + l.length + '</small></button>').join("") + '</div>'
+    + '<input type="search" id="pj-q" placeholder="Buscar projeto ou tarefa" value="' + esc(pj.q) + '">'
+    + (VE_TODOS ? '<button class="chip" type="button" data-pj-todos="1" aria-pressed="' + pj.todos + '">' + (pj.todos ? '✓ Todos da empresa' : 'Ver todos da empresa') + '</button>' : '') + '</div>';
+  h += '<div class="pjp-dois"><div>' + (ativos.length ? '<div class="pjp-grid">' + ativos.map(cardPessoal).join("") + '</div>' : '<div class="empty">Nenhum projeto em andamento aqui.</div>')
+    + (fechados.length ? '<details class="pjp-fechados"><summary>Concluídos e cancelados (' + fechados.length + ')</summary><div class="pjp-grid">' + fechados.map(cardPessoal).join("") + '</div></details>' : '') + '</div>'
+    + '<aside class="pjp-side"><h2>Minhas próximas tarefas</h2>' + (minhas.length ? '<ul class="pjp-tl">' + minhas.slice(0, 12).map(t => { const p = D.projetos.find(x => x.id === t.proj) || {};
+        return '<li><button type="button" class="pj-ck mini" data-pj-ck="' + esc(t.id) + '" title="Concluir" aria-label="Concluir"></button><div data-pj="' + esc(t.proj) + '" role="button" tabindex="0"><b>' + esc(t.nome) + '</b><small>' + esc(p.nome || "") + '</small></div>' + prazoTag(t.prazo) + '</li>'; }).join("") + '</ul>'
+        + (minhas.length > 12 ? '<p class="hint">+' + (minhas.length - 12) + ' em Minhas tarefas</p>' : '') : '<p class="hint">Nenhuma tarefa sua em aberto nos projetos.</p>') + '<a class="pjp-ver" href="#tarefas">Ver em Minhas tarefas →</a></aside></div>';
+  main.innerHTML = h;
+  const qi = document.getElementById("pj-q"); qi.addEventListener("input", () => { pj.q = qi.value; const pos = qi.selectionStart; render(main, abasHtml); const n = document.getElementById("pj-q"); n.focus(); n.setSelectionRange(pos, pos); });
+}
 function render(main, abasHtml){
   MAIN = main; ABAS_HTML = abasHtml;
+  if(MODO === "pessoal"){
+    if(pj.erro){ main.innerHTML = abasHtml + '<div class="empty">Não consegui ler os projetos: ' + esc(pj.erro) + '</div>'; return; }
+    if(!pj.dados){ main.innerHTML = abasHtml + '<h1>Meus projetos</h1><p class="hint">Carregando…</p>'; if(!pj.carregando) ler().then(() => render(main, abasHtml)); return; }
+    renderPessoal(main, abasHtml); return;
+  }
   const pessoal = MODO === "pessoal";
   let h = abasHtml + '<div class="pj-head"><div><h1>' + (pessoal ? 'Meus projetos' : 'Projetos') + '</h1><p>' + (pessoal ? 'Projetos que você criou ou de que participa. Divida em fases e tarefas e escolha o responsável de cada tarefa: ela entra em <b>Minhas tarefas</b> de quem for o responsável.'
       : 'Carteira de projetos da Wainer: fases, tarefas, prazos e quem faz o quê. ' + (PODE ? 'Clique num projeto para editar e marcar as tarefas.' : 'Você pode ver; para editar, peça a permissão "Editar projetos".')) + '</p></div>'
@@ -218,7 +267,7 @@ function detalhe(id){
     + (ed ? '<button type="button" class="btn sm primary" data-pj-compartilhar="' + esc(p.id) + '">👥 Compartilhar</button>' : '') + '</div><div class="pj-env-l">'
     + env.map(([i, papel]) => '<span class="pj-envp">' + pessoa(i, 28) + '<span><b>' + esc(nomeP(i)) + (EU_IDS.has(i) ? ' (você)' : '') + '</b><small>' + esc(papel) + '</small></span></span>').join("") + '</div></div>';
   let h = '<div class="pj-dh" style="--c:' + c + ';--s:' + s + '"><div><span class="pj-area">' + esc(p.area) + '</span><h2>' + esc(p.nome) + '</h2><p>' + esc(p.desc || "") + '</p>'
-    + '<div class="pj-dtags">' + pillSt(p.status) + pillPr(p.prio) + '<span class="pj-dt">início ' + fmt(p.inicio) + '</span>' + prazoTag(p.prazo) + '</div>'
+    + '<div class="pj-dtags">' + pillSt(p.status) + pillPr(p.prio) + (p.inicio ? '<span class="pj-dt">início ' + fmt(p.inicio) + '</span>' : '') + prazoTag(p.prazo) + '</div>'
     + (ed ? '<div class="pj-ed"><button type="button" class="pj-eb" data-pj-editproj="' + esc(p.id) + '">✎ Editar projeto</button><button type="button" class="pj-eb" data-pj-novafase="' + esc(p.id) + '">+ Fase</button></div>' : '')
     + '</div>' + anel(p.pct, c, 84) + '</div>'
     + papeis
@@ -230,6 +279,7 @@ function detalhe(id){
         + (ed && !f.virtual ? '<div class="pj-ed fase"><button type="button" class="pj-eb" data-pj-editfase="' + esc(f.id) + '">✎ Editar fase</button></div>' : '')
         + '<ul class="pj-tasks">' + f.tarefas.map(t => '<li class="' + (t.feita ? 'ok' : t.atrasada ? 'r' : '') + (t.atual ? ' atual' : '') + '">'
           + (ed || EU_IDS.has(t.resp) ? '<button type="button" class="pj-ck" data-pj-ck="' + esc(t.id) + '" aria-label="' + (t.feita ? 'Desmarcar' : 'Marcar como concluída') + '" title="' + (t.feita ? 'Desmarcar' : 'Marcar como concluída') + '">' + (t.feita ? '✓' : '') + '</button>' : '<span class="pj-ck">' + (t.feita ? '✓' : '') + '</span>')
+          + '<div class="pj-tres">' + (t.resp ? pessoa(t.resp, 22) : '<span class="pj-av pj-sem" style="width:22px;height:22px" title="Sem responsável">?</span>') + '</div>'
           + '<div><b' + (ed ? ' class="pj-lk" data-pj-edittask="' + esc(t.id) + '" role="button" tabindex="0" title="Editar tarefa"' : '') + '>' + esc(t.nome) + '</b>'
           + (t.atual ? ' <span class="pj-agora">agora</span>' : '') + '<small>' + (t.resp ? esc(nomeP(t.resp)) : 'sem responsável') + (t.prio ? ' · ' + esc(t.prio) : '') + (t.feita && t.feitaEm ? ' · concluída em ' + new Date(t.feitaEm).toLocaleDateString("pt-BR") : '') + '</small>'
           + (t.notas ? '<details class="pj-nt"><summary>Anotações</summary><pre>' + esc(t.notas) + '</pre></details>' : '') + '</div>' + prazoTag(t.prazo, t.feita) + '</li>').join("")
@@ -359,6 +409,7 @@ function redesenharRapido(){ document.querySelectorAll("[data-pj-ck]").forEach(b
 function clique(e, rerender){
   const ck = e.target.closest("[data-pj-ck]"); if(ck){ const t = pj.dados && pj.dados.ativs.find(x => x.id === ck.dataset.pjCk); if(t && podeMarcar(t)) marcar(ck.dataset.pjCk); return true; }
   if(e.target.closest("[data-pj-todos]")){ pj.todos = !pj.todos; rerender(); return true; }
+  const ab = e.target.closest("[data-pj-aba]"); if(ab){ pj.aba = ab.dataset.pjAba; rerender(); return true; }
   const et = e.target.closest("[data-pj-edittask]"); if(et){ formTarefa(et.dataset.pjEdittask); return true; }
   const ep = e.target.closest("[data-pj-editproj]"); if(ep){ formProjeto(ep.dataset.pjEditproj); return true; }
   const cp = e.target.closest("[data-pj-compartilhar]"); if(cp){ formCompartilhar(cp.dataset.pjCompartilhar); return true; }
