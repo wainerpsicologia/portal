@@ -1,8 +1,8 @@
 /* Vendas do mês (Comercial). Dados: Supabase (vendas_v, vendas_metas, vendas_sync). Fonte de cada mês (vendas_fonte_mes): Pipedrive desde dez/2026
    (vendas_pipedrive, lido pelo n8n a cada 10 min); meses anteriores, planilhas "Vendas <mês> <ano>". A planilha de dezembro fica como backup até 31/12. */
-const fontePd = mes => (DADOS && DADOS.vendas.length ? DADOS.vendas.some(v => v.fonte === "pipedrive") : String(mes || "") >= "2026-12");
 (function(){
 "use strict";
+const fontePd = mes => (DADOS && DADOS.vendas.length ? DADOS.vendas.some(v => v.fonte === "pipedrive") : String(mes || "") >= "2026-12");
 const P = window.Portal, sb = P.sb, esc = P.esc, C = window.VendasCalc, PV = window.VendasPainel;
 const $ = id => document.getElementById(id);
 const DIR = new URLSearchParams(location.search).get("de") === "diretoria"; // aberto pela área Diretoria
