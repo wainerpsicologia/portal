@@ -2,7 +2,7 @@
 -- Feed e stories com o Leonardo; disparos e e-mails com o Patrick. Roda uma vez só (marcador criado_por).
 -- sem o gatilho de avisos, para não mandar 54 notificações de uma vez
 alter table public.mkt_conteudo disable trigger mkt_conteudo_antes;
-insert into public.mkt_conteudo(tipo,data,titulo,canal,status,responsavel,produto,objetivo,texto,hora,publico,resultado,campanha,criado_por) select v.* from (values
+insert into public.mkt_conteudo(tipo,data,titulo,canal,status,responsavel,produto,objetivo,texto,hora,publico,resultado,campanha,criado_por) select v.tipo, v.data::date, v.titulo, v.canal, v.status, v.responsavel, v.produto, v.objetivo, v.texto, v.hora, v.publico, v.resultado, v.campanha, v.criado_por from (values
 ('rede','2026-12-14','Os transtornos do Grinch','Instagram · carrossel','cancelado','leonardo.antunes@wainerpsicologia.com.br','Supervisão','Conseguir inscritos na Supervisão','Não foi feito, pois o professor não enviou o conteúdo. Compensado com o envio de um e-mail para uma grande lista e com story do Leo.',null,null,null,null,'canva:Cronograma DEZEMBRO'),
 ('rede','2026-12-15','Vingadores e como o hype afeta o cérebro','Instagram · carrossel','enviado','leonardo.antunes@wainerpsicologia.com.br','Marca Wainer (institucional)','Engajamento',null,null,null,null,null,'canva:Cronograma DEZEMBRO'),
 ('rede','2026-12-16','Persona das Pós','Instagram · reels','enviado','leonardo.antunes@wainerpsicologia.com.br','Instituto de Pós (geral)','Gerar identificação com nossos alunos das pós',null,null,null,null,null,'canva:Cronograma DEZEMBRO'),
