@@ -64,3 +64,12 @@ revoke execute on function public.portal_push_remover(text) from public, anon;
 grant execute on function public.portal_push_remover(text) to authenticated, service_role;
 revoke execute on function public.clin_valor_tabela(text,text,date) from public, anon;
 grant execute on function public.clin_valor_tabela(text,text,date) to authenticated, service_role;
+
+-- 6) (10:55) Funções novas das permissões por tela e do painel das consultoras: sem acesso sem login.
+grant execute on function public.portal_permissoes_menu(), public.vendas_fonte(text), public.vendas_minha_consultora() to authenticated, service_role;
+revoke execute on function public.portal_permissoes_menu(), public.vendas_fonte(text), public.vendas_minha_consultora() from public, anon;
+
+-- 7) Padrão: função nova no esquema public nasce sem acesso para anon/public (continua para authenticated e service_role).
+--    Função que precise ser pública (como clin_formulario_cadastro) exige grant explícito para anon.
+alter default privileges for role postgres revoke execute on functions from public;
+alter default privileges for role postgres in schema public revoke execute on functions from anon;
