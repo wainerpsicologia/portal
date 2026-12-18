@@ -305,11 +305,11 @@ educacional: {
 /* ============================== CLÍNICA ============================== */
 clinica: {
   cor: "var(--dado-1)",
-  intro: "A Clínica tem duas visões. Psicólogo: o próprio dia, pacientes, vagas, repasses e Google Agenda. Equipe: agenda de todos, pacientes, financeiro e cadastros. Quem tem as duas alterna pelo botão Psicólogo | Equipe.",
+  intro: "A Clínica tem duas visões. **Psicólogo**: o próprio dia, pacientes, vagas, repasses e Google Agenda. **Equipe**: agenda de todos, pacientes, financeiro e cadastros. Abaixo tem o **passo a passo** das tarefas do dia a dia e, mais abaixo, o **Manual completo** com as telas desenhadas e cada botão explicado.",
   comecar: [
-    ["user", "Escolha a visão", "No topo do menu da Clínica: Psicólogo ou Equipe. O CORA Wainer lembra a escolha neste aparelho."],
-    ["cal", "Abra o dia", "Psicólogo: Meu dia mostra as sessões de hoje e as próximas. Equipe: Agenda da clínica mostra todos."],
-    ["check", "Registre cada sessão", "Toque na sessão e marque Realizada, Falta ou Desmarcada. É isso que gera a cobrança e o repasse."]
+    ["user", "Escolha a visão", "No topo do menu da Clínica: **Psicólogo** ou **Equipe**. O CORA Wainer lembra a escolha neste aparelho."],
+    ["cal", "Abra o dia", "Psicólogo: **Meu dia** mostra as sessões de hoje. Equipe: **Agenda da clínica** mostra todos os profissionais."],
+    ["check", "Registre cada sessão", "Toque na sessão e marque **Realizada**, **Falta** ou **Desmarcar**. É isso que gera a cobrança e o repasse."]
   ],
   paginas: {
     "clinica.minha_agenda": ["Sessões de hoje e próximos 30 dias", "Ocupação da semana, presença e pacientes ativos", "Atalhos para vagas, Google Agenda e horários"],
@@ -324,24 +324,59 @@ clinica: {
     "clinica.cadastros": ["Profissionais, serviços e salas", "Regras de repasse", "Disponibilidade, bloqueios e dados da cobrança"]
   },
   guias: [
-    {t: "Marcar uma sessão (equipe)", ic: "cal", passos: [
-      ["cal", "Abra a Agenda da clínica", "Visão Equipe › Agenda da clínica."],
-      ["user", "Toque num horário vazio", "Na coluna do profissional, no horário desejado. O formulário já vem com data, hora e profissional."],
-      ["busca", "Escolha o paciente", "Digite 2 letras do nome ou o CPF. O aviso 🔒 ou ⏳ mostra se o psicólogo não está aceitando novos pacientes."],
-      ["check", "Salve e peça a confirmação", "Na sessão, o botão do WhatsApp abre a mensagem de confirmação pronta."]]},
-    {t: "Registrar o que aconteceu na sessão", ic: "check", passos: [
-      ["cal", "Toque na sessão", "Na agenda (sua ou da clínica)."],
-      ["check", "Escolha a situação", "Realizada, Falta sem aviso, Falta justificada ou Desmarcada."],
-      ["wallet", "Pronto", "Sessões realizadas entram na cobrança do paciente e, quando pagas, no repasse do psicólogo."]]},
+    {t: "Marcar uma consulta", ic: "cal", passos: [
+      ["cal", "Abra a Agenda da clínica", "Visão Equipe › **Agenda da clínica**. Vá até o dia com ‹ › ou clicando na data."],
+      ["user", "Clique no horário vazio", "Na coluna do profissional, na hora desejada (ou no botão **+ Marcar sessão**). O formulário já vem com dia, hora e profissional."],
+      ["busca", "Escolha o paciente", "Digite 2 letras do nome ou o CPF e clique no paciente. Não achou? Cadastre antes em Pacientes."],
+      ["note", "Confira serviço, horário e sala", "Clique no serviço, num **horário livre** e em Presencial (com a sala) ou Online. O valor aparece sozinho."],
+      ["check", "Clique em Marcar sessão", "Para o paciente que vem toda semana, marque antes **Repetir toda semana até**."]]},
+    {t: "Confirmar pelo WhatsApp", ic: "chat", passos: [
+      ["cal", "Clique na sessão", "De preferência um dia antes. 🕒 = ainda não confirmada."],
+      ["chat", "Clique em Enviar ao paciente", "O WhatsApp abre com a mensagem pronta. Envie. A sessão fica ✈ **Confirmação pedida**."],
+      ["check", "Paciente respondeu?", "Abra a sessão de novo e clique em **Paciente confirmou**. Ela fica ✔ **Confirmada**."]]},
+    {t: "Registrar o que aconteceu", ic: "check", passos: [
+      ["cal", "Clique na sessão", "Na agenda (sua ou da clínica)."],
+      ["check", "Escolha a situação", "**Realizada**, **Falta sem aviso** (as duas são cobradas), **Falta justificada** ou **Desmarcar** (não cobradas)."],
+      ["alert", "Zere o Sem registro", "Na Agenda da clínica, o botão **Sem registro** lista as sessões que passaram sem marcação. Para várias de uma vez, use **Lista e lote**."]]},
+    {t: "Remarcar ou desmarcar", ic: "edit", passos: [
+      ["cal", "Clique na sessão", "Na Agenda da clínica."],
+      ["edit", "Para remarcar", "**Editar ou remarcar** › novo dia e horário › **Salvar**. A mudança fica no histórico."],
+      ["alert", "Para cancelar", "Use **Desmarcar** (guarda o histórico). **Excluir** só quando marcou por engano."]]},
+    {t: "Cadastrar um paciente novo", ic: "user", passos: [
+      ["link", "Mande o formulário", "Pacientes › **Copiar link** e mande ao paciente pelo WhatsApp. Ele preenche sozinho e o cadastro entra no CORA Wainer e no Omie."],
+      ["check", "Confira o que chegou", "No quadro do formulário, **Abrir paciente**, confira e clique em **Conferido**."],
+      ["edit", "Ou cadastre você", "Pacientes › **+ Cadastrar paciente**: nome, CPF válido e WhatsApp. Em \"Atendimento, cobrança e observações\", escolha **Por sessão** ou **Mensal**. Salve."]]},
+    {t: "Colocar ou mudar o preço do paciente", ic: "wallet", passos: [
+      ["user", "Abra o paciente", "Pacientes › busque › clique no nome."],
+      ["wallet", "Aba Valores por serviço", "Clique em **+ Valor por serviço** (ou **Mudar valor**, para reajuste)."],
+      ["edit", "Serviço, valor e data", "Escolha o serviço, digite o valor da sessão e a data em que passa a valer. Salve."],
+      ["check", "Pronto", "As próximas sessões desse serviço já vêm com o preço. As antigas não mudam."]]},
+    {t: "Criar um serviço e o preço padrão", ic: "heart", passos: [
+      ["config", "Abra Cadastros e configurações", "Visão Equipe › Cadastros e configurações › **Serviços**."],
+      ["edit", "Clique em + Cadastrar", "Nome, duração, **valor padrão** e se permite online, presencial e se exige sala."],
+      ["check", "Salve", "O serviço vira um botão no formulário de marcar. O valor padrão vale quando o paciente não tem preço próprio."]]},
+    {t: "Receber um pagamento", ic: "coins", passos: [
+      ["financeiro", "Abra Cobranças", "Financeiro da clínica › **Cobranças**. Busque o paciente."],
+      ["coins", "Clique em Receber", "Confira valor, data e forma (Pix, cartão, dinheiro…)."],
+      ["check", "Confirmar recebimento", "A conta sai das cobranças em aberto e entra no repasse do psicólogo. Errou? **Recebimentos › Estornar**."]]},
+    {t: "Nota fiscal do mês (Omie)", ic: "note", passos: [
+      ["financeiro", "Abra Faturamento", "Financeiro da clínica › **Faturamento (nota fiscal)**. Abre no mês anterior."],
+      ["sparkle", "Gerar / atualizar", "Monta uma linha por paciente com as sessões realizadas e faltas sem aviso. Confira o **Cliente Omie**."],
+      ["check", "Feche e emita", "**Fechar os abertos**, emita no Omie, anote o número e a data da nota e mude a situação para **Faturado**."]]},
+    {t: "Fechar o repasse dos psicólogos", ic: "wallet", passos: [
+      ["financeiro", "Abra Repasse dos psicólogos", "Escolha o mês e a quinzena."],
+      ["busca", "Confira", "**Ver sessões** em cada psicólogo. \"Pagas sem regra\" em vermelho: cadastre a regra e recalcule."],
+      ["check", "Feche e pague", "**Fechar** › transfira › **Marcar pago**. O psicólogo vê como Recebido."]]},
     {t: "Fechar a agenda para novos pacientes (psicólogo)", ic: "clock", passos: [
-      ["clock", "Abra Horários e vagas", "Visão Psicólogo › Horários e vagas."],
-      ["shield", "Escolha a situação", "Aceitando, Lista de espera ou Fechada para novos."],
-      ["edit", "Ajuste os detalhes", "Vagas por semana, até quando a agenda fica aberta, público e recado para a recepção. Salve."],
-      ["users", "A recepção vê na hora", "Na Agenda da clínica e no formulário de marcar sessão."]]},
+      ["clock", "Abra Horários e vagas", "Visão Psicólogo › **Horários e vagas**."],
+      ["shield", "Escolha a situação", "Aceitando, Só lista de espera ou Fechada para novos."],
+      ["edit", "Ajuste os detalhes", "Vagas por semana, até quando a agenda fica aberta, público e recado para a recepção."],
+      ["users", "A recepção vê na hora", "🔒 ou ⏳ ao lado do seu nome na agenda e no formulário de marcar."]]},
     {t: "Conectar a Google Agenda (psicólogo)", ic: "google", passos: [
-      ["google", "Abra Google Agenda", "Visão Psicólogo › Google Agenda."],
-      ["check", "Toque em Conectar", "Usa a sua conta @wainerpsicologia.com.br. Não precisa digitar senha."],
-      ["edit", "Escolha o que fazer", "Mostrar seus compromissos, avisar a recepção quando estiver ocupado e enviar as sessões para o Google."]]}
+      ["google", "Abra Google Agenda", "Visão Psicólogo › **Google Agenda**."],
+      ["user", "Confira a conta", "Deixe em branco para usar o seu e-mail da Wainer (precisa ser @wainerpsicologia.com.br)."],
+      ["check", "Clique em Conectar minha Google Agenda", "Sem senha. Em até 15 minutos os compromissos aparecem; ou clique em **Atualizar agora**."],
+      ["edit", "Escolha as opções", "Mostrar meus compromissos, avisar a recepção quando estiver ocupado e enviar as sessões para o Google."]]}
   ],
   faq: [
     ["Posso usar os contatos dos pacientes em campanhas ou listas de WhatsApp?", "Não, nunca. Dado de paciente é dado de saúde: não vai para RD, BotConversa de disparos, Pipedrive nem anúncios. O contato com o paciente é só para atendimento, agenda e cobrança. Veja a regra completa na Política de uso interno (busca do CORA Wainer: \"política\")."],
@@ -352,8 +387,20 @@ clinica: {
     ["Como mudo meu percentual de repasse?", "As regras de repasse ficam em Cadastros › Regras de repasse, com o financeiro ou a administração da clínica."],
     ["Fechei um horário por engano.", "Em Horários e vagas › Ver e reabrir, apague o horário fechado."],
     ["Uma sessão ficou como \"sem registro\".", "É uma sessão passada ainda como Agendada ou Confirmada. Toque nela e marque o que aconteceu; ela sai do aviso."],
-    ["Como troco entre Psicólogo e Equipe?", "Pelo botão Psicólogo | Equipe no topo do menu da Clínica ou na página da Clínica. Só aparece para quem tem as duas visões."]
+    ["Como troco entre Psicólogo e Equipe?", "Pelo botão Psicólogo | Equipe no topo do menu da Clínica ou na página da Clínica. Só aparece para quem tem as duas visões."],
+    ["Como coloco o preço da sessão de um paciente?", "Pacientes › abra o paciente › aba **Valores por serviço** › **+ Valor por serviço**. Escolha o serviço, digite o valor e a data de início. Passo a passo com figuras no Manual completo › Pacientes e preços."],
+    ["O paciente vai ter reajuste. Como faço?", "Na aba Valores por serviço, clique em **Mudar valor** e coloque o novo valor e a data em que começa. O valor antigo vai sozinho para o histórico e as sessões de antes não mudam."],
+    ["Na hora de marcar, o valor veio vazio. Por quê?", "O paciente não tem preço para aquele serviço e o serviço não tem valor padrão. Digite o valor na hora ou cadastre o preço do paciente (Valores por serviço) ou o valor padrão do serviço (Cadastros e configurações › Serviços)."],
+    ["Como crio um serviço novo?", "Cadastros e configurações › **Serviços** › **+ Cadastrar**: nome, duração, valor padrão e se permite online, presencial e se exige sala. Ele aparece como botão no formulário de marcar sessão."],
+    ["Qual a diferença entre Desmarcar e Excluir?", "**Desmarcar** tira a sessão da grade, mas guarda no histórico (use quando o paciente cancela). **Excluir** apaga de vez (use só quando marcou por engano)."],
+    ["Falta sem aviso é cobrada?", "Sim: Realizada e Falta sem aviso entram nas cobranças. Falta justificada e Desmarcada não são cobradas."],
+    ["Mandei a confirmação, mas a sessão não ficou confirmada.", "Enviar pelo WhatsApp só registra que o pedido foi feito (✈ Confirmação pedida). Quando o paciente responder, abra a sessão e clique em **Paciente confirmou**."],
+    ["Como mando o formulário de cadastro para um paciente novo?", "Pacientes › quadro **Formulário de cadastro** › **Copiar link** e cole no WhatsApp. O cadastro entra sozinho no CORA Wainer e no Omie. Depois abra o envio e clique em **Conferido**."],
+    ["Registrei um pagamento errado.", "Financeiro da clínica › **Recebimentos** › **Estornar** no lançamento errado. A conta volta a ficar em aberto; depois registre o certo."],
+    ["Conectei a Google Agenda e os compromissos não aparecem.", "A leitura acontece a cada 15 minutos. Para não esperar, clique em **Atualizar agora** na tela Google Agenda. A conta precisa ser @wainerpsicologia.com.br."],
+    ["O psicólogo não vê a própria agenda.", "O e-mail que ele usa para entrar no CORA Wainer precisa estar em **E-mail** ou **E-mail de login no CORA Wainer** no cadastro dele (Cadastros e configurações › Profissionais)."]
   ],
+  completos: window.MANUAIS_CLIN || [],
   manuais: []
 },
 

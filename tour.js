@@ -89,13 +89,36 @@ const TELAS = {
       {sel: "#main .rl-fontes, main .rl-fontes", opc: 1, t: "Comece do zero", d: "Ou escolha a **base** (alunos, matrículas, títulos, pacientes…), filtre por qualquer coluna, escolha as colunas e **baixe em planilha**."},
       {sel: "#main .rl-salvos, main .rl-salvos", opc: 1, t: "Relatórios salvos", d: "Salve a lista que você montou para usar de novo: só para você, para o seu setor ou para a empresa toda."}]]],
   clinica: [
-    ["clinica.minha_agenda", "Meu dia", "Para o psicólogo: o dia, os próximos atendimentos e os avisos."],
-    ["clinica.minha.agenda", "Minha agenda", "Suas sessões do dia e da semana, com os compromissos do Google."],
-    ["clinica.minha.horarios", "Horários e vagas", "Abra e feche horários e diga se aceita novos pacientes."],
-    ["clinica.minha.repasses", "Meus repasses", "O que você vai receber: atendido, pago, fechado e recebido."],
-    ["clinica.agenda", "Agenda da clínica", "Todos os profissionais por dia e semana: marcar, remarcar, confirmar e registrar a sessão."],
-    ["clinica.pacientes", "Pacientes", "Cadastro, valores por serviço, histórico de sessões e contas em aberto."],
-    ["clinica.financeiro", "Financeiro da clínica", "Resumo do mês, cobranças, faturamento pelo Omie e repasse dos psicólogos."],
+    ["clinica.minha_agenda", "Meu dia", "Para o psicólogo: as sessões de hoje e as próximas, se está aceitando novos pacientes, a Google Agenda e os repasses."],
+    ["clinica.minha.agenda", "Minha agenda", "Suas sessões do dia e da semana, com os compromissos do Google em cinza. Toque numa sessão para marcar **Realizada** ou **Falta**; toque num horário vazio para fechá-lo."],
+    ["clinica.minha.pacientes", "Meus pacientes", "Pacientes no seu nome ou que atenderam com você. Toque no paciente para ver o contato, o histórico e as próximas sessões."],
+    ["clinica.minha.horarios", "Horários e vagas", "Marque os dias e horas em que atende e diga se aceita novos pacientes.", [
+      {sel: "#main .mc-seg", opc: 1, tempo: 5000, t: "Novos pacientes", d: "**Aceitando**, **Só lista de espera** ou **Fechada para novos**. A recepção vê o aviso ⏳ ou 🔒 ao lado do seu nome na hora de marcar."}]],
+    ["clinica.minha.repasses", "Meus repasses", "O caminho de cada sessão até o dinheiro: **atendida → paga pelo paciente → fechada → recebida**."],
+    ["clinica.minha.google", "Google Agenda", "Conecte a sua Google Agenda para os seus compromissos aparecerem aqui e ninguém marcar paciente por cima deles.", [
+      {sel: "#main [data-mc-gcon]", opc: 1, tempo: 5000, t: "Conectar", d: "Clique em **Conectar minha Google Agenda**. Não precisa de senha: usa a sua conta @wainerpsicologia.com.br. Em até 15 minutos os compromissos aparecem."},
+      {sel: "#main .mc-sw", opc: 1, t: "O que fazer com ela", d: "**Mostrar** os compromissos na sua agenda (só você vê o título), **avisar a recepção** (ela vê só \"ocupado no Google\") e **enviar as sessões** para o seu Google."}]],
+    ["clinica.agenda", "Agenda da clínica", "A agenda de todos os profissionais: marcar, remarcar, confirmar pelo WhatsApp e registrar o que aconteceu.", [
+      {sel: "#main .ag-visoes", tempo: 6000, t: "Jeitos de ver", d: "**Dia** e **Semana** mostram a grade. **Lista e lote** registra várias sessões de uma vez. **Sem registro** (número vermelho) são sessões que já passaram sem o que aconteceu marcado: zere essa lista todo dia."},
+      {sel: "#main .ag-nav", opc: 1, t: "Trocar o dia", d: "**‹ ›** voltam e avançam, **Hoje** volta para hoje e, clicando na data, você escolhe o dia no calendário."},
+      {sel: "#main .ag-pros", opc: 1, t: "Profissionais", d: "Clique num nome para ver só a agenda dele. **Todos os ativos** mostra todos. 🔒 e ⏳: não está aceitando novos pacientes."},
+      {sel: "#main .ag-wrap, #main .ag-sem", opc: 1, t: "A grade", d: "Clique num **horário vazio** para marcar ali, ou numa **sessão** para confirmar pelo WhatsApp e marcar Realizada, Falta ou Desmarcar. Fundo branco: horário em que o profissional atende; listrado: fechado."},
+      {sel: "#main .leg-st", opc: 1, t: "Cores e ícones", d: "🕒 agendada · ✈ confirmação pedida · ✔ confirmada · ✅ realizada · ✖ falta sem aviso · ! falta justificada. **Realizada** e **falta sem aviso** viram cobrança."},
+      {sel: "#main .ag-acoes [data-nova-sessao]", opc: 1, acao: "Abrir Marcar sessão", t: "Marcar uma consulta", d: "Paciente (2 letras do nome), serviço, um **horário livre**, sala e **Marcar sessão**. O valor vem sozinho do preço do paciente. Pode abrir para conhecer e fechar sem salvar."}]],
+    ["clinica.pacientes", "Pacientes", "Cadastro dos pacientes, o preço da sessão de cada um, as sessões e as contas.", [
+      {sel: "#pac-q", tempo: 5000, t: "Achar um paciente", d: "Digite o nome, o CPF ou o telefone. De qualquer tela, a busca do alto (Ctrl K) também acha o paciente."},
+      {sel: "#main .pac-form", opc: 1, t: "Formulário para o paciente", d: "**Copiar link** e mande ao paciente novo pelo WhatsApp: ele preenche sozinho e o cadastro entra aqui e no Omie. Os envios aparecem neste quadro para você conferir."},
+      {sel: "#main [data-novo-paciente]", opc: 1, t: "Cadastrar pela recepção", d: "Nome, CPF válido e WhatsApp. Em \"Atendimento, cobrança e observações\", escolha **Por sessão** ou **Mensal**."},
+      {sel: "#main tr.lin", opc: 1, t: "Ficha e preço da sessão", d: "Clique no paciente. Na aba **Valores por serviço**, **+ Valor por serviço** coloca o preço da sessão dele; **Mudar valor** faz o reajuste a partir de uma data."}]],
+    ["clinica.financeiro", "Financeiro da clínica", "Resumo do mês, cobranças, recebimentos, nota fiscal pelo Omie e repasse dos psicólogos.", [
+      {sel: "#main .kpis", opc: 1, tempo: 5000, t: "Resumo do mês", d: "Sessões realizadas, faltas, produção, recebido e o que está em aberto. A tabela de baixo mostra cada profissional."},
+      {pag: "clinica/#cobrancas", sel: "#main .tblw", opc: 1, tempo: 5000, t: "Cobranças", d: "Quem está devendo. **Receber** registra o pagamento (Pix, cartão, dinheiro…); **WhatsApp** abre a mensagem de cobrança pronta com a chave Pix."},
+      {pag: "clinica/#faturamento", sel: "#main [data-fat-gerar]", opc: 1, tempo: 5000, t: "Nota fiscal (Omie)", d: "No início do mês: **Gerar / atualizar** o mês anterior, **Fechar os abertos**, emitir no Omie e anotar o número da nota."},
+      {pag: "clinica/#repasses", sel: "#main .bar", opc: 1, tempo: 5000, t: "Repasse dos psicólogos", d: "Escolha a quinzena, confira em **Ver sessões**, clique em **Fechar** e, depois da transferência, em **Marcar pago**."}]],
+    ["clinica.cadastros", "Cadastros e configurações", "Profissionais e horários, férias, regras de repasse, serviços com o preço padrão, salas e as mensagens do WhatsApp.", [
+      {pag: "clinica/#cadastros", sel: "#main [data-pro-novo]", opc: 1, tempo: 5000, t: "Profissionais", d: "**+ Novo profissional** e, no perfil, os horários de atendimento, os horários fechados e o repasse. O e-mail de login do CORA Wainer precisa estar no cadastro para o psicólogo ver a área dele."},
+      {pag: "clinica/#cadastros/servicos", sel: "#main [data-cad-novo]", opc: 1, tempo: 5000, t: "Serviços e preço padrão", d: "**+ Cadastrar**: nome, duração e **valor padrão**. O preço do paciente (na ficha dele) vale antes do padrão."},
+      {pag: "clinica/#cadastros/config", sel: "#f-cfg", opc: 1, tempo: 5000, t: "Cobrança e agenda", d: "Chave Pix, dia de vencimento do mensal, horário da agenda e o texto das mensagens de confirmação e de cobrança."}]],
     ["clinica.relatorios_listas", "Pesquisar e exportar", "Monte listas da base de dados do jeito que precisar e baixe em planilha.", [
       {sel: "#main .rl-sug, main .rl-sug", opc: 1, tempo: 2500, t: "Sugestões prontas", d: "Listas que a equipe mais usa, já montadas. Clique para abrir e mude o que quiser: filtros, colunas e ordem."},
       {sel: "#main .rl-fontes, main .rl-fontes", opc: 1, t: "Comece do zero", d: "Ou escolha a **base** (alunos, matrículas, títulos, pacientes…), filtre por qualquer coluna, escolha as colunas e **baixe em planilha**."},
