@@ -1,14 +1,13 @@
 /* Vendas do mês: os cálculos do "Quadro virtual" da planilha Vendas <mês> <ano>.
    Regras da planilha:
    - Consultoras: só vendas conferidas (coluna Conferência = TRUE) entram nas somas.
-   - Individual da consultora = Pós + Formação em TCC + EAD + Wainer Play + Raciocínio (abas das consultoras).
+   - Individual da consultora = todas as vendas conferidas dela, de qualquer produto (desde 18/12/2026; antes só Pós + FTCC + EAD + Wainer Play + Raciocínio + FTE).
    - Site (marketing): a planilha soma todas as linhas das abas "- SITE", conferidas ou não.
    - Semanas do mês: dias 1–7, 8–14, 15–21, 22–28 e 29 ao fim do mês. */
 (function(){
 "use strict";
 const CURSOS_POS = ["Pós em TCC", "Pós em Trauma", "Pós em Neurociências", "Pós em Processos", "Pós em Contextuais"];
 const BREVES = ["Formação em TCC", "EAD", "Wainer Play", "Raciocínio Clínico"];
-const INDIVIDUAL = ["Pós-Graduação"].concat(BREVES, ["Formação em TE"]);
 const MKT = [["FTCC", "Formação em TCC"], ["EAD", "EAD"], ["Wainer Play", "Wainer Play"], ["FRC", "Raciocínio Clínico"]];
 const soma = l => Math.round(l.reduce((s, x) => s + Number(x.valor || 0), 0) * 100) / 100;
 
@@ -50,14 +49,14 @@ function calcular(vendas, metas, mes, extra){
 
   // metas individuais
   R.consultoras = nomes.map(c => {
-    const minhas = consConf.filter(v => v.consultora === c && INDIVIDUAL.includes(v.grupo));
+    const minhas = consConf.filter(v => v.consultora === c); // todas as vendas dela contam para a meta, de qualquer produto
     const pos = minhas.filter(v => v.grupo === "Pós-Graduação");
     const mt = meta("consultora", c);
     const tempos = pos.map(v => v.tempo_venda_dias).filter(t => t !== null && t !== undefined);
     return {nome: c, meta: mt, realizado: soma(minhas), pct: mt ? soma(minhas) / mt : null, falta: mt ? Math.max(0, mt - soma(minhas)) : null,
       vendas: minhas.length, ticket: minhas.length ? soma(minhas) / minhas.length : 0,
       pos: {valor: soma(pos), inscricoes: pos.length, meta: meta("inscricoes_pos", c)},
-      breves: Object.fromEntries(BREVES.concat(["Formação em TE"]).map(g => [g, soma(minhas.filter(v => v.grupo === g))])),
+      breves: Object.fromEntries([...new Set(BREVES.concat(["Formação em TE"], minhas.map(v => v.grupo).filter(g => g && g !== "Pós-Graduação")))].map(g => [g, soma(minhas.filter(v => v.grupo === g))])),
       tempoMedio: tempos.length ? tempos.reduce((s, t) => s + Number(t), 0) / tempos.length : null,
       aConferir: cons.filter(v => v.consultora === c && !v.conferida).length,
       compras: minhas.filter(v => /^compra/i.test(v.compra || "")).length, recompras: minhas.filter(v => /recompra/i.test(v.compra || "")).length,
@@ -71,7 +70,7 @@ function calcular(vendas, metas, mes, extra){
     cursos: cursos.map(c => ({curso: c, valor: soma(posConf.filter(v => v.curso === c)), inscricoes: posConf.filter(v => v.curso === c).length}))};
 
   // cursos breves (consultoras)
-  R.breves = BREVES.concat(consConf.some(v => v.grupo === "Formação em TE") ? ["Formação em TE"] : []).map(g => ({grupo: g, valor: soma(consConf.filter(v => v.grupo === g)), vendas: consConf.filter(v => v.grupo === g).length}));
+  R.breves = [...new Set(BREVES.concat(consConf.some(v => v.grupo === "Formação em TE") ? ["Formação em TE"] : [], consConf.map(v => v.grupo).filter(g => g && g !== "Pós-Graduação" && !BREVES.includes(g) && g !== "Formação em TE")))].map(g => ({grupo: g, valor: soma(consConf.filter(v => v.grupo === g)), vendas: consConf.filter(v => v.grupo === g).length}));
 
   // marketing (site): soma todas as linhas, como a planilha
   R.marketing = MKT.map(([rot, g]) => { const l = site.filter(v => v.grupo === g); const mt = meta("marketing", rot);
