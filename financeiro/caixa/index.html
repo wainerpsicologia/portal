@@ -20,7 +20,7 @@
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../../config.js?v=202612171130"></script>
-<script src="../../portal.js?v=202612181805"></script>
+<script src="../../portal.js?v=202612181830"></script>
 <script src="../ponte.js?v=202612171520"></script>
 </head>
 <body>
@@ -940,6 +940,8 @@ h1{font-size:21px!important}.eyebrow{font-size:10px}
 .phead .help{margin-top:2px}
 .phr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .phtabs:empty{display:none}
+.phtabs .phsep{flex:none;width:1px;align-self:stretch;margin:6px 4px;background:var(--line)}
+.phtabs.muitas{max-width:100%;overflow-x:auto;scrollbar-width:thin}.phtabs.muitas .pill.phtab{flex:none}
 .phtabs .pill{padding:7px 14px}
 .phtabs{gap:4px;padding:4px;border-radius:14px;background:var(--sunken);border:1px solid var(--line)}
 .phtabs .pill.phtab{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;font-size:14.5px;font-weight:700;border-radius:11px;color:var(--muted)}
@@ -1255,7 +1257,8 @@ details.fold>summary{padding-block:6px;margin-block:-6px}
   .dli{min-height:40px}
   /* 3 abas no celular: ícone em cima, nome embaixo */
   .phtabs .pill.phtab{min-width:0;padding:8px 8px;white-space:normal;line-height:1.2;text-align:left}
-  .phtabs:has(.phtab:nth-child(3)) .pill.phtab{flex-direction:column;gap:4px;font-size:12px;padding:7px 4px;text-align:center}
+  .phtabs.muitas .pill.phtab{flex:none!important;flex-direction:row!important;padding:8px 10px!important;font-size:12.5px!important;white-space:nowrap!important}
+  .phtabs:has(.phtab:nth-child(3)):not(.muitas) .pill.phtab{flex-direction:column;gap:4px;font-size:12px;padding:7px 4px;text-align:center}
 }
 </style>
 <div class="band"><div class="in">
@@ -3077,19 +3080,31 @@ initFold('bk-card',true);
 /* ---- navegação no padrão da Wainerlist ---- */
 const NV_IC={man:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',dia:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M8 13.5h3"/>',fech:'<path d="M4 19.5h16M7 16V11M12 16V6.5M17 16v-7"/>',imp:'<path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',cfg:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'};
 const PH_IC={prev:'<path d="M4 19.5h16"/><path d="M5 15l4.5-4.5 3.5 3 6-6.5"/><path d="M15 7h4v4"/>',dia:'<path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20.5h18M12 3.5l9 4.5H3z"/>',pag:'<path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',ano:'<path d="M4 19.5h16M7 16V11M12 16V6.5M17 16v-7"/>',dem:'<path d="M5 4h14v16H5z"/><path d="M5 9h14M5 14h14M10 4v16"/>',rel:'<rect x="3.5" y="4.5" width="17" height="12" rx="1.8"/><path d="M12 16.5v3.5M8.5 20h7M7.5 12.5l3-3 2.5 2 3.5-4"/>'};
+PH_IC.imp=NV_IC.imp;PH_IC.acc=NV_IC.cfg;
+/* menu com dois itens (chamado da Julia, 18/12): "Dia a dia e fechamento" (abas do Dia a dia + abas do Fechamento) e "Importar e configurar" */
+const NAVG={mov:['Dia a dia e fechamento',[['dia','Saldos e movimentação'],['pag','Contas a pagar'],['prev','Previsão'],null,['ano','Visão geral'],['dem','Demonstrativo'],['rel','Apresentação mensal']]],adm:['Importar e configurar',[['imp','Importar dados'],['acc','Configurações']]]};
+NV_IC.mov=NV_IC.dia;NV_IC.adm=NV_IC.cfg;
+const navSec=()=>tab==='imp'||tab==='acc'?'adm':'mov';
+let lastMov=null,lastAdm='imp';
 const SECS={dia:{t:'Dia a dia',d:'Saldos dos bancos e contas a pagar.',tabs:[['dia','Saldos e movimentação'],['pag','Contas a pagar']]},
   fech:{t:'Fechamento',d:'Resultado pela base do Omie, por data de pagamento ou recebimento.',tabs:[['ano','Visão geral'],['dem','Demonstrativo'],['rel','Apresentação mensal']]},
   imp:{t:'Importar dados',d:'O Omie alimenta sozinho o Fechamento e o Dia a dia. Nada precisa ser importado.',tabs:[]},
   cfg:{t:'Configurações',d:'Equipe, empresas e contas bancárias.',tabs:[]},
   man:{t:'Manual',d:'Como usar o Caixa Wainer, passo a passo.',tabs:[]}};
 const curSec=()=>tab==='man'?'man':tab==='acc'?'cfg':tab==='imp'?'imp':DIAR.includes(tab)?'dia':'fech';
-function renderNav(){const nav=$('nav');nav.hidden=false;const cur=curSec();
-  const its=[['dia','Dia a dia',()=>setTab(lastDiar)],['fech','Fechamento',()=>setTab(lastFech)],['imp','Importar dados',()=>setTab('imp')],['cfg','Configurações',()=>setTab('acc')]];
-  const nk=cur+'|'+[...myHide()].join();if(nav._k!==nk){nav._k=nk;nav.textContent='';its.filter(([k])=>secOk(k)).forEach(([k,l,fn])=>{const b=el('button','nvi');b.dataset.k=k;b.type='button';b.setAttribute('aria-current',k===cur?'page':'false');b.title=l;
+function renderNav(){const nav=$('nav');nav.hidden=false;const cur=curSec(),ncur=navSec();
+  if(ncur==='mov')lastMov=tab==='mes'?'ano':tab;else lastAdm=tab;
+  const okMov=secOk('dia')||secOk('fech'),okAdm=secOk('imp')||secOk('cfg');
+  const its=[['mov',NAVG.mov[0],()=>setTab(lastMov&&tabOk(lastMov)?lastMov:(secDiar?lastDiar:lastFech)),okMov],['adm',NAVG.adm[0],()=>setTab(tabOk(lastAdm)?lastAdm:(tabOk('imp')?'imp':'acc')),okAdm]];
+  const nk=ncur+'|'+[...myHide()].join()+'|'+okAdm;if(nav._k!==nk){nav._k=nk;nav.textContent='';its.filter(x=>x[3]).forEach(([k,l,fn])=>{const b=el('button','nvi');b.dataset.k=k;b.type='button';b.setAttribute('aria-current',k===ncur?'page':'false');b.title=l;
     b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+NV_IC[k]+'</svg><span class="nlbl"></span>';b.querySelector('.nlbl').textContent=l;b.title=l;b.setAttribute('aria-label',l);b.onclick=fn;nav.appendChild(b)})}
-  {const cb=nav.querySelector('.nvi[data-k="cfg"]');if(cb){const old=cfgLoaded&&bkInfo().old;let d=cb.querySelector('.ndot');if(old&&!d){d=el('span','ndot');d.setAttribute('aria-label','Cópia de segurança atrasada');cb.appendChild(d)}else if(!old&&d)d.remove();cb.title=old?'Configurações · cópia de segurança atrasada':'Configurações'}}
-  const S=SECS[cur];$('ph-t').textContent=S.t;$('ph-d').textContent=S.d;const tb=$('ph-tabs');const sel=tab==='mes'?'ano':tab;const S_tabs=(cur==='dia'?S.tabs.concat([['prev','Previsão']]):S.tabs).filter(([k])=>tabOk(k));const key=cur+'|'+sel+'|'+S_tabs.map(x=>x[0]).join();
-  if(tb._k!==key){tb._k=key;tb.textContent='';S_tabs.forEach(([k,l])=>{const b=el('button','pill phtab');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(PH_IC[k]||'')+'</svg><span></span>';b.lastChild.textContent=l;b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(k===sel));b.setAttribute('aria-pressed',String(k===sel));b.onclick=()=>{if(k!==tab)setTab(k)};tb.appendChild(b)})}}
+  {const cb=nav.querySelector('.nvi[data-k="adm"]');if(cb){const old=cfgLoaded&&bkInfo().old;let d=cb.querySelector('.ndot');if(old&&!d){d=el('span','ndot');d.setAttribute('aria-label','Cópia de segurança atrasada');cb.appendChild(d)}else if(!old&&d)d.remove();cb.title=old?'Importar e configurar · cópia de segurança atrasada':'Importar e configurar'}}
+  const S=SECS[cur];$('ph-t').textContent=S.t;$('ph-d').textContent=S.d;const tb=$('ph-tabs');const sel=tab==='mes'?'ano':tab;
+  // abas do grupo: as que a pessoa pode ver; o separador só fica entre duas abas visíveis
+  let T=NAVG[ncur][1].filter(x=>x===null||tabOk(x[0]));T=T.filter((x,i)=>x!==null||(i>0&&T[i-1]!==null&&T.slice(i+1).some(y=>y!==null)));
+  const key=ncur+'|'+sel+'|'+T.map(x=>x?x[0]:'-').join();
+  if(tb._k!==key){tb._k=key;tb.textContent='';tb.classList.toggle('muitas',T.filter(Boolean).length>3);T.forEach(x=>{if(!x){const sp=el('span','phsep');sp.setAttribute('aria-hidden','true');tb.appendChild(sp);return}const [k,l]=x;const b=el('button','pill phtab');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(PH_IC[k]||'')+'</svg><span></span>';b.lastChild.textContent=l;b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(k===sel));b.setAttribute('aria-pressed',String(k===sel));b.onclick=()=>{if(k!==tab)setTab(k)};tb.appendChild(b)});
+    const at=tb.querySelector('[aria-pressed="true"]');if(at&&tb.classList.contains('muitas'))try{at.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}}
 /* ---- navegação ---- */
 const FECH=['ano','mes','dem','rel'],DIAR=['dia','pag','prev'],HASH={prev:'previsao',acc:'configuracoes',rel:'relatorio',dem:'demonstrativo',dia:'diario',pag:'contas-a-pagar',imp:'importar',man:'manual'};
 let lastFech='ano',lastDiar='dia';

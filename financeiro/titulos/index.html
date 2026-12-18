@@ -50,7 +50,7 @@ tr.lin{cursor:pointer}tr.lin:hover td{background:var(--surface-2)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../../config.js?v=202612171130"></script>
 <script src="../contrato.js?v=202612171610"></script>
-<script src="../../portal.js?v=202612181805"></script>
+<script src="../../portal.js?v=202612181830"></script>
 <script>
 (async () => {
 "use strict";
@@ -59,7 +59,8 @@ const {data:{session}} = await sb.auth.getSession();
 if(!session){ location.replace('../../?volta=' + encodeURIComponent('financeiro/titulos/')); return; }
 let EU = null; try{ EU = await P.eu(); }catch(_){}
 const perms = (EU && EU.ativo && EU.permissoes) || [];
-P.shell({base: '../../', eu: EU, setor: 'financeiro', pagina: 'financeiro.titulos'});
+// Títulos a receber é uma aba de Contas a receber: o menu mostra Contas a receber com as abas dele e esta marcada
+P.shell({base: '../../', eu: EU, setor: 'financeiro', pagina: 'financeiro.receber', sub: [{nome: 'Painel', href: '../receber/#painel'}, {nome: 'Cobrança', href: '../receber/#fila'}, {nome: 'Acordos', href: '../receber/#acordos'}, {nome: 'Títulos a receber', href: './', atual: true}]});
 const main = $('main');
 if(!P.tem(perms, 'financeiro.titulos') && !P.tem(perms, 'financeiro.receber')){
   main.innerHTML = '<h1>Títulos a receber</h1><p class="vazio">Você ainda não tem a permissão Financeiro › Títulos a receber. Peça a quem administra o CORA Wainer em Configurações gerais.</p>'; return;
@@ -72,7 +73,7 @@ const F = {escopo: true, est: false, busca: '', origem: '', situacao: '', de: ''
 const POR = 200;
 
 main.innerHTML = `
-<div class="topo"><div><nav class="crumbs"><a href="../../">Início</a><span>›</span><a href="../../#financeiro">Financeiro</a><span>›</span><span>Títulos a receber</span></nav><h1>Títulos a receber</h1></div>
+<div class="topo"><div><nav class="crumbs"><a href="../../">Início</a><span>›</span><a href="../../#financeiro">Financeiro</a><span>›</span><a href="../receber/">Contas a receber</a><span>›</span><span>Títulos a receber</span></nav><h1>Títulos a receber</h1></div>
   <div style="display:flex;gap:8px"><button class="btn" id="b-csv" type="button">Baixar planilha (CSV)</button></div></div>
 <p class="sync" id="sync">Lendo…</p>
 <p class="nota">Tudo o que está em aberto: títulos do CORA (Sophia, Asaas, Pagar.me e demais origens) e contas a receber do Omie das 4 empresas. Toque num título do CORA para abrir o contrato dele, com todas as parcelas e pagamentos. Nada precisa ser importado: o CORA é atualizado pelas integrações e o Omie é lido de hora em hora nos dias úteis.</p>

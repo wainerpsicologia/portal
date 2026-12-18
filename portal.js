@@ -185,9 +185,10 @@ const SETORES = [
   {id:"financeiro", nome:"Financeiro", desc:"Caixa, contas a pagar, fechamento pelo Omie e cobrança dos alunos.", paginas:[
     {id:"financeiro.caixa", nome:"Caixa Wainer", href:"financeiro/caixa/", icon:"financeiro",
      desc:"Saldos dos bancos, contas a pagar, previsão, fechamento do mês pelo Omie e apresentação mensal."},
-    {id:"financeiro.receber", nome:"Contas a Receber", href:"financeiro/receber/", icon:"note",
-     desc:"Cobrança dos alunos: títulos vencidos do CORA (Sophia, Asaas e Pagar.me), fila, acordos, trancamentos e taxa de inadimplência."},
-    {id:"financeiro.titulos", nome:"Títulos a receber", href:"financeiro/titulos/", icon:"chart",
+    {id:"financeiro.receber", nome:"Contas a receber", href:"financeiro/receber/", icon:"note",
+     desc:"Cobrança dos alunos (títulos vencidos do CORA, fila, acordos, trancamentos e inadimplência) e, na aba Títulos a receber, todos os títulos em aberto do CORA e do Omie."},
+    /* Títulos a receber fica dentro de Contas a receber (18/12): some do menu, mas a permissão continua a mesma */
+    {id:"financeiro.titulos", de:"financeiro.receber", oculta:true, nome:"Títulos a receber", href:"financeiro/titulos/", icon:"chart",
      desc:"Todos os títulos em aberto, vencidos e a vencer: CORA (Sophia, Asaas, Pagar.me) e Omie das 4 empresas, por origem e por mês."},
     {id:"financeiro.contratos", nome:"Contratos e títulos", href:"financeiro/contratos/", icon:"note",
      desc:"Todos os contratos dos alunos no Cora, com parcelas, pagamentos e renegociações de cada um, e os títulos sem contrato para ligar ao contrato certo."},

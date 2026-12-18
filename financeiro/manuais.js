@@ -25,19 +25,19 @@ window.MANUAIS_FIN = [
        ],
        "rows": [
         [
-         "Dia a dia",
-         "Saldos dos bancos pelos extratos e contas a pagar do dia, com o saldo que fica."
+         "Dia a dia e fechamento › abas do Dia a dia",
+         "Saldos e movimentação, Contas a pagar e Previsão: saldos dos bancos e contas a pagar do dia, com o saldo que fica."
         ],
         [
-         "Fechamento",
-         "Resultado pela planilha do Omie: visão geral do ano, mês detalhado, demonstrativo e apresentação mensal."
+         "Dia a dia e fechamento › abas do Fechamento",
+         "Visão geral, Demonstrativo e Apresentação mensal: resultado pelo Omie, com o mês detalhado."
         ],
         [
-         "Importar dados",
+         "Importar e configurar › Importar dados",
          "Envio da planilha do Omie e dos extratos dos bancos."
         ],
         [
-         "Configurações",
+         "Importar e configurar › Configurações",
          "Equipe e acessos (inclusive quais módulos e abas cada pessoa vê), empresas e contas bancárias."
         ]
        ]
@@ -92,7 +92,7 @@ window.MANUAIS_FIN = [
      },
      {
       "ul": [
-       "Em **Configurações › Equipe**, clique no nome da pessoa. Em **Módulos e abas que aparecem**, estão os módulos do menu lateral (Dia a dia, Fechamento, Importar dados e Configurações) e, dentro deles, as abas.",
+       "Em **Configurações › Equipe**, clique no nome da pessoa. Em **Módulos e abas que aparecem**, estão os módulos (Dia a dia, Fechamento, Importar dados e Configurações) e, dentro deles, as abas. No menu lateral, Dia a dia e Fechamento ficam juntos em **Dia a dia e fechamento**, e Importar dados e Configurações em **Importar e configurar**; o que a pessoa não pode ver some das abas.",
        "Desmarque um **módulo** para ocultar ele inteiro, ou desmarque só as **abas** que quiser (por exemplo, deixar o Dia a dia com Saldos e movimentação, mas sem Contas a pagar). A alteração vale na hora.",
        "Isso vale também entre administradores e para você mesmo. Para quem segue as regras de Administrador, **Configurações** aparece sempre, então pode voltar a ligar um módulo ou uma aba que foi ocultado. Para quem segue as regras de Colaborador, só um administrador muda os módulos.",
        "É uma organização da tela, não um bloqueio: os dados continuam compartilhados entre os administradores."

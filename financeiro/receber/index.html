@@ -20,7 +20,7 @@
 <style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;padding:0}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../../config.js?v=202612171130"></script>
-<script src="../../portal.js?v=202612181805"></script>
+<script src="../../portal.js?v=202612181830"></script>
 <script src="../ponte.js?v=202612171520"></script>
 <script src="../contrato.js?v=202612171610"></script>
 </head>
@@ -1521,7 +1521,10 @@ const myHide=()=>{const p=myPerson();return new Set((p&&Array.isArray(p.hide)&&p
 function pageOk(k){if(!canAdm&&(k==='imp'||k==='cfg'))return false;if(k==='tranc'&&hideTr())return false;if(k==='cfg')return true;return !myHide().has(k)}
 const modsFor=p=>NV.filter(([k,l,ic,adm])=>k!=='cfg'&&(!adm||p.role==='admin'));
 function setPage(p){if(!pageOk(p))p=NV.map(x=>x[0]).find(pageOk)||'man';if(p==='man'){drawMan();return}if(p==='tranc'&&hideTr())p='painel';page=p;try{history.replaceState(null,'','#'+p)}catch(e){}try{localStorage.setItem('cob-page',p)}catch(e){}scrollTo({top:0});render()}
-function renderNav(){const nav=$('nav');nav.hidden=false;nav.textContent='';NV.forEach(([k,l,ic,adm])=>{if(!pageOk(k))return;const b=el('button','nvi');b.type='button';b.setAttribute('aria-current',k===page?'page':'false');b.title=l;
+/* Títulos a receber (financeiro/titulos/) virou uma aba de Contas a receber: link no menu da página para quem tem a permissão */
+function navTitulos(nav){const P=window.Portal,f=window.__fin,eu=f&&f.eu&&f.eu();if(!P||!eu||!P.tem(eu.permissoes||[],'financeiro.titulos'))return;const a=el('a','nvi');a.href='../titulos/';a.title='Títulos a receber';a.setAttribute('aria-label','Títulos a receber');a.style.textDecoration='none';
+  a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M5 9h14M5 14h14M10 4v16"/></svg><span class="nlbl">Títulos a receber</span>';nav.appendChild(a)}
+function renderNav(){const nav=$('nav');nav.hidden=false;nav.textContent='';NV.forEach(([k,l,ic,adm])=>{if(k==='imp')navTitulos(nav);if(!pageOk(k))return;const b=el('button','nvi');b.type='button';b.setAttribute('aria-current',k===page?'page':'false');b.title=l;
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+ic+'</svg><span class="nlbl"></span>';b.querySelector('.nlbl').textContent=l;b.title=l;b.setAttribute('aria-label',l);b.onclick=()=>setPage(k);nav.appendChild(b)})}
 function gate(t,d){$('gate').hidden=false;$('gate-t').textContent=t;$('gate-d').innerHTML=d;{const g=$('gate'),ld=/^Carregando/.test(t);g.classList.toggle('gload',ld);let sk=$('gate-sk');if(!sk){sk=el('div');sk.id='gate-sk';g.appendChild(sk)}sk.innerHTML=ld?kSkel('page'):''}['painel','fila','tranc','acordos','imp','cfg','man'].forEach(v=>$('v-'+v).hidden=true);$('phead').hidden=true}
 // a conta de quem entrou pelo e-mail fica em access/link~<uid> (documento próprio, sem regravar o cadastro)
