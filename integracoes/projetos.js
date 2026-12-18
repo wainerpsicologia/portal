@@ -14,8 +14,16 @@ const STATUS = {
 };
 const PRIO = {"Crítica": ["var(--critico)", 4], "Alta": ["var(--atencao)", 3], "Média": ["var(--texto-suave)", 2], "Baixa": ["var(--dado-outros)", 1]};
 
-const pj = {dados: null, erro: null, meta: null, area: "", status: "", q: "", pessoa: "", aberto: null, carregando: false};
-let P, esc, PODE = false, MAIN = null, ABAS_HTML = "";
+const pj = {dados: null, erro: null, meta: null, area: "", status: "", q: "", pessoa: "", aberto: null, carregando: false, todos: false};
+/* PODE = editar todos os projetos (integracoes.projetos_editar). Em Minha área › Meus projetos (MODO "pessoal") qualquer pessoa
+   cria projetos e edita os que criou, coordena, supervisiona ou de que participa (regras proj_edita no banco). */
+let P, esc, PODE = false, MAIN = null, ABAS_HTML = "", MODO = "", ME = "", VE_TODOS = false, SINC = false;
+const EU_IDS = new Set();
+const meu = p => !!p && (String(p.raw.criado_por || "").toLowerCase() === ME || EU_IDS.has(p.coord) || EU_IDS.has(p.sup) || Object.values(p.papeis).some(l => l.some(i => EU_IDS.has(i))));
+const pode = p => PODE || meu(p);
+const relacionado = p => meu(p) || p.tarefas.some(t => EU_IDS.has(t.resp));
+const podeMarcar = t => { const p = pj.dados.projetos.find(x => x.id === t.proj); return pode(p) || EU_IDS.has(t.resp); };
+const novoId = pre => pre + Math.random().toString(36).slice(2, 11);
 const hoje = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const data = s => { if(!s) return null; const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/) || String(s).match(/^(\d{2})\/(\d{2})\/(\d{4})/); if(!m) return null; return m[1].length === 4 ? new Date(+m[1], m[2] - 1, +m[3]) : new Date(+m[3], m[2] - 1, +m[1]); };
 const fmt = d => d ? d.toLocaleDateString("pt-BR", {day: "2-digit", month: "short"}).replace(".", "") : "sem prazo";
@@ -29,6 +37,7 @@ async function tudo(t, ordem){ let out = [], de = 0; for(;;){ let q = P.sb.from(
 async function ler(){
   pj.carregando = true; pj.erro = null;
   try{
+    if(MODO === "pessoal" && !SINC){ SINC = true; try{ await P.sb.rpc("proj_sincronizar_pessoas"); }catch(_){} }
     const [pes, pro, fas, atv, par, his] = await Promise.all([tudo("proj_pessoas", "nome"), tudo("proj_projetos", "ordem"), tudo("proj_fases", "ordem"), tudo("proj_atividades", "ordem"), tudo("proj_participantes"),
       P.sb.from("proj_historico").select("*").order("quando", {ascending: false}).limit(40).then(r => { if(r.error) throw r.error; return r.data; })]);
     pj.dados = montar(pes, pro, fas, atv, par, his);
@@ -36,7 +45,8 @@ async function ler(){
   pj.carregando = false;
 }
 function montar(pes, pro, fas, atv, par, his){
-  const pessoas = {}; pes.forEach(p => pessoas[p.id] = {id: p.id, nome: p.nome, vinculo: p.vinculo, funcao: p.funcao, foto: p.foto_url, ativo: p.ativo});
+  const pessoas = {}; pes.forEach(p => pessoas[p.id] = {id: p.id, nome: p.nome, vinculo: p.vinculo, funcao: p.funcao, foto: p.foto_url, ativo: p.ativo, email: String(p.email || "").toLowerCase()});
+  EU_IDS.clear(); pes.forEach(p => { if(ME && String(p.email || "").toLowerCase() === ME) EU_IDS.add(p.id); });
   const H = hoje();
   const ativs = atv.map(t => { const pr = data(t.prazo);
     return {id: t.id, proj: t.projeto_id, fase: t.fase_id, nome: t.nome, resp: t.responsavel, prio: t.prioridade, inicio: data(t.inicio), prazo: pr, feita: t.concluida, feitaEm: t.concluida_em, atual: t.atual, notas: t.notas, ordem: t.ordem || 0, atrasada: !t.concluida && pr && pr < H, raw: t}; });
@@ -98,7 +108,7 @@ const pillPr = p => p ? '<span class="pj-pr" style="--c:' + ((PRIO[p] || ["var(-
 const doPessoa = p => p.coord === pj.pessoa || p.sup === pj.pessoa || p.tarefas.some(t => t.resp === pj.pessoa) || Object.values(p.papeis).some(l => l.includes(pj.pessoa));
 function filtrados(){
   const q = pj.q.toLowerCase();
-  return pj.dados.projetos.filter(p => (!pj.area || p.area === pj.area) && (!pj.status || p.status === pj.status)
+  return pj.dados.projetos.filter(p => (MODO !== "pessoal" || pj.todos || relacionado(p)) && (!pj.area || p.area === pj.area) && (!pj.status || p.status === pj.status)
     && (!pj.pessoa || doPessoa(p))
     && (!q || (p.nome + " " + p.desc + " " + p.area + " " + p.tarefas.map(t => t.nome).join(" ")).toLowerCase().includes(q)));
 }
@@ -112,14 +122,19 @@ function cardProjeto(p){
     + (p.atual ? '<div class="pj-atual"><small>Agora</small>' + esc(p.atual.nome) + '</div>' : '')
     + '<div class="pj-card-pe">' + pillSt(p.status) + '<span class="pj-gente">' + pessoa(p.coord, 26) + (p.sup && p.sup !== p.coord ? pessoa(p.sup, 26) : '') + '</span>' + prazoTag(p.prazo) + '</div></button>';
 }
-function redesenhar(){ if(MAIN && document.body.contains(MAIN) && location.hash === "#projetos") render(MAIN, ABAS_HTML); if(pj.aberto && document.getElementById("dlg-mp").open) detalhe(pj.aberto); }
+function redesenhar(){ if(MAIN && document.body.contains(MAIN) && /^#projetos(\/|$)/.test(location.hash)) render(MAIN, ABAS_HTML); if(pj.aberto && document.getElementById("dlg-mp").open) detalhe(pj.aberto); }
 function render(main, abasHtml){
   MAIN = main; ABAS_HTML = abasHtml;
-  let h = abasHtml + '<div class="pj-head"><div><h1>Projetos</h1><p>Carteira de projetos da Wainer: fases, tarefas, prazos e quem faz o quê. ' + (PODE ? 'Clique num projeto para editar e marcar as tarefas.' : 'Você pode ver; para editar, peça a permissão "Editar projetos".') + '</p></div>'
-    + '<div class="pj-acoes"><button class="chip" type="button" data-pj-recarregar="1">Atualizar</button>' + (PODE ? '<button class="btn" type="button" data-pj-pessoas="1">Pessoas</button><button class="btn primary" type="button" data-pj-novo="1">+ Novo projeto</button>' : '') + '</div></div>';
+  const pessoal = MODO === "pessoal";
+  let h = abasHtml + '<div class="pj-head"><div><h1>' + (pessoal ? 'Meus projetos' : 'Projetos') + '</h1><p>' + (pessoal ? 'Projetos que você criou ou de que participa. Divida em fases e tarefas e escolha o responsável de cada tarefa: ela entra em <b>Minhas tarefas</b> de quem for o responsável.'
+      : 'Carteira de projetos da Wainer: fases, tarefas, prazos e quem faz o quê. ' + (PODE ? 'Clique num projeto para editar e marcar as tarefas.' : 'Você pode ver; para editar, peça a permissão "Editar projetos".')) + '</p></div>'
+    + '<div class="pj-acoes"><button class="chip" type="button" data-pj-recarregar="1">Atualizar</button>' + (pessoal && VE_TODOS ? '<button class="chip" type="button" data-pj-todos="1" aria-pressed="' + pj.todos + '">' + (pj.todos ? 'Mostrando todos os projetos' : 'Ver todos os projetos') + '</button>' : '')
+    + (PODE ? '<button class="btn" type="button" data-pj-pessoas="1">Pessoas</button>' : '') + (PODE || pessoal ? '<button class="btn primary" type="button" data-pj-novo="1">+ Novo projeto</button>' : '') + '</div></div>';
   if(pj.erro){ main.innerHTML = h + '<div class="empty">Não consegui ler os projetos: ' + esc(pj.erro) + '</div>'; return; }
   if(!pj.dados){ main.innerHTML = h + '<p class="hint">Carregando…</p>'; if(!pj.carregando) ler().then(() => render(main, abasHtml)); return; }
   const D = pj.dados;
+  if(pessoal && !filtrados().length && !pj.q && !pj.area && !pj.status && !pj.pessoa){
+    main.innerHTML = h + '<div class="pj-vazio"><b>Você ainda não tem projetos.</b><p>Crie um projeto para organizar um trabalho maior em fases e tarefas, com prazos e responsáveis. As tarefas aparecem em Minhas tarefas de cada responsável.</p><button class="btn primary" type="button" data-pj-novo="1">+ Criar meu primeiro projeto</button></div>'; return; }
   // pessoas que aparecem nos projetos (para o filtro dos números)
   const gente = [...new Set(D.projetos.flatMap(p => [p.coord, p.sup].concat(p.tarefas.map(t => t.resp), ...Object.values(p.papeis))).filter(x => x && D.pessoas[x]))]
     .sort((a, b) => D.ativs.filter(t => t.resp === b && !t.feita).length - D.ativs.filter(t => t.resp === a && !t.feita).length || nomeP(a).localeCompare(nomeP(b)));
@@ -139,7 +154,7 @@ function render(main, abasHtml){
     + '<div class="pj-k k3"><span>Vencem em 7 dias' + (quem ? ' · ' + esc(quem) : '') + '</span><b>' + semanaK.length + '</b><small>tarefas abertas</small></div>'
     + '<div class="pj-k k4"><span>Em atraso' + (quem ? ' · ' + esc(quem) : '') + '</span><b>' + atrasK.length + '</b><small>' + (abertasK.length ? abertasK.length + ' abertas no total' : 'pedem atenção') + '</small></div></div>';
   const abertas = D.ativs.filter(t => !t.feita);
-  const porSt = {}; D.projetos.filter(p => !pj.pessoa || doPessoa(p)).forEach(p => porSt[p.status] = (porSt[p.status] || 0) + 1);
+  const porSt = {}; D.projetos.filter(p => (!pj.pessoa || doPessoa(p)) && (MODO !== "pessoal" || pj.todos || relacionado(p))).forEach(p => porSt[p.status] = (porSt[p.status] || 0) + 1);
   h += '<div class="pj-stbar">' + Object.entries(porSt).map(([s, n]) => '<i style="flex:' + n + ';background:' + stCor(s)[0] + '" title="' + esc(s) + ': ' + n + '"></i>').join("") + '</div>'
     + '<div class="pj-stleg">' + Object.entries(porSt).map(([s, n]) => '<button type="button" class="pj-lg" data-pj-st="' + esc(s) + '" aria-pressed="' + (pj.status === s) + '"><i style="background:' + stCor(s)[0] + '"></i>' + esc(s) + ' <b>' + n + '</b></button>').join("") + '</div>';
   const areas = [...new Set(D.projetos.map(p => p.area))].sort();
@@ -153,10 +168,10 @@ function render(main, abasHtml){
   const doFiltro = t => visIds.has(t.proj) && (!pj.pessoa || t.resp === pj.pessoa);
   const prox = abertas.filter(doFiltro).filter(t => t.prazo).sort((a, b) => a.prazo - b.prazo);
   const linhaT = t => { const p = D.projetos.find(x => x.id === t.proj) || {}; const c = corArea(p.area)[0];
-    return '<li class="' + (t.atrasada ? 'r' : '') + '">' + (PODE ? '<button type="button" class="pj-ck mini" data-pj-ck="' + esc(t.id) + '" title="Marcar como concluída" aria-label="Marcar como concluída"></button>' : '<i style="background:' + c + '"></i>')
+    return '<li class="' + (t.atrasada ? 'r' : '') + '">' + (podeMarcar(t) ? '<button type="button" class="pj-ck mini" data-pj-ck="' + esc(t.id) + '" title="Marcar como concluída" aria-label="Marcar como concluída"></button>' : '<i style="background:' + c + '"></i>')
       + '<div><b>' + esc(t.nome) + '</b><small><span class="pj-dot" style="background:' + c + '"></span>' + esc(p.nome || "") + ' · ' + esc(nomeP(t.resp)) + '</small></div>' + prazoTag(t.prazo) + '</li>'; };
   const atrasF = prox.filter(t => t.atrasada), breve = prox.filter(t => !t.atrasada).slice(0, 12);
-  h += '<div class="pj-dois"><section class="panel"><h2>Prazos</h2><p>Tarefas abertas com prazo, das mais urgentes para as próximas.' + (PODE ? ' Marque o quadrado para concluir.' : '') + '</p>'
+  h += '<div class="pj-dois"><section class="panel"><h2>Prazos</h2><p>Tarefas abertas com prazo, das mais urgentes para as próximas.' + (PODE || pessoal ? ' Marque o quadrado para concluir.' : '') + '</p>'
     + (atrasF.length ? '<h3 class="pj-sub r">Atrasadas (' + atrasF.length + ')</h3><ul class="pj-tl">' + atrasF.slice(0, 8).map(linhaT).join("") + '</ul>' + (atrasF.length > 8 ? '<p class="hint">+' + (atrasF.length - 8) + ' atrasadas. Abra um projeto para ver todas.</p>' : '') : '')
     + '<h3 class="pj-sub g">Próximas</h3><ul class="pj-tl">' + (breve.map(linhaT).join("") || '<li class="hint">Nenhuma tarefa com prazo à frente.</li>') + '</ul></section>';
   const carga = {}; abertas.filter(doFiltro).forEach(t => { const k = t.resp || ""; const c = carga[k] = carga[k] || {ab: 0, at: 0}; c.ab++; if(t.atrasada) c.at++; });
@@ -180,7 +195,7 @@ function detalhe(id){
   const abertas = new Set([...dlg.querySelectorAll(".pj-fases>details[open]")].map(d => d.dataset.fase));
   const primeira = !dlg.open;
   const papeis = Object.entries(p.papeis).map(([papel, ids]) => '<div class="pj-papel"><small>' + esc(papel) + '</small><span>' + ids.map(i => pessoa(i, 26) + '<em>' + esc(nomeP(i)) + '</em>').join("") + '</span></div>').join("");
-  const ed = PODE;
+  const ed = pode(p);
   let h = '<div class="pj-dh" style="--c:' + c + ';--s:' + s + '"><div><span class="pj-area">' + esc(p.area) + '</span><h2>' + esc(p.nome) + '</h2><p>' + esc(p.desc || "") + '</p>'
     + '<div class="pj-dtags">' + pillSt(p.status) + pillPr(p.prio) + '<span class="pj-dt">início ' + fmt(p.inicio) + '</span>' + prazoTag(p.prazo) + '</div>'
     + (ed ? '<div class="pj-ed"><button type="button" class="pj-eb" data-pj-editproj="' + esc(p.id) + '">✎ Editar projeto</button><button type="button" class="pj-eb" data-pj-novafase="' + esc(p.id) + '">+ Fase</button></div>' : '')
@@ -193,7 +208,7 @@ function detalhe(id){
         + (f.desc ? '<p class="pj-fd">' + esc(f.desc) + '</p>' : '')
         + (ed && !f.virtual ? '<div class="pj-ed fase"><button type="button" class="pj-eb" data-pj-editfase="' + esc(f.id) + '">✎ Editar fase</button></div>' : '')
         + '<ul class="pj-tasks">' + f.tarefas.map(t => '<li class="' + (t.feita ? 'ok' : t.atrasada ? 'r' : '') + (t.atual ? ' atual' : '') + '">'
-          + (ed ? '<button type="button" class="pj-ck" data-pj-ck="' + esc(t.id) + '" aria-label="' + (t.feita ? 'Desmarcar' : 'Marcar como concluída') + '" title="' + (t.feita ? 'Desmarcar' : 'Marcar como concluída') + '">' + (t.feita ? '✓' : '') + '</button>' : '<span class="pj-ck">' + (t.feita ? '✓' : '') + '</span>')
+          + (ed || EU_IDS.has(t.resp) ? '<button type="button" class="pj-ck" data-pj-ck="' + esc(t.id) + '" aria-label="' + (t.feita ? 'Desmarcar' : 'Marcar como concluída') + '" title="' + (t.feita ? 'Desmarcar' : 'Marcar como concluída') + '">' + (t.feita ? '✓' : '') + '</button>' : '<span class="pj-ck">' + (t.feita ? '✓' : '') + '</span>')
           + '<div><b' + (ed ? ' class="pj-lk" data-pj-edittask="' + esc(t.id) + '" role="button" tabindex="0" title="Editar tarefa"' : '') + '>' + esc(t.nome) + '</b>'
           + (t.atual ? ' <span class="pj-agora">agora</span>' : '') + '<small>' + (t.resp ? esc(nomeP(t.resp)) : 'sem responsável') + (t.prio ? ' · ' + esc(t.prio) : '') + (t.feita && t.feitaEm ? ' · concluída em ' + new Date(t.feitaEm).toLocaleDateString("pt-BR") : '') + '</small>'
           + (t.notas ? '<details class="pj-nt"><summary>Anotações</summary><pre>' + esc(t.notas) + '</pre></details>' : '') + '</div>' + prazoTag(t.prazo, t.feita) + '</li>').join("")
@@ -233,7 +248,7 @@ function formProjeto(id){
     + campo("Prioridade", '<select name="prioridade">' + opts(Object.keys(PRIO), p ? p.prio : "Média") + '</select>')
     + campo("Início", '<input type="date" name="inicio" value="' + dstr(p && p.inicio) + '">')
     + campo("Prazo", '<input type="date" name="prazo" value="' + dstr(p && p.prazo) + '">')
-    + campo("Coordenação", '<select name="coordenador">' + opts(gentes(), p ? p.coord : "", "—") + '</select>')
+    + campo("Coordenação", '<select name="coordenador">' + opts(gentes(), p ? p.coord : (MODO === "pessoal" ? [...EU_IDS][0] || "" : ""), "—") + '</select>')
     + campo("Supervisão", '<select name="supervisor">' + opts(gentes(), p ? p.sup : "", "—") + '</select>')
     + '<div class="pj-f larg"><span>Equipe do projeto</span><div id="pj-prts">' + parts.map(x => linhaPart(x[0], x[1])).join("") + '</div><button type="button" class="pj-eb" id="pj-addprt">+ Pessoa</button></div>';
   abrirForm(p ? "Editar projeto" : "Novo projeto", corpo, async (v, f) => {
@@ -242,13 +257,13 @@ function formProjeto(id){
     return gravar(async () => {
       let pid = id;
       if(p){ const r = await P.sb.from("proj_projetos").update(row).eq("id", id); if(r.error) throw r.error; }
-      else { row.ordem = Math.max(0, ...pj.dados.projetos.map(x => x.ordem)) + 1; const r = await P.sb.from("proj_projetos").insert(row).select("id").single(); if(r.error) throw r.error; pid = r.data.id; pj.aberto = pid; }
+      else { row.ordem = Math.max(0, ...pj.dados.projetos.map(x => x.ordem)) + 1; pid = row.id = novoId("pj"); const r = await P.sb.from("proj_projetos").insert(row); if(r.error) throw r.error; pj.aberto = pid; }
       const r1 = await P.sb.from("proj_participantes").delete().eq("projeto_id", pid); if(r1.error) throw r1.error;
       const uniq = [...new Map(pp.map(x => [x.join("|"), {projeto_id: pid, pessoa_id: x[0], papel: x[1]}])).values()];
       if(uniq.length){ const r2 = await P.sb.from("proj_participantes").insert(uniq); if(r2.error) throw r2.error; }
       if(!p) setTimeout(() => detalhe(pid), 50);
     }, (p ? "Projeto editado · " : "Projeto criado · ") + row.nome, id);
-  }, p ? () => gravar(() => P.sb.from("proj_projetos").delete().eq("id", id), "Projeto apagado · " + p.nome) : null);
+  }, p && (PODE || String(p.raw.criado_por || "").toLowerCase() === ME) ? () => gravar(() => P.sb.from("proj_projetos").delete().eq("id", id), "Projeto apagado · " + p.nome) : null);
   const d = formDlg();
   d.querySelector("#pj-addprt").onclick = () => d.querySelector("#pj-prts").insertAdjacentHTML("beforeend", linhaPart("", "Operação"));
   d.addEventListener("click", e => { if(e.target.closest("[data-rm]")) e.target.closest(".pj-prt").remove(); });
@@ -295,12 +310,15 @@ function formPessoas(){
 async function marcar(tid){
   const t = pj.dados.ativs.find(x => x.id === tid); if(!t) return; const p = pj.dados.projetos.find(x => x.id === t.proj) || {};
   t.feita = !t.feita; redesenharRapido();
+  if(!pode(p)){ await gravar(() => P.sb.rpc("minha_atividade_status", {p_id: tid, p_status: t.feita ? "Feita" : "A fazer"})); if(window.ProjetosAba.aoMudar) window.ProjetosAba.aoMudar(); return; }
   await gravar(() => P.sb.from("proj_atividades").update({concluida: t.feita}).eq("id", tid), (t.feita ? "Concluída · " : "Reaberta · ") + t.nome + " · " + (p.nome || ""), t.proj);
+  if(window.ProjetosAba.aoMudar) window.ProjetosAba.aoMudar();
 }
 function redesenharRapido(){ document.querySelectorAll("[data-pj-ck]").forEach(b => { const t = pj.dados.ativs.find(x => x.id === b.dataset.pjCk); if(t) b.textContent = t.feita ? "✓" : ""; }); }
 
 function clique(e, rerender){
-  const ck = e.target.closest("[data-pj-ck]"); if(ck){ if(PODE) marcar(ck.dataset.pjCk); return true; }
+  const ck = e.target.closest("[data-pj-ck]"); if(ck){ const t = pj.dados && pj.dados.ativs.find(x => x.id === ck.dataset.pjCk); if(t && podeMarcar(t)) marcar(ck.dataset.pjCk); return true; }
+  if(e.target.closest("[data-pj-todos]")){ pj.todos = !pj.todos; rerender(); return true; }
   const et = e.target.closest("[data-pj-edittask]"); if(et){ formTarefa(et.dataset.pjEdittask); return true; }
   const ep = e.target.closest("[data-pj-editproj]"); if(ep){ formProjeto(ep.dataset.pjEditproj); return true; }
   const nf = e.target.closest("[data-pj-novafase]"); if(nf){ formFase(nf.dataset.pjNovafase); return true; }
@@ -317,10 +335,10 @@ function clique(e, rerender){
 }
 document.addEventListener("keydown", async e => {
   const inp = e.target.closest && e.target.closest("[data-pj-addtask]");
-  if(inp && e.key === "Enter"){ e.preventDefault(); const nome = inp.value.trim(); if(!nome || !PODE) return; inp.disabled = true;
-    const f = inp.dataset.pjAddtask || null, proj = inp.dataset.proj; const p = pj.dados.projetos.find(x => x.id === proj);
+  if(inp && e.key === "Enter"){ e.preventDefault(); const nome = inp.value.trim(); if(!nome) return; inp.disabled = true;
+    const f = inp.dataset.pjAddtask || null, proj = inp.dataset.proj; const p = pj.dados.projetos.find(x => x.id === proj); if(!pode(p)){ inp.disabled = false; return; }
     const ordem = Math.max(0, ...p.tarefas.filter(t => (t.fase || "") === (f || "")).map(t => t.ordem)) + 1;
-    await gravar(() => P.sb.from("proj_atividades").insert({projeto_id: proj, fase_id: f, nome, ordem}), "Tarefa criada · " + nome + " · " + p.nome, proj);
+    await gravar(() => P.sb.from("proj_atividades").insert({projeto_id: proj, fase_id: f, nome, ordem, responsavel: MODO === "pessoal" ? ([...EU_IDS][0] || null) : null}), "Tarefa criada · " + nome + " · " + p.nome, proj);
     setTimeout(() => { const n = document.querySelector('[data-pj-addtask="' + (f || "") + '"]'); if(n) n.focus(); }, 30);
     return; }
   const lk = e.target.closest && e.target.closest("[data-pj-edittask]"); if(lk && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); formTarefa(lk.dataset.pjEdittask); }
@@ -328,7 +346,11 @@ document.addEventListener("keydown", async e => {
 document.addEventListener("close", e => { if(e.target && e.target.id === "dlg-mp") pj.aberto = null; }, true);
 
 window.ProjetosAba = {
-  render(main, abasHtml, eu){ P = window.Portal; esc = P.esc; PODE = !!(eu && P.tem(eu.permissoes, "integracoes.projetos_editar")); render(main, abasHtml); },
+  // opt.modo "pessoal" = Minha área › Meus projetos (mostra os projetos da pessoa; cria e edita os seus)
+  render(main, abasHtml, eu, opt){ P = window.Portal; esc = P.esc; opt = opt || {}; MODO = opt.modo || ""; ME = String(eu && eu.email || "").toLowerCase();
+    PODE = !!(eu && P.tem(eu.permissoes, "integracoes.projetos_editar")); VE_TODOS = !!(eu && P.tem(eu.permissoes, "integracoes.projetos")); render(main, abasHtml); },
+  abrir(id){ const ir = () => { if(pj.dados) detalhe(id); else setTimeout(ir, 150); }; ir(); },
+  recarregar(){ pj.dados = null; },
   clique
 };
 })();

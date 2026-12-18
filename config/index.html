@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal.css?v=202612171300">
+<link rel="stylesheet" href="../portal.css?v=202612181400">
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px}
 .seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
@@ -172,9 +172,9 @@ label.chk input{width:18px;height:18px;margin:0;flex:none}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612181130"></script>
+<script src="../portal.js?v=202612181400"></script>
 <script src="emails.js?v=202612171205"></script>
-<script src="docs.js?v=202612181200"></script>
+<script src="docs.js?v=202612181400"></script>
 <script>
 (function(){
 "use strict";
@@ -245,7 +245,7 @@ document.addEventListener("change", e => {
 /* ---------- dados ---------- */
 async function carregar(){
   const [u, g] = await Promise.all([
-    sb.from("portal_usuarios").select("email,nome,grupo,permissoes_extras,ativo,criado_em,setor,cargo,foto_url,plantao,trocar_senha").order("nome", {nullsFirst:false}),
+    sb.from("portal_usuarios").select("email,nome,grupo,permissoes_extras,ativo,criado_em,setor,cargo,foto_url,plantao,trocar_senha,login_cora").order("nome", {nullsFirst:false}),
     sb.from("portal_grupos").select("id,nome,descricao,permissoes").order("nome")
   ]);
   if(u.error) throw u.error; if(g.error) throw g.error;
@@ -593,11 +593,12 @@ function dlgEditar(email){
     + campoFoto(u)
     + '<div class="two"><label>Nome<input name="nome" value="'+esc(u.nome||"")+'"></label><label>Cargo<input name="cargo" value="'+esc(u.cargo||"")+'"></label></div>'
     + '<div class="two"><label>Setor em que trabalha<select name="setor">'+opcoesSetor(u.setor)+'</select></label><label>Grupo de acesso<select name="grupo">'+opcoesGrupo(u.grupo)+'</select></label></div>'
+    + '<label>Login no CORA (só se for diferente do e-mail)<input name="login_cora" placeholder="Ex.: thayna.alves" value="'+esc(u.login_cora||"")+'"><span class="hint" style="font-weight:500">Quando o CORA (planilha/AppSheet) usa outro login para esta pessoa, as tarefas dos eventos e o suporte do calendário são ligados a ela por este login.</span></label>'
     + '<fieldset><legend>Permissões extras (além do grupo)</legend>'+arvore("extras", u.permissoes_extras)+'</fieldset>'
     + (eu ? '' : '<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" name="ativo" style="width:16px;height:16px"'+(u.ativo!==false?" checked":"")+'> Acesso ativo (desmarque para bloquear sem apagar)</label>')
     + '<div class="dmsg"></div><div class="foot"><button class="btn" type="button" data-close>Cancelar</button><button class="btn primary" type="submit">Salvar</button></div>',
     async f => {
-      const patch = {nome: f.elements.nome.value.trim() || null, cargo: f.elements.cargo.value.trim() || null, setor: f.elements.setor.value || null, grupo: f.elements.grupo.value || null, permissoes_extras: lerArvore(f, "extras"), atualizado_em: new Date().toISOString()};
+      const patch = {nome: f.elements.nome.value.trim() || null, cargo: f.elements.cargo.value.trim() || null, setor: f.elements.setor.value || null, grupo: f.elements.grupo.value || null, permissoes_extras: lerArvore(f, "extras"), login_cora: (f.elements.login_cora.value.trim().toLowerCase().replace(/@.*$/, "") || null), atualizado_em: new Date().toISOString()};
       if(!eu) patch.ativo = f.elements.ativo.checked;
       if(fotoSel !== undefined) patch.foto_url = fotoSel;
       if(eu){

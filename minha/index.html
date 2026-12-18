@@ -15,10 +15,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../portal.css?v=202612171300">
+<link rel="stylesheet" href="../portal.css?v=202612181400">
 <link rel="stylesheet" href="../paineis.css?v=202612171245">
 <link rel="stylesheet" href="../cores.css?v=202612171130">
 <link rel="stylesheet" href="../movel.css?v=202612171130">
+<link rel="stylesheet" href="../integracoes/projetos.css?v=202612181400">
 <style>
 main{max-width:1100px}
 .mi-top{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -39,9 +40,8 @@ main{max-width:1100px}
 .tag.atr{background:var(--critico-suave);color:var(--critico-texto)}.tag.hoje{background:var(--atencao-suave);color:var(--atencao-texto)}
 .tag.ok{background:var(--ok-suave);color:var(--ok)}.tag.mar{background:var(--marca-suave);color:var(--marca)}
 .tag.o-cal{background:var(--atencao-suave);color:var(--atencao-texto)}.tag.o-proj{background:var(--superficie-2);color:var(--dado-3)}
-.mi-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
 .mi-orig button{font-size:13px;padding:6px 11px}.mi-orig small{font-weight:800;opacity:.75}
-.mi-nota{font-size:12.5px;color:var(--muted);margin:-4px 0 10px}
+.mi-nota{font-family:var(--font);font-size:12.5px;color:var(--muted);margin:-4px 0 10px}
 .mi-t.ext{border-left-style:dashed}.mi-t.ext.o-cal{border-left-color:var(--atencao)}.mi-t.ext.o-proj{border-left-color:var(--dado-3)}
 .mi-t .tt{text-decoration:none}
 .mi-ext-ic{flex:none;width:20px;height:20px;margin-top:2px;border-radius:6px;border:2px dashed var(--line-strong);display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--ok)}
@@ -86,18 +86,79 @@ dialog.mi-dlg::backdrop{background:rgba(4,20,30,.45)}
 .mi-ver{font-size:13px}.mi-ver summary{cursor:pointer;color:var(--muted);font-weight:700}
 .mi-ver .v{border-left:3px solid var(--line-strong);padding:6px 10px;margin:8px 0;white-space:pre-wrap;color:var(--muted)}
 @media (max-width:700px){ .mi-top .btn{margin-left:0} }
+/* visualizações, cards, kanban e produtividade (minha/tarefas.js) */
+.mi-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.mi-filtros .mi-seg{margin-bottom:0}
+.mi-vis{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
+.mi-vis button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:7px 11px;border-radius:9px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;color:var(--muted)}
+.mi-vis button[aria-pressed="true"]{background:var(--superficie-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.mi-colbt{margin-left:auto}
+.tag.o-cham{background:var(--critico-suave);color:var(--critico-texto)}.tag.o-min{background:var(--marca-suave);color:var(--marca)}
+.mi-t.ext.o-proj input[type=checkbox]{accent-color:var(--dado-3)}
+.mi-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.mi-cd{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--line-strong);border-radius:14px;padding:10px 12px;cursor:pointer;min-width:0}
+.mi-cd:hover,.mi-cd:focus-visible{border-color:var(--line-strong);box-shadow:0 10px 22px -18px rgba(4,20,30,.5)}
+.mi-cd.p-Alta{border-top-color:var(--critico)}.mi-cd.p-Média{border-top-color:var(--marca)}.mi-cd.p-Baixa{border-top-color:var(--dado-outros)}
+.mi-cd.o-cal{border-top-style:dashed}
+.mi-cd.e-feita b{text-decoration:line-through;color:var(--muted)}
+.mi-cd b{font-size:14px;line-height:1.3;overflow-wrap:anywhere}.mi-cd small{font-size:12px;color:var(--muted);font-weight:600}
+.mi-cd-t{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mi-ro{margin-left:auto;font-size:12px}
+.mi-pr{font-size:11.5px;font-weight:800;color:var(--muted)}.mi-pr.p-Alta{color:var(--critico-texto)}
+.mi-cd-p{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto}.mi-cd-p .mi-m{margin:0;flex:1}
+.mi-stsel,.mi-mover{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:8px;padding:3px 6px;max-width:140px}
+.mi-mover{display:none}
+@media (pointer:coarse),(max-width:800px){.mi-mover{display:inline-block}}
+.mi-kb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(270px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;align-items:start}
+.mi-kcol{background:var(--superficie-2);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:160px;transition:box-shadow .15s}
+.mi-kcol.sobre{box-shadow:inset 0 0 0 2px var(--marca)}
+.mi-kcol header{display:flex;align-items:center;gap:8px;padding:2px 4px}
+.mi-kcol header i{width:10px;height:10px;border-radius:50%;background:var(--dado-outros)}
+.mi-kcol.e-fazendo header i{background:var(--atencao)}.mi-kcol.e-feita header i{background:var(--ok)}
+.mi-kcol header b{font-size:14px}.mi-kcol header span{font-size:12px;font-weight:800;background:var(--surface);border-radius:99px;padding:0 8px;color:var(--muted)}
+.mi-kcol header small{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mi-kl{display:flex;flex-direction:column;gap:8px;min-height:60px}
+.mi-kvazio{border:1.5px dashed var(--line-strong);border-radius:12px;padding:16px;text-align:center;font-size:12.5px;color:var(--muted);font-weight:600}
+.mi-cd.arrastando{opacity:.45}
+.mi-kb .mi-cd{cursor:grab}
+.mi-colr{display:grid;grid-template-columns:1fr 140px auto auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.mi-dlg .mi-colr input[type=text],.mi-dlg .mi-colr select{padding:7px 9px}
+.mi-ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+.mi-k{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.mi-k span{font-size:13px;font-weight:700;color:var(--muted)}.mi-k b{display:block;font-family:var(--display);font-size:30px;line-height:1.15;margin:2px 0}
+.mi-k small{font-size:12.5px;font-weight:600;color:var(--muted)}
+.mi-k.mau{border-color:var(--critico-suave);background:linear-gradient(180deg,var(--critico-suave),var(--surface) 70%)}.mi-k.mau small{color:var(--critico-texto)}
+.mi-k.atencao small{color:var(--atencao-texto)}
+.mi-dois{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}.mi-dois .mi-card{margin-bottom:14px}
+@media (max-width:860px){.mi-dois{grid-template-columns:1fr}}
+.mi-gr{display:grid;grid-template-columns:28px 1fr;height:210px;padding-bottom:22px}
+.mi-gr-y{position:relative}.mi-gr-y span{position:absolute;right:6px;transform:translateY(50%);font-size:11px;font-weight:700;color:var(--muted)}
+.mi-gr-a{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;border-bottom:1px solid var(--line-strong)}
+.mi-gr-a>i{position:absolute;left:0;right:0;border-top:1px solid var(--line);opacity:.7;pointer-events:none}
+.mi-gr-c{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center;cursor:default;outline:none}
+.mi-gr-c b{display:block;width:min(70%,26px);background:var(--marca);border-radius:4px 4px 0 0;min-height:0}
+.mi-gr-c:hover b,.mi-gr-c:focus-visible b{filter:brightness(1.15)}
+.mi-gr-c em{position:absolute;font-style:normal;font-size:11.5px;font-weight:800;color:var(--ink)}
+.mi-gr-c small{position:absolute;bottom:-20px;font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.mi-tip{position:absolute;transform:translate(-50%,-100%);background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:9px;pointer-events:none;z-index:20;white-space:nowrap}
+.mi-fx{display:flex;flex-direction:column;gap:9px}
+.mi-fx div{display:grid;grid-template-columns:120px 1fr 34px;gap:10px;align-items:center;font-size:13.5px;font-weight:600}
+.mi-fx i{height:10px;border-radius:99px;background:var(--superficie-2);overflow:hidden}.mi-fx i b{display:block;height:100%;border-radius:99px;background:var(--dado-outros)}
+.mi-fx .r i b{background:var(--critico)}.mi-fx .a i b{background:var(--atencao)}.mi-fx em{font-style:normal;font-weight:800;text-align:right}
+@media (max-width:640px){.mi-colr{grid-template-columns:1fr 110px auto auto auto}.mi-kb{grid-auto-columns:82vw}.mi-colbt{margin-left:0}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:30;box-shadow:0 8px 30px rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
 <main id="main"><p>Carregando…</p></main>
+<dialog id="dlg-mp"></dialog>
 <dialog class="mi-dlg" id="dlg"><div class="d" id="dlg-c"></div></dialog>
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612181130"></script>
+<script src="../portal.js?v=202612181400"></script>
 <script src="../avaliacao.js?v=202612172030"></script>
+<script src="../integracoes/projetos.js?v=202612181400"></script>
+<script src="tarefas.js?v=202612181400"></script>
 <script>
 "use strict";
 /* Minha área: Minhas tarefas, Meus feedbacks, Minha avaliação (desempenho 180°), Minha equipe e Avaliar a equipe (só para supervisores).
@@ -129,33 +190,19 @@ async function render(){
   const r = rota();
   if(r.aba === "feedbacks" && !S.info.feedbacks && /^[0-9a-f-]{36}$/.test(r.b)){ menu("minha.tarefas"); await telaTarefas(); abrirFeedback(r.b); return; }
   if(r.aba === "feedbacks" && S.info.feedbacks){ menu("minha.feedbacks"); await telaFeedbacks(); if(/^[0-9a-f-]{36}$/.test(r.b)) abrirFeedback(r.b); return; }
+  if(r.aba === "projetos"){ menu("minha.projetos"); telaProjetos(r.b); return; }
+  if(r.aba === "produtividade"){ menu("minha.produtividade"); await telaProdutividade(); return; }
   if(r.aba === "avaliacao"){ menu("minha.avaliacao"); await telaAvaliacao(); return; }
   if(r.aba === "avaliar" && (S.info.equipe || S.info.av_equipe || S.info.av_teste)){ menu("minha.avaliar"); await telaAvaliar(r.b); return; }
   if(r.aba === "equipe" && S.info.equipe){ menu("minha.equipe"); if(r.b){ await telaPessoa(r.b); if(/^[0-9a-f-]{36}$/.test(r.c)) abrirFeedback(r.c); } else await telaEquipe(); return; }
   menu("minha.tarefas"); await telaTarefas();
 }
-window.addEventListener("hashchange", render);
+window.addEventListener("hashchange", () => { const dm = $("dlg-mp"); if(dm && dm.open && !/^#projetos/.test(location.hash)) dm.close(); render(); });
 
 /* ---------- tarefas ---------- */
 async function lerTarefas(){
   const {data, error} = await sb.from("minha_tarefas").select("*").order("prazo", {ascending: true, nullsFirst: false}).order("criada_em");
   if(error) throw error; S.tarefas = data || [];
-}
-/* tarefas que vêm de outros sistemas (só leitura aqui): tarefas dos eventos do Calendário educacional (CORA) e atividades de projetos.
-   RPC minhas_tarefas_externas (supabase/sql/minha_tarefas_externas.sql) devolve só as da pessoa logada. */
-const ORIGENS = {evento: ["Evento do calendário", "cal"], projeto: ["Projeto", "proj"]};
-async function lerExternas(){
-  try{ const {data, error} = await sb.rpc("minhas_tarefas_externas"); if(error) throw error;
-    S.ext = (data || []).map(x => ({ext: true, origem: x.origem, id: x.origem + ":" + x.id, titulo: x.titulo || "Tarefa", sub: x.sub || "", prazo: x.prazo, hora: x.hora,
-      status: x.feita ? "Feita" : "A fazer", concluida_br: x.concluida_em || "", concluida_em: String(x.concluida_em || "").replace(/^(\d{2})\/(\d{2})\/(\d{4})/, "$3-$2-$1"), href: x.origem === "evento" ? "../cora/#evento/" + encodeURIComponent(x.ref || "") : "../" + (x.link || "")}));
-  }catch(_){ S.ext = []; }
-}
-function linhaExterna(t){
-  const [rot, cls] = ORIGENS[t.origem] || ["Outro sistema", ""];
-  return '<div class="mi-t ext o-' + cls + (t.status === "Feita" ? ' feita' : '') + '"><span class="mi-ext-ic" title="' + (t.status === "Feita" ? 'Concluída' : 'Em aberto') + ' — conclua no sistema de origem">' + (t.status === "Feita" ? '✓' : '') + '</span>'
-    + '<a class="tt" href="' + esc(t.href) + '"><b>' + esc(t.titulo) + '</b><span class="mi-m">' + prazoTag(t) + (t.hora && t.status !== "Feita" ? '<span>até ' + esc(String(t.hora).slice(0, 5)) + '</span>' : '')
-    + '<span class="tag o-' + cls + '">' + esc(rot) + '</span>' + (t.sub ? '<span>' + esc(t.sub) + '</span>' : '')
-    + (t.status === "Feita" && t.concluida_br ? '<span>concluída em ' + esc(String(t.concluida_br).slice(0, 10)) + '</span>' : '') + '<span class="mi-abrir">abrir ↗</span></span></a></div>';
 }
 function prazoTag(t){
   if(!t.prazo || t.status === "Feita") return t.prazo ? '<span class="tag">' + dBr(t.prazo) + '</span>' : '';
@@ -171,27 +218,7 @@ function linhaTarefa(t, paraOutro){
     + (t.feedback_id ? '<span class="tag mar">combinado de feedback</span>' : '') + (t.chamado_id ? '<span class="tag mar">chamado #' + t.chamado_id + '</span>' : '')
     + ((t.checklist || []).length ? '<span>' + t.checklist.filter(c => c.ok).length + '/' + t.checklist.length + ' itens</span>' : '') + '</span></button></div>';
 }
-async function telaTarefas(){
-  await Promise.all([lerTarefas(), lerExternas()]);
-  const h = hojeIso(), O = S.origem;
-  const proprias = S.tarefas.filter(t => t.dono === S.me);
-  const todas = (O === "todas" || O === "minhas" ? proprias : []).concat(O === "todas" ? S.ext : S.ext.filter(t => t.origem === O));
-  const F = {abertas: t => t.status !== "Feita", hoje: t => t.status !== "Feita" && t.prazo && t.prazo <= h, feitas: t => t.status === "Feita"};
-  const porPrazo = (a, b) => (a.prazo ? 0 : 1) - (b.prazo ? 0 : 1) || String(a.prazo || "").localeCompare(String(b.prazo || ""));
-  const lista = todas.filter(F[S.filtro]).sort((a, b) => S.filtro === "feitas" ? String(b.concluida_em).localeCompare(String(a.concluida_em)) : porPrazo(a, b)).slice(0, S.filtro === "feitas" ? 150 : 400);
-  const n = k => todas.filter(F[k]).length;
-  const nOrig = k => (k === "minhas" ? proprias : S.ext.filter(t => t.origem === k)).filter(t => t.status !== "Feita").length;
-  const temExt = S.ext.length > 0;
-  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><span>Minha área</span></nav>'
-    + '<div class="mi-top"><div><h1>Minhas tarefas</h1><p>Tudo o que é seu para fazer: o que você anotou, o que o seu supervisor passou' + (temExt ? ', as tarefas dos eventos do calendário educacional e as atividades dos projetos' : '') + '.</p></div><button class="btn primary" type="button" data-nova>+ Nova tarefa</button></div>'
-    + '<div class="mi-filtros"><div class="mi-seg" role="group">' + [["abertas", "Abertas"], ["hoje", "Hoje e atrasadas"], ["feitas", "Feitas"]].map(([k, t]) => '<button type="button" data-filtro="' + k + '" aria-pressed="' + (S.filtro === k) + '">' + t + ' (' + n(k) + ')</button>').join("") + '</div>'
-    + (temExt ? '<div class="mi-seg mi-orig" role="group" aria-label="Origem">' + [["todas", "Todas"], ["minhas", "Anotadas e passadas"]].concat(Object.keys(ORIGENS).filter(k => S.ext.some(t => t.origem === k)).map(k => [k, ORIGENS[k][0] === "Projeto" ? "Projetos" : "Eventos do calendário"]))
-      .map(([k, t]) => '<button type="button" data-origem="' + k + '" aria-pressed="' + (O === k) + '">' + t + (k !== "todas" ? ' <small>' + nOrig(k) + '</small>' : '') + '</button>').join("") + '</div>' : '') + '</div>'
-    + (temExt && O !== "minhas" ? '<p class="mi-nota">As tarefas de eventos e de projetos são só para acompanhar aqui: conclua no calendário do CORA ou no projeto (clique para abrir).</p>' : '')
-    + (lista.length ? '<div class="mi-lista">' + lista.map(t => t.ext ? linhaExterna(t) : linhaTarefa(t)).join("") + '</div>'
-      : '<div class="mi-vazio">' + (S.filtro === "feitas" ? 'Nenhuma tarefa concluída ainda.' : S.filtro === "hoje" ? 'Nada para hoje nem atrasado. 🎉' : 'Nenhuma tarefa aberta. Use “+ Nova tarefa” para anotar o que precisa fazer.') + '</div>');
-  document.title = "Minhas tarefas · CORA Wainer";
-}
+/* telaTarefas, lerExternas, kanban, produtividade e meus projetos: minha/tarefas.js */
 function dlgTarefa(t, dono){
   const nova = !t; t = t || {titulo: "", descricao: "", prazo: "", prioridade: "Média", status: "A fazer", checklist: [], criada_por: S.me, dono: dono || S.me};
   const pode = t.criada_por === S.me && !t.chamado_id, ro = pode ? '' : ' disabled';
@@ -403,7 +430,6 @@ async function telaAvaliar(email){
 /* ---------- cliques ---------- */
 document.addEventListener("click", e => { const b = e.target.closest("[data-av-teste]"); if(!b) return; try{ sessionStorage.setItem("av-real", b.dataset.avTeste === "1" ? "0" : "1"); }catch(_){} render(); });
 document.addEventListener("click", async e => {
-  const og = e.target.closest("[data-origem]"); if(og){ S.origem = og.dataset.origem; telaTarefas(); return; }
   const t = e.target.closest("[data-filtro],[data-nova],[data-tarefa],[data-fb],[data-fb-novo],[data-tarefa-para]"); if(!t) return;
   if(t.dataset.filtro){ S.filtro = t.dataset.filtro; telaTarefas(); }
   else if(t.hasAttribute("data-nova")) dlgTarefa(null);
