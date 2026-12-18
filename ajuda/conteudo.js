@@ -516,6 +516,7 @@ integracoes: {
     ["Quem pode editar projetos?", "Quem tem a permissão Editar projetos."],
     ["Por que não consigo salvar no Mapeamento?", "Até a virada, a fonte do mapeamento é a aba INTEGRAÇÕES da planilha do CORA: o portal só confere. Depois da virada, salvar exige a permissão Editar o mapeamento."],
     ["Uma venda não virou matrícula. Onde vejo o motivo?", "Integrações › Mapeamento do CORA: no topo aparecem as vendas paradas por falta de cadastro. Abra a linha: o checklist diz o que falta e onde corrigir (às vezes é no curso do CORA, como o Tempo de acesso)."],
+    ["Uma automação não vale para este produto (ex.: workshop sem contrato). Como tiro o aviso?", "Abra a linha e, no checklist, desligue a chave Aplica-se daquela automação e escreva o motivo. Ela sai da conferência e o motivo fica registrado. Para voltar, ligue a chave de novo. Isso só muda a conferência: a automação em si continua rodando."],
     ["O que é uma linha que \"parece antiga\"?", "O curso ou as turmas dela estão encerrados no CORA. Se o produto não é mais vendido, desative a linha (Ativo = Não)."],
     ["Dá para apagar uma linha do mapeamento?", "Não: desative. A linha some das automações, mas o histórico fica."]
   ],

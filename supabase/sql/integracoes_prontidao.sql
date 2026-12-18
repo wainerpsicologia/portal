@@ -249,6 +249,13 @@ begin
     it := it || jsonb_build_object('a', 'cadastro', 'n', 'falta', 'm', 'Sem origem da venda: não dá para saber quais automações usam esta linha.', 'c', jsonb_build_array('Origem'));
   end if;
 
+  -- marcações de "não se aplica" (integracoes_nao_aplica.sql): viram n = 'na' e não contam na situação
+  it := coalesce((select jsonb_agg(case when x.automacao is not null
+                    then e || jsonb_build_object('n', 'na', 'm', 'Não se aplica: ' || x.motivo, 'orig', e->>'m', 'orig_n', e->>'n', 'por', x.por, 'em', x.em)
+                    else e end order by o)
+                  from jsonb_array_elements(it) with ordinality t(e, o)
+                  left join cora_integracoes_nao_aplica x on x.id_integracao = p_id and x.automacao = e->>'a'), '[]'::jsonb);
+
   return jsonb_build_object(
     'id', p_id,
     'v', ehVenda,

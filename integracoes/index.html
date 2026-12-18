@@ -117,6 +117,15 @@ dialog h2{font-size:20px;margin:0 0 2px}
 .kv dd{margin:0;font-weight:600;word-break:break-word}
 .kv dd.vz{color:var(--muted);font-weight:500;font-style:italic}
 @media (max-width:600px){.kv{grid-template-columns:1fr}}
+.sis .pa.na{background:transparent;color:var(--muted);border:1px dashed var(--line);text-decoration:line-through}
+.ck li.na{background:transparent;border:1px dashed var(--line)}.ck li.na i{background:var(--line);color:var(--muted)}.ck li.na b{color:var(--muted)}
+.ck-c{flex:1;min-width:0}.ck-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sw{margin-left:auto;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-strong, var(--line));background:var(--surface);color:var(--ink);border-radius:99px;padding:3px 10px 3px 4px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.sw span{width:28px;height:16px;border-radius:99px;background:var(--line);position:relative;transition:background .15s}
+.sw span::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--surface);transition:transform .15s}
+.sw[aria-checked="true"] span{background:var(--ok)}.sw[aria-checked="true"] span::after{transform:translateX(12px)}
+.sw:disabled{opacity:.6;cursor:wait}
+.na-f{margin-top:8px}.na-f .pj-fb{margin-top:6px}
 .mp-paradas{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
 .mp-paradas li{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)}
 .mp-paradas .acts{display:flex;gap:6px;flex-wrap:wrap}
@@ -343,7 +352,7 @@ const AUTOS = [
   {id:"sophia", nome:"Sophia", curto:"Sophia", desc:"Turma do Sophia ligada a curso e turma do CORA."},
   {id:"cadastro", nome:"Cadastro da linha", curto:"Cadastro", desc:"Origem da venda e Ativo (Sim/Não)."}
 ];
-const NIVEL = {ok:"Pronto", aviso:"Com ressalva", falta:"Vai travar", info:"Informativo"};
+const NIVEL = {ok:"Pronto", aviso:"Com ressalva", falta:"Vai travar", info:"Informativo", na:"Não se aplica"};
 const SIT = {falta:{t:"Vai travar", c:"falta"}, aviso:{t:"Com ressalvas", c:"aviso"}, ok:{t:"Pronta", c:"ok"}, antigo:{t:"Parece antiga", c:"antigo"}, inativa:{t:"Inativa", c:"inativa"}};
 const prDe = r => (mp.pr && mp.pr.get(r.IDIntegracao)) || null;
 function sitDe(r){ const p = prDe(r); if(!ativa(r)) return "inativa"; if(!p) return ""; if(p.antigo) return "antigo"; return p.s; }
@@ -357,7 +366,7 @@ async function lerProntidao(){
 function chipsAuto(r){
   const p = prDe(r); if(!p || !p.i) return '';
   return '<div class="sis">' + AUTOS.filter(a => a.id !== "cadastro").map(a => { const it = p.i.filter(x => x.a === a.id); if(!it.length) return '';
-    const n = it.some(x => x.n === "falta") ? "falta" : it.some(x => x.n === "aviso") ? "aviso" : it.some(x => x.n === "ok") ? "ok" : "info";
+    const n = it.some(x => x.n === "falta") ? "falta" : it.some(x => x.n === "aviso") ? "aviso" : it.some(x => x.n === "ok") ? "ok" : it.some(x => x.n === "na") ? "na" : "info";
     return '<span class="pa ' + n + '" title="' + esc(a.nome + ' · ' + NIVEL[n] + ': ' + it.map(x => x.m).join(' ')) + '">' + esc(a.curto) + '</span>'; }).join("") + '</div>';
 }
 function motivoCurto(r){
@@ -440,13 +449,29 @@ function checklist(r){
   const p = prDe(r);
   if(!ativa(r)) return '<div class="grp"><h3>Automações</h3><p class="hint">Linha inativa: nenhuma automação usa.</p></div>';
   if(!p) return '<div class="grp"><h3>Automações</h3><p class="hint">Conferindo…</p></div>';
-  const ordem = {falta:0, aviso:1, info:2, ok:3};
+  const ordem = {falta:0, aviso:1, info:2, ok:3, na:4};
   const it = (p.i || []).slice().sort((a, b) => ordem[a.n] - ordem[b.n]);
+  const ed = podeEditar(), id = r.IDIntegracao;
   return '<div class="grp"><h3>O que as automações encontram nesta linha</h3>'
+    + (ed ? '<p class="hint" style="margin:4px 0 0">Use a chave <b>Aplica-se</b> quando uma automação não vale para este produto (ex.: workshop sem contrato). Ela sai da conferência, com o motivo registrado.</p>' : '')
     + (p.antigo ? '<div class="mp-res"><div class="a">O curso ou a turma desta linha está encerrado no CORA. Se o produto não é mais vendido, desative a linha (Ativo = Não) e ela sai da conferência.</div></div>' : '')
     + '<ul class="ck">' + it.map(x => { const a = AUTOS.find(y => y.id === x.a) || {nome: x.a};
-      return '<li class="' + x.n + '"><i aria-hidden="true">' + ({ok:"✓", aviso:"!", falta:"✕", info:"i"})[x.n] + '</i><div><b>' + esc(a.nome) + '</b> <span class="nv">' + esc(NIVEL[x.n]) + '</span><p>' + esc(x.m) + '</p>'
-        + (x.c && x.n !== "ok" && x.n !== "info" ? '<small>Onde corrigir: ' + esc(x.c.map(rot).join(", ")) + (x.a === "prazo" ? ' (ou o Tempo de acesso do curso no CORA, que vale para todas as linhas do curso)' : '') + '</small>' : '') + '</div></li>'; }).join("") + '</ul></div>';
+      const na = x.n === "na", pode = ed && x.a !== "cadastro";
+      const chave = pode ? '<button type="button" class="sw" role="switch" aria-checked="' + !na + '" data-na-auto="' + esc(x.a) + '" data-na-id="' + esc(id) + '" title="' + (na ? 'Voltar a conferir esta automação' : 'Marcar que esta automação não se aplica') + '"><span></span>' + (na ? 'Não se aplica' : 'Aplica-se') + '</button>' : '';
+      return '<li class="' + x.n + '" data-ck="' + esc(x.a) + '"><i aria-hidden="true">' + ({ok:"✓", aviso:"!", falta:"✕", info:"i", na:"–"})[x.n] + '</i><div class="ck-c"><div class="ck-t"><b>' + esc(a.nome) + '</b> <span class="nv">' + esc(na ? "Não se aplica" : NIVEL[x.n]) + '</span>' + chave + '</div>'
+        + (na ? '<p>' + esc(x.m.replace(/^Não se aplica: /, "Motivo: ")) + '</p><small>Marcado por ' + esc(String(x.por || "").split("@")[0] || "—") + (x.em ? ' em ' + new Date(x.em).toLocaleDateString("pt-BR") : '') + '. Sem a marcação: ' + esc(x.orig || "") + '</small>'
+             : '<p>' + esc(x.m) + '</p>' + (x.c && x.n !== "ok" && x.n !== "info" ? '<small>Onde corrigir: ' + esc(x.c.map(rot).join(", ")) + (x.a === "prazo" ? ' (ou o Tempo de acesso do curso no CORA, que vale para todas as linhas do curso)' : '') + '</small>' : ''))
+        + '<div class="na-f" hidden><label class="pj-f larg"><span>Por que ' + esc(a.nome.charAt(0).toLowerCase() + a.nome.slice(1)) + ' não se aplica a esta linha?</span><input maxlength="300" placeholder="Ex.: workshop não tem contrato; cobrado pelo Asaas"></label><div class="pj-fb" style="justify-content:flex-end"><button type="button" class="btn" data-na-cancelar="1">Cancelar</button><button type="button" class="btn primary" data-na-salvar="1">Marcar como não se aplica</button></div></div>'
+        + '</div></li>'; }).join("") + '</ul></div>';
+}
+async function marcarNaoAplica(id, auto, aplica, motivo){
+  const {data, error} = await sb.rpc("cora_integracao_nao_aplica", {p_id: id, p_automacao: auto, p_aplica: aplica, p_motivo: motivo || null});
+  if(error || !data || !data.ok){ alert(error ? error.message : "Não consegui salvar."); return false; }
+  const r = (mp.linhas || []).find(x => x.IDIntegracao === id);
+  const v = await sb.rpc("cora_integracao_validar", {p_id: id, p_dados: r});
+  if(!v.error && v.data && v.data.prontidao && mp.pr) mp.pr.set(id, Object.assign({}, mp.pr.get(id) || {}, v.data.prontidao, {id}));
+  render(); detalheLinha(id);
+  return true;
 }
 function detalheLinha(id){
   const r = (mp.linhas || []).find(x => x.IDIntegracao === id); if(!r) return;
@@ -494,12 +519,12 @@ async function lerHistorico(id){
   const el = $("mp-hist"); if(!el) return;
   if(error){ el.innerHTML = '<p class="hint">Não consegui ler o histórico: ' + esc(error.message) + '</p>'; return; }
   if(!data.length){ el.innerHTML = '<p class="hint">Sem alterações registradas desde 18/12/2026.</p>'; return; }
-  const AC = {criar: "Criada", alterar: "Alterada", ativar: "Reativada", desativar: "Desativada", planilha: "Mudou na planilha"};
+  const AC = {criar: "Criada", alterar: "Alterada", ativar: "Reativada", desativar: "Desativada", planilha: "Mudou na planilha", nao_aplica: "Automação marcada como não se aplica", aplica: "Automação voltou a ser conferida"};
   const curto = v => { v = String(v ?? ""); return v ? (v.length > 60 ? v.slice(0, 60) + "…" : v) : "vazio"; };
   el.innerHTML = '<ul class="mp-hist">' + data.map(x => {
     const quem = x.por ? x.por.split("@")[0] : (x.acao === "planilha" ? "planilha do CORA" : "");
     const camps = (x.campos || []).filter(c => c !== "IDIntegracao");
-    const ch = x.acao === "criar" ? '' : camps.slice(0, 6).map(c => '<div class="ch">' + esc(rot(c)) + ': ' + esc(curto(x.antes && x.antes[c])) + ' → <b>' + esc(curto(x.depois && x.depois[c])) + '</b></div>').join("") + (camps.length > 6 ? '<div class="ch">+ ' + (camps.length - 6) + ' campos</div>' : '');
+    const ch = x.acao === "criar" ? '' : camps.slice(0, 6).map(c => '<div class="ch">' + esc((AUTOS.find(a => a.id === c) || {}).nome || rot(c)) + ': ' + esc(curto(x.antes && x.antes[c])) + ' → <b>' + esc(curto(x.depois && x.depois[c])) + '</b></div>').join("") + (camps.length > 6 ? '<div class="ch">+ ' + (camps.length - 6) + ' campos</div>' : '');
     return '<li><time>' + new Date(x.em).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", year:"2-digit", hour:"2-digit", minute:"2-digit"}) + ' · ' + esc(AC[x.acao] || x.acao) + (quem ? ' por ' + esc(quem) : '') + '</time>' + ch + (x.motivo ? '<div class="ch">Motivo: ' + esc(x.motivo) + '</div>' : '') + '</li>';
   }).join("") + '</ul>';
 }
@@ -650,6 +675,14 @@ document.addEventListener("click", e => {
   const si = e.target.closest("[data-sit]"); if(si){ mp.sit = mp.sit === si.dataset.sit ? "" : si.dataset.sit; render(); return; }
   const au = e.target.closest("[data-auto]"); if(au){ mp.auto = mp.auto === au.dataset.auto ? "" : au.dataset.auto; render(); return; }
   const ab = e.target.closest("[data-abrir]"); if(ab){ detalheLinha(ab.dataset.abrir); return; }
+  const sw = e.target.closest("[data-na-auto]");
+  if(sw){ const li = sw.closest("li"); if(sw.getAttribute("aria-checked") === "false"){ sw.disabled = true; marcarNaoAplica(sw.dataset.naId, sw.dataset.naAuto, true); }
+    else { const f = li.querySelector(".na-f"); f.hidden = !f.hidden; if(!f.hidden) f.querySelector("input").focus(); } return; }
+  if(e.target.closest("[data-na-cancelar]")){ e.target.closest(".na-f").hidden = true; return; }
+  const ns = e.target.closest("[data-na-salvar]");
+  if(ns){ const li = ns.closest("li"), sw2 = li.querySelector("[data-na-auto]"), m = li.querySelector(".na-f input").value.trim();
+    if(m.length < 3){ li.querySelector(".na-f input").focus(); alert("Escreva o motivo."); return; }
+    ns.disabled = true; marcarNaoAplica(sw2.dataset.naId, sw2.dataset.naAuto, false, m).then(ok => { if(!ok) ns.disabled = false; }); return; }
   const g = e.target.closest("[data-s]"); if(g){ st.sel = st.sel === g.dataset.s ? null : g.dataset.s; render(); if(e.target.closest(".flow")) window.scrollTo({top:0, behavior:"smooth"}); return; }
   const f = e.target.closest("[data-f]"); if(f){ st.filtro = f.dataset.f; render(); return; }
   const d = e.target.closest("[data-dias]"); if(d){ st.dias = Number(d.dataset.dias); lerOcorrencias(); return; }
