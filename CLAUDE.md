@@ -1,0 +1,88 @@
+# CORA Wainer — guia rápido para o Claude
+
+Leia isto antes de qualquer tarefa no portal. O objetivo é **abrir só o necessário**:
+achar o arquivo certo com `grep`, ler trechos com offset/limit e nunca varrer o repositório inteiro.
+
+## O que é
+Portal interno do Grupo Wainer (antes "Portal Wainer"; nome oficial **CORA Wainer** desde 17/12/2026).
+HTML + JS puro (sem build, sem framework), publicado no GitHub Pages em `cora.wainerpsicologia.com.br`
+(`CNAME`). Dados e login no **Supabase** — projeto *Wainer Integrações*, id `udrkosneptkoidnxyqjx`.
+Automações externas (Omie, Pipedrive, Moodle, CORA/planilha, BotConversa, Hotmart, Asaas) chegam pelo **n8n**.
+Textos da interface em português; rótulos usam os nomes do CORA (curso, turma), nunca códigos.
+
+## Onde está a documentação completa (não leia inteira)
+`config/docs.js` (427 linhas, ~127 KB) — leia só a seção da tarefa:
+
+| Seção | Linhas |
+|---|---|
+| Visão geral / estrutura do repositório | 6–44 |
+| Hospedagem, domínio e publicação | 45–53 |
+| Login, usuários e permissões | 54–75 |
+| Recursos comuns (todas as páginas) | 76–100 |
+| **Supabase: tabelas** | 101–130 |
+| **Supabase: funções (RPC) e Edge Functions** | 131–167 |
+| Fluxos do n8n | 168–189 |
+| Páginas: como cada uma funciona | 190–207 |
+| Como criar um painel novo | 208–219 |
+| Educacional (`cora/`) | 220–239 |
+| Vendas (`vendas/`) | 240–248 |
+| Financeiro (`financeiro/`) | 249–261 |
+| Clínica (`clinica/`) | 262–278 |
+| Identidade visual | 279–289 |
+| Segurança | 290–303 |
+| Pendências conhecidas | 304–316 |
+| Histórico de mudanças | 317–fim |
+
+Se as linhas mudarem: `grep -n 'titulo:"' config/docs.js`.
+
+## Mapa do repositório
+- `index.html` — login, Início pessoal (widgets, agenda, mural) e menu de setores.
+- `portal.js` — **núcleo**: `SETORES` (catálogo de setores/páginas/ids de permissão, linha ~75), regras `tem/temPagina/temAba`, `eu()` (RPC `portal_eu`), `shell()`/`shellAtualizar()` (menu lateral + topo), utilidades (`esc`, `icon`, `avatar`). Tudo exposto em `window.Portal` (linha ~907). Arquivo grande: use grep.
+- `portal.css`, `shell.css`, `paineis.css`, `cores.css` (tokens de cor — nada de `#hex` nas páginas, use `var(--token)`), `movel.css` (celular), `mural.css`.
+- Comuns carregados em todas as páginas: `avisos.js` (notificações + chat), `mural.js`, `tour.js` (tour guiado, objeto `TELAS`), `avaliacao.js` (avaliação 180°), `sw.js` + `manifest.webmanifest` (app instalável/push).
+- Setores (pasta = setor/página):
+  - `cora/` — Educacional (só leitura do CORA): `rotas.js` (roteamento por `#hash`, `SECOES`/`TELAS`), `core.js` (helpers, `const P = window.Portal`), `academica.js`, `alunos.js`, `aluno.js` (ficha + Score), `turma.js`, `acompanhamento.js`, `relacionamento.js`, `wainerplay.js`, `secretaria.js`, `calendario.js`, `jornada.js`, `pedagogico.js`.
+  - `academico/` — Painel Acadêmico antigo (123 KB).
+  - `vendas/` — Comercial/Vendas do mês (`app.js` 118 KB, `calc.js`, `painel.js` = painel das consultoras). Diretoria abre com `?de=diretoria`.
+  - `financeiro/` — `caixa/` e `receber/` (vindos de artefatos), `contratos/`, `titulos/`, `importar/`, `ponte.js` (liga ao Supabase), `contrato.js`, `receber-cora.js`, `manuais.js`.
+  - `clinica/` — `core.js`, `agenda.js`, `pacientes.js`, `profissionais.js`, `financeiro.js`, `cadastros.js`, `consultorio.js` (Minha agenda do psicólogo), `cadastro/` (formulário público sem login).
+  - `marketing/` (painel + `ponte.js`), `integracoes/` (`dados.js` = lista de fluxos, `projetos.js`), `chamados/`, `minha/` (Minha área), `dp/`, `diretoria/`, `relatorios/` (pesquisar e exportar), `arquivos/` (Meus arquivos/Drive), `config/` (usuários, grupos, `emails.js`, `docs.js`), `ajuda/` (`conteudo.js` = manual de cada setor), `politica/`.
+- `supabase/sql/*.sql` — SQL por funcionalidade (score, avaliação, chamados, clínica, contratos, minha área, mural, painéis, relatórios, e-mails).
+- `supabase/functions/` — Edge Functions: `portal-admin` (criar login/senha, exige `config`), `portal-push`, `portal-email`, `agenda-google`, `arquivos-drive`, `gravacoes-google`.
+
+### ⚠️ Arquivos enormes — nunca leia inteiros
+`financeiro/caixa/index.html` (678 KB), `marketing/index.html` (343 KB), `financeiro/receber/index.html` (261 KB),
+`config/docs.js` (127 KB), `academico/index.html` (123 KB), `vendas/app.js` (118 KB), `portal.js` (100 KB).
+Sempre `grep -n` o nome da função/texto da tela e leia só ~60 linhas ao redor.
+
+## Padrão de uma página
+Copie o `<head>` de `relatorios/index.html`: fontes Mona Sans + Noto Serif, `../portal.css`, `../paineis.css`,
+`../cores.css`, `../movel.css`; scripts `supabase-js@2.45.4`, `../config.js`, `../portal.js` e depois os da página.
+No JS: `getSession()` (sem sessão → `../?volta=pasta/`), `Portal.eu()`, conferir `Portal.tem(eu.permissoes, "setor.pagina")`,
+montar o layout com `Portal.shell({base:"../", eu, setor, pagina, sub:[...]})` e atualizar com `Portal.shellAtualizar`.
+Todas as telas têm a mesma estrutura de menu lateral, topo e rodapé — não crie layout próprio.
+
+## Permissões
+Ids no formato `setor` ou `setor.pagina` (lista completa em `SETORES` do `portal.js`); `*` = tudo; `config` = Configurações gerais.
+Aba específica: `setor.pagina#aba`. A proteção real é no Supabase: RLS com `using ((select portal_tem('setor.pagina')))`.
+
+## Checklist de toda mudança
+1. `git pull` antes de começar e antes do push (a interface do GitHub também altera arquivos, ex.: `CNAME`).
+2. Página nova → entrada em `SETORES` (`portal.js`) + tabela com RLS + `portal_tem()`.
+3. **Subir o `?v=AAAAMMDDHHMM`** dos `.js`/`.css` alterados em todas as páginas que os carregam (senão o navegador usa o cache).
+4. Mudou funcionalidade → atualizar `config/docs.js` (seção + Histórico), `ajuda/conteudo.js` (manual do setor) e, se for tela principal, `TELAS` do `tour.js`. Fluxo n8n novo → `integracoes/dados.js`.
+5. Testar no celular (telas compactas) e nos dois temas (claro/escuro).
+6. Commit e push na `main` (publica sozinho no Pages).
+
+## Regras que não podem ser quebradas
+- Repositório pode ser público: **nenhum segredo no código**. Só a chave `anon` em `config.js`. Service role só no n8n e nas Edge Functions.
+- Toda tabela nova: RLS ligado; views com `security_invoker = true` e sem grant para `anon`; funções sensíveis `security definer` com `search_path` fixo e checagem de permissão; funções do n8n com `revoke execute ... from anon, authenticated, public`.
+- Dados de pacientes da Clínica **nunca** vão para o Marketing (LGPD).
+- Feedbacks/avaliações: só a pessoa, o supervisor (e DP/Diretoria na avaliação). Telas do DP usam perfil fictício para configuração, nunca dados reais.
+- Identidade visual (verdes Wainer) só na estrutura (menu, fundo, cabeçalho); dentro dos painéis pode variar cores, sem exagerar no verde. Cor deve comunicar algo (tokens de `cores.css`).
+
+## Economia de contexto (para o Claude)
+- Comece por este arquivo; depois vá direto ao arquivo da tela citada. Não liste o Supabase inteiro: a seção 101–130 do `docs.js` já tem as tabelas; consulte o banco (`list_tables`/`execute_sql`) só para a tabela da tarefa.
+- Para achar uma tela: `grep -rn "Texto que aparece na tela" --include=*.js --include=*.html .`
+- Para achar uma permissão: `grep -n '"setor.pagina"' portal.js`.
+- Ao terminar uma mudança estrutural (página, tabela, fluxo novo), atualize também este `CLAUDE.md` se o mapa acima mudou.

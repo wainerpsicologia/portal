@@ -2,6 +2,8 @@
 
 Portal interno do Grupo Wainer, publicado no GitHub Pages em https://wainerpsicologia.github.io/portal/
 
+Guia rápido para o Claude (mapa do código e checklist): `CLAUDE.md`.
+
 ## Estrutura
 - `index.html` — login e menu principal com os setores (Financeiro, Comercial, Marketing, Educacional, Administrativo).
 - `config/` — Configurações gerais: usuários, grupos, permissões e a documentação técnica para desenvolvedores (`config/docs.js`, mantenha atualizada).
