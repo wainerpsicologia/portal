@@ -206,11 +206,13 @@ marketing: {
   intro: "Resultados de campanhas, anúncios, redes, sites e disparos, e os relatórios do mês. As páginas são grupos do Painel de Marketing.",
   comecar: [
     ["chart", "Comece pelos Resultados", "Visão geral do mês: leads gerados para o Comercial e vendas que vieram do marketing."],
+    ["cal", "Planeje o conteúdo", "No Calendário de conteúdo, programe disparos, posts e e-mails do mês, com responsável e data de entrega."],
     ["coins", "Olhe os anúncios", "Em Anúncios, acompanhe o investimento, o saldo e os alertas do Meta Ads e do Google Ads."],
     ["note", "Feche o mês", "Em Relatórios, gere o relatório do mês e registre observações e aprendizados."]
   ],
   paginas: {
     "marketing.painel": ["Leads do mês por produto e canal", "Vendas que vieram do marketing", "Comparação com o mês anterior"],
+    "marketing.calendario": ["Calendário do mês com disparos, posts nas redes e e-mails", "Entrega do material sempre 2 dias antes, também em Minhas tarefas do responsável", "Produção em kanban (planejado → publicado) e lista por prazo", "Revisão: comentar, pedir ajuste e aprovar, com aviso ao responsável"],
     "marketing.anuncios": ["Meta Ads: investimento, resultados, saldo e alertas", "Google Ads", "Funil pago: do clique à venda"],
     "marketing.redes": ["Instagram: alcance, seguidores e posts", "Vendas do site", "Acessos aos sites"],
     "marketing.mensagens": ["Disparos de WhatsApp (BotConversa)", "Manual das etiquetas de ganhos e perdidos", "E-mail marketing (RD Station)"],
@@ -223,6 +225,11 @@ marketing: {
       ["cal", "Escolha o mês", "O relatório junta leads, anúncios, redes, site e vendas do período."],
       ["edit", "Escreva as observações", "Registre o que funcionou e o que não funcionou. Fica guardado para os próximos meses."],
       ["chart", "Apresente", "Mostre o relatório na reunião direto pelo CORA Wainer."]]},
+    {t: "Programar um conteúdo no calendário", ic: "cal", passos: [
+      ["cal", "Abra o Calendário de conteúdo", "Marketing › Calendário de conteúdo. Clique no número do dia ou em + Conteúdo."],
+      ["edit", "Preencha", "Tipo (disparo, rede ou e-mail), título, data, canal, responsável, produto e o link da peça. A entrega fica 2 dias antes, sozinha."],
+      ["check", "Revise e aprove", "Quem revisa abre o conteúdo e clica em Pedir ajuste ou Aprovar. O responsável recebe o aviso no sino."],
+      ["chart", "Marque como publicado", "Depois de postar ou enviar, use Marcar como publicado (ou arraste para a última coluna da Produção)."]]},
     {t: "Ver se uma campanha está dando resultado", ic: "target", passos: [
       ["coins", "Abra Anúncios", "Veja investimento e resultados por campanha."],
       ["target", "Siga o funil pago", "Do clique ao lead e do lead à venda."],
@@ -234,6 +241,7 @@ marketing: {
   ],
   faq: [
     ["De quanto em quanto tempo os números atualizam?", "As integrações do n8n atualizam ao longo do dia. A data da última atualização aparece no topo de cada painel."],
+    ["Por que a entrega é 2 dias antes da publicação?", "É o prazo combinado para o material ficar pronto e passar pela revisão. A entrega aparece no calendário (com ⏱) e em Minha área › Minhas tarefas de quem é responsável; em vermelho quando atrasa."],
     ["O saldo do Meta Ads está baixo. Quem é avisado?", "O painel de Anúncios mostra o alerta de saldo. Quem cuida da conta deve recarregar antes de acabar para as campanhas não pararem."],
     ["O que são as etiquetas de ganhos e perdidos?", "São marcações no BotConversa de disparos, sincronizadas com as matrículas do CORA e o Pipedrive, para não mandar oferta a quem já comprou. O manual está em Mensagens."],
     ["Por que os leads do marketing e os do comercial não batem?", "O marketing conta o lead quando ele entra; o comercial conta quando vira negócio no Pipedrive. Veja Operação › Inconsistências para os casos sem origem."],

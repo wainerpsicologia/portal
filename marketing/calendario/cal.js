@@ -1,0 +1,312 @@
+/* Marketing › Calendário de conteúdo.
+   Veio do calendário de conteúdo do artefato "Wainer · Tarefas e Feedback": disparos de WhatsApp, posts nas redes e e-mails.
+   Cada conteúdo tem data de publicação/envio, canal, responsável, status e revisão (comentar, pedir ajuste, aprovar).
+   A entrega do material é sempre 2 dias antes; ela aparece no calendário e em Minha área › Minhas tarefas do responsável.
+   Telas (#hash): calendario (mês), producao (kanban por status), lista (por prazo); #c/<id> abre um conteúdo (links dos avisos).
+   Banco: mkt_conteudo (RLS marketing.calendario), RPC mkt_conteudo_tarefa (Minhas tarefas). SQL: supabase/sql/marketing_calendario.sql */
+(function(){
+"use strict";
+const P = window.Portal, sb = P.sb, esc = P.esc, $ = id => document.getElementById(id);
+const PAG = "marketing.calendario";
+const TIPOS = {
+  disparo: {n: "Disparos", u: "Disparo", ab: "WA", canais: ["WhatsApp (API)", "WhatsApp (lista)", "Grupo de WhatsApp", "SMS"]},
+  rede: {n: "Redes", u: "Post nas redes", ab: "RS", canais: ["Instagram · feed", "Instagram · reels", "Instagram · stories", "Instagram · carrossel", "Facebook", "YouTube", "LinkedIn", "TikTok"]},
+  email: {n: "E-mails", u: "E-mail", ab: "EM", canais: ["E-mail marketing (RD)", "Régua de nutrição", "E-mail transacional"]}
+};
+const ST = [["planejado", "Planejado", "var(--texto-suave)"], ["producao", "Em produção", "var(--marca)"], ["revisao", "Em revisão", "var(--atencao)"], ["aprovado", "Aprovado", "var(--ok)"], ["enviado", "Publicado / enviado", "var(--crescimento)"]];
+const STN = Object.fromEntries(ST.map(s => [s[0], s[1]]));
+const PRIO = [["alta", "Alta"], ["media", "Média"], ["baixa", "Baixa"]];
+const VIEWS = [["calendario", "Calendário do mês"], ["producao", "Produção (kanban)"], ["lista", "Lista e prazos"]];
+const PRODUTOS = ["Pós em TCC", "Formação em TCC", "Wainer Play", "Wainer Plus", "Extensões (EAD)", "Raciocínio Clínico", "Psicopatologia", "Terapia do Esquema", "Eventos", "Congresso", "Clínica Wainer"];
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const lsG = k => { try{ return localStorage.getItem("mkcal_" + k); }catch(_){ return null; } };
+const lsS = (k, v) => { try{ localStorage.setItem("mkcal_" + k, v); }catch(_){} };
+const S = {eu: null, me: "", itens: [], pessoas: [], view: "calendario", mes: null, tipo: lsG("tipo") || "tudo", resp: lsG("resp") || "", q: "", pode: false, feito: false, carregado: false, erro: null};
+
+/* ---------- datas ---------- */
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const pd = s => { if(!s) return null; const [a, b, c] = String(s).slice(0, 10).split("-").map(Number); return new Date(a, b - 1, c); };
+const hoje = () => ymd(new Date());
+const br = s => s ? String(s).slice(0, 10).split("-").reverse().join("/") : "—";
+const br5 = s => br(s).slice(0, 5);
+const somaDias = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const ENT = s => s ? somaDias(s, -2) : "";
+const feito = x => ["aprovado", "enviado"].includes(x.status);
+const atrasado = x => !feito(x) && ENT(x.data) < hoje();
+S.mes = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+
+/* ---------- utilidades ---------- */
+function toast(t){ const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 3200); }
+const erroTxt = e => (e && (e.message || e.error_description)) || String(e || "erro");
+const pessoa = email => S.pessoas.find(p => p.email === String(email || "").toLowerCase());
+const nomeDe = email => { const p = pessoa(email); return p ? (p.nome || p.email) : (email || "Sem responsável"); };
+const primeiro = email => String(nomeDe(email)).split(/\s+/)[0];
+const av = (email, t) => email ? P.avatar(pessoa(email) || {nome: email, email}, t || 26) : '<span class="avatar" style="width:' + (t || 26) + 'px;height:' + (t || 26) + 'px;font-size:10px;opacity:.5">–</span>';
+const tc = t => "var(--t-" + (TIPOS[t] ? t : "rede") + ")";
+const verbo = x => x.tipo === "rede" ? "publica" : "envia";
+const stPill = s => '<span class="cc-st s-' + esc(s) + '">' + esc(STN[s] || s) + '</span>';
+const opts = (l, sel, vazio) => (vazio !== undefined ? '<option value="">' + esc(vazio) + '</option>' : '') + l.map(o => { const v = Array.isArray(o) ? o[0] : o, n = Array.isArray(o) ? o[1] : o; return '<option value="' + esc(v) + '"' + (String(v) === String(sel == null ? "" : sel) ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join("");
+const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const linkOk = l => /^https:\/\//.test(String(l || ""));
+
+/* filtros comuns (responsável e busca); o tipo é filtrado em cada tela */
+function filtrados(semTipo){
+  const q = norm(S.q.trim());
+  return S.itens.filter(x => (semTipo || S.tipo === "tudo" || x.tipo === S.tipo) && (!S.resp || x.responsavel === S.resp)
+    && (!q || norm([x.titulo, x.texto, x.produto, x.campanha, x.canal, x.publico].join(" ")).includes(q)));
+}
+
+/* ---------- dados ---------- */
+async function carregar(){
+  const {data, error} = await sb.from("mkt_conteudo").select("*").order("data").limit(5000);
+  if(error) throw error;
+  S.itens = (data || []).map(x => Object.assign(x, {responsavel: x.responsavel ? String(x.responsavel).toLowerCase() : "", coments: Array.isArray(x.coments) ? x.coments : []}));
+  S.carregado = true;
+}
+async function salvar(obj){
+  const reg = Object.assign({}, obj); delete reg.criado_em; delete reg.atualizado_em; delete reg.atualizado_por; delete reg.criado_por;
+  if("responsavel" in reg) reg.responsavel = reg.responsavel || null;
+  const q = reg.id ? sb.from("mkt_conteudo").update(reg).eq("id", reg.id) : sb.from("mkt_conteudo").insert(reg);
+  const {data, error} = await q.select().single();
+  if(error) throw error;
+  data.responsavel = data.responsavel || ""; data.coments = data.coments || [];
+  const i = S.itens.findIndex(x => x.id === data.id); if(i < 0) S.itens.push(data); else S.itens[i] = data;
+  S.itens.sort((a, b) => (a.data + (a.hora || "")).localeCompare(b.data + (b.hora || "")));
+  return data;
+}
+async function excluir(id){ const {error} = await sb.from("mkt_conteudo").delete().eq("id", id); if(error) throw error; S.itens = S.itens.filter(x => x.id !== id); }
+async function mudarStatus(id, st){
+  const x = S.itens.find(z => z.id === id); if(!x || x.status === st) return;
+  try{ await salvar({id, status: st}); toast(STN[st]); render(); }catch(e){ toast("Não foi possível salvar: " + erroTxt(e)); }
+}
+
+/* ---------- navegação ---------- */
+function rota(){ const h = decodeURIComponent(location.hash.replace(/^#/, "")); if(h.startsWith("c/")) return {view: S.view, abrir: h.slice(2)}; return {view: VIEWS.some(v => v[0] === h) ? h : "calendario", abrir: null}; }
+function nav(){
+  const n = {base: "../../", eu: S.eu, setor: "marketing", pagina: PAG, sub: VIEWS.map(([k, nm]) => ({nome: nm, href: "#" + k, atual: k === S.view}))};
+  if(!S.feito){ P.shell(n); S.feito = true; } else P.shellAtualizar(n);
+}
+
+/* ---------- telas ---------- */
+function topo(){
+  const mn = MESES[S.mes.getMonth()] + " de " + S.mes.getFullYear(), vNome = (VIEWS.find(v => v[0] === S.view) || VIEWS[0])[1];
+  return '<nav class="crumbs"><a href="../../">Início</a><span>›</span><a href="../../#marketing">Marketing</a><span>›</span><span>Calendário de conteúdo</span></nav>'
+    + '<div class="cc-topo"><div><h1>' + esc(S.view === "calendario" ? "Calendário de conteúdo" : vNome) + '</h1><p>Disparos, posts nas redes e e-mails. A entrega do material é sempre 2 dias antes da publicação.</p></div>'
+    + '<div class="cc-acoes">' + (S.view !== "lista" ? '<span class="cc-mes"><button type="button" class="btn small" data-mes="-1" aria-label="Mês anterior">‹</button><b>' + esc(mn[0].toUpperCase() + mn.slice(1)) + '</b><button type="button" class="btn small" data-mes="1" aria-label="Próximo mês">›</button>'
+      + (ymd(S.mes).slice(0, 7) !== hoje().slice(0, 7) ? '<button type="button" class="btn small" data-mes="0">Hoje</button>' : '') + '</span>' : '')
+    + (S.pode ? '<button type="button" class="btn primary" data-novo="1">+ Conteúdo</button>' : '') + '</div></div>';
+}
+function filtrosHtml(base){
+  const cnt = t => base.filter(x => t === "tudo" || x.tipo === t).length;
+  const resp = [...new Set(S.itens.map(x => x.responsavel).filter(Boolean))].concat(S.pessoas.filter(p => p.setor === "marketing").map(p => p.email));
+  const respU = [...new Set(resp)].sort((a, b) => nomeDe(a).localeCompare(nomeDe(b), "pt-BR"));
+  const act = [S.resp && "responsável: " + primeiro(S.resp), S.q && 'busca "' + S.q + '"'].filter(Boolean);
+  return '<div class="cc-tipos" role="group" aria-label="Tipo de conteúdo">' + [["tudo", "Tudo"]].concat(Object.entries(TIPOS).map(([k, v]) => [k, v.n])).map(([k, n]) => '<button type="button" class="chip" data-tipo="' + k + '" aria-pressed="' + (S.tipo === k) + '"' + (TIPOS[k] ? ' style="--tc:' + tc(k) + '"' : '') + '>' + (TIPOS[k] ? '<i></i>' : '') + esc(n) + ' <span>' + cnt(k) + '</span></button>').join("") + '</div>'
+    + '<div class="cc-filtros"><select class="sel" id="cc-resp" aria-label="Responsável"><option value="">Toda a equipe</option>' + (S.me ? '<option value="' + esc(S.me) + '"' + (S.resp === S.me ? ' selected' : '') + '>Só os meus</option>' : '') + opts(respU.filter(e => e !== S.me).map(e => [e, nomeDe(e)]), S.resp) + '</select>'
+    + '<input type="search" id="cc-q" placeholder="Buscar título, texto, produto ou campanha…" value="' + esc(S.q) + '" aria-label="Buscar"></div>'
+    + (act.length ? '<div class="cc-ativos">Filtros: <b>' + esc(act.join(" · ")) + '</b><button type="button" class="btn small" data-limpar="1">Limpar</button></div>' : '');
+}
+function chipEv(x){
+  return '<button type="button" class="cc-ev' + (x.status === "enviado" ? " feito" : "") + '" data-abrir="' + esc(x.id) + '" style="--tc:' + tc(x.tipo) + '" title="' + esc(TIPOS[x.tipo].u + " · " + x.titulo + " · entrega " + br5(ENT(x.data)) + " · " + (STN[x.status] || "")) + '"><i>' + TIPOS[x.tipo].ab + '</i>' + (x.hora ? esc(x.hora) + " " : "") + esc(x.titulo) + '</button>';
+}
+function chipEnt(x){
+  return '<button type="button" class="cc-ev ent' + (atrasado(x) ? " atr" : "") + '" data-abrir="' + esc(x.id) + '" style="--tc:' + tc(x.tipo) + '" title="Entrega do material de ' + esc(x.titulo) + ' (' + verbo(x) + ' em ' + br5(x.data) + ')">⏱ ' + esc(x.titulo) + '</button>';
+}
+function linha(x, comData){
+  return '<div class="cc-lin" data-abrir="' + esc(x.id) + '"><span class="cc-dot" style="--tc:' + tc(x.tipo) + '">' + TIPOS[x.tipo].ab + '</span>' + (comData ? '<span class="dt">' + br5(x.data) + (x.hora ? ' · ' + esc(x.hora) : '') + '</span>' : '')
+    + '<span class="t"><b>' + esc(x.titulo) + '</b><small>' + esc(x.canal || TIPOS[x.tipo].u) + (x.produto ? ' · ' + esc(x.produto) : '') + ' · <span class="' + (atrasado(x) ? 'cc-atr' : '') + '">' + (feito(x) ? verbo(x) + ' ' + br5(x.data) : 'entrega ' + br5(ENT(x.data)) + (atrasado(x) ? ' (atrasada)' : '')) + '</span></small></span>'
+    + av(x.responsavel) + stPill(x.status) + '</div>';
+}
+
+function telaCalendario(){
+  const base = filtrados(true), l = base.filter(x => S.tipo === "tudo" || x.tipo === S.tipo);
+  const y = S.mes.getFullYear(), mo = S.mes.getMonth(), mk = ymd(S.mes).slice(0, 7), h = hoje();
+  const ini = new Date(y, mo, 1 - ((S.mes.getDay() + 6) % 7));
+  let cel = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"].map(d => '<div class="dow">' + d + '</div>').join("");
+  for(let i = 0; i < 42; i++){
+    const d = new Date(ini); d.setDate(ini.getDate() + i); const k = ymd(d);
+    if(i >= 35 && d.getMonth() !== mo) break;
+    const pub = l.filter(x => x.data === k).sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99")), ent = l.filter(x => ENT(x.data) === k && !feito(x));
+    const it = [...ent.map(chipEnt), ...pub.map(chipEv)];
+    cel += '<div class="dia' + (d.getMonth() !== mo ? ' fora' : '') + (k === h ? ' hoje' : '') + '"><button type="button" class="d" data-dia="' + k + '" title="' + (S.pode ? 'Ver o dia ou adicionar conteúdo' : 'Ver o dia') + '">' + d.getDate() + '</button>'
+      + it.slice(0, 4).join("") + (it.length > 4 ? '<button type="button" class="cc-mais" data-dia="' + k + '">+' + (it.length - 4) + ' mais</button>' : '') + '</div>';
+  }
+  const doMes = l.filter(x => x.data.startsWith(mk)), em7 = somaDias(h, 7);
+  const prox = l.filter(x => x.data >= h && x.data <= em7 && x.status !== "enviado").sort((a, b) => (a.data + (a.hora || "")).localeCompare(b.data + (b.hora || "")));
+  const atr = base.filter(atrasado).filter(x => S.tipo === "tudo" || x.tipo === S.tipo);
+  const rev = l.filter(x => x.status === "revisao");
+  const kp = [[doMes.length, "Programados no mês", ""], [doMes.filter(x => x.status === "enviado").length, "Publicados / enviados", "ok"], [rev.length, "Esperando revisão", rev.length ? "atencao" : ""], [atr.length, "Entregas atrasadas", atr.length ? "mau" : ""]];
+  return filtrosHtml(base)
+    + '<div class="kpis">' + kp.map(([v, n, t]) => '<div class="kpi' + (t ? " " + t : "") + '"><b>' + v + '</b><span>' + esc(n) + '</span></div>').join("") + '</div>'
+    + '<div class="cal">' + cel + '</div>'
+    + '<div class="cc-leg">' + Object.entries(TIPOS).map(([k, v]) => '<span><i style="--tc:' + tc(k) + '"></i>' + esc(v.n) + '</span>').join("") + '<span><i class="ent"></i>⏱ Entrega do material (2 dias antes)</span></div>'
+    + '<div class="dois"><section class="painel"><h3>Próximos 7 dias</h3>' + (prox.length ? prox.map(x => linha(x, true)).join("") : '<p class="vazio">Nada programado para os próximos dias.</p>') + '</section>'
+    + '<section class="painel"><h3>Resumo de ' + esc(MESES[mo]) + '</h3>' + Object.entries(TIPOS).map(([k, v]) => { const a = base.filter(x => x.tipo === k && x.data.startsWith(mk)), s = a.filter(x => x.status === "enviado").length; return '<div class="cc-res" style="--tc:' + tc(k) + '"><span>' + esc(v.n) + '</span><i><em style="width:' + (a.length ? s / a.length * 100 : 0).toFixed(1) + '%"></em></i><b>' + s + '/' + a.length + '</b></div>'; }).join("")
+    + '<p class="hint" style="margin:8px 0 0">Publicados ou enviados, do total programado no mês.</p>'
+    + (atr.length ? '<h3 style="margin-top:14px">Entregas atrasadas</h3>' + atr.slice(0, 8).map(x => linha(x, true)).join("") : '') + '</section></div>';
+}
+
+function telaProducao(){
+  const base = filtrados(true), mk = ymd(S.mes).slice(0, 7), h = hoje(), antigo = somaDias(h, -7);
+  const l = base.filter(x => (S.tipo === "tudo" || x.tipo === S.tipo) && (x.data.startsWith(mk) || (!feito(x) && x.data < mk + "-01") || (feito(x) && x.data >= antigo && x.data <= h)));
+  return filtrosHtml(base) + '<p class="hint" style="margin:-4px 0 10px">Conteúdos do mês, mais os atrasados de meses anteriores. ' + (S.pode ? 'Arraste os cartões entre as colunas para mudar o status.' : '') + '</p>'
+    + '<div class="kb">' + ST.map(([k, n, c]) => { const col = l.filter(x => x.status === k).sort((a, b) => (a.data + (a.hora || "")).localeCompare(b.data + (b.hora || "")));
+      return '<section class="col" data-col="' + k + '" style="--cc-col:' + c + '"><h3><span style="color:var(--texto)"><i></i>' + esc(n) + '</span><span>' + col.length + '</span></h3>'
+        + col.map(x => '<article class="kc' + (atrasado(x) ? ' atraso' : '') + '" data-abrir="' + esc(x.id) + '" style="--tc:' + tc(x.tipo) + '"' + (S.pode ? ' draggable="true"' : '') + '><span class="tp">' + esc(x.canal || TIPOS[x.tipo].u) + '</span><b>' + esc(x.titulo) + '</b>'
+          + '<div class="meta">' + (feito(x) ? '' : '<span class="' + (atrasado(x) ? 'cc-atr' : '') + '">⏱ entrega ' + br5(ENT(x.data)) + '</span>') + '<span>' + verbo(x) + ' ' + br5(x.data) + (x.hora ? ' · ' + esc(x.hora) : '') + '</span>' + ((x.coments || []).length ? '<span>💬 ' + x.coments.length + '</span>' : '') + '</div>'
+          + '<div class="rod">' + (x.produto ? '<span class="meta">' + esc(x.produto) + '</span>' : '<span></span>') + av(x.responsavel, 24) + '</div></article>').join("")
+        + (col.length ? '' : '<p class="vazio">Nada aqui.</p>') + '</section>'; }).join("") + '</div>';
+}
+
+function telaLista(){
+  const base = filtrados(true), l = base.filter(x => S.tipo === "tudo" || x.tipo === S.tipo), h = hoje(), em7 = somaDias(h, 7), mk = h.slice(0, 7), lim = somaDias(h, -30);
+  const G = [["Entregas atrasadas", "var(--critico-texto)", x => atrasado(x)], ["Próximos 7 dias", "var(--marca)", x => !atrasado(x) && x.status !== "enviado" && x.data >= h && x.data <= em7],
+    ["Ainda neste mês", "var(--dado-1)", x => !atrasado(x) && x.status !== "enviado" && x.data > em7 && x.data.startsWith(mk)], ["Mais adiante", "var(--dado-4)", x => !atrasado(x) && x.status !== "enviado" && x.data > em7 && !x.data.startsWith(mk)],
+    ["Aprovados aguardando a data", "var(--ok)", x => x.status === "aprovado" && x.data < h], ["Publicados e enviados (últimos 30 dias)", "var(--texto-suave)", x => x.status === "enviado" && x.data >= lim]];
+  const usados = new Set();
+  const grupos = G.map(([n, c, f]) => { const rows = l.filter(x => !usados.has(x.id) && f(x)); rows.forEach(x => usados.add(x.id)); return {n, c, rows}; }).filter(g => g.rows.length);
+  const row = x => '<tr class="lin" data-abrir="' + esc(x.id) + '"><td class="tit" style="--tc:' + tc(x.tipo) + '"><b>' + esc(x.titulo) + '</b><small>' + esc(TIPOS[x.tipo].u) + ' · ' + esc(x.canal || "") + (x.produto ? ' · ' + esc(x.produto) : '') + '</small></td>'
+    + '<td>' + av(x.responsavel) + ' <small>' + esc(x.responsavel ? primeiro(x.responsavel) : "—") + '</small></td>'
+    + '<td class="' + (atrasado(x) ? 'cc-atr' : '') + '">' + (feito(x) ? '—' : br5(ENT(x.data))) + '</td><td>' + br5(x.data) + (x.hora ? ' · ' + esc(x.hora) : '') + '</td>'
+    + '<td>' + (S.pode ? '<select class="cc-stsel" data-st="' + esc(x.id) + '" aria-label="Status">' + opts(ST.map(s => [s[0], s[1]]), x.status) + '</select>' : stPill(x.status)) + '</td>'
+    + '<td>' + esc((PRIO.find(p => p[0] === x.prioridade) || PRIO[1])[1]) + '</td></tr>';
+  return filtrosHtml(base) + (grupos.length ? grupos.map(g => '<section class="cc-grupo" style="--gc:' + g.c + '"><h2>' + esc(g.n) + ' <span>' + g.rows.length + '</span></h2><div class="tblw"><table class="dt"><thead><tr><th>Conteúdo</th><th>Responsável</th><th>Entrega</th><th>Publica / envia</th><th>Status</th><th>Prioridade</th></tr></thead><tbody>'
+    + g.rows.map(row).join("") + '</tbody></table></div></section>').join("") : '<div class="empty">Nada com esses filtros.' + (S.pode ? ' Use "+ Conteúdo" para programar o primeiro.' : '') + '</div>');
+}
+
+function render(){
+  nav();
+  const m = $("main");
+  if(S.erro){ m.innerHTML = topo() + '<div class="empty">Não consegui carregar o calendário: ' + esc(S.erro) + '</div>'; return; }
+  if(!S.carregado){ m.innerHTML = topo() + '<p class="hint">Carregando…</p>'; return; }
+  const foco = document.activeElement && document.activeElement.id === "cc-q";
+  m.innerHTML = '<div class="cc">' + topo() + (S.view === "producao" ? telaProducao() : S.view === "lista" ? telaLista() : telaCalendario()) + '</div>';
+  if(foco){ const i = $("cc-q"); if(i){ i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+  document.title = (VIEWS.find(v => v[0] === S.view) || VIEWS[0])[1] + " · Calendário de conteúdo · CORA Wainer";
+}
+
+/* ---------- gaveta: conteúdo ---------- */
+function abrirDlg(html){ const d = $("dlg"); d.classList.add("gaveta"); d.innerHTML = '<button type="button" class="dlg-x" data-fechar aria-label="Fechar">×</button><div class="dlg cc">' + html + '</div>';
+  if(!d._fora){ d._fora = true; d.addEventListener("click", e => { if(e.target === d) d.close(); }); } if(!d.open) d.showModal(); d.querySelector(".dlg").scrollTop = 0; return d; }
+function fechar(){ const d = $("dlg"); if(d.open) d.close(); }
+
+function abrirConteudo(id, dia, modelo){
+  const o = id ? S.itens.find(x => x.id === id) : null;
+  if(id && !o){ toast("Conteúdo não encontrado (pode ter sido excluído)."); return; }
+  const t0 = TIPOS[S.tipo] ? S.tipo : "rede";
+  const x = o ? JSON.parse(JSON.stringify(o)) : Object.assign({tipo: t0, data: dia || hoje(), hora: "", titulo: "", canal: TIPOS[t0].canais[0], responsavel: S.me || "", status: "planejado", produto: "", campanha: "", publico: "", link: "", texto: "", prioridade: "media", coments: []}, modelo || {});
+  const ro = !S.pode;
+  const pessoasOpts = () => { const mk = S.pessoas.filter(p => p.setor === "marketing"), out = S.pessoas.filter(p => p.setor !== "marketing" && p.email === x.responsavel);
+    return '<option value="">Sem responsável</option>' + opts(mk.concat(out).map(p => [p.email, p.nome || p.email]), x.responsavel); };
+  const prods = [...new Set(PRODUTOS.concat(S.itens.map(z => z.produto).filter(Boolean)))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const camps = [...new Set(S.itens.map(z => z.campanha).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const desenhar = () => {
+    const T = TIPOS[x.tipo];
+    const d = abrirDlg('<h2>' + (o ? esc(x.titulo || "Conteúdo") : "Novo " + esc(T.u.toLowerCase())) + '</h2>' + (o ? '<p class="hint" style="margin:2px 0 0">' + stPill(x.status) + ' · criado por ' + esc(primeiro(o.criado_por)) + (o.atualizado_por ? ' · alterado por ' + esc(primeiro(o.atualizado_por)) + ' em ' + br(o.atualizado_em) : '') + '</p>' : '')
+      + '<form id="cc-f" class="form-g"' + (ro ? ' inert' : '') + '>'
+      + '<div class="larga"><div class="cc-tipo" role="group" aria-label="Tipo">' + Object.entries(TIPOS).map(([k, v]) => '<button type="button" data-ftipo="' + k + '" aria-pressed="' + (x.tipo === k) + '" style="--tc:' + tc(k) + '">' + esc(v.n) + '</button>').join("") + '</div></div>'
+      + '<label class="larga"><span>Título</span><input name="titulo" required maxlength="200" value="' + esc(x.titulo) + '" placeholder="' + (x.tipo === "disparo" ? "Ex.: Lembrete da live de quinta" : x.tipo === "email" ? "Ex.: Abertura das inscrições TE 2027" : "Ex.: Carrossel sobre esquemas iniciais") + '"></label>'
+      + '<label><span>Data de ' + (x.tipo === "rede" ? "publicação" : "envio") + '</span><input type="date" name="data" required value="' + esc(x.data) + '"></label>'
+      + '<label><span>Horário</span><input type="time" name="hora" value="' + esc(x.hora || "") + '"></label>'
+      + '<div class="larga cc-entbox">⏱ Entrega do material: <b id="cc-ent">' + br(ENT(x.data)) + '</b> <small>(sempre 2 dias antes da ' + (x.tipo === "rede" ? "postagem" : "data de envio") + '; vai para Minhas tarefas do responsável)</small></div>'
+      + '<label><span>Canal</span><select name="canal">' + opts(T.canais.concat(x.canal && !T.canais.includes(x.canal) ? [x.canal] : []), x.canal) + '</select></label>'
+      + '<label><span>Status</span><select name="status">' + opts(ST.map(s => [s[0], s[1]]), x.status) + '</select></label>'
+      + '<label><span>Responsável</span><select name="responsavel">' + pessoasOpts() + '</select></label>'
+      + '<label><span>Prioridade</span><select name="prioridade">' + opts(PRIO, x.prioridade) + '</select></label>'
+      + '<label><span>Produto / curso</span><input name="produto" list="cc-prods" value="' + esc(x.produto || "") + '" placeholder="Ex.: Pós em TCC"></label>'
+      + '<label><span>Campanha</span><input name="campanha" list="cc-camps" value="' + esc(x.campanha || "") + '" placeholder="Ex.: Promo de Natal"></label>'
+      + (x.tipo === "rede" ? '' : '<label class="larga"><span>Público / segmento</span><input name="publico" value="' + esc(x.publico || "") + '" placeholder="Ex.: leads da Pós em TCC, etiqueta do BotConversa"></label>')
+      + '<label class="larga"><span>Link (peça, arte, rascunho)</span><input name="link" value="' + esc(x.link || "") + '" placeholder="https://…">' + (linkOk(x.link) ? '<small><a href="' + esc(x.link) + '" target="_blank" rel="noopener">Abrir link ↗</a></small>' : '') + '</label>'
+      + '<label class="larga"><span>' + (x.tipo === "rede" ? "Legenda / observações" : "Texto / observações") + '</span><textarea name="texto" rows="5">' + esc(x.texto || "") + '</textarea></label>'
+      + '<datalist id="cc-prods">' + prods.map(p => '<option value="' + esc(p) + '">').join("") + '</datalist><datalist id="cc-camps">' + camps.map(p => '<option value="' + esc(p) + '">').join("") + '</datalist>'
+      + '</form>'
+      + (o ? '<div class="cc-com"><h3>Revisão e comentários</h3>' + ((x.coments || []).map(c => '<div class="cc-cm ' + esc(c.tipo) + '"><small>' + esc(nomeDe(c.por)) + ' · ' + br(c.em) + ' · ' + (c.tipo === "aprovado" ? "Aprovou" : c.tipo === "ajuste" ? "Pediu ajuste" : "Comentário") + '</small>' + esc(c.txt) + '</div>').join("") || '<p class="hint" style="margin:0">Sem comentários.</p>')
+        + (S.pode ? '<div style="margin-top:10px"><textarea id="cc-cmt" rows="2" placeholder="Escreva um comentário (opcional para aprovar ou pedir ajuste)"></textarea><div class="bts"><button type="button" class="btn small" data-cm="comentario">Comentar</button><button type="button" class="btn small mau" data-cm="ajuste">Pedir ajuste</button><button type="button" class="btn small" data-cm="aprovado" style="color:var(--ok)">✓ Aprovar</button></div></div>' : '') + '</div>' : '')
+      + (S.pode ? '<div class="cc-rodape">' + (o ? '<button type="button" class="btn small mau esq" id="cc-del">Excluir</button><button type="button" class="btn small" id="cc-dup">Duplicar</button>' + (x.status !== "enviado" ? '<button type="button" class="btn small" id="cc-pub">Marcar como ' + (x.tipo === "rede" ? "publicado" : "enviado") + '</button>' : '') : '<span class="esq"></span>')
+        + '<button type="button" class="btn small" data-fechar>Cancelar</button><button type="button" class="btn primary small" id="cc-ok">Salvar</button></div>' : '<p class="hint">Somente visualização.</p>'));
+    const f = d.querySelector("#cc-f");
+    const ler = () => { const fd = new FormData(f); for(const k of ["titulo", "data", "hora", "canal", "status", "responsavel", "prioridade", "produto", "campanha", "publico", "link", "texto"]) if(fd.has(k)) x[k] = String(fd.get(k) || "").trim(); };
+    f.data.oninput = () => { d.querySelector("#cc-ent").textContent = br(ENT(f.data.value)); };
+    d.querySelectorAll("[data-ftipo]").forEach(b => b.onclick = () => { ler(); x.tipo = b.dataset.ftipo; if(!TIPOS[x.tipo].canais.includes(x.canal)) x.canal = TIPOS[x.tipo].canais[0]; desenhar(); });
+    const guardar = async (extra, msg) => {
+      ler(); Object.assign(x, extra || {});
+      if(!x.titulo){ toast("Dê um título ao conteúdo."); f.titulo.focus(); return false; }
+      if(!x.data){ toast("Escolha a data."); return false; }
+      if(x.link && !linkOk(x.link)){ toast("Use um link começando com https://"); return false; }
+      const reg = {tipo: x.tipo, titulo: x.titulo, data: x.data, hora: x.hora || null, canal: x.canal || null, status: x.status, responsavel: x.responsavel || null, prioridade: x.prioridade || "media",
+        produto: x.produto || null, campanha: x.campanha || null, publico: x.tipo === "rede" ? null : (x.publico || null), link: x.link || null, texto: x.texto || null, coments: x.coments || []};
+      if(o) reg.id = o.id;
+      try{ const r = await salvar(reg); toast(msg || "Salvo no calendário"); return r; }catch(e){ toast("Não foi possível salvar: " + erroTxt(e)); return false; }
+    };
+    const ok = d.querySelector("#cc-ok"); if(ok) ok.onclick = async () => { ok.disabled = true; const r = await guardar(); ok.disabled = false; if(r){ fechar(); render(); } };
+    const pub = d.querySelector("#cc-pub"); if(pub) pub.onclick = async () => { const r = await guardar({status: "enviado"}, x.tipo === "rede" ? "Marcado como publicado" : "Marcado como enviado"); if(r){ fechar(); render(); } };
+    const dup = d.querySelector("#cc-dup"); if(dup) dup.onclick = () => { ler(); const m = {tipo: x.tipo, titulo: x.titulo + " (cópia)", hora: x.hora, canal: x.canal, responsavel: x.responsavel, prioridade: x.prioridade, produto: x.produto, campanha: x.campanha, publico: x.publico, texto: x.texto}; fechar(); abrirConteudo(null, x.data, m); };
+    const del = d.querySelector("#cc-del"); if(del) del.onclick = async () => { if(!del.dataset.certeza){ del.dataset.certeza = 1; del.textContent = "Confirmar exclusão"; return; }
+      try{ await excluir(o.id); fechar(); render(); toast("Conteúdo excluído"); }catch(e){ toast("Não foi possível excluir: " + erroTxt(e)); } };
+    d.querySelectorAll("[data-cm]").forEach(b => b.onclick = async () => {
+      const tp = b.dataset.cm, txt = (d.querySelector("#cc-cmt").value || "").trim();
+      if(!txt && tp === "comentario") return;
+      const c = {por: S.me, tipo: tp, txt: txt || (tp === "aprovado" ? "Aprovado." : "Ajuste solicitado."), em: hoje()};
+      ler(); x.coments = (x.coments || []).concat([c]);
+      if(tp === "aprovado" && ["planejado", "producao", "revisao"].includes(x.status)) x.status = "aprovado";
+      if(tp === "ajuste" && ["revisao", "aprovado"].includes(x.status)) x.status = "producao";
+      const r = await guardar(null, tp === "aprovado" ? "Aprovado" : tp === "ajuste" ? "Ajuste pedido" : "Comentário salvo");
+      if(r){ render(); abrirConteudo(r.id); } else x.coments.pop();
+    });
+  };
+  desenhar();
+}
+
+function abrirDia(k){
+  const l = filtrados().filter(x => x.data === k || (ENT(x.data) === k && !feito(x))).sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99"));
+  const d = pd(k), nome = d.toLocaleDateString("pt-BR", {weekday: "long", day: "2-digit", month: "long"});
+  if(!l.length && S.pode){ abrirConteudo(null, k); return; }
+  abrirDlg('<h2>' + esc(nome[0].toUpperCase() + nome.slice(1)) + '</h2>'
+    + (l.length ? l.map(x => x.data === k ? linha(x) : linha(x).replace('<span class="t"><b>', '<span class="t"><b>⏱ Entrega: ')).join("") : '<p class="vazio">Nada programado neste dia.</p>')
+    + '<div class="cc-rodape"><span class="esq"></span>' + (S.pode ? '<button type="button" class="btn primary small" data-novo="' + k + '">+ Conteúdo neste dia</button>' : '') + '<button type="button" class="btn small" data-fechar>Fechar</button></div>');
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener("click", e => {
+  if(e.target.closest("[data-fechar]")){ fechar(); return; }
+  const b = e.target.closest("[data-mes],[data-novo],[data-tipo],[data-limpar],[data-dia],[data-abrir]"); if(!b) return;
+  if(!b.closest("#main") && !b.closest("#dlg")) return;
+  const d = b.dataset;
+  if(d.mes !== undefined){ const n = +d.mes; if(!n){ const t = new Date(); S.mes = new Date(t.getFullYear(), t.getMonth(), 1); } else S.mes = new Date(S.mes.getFullYear(), S.mes.getMonth() + n, 1); render(); }
+  else if(d.novo){ fechar(); abrirConteudo(null, /^\d{4}-/.test(d.novo) ? d.novo : (ymd(S.mes).slice(0, 7) === hoje().slice(0, 7) ? hoje() : ymd(S.mes))); }
+  else if(d.tipo){ S.tipo = d.tipo; lsS("tipo", d.tipo); render(); }
+  else if(d.limpar){ S.resp = ""; S.q = ""; lsS("resp", ""); render(); }
+  else if(d.dia){ abrirDia(d.dia); }
+  else if(d.abrir){ if(e.target.closest("select")) return; fechar(); abrirConteudo(d.abrir); }
+});
+document.addEventListener("input", e => { if(e.target.id === "cc-q"){ S.q = e.target.value; render(); } });
+document.addEventListener("change", e => {
+  if(e.target.id === "cc-resp"){ S.resp = e.target.value; lsS("resp", S.resp); render(); }
+  else if(e.target.dataset && e.target.dataset.st){ mudarStatus(e.target.dataset.st, e.target.value); }
+});
+document.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest(".kc[draggable]"); if(c){ e.dataTransfer.setData("text/plain", c.dataset.abrir); e.dataTransfer.effectAllowed = "move"; } });
+document.addEventListener("dragover", e => { const c = e.target.closest && e.target.closest(".col[data-col]"); if(c && S.pode){ e.preventDefault(); c.classList.add("sobre"); } });
+document.addEventListener("dragleave", e => { const c = e.target.closest && e.target.closest(".col[data-col]"); if(c && !c.contains(e.relatedTarget)) c.classList.remove("sobre"); });
+document.addEventListener("drop", e => { const c = e.target.closest && e.target.closest(".col[data-col]"); if(!c || !S.pode) return; e.preventDefault(); c.classList.remove("sobre"); const id = e.dataTransfer.getData("text/plain"); if(id) mudarStatus(id, c.dataset.col); });
+window.addEventListener("hashchange", () => { const r = rota(); S.view = r.view; render(); if(r.abrir){ abrirConteudo(r.abrir); history.replaceState(null, "", "#" + S.view); } });
+document.addEventListener("visibilitychange", async () => { if(document.visibilityState !== "visible" || !S.carregado) return; const d = $("dlg"); if(d && d.open) return; try{ await carregar(); render(); }catch(_){} });
+
+/* ---------- início ---------- */
+(async () => {
+  const {data: {session}} = await sb.auth.getSession();
+  if(!session){ location.replace("../../?volta=" + encodeURIComponent("marketing/calendario/" + location.hash)); return; }
+  try{ S.eu = await P.eu(); }catch(_){}
+  const perms = (S.eu && S.eu.ativo && S.eu.permissoes) || [];
+  S.me = String((S.eu && S.eu.email) || session.user.email || "").toLowerCase();
+  if(!P.tem(perms, PAG)){ P.shell({base: "../../", eu: S.eu, setor: "marketing"}); $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui o Calendário de conteúdo do Marketing. Peça a liberação em Configurações gerais.</p>'; return; }
+  S.pode = true;
+  const r = rota(); S.view = r.view; render();
+  try{ const {data} = await sb.rpc("portal_pessoas"); S.pessoas = (data || []).map(p => Object.assign(p, {email: String(p.email || "").toLowerCase(), setor: String(p.setor || "").toLowerCase()})).sort((a, b) => String(a.nome || a.email).localeCompare(String(b.nome || b.email), "pt-BR")); }catch(_){}
+  try{ await carregar(); }catch(e){ S.erro = erroTxt(e); }
+  render();
+  if(r.abrir){ abrirConteudo(r.abrir); history.replaceState(null, "", "#" + S.view); }
+  if(P.busca) P.busca.fonte({grupo: "Calendário de conteúdo", ic: "cal", min: 2, buscar: async q => { const n = norm(q);
+    return S.itens.filter(x => norm(x.titulo + " " + (x.produto || "") + " " + (x.campanha || "")).includes(n)).slice(0, 6).map(x => ({t: x.titulo, sub: TIPOS[x.tipo].u + " · " + br5(x.data) + " · " + (STN[x.status] || ""), go: () => abrirConteudo(x.id)})); }});
+})();
+})();

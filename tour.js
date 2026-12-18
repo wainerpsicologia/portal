@@ -66,6 +66,7 @@ const TELAS = {
       {sel: "#main .rl-salvos, main .rl-salvos", opc: 1, t: "Relatórios salvos", d: "Salve a lista que você montou para usar de novo: só para você, para o seu setor ou para a empresa toda."}]]],
   marketing: [
     ["marketing.painel", "Resultados", "Visão geral do mês: leads gerados para o Comercial e vendas que vieram do marketing."],
+    ["marketing.calendario", "Calendário de conteúdo", "Disparos, posts e e-mails do mês, com responsável, entrega do material (2 dias antes) e aprovação."],
     ["marketing.anuncios", "Anúncios", "Meta Ads e Google Ads: investimento, resultados, saldo e alertas."],
     ["marketing.redes", "Redes e sites", "Instagram, vendas do site e acessos aos sites."],
     ["marketing.mensagens", "Mensagens", "Disparos de WhatsApp, etiquetas de ganhos e perdidos e e-mail marketing."],

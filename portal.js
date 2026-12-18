@@ -117,6 +117,8 @@ const SETORES = [
     // as seções do Painel de Marketing viram páginas do menu, como nos outros setores; todas usam a permissão marketing.painel
     {id:"marketing.painel", abas:[["visao","Visão geral"],["comercial","Leads para o comercial"],["mktvendas","Vendas do marketing"]], nome:"Resultados", grupo:"Visão geral", href:"marketing/#visao", icon:"chart", mktGrupo:"Resultados",
      desc:"Visão geral, leads para o comercial e vendas do marketing."},
+    {id:"marketing.calendario", abas:[["calendario","Calendário do mês"],["producao","Produção (kanban)"],["lista","Lista e prazos"]], nome:"Calendário de conteúdo", grupo:"Planejamento", href:"marketing/calendario/#calendario", icon:"cal",
+     desc:"Disparos de WhatsApp, posts nas redes e e-mails do mês: data, responsável, entrega do material (2 dias antes), revisão e aprovação."},
     {id:"marketing.anuncios", abas:[["meta","Meta Ads"],["saldo","Saldo e alertas"],["google","Google Ads"],["funil","Funil pago"]], nome:"Anúncios", grupo:"Canais", href:"marketing/#meta", icon:"marketing", mktGrupo:"Anúncios",
      desc:"Meta Ads, saldo e alertas, Google Ads e funil pago."},
     {id:"marketing.redes", abas:[["instagram","Instagram"],["site","Vendas do site"],["sites","Sites"]], nome:"Redes e sites", grupo:"Canais", href:"marketing/#instagram", icon:"link", mktGrupo:"Redes e sites",
@@ -974,6 +976,6 @@ window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instal
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612182030", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612182300", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();
