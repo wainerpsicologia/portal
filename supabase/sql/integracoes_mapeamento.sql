@@ -114,7 +114,7 @@ begin
   -- Prazo de acesso
   if coalesce(d->>'PrazoAcessoValor', '') <> '' and (d->>'PrazoAcessoValor') !~ '^\d+$' then erros := erros || 'Prazo de acesso deve ser um número inteiro.'::text; end if;
   if coalesce(d->>'PrazoAcessoValor', '') <> '' and coalesce(d->>'PrazoAcessoUnidade', '') = '' then d := d || '{"PrazoAcessoUnidade":"dias"}'; end if;
-  if coalesce(d->>'PrazoAcessoUnidade', '') not in ('', 'dias') then erros := erros || 'Unidade do prazo deve ser dias.'::text; end if;
+  if lower(coalesce(d->>'PrazoAcessoUnidade', '')) not in ('', 'dias', 'meses') then erros := erros || 'Unidade do prazo deve ser dias ou meses.'::text; end if;
 
   -- Pipedrive
   if d->>'Origem' ilike '%Pipedrive%' and coalesce(d->>'TítuloPipedrive', '') = '' then erros := erros || 'Venda do Pipedrive precisa do título do produto no Pipedrive.'::text; end if;
@@ -160,7 +160,7 @@ begin
     if length(coalesce(d->>k, '')) > 20 then erros := erros || ('Etiqueta do bot com mais de 20 caracteres: ' || (d->>k)); end if;
   end loop;
 
-  return jsonb_build_object('erros', to_jsonb(erros), 'avisos', to_jsonb(avisos), 'dados', d);
+  return jsonb_build_object('erros', to_jsonb(erros), 'avisos', to_jsonb(avisos), 'dados', d, 'prontidao', cora_integracao_checar(nullif(d->>'IDIntegracao', ''), d)); -- cora_integracao_checar: integracoes_prontidao.sql
 end $$;
 
 -- ---------- 5. Salvar (criar ou alterar) ----------
@@ -283,3 +283,6 @@ grant execute on function public.cora_integracao_salvar(text, jsonb, text) to au
 grant execute on function public.cora_integracoes_definir_fonte(text) to authenticated;
 -- só o n8n (service role) copia a planilha
 revoke execute on function public.cora_integracoes_substituir(jsonb) from public, anon, authenticated;
+
+-- ---------- 9. Nomes alternativos: separados por | (como o subfluxo de matrículas e a planilha) ----------
+-- curso_do_titulo_pipedrive e integracao_contrato_pipedrive passaram a usar string_to_array(..., '|') em 18/12/2026.

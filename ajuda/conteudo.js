@@ -492,7 +492,7 @@ integracoes: {
   ],
   paginas: {
     "integracoes.mapa": ["Sistemas e fluxos do n8n (ativos, em preparação, desligados)", "Erros e pendências das automações"],
-    "integracoes.mapeamento": ["Como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails", "Histórico de cada linha: o que mudou, quando e quem", "Criar, editar e desativar linhas (com Editar o mapeamento, depois que a planilha deixar de ser a fonte)"],
+    "integracoes.mapeamento": ["Como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails", "Situação de cada linha: vai travar, com ressalvas, pronta, parece antiga ou inativa", "Vendas paradas agora por falta de cadastro, com o negócio e a linha", "O que cada automação precisa (venda, matrícula, prazo, Moodle, e-mail, contrato, Omie, bot, Sophia)", "Histórico de cada linha: o que mudou, quando e quem", "Criar, editar e desativar linhas (com Editar o mapeamento, depois que a planilha deixar de ser a fonte)"],
     "integracoes.projetos": ["Carteira de projetos: andamento e fases", "Tarefas, prazos, atrasos e carga da equipe"]
   },
   guias: [
@@ -515,6 +515,8 @@ integracoes: {
     ["Um curso novo não está indo para o Moodle ou o Pipedrive.", "Confira no Mapeamento do CORA se o curso e a turma têm os códigos de cada sistema preenchidos."],
     ["Quem pode editar projetos?", "Quem tem a permissão Editar projetos."],
     ["Por que não consigo salvar no Mapeamento?", "Até a virada, a fonte do mapeamento é a aba INTEGRAÇÕES da planilha do CORA: o portal só confere. Depois da virada, salvar exige a permissão Editar o mapeamento."],
+    ["Uma venda não virou matrícula. Onde vejo o motivo?", "Integrações › Mapeamento do CORA: no topo aparecem as vendas paradas por falta de cadastro. Abra a linha: o checklist diz o que falta e onde corrigir (às vezes é no curso do CORA, como o Tempo de acesso)."],
+    ["O que é uma linha que \"parece antiga\"?", "O curso ou as turmas dela estão encerrados no CORA. Se o produto não é mais vendido, desative a linha (Ativo = Não)."],
     ["Dá para apagar uma linha do mapeamento?", "Não: desative. A linha some das automações, mas o histórico fica."]
   ],
   manuais: []

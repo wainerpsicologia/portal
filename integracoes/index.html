@@ -117,6 +117,36 @@ dialog h2{font-size:20px;margin:0 0 2px}
 .kv dd{margin:0;font-weight:600;word-break:break-word}
 .kv dd.vz{color:var(--muted);font-weight:500;font-style:italic}
 @media (max-width:600px){.kv{grid-template-columns:1fr}}
+.mp-paradas{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.mp-paradas li{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface)}
+.mp-paradas .acts{display:flex;gap:6px;flex-wrap:wrap}
+.mp-paradas a.chip{text-decoration:none}
+.panel.alerta{border-color:var(--critico);background:var(--critico-suave)}
+.panel.alerta h2{color:var(--critico-texto)}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.seg .chip b{margin-left:4px}
+.kpis.sit .kpi{text-align:left;cursor:pointer;font:inherit;color:inherit;border-left-width:5px}
+.kpis.sit .kpi small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.kpis.sit .kpi[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent-soft);border-color:var(--accent)}
+.kpi.s-falta{border-left-color:var(--critico)}.kpi.s-aviso{border-left-color:var(--atencao)}.kpi.s-ok{border-left-color:var(--ok)}.kpi.s-antigo{border-left-color:var(--grey)}.kpi.s-inativa{border-left-color:var(--line)}
+.st{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.st.s-falta{background:var(--critico-suave);color:var(--critico-texto)}.st.s-aviso{background:var(--atencao-suave);color:var(--atencao-texto)}.st.s-ok{background:var(--ok-suave);color:var(--ok)}.st.s-antigo{background:var(--grey-soft);color:var(--muted)}.st.s-inativa{background:var(--surface-2);color:var(--muted)}
+.sis .pa{font-size:11.5px;font-weight:800;border-radius:7px;padding:2px 7px}
+.sis .pa.ok{background:var(--ok-suave);color:var(--ok)}.sis .pa.aviso{background:var(--atencao-suave);color:var(--atencao-texto)}.sis .pa.falta{background:var(--critico-suave);color:var(--critico-texto)}.sis .pa.info{background:var(--grey-soft);color:var(--muted)}
+.cb .tf{color:var(--critico-texto);font-weight:800}.cb .tw{color:var(--atencao-texto);font-weight:800}
+.cb small.hint{display:block;margin-top:6px;font-weight:500;line-height:1.35}
+details.guia summary{cursor:pointer;list-style:revert}
+.guia-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px}
+.guia-g h3{margin:0 0 6px;font-size:14px}.guia-g ul{margin:0;padding-left:18px;font-size:13.5px;display:grid;gap:3px}
+.auto-def{margin-top:14px}
+.ck{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.ck li{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:9px 12px;background:var(--surface-2)}
+.ck li i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:12px}
+.ck li p{margin:2px 0 0;font-size:13.5px}.ck li small{display:block;margin-top:4px;color:var(--muted);font-weight:600}
+.ck li .nv{font-size:11.5px;font-weight:800;color:var(--muted)}
+.ck li.falta{background:var(--critico-suave)}.ck li.falta i{background:var(--critico);color:var(--on-accent)}
+.ck li.aviso{background:var(--atencao-suave)}.ck li.aviso i{background:var(--atencao);color:var(--on-accent)}
+.ck li.ok i{background:var(--ok);color:var(--on-accent)}.ck li.info i{background:var(--grey);color:var(--on-accent)}
 .mp-aviso{border:1px solid var(--line);background:var(--surface-2);border-radius:14px;padding:10px 14px;font-size:13.5px;margin:0 0 16px;display:flex;gap:10px;align-items:flex-start}
 .mp-aviso b{white-space:nowrap}.mp-aviso.portal{border-color:var(--teal);background:var(--teal-soft)}
 dialog.mp-ed{width:min(860px,96vw)}
@@ -279,7 +309,7 @@ const ROTULO = {IDIntegracao:"ID da integração", "TítuloPipedrive":"Título n
   EtiquetaGanhoBot:"Etiqueta de ganho", EtiquetaPerdidoBot:"Etiqueta de perdido", EtiquetaGanhoTurmaBot:"Etiqueta de ganho da turma", EtiquetaPerdidoTurmaBot:"Etiqueta de perdido da turma",
   SegmentacaoGanhoRD:"Segmentação de alunos no RD", TagGanhoRD:"Tag de aluno no RD", IDModeloEmailLiberacao:"Modelo do e-mail de liberação", ModeloZapSign:"Modelo no ZapSign", Origem:"Origem da venda", Ativo:"Ativo", TipoOferta:"Tipo de oferta", NomeOficialContrato:"Nome oficial no contrato", CargaHorariaContrato:"Carga horária no contrato"};
 const rot = k => ROTULO[k] || k.replace(/([a-zà-ú])([A-Z])/g, "$1 $2");
-const mp = {linhas: null, erro: null, meta: null, q: "", origem: "", ativo: "ativos", falta: "", cols: []};
+const mp = {linhas: null, erro: null, meta: null, q: "", origem: "", ativo: "ativos", falta: "", cols: [], escopo: "vendas", sit: "", auto: "", pr: null};
 const ativa = r => !/^n(ã|a)o$/i.test(String(r.Ativo || "").trim());
 const temCol = k => mp.cols.includes(k);
 function estado(g, r){ if(!temCol(g.chave)) return "na"; if(g.so && !g.so(r)) return "na"; return String(r[g.chave] || "").trim() ? "ok" : "no"; }
@@ -298,54 +328,132 @@ async function lerMapeamento(){
   mp.linhas = out; mp.meta = meta; mp.cfg = cfg || {fonte: "planilha"}; mp.erro = null;
   const cs = new Set(); out.forEach(r => Object.keys(r).forEach(k => cs.add(k))); mp.cols = [...cs];
   render();
+  lerProntidao();
 }
+/* ---------- prontidão: o que cada automação precisa de cada linha ---------- */
+const AUTOS = [
+  {id:"venda", nome:"Reconhecer a venda", curto:"Venda", desc:"Pipedrive: título e ID do produto. Hotmart: ID do produto. Sem isso a venda não acha a linha."},
+  {id:"matricula", nome:"Matrícula no CORA", curto:"Matrícula", desc:"Curso Ativo no CORA; curso de turma (pós, formação, evento, workshop) precisa da turma; extensão individual não tem turma nem edição; combo usa coortes do Moodle."},
+  {id:"prazo", nome:"Prazo de acesso", curto:"Prazo", desc:"Ordem do fluxo: prazo da linha → combo (12 meses nos especiais; 6 meses até 3 cursos) → Tempo de acesso do curso no CORA → 90 dias só para extensão. Curso de turma sem nenhum desses trava a venda."},
+  {id:"moodle", nome:"Acesso no Moodle", curto:"Moodle", desc:"Sala ou coorte do Moodle. Sem isso a matrícula entra, mas o acesso fica para fazer à mão."},
+  {id:"email", nome:"E-mail de boas-vindas", curto:"E-mail", desc:"Modelo de e-mail cadastrado, ativo e com link do Google Docs. Vale para vendas do Pipedrive (atividade de liberação de acesso)."},
+  {id:"contrato", nome:"Contrato (ZapSign)", curto:"Contrato", desc:"Modelo da linha ou modelo cujo padrão de título bate com o curso, válido hoje. Sem modelo, o contrato é manual."},
+  {id:"omie", nome:"Cobrança no Omie", curto:"Omie", desc:"Serviço e departamento do Omie (automação em preparação)."},
+  {id:"bot", nome:"Etiquetas do bot", curto:"Bot", desc:"Etiquetas de ganho e perdido do curso (até 20 caracteres), numa das linhas do curso."},
+  {id:"sophia", nome:"Sophia", curto:"Sophia", desc:"Turma do Sophia ligada a curso e turma do CORA."},
+  {id:"cadastro", nome:"Cadastro da linha", curto:"Cadastro", desc:"Origem da venda e Ativo (Sim/Não)."}
+];
+const NIVEL = {ok:"Pronto", aviso:"Com ressalva", falta:"Vai travar", info:"Informativo"};
+const SIT = {falta:{t:"Vai travar", c:"falta"}, aviso:{t:"Com ressalvas", c:"aviso"}, ok:{t:"Pronta", c:"ok"}, antigo:{t:"Parece antiga", c:"antigo"}, inativa:{t:"Inativa", c:"inativa"}};
+const prDe = r => (mp.pr && mp.pr.get(r.IDIntegracao)) || null;
+function sitDe(r){ const p = prDe(r); if(!ativa(r)) return "inativa"; if(!p) return ""; if(p.antigo) return "antigo"; return p.s; }
+const daVenda = r => /pipedrive|hotmart|outros/i.test(r.Origem || "");
+async function lerProntidao(){
+  const [a, b] = await Promise.all([sb.rpc("cora_integracoes_prontidao"), sb.rpc("cora_integracoes_vendas_paradas")]);
+  if(a.error){ mp.prErro = a.error.message; } else { mp.pr = new Map((a.data || []).map(x => [x.id, x])); mp.prErro = null; }
+  mp.paradas = b.error ? null : (b.data || []);
+  render();
+}
+function chipsAuto(r){
+  const p = prDe(r); if(!p || !p.i) return '';
+  return '<div class="sis">' + AUTOS.filter(a => a.id !== "cadastro").map(a => { const it = p.i.filter(x => x.a === a.id); if(!it.length) return '';
+    const n = it.some(x => x.n === "falta") ? "falta" : it.some(x => x.n === "aviso") ? "aviso" : it.some(x => x.n === "ok") ? "ok" : "info";
+    return '<span class="pa ' + n + '" title="' + esc(a.nome + ' · ' + NIVEL[n] + ': ' + it.map(x => x.m).join(' ')) + '">' + esc(a.curto) + '</span>'; }).join("") + '</div>';
+}
+function motivoCurto(r){
+  const p = prDe(r); if(!p || !p.i) return "";
+  const f = p.i.filter(x => x.n === "falta"); if(f.length) return f.map(x => (AUTOS.find(a => a.id === x.a) || {}).curto).filter((v, i, a) => a.indexOf(v) === i).join(", ");
+  const w = p.i.filter(x => x.n === "aviso"); return w.length ? w.map(x => (AUTOS.find(a => a.id === x.a) || {}).curto).filter((v, i, a) => a.indexOf(v) === i).join(", ") : "";
+}
+const STATUS_ERRO = {PENDENCIA_PRAZO_CURSO:"Sem prazo de acesso", PENDENCIA_PRAZO_COMBO:"Combo sem prazo", PENDENCIA_PRAZO:"Prazo inválido", PENDENCIA_TITULO_NAO_MAPEADO:"Produto sem linha no mapeamento", REVISAO_TITULO_AMBIGUO:"Título em mais de uma linha", PENDENCIA_IDCURSO_INTEGRACAO:"Linha sem curso", PENDENCIA_CURSO_NAO_CADASTRADO:"Curso não existe no CORA", PENDENCIA_CURSO_INATIVO:"Curso não está ativo no CORA", PENDENCIA_TURMA_INVALIDA:"Turma errada", PENDENCIA_TURMA_INATIVA:"Turma cancelada", PENDENCIA_TURMA_OBRIGATORIA:"Falta a turma", REVISAO_EDICAO_INCOMPATIVEL:"Edição não bate com a turma", REVISAO_EXTENSAO_COM_TURMA:"Extensão com turma", REVISAO_EDICAO_EM_EXTENSAO:"Extensão com edição", PENDENCIA_MOODLE_INVALIDO:"Curso do Moodle não existe", PENDENCIA_COORTE_INVALIDA:"Coorte não existe", REVISAO_RELACAO_CURSO_MOODLE:"Combo com salas do Moodle", PENDENCIA_VINCULO_INATIVO:"Linha desativada", PENDENCIA_INTEGRACOES_VAZIAS:"Mapeamento vazio", REVISAO_TIPO_OFERTA:"Tipo de oferta diverge", REVISAO_PRAZO_LINHAS_COMBO:"Prazos diferentes no combo", PENDENCIA_PROMOCAO:"Promoção incompleta"};
+
 function renderMapeamento(){
   const doPortal = fontePortal(), dt = x => new Date(x).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
   let h = abas() + '<div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1;min-width:260px"><h1>Mapeamento das integrações</h1><p>'
-    + (doPortal ? 'Cadastro oficial de como cada curso e turma se liga a cada sistema (Pipedrive, Hotmart, Moodle, Sophia, Omie, bot, RD, e-mails e contratos). As automações leem daqui.'
-       : 'Espelho da aba INTEGRAÇÕES da planilha do CORA: como cada curso e turma se liga a cada sistema. Atualiza sozinho a cada 5 minutos'
-         + (mp.meta ? ' · última mudança em ' + dt(mp.meta.atualizado_em) + ', conferido às ' + new Date(mp.meta.conferido_em).toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}) : '') + '.') + '</p></div>'
+    + 'Cada linha liga um produto vendido (Pipedrive, Hotmart, site ou Sophia) ao curso e à turma do CORA e aos outros sistemas. A situação de cada linha mostra se as automações conseguem rodar com o que está preenchido.'
+    + (doPortal ? '' : ' Espelho da aba INTEGRAÇÕES, atualizado a cada 5 minutos' + (mp.meta ? ' (última mudança em ' + dt(mp.meta.atualizado_em) + ')' : '') + '.') + '</p></div>'
     + '<div style="display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap"><button class="chip" type="button" data-recarregar="1">Atualizar</button>'
     + (podeEditar() ? '<button class="btn' + (doPortal ? ' primary' : '') + '" type="button" data-mp-novo="1">Nova linha</button>' : '')
     + (doPortal ? '' : '<a class="btn primary" href="' + PLANILHA + '" target="_blank" rel="noopener" style="text-decoration:none">Editar na planilha</a>') + '</div></div>';
   if(mp.cfg && podeEditar()) h += doPortal
     ? '<div class="mp-aviso portal"><b>Fonte: Cora Wainer</b><span>A planilha não manda mais neste mapeamento' + (mp.cfg.mudado_em ? ' (desde ' + dt(mp.cfg.mudado_em) + ')' : '') + '. Toda alteração fica no histórico da linha.</span></div>'
-    : '<div class="mp-aviso"><b>Fonte: planilha do CORA</b><span>A edição aqui ainda não foi liberada: até a virada, quem manda é a aba INTEGRAÇÕES (se o portal gravasse agora, a planilha apagaria a mudança em 5 minutos). Você já pode abrir o formulário e usar <b>Conferir</b> para testar as regras.</span></div>';
+    : '<div class="mp-aviso"><b>Fonte: planilha do CORA</b><span>Correções ainda são feitas na aba INTEGRAÇÕES (ou no cadastro do curso no CORA, quando o problema é do curso). A edição aqui fica liberada na virada; até lá o formulário serve para <b>Conferir</b>.</span></div>';
   if(mp.erro){ $("main").innerHTML = h + '<div class="empty">Não consegui ler o mapeamento: ' + esc(mp.erro) + '</div>'; return; }
   if(!mp.linhas){ $("main").innerHTML = h + '<p class="hint">Carregando…</p>'; return; }
-  if(!mp.linhas.length){ $("main").innerHTML = h + '<div class="empty">O espelho ainda está vazio. Ele é preenchido pelo fluxo “PORTAL · Mapeamento de integrações” do n8n em até 5 minutos.</div>'; return; }
-  const base = mp.linhas.filter(r => mp.ativo === "todos" || (mp.ativo === "ativos" ? ativa(r) : !ativa(r)));
-  const origens = [...new Set(mp.linhas.map(r => r.Origem).filter(Boolean))].sort();
-  const ativas = mp.linhas.filter(ativa).length;
-  const gs = GRUPOS.filter(g => temCol(g.chave));
-  // cobertura
-  h += '<div class="kpis"><div class="kpi"><b>' + mp.linhas.length + '</b><span>' + (doPortal ? 'linhas no mapeamento' : 'linhas na aba INTEGRAÇÕES') + '</span></div><div class="kpi"><b>' + ativas + '</b><span>ativas</span></div>'
-    + origens.slice(0, 3).map(o => '<div class="kpi"><b>' + mp.linhas.filter(r => r.Origem === o).length + '</b><span>vindas de ' + esc(o) + '</span></div>').join("") + '</div>';
-  h += '<section class="panel"><h2>Cobertura por sistema</h2><p>Quantas linhas ' + (mp.ativo === "ativos" ? "ativas " : "") + 'já têm o vínculo principal preenchido. Clique para ver só as que faltam.</p><div class="cob">'
-    + gs.map(g => { const ap = base.filter(r => estado(g, r) !== "na"); const ok = ap.filter(r => estado(g, r) === "ok").length; const pc = ap.length ? Math.round(ok / ap.length * 100) : 0;
-      return '<button class="cb" type="button" data-falta="' + g.id + '" aria-pressed="' + (mp.falta === g.id) + '"><b>' + esc(g.nome) + '<span>' + pc + '%</span></b><div class="barra"><i style="width:' + pc + '%"></i></div><small' + (ap.length - ok ? ' class="falta"' : '') + '>' + (ap.length - ok ? (ap.length - ok) + ' sem ' + esc(rot(g.chave).toLowerCase()) : 'Tudo preenchido') + '</small></button>'; }).join("")
-    + '</div></section>';
-  // filtros
+  if(!mp.linhas.length){ $("main").innerHTML = h + '<div class="empty">O mapeamento ainda está vazio.</div>'; return; }
+
+  // vendas paradas agora
+  const par = mp.paradas || [];
+  if(par.length) h += '<section class="panel alerta"><h2>Vendas paradas agora por falta de cadastro</h2><p>Erros pendentes da central de automações que se resolvem no mapeamento ou no cadastro do curso. Depois de corrigir, reprocesse a venda.</p><ul class="mp-paradas">'
+    + par.map(x => '<li><div><b>' + esc(x.titulo || "Sem título") + '</b><span class="hint"> · ' + esc(STATUS_ERRO[x.status] || x.status) + ' · ' + x.n + (x.n > 1 ? ' tentativas' : ' tentativa') + ' · última em ' + dt(x.ultimo) + '</span></div>'
+      + '<div class="acts">' + (x.linhas || []).map(id => '<button class="chip" type="button" data-abrir="' + esc(id) + '">' + esc(id) + '</button>').join("") + (x.link ? '<a class="chip" href="' + esc(x.link) + '" target="_blank" rel="noopener">Negócio</a>' : '') + '</div></li>').join("") + '</ul></section>';
+
+  // escopo e contagens
+  const noEscopo = r => mp.escopo === "todas" || (mp.escopo === "sophia" ? !daVenda(r) : daVenda(r));
+  const esc0 = mp.linhas.filter(noEscopo);
+  const cont = k => esc0.filter(r => sitDe(r) === k).length;
+  const cards = ["falta", "aviso", "ok", "antigo", "inativa"];
+  h += '<div class="seg" role="tablist">' + [["vendas", "Linhas de venda"], ["sophia", "Linhas do Sophia"], ["todas", "Todas"]].map(([k, t]) => '<button type="button" class="chip" data-escopo="' + k + '" aria-pressed="' + (mp.escopo === k) + '">' + t + ' <b>' + mp.linhas.filter(r => k === "todas" || (k === "sophia" ? !daVenda(r) : daVenda(r))).length + '</b></button>').join("") + '</div>';
+  if(mp.prErro) h += '<div class="empty">Não consegui conferir as automações: ' + esc(mp.prErro) + '</div>';
+  else if(!mp.pr) h += '<p class="hint">Conferindo o que cada automação precisa…</p>';
+  else h += '<div class="kpis sit">' + cards.map(k => '<button type="button" class="kpi s-' + SIT[k].c + '" data-sit="' + k + '" aria-pressed="' + (mp.sit === k) + '"><b>' + cont(k) + '</b><span>' + SIT[k].t + '</span><small>' + ({falta:"uma automação para", aviso:"funciona, mas falta algo", ok:"tudo certo", antigo:"curso ou turma encerrados: desativar?", inativa:"Ativo = Não"})[k] + '</small></button>').join("") + '</div>';
+
+  // o que falta, por automação
+  if(mp.pr){
+    const ativasEsc = esc0.filter(r => { const s = sitDe(r); return s === "falta" || s === "aviso"; });
+    const porAuto = AUTOS.map(a => ({a, f: ativasEsc.filter(r => (prDe(r).i || []).some(x => x.a === a.id && x.n === "falta")).length, w: ativasEsc.filter(r => (prDe(r).i || []).some(x => x.a === a.id && x.n === "aviso")).length})).filter(x => x.f || x.w);
+    if(porAuto.length) h += '<section class="panel"><h2>O que falta, por automação</h2><p>Linhas que vão travar ou têm ressalvas (sem contar as antigas). Clique para filtrar.</p><div class="cob">'
+      + porAuto.map(x => '<button class="cb" type="button" data-auto="' + x.a.id + '" aria-pressed="' + (mp.auto === x.a.id) + '"><b>' + esc(x.a.nome) + '</b><small>' + (x.f ? '<span class="tf">' + x.f + ' vão travar</span>' : '') + (x.f && x.w ? ' · ' : '') + (x.w ? '<span class="tw">' + x.w + ' com ressalva</span>' : '') + '</small><small class="hint">' + esc(x.a.desc) + '</small></button>').join("") + '</div></section>';
+  }
+  h += '<details class="panel guia"><summary><b>O que cada linha precisa ter</b> <span class="hint">por tipo de produto</span></summary>'
+    + '<div class="guia-g"><div><h3>Extensão individual (EAD)</h3><ul><li>Curso do CORA, <b>sem turma e sem edição</b></li><li>Pipedrive: título e ID do produto; Hotmart: ID do produto</li><li>Sala do Moodle</li><li>Prazo: o da linha, o do curso no CORA ou 90 dias</li><li>Modelo do e-mail de boas-vindas</li><li>Etiquetas do bot</li></ul></div>'
+    + '<div><h3>Combo</h3><ul><li><b>Uma linha só</b> com todos os cursos e Tipo de oferta = Combo</li><li><b>Coortes</b> do Moodle (não salas)</li><li>Prazo: 6 meses até 3 cursos; com 4 ou mais, <b>obrigatório na linha</b></li><li>Título e ID do produto; modelo de e-mail</li></ul></div>'
+    + '<div><h3>Pós, formação, evento, workshop</h3><ul><li>Curso <b>Ativo</b> e a <b>turma</b> desta venda (não encerrada)</li><li><b>Prazo de acesso</b> na linha ou o Tempo de acesso do curso no CORA (sem os dois a venda trava)</li><li>Sala ou coorte do Moodle</li><li>Modelo de e-mail; modelo do contrato quando tiver</li><li>Serviço e departamento do Omie</li></ul></div>'
+    + '<div><h3>Turma do Sophia</h3><ul><li>ID da turma no Sophia</li><li>Curso e turma do CORA correspondentes</li></ul></div></div>'
+    + '<dl class="kv auto-def">' + AUTOS.map(a => '<dt>' + esc(a.nome) + '</dt><dd>' + esc(a.desc) + '</dd>').join("") + '</dl></details>';
+
+  // filtros e tabela
   const q = mp.q.toLowerCase();
-  const lista = base.filter(r => (!mp.origem || r.Origem === mp.origem) && (!mp.falta || estado(GRUPOS.find(g => g.id === mp.falta), r) === "no") && (!q || Object.values(r).join(" ").toLowerCase().includes(q)));
+  const origens = [...new Set(mp.linhas.map(r => r.Origem).filter(Boolean))].sort();
+  const lista = esc0.filter(r => (!mp.sit ? sitDe(r) !== "inativa" : sitDe(r) === mp.sit)
+    && (!mp.auto || (prDe(r) && (prDe(r).i || []).some(x => x.a === mp.auto && (x.n === "falta" || x.n === "aviso"))))
+    && (!mp.origem || r.Origem === mp.origem) && (!q || Object.values(r).join(" ").toLowerCase().includes(q)));
+  const ord = {falta:0, aviso:1, ok:2, antigo:3, inativa:4, "":5};
+  lista.sort((a, b) => ord[sitDe(a)] - ord[sitDe(b)]);
   h += '<div class="bar"><input type="search" id="q-mp" placeholder="Buscar curso, turma, etiqueta, ID…" value="' + esc(mp.q) + '">'
     + '<select class="sel" id="f-origem"><option value="">Todas as origens</option>' + origens.map(o => '<option' + (o === mp.origem ? ' selected' : '') + '>' + esc(o) + '</option>').join("") + '</select>'
-    + '<select class="sel" id="f-ativo"><option value="ativos"' + (mp.ativo === "ativos" ? " selected" : "") + '>Só ativas</option><option value="inativos"' + (mp.ativo === "inativos" ? " selected" : "") + '>Só inativas</option><option value="todos"' + (mp.ativo === "todos" ? " selected" : "") + '>Ativas e inativas</option></select>'
-    + (mp.falta ? '<button class="chip" type="button" data-falta="" aria-pressed="true">Faltando: ' + esc(GRUPOS.find(g => g.id === mp.falta).nome) + ' ✕</button>' : '') + '<span class="hint">' + lista.length + ' linhas</span></div>';
-  h += '<div class="tblw"><table class="mp"><thead><tr><th>ID</th><th>Curso / turma</th><th>Origem</th><th>Sistemas ligados</th></tr></thead><tbody>'
-    + lista.map(r => '<tr class="lin' + (ativa(r) ? '' : ' off') + '" data-id="' + esc(r.IDIntegracao) + '"><td><b>' + esc(r.IDIntegracao) + '</b></td><td><b>' + esc(r["TítuloPipedrive"] || r.IDCurso || "—") + '</b><div class="hint">' + esc([r.IDCurso, r.IDTurma].filter(Boolean).join(" · ")) + (ativa(r) ? '' : ' · inativa') + '</div></td><td>' + esc(r.Origem || "—") + '</td>'
-      + '<td><div class="sis">' + gs.map(g => { const e = estado(g, r); return '<span class="' + e + '" title="' + esc(g.nome + (e === "ok" ? ": " + r[g.chave] : e === "no" ? ": não preenchido" : ": não se aplica")) + '">' + esc(g.nome) + '</span>'; }).join("") + '</div></td></tr>').join("")
+    + (mp.sit ? '<button class="chip" type="button" data-sit="" aria-pressed="true">' + esc(SIT[mp.sit].t) + ' ✕</button>' : '')
+    + (mp.auto ? '<button class="chip" type="button" data-auto="" aria-pressed="true">' + esc(AUTOS.find(a => a.id === mp.auto).nome) + ' ✕</button>' : '')
+    + '<span class="hint">' + lista.length + ' linhas' + (mp.sit ? '' : ' (sem as inativas)') + '</span></div>';
+  h += '<div class="tblw"><table class="mp"><thead><tr><th>Situação</th><th>Produto / curso</th><th>Origem</th><th>Automações</th></tr></thead><tbody>'
+    + lista.map(r => { const s = sitDe(r), mot = motivoCurto(r);
+      return '<tr class="lin' + (s === "inativa" ? ' off' : '') + '" data-id="' + esc(r.IDIntegracao) + '"><td><span class="st s-' + (SIT[s] || {c:""}).c + '">' + esc((SIT[s] || {t:"…"}).t) + '</span>' + (mot && (s === "falta" || s === "aviso") ? '<div class="hint">' + esc(mot) + '</div>' : '') + '</td>'
+        + '<td><b>' + esc(r["TítuloPipedrive"] || r.TurmaSophia || r.IDCurso || "—") + '</b><div class="hint">' + esc(r.IDIntegracao + ' · ' + ([nomesDe("IDCurso", r.IDCurso) || r.IDCurso, nomesDe("IDTurma", r.IDTurma) || r.IDTurma].filter(Boolean).join(" · "))) + '</div></td>'
+        + '<td>' + esc(r.Origem || "—") + '</td><td>' + chipsAuto(r) + '</td></tr>'; }).join("")
     + (lista.length ? '' : '<tr><td colspan="4" class="hint">Nenhuma linha com esse filtro.</td></tr>') + '</tbody></table></div>';
   $("main").innerHTML = h;
   const qi = $("q-mp"); qi.addEventListener("input", () => { mp.q = qi.value; const pos = qi.selectionStart; render(); const n = $("q-mp"); n.focus(); n.setSelectionRange(pos, pos); });
   $("f-origem").onchange = e => { mp.origem = e.target.value; render(); };
-  $("f-ativo").onchange = e => { mp.ativo = e.target.value; render(); };
+  if(!mp.listas && !mp.listasPedidas){ mp.listasPedidas = true; carregarListas().then(() => render()); }
+}
+function checklist(r){
+  const p = prDe(r);
+  if(!ativa(r)) return '<div class="grp"><h3>Automações</h3><p class="hint">Linha inativa: nenhuma automação usa.</p></div>';
+  if(!p) return '<div class="grp"><h3>Automações</h3><p class="hint">Conferindo…</p></div>';
+  const ordem = {falta:0, aviso:1, info:2, ok:3};
+  const it = (p.i || []).slice().sort((a, b) => ordem[a.n] - ordem[b.n]);
+  return '<div class="grp"><h3>O que as automações encontram nesta linha</h3>'
+    + (p.antigo ? '<div class="mp-res"><div class="a">O curso ou a turma desta linha está encerrado no CORA. Se o produto não é mais vendido, desative a linha (Ativo = Não) e ela sai da conferência.</div></div>' : '')
+    + '<ul class="ck">' + it.map(x => { const a = AUTOS.find(y => y.id === x.a) || {nome: x.a};
+      return '<li class="' + x.n + '"><i aria-hidden="true">' + ({ok:"✓", aviso:"!", falta:"✕", info:"i"})[x.n] + '</i><div><b>' + esc(a.nome) + '</b> <span class="nv">' + esc(NIVEL[x.n]) + '</span><p>' + esc(x.m) + '</p>'
+        + (x.c && x.n !== "ok" && x.n !== "info" ? '<small>Onde corrigir: ' + esc(x.c.map(rot).join(", ")) + (x.a === "prazo" ? ' (ou o Tempo de acesso do curso no CORA, que vale para todas as linhas do curso)' : '') + '</small>' : '') + '</div></li>'; }).join("") + '</ul></div>';
 }
 function detalheLinha(id){
   const r = (mp.linhas || []).find(x => x.IDIntegracao === id); if(!r) return;
   const usadas = new Set(["IDIntegracao", "Origem", "Ativo"]);
   const val = k => { const v = String(r[k] || "").trim(); if(!v) return '<dd class="vz">não preenchido</dd>'; const n = nomesDe(k, v); return '<dd>' + esc(v) + (n ? '<span class="nm">' + esc(n) + '</span>' : '') + '</dd>'; };
-  let h = '<h2>' + esc(r["TítuloPipedrive"] || r.IDCurso || r.IDIntegracao) + '</h2><p class="hint" style="margin:0">' + esc(r.IDIntegracao) + ' · origem ' + esc(r.Origem || "—") + ' · ' + (ativa(r) ? "ativa" : "inativa") + '</p>';
+  const s0 = sitDe(r);
+  let h = '<h2>' + esc(r["TítuloPipedrive"] || r.TurmaSophia || r.IDCurso || r.IDIntegracao) + '</h2><p class="hint" style="margin:0">' + esc(r.IDIntegracao) + ' · origem ' + esc(r.Origem || "—") + ' · ' + (ativa(r) ? "ativa" : "inativa") + (SIT[s0] ? ' · <span class="st s-' + SIT[s0].c + '">' + esc(SIT[s0].t) + '</span>' : '') + '</p>' + checklist(r) + '<h3 style="margin:18px 0 0">Dados da linha</h3>';
   GRUPOS.forEach(g => { const cs = g.cols.filter(temCol); if(!cs.length) return; cs.forEach(k => usadas.add(k)); const e = estado(g, r);
     h += '<div class="grp"><h3>' + esc(g.nome) + ' <span class="sis"><span class="' + e + '">' + (e === "ok" ? "ligado" : e === "no" ? "faltando" : "não se aplica") + '</span></span></h3><dl class="kv">' + cs.map(k => '<dt>' + esc(rot(k)) + '</dt>' + val(k)).join("") + '</dl></div>'; });
   const outras = mp.cols.filter(k => !usadas.has(k));
@@ -415,7 +523,7 @@ function addMs(inp){
 }
 const valMs = k => [...document.querySelectorAll('[data-ms="' + k + '"] .mp-tag')].map(t => t.dataset.v).join(", ");
 const CAMPOS_TXT = {
-  pipedrive: [["TítuloPipedrive", 1], ["IDPipedrive"], ["NomesAlternativos", 1, "Separe por ponto e vírgula"]],
+  pipedrive: [["TítuloPipedrive", 1], ["IDPipedrive"], ["NomesAlternativos", 1, "Separe os nomes por |"]],
   hotmart: [["IDProdutoHotmart", 0, "Vários produtos: separe por vírgula"]],
   sophia: [["IDTurmaSophia"], ["TurmaSophia"], ["SituacaoDeParaSophia", 1]],
   omie: [["DepartamentoOMIE"], ["ProjetoOMIE"], ["CodServicoOMIE"], ["IDServicoOMIE"], ["CidadePrestacaoOMIE", 1, "Vazio = Porto Alegre (turmas online)"]],
@@ -475,7 +583,9 @@ function dadosEditor(){
 function mostrarRes(r, salvo){
   const el = $("mp-res"); if(!el) return;
   const e = r.erros || [], a = r.avisos || [];
+  const pi = ((r.prontidao || {}).i || []).filter(x => x.n === "falta" || x.n === "aviso");
   el.innerHTML = e.map(x => '<div class="e">' + esc(x) + '</div>').join("") + a.map(x => '<div class="a">' + esc(x) + '</div>').join("")
+    + (pi.length ? '<div class="a" style="background:transparent;padding:4px 0 0;color:var(--ink)">Automações depois de salvar:</div>' + pi.map(x => '<div class="' + (x.n === "falta" ? "e" : "a") + '">' + esc((AUTOS.find(y => y.id === x.a) || {nome: x.a}).nome + ": " + x.m) + '</div>').join("") : '')
     + (!e.length ? '<div class="o">' + (salvo ? 'Salvo.' : 'Tudo certo para salvar' + (a.length ? ' (confira os avisos).' : '.')) + '</div>' : '');
   el.scrollIntoView({block: "nearest", behavior: "smooth"});
 }
@@ -536,6 +646,10 @@ document.addEventListener("click", e => {
   const mt = e.target.closest("[data-ms-tirar]"); if(mt){ mt.closest(".mp-tag").remove(); return; }
   const fa = e.target.closest("[data-falta]"); if(fa){ mp.falta = mp.falta === fa.dataset.falta ? "" : fa.dataset.falta; render(); return; }
   if(e.target.closest("[data-recarregar]")){ mp.linhas = null; lerMapeamento(); return; }
+  const ec = e.target.closest("[data-escopo]"); if(ec){ mp.escopo = ec.dataset.escopo; mp.sit = ""; mp.auto = ""; render(); return; }
+  const si = e.target.closest("[data-sit]"); if(si){ mp.sit = mp.sit === si.dataset.sit ? "" : si.dataset.sit; render(); return; }
+  const au = e.target.closest("[data-auto]"); if(au){ mp.auto = mp.auto === au.dataset.auto ? "" : au.dataset.auto; render(); return; }
+  const ab = e.target.closest("[data-abrir]"); if(ab){ detalheLinha(ab.dataset.abrir); return; }
   const g = e.target.closest("[data-s]"); if(g){ st.sel = st.sel === g.dataset.s ? null : g.dataset.s; render(); if(e.target.closest(".flow")) window.scrollTo({top:0, behavior:"smooth"}); return; }
   const f = e.target.closest("[data-f]"); if(f){ st.filtro = f.dataset.f; render(); return; }
   const d = e.target.closest("[data-dias]"); if(d){ st.dias = Number(d.dataset.dias); lerOcorrencias(); return; }
