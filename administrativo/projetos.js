@@ -23,7 +23,7 @@ function resumoTopo(){
       {v: A.brl0(N.reduce((a, x) => a + x.gasto, 0)), n: "Já realizado nos projetos em aberto"},
       {v: String(N.filter(x => x.atrasada).length), n: "Com prazo vencido", tom: N.some(x => x.atrasada) ? "mau" : ""}]);
 }
-function abas(){ const r = A.rota(); return '<div class="seg abas">' + [["", "Projetos"], ["etapas", "Todas as etapas"]].map(([k, n]) => '<button type="button" data-vista="' + k + '" aria-pressed="' + ((r.sub || "") === k) + '">' + n + '</button>').join("") + '</div>'; }
+function abas(){ const r = A.rota(); return '<nav class="ad-abas" aria-label="Visão">' + [["", "Projetos", "stairs", String(A.d.obras.filter(A.projAtivo).length)], ["etapas", "Todas as etapas", "grid", String(A.d.orcamentos.filter(A.orcPendente).length)]].map(([k, n, ic, c]) => '<button type="button" class="ad-aba" data-vista="' + k + '" aria-pressed="' + ((r.sub || "") === k) + '">' + A.P.icon(ic) + n + '<em>' + c + '</em></button>').join("") + '</nav>'; }
 function ligarTopo(el, repinta){
   el.querySelectorAll("[data-pri]").forEach(b => b.onclick = () => { S.pri = S.pri === b.dataset.pri ? "" : b.dataset.pri; repinta(); });
   el.querySelectorAll("[data-vista]").forEach(b => b.onclick = () => location.hash = "projetos" + (b.dataset.vista ? "/" + b.dataset.vista : ""));
@@ -132,41 +132,49 @@ async function pagina(el, id){
     {v: A.brl0(x.gasto), n: "Realizado", tom: x.estouro ? "mau" : "", d: x.teto ? A.pct(x.gasto, x.teto) + "% do orçamento" : ""},
     {v: x.andamento + "%", n: "Andamento", d: x.feitas + " de " + x.total + " etapas concluídas"},
     {v: o.fim_previsto ? A.fd(o.fim_previsto) : "—", n: o.fim_real ? "Terminou em " + A.fd(o.fim_real) : "Prazo", tom: x.atrasada ? "mau" : "", d: o.inicio ? "início " + A.fd(o.inicio) : ""}]);
+  const T = {};
   // ideia e planejamento
-  h += '<section class="painel ad-sec ad-ideia"><h3>' + A.P.icon("sparkle") + 'Ideia e planejamento' + (ed ? '<button type="button" class="btn small ghost" id="pj-plan">Editar</button>' : '') + '</h3>'
+  T.ideia = '<section class="painel ad-sec ad-ideia"><h3>' + A.P.icon("sparkle") + 'Ideia e planejamento' + (ed ? '<button type="button" class="btn small ghost" id="pj-plan">Editar</button>' : '') + '</h3>'
     + (o.descricao || o.plano || (o.links || []).length ? '<div class="ad-ideia-g"><div><span class="rot">A ideia (o que e por quê)</span><p>' + (o.descricao ? esc(o.descricao) : '<span class="nota">—</span>') + '</p></div><div><span class="rot">Como será feito</span><p>' + (o.plano ? esc(o.plano) : '<span class="nota">—</span>') + '</p></div></div>'
       + ((o.links || []).length ? '<div class="ad-tags">' + o.links.map(l => '<a class="tag" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + A.P.icon("link") + esc(l.nome || "Link") + '</a>').join("") + '</div>' : '')
       : '<p class="vazio">Descreva a ideia do projeto, o porquê e como será feito' + (ed ? ' em Editar' : '') + '. Inclua links de referências, fotos e propostas.</p>') + '</section>';
   // etapas planejadas (com os orçamentos)
-  h += '<section class="painel ad-sec"><h3>' + A.P.icon("stairs") + 'Etapas planejadas <small>cada etapa com os orçamentos dos prestadores; com responsável e prazo, aparece em Minhas tarefas</small>' + (edE ? '<button type="button" class="btn small primary" id="pj-etapa">+ Nova etapa</button>' : '') + '</h3>'
+  T.etapas = '<section class="painel ad-sec"><h3>' + A.P.icon("stairs") + 'Etapas planejadas <small>cada etapa com os orçamentos dos prestadores; com responsável e prazo, aparece em Minhas tarefas</small>' + (edE ? '<button type="button" class="btn small primary" id="pj-etapa">+ Nova etapa</button>' : '') + '</h3>'
     + (x.etapas.length ? '<ul class="ad-etapas2">' + x.etapas.map(p => linhaEtapa(p, edE)).join("") + '</ul>' : '<p class="vazio">Nenhuma etapa ainda. Inclua o que precisa ser feito e as cotações de cada prestador.</p>') + '</section>';
-  h += '<div class="dois">';
   // orçamentos recebidos (comparativo)
   const cot = x.etapas.filter(p => !p.grupo && (p.cotacoes || []).some(c => A.cotTot(c) || c.prestador));
   const prestadores = [...new Set(cot.flatMap(p => p.cotacoes.map(c => c.prestador || "Estimativa")))];
-  h += '<section class="painel"><h3>' + A.P.icon("coins") + 'Orçamentos recebidos <small>' + cot.reduce((a, p) => a + p.cotacoes.length, 0) + ' cotações de ' + prestadores.length + ' prestador(es)</small></h3>'
+  T.orcamentos = '<section class="painel"><h3>' + A.P.icon("coins") + 'Orçamentos recebidos <small>' + cot.reduce((a, p) => a + p.cotacoes.length, 0) + ' cotações de ' + prestadores.length + ' prestador(es)</small></h3>'
     + (cot.length ? '<div class="tblw"><table class="dt"><thead><tr><th>Etapa</th><th>Prestador</th><th class="n">Mão de obra</th><th class="n">Material</th><th class="n">Total</th></tr></thead><tbody>'
       + cot.map(p => { const b = A.orcBase(p); return p.cotacoes.map((c, i) => '<tr class="' + (b === c && p.cotacoes.length > 1 ? 'esc' : '') + '">' + (i === 0 ? '<td rowspan="' + p.cotacoes.length + '"><b>' + esc(p.servico) + '</b></td>' : '') + '<td>' + esc(c.prestador || "Estimativa") + (c.esc ? ' <span class="ad-st t-marca">escolhido</span>' : b === c && p.cotacoes.length > 1 ? ' <span class="ad-st t-ok">menor</span>' : '') + (c.proposta ? '<small class="bl">' + (/^https?:/.test(c.proposta) ? '<a href="' + esc(c.proposta) + '" target="_blank" rel="noopener">proposta</a>' : esc(c.proposta)) + '</small>' : '') + '</td><td class="n">' + A.brl(A.num(c.mo)) + '</td><td class="n">' + A.brl(A.num(c.mat)) + '</td><td class="n"><b>' + A.brl(A.cotTot(c)) + '</b></td></tr>').join(""); }).join("")
       + '<tr class="tot"><td colspan="4">Total considerado (escolhido ou menor de cada etapa)</td><td class="n">' + A.brl(x.orcado) + '</td></tr></tbody></table></div>' : '<p class="vazio">Nenhuma cotação ainda. Em cada etapa, use Editar › Adicionar orçamento / prestador.</p>') + '</section>';
   // realizado
-  h += '<section class="painel"><h3>' + A.P.icon("check") + 'O que foi realizado <small>serviços executados das etapas ou ligados ao projeto</small>' + (!A.DIR && A.pode.servicos ? '<button type="button" class="btn small" id="pj-gasto">+ Registrar serviço</button>' : '') + '</h3>'
+  T.realizado = '<section class="painel"><h3>' + A.P.icon("check") + 'O que foi realizado <small>serviços executados das etapas ou ligados ao projeto</small>' + (!A.DIR && A.pode.servicos ? '<button type="button" class="btn small" id="pj-gasto">+ Registrar serviço</button>' : '') + '</h3>'
     + (x.gastos.length ? '<div class="ad-lista">' + x.gastos.map(e => '<div><span>' + (e.kind === "srv" ? '<a href="#" data-srv="' + esc(e.id) + '">' + esc(A.curtoE(e)) + '</a>' : esc(A.curtoE(e))) + ' <small>· ' + esc([A.mesCurto(e.mes), e.prestador].filter(Boolean).join(" · ")) + '</small></span><b>' + A.rs(A.valor(e)) + '</b></div>').join("")
       + '<div class="tot"><span>Total realizado' + (x.orcado ? ' · orçado ' + A.rs(x.orcado) : '') + '</span><b class="' + (x.estouro ? "mau-t" : "") + '">' + A.rs(x.gasto) + '</b></div></div>' : '<p class="vazio">Nada realizado ainda. Quando uma etapa for feita, clique em Executado nela.</p>') + '</section>';
-  h += '</div><div class="dois">';
   // cronograma de pagamentos
-  h += '<section class="painel"><h3>' + A.P.icon("wallet") + 'Cronograma de pagamentos <small>entrada e parcelas: entram na Projeção do ano</small></h3><div class="tblw"><table class="dt"><thead><tr><th>Mês</th><th>Descrição</th><th class="n">Valor</th><th>Pago</th>' + (ed ? '<th></th>' : '') + '</tr></thead><tbody>'
+  T.pagamentos = '<section class="painel"><h3>' + A.P.icon("wallet") + 'Cronograma de pagamentos <small>entrada e parcelas: entram na Projeção do ano</small></h3><div class="tblw"><table class="dt"><thead><tr><th>Mês</th><th>Descrição</th><th class="n">Valor</th><th>Pago</th>' + (ed ? '<th></th>' : '') + '</tr></thead><tbody>'
     + (x.parcelas.length ? x.parcelas.map(p => '<tr><td>' + A.mesCurto(p.mes) + '</td><td>' + esc(p.desc || "") + '</td><td class="n">' + A.rs(A.num(p.valor)) + '</td><td><input type="checkbox" data-pago="' + esc(p.id) + '"' + (p.pago ? " checked" : "") + (ed ? "" : " disabled") + ' aria-label="Pago"></td>' + (ed ? '<td><button type="button" class="ad-ic" data-pdel="' + esc(p.id) + '" aria-label="Tirar parcela">×</button></td>' : '') + '</tr>').join("")
       + '<tr class="tot"><td colspan="2">Total · pago ' + A.rs(x.parcelas.filter(p => p.pago).reduce((a, p) => a + A.num(p.valor), 0)) + '</td><td class="n">' + A.rs(x.parcelas.reduce((a, p) => a + A.num(p.valor), 0)) + '</td><td colspan="' + (ed ? 2 : 1) + '"></td></tr>' : '<tr><td colspan="5"><div class="vazio">Sem parcelas. Sem cronograma, a projeção usa o mês previsto de cada etapa.</div></td></tr>') + '</tbody></table></div>'
     + (ed ? '<form class="ad-add" id="f-parc"><input type="month" name="mes" required aria-label="Mês"><input name="desc" placeholder="Ex.: entrada, parcela (boleto)"><span class="ad-money"><i>R$</i><input name="valor" inputmode="decimal" placeholder="0,00" required></span><input type="number" name="vezes" min="1" max="36" value="1" aria-label="Repetir por quantos meses" title="Repetir por quantos meses"><button class="btn small primary">Incluir</button></form><p class="nota">“Entrada + 5x”: inclua a entrada e depois a parcela com 5 no último campo.</p>' : '') + '</section>';
   // andamento
-  h += '<section class="painel"><h3>' + A.P.icon("activity") + 'Andamento <small>o que aconteceu, com data e quem registrou</small></h3>'
+  T.andamento = '<section class="painel"><h3>' + A.P.icon("activity") + 'Andamento <small>o que aconteceu, com data e quem registrou</small></h3>'
     + (ed ? '<form class="ad-reg" id="f-reg"><textarea name="texto" rows="2" placeholder="Ex.: Pintor confirmou para segunda; material comprado." required></textarea><div class="ad-reg-l"><select name="status" class="sel" aria-label="Status do projeto">' + A.opts(A.ST_PROJ.filter(s => s !== "Aprovado" || A.pode.aprovar || o.status === "Aprovado"), o.status) + '</select><button class="btn small primary">Registrar</button></div></form>' : '')
-    + '<ul class="ad-tl">' + (regs.length ? regs.map(r => '<li><b>' + esc(A.nomePessoa(r.autor)) + '</b> <small>' + new Date(r.criado_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit"}) + (r.status ? ' · ' + esc(r.status) : '') + '</small><p>' + esc(r.texto) + '</p></li>').join("") : '<li class="vazio">Nenhum registro ainda.</li>') + '</ul></section></div>';
-  if(o.obs) h += '<p class="nota">' + esc(o.obs) + '</p>';
+    + '<ul class="ad-tl">' + (regs.length ? regs.map(r => '<li><b>' + esc(A.nomePessoa(r.autor)) + '</b> <small>' + new Date(r.criado_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit"}) + (r.status ? ' · ' + esc(r.status) : '') + '</small><p>' + esc(r.texto) + '</p></li>').join("") : '<li class="vazio">Nenhum registro ainda.</li>') + '</ul></section>';
+  if(o.obs) T.ideia += '<p class="nota">' + esc(o.obs) + '</p>';
+  /* abas da página do projeto (menu reto, como nas turmas e no painel das consultoras) */
+  const ABAS = [["ideia", "Ideia e planejamento", "sparkle", ""], ["etapas", "Etapas", "stairs", x.feitas + "/" + x.total],
+    ["orcamentos", "Orçamentos", "coins", String(x.etapas.reduce((a, p) => a + (p.cotacoes || []).filter(c => c.prestador || A.cotTot(c)).length, 0))],
+    ["realizado", "Realizado", "check", x.gasto ? A.mil(x.gasto) : ""], ["pagamentos", "Pagamentos", "wallet", x.parcelas.length ? String(x.parcelas.length) : ""], ["andamento", "Andamento", "activity", regs.length ? String(regs.length) : ""]];
+  if(S.abaDe !== o.id){ S.abaDe = o.id; S.aba = o.descricao || o.plano ? "ideia" : "etapas"; }
+  if(!ABAS.some(t => t[0] === S.aba)) S.aba = "etapas";
+  h += '<nav class="ad-abas" role="tablist" aria-label="Partes do projeto">' + ABAS.map(([k, n, ic, c]) => '<button type="button" class="ad-aba" role="tab" data-aba="' + k + '" aria-pressed="' + (S.aba === k) + '" aria-selected="' + (S.aba === k) + '">' + A.P.icon(ic) + n + (c ? '<em>' + esc(c) + '</em>' : '') + '</button>').join("") + '</nav>'
+    + '<div class="ad-aba-c">' + T[S.aba] + '</div>';
   el.innerHTML = h;
   // eventos
   const salvar = async patch => { try{ await A.atualizar("obras", o.id, patch); re(); }catch(e){ A.toast("Não salvou: " + A.erro(e)); } };
   ligarEtapas(el, re);
+  el.querySelectorAll("[data-aba]").forEach(b => b.onclick = () => { S.aba = b.dataset.aba; re(); });
   if($("pj-editar")) $("pj-editar").onclick = () => formProjeto(o);
   if($("pj-plan")) $("pj-plan").onclick = () => formProjeto(o, true);
   if($("pj-etapa")) $("pj-etapa").onclick = () => formEtapa(null, o, re);

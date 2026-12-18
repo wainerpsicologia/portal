@@ -277,3 +277,15 @@ label.chk{flex-direction:row !important;align-items:flex-start;gap:8px;font-size
 label.chk input{width:18px !important;height:18px;margin-top:2px;accent-color:var(--atencao)}
 .seg.abas{margin:0 0 12px}
 @media (max-width:760px){ .ad-ideia-g{grid-template-columns:1fr} }
+
+/* menu reto de abas (como na ficha do aluno, nas turmas e no painel das consultoras) */
+.ad-abas{display:flex;gap:2px;border-bottom:1px solid var(--linha);margin:4px 0 14px;overflow-x:auto;scrollbar-width:none}
+.ad-abas::-webkit-scrollbar{display:none}
+.ad-aba{display:flex;align-items:center;gap:7px;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--texto-suave);padding:10px 14px;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap;flex:none}
+.ad-aba svg{width:17px;height:17px}
+.ad-aba em{font-style:normal;font-size:11.5px;font-weight:800;background:var(--superficie-2);color:var(--texto-suave);border-radius:999px;padding:1px 7px}
+.ad-aba:hover{color:var(--texto)}
+.ad-aba[aria-pressed="true"]{color:var(--marca);border-bottom-color:var(--marca);font-weight:800}
+.ad-aba[aria-pressed="true"] em{background:var(--marca-suave);color:var(--marca)}
+.ad-aba-c > .painel{margin:0}
+@media (max-width:760px){ .ad-abas{margin:4px -14px 12px;padding:0 14px} .ad-aba{padding:10px 11px} }
