@@ -328,6 +328,7 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   <aside class="side" id="side" aria-label="Menu do CORA Wainer">
     <a class="marca" href="#"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>CORA</b></span></a>
     <button class="me" type="button" id="b-me" aria-label="Meu perfil"></button>
+    <div id="b-troca"></div>
     <nav class="nav" id="nav"></nav>
     <div class="nav pe">
       <span id="b-inst" style="display:contents"></span>
@@ -472,6 +473,7 @@ async function salvarPrefs(imediato){
 /* ---------- menu lateral ---------- */
 function montarMenu(){
   $("b-me").innerHTML = P.avatar(ME, 42) + '<span class="t"><b>' + esc((ME && ME.nome) || "Meu perfil") + '</b><small>' + esc([ME && ME.cargo, ME && P.nomeSetor(ME.setor)].filter(Boolean).join(" · ") || (ME && ME.email) || "") + '</small></span>';
+  $("b-troca").innerHTML = P.trocaPerfilHtml(ME);
   const id = location.hash.replace(/^#\/?/, "").split("/")[0];
   const setorAtual = P.setoresVisiveis(perms()).find(s => s.id === id);
   if(setorAtual){ $("nav").innerHTML = P.navSetorHtml({base: "", eu: ME, setor: setorAtual.id, comAdmin: true}); $("b-pers-side").innerHTML = P.icon("edit") + "Personalizar início"; $("b-sair").innerHTML = P.icon("out") + "Sair"; $("b-inst").innerHTML = P.instalarBotao(); return; }

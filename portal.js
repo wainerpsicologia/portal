@@ -382,6 +382,42 @@ async function admin(body){
   if(data && data.erro) throw new Error(data.erro);
   return data;
 }
+/* ---------- troca de perfil (só o responsável pelos sistemas ↔ conta dos Sistemas) ----------
+   eu.perfis vem de portal_perfis_troca(): vazio para todo mundo, menos para a pessoa definida em
+   Configurações gerais › Usuários › Responsável pelos sistemas (e para a conta dos Sistemas, que volta para ela).
+   A Edge Function portal-perfil confere de novo e devolve a sessão do outro perfil. */
+const TROCA_CSS = `.pt-troca{display:flex;align-items:center;gap:9px;width:100%;margin:6px 0 2px;padding:7px 10px;border-radius:12px;border:1px dashed rgba(255,255,255,.28);background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer;text-align:left;opacity:.92}
+.pt-troca:hover{opacity:1;border-style:solid;background:rgba(255,255,255,.06)}
+.pt-troca .pt-tr-av{flex:none;display:grid}.pt-troca .pt-tr-av>*{width:26px!important;height:26px!important;font-size:10px!important}
+.pt-troca .pt-tr-t{flex:1;min-width:0;line-height:1.25}.pt-troca .pt-tr-t small{display:block;font-size:11px;opacity:.7}.pt-troca .pt-tr-t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.pt-troca svg.pt-tr-ic{width:16px;height:16px;flex:none;opacity:.8}
+.pt-troca[disabled]{opacity:.55;cursor:progress}`;
+function trocaCss(){ if(document.getElementById("pt-troca-css")) return; const st = document.createElement("style"); st.id = "pt-troca-css"; st.textContent = TROCA_CSS; document.head.appendChild(st); }
+function perfisTroca(eu){ return (eu && Array.isArray(eu.perfis)) ? eu.perfis : []; }
+function trocaPerfilHtml(eu){
+  const l = perfisTroca(eu); if(!l.length) return "";
+  trocaCss();
+  return l.map(p => '<button type="button" class="pt-troca" data-pt-troca="' + esc(p.email) + '" title="Entrar como ' + esc(p.nome) + ' sem digitar senha">'
+    + '<span class="pt-tr-av">' + avatar(p, 26) + '</span><span class="pt-tr-t"><small>Trocar de perfil</small><b>' + esc(p.nome) + '</b></span>'
+    + '<svg class="pt-tr-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>').join("");
+}
+async function trocarPerfil(email){
+  document.querySelectorAll("[data-pt-troca]").forEach(b => { b.disabled = true; const t = b.querySelector(".pt-tr-t small"); if(t) t.textContent = "Trocando…"; });
+  try{
+    const {data, error} = await sb.functions.invoke("portal-perfil", {body: {email}});
+    if(error){ let msg = error.message; try{ const j = await error.context.json(); if(j && j.erro) msg = j.erro; }catch(_){} throw new Error(msg); }
+    if(!data || data.erro || !data.access_token) throw new Error((data && data.erro) || "Não foi possível trocar de perfil.");
+    try{ await sb.auth.signOut({scope: "local"}); }catch(_){}
+    const {error: eS} = await sb.auth.setSession({access_token: data.access_token, refresh_token: data.refresh_token});
+    if(eS) throw eS;
+    try{ sessionStorage.setItem("pt_troca_ok", email); }catch(_){}
+    location.href = new URL("./", document.querySelector('script[src*="portal.js"]').src).href;
+  }catch(e){
+    alert("Não deu para trocar de perfil: " + (e.message || e));
+    document.querySelectorAll("[data-pt-troca]").forEach(b => { b.disabled = false; const t = b.querySelector(".pt-tr-t small"); if(t) t.textContent = "Trocar de perfil"; });
+  }
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-pt-troca]"); if(!b || b.disabled) return; e.preventDefault(); e.stopPropagation(); trocarPerfil(b.dataset.ptTroca); }, true);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function primeiroNome(u){
   const n = (u && u.nome) || ((u && u.email) || "").split("@")[0].split(".")[0];
@@ -613,7 +649,7 @@ function shell(o){
   const side = document.createElement("aside"); side.className = "side"; side.id = "shell-side"; side.setAttribute("aria-label", "Menu do CORA Wainer");
   const eu = o.eu || {};
   side.innerHTML = '<a class="marca" href="' + base + '"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>CORA</b></span></a>'
-    + '<a class="me" href="' + base + '" title="Ir para o meu início">' + avatar(eu, 42) + '<span class="t"><b>' + esc(eu.nome || eu.email || "Meu início") + '</b><small>' + esc([eu.cargo, nomeSetor(eu.setor)].filter(Boolean).join(" · ") || eu.email || "") + '</small></span></a>'
+    + '<a class="me" href="' + base + '" title="Ir para o meu início">' + avatar(eu, 42) + '<span class="t"><b>' + esc(eu.nome || eu.email || "Meu início") + '</b><small>' + esc([eu.cargo, nomeSetor(eu.setor)].filter(Boolean).join(" · ") || eu.email || "") + '</small></span></a>' + trocaPerfilHtml(eu)
     + '<nav class="nav" id="shell-nav">' + navSetorHtml(o) + '</nav>'
     + '<div class="nav pe">' + instalarBotao() + (tem((eu.ativo && eu.permissoes) || [], "config") && !o.admin ? '<a href="' + base + 'config/">' + icon("config") + 'Configurações gerais</a>' : '') + '<button type="button" id="shell-sair">' + icon("out") + 'Sair</button></div>';
   const wrap = document.createElement("div"); wrap.className = "shell"; wrap.append(side, cont);
@@ -749,6 +785,7 @@ function itensFixos(){
   const esc2 = temaAtual() === "dark";
   l.push({g: "Ações", t: esc2 ? "Voltar ao modo claro" : "Ativar modo escuro", kw: "tema escuro claro dark noturno", ic: esc2 ? "sol" : "lua", go: temaAlternar, so: true});
   l.push({g: "Ações", t: "Ver notificações", kw: "avisos sino", ic: "bell", go: () => sinoAbrir(true), so: true});
+  perfisTroca(eu).forEach(p => l.push({g: "Ações", t: "Trocar para o perfil " + p.nome, sub: p.email, kw: "trocar perfil conta sistemas alternar login", ic: "user", go: () => trocarPerfil(p.email), so: true}));
   l.push({g: "Ações", t: "Sair do CORA Wainer", kw: "logout desconectar", ic: "out", go: async () => { await sb.auth.signOut(); location.href = base || "./"; }, so: true});
   return l;
 }
@@ -904,7 +941,7 @@ else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, sub
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
 (function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612171510"); s.defer = true; document.head.appendChild(s); })();
 
-window.Portal = {instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, setoresAccHtml, menuSubs, subsDe, paginaDoSub, paginaPorId, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}, temPagina, temAba, temAlgo, abasDe, chaveAba, hrefPermitido};
+window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, setoresAccHtml, menuSubs, subsDe, paginaDoSub, paginaPorId, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}, temPagina, temAba, temAlgo, abasDe, chaveAba, hrefPermitido};
 })();
 
 /* tour guiado (manual de primeiro acesso): carregado em todas as páginas que usam o portal.js */
