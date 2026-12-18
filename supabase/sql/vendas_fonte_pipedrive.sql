@@ -166,3 +166,9 @@ end $$;
 -- 18/12/2026 (14h): consultoras (comercial.consultoras) também leem vendas_conferencia; sem isso o Painel das consultoras
 -- mostrava tudo como não conferido (zerado), já que as vendas do Pipedrive não têm a caixinha da planilha.
 -- Migração vendas_conferencia_leitura_consultoras.
+
+-- 18/12/2026 (14h15): aviso de venda nova para conferir. Trigger vendas_pd_aviso_conferir em vendas_pipedrive
+-- (after insert or update of owner_id, mes): venda de consultora (meses com fonte Pipedrive, valor > 0, sem transferência,
+-- não ignorada, ainda sem conferência) gera notificação "🧾 Venda nova para conferir #<deal>" para o grupo sup-comercial,
+-- link vendas/#conferir, uma por negócio. Erros no aviso nunca travam a sincronização.
+-- Migrações vendas_aviso_supervisora_conferir e vendas_aviso_supervisora_formato_valor.
