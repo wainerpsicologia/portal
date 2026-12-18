@@ -91,7 +91,7 @@ function relNaFila(a){
 async function telaRelacionamento(m){
   relCss();
   m.querySelector(".aviso") && m.querySelector(".aviso").remove();
-  const todos = await relDados();
+  const [todos] = await Promise.all([relDados(), tabela("cursos"), tabela("turmas")]);
   const f = st.f, filtro = st.filtro;
   const base = todos.filter(a => f.contatados ? true : relNaFila(a));
   const temMot = (a, t) => a.motivos.some(x => x.tipo === t);
@@ -147,7 +147,7 @@ async function relRegistrar(id){
   const tipos = [...new Set(a.motivos.map(x => x.tipo))];
   const mats = [...new Set(a.motivos.map(x => x.mat).filter(Boolean).concat(a.mats || []))];
   const turmaDaMat = m => { const x = a.motivos.find(y => y.mat === m); return x && x.turma ? turmaNome(x.turma) : ""; };
-  const motPadrao = REL_MOTIVO_DE[tipos[0]] || "Baixo engajamento";
+  const motPadrao = [...new Set(tipos.map(t => REL_MOTIVO_DE[t]).filter(Boolean))]; if(!motPadrao.length) motPadrao.push("Baixo engajamento");
   const op = (l, sel) => l.map(v => '<option' + (v === sel ? ' selected' : '') + '>' + esc(v) + '</option>').join("");
   const sync = h => h.origem === "cora" ? '<span class="tag-cora">no app CORA</span>' : h.cora_status === "Enviado" ? '<span class="tag-cora ok">copiado no CORA</span>' : h.cora_status === "Falhou" ? '<span class="tag-cora erro" title="' + esc(h.cora_erro || "") + '">não foi para o CORA</span>' : h.cora_status ? '<span class="tag-cora">' + esc(h.cora_status) + '</span>' : '<span class="tag-cora">indo para o CORA…</span>';
   $("dlg").innerHTML = '<form class="dlg rel-f" id="rel-f"><h2>Registrar contato · ' + esc(a.nome || id) + '</h2>'
@@ -155,8 +155,8 @@ async function relRegistrar(id){
     + '<div class="g2"><label>Matrícula<select name="mat" required>' + mats.map(m => '<option value="' + esc(m) + '">' + esc(m) + (turmaDaMat(m) ? ' · ' + esc(turmaDaMat(m)) : '') + '</option>').join("") + '</select></label>'
     + '<label>Data do contato<input type="date" name="data" value="' + relIso() + '" max="' + relIso() + '" required></label></div>'
     + '<label>Canal<span class="ops">' + REL_CANAIS.map((c, i) => '<label><input type="radio" name="canal" value="' + c + '"' + (i === 0 ? ' checked' : '') + '>' + c + '</label>').join("") + '</span></label>'
-    + '<div class="g2"><label>Motivo do contato<select name="motc">' + op(REL_MOTIVO_CONTATO, motPadrao) + '</select></label>'
-    + '<label>O que o aluno disse<select name="mota"><option value="">—</option>' + op(REL_MOTIVO_ALUNO) + '</select></label></div>'
+    + '<label>Motivos do contato <span class="hint" style="font-weight:600">(marque todos que se aplicam)</span><span class="ops">' + REL_MOTIVO_CONTATO.map(v => '<label><input type="checkbox" name="motc" value="' + esc(v) + '"' + (motPadrao.includes(v) ? ' checked' : '') + '>' + esc(v) + '</label>').join("") + '</span></label>'
+    + '<label>O que o aluno disse<select name="mota"><option value="">—</option>' + op(REL_MOTIVO_ALUNO) + '</select></label>'
     + '<label>Resultado<select name="resultado"><option value="">—</option>' + op(REL_RES) + '</select></label>'
     + '<label>Observações<textarea name="obs" rows="3" placeholder="Ex.: vai acessar o Moodle hoje à noite; pediu o link da aula gravada"></textarea></label>'
     + '<div class="g2"><label>Próximo contato (opcional)<input type="date" name="retorno" min="' + relIso() + '"></label></div>'
@@ -165,7 +165,9 @@ async function relRegistrar(id){
   $("dlg").showModal();
   $("rel-f").onsubmit = async e => {
     e.preventDefault(); const F = e.target.elements, b = e.target.querySelector("[type=submit]"); b.disabled = true;
-    const reg = {IDAluno: id, id_matricula: F.mat.value || null, data_contato: F.data.value, canal: F.canal.value, motivo_contato: F.motc.value, motivo_aluno: F.mota.value || null,
+    const motc = [...e.target.querySelectorAll('input[name=motc]:checked')].map(x => x.value);
+    if(!motc.length){ b.disabled = false; $("rel-msg").textContent = "Marque pelo menos um motivo do contato."; return; }
+    const reg = {IDAluno: id, id_matricula: F.mat.value || null, data_contato: F.data.value, canal: F.canal.value, motivo_contato: motc.join(", "), motivos_contato: motc, motivo_aluno: F.mota.value || null,
       resultado: F.resultado.value || null, motivos: tipos, observacao: F.obs.value.trim() || null, retorno: F.retorno.value || null, por: String(EU.email || "").toLowerCase()};
     const {error} = await sb.from("rel_contatos").insert(reg);
     if(error){ b.disabled = false; $("rel-msg").textContent = "Não salvou: " + error.message; return; }
@@ -177,7 +179,22 @@ function relXlsxCarregar(){
   if(window.XLSX) return Promise.resolve();
   return new Promise((ok, erro) => { const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"; sc.onload = ok; sc.onerror = () => erro(new Error("Não consegui carregar o gerador de planilhas.")); document.head.appendChild(sc); });
 }
-// relatório em Excel: aba "Para chamar" com todos da fila (sem os filtros da tela) e, se houver filtro, aba "Com os filtros"
+// todos os contatos já registrados (Quem chamar e app CORA), com curso, turma e categoria da matrícula
+async function relContatosTodos(){
+  let out = [], de = 0;
+  for(;;){ const {data, error} = await sb.from("rel_contatos").select("*").order("em", {ascending: false}).range(de, de + 999); if(error) throw error; out = out.concat(data); if(data.length < 1000) break; de += 1000; }
+  const mids = [...new Set(out.map(c => c.id_matricula).filter(Boolean))], mats = {};
+  for(let i = 0; i < mids.length; i += 150){
+    const {data} = await sb.from("matriculas").select('"IDMatrícula","IDCurso","IDTurma"').in("IDMatrícula", mids.slice(i, i + 150));
+    (data || []).forEach(m => mats[m["IDMatrícula"]] = m);
+  }
+  await nomesAlunos(out.map(c => c.IDAluno));
+  return out.map(c => { const m = mats[c.id_matricula] || {}; const cur = (D.cursos || []).find(x => x.IDCurso === m.IDCurso) || {};
+    return Object.assign({}, c, {curso: m.IDCurso || "", turma: m.IDTurma || "", categoria: cur.CategoriaCurso || "(sem matrícula)"}); });
+}
+const relMotivosTxt = c => (Array.isArray(c.motivos_contato) && c.motivos_contato.length ? c.motivos_contato.join(", ") : (c.motivo_contato || ""));
+// relatório em Excel: aba "Para chamar" com todos da fila (sem os filtros da tela), "Contatos feitos" com todos os contatos registrados
+// (todas as categorias: pós, especialização, formações etc.) e, se houver filtro, aba "Com os filtros"
 async function relExcel(fila, lista, comFiltro, botao){
   const rot = botao.querySelector("span"), txt = rot.textContent; botao.disabled = true; rot.textContent = "Gerando…";
   try{
@@ -193,9 +210,16 @@ async function relExcel(fila, lista, comFiltro, botao){
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, aba(fila), "Para chamar");
     if(comFiltro) XLSX.utils.book_append_sheet(wb, aba(lista), "Com os filtros");
+    const cont = await relContatosTodos();
+    const cabC = ["Data do contato", "Registrado em", "Aluno", "Categoria", "Curso", "Turma", "Matrícula", "Feito por", "Canal", "Motivos do contato", "O que o aluno disse", "Resultado", "Observações", "Próximo contato", "Onde foi registrado", "No app CORA"];
+    const wc = XLSX.utils.aoa_to_sheet([cabC].concat(cont.map(c => [data(c.data_contato), data(c.em), nomeAluno(c.IDAluno), c.categoria, c.curso ? cursoNome(c.curso) : "", c.turma ? turmaNome(c.turma) : "", c.id_matricula || "",
+      String(c.por || "").split("@")[0].replace(/\./g, " "), c.canal || "", relMotivosTxt(c), c.motivo_aluno || "", c.resultado || "", c.observacao || "", data(c.retorno), c.origem === "cora" ? "App CORA" : "CORA Wainer", c.origem === "cora" ? "—" : (c.cora_status || "Na fila")])), {cellDates: true, dateNF: "dd/mm/yyyy"});
+    wc["!cols"] = cabC.map((c, i) => ({wch: i === 2 ? 34 : i === 12 ? 50 : i === 9 ? 36 : 16})); wc["!autofilter"] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: cont.length, c: cabC.length - 1}})};
+    XLSX.utils.book_append_sheet(wb, wc, "Contatos feitos");
     const resumo = [["Quem chamar (Relacionamento)"], ["Gerado em", new Date().toLocaleString("pt-BR")], [], ["Para chamar", fila.length], ["Urgentes", fila.filter(a => a.nivel === "urgente").length]]
       .concat(Object.entries(REL_MOT).map(([k, [n]]) => [n, fila.filter(a => a.motivos.some(x => x.tipo === k)).length]))
-      .concat([[], ["A aba Para chamar tem todos que estão na fila hoje: matrículas ativas com algum motivo, sem contato nos últimos " + REL_DIAS + " dias (ou com retorno marcado até hoje). Quem pediu para não ser contatado fica de fora."]]);
+      .concat([[], ["Contatos feitos (todos)", cont.length]]).concat(contar(cont, c => c.categoria).map(([k, v]) => ["  " + (k || "(sem categoria)"), v]))
+      .concat([[], ["A aba Contatos feitos traz todos os contatos já registrados com os alunos (no CORA Wainer e no app CORA), de todos os cursos."], ["A aba Para chamar tem todos que estão na fila hoje: matrículas ativas com algum motivo, sem contato nos últimos " + REL_DIAS + " dias (ou com retorno marcado até hoje). Quem pediu para não ser contatado fica de fora."]]);
     const wr = XLSX.utils.aoa_to_sheet(resumo); wr["!cols"] = [{wch: 32}, {wch: 22}];
     XLSX.utils.book_append_sheet(wb, wr, "Resumo");
     XLSX.writeFile(wb, "Quem chamar " + relIso() + ".xlsx");

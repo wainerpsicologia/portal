@@ -30,7 +30,8 @@ async function telaBuscaAluno(m){
     LISTA = ids.map(id => Object.assign({IDAluno: id}, (al || []).find(a => a.IDAluno === id) || {}, {ultima: ultima[id]}));
   } else {
     const {data, error} = await sb.rpc("cora_buscar_alunos", {q: st.q}); if(error) throw error;
-    LISTA = data || [];
+    // ao digitar, as opções aparecem em ordem alfabética (chamado #18)
+    LISTA = (data || []).slice().sort((a, b) => String(a.NomeCompleto || a.nome || "").localeCompare(String(b.NomeCompleto || b.nome || ""), "pt-BR", {sensitivity: "base"}));
   }
   ABRIR = a => fichaAluno(a.IDAluno);
   // score e nível gravados toda madrugada
@@ -99,7 +100,7 @@ async function telaStatus(m, status, campoData, titulo){
   if(status === "Trancada") cards.push({n: "Trancados há mais de 6 meses", v: l.filter(x => diasDesde(x[campoData]) > 180).length, filtro: "antigos", tom: "atencao", d: "candidatos a contato de retorno"});
   m.innerHTML += kpis(cards)
     + '<div class="dois">' + barras("Por curso" + (status === "Cancelada" && !st.f.todos ? " (12 meses)" : ""), contar(base, x => cursoNome(x.IDCurso)), 8) + barras("Por turma" + (status === "Cancelada" && !st.f.todos ? " (12 meses)" : ""), contar(base, x => turmaNome(x.IDTurma)), 8) + '</div>'
-    + '<div class="bar"><input type="search" id="q" placeholder="Buscar aluno, turma, motivo" value="' + esc(st.q) + '">' + selecao("curso", "Curso", unicos(base, "IDCurso"), st.f.curso) + selecao("turma", "Turma", unicos(base, "IDTurma"), st.f.turma)
+    + '<div class="bar"><input type="search" id="q" placeholder="Buscar aluno, turma, motivo" value="' + esc(st.q) + '">' + selecao("curso", "Curso", unicos(base.filter(x => !st.f.turma || x.IDTurma === st.f.turma), "IDCurso"), st.f.curso) + selecao("turma", "Turma", unicos(base.filter(x => !st.f.curso || x.IDCurso === st.f.curso), "IDTurma"), st.f.turma)
     + (status === "Cancelada" ? '<label class="chk"><input type="checkbox" data-todos="1"' + (st.f.todos ? " checked" : "") + '> Ver todo o histórico</label>' : '') + wpChk() + '<span class="hint">' + lista.length + ' matrículas</span></div>'
     + tabelaHtml([["Data", x => fds(x[campoData])], ["Aluno", x => '<b>' + esc(nomeAluno(x.IDAluno)) + '</b>'], ["Curso", x => esc(cursoNome(x.IDCurso))], ["Turma", x => esc(turmaNome(x.IDTurma) || "")], status === "Trancada" ? ["Tempo trancado", x => { const d = diasDesde(x[campoData]); return d === null ? "—" : d < 60 ? d + " dias" : Math.round(d / 30) + " meses"; }] : ["Motivo", x => esc(x.MotivoCancelamento || "")], ["Entrada", x => fds(x.DataEntrada)]], lista.slice(0, 500))
     + (lista.length > 500 ? '<p class="hint">Mostrando 500 de ' + num(lista.length) + '. Use a busca ou os filtros.</p>' : '');

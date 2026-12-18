@@ -1,5 +1,11 @@
 /* ---------- roteamento ---------- */
 let atual = null;
+/* filtros de cada tela ficam guardados neste navegador: ao sair (ex.: Início) e voltar, a tela abre com os mesmos filtros */
+const FILTROS_CHAVE = "cora.filtros.v1";
+function filtrosTodos(){ try{ return JSON.parse(localStorage.getItem(FILTROS_CHAVE) || "{}") || {}; }catch(_){ return {}; } }
+function filtrosLer(tela){ const x = filtrosTodos()[tela]; if(!x) return; st.f = Object.assign({}, x.f || {}); st.filtro = x.filtro === undefined ? null : x.filtro; st.q = x.q || ""; if(x.tipo) st.tipo = x.tipo; }
+function filtrosTem(){ return !!(st.q || st.filtro || Object.values(st.f || {}).some(v => v !== "" && v !== null && v !== undefined && v !== false)); }
+function filtrosSalvar(tela){ try{ const t = filtrosTodos(); if(filtrosTem() || (tela === "academica" && st.tipo)) t[tela] = {f: st.f, filtro: st.filtro, q: st.q, tipo: st.tipo}; else delete t[tela]; localStorage.setItem(FILTROS_CHAVE, JSON.stringify(t)); }catch(_){} }
 const secaoDe = k => SECOES.find(s => s.itens.some(i => i[0] === k));
 const podeSecao = s => !!EU && P.temAlgo(EU.permissoes, s.pagina);
 const podeItem = (s, k) => !!EU && P.temAba(EU.permissoes, s.pagina, k);
@@ -17,7 +23,7 @@ async function render(manterBusca){
   // só algumas abas da seção liberadas: abre a primeira liberada
   if(!podeItem(sec, id) && sec.itens.some(i => i[0] === id)){ const it = sec.itens.find(i => podeItem(sec, i[0])); if(it){ id = it[0]; history.replaceState(null, "", "#" + id); } }
   const tela = id;
-  if(tela !== atual && !manterBusca){ st.q = ""; st.f = {}; st.filtro = null; }
+  if(tela !== atual && !manterBusca){ st.q = ""; st.f = {}; st.filtro = null; filtrosLer(tela); }
   atual = tela; LISTA = []; ABRIR = null;
   const nav = {base: "../", eu: EU, setor: "educacional", pagina: sec.pagina, sub: sec.itens.length > 1 ? sec.itens.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === tela && !idAluno && !idTurma})) : []};
   if(!render.shell){ // guarda os itens de todas as telas do educacional para o menu mostrar sem abrir cada uma
@@ -32,12 +38,15 @@ async function render(manterBusca){
   if(idTurma && sec.id === "academica"){ m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#educacional">Educacional</a><span>›</span><a href="#painel">Painel de turmas</a><span>›</span><span>Análise da turma</span></nav>';
     try{ await paginaTurma(m, idTurma); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar a turma: ' + esc(e.message || e) + '</div>'; } return; }
   if(idAluno && sec.id === "alunos"){ m.querySelector(".crumbs span:last-child").outerHTML = '<a href="#alunos">Alunos</a><span>›</span><span>Aluno</span>'; try{ await paginaAluno(m, idAluno); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar a ficha: ' + esc(e.message || e) + '</div>'; } return; }
+  filtrosSalvar(tela);
+  if(filtrosTem()){ const p = m.querySelector("h1 + p"); if(p) p.insertAdjacentHTML("afterend", '<p class="hint filtros-salvos">Filtros mantidos da sua última visita a esta tela. <button type="button" class="lnk" data-limpar-filtros="1" style="border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--marca);cursor:pointer;text-decoration:underline">Limpar filtros</button></p>'); }
   try{ await TELAS[tela](m); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
   if(idEv && tela === "calendario"){ const x = (D["aba:CALENDARIO_GERAL"] || []).find(y => y.IDEvento === idEv); if(x) fichaEvento(x); history.replaceState(null, "", "#calendario"); }
   const q = $("q"); if(q){ if(manterBusca && tinhaFoco){ q.focus(); try{ const n = q.value.length; q.setSelectionRange(pos === null ? n : Math.min(pos, n), posFim === null ? n : Math.min(posFim, n)); }catch(_){} } q.addEventListener("input", () => { clearTimeout(render.t); render.t = setTimeout(() => { st.q = q.value; render(true); }, 250); }); }
 }
 document.addEventListener("click", e => {
   if(e.target.closest("[data-fechar]")){ $("dlg").close(); return; }
+  if(e.target.closest("[data-limpar-filtros]")){ st.q = ""; st.f = {}; st.filtro = null; filtrosSalvar(atual); render(true); return; }
   if(e.target.closest("[data-nao-abre]")) return;
   const al = e.target.closest("[data-aluno]"); if(al){ fichaAluno(al.dataset.aluno); return; }
   const fi = e.target.closest("[data-filtro]"); if(fi){ const v = fi.dataset.filtro || null; st.filtro = st.filtro === v && v !== null ? null : v; render(true); return; }
@@ -52,7 +61,7 @@ document.addEventListener("click", e => {
   const tr = e.target.closest("tr.lin"); if(tr && !tr.closest("dialog") && ABRIR){ ABRIR(LISTA[+tr.dataset.i]); return; }
 });
 document.addEventListener("change", e => {
-  const s = e.target.closest("[data-f]"); if(s){ st.f[s.dataset.f] = s.value; render(true); return; }
+  const s = e.target.closest("[data-f]"); if(s){ st.f[s.dataset.f] = s.value; if(s.dataset.f === "curso") st.f.turma = ""; render(true); return; }
   if(e.target.closest("[data-turma-sel]")){ st.turma = e.target.value; render(true); return; }
   if(e.target.closest("[data-todos]")){ st.f.todos = e.target.checked; render(true); }
   if(e.target.closest("[data-wp]")){ st.f.wp = e.target.checked; render(true); }

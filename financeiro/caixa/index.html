@@ -605,6 +605,7 @@ details.fold[open] summary{margin-bottom:14px}
 .bxr .sub{grid-column:1/-1;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;gap:10px;flex-wrap:wrap}.bxr .sub .i{color:var(--ok)}.bxr .sub .o{color:var(--bad)}.bxr .sub .w{color:var(--warn)}.bxr .sub .x{color:var(--bad);font-weight:700}
 .bxr.sel{background:var(--accent-soft)}
 .vpos{color:var(--ok)}.vneg{color:var(--bad)}
+.bxatv{margin-left:auto}.bxatvp{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}.bxatvp p{margin:0;font-size:13px;color:var(--muted)}.bxatvg{display:flex;flex-wrap:wrap;gap:8px}.bxatvg h4{width:100%;margin:6px 0 0;font-size:13px}.bxatvg label{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}.bxatvg label.off{opacity:.55;text-decoration:line-through}.bxatvg input{width:16px;height:16px;margin:0}
 .bxz{all:unset;cursor:pointer;font-size:12.5px;color:var(--accent);font-weight:600;padding:8px 0 6px;border-top:1px solid var(--line)}.bxz:hover{text-decoration:underline}
 .bxone{margin-top:2px}
 :root{--e1:#2563a8;--e2:#d9822b;--e3:#7c5cc4;--e4:#1f8a5b;--e5:#c2416b;--e6:#5b6b7a}
@@ -852,6 +853,7 @@ tr.pgflash td{animation:pgFlash 2.4s ease}@keyframes pgFlash{0%,35%{background:c
 .empfc b.neg{color:var(--bad)}
 .accemp{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted);flex:none}
 .accemp select{padding:7px 10px;font-size:13.5px;min-width:140px}.accemp input{padding:7px 10px;font-size:13.5px}
+.accemp.accativa{flex-direction:row;align-items:center;gap:7px;align-self:center;color:var(--ink);cursor:pointer}.accemp.accativa input{padding:0;width:17px;height:17px}.accrow.accoff .accinfo{opacity:.5}
 #pg-formcard{border-color:var(--accent)}
 #pg-formcard:not([hidden]){animation:viewIn .3s var(--ease)}
 .pgmob{display:none}
@@ -1365,7 +1367,7 @@ details.fold>summary{padding-block:6px;margin-block:-6px}
     <h2 class="vtitle" id="dd-title"></h2>
     <div class="kstrip" id="dd-kpis"></div>
     <section class="card"><div class="ch"><h3 id="dd-chart-h">Saldo</h3><div class="seg sm" role="group" aria-label="Linhas do gráfico" id="dd-cview"><button class="pill" type="button" id="dd-cv-t" aria-pressed="true">Total</button><button class="pill" type="button" id="dd-cv-e" aria-pressed="false">Por empresa</button></div></div><div class="legend bxlg" id="dd-chart-lg"></div><div class="cbox" id="dd-chart"></div></section>
-    <section class="bxsec"><div class="bxh"><h3>Saldo por empresa</h3><span class="muted sm" id="dd-accs-s"></span></div><div class="bxgrid" id="dd-accs"></div></section>
+    <section class="bxsec"><div class="bxh"><h3>Saldo por empresa</h3><span class="muted sm" id="dd-accs-s"></span><button type="button" class="btn sm bxatv" id="dd-atv" aria-expanded="false">Ativar e desativar contas</button></div><div class="bxatvp" id="dd-atv-p" hidden></div><div class="bxgrid" id="dd-accs"></div></section>
     <div class="g11">
       <section class="card"><div class="ch"><h3>Maiores recebimentos</h3></div><div id="dd-win"></div></section>
       <section class="card"><div class="ch"><h3>Maiores pagamentos</h3></div><div id="dd-wout"></div></section>
@@ -1510,7 +1512,7 @@ details.fold>summary{padding-block:6px;margin-block:-6px}
       <div class="fhead" role="button" tabindex="0" aria-expanded="true"><div class="fht"><div class="fhl"><h2 style="font-size:20px">Empresas e contas bancárias</h2><span class="fsum" id="fs-emp"></span></div><p class="hint" style="margin-top:4px">As empresas aparecem em Contas a pagar. Indique de qual empresa é cada conta bancária para ver o saldo que fica de cada uma. Conta bancária nova aparece aqui sozinha ao importar o primeiro extrato OFX dela.</p></div><svg class="fchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="cosec"><h3 class="cosh">Empresas</h3><div class="colist" id="co-list"></div>
         <form class="coadd" id="co-form" autocomplete="off"><input type="text" id="co-new" maxlength="40" placeholder="Nome da nova empresa" aria-label="Nome da nova empresa"><button class="btn sm" type="submit">Adicionar</button></form></div>
-      <div class="cosec"><h3 class="cosh">Contas bancárias</h3><div class="acclist" id="co-accs"></div></div>
+      <div class="cosec"><h3 class="cosh">Contas bancárias</h3><p class="hint" style="margin:0 0 6px">Desmarque <b>Ativa</b> nas contas que não precisam aparecer: elas saem dos saldos, dos totais e do fechamento do Caixa (continuam aqui para reativar). O limite do cheque especial só entra no saldo quando a conta fica negativa.</p><div class="acclist" id="co-accs"></div></div>
     </section>
     <section class="card fbox" id="bk-card">
       <div class="fhead" role="button" tabindex="0" aria-expanded="true"><div class="fht"><div class="fhl"><h2 style="font-size:20px">Cópia de segurança</h2><span class="fsum" id="fs-bk"></span></div><p class="hint" style="margin-top:4px">Baixe um arquivo com os dados do painel para guardar fora do sistema.</p></div><svg class="fchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -2075,7 +2077,9 @@ let dMode='dia',dDay=null,dpFrom=null,dpTo=null,dAcct='all',dSearch='',dShow=150
 function subBanks(){
   db.collection('banks').onSnapshot(s=>{bankMeta=s.docs.map(d=>({id:d.id,...d.data()}));bankLoaded=true;render()},()=>{bankLoaded=true;render()});
   db.collection('banktx').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data();if(!x||!x.acct)return;(o[x.acct]=o[x.acct]||{})[x.i||0]=x.rows||[]});bankRows=o;render()},()=>{})}
-function bankAccounts(){const out=bankMeta.map(m=>{const parts=bankRows[m.id]||{};const rows=[];let ok=true;for(let i=0;i<(m.chunks||0);i++){if(!parts[i]){ok=false;break}rows.push(...parts[i])}
+// contas desativadas em Configurações › Empresas e contas ficam fora do Caixa (saldos, totais, fechamento e busca); a lista completa só em Configurações e na importação
+function bankAccounts(){return bankAccountsTodas().filter(a=>a.ativa!==false)}
+function bankAccountsTodas(){const out=bankMeta.map(m=>{const parts=bankRows[m.id]||{};const rows=[];let ok=true;for(let i=0;i<(m.chunks||0);i++){if(!parts[i]){ok=false;break}rows.push(...parts[i])}
   rows.sort((a,b)=>a[0].localeCompare(b[0]));const dates=[],cum=[],idates=[],icum=[];let s=0,si=0;rows.forEach(r=>{s+=r[1];dates.push(r[0]);cum.push(s);if(isInvest(r[2])){si-=r[1];idates.push(r[0]);icum.push(si)}});
   // a aplicação não fica negativa: se os resgates passam das aplicações, a diferença já estava aplicada antes do período
   const imin=Math.min(0,...icum);const inv0=imin<0?Math.round(-imin*100)/100:0;if(inv0)for(let k=0;k<icum.length;k++)icum[k]=Math.round((icum[k]+inv0)*100)/100;
@@ -2147,7 +2151,7 @@ function drawOFX(){const box=$('ofx-table');const ex=new Set(bankMeta.map(m=>m.i
   box.querySelectorAll('.refbal').forEach(inp=>{const i=+inp.getAttribute('data-i');inp.oninput=()=>{const v=toNum(inp.value);ofxDraft[i].refBal=inp.value.trim()&&!isNaN(v)?Math.round(v*100)/100:null;showDiff(i)};showDiff(i)});const noBal=ofxDraft.filter(s=>s.bal===null).length;const pendRef=ofxDraft.filter(s=>needsRef(s)&&s.bal!==null&&s.refBal==null).map(s=>(bankMeta.find(m=>m.id===bankKey(s))||{}).label||bankLabel(s));
   $('ofx-sum').innerHTML='<b>'+ofxDraft.length+(ofxDraft.length===1?' extrato':' extratos')+'</b> · '+ofxDraft.reduce((a,s)=>a+s.rows.length,0)+' lançamentos. Se já houver lançamentos da mesma conta nas datas do extrato, eles serão substituídos pelos novos.'+(noBal?'<br><span class="warnline">'+noBal+(noBal===1?' extrato não informa':' extratos não informam')+' saldo; os lançamentos entram, mas o saldo dessa conta fica em branco.</span>':'')+''}
 $('ofx-save').onclick=async()=>{if(!ofxDraft||!ofxDraft.length)return;const bt=$('ofx-save');bt.disabled=true;bt.textContent='Salvando…';
-  try{const accs=bankAccounts(),groups={};ofxDraft.forEach(s=>{const k=bankKey(s);(groups[k]=groups[k]||[]).push(s)});
+  try{const accs=bankAccountsTodas(),groups={};ofxDraft.forEach(s=>{const k=bankKey(s);(groups[k]=groups[k]||[]).push(s)});
     for(const [k,list] of Object.entries(groups)){const cur=accs.find(a=>a.id===k);let rows=cur&&cur.rows?cur.rows.slice():[];let meta=cur?{label:cur.label,bal:cur.bal,balDate:cur.balDate,from:cur.from,to:cur.to}:{label:''};
       list.sort((a,b)=>String(a.to||'').localeCompare(String(b.to||''))).forEach(s=>{const f=s.from||'0000',t=s.to||'9999';rows=rows.filter(r=>r[0]<f||r[0]>t);const seen=new Set();
         s.rows.forEach(r=>{const id=r[3]?r[3]+'|'+r[0]+'|'+r[1]:'';if(id&&seen.has(id))return;if(id)seen.add(id);rows.push(r)});
@@ -2158,7 +2162,7 @@ $('ofx-save').onclick=async()=>{if(!ofxDraft||!ofxDraft.length)return;const bt=$
       rows.sort((a,b)=>a[0].localeCompare(b[0]));const s0=list[0],CH=1500,chunks=Math.max(1,Math.ceil(rows.length/CH));
       for(let i=0;i<chunks;i++)await db.doc('banktx/'+k+'~'+i).set({acct:k,i,rows:rows.slice(i*CH,(i+1)*CH)});
       for(let i=chunks;i<((cur&&cur.chunks)||0);i++)await db.doc('banktx/'+k+'~'+i).delete().catch(()=>{});
-      await db.doc('banks/'+k).set({label:meta.label||bankLabel(s0),bankId:s0.bankId,bankName:s0.bankName,branch:s0.branch,acct:s0.acct,empresa:(cur&&cur.empresa)||null,limite:(cur&&typeof cur.limite==='number')?cur.limite:null,chunks,count:rows.length,from:meta.from||null,to:meta.to||null,bal:typeof meta.bal==='number'?meta.bal:null,balDate:meta.balDate||null,balFile:typeof meta.balFile==='number'?meta.balFile:null,adj:meta.adj||0,...(meta.ref?meta.ref:{refBal:null,refPanel:null,refFile:null,refDate:null,refAt:null}),notes:[...(meta.adj?['Saldo acertado pelo banco em '+br(meta.balDate)+': '+money(meta.ref.refBal)+'. O arquivo dava '+money(meta.ref.refFile)+' ('+money(Math.abs(meta.adj))+(meta.adj<0?' a mais':' a menos')+' que o banco, rendimento da aplicação).']:[]),...list.flatMap(x=>(x.notes||[]).map(n=>n[1]))].slice(0,6),updatedAt:new Date().toISOString(),by:myId})}
+      await db.doc('banks/'+k).set({label:meta.label||bankLabel(s0),bankId:s0.bankId,bankName:s0.bankName,branch:s0.branch,acct:s0.acct,empresa:(cur&&cur.empresa)||null,ativa:(cur&&cur.ativa===false)?false:undefined,limite:(cur&&typeof cur.limite==='number')?cur.limite:null,chunks,count:rows.length,from:meta.from||null,to:meta.to||null,bal:typeof meta.bal==='number'?meta.bal:null,balDate:meta.balDate||null,balFile:typeof meta.balFile==='number'?meta.balFile:null,adj:meta.adj||0,...(meta.ref?meta.ref:{refBal:null,refPanel:null,refFile:null,refDate:null,refAt:null}),notes:[...(meta.adj?['Saldo acertado pelo banco em '+br(meta.balDate)+': '+money(meta.ref.refBal)+'. O arquivo dava '+money(meta.ref.refFile)+' ('+money(Math.abs(meta.adj))+(meta.adj<0?' a mais':' a menos')+' que o banco, rendimento da aplicação).']:[]),...list.flatMap(x=>(x.notes||[]).map(n=>n[1]))].slice(0,6),updatedAt:new Date().toISOString(),by:myId})}
     toast('Extratos salvos');logAct('Importou extratos: '+Object.keys(groups).map(k=>{const a=accs.find(x=>x.id===k);return a?(a.label||bankLabel(a)):bankLabel(groups[k][0])}).join(', '));ofxShow(false);dDay=null;setTab('dia')}
   catch(e){toast('Não foi possível salvar. Tente de novo.')}finally{bt.disabled=false;bt.textContent='Salvar extratos'}};
 function renderExt(accs){const box=$('acc-list');box.textContent='';
@@ -2186,6 +2190,17 @@ function balSeries(A,days,emps){const per=A.map(a=>days.map(d=>balAt(a,d)));cons
   if(A.length>1&&dCView==='emp')emps.forEach((e,k)=>{const ix=A.map((a,i)=>accEmp(a)===e?i:-1).filter(i=>i>=0);series.push({name:e,v:days.map((d,j)=>sumKnown(ix.map(i=>per[i][j]))),cls:EMPC[k%EMPC.length]+' solid'})});return series}
 function balLegend(box,series){box.innerHTML='';box.hidden=series.length<2;if(series.length<2)return;series.forEach(se=>{const sp=el('span');sp.append(el('i',se.total?'lg-bal':'lgl '+se.cls),se.name);box.appendChild(sp)})}
 const dOpenZero=new Set();
+// botão "Ativar e desativar contas" no Saldo por empresa: conta desmarcada sai dos saldos, totais e fechamento (fica salvo para todos)
+let dAtvAberto=false;
+function renderAtivas(){const p=$('dd-atv-p'),b=$('dd-atv');if(!p||!b)return;b.setAttribute('aria-expanded',String(dAtvAberto));b.textContent=dAtvAberto?'Fechar':'Ativar e desativar contas';p.hidden=!dAtvAberto;if(!dAtvAberto)return;
+  p.textContent='';const todas=bankAccountsTodas();const off=todas.filter(a=>a.ativa===false).length;
+  p.appendChild(el('p',null,'Desmarque as contas que não precisam aparecer. Elas saem dos saldos, dos totais e do fechamento para todos que usam o Caixa, e podem ser marcadas de novo aqui quando quiser.'+(off?' Desativadas agora: '+off+'.':'')));
+  const grupos={};todas.forEach(a=>{const e=accEmp(a)||'Sem empresa';(grupos[e]=grupos[e]||[]).push(a)});
+  Object.keys(grupos).sort((x,y)=>x.localeCompare(y,'pt-BR')).forEach(e=>{const g=el('div','bxatvg');g.appendChild(el('h4',null,e));
+    grupos[e].sort((x,y)=>accName(x).localeCompare(accName(y),'pt-BR')).forEach(a=>{const l=el('label',a.ativa===false?'off':null);const ck=el('input');ck.type='checkbox';ck.checked=a.ativa!==false;
+      ck.onchange=()=>write(()=>db.doc('banks/'+a.id).update({ativa:ck.checked}),ck.checked?'Conta ativada':'Conta desativada').then(ok=>{if(ok)logAct((ck.checked?'Ativou':'Desativou')+' a conta '+(a.label||bankLabel(a))+' no Caixa');else ck.checked=!ck.checked});
+      l.append(ck,el('span',null,accName(a)));g.appendChild(l)});p.appendChild(g)})}
+document.addEventListener('click',e=>{if(e.target.closest('#dd-atv')){dAtvAberto=!dAtvAberto;renderAtivas()}});
 function renderDia(accs){acctSel2($('dd-acct'),accs);
   const A=dAcct==='all'?accs:accs.filter(a=>a.id===dAcct);const all=[];A.forEach(a=>(a.rows||[]).forEach(r=>{if(!isInvest(r[2]))all.push([r[0],r[1],r[2],a.label||bankLabel(a),a.id])}));
   const dates=[...new Set(all.map(r=>r[0]))].sort();const last=dates[dates.length-1];if(!dDay)dDay=last;
@@ -2208,7 +2223,7 @@ function renderDia(accs){acctSel2($('dd-acct'),accs);
   {const CI=A.map(a=>chqInfo(a,T)).filter(Boolean);if(CI.length&&sC!==null){const fr=CI.reduce((x,c)=>x+c.free,0),li=CI.reduce((x,c)=>x+c.lim,0);const h=$('dd-kpis').querySelector('.ks.hero');
     if(h){const k=el('div','kchq');k.append(el('span',null,'Cheque especial disponível'),el('b',null,money(fr)));h.appendChild(k)}}}
   // saldo por empresa
-  const emps=empOrder(A);const box=$('dd-accs');box.textContent='';
+  renderAtivas();const emps=empOrder(A);const box=$('dd-accs');box.textContent='';
   $('dd-accs-s').textContent=A.length+(A.length===1?' conta':' contas')+' · '+emps.length+(emps.length===1?' empresa':' empresas')+' · clique numa conta para ver só ela';
   emps.forEach((e,k)=>{const ix=A.map((a,i)=>accEmp(a)===e?i:-1).filter(i=>i>=0);
     const it=ix.map(i=>{const a=A[i];const rs=(a.rows||[]).filter(r=>r[0]>=F&&r[0]<=T&&!isInvest(r[2]));return {a,c:closes[i],i:sumIn(rs),o:sumOut(rs)}}).sort((x,y)=>(y.c||0)-(x.c||0));
@@ -2976,7 +2991,7 @@ function saveCos(list,msg){const prev=payCos();return write(()=>db.doc('cashcfg/
 function renderCos(){const box=$('co-list');box.textContent='';const cos=payCos();
   cos.forEach(c=>{const used=pays.some(p=>p.empresa===c)||bankMeta.some(m=>m.empresa===c);const ch=el('span','cochip');ch.appendChild(el('span',null,c));const x=el('button','cox','×');x.type='button';x.setAttribute('aria-label','Remover '+c);
     if(used){x.disabled=true;x.title='Em uso em contas a pagar ou contas bancárias'}else x.title='Remover '+c;x.onclick=()=>saveCos(cos.filter(k=>k!==c),'Empresa removida');ch.appendChild(x);box.appendChild(ch)});
-  const ab=$('co-accs');ab.textContent='';const accs=bankAccounts();if(!accs.length){ab.appendChild(el('p','help','Nenhuma conta bancária ainda. Elas chegam do Omie na próxima leitura.'));return}
+  const ab=$('co-accs');ab.textContent='';const accs=bankAccountsTodas();if(!accs.length){ab.appendChild(el('p','help','Nenhuma conta bancária ainda. Elas chegam do Omie na próxima leitura.'));return}
   accs.forEach(a=>{const r=el('div','accrow'),info=el('div','accinfo');info.append(el('b',null,a.label||bankLabel(a)),el('span','meta',bankLabel(a)+(a.empresa?'':acctEmp(a)?' · empresa reconhecida pelo nome':' · sem empresa')));
     const lab=el('label','accemp','Empresa');const es=el('select');es.setAttribute('aria-label','Empresa da conta '+(a.label||bankLabel(a)));[['','Não definida']].concat(cos.map(c=>[c,c])).forEach(([v,l])=>{const o=el('option',null,l);o.value=v;es.appendChild(o)});es.value=acctEmp(a)||'';
     es.onchange=()=>write(()=>db.doc('banks/'+a.id).update({empresa:es.value||null}),'Empresa da conta atualizada').then(ok=>{if(ok)logAct('Ligou a conta '+(a.label||bankLabel(a))+' à empresa '+(es.value||'(nenhuma)'))});lab.appendChild(es);
@@ -2985,7 +3000,7 @@ function renderCos(){const box=$('co-list');box.textContent='';const cos=payCos(
     li.onchange=()=>{const t=li.value.trim();let v=null;if(t){v=toNum(t);if(!isFinite(v)||v<0){toast('Informe o limite em reais, por exemplo 50.000,00.');li.value=fmtL(acctLim(a));return}v=Math.round(v*100)/100;if(!v)v=null}
       if((v||0)===acctLim(a)){li.value=fmtL(v);return}
       write(()=>db.doc('banks/'+a.id).update({limite:v}),'Limite do cheque especial atualizado').then(ok=>{if(ok)logAct('Definiu o limite do cheque especial da conta '+(a.label||bankLabel(a))+' em '+(v?money(v):'(sem limite)'))})};
-    ll.appendChild(li);const ctl=el('div','accctl');ctl.append(lab,ll);r.append(info,ctl);ab.appendChild(r)})}
+    ll.appendChild(li);const la=el('label','accemp accativa');const ck=el('input');ck.type='checkbox';ck.checked=a.ativa!==false;ck.setAttribute('aria-label','Mostrar a conta '+(a.label||bankLabel(a))+' no Caixa');ck.onchange=()=>write(()=>db.doc('banks/'+a.id).update({ativa:ck.checked}),ck.checked?'Conta ativada':'Conta desativada: não aparece mais nos saldos').then(ok=>{if(ok)logAct((ck.checked?'Ativou':'Desativou')+' a conta '+(a.label||bankLabel(a))+' no Caixa');else ck.checked=!ck.checked});la.append(ck,el('span',null,'Ativa (mostrar no Caixa)'));if(a.ativa===false)r.classList.add('accoff');const ctl=el('div','accctl');ctl.append(lab,ll,la);r.append(info,ctl);ab.appendChild(r)})}
 $('co-form').onsubmit=e=>{e.preventDefault();const v=$('co-new').value.trim();if(!v){toast('Informe o nome da empresa.');return}const cos=payCos();if(cos.some(c=>nrm(c)===nrm(v))){toast('Essa empresa já está na lista.');return}saveCos(cos.concat(v),'Empresa adicionada').then(ok=>{if(ok)$('co-new').value=''})};
 
 
@@ -3365,8 +3380,11 @@ addEventListener('resize',moveTind);
     let h='<div class="om-emps">';
     for(const k of ks){
       const e=emps[k],d=e.dados||{};
-      const contas=(d.contas||[]).filter(c=>st.todas||TIPOS_BANCO.indexOf(c.tipo)>=0);
-      const tot=d.resumo?d.resumo.saldo:null;
+      // contas desativadas em Configurações › Empresas e contas não aparecem nem entram no total
+      const off=new Set((typeof bankMeta!=='undefined'?bankMeta:[]).filter(m=>m.ativa===false&&m.omieCC!=null).map(m=>String(m.omieCC)));
+      const contas=(d.contas||[]).filter(c=>(st.todas||TIPOS_BANCO.indexOf(c.tipo)>=0)&&!off.has(String(c.id)));
+      const oc=(d.contas||[]).filter(c=>off.has(String(c.id)));
+      const tot=d.resumo?(oc.length?Math.round((d.resumo.saldo-oc.filter(c=>c.noResumo!==false).reduce((a,c)=>a+Number(c.saldo||0),0))*100)/100:d.resumo.saldo):null;
       h+='<div class="om-emp'+(e.row.erros&&!d.resumo?' err':'')+'"><div class="om-eh"><b>'+esc(e.row.nome||k)+'</b>'+(tot!=null?'<span class="'+(tot<0?'neg':'')+'">'+brl(tot)+'</span>':'')+'</div>';
       if(contas.length){h+='<div class="om-accl">'+contas.map(c=>'<div class="om-acc"><span>'+esc(c.nome)+'</span><b class="'+(c.saldo<0?'neg':'')+'">'+brl(c.saldo)+'</b></div>').join('')+'</div>'}
       else if(d.resumo){h+='<div class="om-acc"><span>Nenhuma conta deste tipo.</span></div>'}

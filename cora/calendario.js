@@ -81,11 +81,13 @@ async function telaCalendario(m){
   const conf = marcarConflitos(cal);
   const em7 = new Date(hoje); em7.setDate(em7.getDate() + 7);
   // filtros
-  const pessoas = [...new Set(cal.flatMap(profs))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   await carregarFotos();
-  const listaSup = [...new Set(cal.flatMap(e => suportes(e).map(l => infoSuporte(l).nome)))].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  const base = cal.filter(e => dataBR(e.DataEvento) && (!st.f.curso || e.IDCurso === st.f.curso) && (!st.f.turma || e.IDTurma === st.f.turma || String(e.IDTurmasVinculadas || "").includes(st.f.turma))
-    && (!st.f.tipoev || limpa(e.TipoEvento) === st.f.tipoev) && (!st.f.prof || profs(e).includes(st.f.prof)) && (!st.f.sup || suportes(e).some(l => infoSuporte(l).nome === st.f.sup)) && busca(e, st.q));
+  // filtros em cascata: cada lista mostra só o que existe com os outros filtros escolhidos (ex.: escolheu o curso, aparecem só as turmas, professores e tipos dele)
+  const turmasDe = e => [e.IDTurma].concat(String(e.IDTurmasVinculadas || "").split(/[,;]\s*/)).filter(Boolean);
+  const FAC = {curso: e => [e.IDCurso], turma: turmasDe, tipoev: e => [limpa(e.TipoEvento)], prof: profs, sup: e => suportes(e).map(l => infoSuporte(l).nome)};
+  const op = facetas(cal.filter(e => dataBR(e.DataEvento)), FAC);
+  const pessoas = op.prof, listaSup = op.sup;
+  const base = cal.filter(e => dataBR(e.DataEvento) && facetaOk(e, FAC) && busca(e, st.q));
   const fut = base.filter(e => dataBR(e.DataEvento) >= hoje);
   const pend = e => checklist(e).some(x => !x[1]);
   const k = {hoje: fut.filter(e => dataBR(e.DataEvento).getTime() === hoje.getTime()), semana: fut.filter(e => dataBR(e.DataEvento) <= em7),
@@ -109,8 +111,8 @@ async function telaCalendario(m){
     + meses.map(([kk, d, n]) => { const ano = d.getFullYear(), sep = ano !== anoAnt ? '<span class="cr-ano">' + ano + '</span>' : ''; anoAnt = ano;
       return sep + '<button type="button" data-calmes="' + kk + '" aria-pressed="' + (mesSel === kk && !st.filtro) + '"' + (d.getFullYear() === hoje.getFullYear() && d.getMonth() === hoje.getMonth() ? ' class="atual"' : '') + '>' + (s => s[0].toUpperCase() + s.slice(1))(d.toLocaleDateString("pt-BR", {month: "long"})) + (n ? ' <b>' + n + '</b>' : '') + '</button>'; }).join("") + '</nav>';
   const filtros = '<div class="bar"><input type="search" id="q" placeholder="Buscar evento, disciplina, professor" value="' + esc(st.q) + '">'
-    + selecao("curso", "Curso", unicos(cal, "IDCurso"), st.f.curso) + selecao("turma", "Turma", unicos(cal, "IDTurma"), st.f.turma)
-    + selecao("tipoev", "Tipo", [...new Set(cal.map(e => limpa(e.TipoEvento)).filter(Boolean))], st.f.tipoev) + selecao("prof", "Professor", pessoas, st.f.prof) + selecao("sup", "Suporte", listaSup, st.f.sup) + '</div>'
+    + selecao("curso", "Curso", op.curso, st.f.curso) + selecao("turma", "Turma", op.turma, st.f.turma)
+    + selecao("tipoev", "Tipo", op.tipoev, st.f.tipoev) + selecao("prof", "Professor", pessoas, st.f.prof) + selecao("sup", "Suporte", listaSup, st.f.sup) + '</div>'
     + '<div class="cr-leg">' + Object.entries({"Live": "live", "Aula gravada": "aula gravada", "Avaliação": "avaliação", "Prática": "prática", "Supervisão": "supervisão", "Recuperação": "recuperação", "Desenv. terapêutico": "desenvolvimento terapêutico", "Workshop / internacional": "workshop"}).map(([n, t]) => '<span><i style="background:' + CAL_TIPOS[t][0] + '"></i>' + n + '</span>').join("") + '</div>';
   let corpo = '';
   if(!grupos.length) corpo = '<div class="vazio-grande"><b>Nenhum evento nesse período.</b>Troque o mês na lateral ou limpe os filtros.</div>';

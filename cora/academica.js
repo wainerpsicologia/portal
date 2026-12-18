@@ -48,7 +48,7 @@ async function telaTurmas(m){
   let l = turmas.filter(t => (!sit || (t.SituacaoTurma || "") === sit) && (!st.f.curso || t.IDCurso === st.f.curso) && (!st.f.polo || t.Polo === st.f.polo) && busca(t, st.q));
   l.sort((a, b) => (dataBR(b.DataInicio) || 0) - (dataBR(a.DataInicio) || 0));
   LISTA = l; ABRIR = t => { location.hash = "turma/" + encodeURIComponent(t.IDTurma); scrollTo(0, 0); };
-  m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar turma, curso, professor" value="' + esc(st.q) + '">' + selecao("sit", "Situação", unicos(turmas, "SituacaoTurma"), sit) + selecao("curso", "Curso", unicos(turmas, "IDCurso"), st.f.curso) + selecao("polo", "Polo", unicos(turmas, "Polo"), st.f.polo) + '<span class="hint">' + l.length + ' turmas</span></div>'
+  m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar turma, curso, professor" value="' + esc(st.q) + '">' + selecao("sit", "Situação", unicos(turmas.filter(t => (!st.f.curso || t.IDCurso === st.f.curso) && (!st.f.polo || t.Polo === st.f.polo)), "SituacaoTurma"), sit) + selecao("curso", "Curso", unicos(turmas.filter(t => (!sit || (t.SituacaoTurma || "") === sit) && (!st.f.polo || t.Polo === st.f.polo)), "IDCurso"), st.f.curso) + selecao("polo", "Polo", unicos(turmas.filter(t => (!sit || (t.SituacaoTurma || "") === sit) && (!st.f.curso || t.IDCurso === st.f.curso)), "Polo"), st.f.polo) + '<span class="hint">' + l.length + ' turmas</span></div>'
     + tabelaHtml([["Turma", t => '<b>' + esc(t.NomeExibicao || t.NomeTurma || t.IDTurma) + '</b>'], ["Curso", t => esc(cursoNome(t.IDCurso))], ["Polo", t => esc(t.Polo || "—")], ["Situação", t => pill(t.SituacaoTurma)], ["Início", t => fds(t.DataInicio)], ["Fim", t => fds(t.DataFim)], ["Ativos", t => ativos(r, t.IDTurma), 1]], l);
 }
 async function fichaTurma(id){
@@ -108,7 +108,7 @@ async function telaAgenda(m){
   const tipos = unicos(cal, "TipoEvento"); const corTipo = t => "t" + (tipos.indexOf(t) % 4);
   const primeiro = new Date(ano, mes, 1 - ((new Date(ano, mes, 1).getDay() + 6) % 7));
   LISTA = evs; ABRIR = null;
-  let h = '<div class="bar"><input type="search" id="q" placeholder="Buscar evento, professor, turma" value="' + esc(st.q) + '">' + selecao("curso", "Curso", unicos(cal, "IDCurso"), st.f.curso) + selecao("tipoev", "Tipo", tipos, st.f.tipoev) + '</div>'
+  let h = '<div class="bar"><input type="search" id="q" placeholder="Buscar evento, professor, turma" value="' + esc(st.q) + '">' + selecao("curso", "Curso", unicos(cal.filter(e => !st.f.tipoev || e.TipoEvento === st.f.tipoev), "IDCurso"), st.f.curso) + selecao("tipoev", "Tipo", unicos(cal.filter(e => !st.f.curso || e.IDCurso === st.f.curso), "TipoEvento"), st.f.tipoev) + '</div>'
     + '<div class="cal-h"><button class="btn sm" type="button" data-mes="-1">←</button><h2>' + (s => s[0].toUpperCase() + s.slice(1))(ini.toLocaleDateString("pt-BR", {month: "long", year: "numeric"})) + '</h2><button class="btn sm" type="button" data-mes="1">→</button><button class="chip" type="button" data-mes="0">Hoje</button></div><div class="cal">'
     + ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map(d => '<div class="dow">' + d + '</div>').join("");
   for(let i = 0; i < 42; i++){

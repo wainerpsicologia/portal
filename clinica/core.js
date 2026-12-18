@@ -79,7 +79,7 @@ CL.dinheiro = s => { s = String(s == null ? "" : s).trim(); if(!s) return null; 
 /* paciente: busca no servidor (são milhares) */
 CL.buscarPacientes = async (q, limite) => {
   q = String(q || "").trim(); if(q.length < 2) return [];
-  let r = sb.from("clin_pacientes").select("id,nome,cpf,whatsapp,telefone,status,profissional_ref,cobranca").order("status").order("nome").limit(limite || 25);
+  let r = sb.from("clin_pacientes").select("id,nome,cpf,whatsapp,telefone,status,profissional_ref,cobranca").order("nome").limit(limite || 25);
   const d = q.replace(/\D/g, "");
   r = d.length >= 5 ? r.or("cpf.ilike.%" + d + "%,telefone.ilike.%" + d + "%,whatsapp.ilike.%" + d + "%") : r.ilike("nome", "%" + q.replace(/[%,()]/g, " ") + "%");
   const {data, error} = await r; if(error) throw error; return data || [];

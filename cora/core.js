@@ -78,6 +78,14 @@ function ficha(titulo, sub, campos, extra){
 const tabelaHtml = (cols, linhas, attrs) => '<div class="tblw"><table class="dt"><thead><tr>' + cols.map(c => '<th' + (c[2] ? ' class="n"' : '') + '>' + esc(c[0]) + '</th>').join("") + '</tr></thead><tbody>'
   + (linhas.length ? linhas.map((r, i) => '<tr class="lin' + (attrs && attrs(r) ? " " + attrs(r) : "") + '" data-i="' + i + '">' + cols.map(c => '<td' + (c[2] ? ' class="n"' : '') + '>' + c[1](r) + '</td>').join("") + '</tr>').join("") : '<tr><td colspan="' + cols.length + '" class="hint" style="padding:18px">Nada encontrado.</td></tr>') + '</tbody></table></div>';
 function selecao(id, rot, valores, atual){ const lb = id === "curso" ? cursoNome : id === "turma" ? turmaNome : (v => v); valores = valores.slice().sort((a, b) => String(lb(a)).localeCompare(String(lb(b)), "pt-BR")); return '<select class="sel" data-f="' + id + '"><option value="">' + esc(rot) + ': todos</option>' + valores.map(v => '<option value="' + esc(v) + '"' + (v === atual ? " selected" : "") + '>' + esc(lb(v)) + '</option>').join("") + '</select>'; }
+/* filtros em cascata: defs = {chave do st.f: x => [valores]}; facetaOk confere todos os filtros escolhidos,
+   facetas devolve, para cada filtro, os valores que existem considerando os OUTROS filtros (o escolhido sempre continua na lista) */
+const facetaOk = (x, defs, menos) => Object.entries(defs).every(([k, f]) => k === menos || !st.f[k] || (f(x) || []).includes(st.f[k]));
+function facetas(l, defs){
+  const out = {};
+  Object.keys(defs).forEach(k => { const v = new Set(); l.forEach(x => { if(facetaOk(x, defs, k)) (defs[k](x) || []).forEach(y => { if(y) v.add(y); }); }); if(st.f[k]) v.add(st.f[k]); out[k] = [...v]; });
+  return out;
+}
 const unicos = (l, k) => [...new Set(l.map(x => x[k]).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "pt-BR"));
 const emAndamento = t => /andamento/i.test(t.SituacaoTurma || "");
 const turmaNome = id => { const t = (D.turmas || []).find(x => x.IDTurma === id); return t ? (t.NomeExibicao || t.NomeTurma || id) : id; };
