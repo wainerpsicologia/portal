@@ -45,9 +45,10 @@ comercial: {
       ["check", "A conferência dá o ganho", "Se a pessoa tiver outro negócio aberto do mesmo produto, marque o que sobrar como perdido."]]}
   ],
   faq: [
-    ["Cliquei em Ganho e o negócio reabriu. Por quê?", "A automação desfaz o ganho quando: você não é a proprietária do negócio; o negócio está no VENDAS SITE (lá só Robson Santos e Marketing dão ganho); o valor está zerado sem Cortesia; ou o negócio está no funil antigo. A anotação fixada diz o motivo. Use sempre a coluna GANHO do Funil Novo."],
+    ["Cliquei em Ganho e o negócio reabriu. Por quê?", "A automação desfaz o ganho quando: você não é a proprietária do negócio; o negócio está no VENDAS SITE (lá só Robson Santos e Marketing dão ganho); o valor está zerado sem Cortesia (em qualquer funil); ou o negócio está no funil antigo. A anotação fixada diz o motivo. Use sempre a coluna GANHO do Funil Novo."],
     ["O negócio está na coluna GANHO mas não ganhou.", "A conferência final encontrou algo a corrigir. Veja a anotação mais recente e a etiqueta vermelha. Ao corrigir, ela confere de novo e dá o ganho sozinha."],
     ["Aparece \"Negócio duplicado\". O que faço?", "A pessoa tem outro negócio do mesmo produto aberto ou ganho nos últimos 180 dias. Se for a mesma venda, marque como perdido o que sobrar. Se for compra nova (outra turma ou edição), ajuste o título para diferenciar."],
+    ["Posso dar ganho com valor zero?", "Só se a Forma de pagamento do curso estiver marcada como Cortesia. Em qualquer outro caso, em qualquer funil, o ganho é desfeito na hora e não vira matrícula no CORA. Preencha o valor da venda e dê o ganho de novo."],
     ["Por que meu negócio foi para outro funil sozinho?", "O funil ETAPAS DA VENDA COMERCIAL não é mais usado: negócios criados, reabertos ou movidos para lá vão para FUNIL NOVO › NOVOS LEADS."],
     ["Quais dados são obrigatórios para o ganho?", "Nome completo, CPF válido, e-mail, telefone com DDD, gênero, endereço com CEP e número, título com o produto e valor (zero só com Cortesia). Nascimento e estado civil não são exigidos para EAD, extensão e Wainer Play. Aluno internacional não precisa de CPF nem CEP. Lista completa em Manual completo › Regras automáticas do Pipedrive."],
     ["O lead saiu do meu nome sozinho.", "Novos leads têm 24h para o primeiro contato (só nos dias com posse ligada). Passou disso, o lead vai para a próxima consultora da fila, com anotação no negócio."],
@@ -145,7 +146,9 @@ comercial: {
      "Mova o negócio para o **FUNIL NOVO**, na coluna em que a venda está (ou direto em GANHO, se o pagamento e o contrato já estão ok).",
      "Na coluna GANHO, a conferência confere os dados e dá o ganho sozinha."
     ]},
-    {tip: "Ganho dado com **valor zero** (sem Cortesia) também é desfeito e o negócio volta para a coluna GANHO até o valor ser preenchido."}
+    {h: "Valor zero só com Cortesia"},
+    {p: "**Nenhum negócio pode ser ganho com valor zero**, em nenhum funil (Funil Novo, VENDAS SITE, Eventos...), a não ser que a **Forma de pagamento do curso** esteja marcada como **Cortesia**. Vale também para ganhos dados por automação."},
+    {ul: ["Ganho com valor zero sem Cortesia é **desfeito na hora**: o negócio reabre (no Funil Novo, volta para a coluna GANHO), recebe anotação fixada e uma tarefa para quem deu o ganho (ou para o proprietário, se foi uma automação).", "Se mesmo assim um ganho com valor zero sem Cortesia chegar ao CORA, ele **não vira matrícula**: o negócio recebe a anotação \"Não enviado ao CORA: valor zerado\" e o caso vai para a central de erros.", "Para corrigir: preencha o valor da venda (ou marque Cortesia, se for o caso) e dê o ganho de novo (no Funil Novo, a conferência dá o ganho sozinha)."]}
    ]},
    {id: "duplicados", t: "Negócios duplicados", b: [
     {p: "Duplicado é quando **a mesma pessoa tem dois negócios do mesmo produto**. O produto é comparado pelo título do negócio (maiúsculas, acentos e pontuação não importam)."},
@@ -187,7 +190,7 @@ comercial: {
      ["Etiqueta Aguardando Dados", "Venda do site com dado faltando para o CORA."],
      ["Tarefa \"Corrigir dados para liberar o ganho\"", "O ganho foi bloqueado pela conferência. É concluída sozinha quando o ganho sai."],
      ["Anotação ⛔ GANHO DESFEITO", "O ganho foi dado por quem não podia, no funil errado ou com valor zero. A anotação diz o motivo e o que fazer."],
-     ["Anotação ⛔ NÃO ENVIADO AO CORA", "Ganho duplicado: a pessoa já tem o mesmo produto ganho."],
+     ["Anotação ⛔ NÃO ENVIADO AO CORA", "Ganho duplicado (a pessoa já tem o mesmo produto ganho) ou valor zerado sem Cortesia."],
      ["Anotação ↪️ NEGÓCIO LEVADO PARA O FUNIL NOVO", "O negócio estava no funil antigo e foi movido."]
     ]}}
    ]}

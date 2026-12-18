@@ -11,7 +11,7 @@ Automações externas (Omie, Pipedrive, Moodle, CORA/planilha, BotConversa, Hotm
 Textos da interface em português; rótulos usam os nomes do CORA (curso, turma), nunca códigos.
 
 ## Onde está a documentação completa (não leia inteira)
-`config/docs.js` (463 linhas, ~136 KB) — leia só a seção da tarefa:
+`config/docs.js` (468 linhas, ~138 KB) — leia só a seção da tarefa:
 
 | Seção | Linhas |
 |---|---|
@@ -20,19 +20,19 @@ Textos da interface em português; rótulos usam os nomes do CORA (curso, turma)
 | Login, usuários e permissões | 54–75 |
 | Recursos comuns (todas as páginas) | 76–100 |
 | **Supabase: tabelas** | 101–130 |
-| **Supabase: funções (RPC) e Edge Functions** | 131–167 |
-| Fluxos do n8n | 168–189 |
-| **Automações do Pipedrive (Comercial)** — regras de ganho, conferência, duplicados, funil antigo | 190–224 |
-| Páginas: como cada uma funciona | 225–242 |
-| Como criar um painel novo | 243–254 |
-| Educacional (`cora/`) | 255–274 |
-| Vendas (`vendas/`) | 275–283 |
-| Financeiro (`financeiro/`) | 284–296 |
-| Clínica (`clinica/`) | 297–313 |
-| Identidade visual | 314–324 |
-| Segurança | 325–338 |
-| Pendências conhecidas | 339–351 |
-| Histórico de mudanças | 352–fim |
+| **Supabase: funções (RPC) e Edge Functions** | 131–168 |
+| Fluxos do n8n | 169–190 |
+| **Automações do Pipedrive (Comercial)** — regras de ganho, conferência, duplicados, funil antigo | 191–225 |
+| Páginas: como cada uma funciona | 226–243 |
+| Como criar um painel novo | 244–255 |
+| Educacional (`cora/`) | 256–275 |
+| Vendas (`vendas/`) | 276–284 |
+| Financeiro (`financeiro/`) | 285–297 |
+| Clínica (`clinica/`) | 298–314 |
+| Identidade visual | 315–325 |
+| Segurança | 326–339 |
+| Pendências conhecidas | 340–352 |
+| Histórico de mudanças | 353–fim |
 
 Regras do Pipedrive para o time: `ajuda/conteudo.js` › `comercial.completos` ("Regras automáticas do Pipedrive"). Mudou uma regra de automação do Pipedrive → atualize as duas.
 
