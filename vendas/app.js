@@ -1,5 +1,5 @@
 /* Vendas do mês (Comercial). Dados: Supabase (vendas_v, vendas_metas, vendas_sync). Fonte de cada mês (vendas_fonte_mes): Pipedrive desde dez/2026
-   (vendas_pipedrive, lido pelo n8n a cada 10 min); meses anteriores, planilhas "Vendas <mês> <ano>". A planilha de dezembro fica como backup até 31/12. */
+   (vendas_pipedrive, lido pelo n8n a cada 2 min); meses anteriores, planilhas "Vendas <mês> <ano>". A planilha de dezembro fica como backup até 31/12. */
 (function(){
 "use strict";
 const fontePd = mes => (DADOS && DADOS.vendas.length ? DADOS.vendas.some(v => v.fonte === "pipedrive") : String(mes || "") >= "2026-12");
@@ -545,7 +545,7 @@ function avisoTransf(l){
 function telaPipedrive(){
   const d = PDC || {}, pl = d.planilha || {}, pd = d.pipedrive || {}, vs = d.vendas || [];
   const dif = (a, b) => { const x = (Number(b) || 0) - (Number(a) || 0); return '<small class="' + (Math.abs(x) < 1 ? "ok-t" : "at-t") + '">' + (Math.abs(x) < 1 ? "igual" : (x > 0 ? "+" : "") + R$(x) + " no Pipedrive") + '</small>'; };
-  let h = '<div class="mv"><div class="aviso-g">Desde 18/12/2026 os painéis usam as vendas do Pipedrive (lidas a cada 10 minutos). A planilha de dezembro segue como backup até 31/12: esta tela compara as duas, e se os totais das consultoras ficarem diferentes os Sistemas recebem um aviso às 8h. Consultoras: data do ganho. Site: data de criação do negócio. Ganhos do Acadêmico Wainer são transferências de turma e ficam fora da meta. Cortesias de R$ 0 e negócios de teste não entram nos painéis.</div>';
+  let h = '<div class="mv"><div class="aviso-g">Desde 18/12/2026 os painéis usam as vendas do Pipedrive (lidas a cada 2 minutos). A planilha de dezembro segue como backup até 31/12: esta tela compara as duas, e se os totais das consultoras ficarem diferentes os Sistemas recebem um aviso às 8h. Consultoras: data do ganho. Site: data de criação do negócio. Ganhos do Acadêmico Wainer são transferências de turma e ficam fora da meta. Cortesias de R$ 0 e negócios de teste não entram nos painéis.</div>';
   if(TRANSF.length) h += avisoTransf(TRANSF);
   h += '<div class="pdx">' + [["Consultoras", pl.consultora, pl.n_consultora, pd.consultora, pd.n_consultora], ["Site", pl.site, pl.n_site, pd.site, pd.n_site], ["Total (sem transferências)", pl.valor, pl.linhas, (Number(pd.consultora) || 0) + (Number(pd.site) || 0), (pd.n_consultora || 0) + (pd.n_site || 0)]]
     .map(([n, a, na, b, nb]) => '<div class="mv-card"><h3>' + n + '</h3><div class="pdx-l"><span>Planilha</span><b>' + R$(a) + '</b><small>' + (na || 0) + ' linhas</small></div><div class="pdx-l"><span>Pipedrive</span><b>' + R$(b) + '</b><small>' + (nb || 0) + ' negócios</small></div>' + dif(a, b) + '</div>').join("")
@@ -748,7 +748,7 @@ const PLUGA = [
 ];
 function telaAutomacoes(){
   const s = SYNC.find(x => x.mes === MES);
-  let h = '<h2 class="sec" style="margin-top:0">Como os dados chegam hoje</h2><p class="nota" style="margin-top:0">Desde 18/12/2026 as vendas vêm do Pipedrive (o n8n lê os ganhos a cada 10 minutos); ninguém precisa preencher planilha. Até 31/12 a Pluga continua escrevendo na planilha “Vendas &lt;mês&gt; &lt;ano&gt;” e o n8n copia essa planilha como backup, comparada em Gestão comercial › Pipedrive × planilha. Em 2/1/2027 as automações da Pluga são desligadas. '
+  let h = '<h2 class="sec" style="margin-top:0">Como os dados chegam hoje</h2><p class="nota" style="margin-top:0">Desde 18/12/2026 as vendas vêm do Pipedrive (o n8n lê os ganhos a cada 2 minutos); ninguém precisa preencher planilha. Até 31/12 a Pluga continua escrevendo na planilha “Vendas &lt;mês&gt; &lt;ano&gt;” e o n8n copia essa planilha como backup, comparada em Gestão comercial › Pipedrive × planilha. Em 2/1/2027 as automações da Pluga são desligadas. '
     + (s ? 'Planilha deste mês: <b>' + esc(s.planilha_nome || "") + '</b>, ' + num(s.linhas) + ' vendas, lida em ' + new Date(s.lido_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) + '.' : 'Este mês ainda não foi lido.') + '</p>'
     + '<p class="nota">As abas das consultoras de EAD, Formação em TCC, Wainer Play e Raciocínio Clínico não têm automação: são preenchidas à mão na planilha.</p>'
     + '<h2 class="sec">Automações da Pluga que escrevem na planilha (pasta “Planilha de vendas”)</h2><div class="flux">'
@@ -794,7 +794,7 @@ async function render(recarregar){
   const s = SYNC.find(x => x.mes === MES);
   m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#comercial">Comercial</a><span>›</span><span>' + esc(DIR ? "Vendas do mês" : pg.nome) + '</span></nav>'
     + '<div class="topo"><h1>' + esc(nome) + '</h1><div class="mesbox"><button type="button" data-mes="-1" aria-label="Mês anterior">‹</button><select class="sel" id="sel-mes">' + meses.map(x => '<option value="' + x + '"' + (x === MES ? " selected" : "") + '>' + nomeMes(x) + '</option>').join("") + '</select><button type="button" data-mes="1" aria-label="Próximo mês">›</button></div></div>'
-    + '<div class="sync">' + (fontePd(MES) ? 'Fonte: <b>Pipedrive</b> (ganhos lidos a cada 10 minutos)' + (s && MES <= "2026-12" ? ' · planilha <b>' + esc(s.planilha_nome || "") + '</b> como backup até 31/12' : '') : s ? 'Planilha <b>' + esc(s.planilha_nome || "") + '</b> · atualizada ' + new Date(s.lido_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) + (s.erro ? ' · <span class="mau-t">' + esc(s.erro) + '</span>' : '') : 'A planilha deste mês ainda não foi lida pelo n8n.') + '</div><div id="corpo"><p class="hint">Carregando…</p></div>';
+    + '<div class="sync">' + (fontePd(MES) ? 'Fonte: <b>Pipedrive</b> (ganhos lidos a cada 2 minutos)' + (s && MES <= "2026-12" ? ' · planilha <b>' + esc(s.planilha_nome || "") + '</b> como backup até 31/12' : '') : s ? 'Planilha <b>' + esc(s.planilha_nome || "") + '</b> · atualizada ' + new Date(s.lido_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) + (s.erro ? ' · <span class="mau-t">' + esc(s.erro) + '</span>' : '') : 'A planilha deste mês ainda não foi lida pelo n8n.') + '</div><div id="corpo"><p class="hint">Carregando…</p></div>';
   if(id === "painel"){
     m.querySelector(".mesbox").style.display = "none";
     $("corpo").previousElementSibling.textContent = "Todas as vendas (Pipedrive desde dezembro/2026; planilhas nos meses anteriores), com filtros de período, responsável, categoria e conferência.";
