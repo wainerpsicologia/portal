@@ -102,7 +102,7 @@ dialog.ch-dlg{width:min(760px,96vw)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612181700"></script>
+<script src="../portal.js?v=202612181805"></script>
 <script>
 "use strict";
 /* Chamados: qualquer pessoa do CORA Wainer abre chamados e acompanha os seus; quem tem a permissão
@@ -122,13 +122,15 @@ const ASSUNTOS_DP = ["Férias", "Ponto e banco de horas", "Holerite e pagamento"
 const CTX = (new URLSearchParams(location.search).get("area") === "dp" || location.hash === "#area-dp") ? "dp" : "sistemas";
 const nomeArea = a => (AREAS.find(x => x[0] === (a || "sistemas")) || AREAS[0])[1];
 const gere = c => !!(S.areas && S.areas[(c && c.area) || "sistemas"]);
+/* tipo do chamado (tabela chamado_tipos, por área): quem abre escolhe; quem gere pode trocar */
+const tiposDe = a => S.tipos.filter(t => t.area === (a || "sistemas"));
 const PESO = {Urgente: 0, Alta: 1, "Média": 2, Baixa: 3};
 const IC = {
   chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>',
   clipe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.6-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg>',
   mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
 };
-const S = {areas: {sistemas: false, dp: false}, area: "", prazos: {Urgente: 1, Alta: 3, "Média": 7, Baixa: 20}, eu: null, gestor: false, lista: [], pessoas: [], q: "", prio: "", sistema: "", quem: "", modo: "kanban", velhos: false, arrastando: null};
+const S = {areas: {sistemas: false, dp: false}, area: "", prazos: {Urgente: 1, Alta: 3, "Média": 7, Baixa: 20}, eu: null, gestor: false, lista: [], pessoas: [], q: "", prio: "", sistema: "", tipo: "", tipos: [], quem: "", modo: "kanban", velhos: false, arrastando: null};
 try{ const v = JSON.parse(localStorage.getItem("chamados-filtros") || "{}"); Object.assign(S, {modo: v.modo || "kanban", velhos: !!v.velhos}); }catch(_){}
 const guardar = () => { try{ localStorage.setItem("chamados-filtros", JSON.stringify({modo: S.modo, velhos: S.velhos})); }catch(_){} };
 
@@ -164,6 +166,7 @@ function filtrados(){
     if(S.area && (c.area || "sistemas") !== S.area) return false;
     if(S.prio && c.prioridade !== S.prio) return false;
     if(S.sistema && c.sistema !== S.sistema) return false;
+    if(S.tipo && c.tipo !== S.tipo) return false;
     if(S.quem && c.solicitante.toLowerCase() !== S.quem && String(c.responsavel || "").toLowerCase() !== S.quem) return false;
     if(!S.velhos && ["Concluído","Cancelado"].includes(c.status) && new Date(c.concluido_em || c.atualizado_em).getTime() < lim) return false;
     if(q && !nrm("#" + c.id + " " + c.titulo + " " + c.descricao + " " + pessoa(c.solicitante).nome + " " + (c.resposta || "")).includes(q)) return false;
@@ -182,11 +185,12 @@ function pintar(){
     : S.gestor ? "Pedidos de ajuste e melhoria nos sistemas, de toda a equipe. Arraste os cartões entre as colunas para mudar o status."
     : "Peça ajustes nos sistemas ou fale com o Departamento Pessoal, e acompanhe cada pedido seu por aqui.";
   const troca = S.ctx === "dp" ? '<a class="btn" href="./">Meus chamados</a>' : (S.areas.dp ? '<a class="btn" href="?area=dp">Chamados do DP</a>' : '');
-  let h = '<div class="ch-top"><div><h1>' + titulo + '</h1><p>' + sub + '</p></div>' + troca + (S.gestor ? '<button type="button" class="btn" data-prazos>Prazos por urgência</button>' : '') + '<button type="button" class="btn primary" data-novo>' + IC.mais.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px;margin-right:6px"') + 'Abrir chamado</button></div>';
+  let h = '<div class="ch-top"><div><h1>' + titulo + '</h1><p>' + sub + '</p></div>' + troca + (S.gestor ? (S.ctx !== "dp" ? '<a class="btn" href="../integracoes/#chamados">Relatório</a>' : '') + '<button type="button" class="btn" data-prazos>Prazos por urgência</button>' : '') + '<button type="button" class="btn primary" data-novo>' + IC.mais.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px;margin-right:6px"') + 'Abrir chamado</button></div>';
   h += '<div class="ch-kpis"><span><b>' + abertos.length + '</b>em aberto</span>' + (urg ? '<span style="color:var(--critico-texto)"><b style="color:var(--critico-texto)">' + urg + '</b>urgente' + (urg > 1 ? 's' : '') + '</span>' : '') + (atr ? '<span style="color:var(--critico-texto)"><b style="color:var(--critico-texto)">' + atr + '</b>fora do prazo</span>' : '') + '<span><b>' + semana + '</b>concluído' + (semana === 1 ? '' : 's') + ' nos últimos 7 dias</span></div>';
   h += '<div class="ch-bar"><input type="search" id="f-q" placeholder="Buscar por número, título, texto ou pessoa" value="' + esc(S.q) + '" aria-label="Buscar chamados">'
     + (S.ctx !== "dp" && S.lista.some(c => c.area === "dp") && S.lista.some(c => c.area !== "dp") ? '<select id="f-area" aria-label="Área"><option value="">Sistemas e DP</option>' + AREAS.map(([k, n]) => '<option value="' + k + '"' + (S.area === k ? ' selected' : '') + '>' + n + '</option>').join("") + '</select>' : '')
     + '<select id="f-prio" aria-label="Prioridade"><option value="">Todas as prioridades</option>' + PRIOS.map(([p]) => '<option' + (S.prio === p ? ' selected' : '') + '>' + p + '</option>').join("") + '</select>'
+    + (tiposDe(S.ctx).length ? '<select id="f-tipo" aria-label="Tipo"><option value="">Todos os tipos</option>' + tiposDe(S.ctx).map(t => '<option' + (S.tipo === t.nome ? ' selected' : '') + '>' + esc(t.nome) + '</option>').join("") + '</select>' : '')
     + '<select id="f-sis" aria-label="Sistema"><option value="">' + (S.ctx === "dp" ? "Todos os assuntos" : "Todos os sistemas") + '</option>' + (S.ctx === "dp" ? ASSUNTOS_DP : SISTEMAS).map(s => '<option' + (S.sistema === s ? ' selected' : '') + '>' + esc(s) + '</option>').join("") + '</select>'
     + (S.gestor ? '<select id="f-quem" aria-label="Pessoa"><option value="">Todas as pessoas</option>' + solics.map(e => '<option value="' + esc(e) + '"' + (S.quem === e ? ' selected' : '') + '>' + esc(pessoa(e).nome) + '</option>').join("") + '</select>' : '')
     + '<label><input type="checkbox" id="f-velhos"' + (S.velhos ? ' checked' : '') + '> Mostrar concluídos antigos</label>'
@@ -205,6 +209,7 @@ function pintar(){
   $("f-prio").onchange = e => { S.prio = e.target.value; pintar(); };
   if($("f-area")) $("f-area").onchange = e => { S.area = e.target.value; pintar(); };
   $("f-sis").onchange = e => { S.sistema = e.target.value; pintar(); };
+  if($("f-tipo")) $("f-tipo").onchange = e => { S.tipo = e.target.value; pintar(); };
   if($("f-quem")) $("f-quem").onchange = e => { S.quem = e.target.value; pintar(); };
   $("f-velhos").onchange = e => { S.velhos = e.target.checked; guardar(); pintar(); };
   if(S.gestor && S.modo === "kanban") ligarArrastar();
@@ -213,7 +218,7 @@ function cartao(c, larga){
   const sol = pessoa(c.solicitante), anx = (c.anexos || []).length;
   return '<button type="button" class="cd p-' + esc(c.prioridade) + '" data-id="' + c.id + '"' + (gere(c) && !larga ? ' draggable="true"' : '') + '>'
     + '<span class="t"><small>#' + c.id + '</small>' + esc(c.titulo) + '</span>'
-    + '<span class="m">' + P.avatar(sol, 20) + esc(gere(c) ? sol.nome : "Você") + ' · ' + (c.area === "dp" ? '<b>DP</b> · ' : '') + esc(c.sistema) + (larga ? ' <span class="st ' + esc(c.status) + '">' + esc(c.status) + '</span>' : '')
+    + '<span class="m">' + P.avatar(sol, 20) + esc(gere(c) ? sol.nome : "Você") + ' · ' + (c.area === "dp" ? '<b>DP</b> · ' : '') + esc(c.sistema) + (c.tipo ? ' · ' + esc(c.tipo) : '') + (larga ? ' <span class="st ' + esc(c.status) + '">' + esc(c.status) + '</span>' : '')
     + '<span class="sp"><span class="pr ' + esc(c.prioridade) + '">' + esc(c.prioridade) + '</span>' + prazoTag(c) + (anx ? '<span title="Anexos">' + IC.clipe + anx + '</span>' : '') + (c.conversa_id ? '<span title="Tem conversa">' + IC.chat + '</span>' : '') + '<span title="' + esc(dataHora(c.criado_em)) + '">' + esc(["Concluído","Cancelado"].includes(c.status) ? dataBr(c.concluido_em || c.atualizado_em) : idade(c.criado_em)) + '</span></span></span>'
     + (c.responsavel ? '<span class="m">Com ' + esc(nomeCurto(c.responsavel)) + '</span>' : '')
     + '</button>';
@@ -265,7 +270,7 @@ async function abrirChamado(id){
   }
   if(location.hash !== "#" + c.id) history.replaceState(null, "", "#" + c.id);
   const sol = pessoa(c.solicitante);
-  let h = '<div class="hd"><div><div class="meta"><span>#' + c.id + '</span><span class="st ' + esc(c.status) + '">' + esc(c.status) + '</span><span class="pr ' + esc(c.prioridade) + '">' + esc(c.prioridade) + '</span><span>' + (c.area === "dp" ? 'Departamento Pessoal · ' : '') + esc(c.sistema) + '</span></div><h2>' + esc(c.titulo) + '</h2></div><button type="button" class="x" data-fechar aria-label="Fechar">×</button></div>'
+  let h = '<div class="hd"><div><div class="meta"><span>#' + c.id + '</span><span class="st ' + esc(c.status) + '">' + esc(c.status) + '</span><span class="pr ' + esc(c.prioridade) + '">' + esc(c.prioridade) + '</span><span>' + (c.area === "dp" ? 'Departamento Pessoal · ' : '') + esc(c.sistema) + '</span>' + (c.tipo ? '<span>' + esc(c.tipo) + '</span>' : '') + '</div><h2>' + esc(c.titulo) + '</h2></div><button type="button" class="x" data-fechar aria-label="Fechar">×</button></div>'
     + '<div class="meta">' + P.avatar(sol, 26) + '<span>Aberto por <b style="color:var(--ink)">' + esc(sol.nome) + '</b> em ' + esc(dataHora(c.criado_em)) + '</span>' + (c.responsavel ? '<span>· com ' + esc(pessoa(c.responsavel).nome) + '</span>' : '') + (c.prazo && aberto(c) ? '<span>· prazo ' + dBr(c.prazo) + (c.prazo_manual ? ' (definido à mão)' : '') + '</span> ' + prazoTag(c) : '') + (c.concluido_em ? '<span>· concluído em ' + esc(dataHora(c.concluido_em)) + '</span>' : '') + (c.codigo_cora ? '<span>· veio do CORA (' + esc(c.codigo_cora) + ')</span>' : '') + '</div>'
     + '<div class="txt">' + esc(c.descricao || "") + '</div>'
     + '<div class="anx" id="anx"></div>'
@@ -275,6 +280,7 @@ async function abrirChamado(id){
       + '<label class="f">Status<select id="e-status">' + STATUS.map(([s]) => '<option' + (c.status === s ? ' selected' : '') + '>' + s + '</option>').join("") + '</select></label>'
       + '<label class="f">Prioridade<select id="e-prio">' + PRIOS.map(([p]) => '<option' + (c.prioridade === p ? ' selected' : '') + '>' + p + '</option>').join("") + '</select></label>'
       + '<label class="f">' + (c.area === "dp" ? 'Assunto' : 'Sistema') + '<select id="e-sis">' + [...new Set([...(c.area === "dp" ? ASSUNTOS_DP : SISTEMAS), c.sistema])].map(s => '<option' + (c.sistema === s ? ' selected' : '') + '>' + esc(s) + '</option>').join("") + '</select></label>'
+      + (tiposDe(c.area).length ? '<label class="f">Tipo<select id="e-tipo">' + [...new Set(tiposDe(c.area).map(t => t.nome).concat(c.tipo ? [c.tipo] : []))].map(t => '<option' + (c.tipo === t ? ' selected' : '') + '>' + esc(t) + '</option>').join("") + '</select></label>' : '')
       + '<label class="f">Responsável<select id="e-resp"><option value="">Ninguém ainda</option>' + S.pessoas.map(p => '<option value="' + esc(p.email) + '"' + (String(c.responsavel || "").toLowerCase() === p.email ? ' selected' : '') + '>' + esc(p.nome || p.email) + '</option>').join("") + '</select></label>'
       + '<label class="f">Prazo de conclusão<input type="date" id="e-prazo" value="' + esc(c.prazo || "") + '"><small style="font-weight:600">' + (c.prazo_manual ? 'Definido à mão. <a href="#" data-prazo-auto>Voltar ao prazo da urgência</a>' : 'Pela urgência: ' + prazoTxt(S.prazos[c.prioridade] ?? 7) + ' a partir da abertura.') + '</small></label>'
       + '<div class="f larga tarefa-v">' + (c.responsavel ? 'Este chamado está nas <b>Minhas tarefas</b> de ' + esc(pessoa(c.responsavel).nome) + ', com o mesmo prazo. Quando a tarefa for marcada como feita, o chamado é concluído.' : 'Ao escolher um responsável, o chamado vira uma tarefa na Minha área dele, com o mesmo prazo.') + '</div>'
@@ -338,13 +344,17 @@ function formPrazos(){
 function formNovo(){
   $("novo").innerHTML = '<div class="hd"><h2>Abrir chamado</h2><button type="button" class="x" data-fechar aria-label="Fechar">×</button></div>'
     + '<label class="f">Título<input type="text" id="n-titulo" maxlength="140" placeholder="Ex.: Relatório de acompanhamento não traz a FTE" required></label>'
-    + '<div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)">Para quem é?<div class="prios">' + AREAS.map(([k, n, d]) => '<label><input type="radio" name="n-area" value="' + k + '"' + (k === (S.novoArea || S.ctx || "sistemas") ? ' checked' : '') + '><span><b>' + n + '</b>' + esc(d) + (k === "dp" ? '<small style="display:block;font-weight:600;opacity:.8">Só você, o DP e a Diretoria veem.</small>' : '') + '</span></label>').join("") + '</div></div>'
+    + '<div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)">Para quem é?<div class="prios">' + AREAS.map(([k, n, d]) => '<label><input type="radio" name="n-area" value="' + k + '"' + (k === (S.novoArea || S.ctx || "sistemas") ? ' checked' : '') + '><span><b>' + n + '</b>' + esc(d) + (k === "dp" ? '<small style="display:block;font-weight:600;opacity:.8">Só você, o DP e a Diretoria veem.</small>' : '') + '</span></label>').join("") + '</div><small id="n-para" style="font-weight:600"></small></div>'
+    + '<div class="f" id="n-tipo-f" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)">Que tipo de pedido é?<div class="prios" id="n-tipo"></div></div>'
     + '<label class="f"><span id="n-sis-l">Em qual sistema?</span><select id="n-sis"></select></label>'
     + '<div class="f" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:700;color:var(--muted)">Prioridade<div class="prios">' + PRIOS.map(([p, d]) => '<label><input type="radio" name="n-prio" value="' + p + '"' + (p === "Média" ? ' checked' : '') + '><span><b>' + p + '</b>' + esc(d) + '<small style="display:block;font-weight:600;opacity:.8">Prazo: ' + prazoTxt(S.prazos[p] ?? 7) + ' (até ' + dBr(diasUteis(S.prazos[p] ?? 7)) + ')</small></span></label>').join("") + '</div></div>'
     + '<label class="f">O que você precisa?<textarea id="n-desc" placeholder="Conte o que aconteceu ou o que gostaria que mudasse. Se for um erro, diga onde estava e o que esperava ver." required></textarea></label>'
     + '<label class="f">Imagens ou arquivos (opcional)<input type="file" id="n-arq" multiple></label>'
     + '<div class="acoes"><span class="ch-msg" id="n-msg"></span><span class="dir"><button type="button" class="btn" data-fechar>Cancelar</button><button type="submit" class="btn primary" id="n-ok">Enviar chamado</button></span></div>';
-  const opts = () => { const a = (document.querySelector('input[name=n-area]:checked') || {}).value || "sistemas"; $("n-sis-l").textContent = a === "dp" ? "Assunto" : "Em qual sistema?"; $("n-sis").innerHTML = (a === "dp" ? ASSUNTOS_DP : SISTEMAS).map(s => '<option>' + esc(s) + '</option>').join(""); };
+  const opts = () => { const a = (document.querySelector('input[name=n-area]:checked') || {}).value || "sistemas"; $("n-sis-l").textContent = a === "dp" ? "Assunto" : "Em qual sistema?"; $("n-sis").innerHTML = (a === "dp" ? ASSUNTOS_DP : SISTEMAS).map(s => '<option>' + esc(s) + '</option>').join("");
+    $("n-para").textContent = a === "sistemas" && S.resp && S.resp.email ? "Vai para " + (S.resp.nome || pessoa(S.resp.email).nome) + ", responsável pelos sistemas, e entra nas tarefas dele(a)." : "";
+    const T = tiposDe(a); $("n-tipo-f").style.display = T.length ? "flex" : "none";
+    $("n-tipo").innerHTML = T.map(t => '<label><input type="radio" name="n-tipo" value="' + esc(t.nome) + '"><span><b>' + esc(t.nome) + '</b>' + esc(t.descricao || "") + '</span></label>').join(""); };
   document.querySelectorAll('input[name=n-area]').forEach(r => r.onchange = opts); opts();
   $("dlg-novo").showModal(); setTimeout(() => $("n-titulo").focus(), 50);
 }
@@ -353,9 +363,11 @@ $("novo").addEventListener("submit", async e => {
   if(!$("n-titulo")){ if($("pz-ok")) $("pz-ok").click(); return; }
   const titulo = $("n-titulo").value.trim(), desc = $("n-desc").value.trim();
   if(!titulo || !desc){ $("n-msg").textContent = "Preencha o título e o que você precisa."; return; }
+  const tipo = (document.querySelector('input[name=n-tipo]:checked') || {}).value || null;
+  if(!tipo && document.querySelector('input[name=n-tipo]')){ $("n-msg").textContent = "Escolha que tipo de pedido é."; return; }
   const b = $("n-ok"); b.disabled = true; b.textContent = "Enviando…"; $("n-msg").textContent = "";
   try{
-    const {data: id, error} = await sb.rpc("chamado_abrir", {p_titulo: titulo, p_descricao: desc, p_sistema: $("n-sis").value, p_prioridade: (document.querySelector('input[name=n-prio]:checked') || {}).value || "Média", p_area: (document.querySelector('input[name=n-area]:checked') || {}).value || "sistemas"});
+    const {data: id, error} = await sb.rpc("chamado_abrir", {p_titulo: titulo, p_descricao: desc, p_sistema: $("n-sis").value, p_prioridade: (document.querySelector('input[name=n-prio]:checked') || {}).value || "Média", p_area: (document.querySelector('input[name=n-area]:checked') || {}).value || "sistemas", p_tipo: tipo});
     if(error) throw error;
     const files = [...($("n-arq").files || [])];
     if(files.length){ try{ await enviarAnexos(id, files); }catch(er){ alert("O chamado #" + id + " foi aberto, mas: " + er.message); } }
@@ -377,6 +389,7 @@ document.addEventListener("click", async e => {
   if(e.target.closest("[data-salvar]")){
     const b = e.target.closest("[data-salvar]"); b.disabled = true; b.textContent = "Salvando…";
     const campos = {status: $("e-status").value, prioridade: $("e-prio").value, sistema: $("e-sis").value, responsavel: $("e-resp").value, resposta: $("e-resposta").value};
+    if($("e-tipo")) campos.tipo = $("e-tipo").value;
     const c = S.lista.find(x => x.id === id);
     const pz = $("e-prazo").value;
     if($("e-prazo").dataset.auto) campos.prazo = "";
@@ -411,7 +424,9 @@ window.addEventListener("hashchange", () => { const m = location.hash.match(/^#(
     S.gestor = !!S.areas[S.ctx];
     if(S.ctx === "dp") P.shell({base: "../", eu, setor: "dp", pagina: "dp.chamados"}); else P.shell({base: "../", eu, pagina: "chamados"});
     if(S.ctx === "dp") document.title = "Chamados do DP · CORA Wainer";
-    const pz = await sb.from("chamado_prazos").select("prioridade,dias_uteis").eq("area", S.ctx);
+    const [pz, tp] = await Promise.all([sb.from("chamado_prazos").select("prioridade,dias_uteis").eq("area", S.ctx), sb.from("chamado_tipos").select("area,nome,descricao,ordem").eq("ativo", true).order("ordem")]);
+    S.tipos = tp.data || [];
+    try{ const r = await sb.rpc("portal_resp_sistemas_ver"); S.resp = r.data || null; }catch(_){ S.resp = null; }
     (pz.data || []).forEach(x => S.prazos[x.prioridade] = x.dias_uteis);
     S.pessoas = (pes.data || []).map(p => Object.assign(p, {email: (p.email || "").toLowerCase()})).sort((a, b) => String(a.nome || a.email).localeCompare(String(b.nome || b.email)));
     await carregar(); pintar();

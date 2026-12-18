@@ -172,9 +172,9 @@ label.chk input{width:18px;height:18px;margin:0;flex:none}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612181700"></script>
+<script src="../portal.js?v=202612181805"></script>
 <script src="emails.js?v=202612171205"></script>
-<script src="docs.js?v=202612181530"></script>
+<script src="docs.js?v=202612181805"></script>
 <script>
 (function(){
 "use strict";
@@ -336,7 +336,8 @@ function render(){
             + '<div class="acts"><select data-sup-sel="' + esc(id) + '"><option value="">+ Definir supervisor</option>' + ativos.filter(u => !sups.some(x => x.email === u.email.toLowerCase())).map(u => '<option value="' + esc(u.email.toLowerCase()) + '">' + esc(u.nome || u.email) + (u.setor ? ' · ' + esc(P.nomeSetor(u.setor)) : '') + '</option>').join("") + '</select></div></div>'; }).join("") + '</div>'
         + '<h2 style="margin:22px 0 6px;font-size:16px">Responsável pelos sistemas</h2>'
         + '<p class="hint" style="margin:0 0 10px;max-width:760px">Só essa pessoa alterna, com um clique no menu lateral, entre o próprio perfil e a conta <b>' + esc(nomeU(st.resp.conta_sistemas || "sistemas@wainerpsicologia.com.br")) + '</b> (' + esc(st.resp.conta_sistemas || "sistemas@wainerpsicologia.com.br") + '), sem digitar senha. Ninguém mais vê a troca. Toda troca fica registrada.</p>'
-        + '<div class="ulist"><div class="urow sup-row"><div class="uid"><b>' + esc(st.resp.email ? nomeU(st.resp.email) : "Ninguém definido") + '</b><div class="em">' + esc(st.resp.email || "a troca de perfil fica desligada") + (st.resp.definido_em ? ' · desde ' + esc(fmtData(st.resp.definido_em)) : '') + '</div></div>'
+        + '<p class="hint" style="margin:0 0 10px;max-width:760px">Essa pessoa também <b>recebe os chamados de Sistemas</b>: todo chamado novo vai sozinho para ela, entra nas Minhas tarefas dela e ela recebe o aviso. Ao trocar o responsável, os chamados de Sistemas em aberto que estavam com a pessoa anterior (ou sem ninguém) passam para a nova.</p>'
+        + '<div class="ulist"><div class="urow sup-row"><div class="uid"><b>' + esc(st.resp.email ? nomeU(st.resp.email) : "Ninguém definido") + '</b><div class="em">' + esc(st.resp.email ? st.resp.email + " · recebe os chamados de Sistemas" : "a troca de perfil fica desligada e os chamados novos de Sistemas ficam sem responsável") + (st.resp.definido_em ? ' · desde ' + esc(fmtData(st.resp.definido_em)) : '') + '</div></div>'
         + '<div class="acts"><select id="resp-sis"><option value="">' + (st.resp.email ? 'Trocar o responsável…' : '+ Definir responsável') + '</option>' + ativos.filter(u => u.email.toLowerCase() !== String(st.resp.email || "").toLowerCase() && u.email.toLowerCase() !== String(st.resp.conta_sistemas || "").toLowerCase()).map(u => '<option value="' + esc(u.email.toLowerCase()) + '">' + esc(u.nome || u.email) + '</option>').join("") + (st.resp.email ? '<option value="-">Tirar o responsável (desliga a troca)</option>' : '') + '</select></div></div></div>'
         + (st.trocaLog.length ? '<details style="margin-top:8px"><summary class="em" style="cursor:pointer">Últimas trocas de perfil</summary><table class="tbl"><thead><tr><th>Quando</th><th>De</th><th>Para</th><th>Resultado</th></tr></thead><tbody>' + st.trocaLog.map(x => '<tr><td class="em">' + esc(fmtData(x.em)) + '</td><td>' + esc(nomeU(x.de)) + '</td><td>' + esc(nomeU(x.para)) + '</td><td>' + (x.ok ? 'Trocou' : 'Recusada' + (x.detalhe ? ' · ' + esc(x.detalhe) : '')) + '</td></tr>').join("") + '</tbody></table></details>' : '')
         + '<h2 style="margin:22px 0 6px;font-size:16px">Histórico de mudanças</h2>'
@@ -386,7 +387,7 @@ function render(){
   });
   const rs = $("resp-sis"); if(rs) rs.onchange = async () => {
     const v = rs.value; if(!v) return;
-    if(!confirm(v === "-" ? "Tirar o responsável pelos sistemas? A troca de perfil fica desligada para todo mundo." : "Definir " + v + " como responsável pelos sistemas? Só essa pessoa poderá alternar com a conta dos Sistemas.")){ rs.value = ""; return; }
+    if(!confirm(v === "-" ? "Tirar o responsável pelos sistemas? A troca de perfil fica desligada para todo mundo e os chamados novos de Sistemas ficam sem responsável." : "Definir " + v + " como responsável pelos sistemas?\n\n• Só essa pessoa poderá alternar com a conta dos Sistemas.\n• Os chamados novos de Sistemas vão para ela.\n• Os chamados de Sistemas em aberto que estavam com o responsável anterior (ou sem ninguém) passam para ela.")){ rs.value = ""; return; }
     rs.disabled = true;
     const {error} = await sb.rpc("portal_resp_sistemas_definir", {p_email: v === "-" ? null : v});
     if(error){ rs.disabled = false; rs.value = ""; toast("Não salvou: " + error.message); return; }

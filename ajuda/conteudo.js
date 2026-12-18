@@ -493,7 +493,8 @@ integracoes: {
   paginas: {
     "integracoes.mapa": ["Sistemas e fluxos do n8n (ativos, em preparação, desligados)", "Erros e pendências das automações"],
     "integracoes.mapeamento": ["Como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails", "Situação de cada linha: vai travar, com ressalvas, pronta, parece antiga ou inativa", "Vendas paradas agora por falta de cadastro, com o negócio e a linha", "O que cada automação precisa (venda, matrícula, prazo, Moodle, e-mail, contrato, Omie, bot, Sophia)", "Histórico de cada linha: o que mudou, quando e quem", "Criar, editar e desativar linhas (com Editar o mapeamento, depois que a planilha deixar de ser a fonte)"],
-    "integracoes.projetos": ["Carteira de projetos: andamento e fases", "Tarefas, prazos, atrasos e carga da equipe"]
+    "integracoes.projetos": ["Carteira de projetos: andamento e fases", "Tarefas, prazos, atrasos e carga da equipe"],
+    "integracoes.relatorio_chamados": ["Chamados de Sistemas abertos e concluídos no período, em aberto e fora do prazo hoje", "Percentual concluído no prazo e tempo médio até concluir (dias úteis)", "Quebra por tipo, sistema, setor de quem abriu, responsável e prioridade", "Lista dos chamados com planilha (CSV)"]
   },
   guias: [
     {t: "Investigar um erro de automação", ic: "alert", passos: [
@@ -518,7 +519,9 @@ integracoes: {
     ["Uma venda não virou matrícula. Onde vejo o motivo?", "Integrações › Mapeamento do CORA: no topo aparecem as vendas paradas por falta de cadastro. Abra a linha: o checklist diz o que falta e onde corrigir (às vezes é no curso do CORA, como o Tempo de acesso)."],
     ["Uma automação não vale para este produto (ex.: workshop sem contrato). Como tiro o aviso?", "Abra a linha e, no checklist, desligue a chave Aplica-se daquela automação e escreva o motivo. Ela sai da conferência e o motivo fica registrado. Para voltar, ligue a chave de novo. Isso só muda a conferência: a automação em si continua rodando."],
     ["O que é uma linha que \"parece antiga\"?", "O curso ou as turmas dela estão encerrados no CORA. Se o produto não é mais vendido, desative a linha (Ativo = Não)."],
-    ["Dá para apagar uma linha do mapeamento?", "Não: desative. A linha some das automações, mas o histórico fica."]
+    ["Dá para apagar uma linha do mapeamento?", "Não: desative. A linha some das automações, mas o histórico fica."],
+    ["Quem vê o Relatório dos chamados?", "Quem tem a permissão Relatório dos chamados ou quem gere os chamados (na tela de Chamados há o botão Relatório). Ele mostra só os chamados de Sistemas; os do DP ficam fora."],
+    ["Para quem vai um chamado novo de Sistemas?", "Para o responsável pelos sistemas, definido em Configurações gerais › Supervisores. O chamado entra nas Minhas tarefas dele. Ao trocar o responsável, os chamados em aberto passam para o novo."]
   ],
   manuais: []
 },

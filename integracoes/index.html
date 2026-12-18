@@ -193,9 +193,10 @@ dialog.mp-ed{width:min(860px,96vw)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612181700"></script>
+<script src="../portal.js?v=202612181805"></script>
 <script src="dados.js?v=202612181015"></script>
 <script src="projetos.js?v=202612181600"></script>
+<script src="chamados-rel.js?v=202612181400"></script>
 <script>
 (function(){
 "use strict";
@@ -641,10 +642,12 @@ async function alternarAtivo(id){
 
 /* ---------- abas ---------- */
 let EU = null;
-const ABAS = [["mapa", "integracoes.mapa", "integracoes", "Mapa de integrações"], ["mapeamento", "integracoes.mapeamento", "grid", "Mapeamento do CORA"], ["projetos", "integracoes.projetos", "chart", "Projetos"]];
-function abaAtual(){ const pode = k => EU && P.tem(EU.permissoes, ABAS.find(x => x[0] === k)[1]); const h = location.hash.slice(1); const a = ABAS.some(x => x[0] === h) ? h : "mapa"; if(pode(a)) return a; const o = ABAS.find(x => pode(x[0])); return o ? o[0] : null; }
+const ABAS = [["mapa", "integracoes.mapa", "integracoes", "Mapa de integrações"], ["mapeamento", "integracoes.mapeamento", "grid", "Mapeamento do CORA"], ["projetos", "integracoes.projetos", "chart", "Projetos"], ["chamados", "integracoes.relatorio_chamados", "activity", "Relatório dos chamados"]];
+/* o relatório dos chamados também abre para quem gere os chamados (integracoes.chamados), como no banco (chamados_relatorio) */
+const podePerm = k => !!EU && (P.tem(EU.permissoes, k) || (k === "integracoes.relatorio_chamados" && P.tem(EU.permissoes, "integracoes.chamados")));
+function abaAtual(){ const pode = k => podePerm(ABAS.find(x => x[0] === k)[1]); const h = location.hash.slice(1); const a = ABAS.some(x => x[0] === h) ? h : "mapa"; if(pode(a)) return a; const o = ABAS.find(x => pode(x[0])); return o ? o[0] : null; }
 function abas(){
-  const pode = k => EU && P.tem(EU.permissoes, k), at = abaAtual();
+  const pode = k => podePerm(k), at = abaAtual();
   return '<nav class="crumbs"><a href="../">Início</a><span>›</span><span>Integrações</span></nav><div class="abas">'
     + ABAS.filter(x => pode(x[1])).map(x => '<a href="#' + x[0] + '"' + (at === x[0] ? ' aria-current="page"' : '') + '>' + P.icon(x[2]) + x[3] + '</a>').join("") + '</div>';
 }
@@ -652,7 +655,8 @@ function render(){
   const a = abaAtual();
   const o = {setor: "integracoes", pagina: ABAS.find(x => x[0] === a)[1]};
   if(!document.body.classList.contains("com-shell")) P.shell(Object.assign({base: "../", eu: EU}, o)); else P.shellAtualizar(o);
-  document.title = ({mapeamento: "Mapeamento das integrações", projetos: "Projetos", mapa: "Mapa de integrações"})[a] + " · CORA Wainer";
+  document.title = ({mapeamento: "Mapeamento das integrações", projetos: "Projetos", mapa: "Mapa de integrações", chamados: "Relatório dos chamados"})[a] + " · CORA Wainer";
+  if(a === "chamados"){ if(!window.ChamadosRel){ $("main").innerHTML = abas() + '<p>Não foi possível carregar o relatório. Recarregue a página.</p>'; return; } window.ChamadosRel.render($("main"), abas()); return; }
   if(a === "projetos"){ if(!window.ProjetosAba){ $("main").innerHTML = abas() + '<p>Não foi possível carregar a aba Projetos. Recarregue a página.</p>'; return; } window.ProjetosAba.render($("main"), abas(), EU); return; }
   if(a === "mapeamento"){ if(mp.linhas === null && !mp.erro && !mp.carregando){ mp.carregando = true; lerMapeamento().finally(() => mp.carregando = false); } renderMapeamento(); }
   else { renderMapa(); if(st.occ === null && !st.lendo){ st.lendo = true; lerOcorrencias().finally(() => st.lendo = false); } }
@@ -660,6 +664,7 @@ function render(){
 window.addEventListener("hashchange", render);
 
 document.addEventListener("click", e => {
+  if(abaAtual() === "chamados" && window.ChamadosRel && window.ChamadosRel.clique(e, render)) return;
   if(abaAtual() === "projetos" && window.ProjetosAba && !e.target.closest("[data-fechar]") && window.ProjetosAba.clique(e, render)) return;
   const lin = e.target.closest("tr.lin"); if(lin){ detalheLinha(lin.dataset.id); return; }
   if(e.target.closest("[data-fechar]")){ $("dlg-mp").close(); return; }

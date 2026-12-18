@@ -251,6 +251,8 @@ const SETORES = [
     {id:"integracoes.projetos", nome:"Projetos", href:"integracoes/#projetos", icon:"chart",
      desc:"Carteira de projetos da Wainer: andamento, fases, tarefas, prazos, atrasos e carga da equipe."},
     {id:"integracoes.projetos_editar", de:"integracoes.projetos", nome:"Editar projetos", oculta:true, desc:"Criar e alterar projetos, fases, tarefas e pessoas, e marcar tarefas como concluídas."},
+    {id:"integracoes.relatorio_chamados", nome:"Relatório dos chamados", href:"integracoes/#chamados", icon:"activity",
+     desc:"Desempenho dos chamados de Sistemas: quantos chegam e são concluídos, dentro do prazo ou não, por tipo, sistema, setor e responsável."},
     {id:"integracoes.chamados", nome:"Gerir chamados", oculta:true, desc:"Ver os chamados de todo mundo no kanban, mudar status, prioridade e responsável, e responder."},
     {id:"integracoes.mural", nome:"Publicar avisos do setor no mural", oculta:true, desc:"Supervisor do setor: publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início, só para quem é do setor."},
     {id:"integracoes.manual", ajuda:true, nome:"Manual e dúvidas", href:"ajuda/#integracoes", icon:"book",
