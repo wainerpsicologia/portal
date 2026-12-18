@@ -529,45 +529,45 @@ integracoes: {
 /* ============================== ADMINISTRATIVO ============================== */
 administrativo: {
   cor: "var(--atencao)",
-  intro: "Manutenção predial, obras e projetos num lugar só. O caminho é sempre o mesmo: o que precisa ser feito entra em Orçamentos (com as cotações dos prestadores, que formam a projeção do ano); quando é feito, vira um Serviço realizado; a nota fiscal é lançada em Notas e materiais e cada item é dividido entre os setores; tudo isso monta os Resultados e a apresentação mensal. O que é maior que a rotina (uma reforma, a obra do telhado) vira uma Obra, com orçamento aprovado, etapas, pagamentos e andamento.",
+  intro: "Projetos e manutenção predial num lugar só. Tudo o que a Wainer precisa fazer é um PROJETO, com uma página própria: a ideia e o planejamento, as etapas (o que precisa ser feito) com os orçamentos de cada prestador, o que já foi realizado, os pagamentos e o andamento. Quando uma etapa é feita, vira um Serviço realizado; a nota fiscal é lançada em Notas e materiais e cada item é dividido entre os setores; tudo isso monta os Resultados, a Projeção do ano e a apresentação mensal.",
   comecar: [
-    ["coins", "Cadastre o que precisa ser feito", "Em Orçamentos › Novo item: local, manutenção, prioridade e as cotações (mão de obra + material) de cada prestador. Escolha o mês previsto para entrar na projeção."],
-    ["check", "Registre o que foi feito", "Quando o serviço acontecer, clique em Executado no orçamento (ou Registrar manutenção em Serviços realizados). O orçamento passa para Concluído."],
+    ["stairs", "Crie o projeto", "Projetos › Novo projeto: nome, local, responsável, prazo, a ideia (o que e por quê) e como será feito."],
+    ["coins", "Inclua as etapas e os orçamentos", "Na página do projeto, + Nova etapa: o que precisa ser feito e as cotações (mão de obra + material) de cada prestador. Escolha o mês previsto para entrar na projeção."],
+    ["check", "Aprove e execute", "Peça a aprovação; quando a etapa for feita, clique em Executado: o serviço abre preenchido e entra no realizado do projeto."],
     ["note", "Lance a nota e divida", "Em Notas e materiais, lance a nota item a item e diga para onde vai cada item: um ou vários serviços, ou direto um setor e uma área."],
     ["chart", "Apresente", "Em Resultados, escolha o período e baixe os slides (PowerPoint) e as planilhas."]
   ],
   paginas: {
-    "administrativo.painel": ["Custo total, obras e rotina do período", "Comparativo por mês e o que marcou cada mês (dá para escrever o seu texto)", "Por setor, categoria, local, prestador e tipo", "Material x mão de obra, notas, próximas manutenções e projetado x executado", "Slides em PowerPoint no modelo da apresentação e planilhas CSV"],
-    "administrativo.projecao": ["Realizado e previsto mês a mês, por trimestre e acumulado", "Teto de gastos do ano (definido por quem aprova)", "Pagamentos programados das obras", "Orçamentos sem mês: escolha a previsão ali mesmo"],
-    "administrativo.obras": ["Obras em aberto, orçamento, gasto e prazo", "Etapas com responsável e prazo (vão para Minhas tarefas)", "Linha do tempo do andamento", "Cronograma de pagamentos (entrada + parcelas)", "Gastos e orçamentos ligados"],
-    "administrativo.orcamentos": ["Itens por local com prioridade, urgência, status e previsão", "Várias cotações por item: vale a escolhida ou a menor", "Item incluído no orçamento de outro (como as células mescladas da planilha)", "Executado: vira serviço realizado"],
-    "administrativo.servicos": ["Serviços por mês com totais de rotina e de obra", "Setor, tipo, categoria, prestador, material, mão de obra e nota fiscal", "Orçamentos atendidos e valor projetado", "Data da próxima manutenção"],
+    "administrativo.painel": ["Custo total, obras fora da rotina e rotina do período", "Comparativo por mês e o que marcou cada mês (dá para escrever o seu texto)", "Por setor, categoria, local, prestador e tipo", "Material x mão de obra, notas, próximas manutenções e projetado x executado", "Slides em PowerPoint no modelo da apresentação e planilhas CSV"],
+    "administrativo.projecao": ["Realizado e previsto mês a mês, por trimestre e acumulado", "Previsto aprovado x em planejamento", "Teto de gastos do ano (definido por quem aprova)", "Pagamentos programados dos projetos", "Etapas sem mês: escolha a previsão ali mesmo"],
+    "administrativo.obras": ["Cartões com andamento, orçado, realizado, prazo e próxima etapa", "Página do projeto: ideia e planejamento, etapas com orçamentos, orçamentos recebidos lado a lado, o que foi realizado, pagamentos e andamento", "Todas as etapas, como a planilha de orçamentos, com filtros", "Aprovar projeto (aprova junto as etapas orçadas)"],
+    "administrativo.servicos": ["Serviços por mês com totais de rotina e de obras fora da rotina", "Setor, tipo, categoria, prestador, material, mão de obra e nota fiscal", "Projeto e etapas atendidas (valor projetado)", "Data da próxima manutenção"],
     "administrativo.notas": ["Notas e recibos item a item", "Rateio de cada item entre serviços, setores e áreas", "Importação do XML da NF-e", "Busca de produto com último, menor e maior preço"]
   },
   guias: [
+    {t: "Do projeto ao serviço executado", ic: "stairs", passos: [
+      ["stairs", "Abra o projeto", "Projetos › clique no cartão. Em Ideia e planejamento, escreva o que é, por que fazer e como será feito; inclua links de fotos e propostas."],
+      ["coins", "Etapas e cotações", "+ Nova etapa para cada coisa a fazer. Em Editar da etapa, + Adicionar orçamento / prestador para cada cotação; marque Escolher na que foi fechada."],
+      ["user", "Responsável e prazo", "Com responsável e prazo, a etapa aparece em Minhas tarefas da pessoa, que pode marcar como feita."],
+      ["bell", "Aprovação", "Pedir aprovação avisa quem aprova. Aprovar projeto aprova também as etapas que estavam Orçado."],
+      ["check", "Executado", "Quando a etapa for feita, clique em Executado: o serviço abre com o prestador e os valores, e o valor orçado vira o projetado para comparar com o executado."]]},
     {t: "Ratear uma tinta usada em 4 salas", ic: "note", passos: [
       ["note", "Lance a nota", "Notas e materiais › Lançar nota ou recibo. Se tiver o XML da NF-e, use Escolher XML: os itens vêm prontos."],
-      ["check", "Destino por serviço", "No item da tinta, clique + Serviço realizado quatro vezes e escolha o serviço de cada sala (a pintura da Sala 04, da Sala 08…)."],
-      ["grid", "Divida", "Clique em Dividir igualmente (25% cada) ou digite o percentual de cada sala. O custo entra em cada serviço com o setor dele: Clínica, Administrativo, Marketing."],
+      ["check", "Destino por serviço", "No item da tinta, clique + Serviço realizado quatro vezes e escolha o serviço de cada sala."],
+      ["grid", "Divida", "Dividir igualmente (25% cada) ou digite o percentual de cada sala. O custo entra em cada serviço com o setor dele: Clínica, Administrativo, Marketing."],
       ["coins", "Sem serviço registrado?", "Use + Setor / área e escolha o setor e a sala. O valor entra direto no setor."],
       ["alert", "Evite contar duas vezes", "Se o valor do material já está digitado no serviço, deixe lá só o que não está na nota."]]},
-    {t: "Do orçamento ao serviço executado", ic: "coins", passos: [
-      ["coins", "Cote", "No item, + Adicionar orçamento / prestador para cada cotação. Marque Escolher na que foi fechada."],
-      ["bell", "Peça a aprovação", "Mude o status para Orçado: quem aprova recebe o aviso e marca como Aprovado."],
-      ["check", "Executado", "Quando acontecer, clique em Executado: o serviço abre preenchido com o prestador e os valores, e o valor orçado vira o projetado para comparar com o executado."]]},
-    {t: "Acompanhar uma obra", ic: "stairs", passos: [
-      ["stairs", "Crie a obra", "Obras e projetos › Nova obra ou projeto: nome, local, responsável, prazo e orçamento aprovado."],
-      ["coins", "Ligue os orçamentos", "Na obra, + Ligar orçamento traz os itens cotados que fazem parte dela."],
-      ["cal", "Etapas e pagamentos", "Inclua as etapas com responsável e prazo (vão para Minhas tarefas) e o cronograma: entrada e parcelas (use o campo de repetição para 5x)."],
-      ["edit", "Registre o andamento", "Em Andamento, escreva o que aconteceu e ajuste o percentual. O responsável recebe o aviso."],
-      ["check", "Gastos", "Cada serviço registrado com a obra escolhida entra como gasto e aparece separado da rotina nos Resultados."]]}
+    {t: "Obra ou investimento grande", ic: "alert", passos: [
+      ["edit", "Marque fora da rotina", "Em Editar projeto, marque Obra ou investimento fora da rotina: os gastos ficam separados da manutenção de rotina nos Resultados (como a obra do telhado)."],
+      ["wallet", "Cronograma de pagamentos", "Inclua a entrada e as parcelas (o último campo repete por vários meses). Com cronograma, a projeção do ano usa as parcelas."]]}
   ],
   faq: [
-    ["O que entra na projeção do ano?", "O que já foi gasto, as parcelas em aberto das obras aprovadas ou em andamento (sem parcelas, o saldo da obra espalhado até o fim previsto), os orçamentos pendentes com mês de previsão e a rotina estimada (média dos últimos 12 meses, ou o valor definido em Teto do ano)."],
-    ["Por que um orçamento não aparece na projeção?", "Ele está sem mês de previsão, sem valor, é um item incluído em outro, ou faz parte de uma obra (aí entra pela obra)."],
-    ["Quem aprova?", "Quem tem a permissão Aprovar orçamentos e obras (grupo Administrativo · supervisão). Essas pessoas recebem um aviso quando um orçamento fica Orçado ou uma obra fica Aguardando aprovação."],
+    ["O que entra na projeção do ano?", "O que já foi gasto; as parcelas em aberto dos projetos; as etapas pendentes com mês de previsão (aprovadas contam como “previsto aprovado”, as outras como “em planejamento”); as etapas sem mês de projetos aprovados com prazo, espalhadas até o fim previsto; e a rotina estimada (média dos últimos 12 meses, ou o valor definido em Teto do ano)."],
+    ["Por que uma etapa não aparece na projeção?", "Ela está sem mês de previsão, sem valor, incluída em outra etapa, ou o projeto tem cronograma de pagamentos (aí valem as parcelas)."],
+    ["Onde foram parar os orçamentos da planilha?", "Cada local virou um projeto com os itens dele como etapas. Renomeie o projeto (ex.: Recepção → Reforma da recepção), mude etapas de projeto no Editar da etapa ou veja tudo em Projetos › Todas as etapas."],
+    ["Quem aprova?", "Quem tem a permissão Aprovar projetos e etapas (grupo Administrativo · supervisão). Recebe um aviso quando um projeto fica Aguardando aprovação ou uma etapa fica Orçado."],
     ["Um serviço atende dois setores. Como fica o custo?", "É dividido igualmente entre os setores marcados. Para dividir de outro jeito, registre um serviço por setor ou use o rateio da nota."],
-    ["A Diretoria vê o quê?", "Em Diretoria › Manutenção e obras: Resultados, Projeção do ano e Obras e projetos, só para leitura."]
+    ["A Diretoria vê o quê?", "Em Diretoria › Projetos e manutenção: Resultados, Projeção do ano e os Projetos, só para leitura."]
   ],
   manuais: []
 },

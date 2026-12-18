@@ -1,8 +1,9 @@
 /* Administrativo › Manutenção predial, obras e projetos: base comum (dados, permissões, cálculos, formatos, rotas).
    Dados no Supabase (tabelas adm_*). Veio do app "Manutenção predial e equipamentos" (planilhas de 2026).
-   Fluxo: Orçamentos (o que precisa ser feito, com cotações = projeção) → Serviços realizados (o que foi feito)
-          → Notas e materiais (rateio de cada item entre serviços/setores) → Resultados e Projeção do ano.
-   Obras e projetos juntam orçamentos, serviços, etapas e pagamentos de algo maior que a rotina. */
+   Fluxo: Projetos (ideia, planejamento e etapas; cada etapa com as cotações dos prestadores = a projeção)
+          → Serviços realizados (o que foi feito) → Notas e materiais (rateio de cada item entre serviços/setores)
+          → Resultados e Projeção do ano.
+   Tabelas: adm_obras = projetos; adm_orcamentos = etapas dos projetos (obra_id = projeto). */
 (function(){
 "use strict";
 const P = window.Portal, sb = P.sb, esc = P.esc;
@@ -15,8 +16,8 @@ A.SETORES = ["Administrativo", "Clínica", "Casa Verissimo", "Comercial", "Educa
 A.TIPOS = ["Manutenção / Reparo", "Serviço", "Obra"];
 A.CATS = ["Elétrica", "Hidráulica", "Estrutural", "Pintura", "Equipamentos", "Telhado", "Frete", "Serviço / outro"];
 A.ST_ORC = ["Realizar orçamento", "Em orçamento", "Orçado", "Aprovado", "Em andamento", "Parado", "Concluído", "Cancelado"];
-A.ST_OBRA = ["Planejamento", "Em orçamento", "Aguardando aprovação", "Aprovada", "Em andamento", "Parada", "Concluída", "Cancelada"];
-A.TIPOS_OBRA = ["Obra", "Reforma", "Projeto", "Equipamento"];
+A.ST_PROJ = ["Ideia", "Planejamento", "Em orçamento", "Aguardando aprovação", "Aprovado", "Em andamento", "Parado", "Concluído", "Cancelado"];
+A.TIPOS_PROJ = ["Manutenção", "Reforma", "Obra", "Melhoria", "Equipamento", "Projeto"];
 A.PRIOR = {alta: ["Alta", "p-alta"], media: ["Média", "p-media"], baixa: ["Baixa", "p-baixa"]};
 A.PAG = ["PIX", "Boleto", "Cartão de crédito", "Dinheiro", "Transferência"];
 A.MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
@@ -73,9 +74,9 @@ function avulso(n, it, mes, key, v, setores, local, id, sem){ return {kind: "nf"
 A.projetadoDe = r => { const ids = r.orcamento_ids || []; if(ids.length){ const v = ids.reduce((a, id) => { const p = A.d.orcamentos.find(x => x.id === id); return a + (p ? A.orcValor(p) : 0); }, 0); return v || r.projetado; } return r.projetado; };
 /* todos os custos: serviços (com o que veio das notas) + itens de nota que foram direto para setor/área */
 A.custos = () => { const AL = A.AL = A.alocacoes();
-  return A.d.servicos.map(r => { const a = AL.svc[r.id] || {mat: 0, mo: 0}; const o = r.obra_id && A.obra(r.obra_id);
+  return A.d.servicos.map(r => { const a = AL.svc[r.id] || {mat: 0, mo: 0}; const o = r.obra_id && A.obra(r.obra_id); const fora = !!(o && o.fora_rotina);
     return {kind: "srv", id: r.id, ref: r, mes: r.mes, setores: r.setores || [], local: r.local || "", cats: r.cats || [], tipos: r.tipos || [], prestador: r.prestador || "",
-      mat: A.num(r.mat) + a.mat, mo: A.num(r.mo) + a.mo, nf: a.mat + a.mo, obra: !!r.obra_id, obra_id: r.obra_id || "", projeto: o ? o.nome : (r.obra_id ? "Obra" : ""), status: r.status, projetado: A.projetadoDe(r)}; }).concat(AL.avulsos); };
+      mat: A.num(r.mat) + a.mat, mo: A.num(r.mo) + a.mo, nf: a.mat + a.mo, obra: fora, obra_id: r.obra_id || "", projeto: o ? o.nome : "", status: r.status, projetado: A.projetadoDe(r)}; }).concat(AL.avulsos); };
 A.curtoE = e => e.kind === "nf" ? (String((e.item && e.item.desc) || "Item").slice(0, 50) + " (nota " + (e.ref.numero || "s/n") + ")") : A.curto(e.ref);
 A.F0 = {setor: "", local: "", cat: "", prest: "", tipo: ""};
 A.resultados = (C, de, ate, f) => {
@@ -119,17 +120,25 @@ A.resumoOrc = () => { const o = {total: 0, n: 0, alta: 0, media: 0, baixa: 0, se
     if(!A.orcPendente(p)) continue; const v = A.orcValor(p); if(p.status === "Parado") o.parado += v; if(["Aprovado", "Em andamento"].includes(p.status)) o.aprovado += v;
     o.n++; o.total += v; o[p.prioridade] = (o[p.prioridade] || 0) + v; if(!v && !p.grupo) o.semValor++; if(!p.grupo && !p.previsao) o.semMes += v; }
   return o; };
-/* obra: orçado (itens ligados), aprovado (teto), gasto (serviços ligados + notas rateadas), saldo */
-A.obraNums = o => {
-  const C = A.C || []; const gastos = C.filter(e => e.obra_id === o.id); const gasto = gastos.reduce((a, e) => a + A.valor(e), 0);
-  const orcs = A.d.orcamentos.filter(p => p.obra_id === o.id); const orcado = orcs.reduce((a, p) => a + A.orcValor(p), 0);
-  const teto = A.num(o.orcamento) || orcado; const etapas = o.etapas || []; const feitas = etapas.filter(e => e.feito).length;
-  const atrasada = !["Concluída", "Cancelada"].includes(o.status) && o.fim_previsto && o.fim_previsto < A.hoje();
+/* projeto: etapas (adm_orcamentos), orçado (soma das etapas), aprovado (teto), realizado (serviços do projeto ou das etapas + notas), saldo */
+A.projNums = o => {
+  const etapas = A.d.orcamentos.filter(p => p.obra_id === o.id).sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+  const srvIds = new Set(etapas.map(p => p.servico_id).filter(Boolean));
+  const C = A.C || []; const gastos = C.filter(e => e.obra_id === o.id || (e.kind === "srv" && srvIds.has(e.id))); const gasto = gastos.reduce((a, e) => a + A.valor(e), 0);
+  const ativas = etapas.filter(p => p.status !== "Cancelado"); const feitas = ativas.filter(p => p.status === "Concluído").length;
+  const orcado = etapas.filter(p => p.status !== "Cancelado").reduce((a, p) => a + A.orcValor(p), 0);
+  const pendente = etapas.filter(A.orcPendente).reduce((a, p) => a + A.orcValor(p), 0);
+  const teto = A.num(o.orcamento) || orcado;
+  const atrasada = A.projAtivo(o) && o.fim_previsto && o.fim_previsto < A.hoje();
   const parcelas = (o.parcelas || []).slice().sort((a, b) => String(a.mes).localeCompare(String(b.mes)));
-  return {gastos, gasto, orcs, orcado, teto, saldo: Math.max(0, teto - gasto), estouro: teto > 0 && gasto > teto + 0.5, etapas, feitas, atrasada, parcelas,
-    andamento: o.andamento != null ? o.andamento : (etapas.length ? Math.round(feitas / etapas.length * 100) : 0)};
+  const semValor = etapas.filter(p => A.orcPendente(p) && !p.grupo && !A.orcValor(p)).length;
+  const prox = etapas.filter(p => A.orcPendente(p)).sort((a, b) => String(a.prazo || a.previsao || "9").localeCompare(String(b.prazo || b.previsao || "9")))[0];
+  return {etapas, gastos, gasto, orcado, pendente, teto, saldo: Math.max(0, teto - gasto), estouro: teto > 0 && gasto > teto + 0.5, feitas, total: ativas.length, atrasada, parcelas, semValor, prox,
+    andamento: ativas.length ? Math.round(feitas / ativas.length * 100) : (o.andamento || 0)};
 };
-A.obraAtiva = o => !["Concluída", "Cancelada"].includes(o.status);
+A.obraNums = A.projNums;
+A.projAtivo = o => !["Concluído", "Cancelado"].includes(o.status);
+A.obraAtiva = A.projAtivo;
 
 /* ---------- interface comum ---------- */
 A.toast = msg => { let t = $("toast"); if(!t){ t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); } t.textContent = msg; t.hidden = false; clearTimeout(A.toast.t); A.toast.t = setTimeout(() => t.hidden = true, 3500); };
@@ -151,7 +160,7 @@ document.addEventListener("click", e => {
 });
 A.dinheiro = (nome, v, extra) => '<span class="ad-money"><i>R$</i><input name="' + esc(nome) + '" inputmode="decimal" placeholder="0,00" value="' + esc(v == null || v === "" || v === 0 ? "" : A.str(A.num(v))) + '"' + (extra || "") + '></span>';
 A.prio = p => '<span class="ad-prio ' + (A.PRIOR[p] || A.PRIOR.media)[1] + '">' + (A.PRIOR[p] || A.PRIOR.media)[0] + '</span>';
-const ST_TOM = {"Concluído": "ok", "Concluída": "ok", "Aprovado": "marca", "Aprovada": "marca", "Em andamento": "marca", "Orçado": "atencao", "Aguardando aprovação": "atencao", "Parado": "critico", "Parada": "critico", "Cancelado": "neutro", "Cancelada": "neutro", "Pendente": "atencao"};
+const ST_TOM = {"Concluído": "ok", "Concluída": "ok", "Aprovado": "marca", "Em andamento": "marca", "Orçado": "atencao", "Aguardando aprovação": "atencao", "Parado": "critico", "Cancelado": "neutro", "Pendente": "atencao", "Ideia": "neutro"};
 A.st = s => '<span class="ad-st t-' + (ST_TOM[s] || "neutro") + '">' + esc(s || "—") + '</span>';
 A.barra = (v, max, tom) => '<span class="ad-barra"><i class="' + (tom || "") + '" style="width:' + Math.max(0, Math.min(100, max ? v / max * 100 : 0)).toFixed(1) + '%"></i></span>';
 A.barras = (rows, total, n) => { rows = rows.slice(0, n || 99); const max = Math.max(1, ...rows.map(r => r[1])); if(!rows.length) return '<p class="vazio">Sem gastos no período.</p>';
@@ -185,16 +194,17 @@ A.excluir = async (k, id) => { const {error} = await sb.from(TAB[k]).delete().eq
 const PAGINAS = {
   painel: {id: "administrativo.painel", nome: "Resultados", pode: "painel"},
   projecao: {id: "administrativo.projecao", nome: "Projeção do ano", pode: "projecao"},
-  obras: {id: "administrativo.obras", nome: "Obras e projetos", pode: "verObras"},
-  orcamentos: {id: "administrativo.orcamentos", nome: "Orçamentos", pode: "verOrc"},
+  projetos: {id: "administrativo.obras", nome: "Projetos", pode: "verObras"},
   servicos: {id: "administrativo.servicos", nome: "Serviços realizados", pode: "verSrv"},
   notas: {id: "administrativo.notas", nome: "Notas e materiais", pode: "notas"}
 };
-const ORDEM = DIR ? ["painel", "projecao", "obras"] : ["painel", "projecao", "obras", "orcamentos", "servicos", "notas"];
+const ORDEM = DIR ? ["painel", "projecao", "projetos"] : ["painel", "projecao", "projetos", "servicos", "notas"];
+const ANTIGAS = {obras: "projetos", orcamentos: "projetos/etapas"}; // links antigos (avisos já enviados)
 A.rota = () => { const h = decodeURIComponent(location.hash.replace("#", "")); const [r, sub] = h.split("/"); return {r: r || "", sub: sub || "", h}; };
 let shellFeito = false;
 A.render = async () => {
-  let {r} = A.rota();
+  let {r, sub} = A.rota();
+  if(ANTIGAS[r]){ location.replace("#" + (sub ? "projetos/" + sub : ANTIGAS[r])); return; }
   if(!PAGINAS[r] || !ORDEM.includes(r) || !A.pode[PAGINAS[r].pode]){ const ok = ORDEM.find(k => A.pode[PAGINAS[k].pode]); if(!ok) return; location.replace("#" + ok); return; }
   const pag = PAGINAS[r];
   const nav = DIR ? {base: "../", eu: A.eu, setor: "diretoria", pagina: "diretoria.administrativo", sub: ORDEM.map(k => ({nome: PAGINAS[k].nome, href: "#" + k, atual: k === r}))}
@@ -222,9 +232,9 @@ A.iniciar = async () => {
     if(!dir){ P.shell({base: "../", eu: A.eu, setor: "diretoria"}); $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui Manutenção e obras na Diretoria.</p>'; return; }
     A.pode = {painel: true, projecao: true, verObras: true, aprovar: A.pode.aprovar};
   } else {
-    A.pode.verObras = A.pode.obras || A.pode.painel || A.pode.projecao;
-    A.pode.verOrc = A.pode.orcamentos || A.pode.servicos || A.pode.obras;
-    A.pode.verSrv = A.pode.servicos || A.pode.notas;
+    A.pode.verObras = A.pode.obras || A.pode.orcamentos || A.pode.painel || A.pode.projecao;
+    A.pode.editar = A.pode.obras || A.pode.orcamentos; // criar e editar projetos e etapas
+        A.pode.verSrv = A.pode.servicos || A.pode.notas;
   }
   if(!Object.values(A.pode).some(Boolean)){
     P.shell({base: "../", eu: A.eu, setor: "administrativo"});
@@ -232,10 +242,10 @@ A.iniciar = async () => {
   }
   try{ const {data} = await sb.rpc("portal_pessoas"); A.pessoas = (data || []).map(p => Object.assign(p, {email: String(p.email || "").toLowerCase()})).sort((a, b) => String(a.nome || a.email).localeCompare(String(b.nome || b.email))); }catch(_){}
   try{ await A.carregar(); }catch(e){ P.shell({base: "../", eu: A.eu, setor: DIR ? "diretoria" : "administrativo"}); $("main").innerHTML = '<div class="empty">Não consegui carregar o Administrativo: ' + esc(A.erro(e)) + '</div>'; return; }
-  /* busca rápida (Ctrl K): obras e orçamentos */
-  if(P.busca) P.busca.fonte({grupo: "Manutenção e obras", ic: "administrativo", min: 2, buscar: async q => { const n = A.norm(q);
-    return A.d.obras.filter(o => A.norm(o.nome + " " + o.local).includes(n)).slice(0, 5).map(o => ({t: o.nome, sub: "Obra · " + o.status, go: () => location.hash = "obras/" + o.id}))
-      .concat(DIR ? [] : A.d.orcamentos.filter(p => A.norm(p.servico + " " + p.local).includes(n)).slice(0, 5).map(p => ({t: p.servico, sub: "Orçamento · " + p.local, go: () => { location.hash = "orcamentos"; setTimeout(() => A.editarOrc && A.editarOrc(p.id), 300); }}))); }});
+  /* busca rápida (Ctrl K): projetos e etapas */
+  if(P.busca) P.busca.fonte({grupo: "Projetos do Administrativo", ic: "administrativo", min: 2, buscar: async q => { const n = A.norm(q);
+    return A.d.obras.filter(o => A.norm(o.nome + " " + o.local).includes(n)).slice(0, 5).map(o => ({t: o.nome, sub: "Projeto · " + o.status, go: () => location.hash = "projetos/" + o.id}))
+      .concat(A.d.orcamentos.filter(p => A.norm(p.servico + " " + p.local).includes(n)).slice(0, 5).map(p => { const o = A.obra(p.obra_id); return {t: p.servico, sub: "Etapa · " + (o ? o.nome : p.local), go: () => location.hash = "projetos/" + (p.obra_id || "")}; })); }});
   A.render();
 };
 })();

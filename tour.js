@@ -141,10 +141,9 @@ const TELAS = {
       {sel: "#main .rl-fontes, main .rl-fontes", opc: 1, t: "Comece do zero", d: "Ou escolha a **base** (alunos, matrículas, títulos, pacientes…), filtre por qualquer coluna, escolha as colunas e **baixe em planilha**."},
       {sel: "#main .rl-salvos, main .rl-salvos", opc: 1, t: "Relatórios salvos", d: "Salve a lista que você montou para usar de novo: só para você, para o seu setor ou para a empresa toda."}]]],
   administrativo: [
-    ["administrativo.painel", "Resultados", "O relatório mensal da manutenção: custo total, obras separadas da rotina, gasto por mês, setor, categoria, local e prestador. Baixe os slides prontos em PowerPoint."],
-    ["administrativo.projecao", "Projeção do ano", "Realizado e previsto mês a mês até dezembro, comparado com o teto do ano. Escolha o mês dos orçamentos sem previsão direto daqui."],
-    ["administrativo.obras", "Obras e projetos", "O que é maior que a rotina: orçamento aprovado x gasto, etapas com responsável, cronograma de pagamentos e o andamento registrado."],
-    ["administrativo.orcamentos", "Orçamentos", "Tudo o que precisa ser feito, com as cotações dos prestadores. Quando for executado, use Executado para registrar o serviço."],
+    ["administrativo.painel", "Resultados", "O relatório mensal da manutenção: custo total, obras fora da rotina separadas, gasto por mês, setor, categoria, local e prestador. Baixe os slides prontos em PowerPoint."],
+    ["administrativo.projecao", "Projeção do ano", "Realizado e previsto mês a mês até dezembro, comparado com o teto do ano. Escolha o mês das etapas sem previsão direto daqui."],
+    ["administrativo.obras", "Projetos", "Cada projeto tem a sua página: a ideia e o planejamento, as etapas com os orçamentos dos prestadores, o que já foi realizado, os pagamentos e o andamento. Em Todas as etapas você vê tudo como na planilha de orçamentos."],
     ["administrativo.servicos", "Serviços realizados", "As manutenções de cada mês: problema, o que foi feito, prestador, valores, nota fiscal e setor."],
     ["administrativo.notas", "Notas e materiais", "Lance a nota item a item e divida cada item entre serviços, setores e áreas."]],
   integracoes: [
