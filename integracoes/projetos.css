@@ -83,3 +83,14 @@ dialog.pj-form{width:min(640px,94vw)}
 .pj-dois .panel,.pj-dois~.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:18px}
 .pj-dois .panel h2,.pj-dois~.panel h2{font-size:18px;margin-bottom:4px}
 .pj-dois .panel>p,.pj-dois~.panel>p{margin:0 0 12px;color:var(--muted);font-size:14px}
+/* envolvidos e compartilhar */
+.pj-env{margin:14px 0 4px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--surface)}
+.pj-env-t{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.pj-env-t b{font-size:14px}.pj-env-t small{font-size:12.5px;color:var(--muted);font-weight:600}
+.pj-env-t .btn{margin-left:auto}
+.pj-env-l{display:flex;flex-wrap:wrap;gap:8px}
+.pj-envp{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:99px;padding:3px 12px 3px 3px;background:var(--superficie-2)}
+.pj-envp>span{display:flex;flex-direction:column;line-height:1.15}.pj-envp b{font-size:13px}.pj-envp small{font-size:11px;color:var(--muted);font-weight:700}
+.pj-gente .pj-av+.pj-av{margin-left:-8px;box-shadow:0 0 0 2px var(--surface)}
+.pj-mais{background:var(--superficie-2)!important;color:var(--muted)!important;font-size:11px!important}
+.pj-prt{grid-template-columns:1fr 170px 32px}
+@media (max-width:640px){.pj-prt{grid-template-columns:1fr 120px 32px}}
