@@ -1,4 +1,6 @@
-/* Vendas do mês (Comercial). Dados: Supabase (vendas_v, vendas_metas, vendas_sync), copiados das planilhas "Vendas <mês> <ano>" pelo n8n. */
+/* Vendas do mês (Comercial). Dados: Supabase (vendas_v, vendas_metas, vendas_sync). Fonte de cada mês (vendas_fonte_mes): Pipedrive desde dez/2026
+   (vendas_pipedrive, lido pelo n8n a cada 10 min); meses anteriores, planilhas "Vendas <mês> <ano>". A planilha de dezembro fica como backup até 31/12. */
+const fontePd = mes => (DADOS && DADOS.vendas.length ? DADOS.vendas.some(v => v.fonte === "pipedrive") : String(mes || "") >= "2026-12");
 (function(){
 "use strict";
 const P = window.Portal, sb = P.sb, esc = P.esc, C = window.VendasCalc, PV = window.VendasPainel;
@@ -83,7 +85,7 @@ function telaResumo(){
   h += '<h2 class="sec">🎓 Cursos longos · Instituto de Pós-Graduação</h2>' + tilesV(R.pos.cursos.map(c => ({rot: c.curso, val: c.valor, sub: c.inscricoes + (c.inscricoes === 1 ? ' inscrição' : ' inscrições') + (c.inscricoes ? ' · ticket ' + R$(c.valor / c.inscricoes) : '')})));
   h += '<h2 class="sec">📚 Cursos breves · vendas das consultoras</h2>' + tilesV(R.breves.map(b => ({rot: b.grupo, val: b.valor, sub: b.vendas + (b.vendas === 1 ? ' venda' : ' vendas')})));
   h += '<h2 class="sec">🌐 Marketing · vendas do site</h2>' + tilesV(R.marketing.map(m => ({rot: m.rot, val: m.realizado, meta: m.meta, sub: m.vendas + (m.vendas === 1 ? ' venda' : ' vendas') + (m.aConferir ? ' · ' + m.aConferir + ' a conferir' : '')})), {stack: false})
-    + '<p class="nota">Como na planilha, o site soma todas as vendas das abas "- SITE", conferidas ou não. Nas consultoras só entram as conferidas.</p>';
+    + '<p class="nota">O site soma todas as vendas do site, conferidas ou não. Nas consultoras só entram as vendas conferidas pelo supervisor. Transferências de turma não entram.</p>';
   const metasEq = R.metasDef.filter(d => !d.consultor);
   if(metasEq.length) h += '<h2 class="sec">🎯 Metas da equipe</h2>' + tilesV(metasEq.map(d => ({rot: d.nome + ' · ' + (d.produto ? d.produto.nome : 'todos os produtos'), val: Number(d.realizado) || 0, meta: Number(d.meta), fmt: x => valorMeta(d, x)})), {stack: false});
   if(R.eventos.length) h += '<h2 class="sec">🎟️ Eventos e outras vendas do site</h2>' + tilesV(R.eventos.map(e => ({rot: e.grupo, val: e.valor, sub: e.inscricoes + (e.meta ? ' de ' + e.meta : '') + ' inscrições'})));
@@ -99,7 +101,7 @@ function telaPerformance(){
     const conv = ld && ld.pos ? c.pos.inscricoes / ld.pos : null;
     const proj = R.ritmo.atual ? c.realizado * R.ritmo.fator : null;
     return '<div class="cons"><div class="cab"><span class="pos">' + (i + 1) + 'º</span><h3>' + esc(c.nome) + '</h3></div>'
-      + '<div class="big">' + R$(c.realizado) + '</div><div class="sub2">' + (c.meta ? Math.round(c.pct * 100) + '% da meta de ' + R$(c.meta) + (c.falta ? ' · faltam ' + R$(c.falta) : ' · meta batida') : 'sem meta na planilha') + '</div>'
+      + '<div class="big">' + R$(c.realizado) + '</div><div class="sub2">' + (c.meta ? Math.round(c.pct * 100) + '% da meta de ' + R$(c.meta) + (c.falta ? ' · faltam ' + R$(c.falta) : ' · meta batida') : 'sem meta definida') + '</div>'
       + barra(c.realizado, c.meta, R.ritmo)
       + (proj !== null && c.meta ? '<div class="sub2">No ritmo atual fecha o mês em <b>' + R$(proj) + '</b> (' + Math.round(proj / c.meta * 100) + '%)</div>' : '')
       + '<div class="mini-k"><div><b>' + c.vendas + '</b><span>vendas</span></div><div><b>' + R$(c.ticket) + '</b><span>ticket médio</span></div><div><b>' + c.pos.inscricoes + (c.pos.meta ? '<small class="hint">/' + c.pos.meta + '</small>' : '') + '</b><span>inscrições Pós</span></div>'
@@ -219,7 +221,7 @@ function telaSemana_(){
   h += '<h2 class="sec">Vendas da semana</h2>' + (l.length ? '<div class="mv-vendas">' + l.slice().sort((a, b) => String(b.dia).localeCompare(String(a.dia))).map(v => { const dt = new Date(String(v.dia).slice(0, 10) + "T12:00");
       return '<div class="mv-venda lin" data-venda="' + esc(v.id) + '"><div class="mv-data' + (v.canal === "Consultora" ? '' : ' site') + '"><b>' + dt.getDate() + '</b><span>' + dt.toLocaleDateString("pt-BR", {month: "short"}).replace(".", "") + '</span></div><div class="mv-v-tx"><b>' + esc(v.aluno || "") + '</b><small>' + esc(v.grupo || "") + (v.curso && v.curso !== v.grupo ? ' · ' + esc(v.curso) : '') + '</small></div><div class="mv-v-val">' + R$2(v.valor) + '</div>'
         + '<div class="mv-selos"><span class="mv-tag">' + esc(v.canal || "") + '</span>' + (v.origem ? '<span class="mv-tag">' + esc(v.origem) + '</span>' : '') + '</div></div>'; }).join("") + '</div>' : '<div class="mv-vazio">Nenhuma venda nesta semana.</div>');
-  h += '<p class="nota">Semanas do mês contadas a partir do dia 1, como na Evolução. Consultoras: só vendas conferidas; site: todas, como na planilha.</p>';
+  h += '<p class="nota">Semanas do mês contadas a partir do dia 1, como na Evolução. Consultoras: só vendas conferidas; site: todas.</p>';
   return h;
 }
 
@@ -234,7 +236,7 @@ function telaOrigem_(){
   h += '<div class="grafico" style="margin-top:14px"><h3>Por origem da venda</h3>' + barrasH(lin(porOrigem.slice(0, 15)), Math.max(1, ...porOrigem.map(x => x[1]))) + (porOrigem.length > 15 ? '<p class="hint">Mais ' + (porOrigem.length - 15) + ' origens na tabela abaixo.</p>' : '') + '</div>';
   const grupos = [...new Set(vs.map(v => v.grupo || "Sem produto"))].sort((a, b) => C.soma(vs.filter(v => (v.grupo || "Sem produto") === b)) - C.soma(vs.filter(v => (v.grupo || "Sem produto") === a))).slice(0, 6);
   h += '<h2 class="sec">Origem × produto</h2><section class="mv-card">' + heat(porOrigem.map(r => r[0]), grupos, (i, j) => C.soma(vs.filter(v => (v.origem || "Sem origem") === porOrigem[i][0] && (v.grupo || "Sem produto") === grupos[j]))) + '</section>';
-  h += '<p class="nota">Origem como está na planilha de vendas (coluna de origem). Consultoras: só vendas conferidas; site: todas.</p>';
+  h += '<p class="nota">Origem do lead no Pipedrive (nos meses antigos, a coluna de origem da planilha). Consultoras: só vendas conferidas; site: todas.</p>';
   return h;
 }
 
@@ -343,7 +345,7 @@ function telaMinhas(){
   const ev = d.eventos || [];
   h += '<h2 class="sec">Atualizações dos meus negócios</h2>' + (ev.length ? '<div class="mv-linha">' + ev.map(e => '<div class="mv-ev" style="--e:' + (COR_EV[e.tipo] || "var(--dado-outros)") + '"><span class="mv-ev-i">' + (ICE[e.tipo] || "•") + '</span><div class="mv-ev-tx"><b>' + esc(e.titulo) + '</b><small>' + esc(e.texto || "") + (e.deal_id ? ' · <a href="' + PIPE(e.deal_id) + '" target="_blank" rel="noopener">abrir no Pipedrive</a>' : '') + '</small></div><span class="mv-ev-q">' + quando(e.em) + '</span></div>').join("") + '</div>'
     : '<div class="mv-vazio">As atualizações aparecem aqui assim que algo mudar nos seus negócios: pagamento confirmado, contrato enviado ou assinado, acesso liberado, negócio ganho ou que passou para você. Elas também chegam no sino do CORA Wainer.</div>');
-  h += '<p class="nota">Meta e vendido: como na planilha de vendas (só vendas conferidas contam para a meta). Acesso: liberação no Moodle ou matrícula criada no CORA depois da venda. Prazo de posse: regras do bot (Novos leads 24h, FUP 3 dias, Apresentação 15 dias, Negociação e Fechamento 30 dias, sempre com atividade registrada).</p>';
+  h += '<p class="nota">Meta e vendido: vendas ganhas no Pipedrive (só as conferidas pelo supervisor contam para a meta; transferências de turma não contam). Acesso: liberação no Moodle ou matrícula criada no CORA depois da venda. Prazo de posse: regras do bot (Novos leads 24h, FUP 3 dias, Apresentação 15 dias, Negociação e Fechamento 30 dias, sempre com atividade registrada).</p>';
   return '<div class="mv">' + h + '</div>';
 }
 
@@ -543,7 +545,7 @@ function avisoTransf(l){
 function telaPipedrive(){
   const d = PDC || {}, pl = d.planilha || {}, pd = d.pipedrive || {}, vs = d.vendas || [];
   const dif = (a, b) => { const x = (Number(b) || 0) - (Number(a) || 0); return '<small class="' + (Math.abs(x) < 1 ? "ok-t" : "at-t") + '">' + (Math.abs(x) < 1 ? "igual" : (x > 0 ? "+" : "") + R$(x) + " no Pipedrive") + '</small>'; };
-  let h = '<div class="mv"><div class="aviso-g">Etapa 1 da troca: as vendas do Pipedrive são lidas a cada 10 minutos e comparadas com a planilha. Consultoras: data do ganho. Site: data de criação do negócio. Ganhos do Acadêmico Wainer são transferências de turma.</div>';
+  let h = '<div class="mv"><div class="aviso-g">Desde 18/12/2026 os painéis usam as vendas do Pipedrive (lidas a cada 10 minutos). A planilha de dezembro segue como backup até 31/12: esta tela compara as duas, e se os totais das consultoras ficarem diferentes os Sistemas recebem um aviso às 8h. Consultoras: data do ganho. Site: data de criação do negócio. Ganhos do Acadêmico Wainer são transferências de turma e ficam fora da meta. Cortesias de R$ 0 e negócios de teste não entram nos painéis.</div>';
   if(TRANSF.length) h += avisoTransf(TRANSF);
   h += '<div class="pdx">' + [["Consultoras", pl.consultora, pl.n_consultora, pd.consultora, pd.n_consultora], ["Site", pl.site, pl.n_site, pd.site, pd.n_site], ["Total (sem transferências)", pl.valor, pl.linhas, (Number(pd.consultora) || 0) + (Number(pd.site) || 0), (pd.n_consultora || 0) + (pd.n_site || 0)]]
     .map(([n, a, na, b, nb]) => '<div class="mv-card"><h3>' + n + '</h3><div class="pdx-l"><span>Planilha</span><b>' + R$(a) + '</b><small>' + (na || 0) + ' linhas</small></div><div class="pdx-l"><span>Pipedrive</span><b>' + R$(b) + '</b><small>' + (nb || 0) + ' negócios</small></div>' + dif(a, b) + '</div>').join("")
@@ -648,7 +650,7 @@ function telaSupervisor(){
   // 8. funil do time
   const ft = (S.funil_total || []).filter(x => x[2] <= 8);
   if(ft.length){ const mx = Math.max(...ft.map(x => x[1])); h += '<h2 class="sec">Funil do time (negócios abertos)</h2><section class="mv-card sp-funil-t">' + ft.map((x, i) => '<div><span>' + esc(x[0]) + '</span><i style="width:' + Math.max(2, x[1] / mx * 100) + '%;background:' + CORES_MV[i % CORES_MV.length] + '"></i><b>' + num(x[1]) + '</b></div>').join("") + '</section>'; }
-  h += '<p class="nota">Leads: entradas do bot (Central e Disparos) e formulários da Meta. Distribuição e funil: negócios do funil comercial no Pipedrive, pela dona atual. Meta e vendido: vendas conferidas da planilha de vendas. Atualiza ao abrir a tela (e a cada 5 minutos).</p>';
+  h += '<p class="nota">Leads: entradas do bot (Central e Disparos) e formulários da Meta. Distribuição e funil: negócios do funil comercial no Pipedrive, pela dona atual. Meta e vendido: vendas do Pipedrive conferidas pelo supervisor. Atualiza ao abrir a tela (e a cada 5 minutos).</p>';
   return h + '</div>';
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-ver-cons]"); if(b){ CONS_SEL = b.dataset.verCons; location.hash = "#minhas"; } });
@@ -670,7 +672,7 @@ function telaLista(conferir){
     ["Produto", v => esc(v.grupo) + (v.curso && v.curso !== v.grupo ? '<div class="hint">' + esc(v.curso) + '</div>' : '')], ["Canal", v => esc(v.canal)], ["Consultora", v => esc(v.consultora || "—")],
     ["Valor", v => '<b>' + R$2(v.valor) + '</b>' + (v.parcelas ? '<div class="hint">' + esc(v.parcelas) + 'x' + (v.valor_parcela ? ' de ' + R$2(v.valor_parcela) : '') + '</div>' : ''), 1],
     ["Pagamento", v => esc(v.forma || v.canal_venda || "")], ["Origem", v => esc(v.origem || "")]], l.map(v => Object.assign({_attr: ' data-venda="' + esc(v.id) + '"', _cls: "lin"}, v)));
-  h += '<p class="nota">' + (!conferir ? "Para marcar a conferência, use Gestão comercial › Conferência das vendas." : PODE_CONF ? "Marque ou desmarque a conferência aqui: vale no CORA Wainer por cima da caixinha da planilha (aparece a etiqueta “portal”)." : "Só quem tem a permissão “Conferir vendas” pode marcar a conferência.") + ' Clique na linha para ver todos os dados da venda.</p>';
+  h += '<p class="nota">' + (!conferir ? "Para marcar a conferência, use Gestão comercial › Conferência das vendas." : PODE_CONF ? "Marque ou desmarque a conferência aqui: a conferência fica registrada no CORA Wainer com quem marcou e quando." : "Só quem tem a permissão “Conferir vendas” pode marcar a conferência.") + ' Clique na linha para ver todos os dados da venda.</p>';
   return h;
 }
 
@@ -746,7 +748,7 @@ const PLUGA = [
 ];
 function telaAutomacoes(){
   const s = SYNC.find(x => x.mes === MES);
-  let h = '<h2 class="sec" style="margin-top:0">Como os dados chegam hoje</h2><p class="nota" style="margin-top:0">Etapa 1 (agora): a Pluga continua escrevendo na planilha “Vendas &lt;mês&gt; &lt;ano&gt;” e o n8n copia a planilha para o CORA Wainer a cada 15 minutos, com os mesmos cálculos do Quadro virtual. '
+  let h = '<h2 class="sec" style="margin-top:0">Como os dados chegam hoje</h2><p class="nota" style="margin-top:0">Desde 18/12/2026 as vendas vêm do Pipedrive (o n8n lê os ganhos a cada 10 minutos); ninguém precisa preencher planilha. Até 31/12 a Pluga continua escrevendo na planilha “Vendas &lt;mês&gt; &lt;ano&gt;” e o n8n copia essa planilha como backup, comparada em Gestão comercial › Pipedrive × planilha. Em 2/1/2027 as automações da Pluga são desligadas. '
     + (s ? 'Planilha deste mês: <b>' + esc(s.planilha_nome || "") + '</b>, ' + num(s.linhas) + ' vendas, lida em ' + new Date(s.lido_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) + '.' : 'Este mês ainda não foi lido.') + '</p>'
     + '<p class="nota">As abas das consultoras de EAD, Formação em TCC, Wainer Play e Raciocínio Clínico não têm automação: são preenchidas à mão na planilha.</p>'
     + '<h2 class="sec">Automações da Pluga que escrevem na planilha (pasta “Planilha de vendas”)</h2><div class="flux">'
@@ -764,8 +766,8 @@ function fichaVenda(id, obj){
   const campos = [["Data", fd(v.dia)], ["Aluno", v.aluno], ["Telefone", v.telefone], ["E-mail", v.email], ["Produto", v.grupo], ["Curso", v.curso], ["Canal", v.canal], ["Consultora", v.consultora],
     ["Valor", R$2(v.valor)], ["Matrícula", v.matricula ? R$2(v.matricula) : ""], ["Parcelas", v.parcelas], ["Valor da parcela", v.valor_parcela ? R$2(v.valor_parcela) : ""], ["Forma de pagamento", v.forma],
     ["Canal de venda", v.canal_venda], ["Origem", v.origem], ["Compra / recompra", v.compra], ["Criação do negócio", v.data_criacao], ["Tempo de venda", v.tempo_venda], ["Observações", v.obs],
-    ["Conferida", v.conferida ? "Sim" : "Não"], ["Conferência", v.conferida_no_portal ? "No CORA Wainer, por " + (v.conferida_por || "") + " em " + new Date(v.conferida_em).toLocaleString("pt-BR") : "Caixinha da planilha"], ["Aba da planilha", v.aba + (v.linha ? " (linha " + v.linha + ")" : "")]];
-  $("dlg").innerHTML = '<div class="dlg"><h2>' + esc(v.aluno || "Venda") + '</h2><p class="hint" style="margin:0">' + esc(v.grupo + " · " + R$2(v.valor)) + '</p><dl class="kv">' + campos.filter(([, x]) => x !== null && x !== undefined && String(x).trim() !== "").map(([k, x]) => '<dt>' + esc(k) + '</dt><dd>' + esc(x) + '</dd>').join("") + '</dl><div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="btn primary" type="button" data-fechar="1">Fechar</button></div></div>';
+    ["Conferida", v.conferida ? "Sim" : "Não"], ["Conferência", v.conferida_no_portal ? "No CORA Wainer, por " + (v.conferida_por || "") + " em " + new Date(v.conferida_em).toLocaleString("pt-BR") : (v.fonte === "pipedrive" ? "Aguardando o supervisor" : "Caixinha da planilha")], v.fonte === "pipedrive" ? ["Negócio no Pipedrive", "#" + v.deal_id + " · " + (v.aba || "")] : ["Aba da planilha", v.aba + (v.linha ? " (linha " + v.linha + ")" : "")]];
+  $("dlg").innerHTML = '<div class="dlg"><h2>' + esc(v.aluno || "Venda") + '</h2><p class="hint" style="margin:0">' + esc(v.grupo + " · " + R$2(v.valor)) + '</p><dl class="kv">' + campos.filter(([, x]) => x !== null && x !== undefined && String(x).trim() !== "").map(([k, x]) => '<dt>' + esc(k) + '</dt><dd>' + esc(x) + '</dd>').join("") + '</dl><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">' + (v.deal_id ? '<a class="btn" href="https://wainerpsicologiacognitiva.pipedrive.com/deal/' + encodeURIComponent(v.deal_id) + '" target="_blank" rel="noopener">Abrir no Pipedrive</a>' : '') + '<button class="btn primary" type="button" data-fechar="1">Fechar</button></div></div>';
   $("dlg").showModal();
 }
 
@@ -792,10 +794,10 @@ async function render(recarregar){
   const s = SYNC.find(x => x.mes === MES);
   m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#comercial">Comercial</a><span>›</span><span>' + esc(DIR ? "Vendas do mês" : pg.nome) + '</span></nav>'
     + '<div class="topo"><h1>' + esc(nome) + '</h1><div class="mesbox"><button type="button" data-mes="-1" aria-label="Mês anterior">‹</button><select class="sel" id="sel-mes">' + meses.map(x => '<option value="' + x + '"' + (x === MES ? " selected" : "") + '>' + nomeMes(x) + '</option>').join("") + '</select><button type="button" data-mes="1" aria-label="Próximo mês">›</button></div></div>'
-    + '<div class="sync">' + (s ? 'Planilha <b>' + esc(s.planilha_nome || "") + '</b> · atualizada ' + new Date(s.lido_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) + (s.erro ? ' · <span class="mau-t">' + esc(s.erro) + '</span>' : '') : 'A planilha deste mês ainda não foi lida pelo n8n.') + '</div><div id="corpo"><p class="hint">Carregando…</p></div>';
+    + '<div class="sync">' + (fontePd(MES) ? 'Fonte: <b>Pipedrive</b> (ganhos lidos a cada 10 minutos)' + (s && MES <= "2026-12" ? ' · planilha <b>' + esc(s.planilha_nome || "") + '</b> como backup até 31/12' : '') : s ? 'Planilha <b>' + esc(s.planilha_nome || "") + '</b> · atualizada ' + new Date(s.lido_em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}) + (s.erro ? ' · <span class="mau-t">' + esc(s.erro) + '</span>' : '') : 'A planilha deste mês ainda não foi lida pelo n8n.') + '</div><div id="corpo"><p class="hint">Carregando…</p></div>';
   if(id === "painel"){
     m.querySelector(".mesbox").style.display = "none";
-    $("corpo").previousElementSibling.textContent = "Todas as planilhas de vendas copiadas para o CORA Wainer, com filtros de período, responsável, categoria e conferência.";
+    $("corpo").previousElementSibling.textContent = "Todas as vendas (Pipedrive desde dezembro/2026; planilhas nos meses anteriores), com filtros de período, responsável, categoria e conferência.";
     try{ await PV.carregar(sb, recarregar); PV.render($("corpo"), {esc}); TRANSF = await transferenciasDoMes(mesAtual()); if(TRANSF.length) $("corpo").insertAdjacentHTML("afterbegin", avisoTransf(TRANSF)); }catch(e){ $("corpo").innerHTML = '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
   } else try{
     if(recarregar || !DADOS || DADOS.mes !== MES){ await carregar(MES); DADOS.mes = MES; }
