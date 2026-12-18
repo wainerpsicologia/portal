@@ -158,3 +158,7 @@ do $$ declare d text; n text; begin
   if (length(n) - length(d)) < 300 then raise exception 'vendas_pd_conferencia: trechos não encontrados'; end if;
   execute n;
 end $$;
+
+-- 18/12/2026 (desempenho): com_painel_consultora e vendas_pd_conferencia juntam vendas_origem filtrando o mês
+-- ("... on o.venda_id = v.id and o.mes = p_mes"); sem o filtro o banco casava a origem de todas as vendas de todos os meses
+-- (Painel das consultoras levava ~20 s, Pipedrive × planilha ~18 s; agora ~1,5 s e ~0,5 s). Migração vendas_origem_filtro_mes_desempenho.
