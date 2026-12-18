@@ -194,6 +194,8 @@ function telaLista(){
     + '<td class="' + (atrasado(x) ? 'cc-atr' : '') + '">' + (feito(x) || fora(x) ? '—' : br5(ENT(x.data))) + '</td><td>' + br5(x.data) + (x.hora ? ' · ' + esc(x.hora) : '') + '</td>'
     + '<td>' + (S.pode ? '<select class="cc-stsel" data-st="' + esc(x.id) + '" aria-label="Status">' + opts(ST.map(s => [s[0], s[1]]), x.status) + '</select>' : stPill(x.status)) + '</td>'
     + '<td>' + esc((PRIO.find(p => p[0] === x.prioridade) || PRIO[1])[1]) + '</td></tr>';
+  if(window.matchMedia && matchMedia("(max-width:760px)").matches) // celular: lista compacta, sem tabela
+    return filtrosHtml(base) + (grupos.length ? grupos.map(g => '<section class="cc-grupo" style="--gc:' + g.c + '"><h2>' + esc(g.n) + ' <span>' + g.rows.length + '</span></h2><div class="painel">' + g.rows.map(x => linha(x, true)).join("") + '</div></section>').join("") : '<div class="empty">Nada com esses filtros.</div>');
   return filtrosHtml(base) + (grupos.length ? grupos.map(g => '<section class="cc-grupo" style="--gc:' + g.c + '"><h2>' + esc(g.n) + ' <span>' + g.rows.length + '</span></h2><div class="tblw"><table class="dt"><thead><tr><th>Conteúdo</th><th>Responsável</th><th>Entrega</th><th>Publica / envia</th><th>Status</th><th>Prioridade</th></tr></thead><tbody>'
     + g.rows.map(row).join("") + '</tbody></table></div></section>').join("") : '<div class="empty">Nada com esses filtros.' + (S.pode ? ' Use "+ Conteúdo" para programar o primeiro.' : '') + '</div>');
 }
