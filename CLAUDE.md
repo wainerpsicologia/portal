@@ -51,7 +51,7 @@ Se as linhas mudarem: `grep -n 'titulo:"' config/docs.js`.
   - `clinica/` — `core.js`, `agenda.js`, `pacientes.js`, `profissionais.js`, `financeiro.js`, `cadastros.js`, `consultorio.js` (Minha agenda do psicólogo), `cadastro/` (formulário público sem login).
   - `marketing/` (painel + `ponte.js`), `integracoes/` (`dados.js` = lista de fluxos, `projetos.js`), `chamados/`, `minha/` (Minha área), `dp/`, `diretoria/`, `relatorios/` (pesquisar e exportar), `arquivos/` (Meus arquivos/Drive), `config/` (usuários, grupos, `emails.js`, `docs.js`), `ajuda/` (`conteudo.js` = manual de cada setor), `politica/`.
 - `supabase/sql/*.sql` — SQL por funcionalidade (score, avaliação, chamados, clínica, contratos, minha área, mural, painéis, relatórios, e-mails).
-- `supabase/functions/` — Edge Functions: `portal-admin` (criar login/senha, exige `config`), `portal-push`, `portal-email`, `agenda-google`, `arquivos-drive`, `gravacoes-google`.
+- `supabase/functions/` — Edge Functions: `portal-admin` (criar login/senha, exige `config`), `portal-perfil` (troca de perfil do responsável pelos sistemas ↔ sistemas@; quem é fica em `portal_resp_sistemas`), `portal-push`, `portal-email`, `agenda-google`, `arquivos-drive`, `gravacoes-google`.
 
 ### ⚠️ Arquivos enormes — nunca leia inteiros
 `financeiro/caixa/index.html` (678 KB), `marketing/index.html` (343 KB), `financeiro/receber/index.html` (261 KB),
