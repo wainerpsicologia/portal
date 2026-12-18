@@ -6,7 +6,7 @@ window.AJUDA = {
 /* ============================== COMERCIAL ============================== */
 comercial: {
   cor: "var(--dado-1)",
-  intro: "Tudo o que o Comercial usa para acompanhar as vendas do mês e a distribuição dos leads entre as consultoras.",
+  intro: "Tudo o que o Comercial usa para acompanhar as vendas do mês e a distribuição dos leads entre as consultoras, e as regras automáticas do Pipedrive, do lead até a matrícula no CORA.",
   comecar: [
     ["chart", "Veja o mês", "Abra Vendas do mês para ver quanto já foi vendido, a meta e quem vendeu o quê."],
     ["check", "Confira as vendas", "Na aba Conferir vendas, marque cada venda conferida. Só as conferidas contam na meta das consultoras."],
@@ -29,15 +29,170 @@ comercial: {
     {t: "Mudar a distribuição de leads", ic: "users", passos: [
       ["target", "Abra o bot", "Comercial › Bot › Leads, Campanhas ou Configurações."],
       ["users", "Escolha a consultora ou a regra", "Dá para mudar quem atende cada produto, os pesos, o prazo de posse e as folgas."],
-      ["check", "Salve", "Vale para os próximos leads que entrarem. Precisa da permissão Alterar a distribuição de leads."]]}
+      ["check", "Salve", "Vale para os próximos leads que entrarem. Precisa da permissão Alterar a distribuição de leads."]]},
+    {t: "Concluir uma venda até o ganho", ic: "check", passos: [
+      ["edit", "Complete os dados em FECHAMENTO", "Pessoa com nome completo, CPF, e-mail, telefone, nascimento, gênero, estado civil e endereço com CEP; negócio com valor e forma de pagamento."],
+      ["coins", "Arraste para LINK DE PAGAMENTO", "A automação confere os dados. No cartão gera o link no Asaas; se faltar algo, volta para FECHAMENTO com a lista na anotação."],
+      ["check", "Pagamento e contrato", "Pagamento do cartão confirmado leva o negócio para PAGAMENTO CONFIRMADO; em CONTRATO o contrato é gerado no ZapSign."],
+      ["award", "Arraste para GANHO", "Não clique no botão Ganho. A conferência final confere tudo e dá o ganho sozinha. Você precisa ser a proprietária do negócio."]]},
+    {t: "Ganho bloqueado: o que fazer", ic: "alert", passos: [
+      ["note", "Leia a anotação mais recente", "Ela lista cada item a corrigir (CPF, CEP, valor, proprietário, negócio duplicado...)."],
+      ["edit", "Corrija no negócio ou na pessoa", "Não precisa mover o negócio: ele continua na coluna GANHO."],
+      ["check", "Espere a nova conferência", "A cada alteração a conferência roda de novo e dá o ganho quando estiver tudo certo. A tarefa de correção é concluída sozinha."]]},
+    {t: "A venda está no VENDAS SITE, mas é minha", ic: "user", passos: [
+      ["user", "Troque o proprietário para você", "No VENDAS SITE só Robson Santos e Marketing podem dar ganho."],
+      ["target", "Mova para o FUNIL NOVO", "Na coluna em que a venda está; se pagamento e contrato já estão ok, direto em GANHO."],
+      ["check", "A conferência dá o ganho", "Se a pessoa tiver outro negócio aberto do mesmo produto, marque o que sobrar como perdido."]]}
   ],
   faq: [
+    ["Cliquei em Ganho e o negócio reabriu. Por quê?", "A automação desfaz o ganho quando: você não é a proprietária do negócio; o negócio está no VENDAS SITE (lá só Robson Santos e Marketing dão ganho); o valor está zerado sem Cortesia; ou o negócio está no funil antigo. A anotação fixada diz o motivo. Use sempre a coluna GANHO do Funil Novo."],
+    ["O negócio está na coluna GANHO mas não ganhou.", "A conferência final encontrou algo a corrigir. Veja a anotação mais recente e a etiqueta vermelha. Ao corrigir, ela confere de novo e dá o ganho sozinha."],
+    ["Aparece \"Negócio duplicado\". O que faço?", "A pessoa tem outro negócio do mesmo produto aberto ou ganho nos últimos 180 dias. Se for a mesma venda, marque como perdido o que sobrar. Se for compra nova (outra turma ou edição), ajuste o título para diferenciar."],
+    ["Por que meu negócio foi para outro funil sozinho?", "O funil ETAPAS DA VENDA COMERCIAL não é mais usado: negócios criados, reabertos ou movidos para lá vão para FUNIL NOVO › NOVOS LEADS."],
+    ["Quais dados são obrigatórios para o ganho?", "Nome completo, CPF válido, e-mail, telefone com DDD, gênero, endereço com CEP e número, título com o produto e valor (zero só com Cortesia). Nascimento e estado civil não são exigidos para EAD, extensão e Wainer Play. Aluno internacional não precisa de CPF nem CEP. Lista completa em Manual completo › Regras automáticas do Pipedrive."],
+    ["O lead saiu do meu nome sozinho.", "Novos leads têm 24h para o primeiro contato (só nos dias com posse ligada). Passou disso, o lead vai para a próxima consultora da fila, com anotação no negócio."],
     ["Por que uma venda não aparece na meta da consultora?", "Só entram na meta as vendas conferidas. Confira a venda em Vendas do mês › Conferir vendas."],
     ["De onde vêm as vendas do painel?", "Das planilhas \"Vendas <mês>\" e das automações do Pipedrive e do site. A aba \"De onde vêm os dados\" explica cada origem."],
     ["Como funciona a distribuição das Pós?", "As Pós são igualadas entre as consultoras no mês, pela contagem do Pipedrive. Wainer Play, Extensão e FTCC têm filas próprias, uma para uma."],
     ["Uma consultora está de folga. O que faço?", "Em Bot › Configurações › Consultoras e folgas, marque a folga dela. Enquanto estiver de folga, ela sai da fila e os leads vão para as outras."],
     ["Não consigo editar metas nem a distribuição.", "Essas ações pedem permissões separadas: Cadastrar metas e Alterar a distribuição de leads. Peça a quem administra o CORA Wainer em Configurações gerais."],
     ["O número do painel é diferente do Pipedrive.", "O painel considera a data da venda e só as vendas válidas do mês. Confira na aba Conferir vendas se a venda está no mês certo e com a consultora certa."]
+  ],
+  completos: [
+ {
+  id: "pipedrive",
+  nome: "Regras automáticas do Pipedrive",
+  pagina: "comercial.manual",
+  lead: "O Pipedrive tem automações que conferem, movem, desfazem e avisam sozinhas. Aqui está **tudo o que elas fazem**, do lead que chega até a matrícula no CORA. Quando uma automação age, ela sempre deixa uma **anotação no negócio** explicando o que aconteceu e, se você precisa fazer algo, uma **tarefa** para você.",
+  secoes: [
+   {id: "caminho", t: "O caminho do negócio no Funil Novo", b: [
+    {p: "Toda venda das consultoras acontece no **FUNIL NOVO - WAINER COMERCIAL**. Em cada coluna, uma automação confere ou faz uma parte do trabalho:"},
+    {table: {head: ["Coluna", "O que você faz", "O que a automação faz"], rows: [
+     ["NOVOS LEADS", "Faz o primeiro contato em até 24h.", "Recebe os leads do bot, do site e da Meta já com a dona definida pela fila. Passou de 24h sem contato (dias com posse ligada), o lead vai para outra consultora."],
+     ["FUP, APRESENTAÇÃO, NEGOCIAÇÃO", "Registra as atividades e avança o negócio.", "—"],
+     ["FECHAMENTO", "Completa os dados do cliente e do curso.", "—"],
+     ["LINK DE PAGAMENTO", "Arrasta o negócio para cá.", "Confere os dados do cliente e do curso. Faltou algo: volta para FECHAMENTO com anotação e tarefa. Tudo certo: no **cartão** gera o link no Asaas; no **boleto/Pix** só anota; **Cortesia** vai direto para PAGAMENTO CONFIRMADO."],
+     ["PAGAMENTO CONFIRMADO", "—", "Pagamento do link do Asaas confirmado: o negócio vem para cá sozinho, com anotação."],
+     ["CONTRATO", "Arrasta para cá (ou espera a automação).", "Escolhe o modelo do curso, gera o contrato no ZapSign e grava o link e o status. Erro: volta para PAGAMENTO CONFIRMADO com anotação."],
+     ["GANHO", "Arrasta para cá depois do contrato.", "Faz a **conferência final**. Tudo certo: dá o ganho sozinha. Algo errado: o negócio fica aberto na coluna GANHO com etiqueta vermelha, anotação e tarefa."]
+    ]}},
+    {tip: "**Não clique no botão Ganho.** Arraste para a coluna GANHO e deixe a conferência dar o ganho. Ganho dado direto pode ser desfeito pela automação (veja \"Quem pode dar o ganho\")."}
+   ]},
+   {id: "leads", t: "Entrada dos leads", b: [
+    {ul: [
+     "**Um negócio por produto.** O produto é identificado pelo **título** do negócio. Se a pessoa já tem negócio aberto do mesmo produto, o lead cai nele (não cria outro).",
+     "**Negócio perdido do mesmo produto é reaberto**: troca o proprietário para quem recebeu o lead e volta para FUNIL NOVO › NOVOS LEADS.",
+     "A pessoa é encontrada pelo **telefone** (em qualquer formato) e cadastros repetidos são juntados. O telefone fica no padrão do BotConversa (+55 DDD número).",
+     "A **origem** do bot vira a opção certa do campo Origem do Lead; o texto bruto fica em \"Origem dentro do Bot\" (nos disparos, com o nome da campanha).",
+     "Na anotação do negócio vem o **link que abre a conversa** do cliente no BotConversa (Central ou Disparos).",
+     "**Formulários da Meta:** a automação espera 30 minutos. Se a pessoa não chamou no WhatsApp nesse tempo, distribui pela fila da Meta e cria o negócio com origem Meta.",
+     "**Fichas do Jotform** atualizam a pessoa (nome completo, CPF, nascimento, telefones e endereço conferido pelo CEP)."
+    ]},
+    {h: "Posse do lead"},
+    {ul: [
+     "Novos leads têm **24h** para o primeiro contato. Passou disso, o lead vai para a próxima consultora da fila, com anotação no negócio.",
+     "A contagem só corre nos dias com posse ligada (fins de semana e dias marcados no calendário do Controle do Bot ficam de fora).",
+     "Trocar a dona do negócio à mão **zera o prazo**: a nova dona ganha 24h novas.",
+     "Trocou a dona no Pipedrive, a conversa no BotConversa passa para ela também."
+    ]},
+    {h: "Fim do atendimento"},
+    {p: "A conversa no BotConversa só é finalizada quando **todos** os negócios da pessoa estão perdidos e a conversa está com uma consultora. Se a pessoa tem qualquer negócio aberto ou ganho, a conversa continua."}
+   ]},
+   {id: "antigo", t: "Funil antigo (ETAPAS DA VENDA COMERCIAL) não é mais usado", b: [
+    {p: "O funil **ETAPAS DA VENDA COMERCIAL** está desativado. A automação não deixa negócio novo ficar lá:"},
+    {ul: [
+     "Negócio **criado, reaberto ou movido** para o funil antigo vai na hora para **FUNIL NOVO › NOVOS LEADS** (se veio do Funil Novo, volta para a coluna em que estava).",
+     "**Ganho dado no funil antigo é desfeito**: o negócio reabre em FUNIL NOVO › FECHAMENTO, com anotação fixada e tarefa para a dona.",
+     "Negócio já ganho que cai no funil antigo vai para FUNIL NOVO › GANHO (ou VENDAS SITE › Entrada da venda do site, se for do Robson) **sem ganhar de novo**."
+    ]}
+   ]},
+   {id: "conferencia", t: "Conferência final na coluna GANHO", b: [
+    {p: "Quando o negócio entra na coluna GANHO, a automação confere a pessoa e o negócio. Se algo for corrigido depois (no negócio ou na pessoa), ela **confere de novo sozinha** e dá o ganho assim que estiver tudo certo."},
+    {table: {head: ["O que é conferido", "Regra"], rows: [
+     ["Pessoa", "O negócio precisa ter uma pessoa de contato vinculada."],
+     ["Nome", "Nome e sobrenome, sem números."],
+     ["CPF", "Preenchido e válido (dígitos conferidos). Não pode estar cadastrado em outra pessoa. Se estiver fora do padrão, é ajustado sozinho para 000.000.000-00."],
+     ["E-mail", "Preenchido e válido."],
+     ["Telefone", "Com DDD."],
+     ["Data de nascimento", "Obrigatória e plausível (idade entre 14 e 100 anos). **Não é exigida** para EAD, cursos de extensão e Wainer Play."],
+     ["Gênero", "Preenchido."],
+     ["Estado civil", "Uma opção só: Solteiro(a), Casado(a), Divorciado(a), Viúvo(a) ou União Estável. **Não é exigido** para EAD, extensão e Wainer Play."],
+     ["Endereço", "Com **CEP** no campo \"Endereço (com CEP)\". O CEP precisa existir (consulta ao ViaCEP) e o endereço precisa ter número (ou \"S/N\"). O CEP que o Pipedrive sugere pelo Google não conta."],
+     ["Título", "Precisa dizer qual é o produto (não pode ser \"Lead\" ou \"Negócio\")."],
+     ["Valor", "Maior que zero. Só negócios com **Forma de pagamento do curso = Cortesia** podem ter valor zero."],
+     ["Proprietário", "Quem colocou o negócio na coluna GANHO precisa ser o proprietário (veja a próxima seção)."],
+     ["Duplicado", "A pessoa não pode ter outro negócio do mesmo produto aberto, nem ganho nos últimos 180 dias (veja \"Negócios duplicados\")."]
+    ]}},
+    {h: "Aluno internacional"},
+    {p: "Com o campo **Aluno internacional = Sim** na pessoa, CPF e CEP não são exigidos e o telefone (com código do país, ex.: +351...) vira a chave do aluno. CPF inválido de aluno internacional é ignorado."},
+    {h: "Como saber o resultado"},
+    {ul: [
+     "**Tudo certo:** ganho automático, etiqueta verde (liberado), campo \"Existem dados incorretos/faltando\" = \"Dados Ok\" e a tarefa de correção é concluída sozinha.",
+     "**Algo errado:** o negócio fica aberto na coluna GANHO, com etiqueta vermelha (não liberado para ganho), uma anotação com a lista do que corrigir e a tarefa \"Corrigir dados para liberar o ganho\" para a dona.",
+     "A anotação só se repete se o resultado mudar."
+    ]}
+   ]},
+   {id: "quem", t: "Quem pode dar o ganho", b: [
+    {ul: [
+     "**Só o proprietário do negócio dá o ganho.** Se outra pessoa arrastar o negócio para a coluna GANHO, a conferência bloqueia até o proprietário ser trocado para quem fez a venda.",
+     "Se alguém que **não é o proprietário** clicar no botão Ganho, o ganho é **desfeito na hora**: o negócio reabre (no Funil Novo, volta para a coluna GANHO), recebe anotação fixada e quem tentou dar o ganho recebe uma tarefa.",
+     "No funil **VENDAS SITE**, só **Robson Santos** e **Marketing** podem dar ganho. Ganho dado por qualquer outra pessoa lá é desfeito, com anotação e tarefa.",
+     "Robson Santos e Marketing podem dar ganho em qualquer funil. As automações (n8n, Pluga) não são bloqueadas por essas regras."
+    ]},
+    {h: "A venda está no VENDAS SITE, mas é minha"},
+    {ol: [
+     "Abra o negócio e troque o **proprietário** para você.",
+     "Mova o negócio para o **FUNIL NOVO**, na coluna em que a venda está (ou direto em GANHO, se o pagamento e o contrato já estão ok).",
+     "Na coluna GANHO, a conferência confere os dados e dá o ganho sozinha."
+    ]},
+    {tip: "Ganho dado com **valor zero** (sem Cortesia) também é desfeito e o negócio volta para a coluna GANHO até o valor ser preenchido."}
+   ]},
+   {id: "duplicados", t: "Negócios duplicados", b: [
+    {p: "Duplicado é quando **a mesma pessoa tem dois negócios do mesmo produto**. O produto é comparado pelo título do negócio (maiúsculas, acentos e pontuação não importam)."},
+    {ul: [
+     "**Na coluna GANHO:** o ganho fica bloqueado se a pessoa tem outro negócio do mesmo produto **aberto** (em qualquer funil, inclusive VENDAS SITE) ou **ganho nos últimos 180 dias**. A anotação diz qual é o outro negócio, em que funil está e de quem é.",
+     "**Na entrada do CORA:** se um ganho chegar e a pessoa já tiver outro ganho do mesmo produto nos últimos 180 dias, ele **não vira matrícula**. O negócio recebe anotação fixada \"Não enviado ao CORA: negócio duplicado\" e o caso aparece na central de erros.",
+     "Ganho do mesmo produto há mais de 180 dias conta como recompra ou renovação (ex.: Wainer Play anual) e passa normalmente.",
+     "As **transferências de turma** (negócios do Acadêmico Wainer) ficam fora dessa regra."
+    ]},
+    {h: "O que fazer"},
+    {ol: [
+     "**É a mesma venda?** Marque como perdido o negócio que está sobrando.",
+     "**É uma compra nova de verdade** (outra turma ou edição)? Ajuste o título do negócio para diferenciar e mande para a coluna GANHO de novo."
+    ]}
+   ]},
+   {id: "site", t: "Vendas do site (funil VENDAS SITE)", b: [
+    {ul: [
+     "As vendas do site (WooCommerce, Hotmart e links de pagamento) entram no funil **VENDAS SITE**. Aluno novo do site não entra sem CEP.",
+     "Venda por link (ex.: workshops) fica em **Confirmar pagamento** até o pagamento ser confirmado; depois vai sozinha para **Entrada da venda do site**.",
+     "A **conferência leve** confere só o que o CORA precisa (nome, CPF, e-mail, telefone e CEP), grava o resultado em \"Validação integração CORA\" e marca a etiqueta **Aguardando Dados** quando falta algo.",
+     "O ganho das vendas do site é dado pela equipe (**Robson Santos** ou **Marketing**), não pela automação."
+    ]}
+   ]},
+   {id: "depois", t: "Depois do ganho", b: [
+    {ul: [
+     "O ganho vira **aluno, matrícula e contrato no CORA** automaticamente (com a barreira de duplicados).",
+     "Ganho que não pode ser processado (ex.: dados faltando ou duplicado) fica registrado na **central de erros** e é reprocessado depois de corrigido.",
+     "Negócio ganho **não pode ganhar de novo**: as automações ligadas ao ganho já podem ter rodado.",
+     "**Curso cortesia de Natal:** com o campo \"Curso Cortesia\" marcado, o ganho cria o negócio ganho do curso cortesia (funil CURSOS CORTESIA), insere no Moodle, envia o e-mail de boas-vindas e grava a matrícula no CORA.",
+     "As vendas do mês no CORA Wainer usam a **data do ganho** para as consultoras e a data de criação para o site. Negócios do Acadêmico Wainer aparecem como transferência de turma.",
+     "Os e-mails do educacional (boas-vindas, documentos, código do laboratório) saem quando as atividades do projeto são concluídas no Pipedrive."
+    ]}
+   ]},
+   {id: "sinais", t: "Etiquetas, campos e anotações", b: [
+    {table: {head: ["O que aparece", "O que significa"], rows: [
+     ["Etiqueta verde (liberado para ganho)", "A conferência final aprovou os dados."],
+     ["Etiqueta vermelha (não liberado para ganho)", "Falta corrigir algo. A lista está na anotação mais recente."],
+     ["Campo \"Existem dados incorretos/faltando\" = Dados Ok", "Conferência aprovada. Vazio = não liberado."],
+     ["Etiqueta Aguardando Dados", "Venda do site com dado faltando para o CORA."],
+     ["Tarefa \"Corrigir dados para liberar o ganho\"", "O ganho foi bloqueado pela conferência. É concluída sozinha quando o ganho sai."],
+     ["Anotação ⛔ GANHO DESFEITO", "O ganho foi dado por quem não podia, no funil errado ou com valor zero. A anotação diz o motivo e o que fazer."],
+     ["Anotação ⛔ NÃO ENVIADO AO CORA", "Ganho duplicado: a pessoa já tem o mesmo produto ganho."],
+     ["Anotação ↪️ NEGÓCIO LEVADO PARA O FUNIL NOVO", "O negócio estava no funil antigo e foi movido."]
+    ]}}
+   ]}
+  ]
+ }
   ],
   manuais: [["Vendas do mês", "vendas/#automacoes", "De onde vêm os dados do painel"]]
 },
