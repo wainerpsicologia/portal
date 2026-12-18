@@ -43,6 +43,26 @@ const atrasado = x => !feito(x) && !fora(x) && ENT(x.data) < hoje();
 const categorias = () => { const m = new Map(); [...S.produtos].sort((a, b) => (a.ordem || 0) - (b.ordem || 0) || a.nome.localeCompare(b.nome, "pt-BR")).forEach(p => { if(!m.has(p.categoria)) m.set(p.categoria, []); m.get(p.categoria).push(p.nome); }); return m; };
 const categoriaDe = nome => (S.produtos.find(p => p.nome === nome) || {}).categoria || "";
 S.mes = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })();
+S.ref = hoje(); // dia de referência das escalas Semana e Dia
+const celular = () => !!(window.matchMedia && matchMedia("(max-width:760px)").matches);
+S.escala = lsG("escala") || (celular() ? "semana" : "mes");
+const ESCALAS = [["dia", "Dia"], ["semana", "Semana"], ["mes", "Mês"]];
+const DSEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const MES3 = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const segunda = k => { const d = pd(k); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
+function rotuloPeriodo(){
+  if(S.view !== "calendario" || S.escala === "mes"){ const mn = MESES[S.mes.getMonth()] + " de " + S.mes.getFullYear(); return mn[0].toUpperCase() + mn.slice(1); }
+  if(S.escala === "dia"){ const d = pd(S.ref); return DSEM[d.getDay()] + ", " + d.getDate() + " de " + MES3[d.getMonth()]; }
+  const a = pd(segunda(S.ref)), b = pd(somaDias(segunda(S.ref), 6));
+  return a.getDate() + (a.getMonth() !== b.getMonth() ? " de " + MES3[a.getMonth()] : "") + " a " + b.getDate() + " de " + MES3[b.getMonth()];
+}
+const ehHoje = () => S.view === "calendario" && S.escala !== "mes" ? (S.escala === "dia" ? S.ref === hoje() : segunda(S.ref) === segunda(hoje())) : ymd(S.mes).slice(0, 7) === hoje().slice(0, 7);
+function andar(n){
+  if(!n){ S.ref = hoje(); const t = new Date(); S.mes = new Date(t.getFullYear(), t.getMonth(), 1); return; }
+  if(S.view === "calendario" && S.escala !== "mes"){ S.ref = somaDias(S.ref, n * (S.escala === "dia" ? 1 : 7)); const d = pd(S.ref); S.mes = new Date(d.getFullYear(), d.getMonth(), 1); return; }
+  S.mes = new Date(S.mes.getFullYear(), S.mes.getMonth() + n, 1);
+  S.ref = ymd(S.mes).slice(0, 7) === hoje().slice(0, 7) ? hoje() : ymd(S.mes);
+}
 
 /* ---------- utilidades ---------- */
 function toast(t){ const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 3200); }
@@ -111,12 +131,13 @@ function nav(){
 
 /* ---------- telas ---------- */
 function topo(){
-  const mn = MESES[S.mes.getMonth()] + " de " + S.mes.getFullYear(), vNome = (VIEWS.find(v => v[0] === S.view) || VIEWS[0])[1];
+  const vNome = (VIEWS.find(v => v[0] === S.view) || VIEWS[0])[1], esc2 = S.view === "calendario" ? S.escala : "mes", lb = esc2 === "dia" ? "dia" : esc2 === "semana" ? "semana" : "mês";
   return '<nav class="crumbs"><a href="../../">Início</a><span>›</span><a href="../../#marketing">Marketing</a><span>›</span><span>Calendário de conteúdo</span></nav>'
     + '<div class="cc-topo"><div><h1>' + esc(S.view === "calendario" ? "Calendário de conteúdo" : vNome) + '</h1><p>Disparos, posts nas redes e e-mails. A entrega do material é sempre 2 dias antes da publicação.</p></div>'
-    + '<div class="cc-acoes">' + (S.view !== "lista" ? '<span class="cc-mes"><button type="button" class="btn small" data-mes="-1" aria-label="Mês anterior">‹</button><b>' + esc(mn[0].toUpperCase() + mn.slice(1)) + '</b><button type="button" class="btn small" data-mes="1" aria-label="Próximo mês">›</button>'
-      + (ymd(S.mes).slice(0, 7) !== hoje().slice(0, 7) ? '<button type="button" class="btn small" data-mes="0">Hoje</button>' : '') + '</span>' : '')
-    + (S.pode ? '<button type="button" class="btn primary" data-novo="1">+ Conteúdo</button>' : '') + '</div></div>';
+    + '<div class="cc-acoes">' + (S.view !== "lista" ? '<span class="cc-mes"><button type="button" class="btn small" data-mes="-1" aria-label="Anterior (' + lb + ')">‹</button><b>' + esc(rotuloPeriodo()) + '</b><button type="button" class="btn small" data-mes="1" aria-label="Próximo (' + lb + ')">›</button>'
+      + (!ehHoje() ? '<button type="button" class="btn small" data-mes="0">Hoje</button>' : '') + '</span>' : '')
+    + (S.pode ? '<button type="button" class="btn primary" data-novo="1" aria-label="Novo conteúdo">+<span class="cc-novo-t"> Conteúdo</span></button>' : '') + '</div></div>'
+    + (S.view === "calendario" ? '<div class="seg cc-esc" role="group" aria-label="Visualização">' + ESCALAS.map(([k, n]) => '<button type="button" data-escala="' + k + '" aria-pressed="' + (S.escala === k) + '">' + n + '</button>').join("") + '</div>' : '');
 }
 function filtrosHtml(base){
   const cnt = t => base.filter(x => t === "tudo" || x.tipo === t).length;
@@ -142,7 +163,34 @@ function linha(x, comData){
     + av(x.responsavel) + stPill(x.status) + '</div>';
 }
 
+/* cartão de um conteúdo nas escalas Semana e Dia */
+function cartao(x, ent){
+  return '<button type="button" class="cc-card' + (ent ? ' ent' + (atrasado(x) ? ' atr' : '') : '') + (x.status === "enviado" && !ent ? ' feito' : '') + (fora(x) ? ' fora' : '') + '" data-abrir="' + esc(x.id) + '" style="--tc:' + tc(x.tipo) + '">'
+    + '<span class="cc-card-t">' + (ent ? '⏱ Entrega · ' : '') + esc(TIPOS[x.tipo].u) + (x.hora && !ent ? ' · ' + esc(x.hora) : '') + '</span><b>' + esc(x.titulo) + '</b>'
+    + '<span class="cc-card-r">' + (x.responsavel ? av(x.responsavel, 20) + '<small>' + esc(primeiro(x.responsavel)) + '</small>' : '<small>Sem responsável</small>') + (ent ? (atrasado(x) ? '<small class="cc-atr">atrasada</small>' : '<small>' + verbo(x) + ' ' + br5(x.data) + '</small>') : stPill(x.status)) + '</span></button>';
+}
+function doDia(l, k){ return {pub: l.filter(x => x.data === k).sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99")), ent: l.filter(x => ENT(x.data) === k && !feito(x) && !fora(x))}; }
+function telaSemana(){
+  const base = filtrados(true), l = base.filter(x => S.tipo === "tudo" || x.tipo === S.tipo), ini = segunda(S.ref), h = hoje();
+  let cols = "";
+  for(let i = 0; i < 7; i++){ const k = somaDias(ini, i), d = pd(k), {pub, ent} = doDia(l, k);
+    cols += '<section class="cc-sd' + (k === h ? ' hoje' : '') + '"><header><button type="button" data-irdia="' + k + '"><b>' + DSEM[d.getDay()].slice(0, 3) + '</b><span>' + d.getDate() + '</span></button><em>' + (pub.length ? pub.length + (pub.length > 1 ? ' conteúdos' : ' conteúdo') : '') + '</em>' + (S.pode ? '<button type="button" class="cc-mais2" data-novo="' + k + '" aria-label="Adicionar conteúdo">+</button>' : '') + '</header>'
+      + '<div class="cc-sd-l">' + pub.map(x => cartao(x)).join("") + ent.map(x => cartao(x, true)).join("") + (pub.length + ent.length ? '' : '<p class="cc-nada">Nada programado.</p>') + '</div></section>'; }
+  return filtrosHtml(base) + '<div class="cc-semana">' + cols + '</div>' + legenda();
+}
+function telaDia(){
+  const base = filtrados(true), l = base.filter(x => S.tipo === "tudo" || x.tipo === S.tipo), {pub, ent} = doDia(l, S.ref);
+  const atr = S.ref === hoje() ? l.filter(x => atrasado(x) && ENT(x.data) < S.ref) : [];
+  const sec = (t, arr, isEnt, vazio) => '<section class="painel cc-dia-s"><h3>' + esc(t) + ' <small>' + arr.length + '</small></h3>' + (arr.length ? '<div class="cc-dia-l">' + arr.map(x => cartao(x, isEnt)).join("") + '</div>' : '<p class="cc-nada">' + esc(vazio) + '</p>') + '</section>';
+  return filtrosHtml(base) + sec(S.ref === hoje() ? "Publica ou envia hoje" : "Publica ou envia neste dia", pub, false, "Nenhuma publicação ou envio.")
+    + sec("Entregas de material", ent, true, "Nenhuma entrega de material neste dia.")
+    + (atr.length ? sec("Entregas atrasadas", atr, true, "") : '')
+    + (S.pode ? '<div class="cc-dia-novo"><button type="button" class="btn primary" data-novo="' + S.ref + '">+ Conteúdo neste dia</button></div>' : '');
+}
+const legenda = () => '<div class="cc-leg">' + Object.entries(TIPOS).map(([k, v]) => '<span><i style="--tc:' + tc(k) + '"></i>' + esc(v.n) + '</span>').join("") + '<span><i class="ent"></i>⏱ Entrega do material (2 dias antes)</span></div>';
 function telaCalendario(){
+  if(S.escala === "semana") return telaSemana();
+  if(S.escala === "dia") return telaDia();
   const base = filtrados(true), l = base.filter(x => S.tipo === "tudo" || x.tipo === S.tipo);
   const y = S.mes.getFullYear(), mo = S.mes.getMonth(), mk = ymd(S.mes).slice(0, 7), h = hoje();
   const ini = new Date(y, mo, 1 - ((S.mes.getDay() + 6) % 7));
@@ -307,14 +355,16 @@ function abrirDia(k){
 /* ---------- eventos ---------- */
 document.addEventListener("click", e => {
   if(e.target.closest("[data-fechar]")){ fechar(); return; }
-  const b = e.target.closest("[data-mes],[data-novo],[data-tipo],[data-limpar],[data-dia],[data-abrir]"); if(!b) return;
+  const b = e.target.closest("[data-mes],[data-escala],[data-irdia],[data-novo],[data-tipo],[data-limpar],[data-dia],[data-abrir]"); if(!b) return;
   if(!b.closest("#main") && !b.closest("#dlg")) return;
   const d = b.dataset;
-  if(d.mes !== undefined){ const n = +d.mes; if(!n){ const t = new Date(); S.mes = new Date(t.getFullYear(), t.getMonth(), 1); } else S.mes = new Date(S.mes.getFullYear(), S.mes.getMonth() + n, 1); render(); }
-  else if(d.novo){ fechar(); abrirConteudo(null, /^\d{4}-/.test(d.novo) ? d.novo : (ymd(S.mes).slice(0, 7) === hoje().slice(0, 7) ? hoje() : ymd(S.mes))); }
+  if(d.mes !== undefined){ andar(+d.mes); render(); }
+  else if(d.escala){ S.escala = d.escala; lsS("escala", d.escala); if(d.escala === "mes"){ const r = pd(S.ref); S.mes = new Date(r.getFullYear(), r.getMonth(), 1); } else if(ymd(S.mes).slice(0, 7) !== S.ref.slice(0, 7)) S.ref = ymd(S.mes).slice(0, 7) === hoje().slice(0, 7) ? hoje() : ymd(S.mes); render(); }
+  else if(d.irdia){ S.ref = d.irdia; S.escala = "dia"; lsS("escala", "dia"); render(); }
+  else if(d.novo){ fechar(); abrirConteudo(null, /^\d{4}-/.test(d.novo) ? d.novo : (S.view === "calendario" && S.escala !== "mes" ? S.ref : ymd(S.mes).slice(0, 7) === hoje().slice(0, 7) ? hoje() : ymd(S.mes))); }
   else if(d.tipo){ S.tipo = d.tipo; lsS("tipo", d.tipo); render(); }
   else if(d.limpar){ S.resp = ""; S.q = ""; S.prod = ""; lsS("resp", ""); lsS("prod", ""); render(); }
-  else if(d.dia){ abrirDia(d.dia); }
+  else if(d.dia){ if(celular()){ S.ref = d.dia; S.escala = "dia"; lsS("escala", "dia"); render(); scrollTo(0, 0); } else abrirDia(d.dia); }
   else if(d.abrir){ if(e.target.closest("select")) return; fechar(); abrirConteudo(d.abrir); }
 });
 document.addEventListener("input", e => { if(e.target.id === "cc-q"){ S.q = e.target.value; render(); } });
