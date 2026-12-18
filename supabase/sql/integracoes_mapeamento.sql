@@ -286,3 +286,19 @@ revoke execute on function public.cora_integracoes_substituir(jsonb) from public
 
 -- ---------- 9. Nomes alternativos: separados por | (como o subfluxo de matrículas e a planilha) ----------
 -- curso_do_titulo_pipedrive e integracao_contrato_pipedrive passaram a usar string_to_array(..., '|') em 18/12/2026.
+
+-- ---------- 10. Leitura pelos fluxos do n8n (desde 18/12/2026) ----------
+create or replace function public.cora_integracoes_n8n(p_com_sophia boolean default false, p_origem text default null)
+returns jsonb
+language sql stable security definer
+set search_path = public
+as $$
+  select coalesce(jsonb_agg(
+           (select coalesce(jsonb_object_agg(k, v), '{}'::jsonb) from jsonb_each(ci.dados) e(k, v) where v <> '""'::jsonb and v <> 'null'::jsonb)
+           || jsonb_build_object('IDIntegracao', ci.id, 'row_number', ci.ordem + 1)
+           order by ci.ordem), '[]'::jsonb)
+  from cora_integracoes ci
+  where (p_com_sophia or coalesce(btrim(ci.dados->>'Origem'), '') <> 'Sophia')
+    and (coalesce(btrim(p_origem), '') = '' or coalesce(ci.dados->>'Origem', '') ilike '%' || btrim(p_origem) || '%');
+$$;
+revoke execute on function public.cora_integracoes_n8n(boolean, text) from public, anon, authenticated;
