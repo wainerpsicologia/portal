@@ -38,6 +38,15 @@ main{max-width:1100px}
 .tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800;background:var(--surface-2);color:var(--muted)}
 .tag.atr{background:var(--critico-suave);color:var(--critico-texto)}.tag.hoje{background:var(--atencao-suave);color:var(--atencao-texto)}
 .tag.ok{background:var(--ok-suave);color:var(--ok)}.tag.mar{background:var(--marca-suave);color:var(--marca)}
+.tag.o-cal{background:var(--atencao-suave);color:var(--atencao-texto)}.tag.o-proj{background:var(--superficie-2);color:var(--dado-3)}
+.mi-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.mi-orig button{font-size:13px;padding:6px 11px}.mi-orig small{font-weight:800;opacity:.75}
+.mi-nota{font-size:12.5px;color:var(--muted);margin:-4px 0 10px}
+.mi-t.ext{border-left-style:dashed}.mi-t.ext.o-cal{border-left-color:var(--atencao)}.mi-t.ext.o-proj{border-left-color:var(--dado-3)}
+.mi-t .tt{text-decoration:none}
+.mi-ext-ic{flex:none;width:20px;height:20px;margin-top:2px;border-radius:6px;border:2px dashed var(--line-strong);display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--ok)}
+.mi-t.feita .mi-ext-ic{border-style:solid;border-color:var(--ok)}
+.mi-abrir{margin-left:auto;font-size:12px;font-weight:800;color:var(--marca)}
 .mi-vazio{background:var(--surface);border:1px dashed var(--line-strong);border-radius:16px;padding:22px;text-align:center;color:var(--muted);font-weight:600}
 .mi-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
 .mi-card h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
@@ -96,7 +105,7 @@ dialog.mi-dlg::backdrop{background:rgba(4,20,30,.45)}
    portal_supervisores e as RPCs minha_area_info, minha_equipe e fb_ciente. Quem vê o quê é decidido pelas regras (RLS)
    do banco: feedbacks e perfil profissional só para a própria pessoa e o supervisor dela. */
 const P = window.Portal, sb = P.sb, esc = P.esc, $ = id => document.getElementById(id);
-const S = {eu: null, me: "", info: {}, pessoas: [], tarefas: [], filtro: "abertas", fbs: [], equipe: null};
+const S = {eu: null, me: "", info: {}, pessoas: [], tarefas: [], ext: [], origem: "todas", filtro: "abertas", fbs: [], equipe: null};
 const TIPOS = ["1:1", "Reconhecimento", "Ponto de desenvolvimento", "Metas", "Avaliação", "Outro"];
 const PRIOS = ["Alta", "Média", "Baixa"];
 const hojeIso = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
@@ -132,6 +141,22 @@ async function lerTarefas(){
   const {data, error} = await sb.from("minha_tarefas").select("*").order("prazo", {ascending: true, nullsFirst: false}).order("criada_em");
   if(error) throw error; S.tarefas = data || [];
 }
+/* tarefas que vêm de outros sistemas (só leitura aqui): tarefas dos eventos do Calendário educacional (CORA) e atividades de projetos.
+   RPC minhas_tarefas_externas (supabase/sql/minha_tarefas_externas.sql) devolve só as da pessoa logada. */
+const ORIGENS = {evento: ["Evento do calendário", "cal"], projeto: ["Projeto", "proj"]};
+async function lerExternas(){
+  try{ const {data, error} = await sb.rpc("minhas_tarefas_externas"); if(error) throw error;
+    S.ext = (data || []).map(x => ({ext: true, origem: x.origem, id: x.origem + ":" + x.id, titulo: x.titulo || "Tarefa", sub: x.sub || "", prazo: x.prazo, hora: x.hora,
+      status: x.feita ? "Feita" : "A fazer", concluida_br: x.concluida_em || "", concluida_em: String(x.concluida_em || "").replace(/^(\d{2})\/(\d{2})\/(\d{4})/, "$3-$2-$1"), href: x.origem === "evento" ? "../cora/#evento/" + encodeURIComponent(x.ref || "") : "../" + (x.link || "")}));
+  }catch(_){ S.ext = []; }
+}
+function linhaExterna(t){
+  const [rot, cls] = ORIGENS[t.origem] || ["Outro sistema", ""];
+  return '<div class="mi-t ext o-' + cls + (t.status === "Feita" ? ' feita' : '') + '"><span class="mi-ext-ic" title="' + (t.status === "Feita" ? 'Concluída' : 'Em aberto') + ' — conclua no sistema de origem">' + (t.status === "Feita" ? '✓' : '') + '</span>'
+    + '<a class="tt" href="' + esc(t.href) + '"><b>' + esc(t.titulo) + '</b><span class="mi-m">' + prazoTag(t) + (t.hora && t.status !== "Feita" ? '<span>até ' + esc(String(t.hora).slice(0, 5)) + '</span>' : '')
+    + '<span class="tag o-' + cls + '">' + esc(rot) + '</span>' + (t.sub ? '<span>' + esc(t.sub) + '</span>' : '')
+    + (t.status === "Feita" && t.concluida_br ? '<span>concluída em ' + esc(String(t.concluida_br).slice(0, 10)) + '</span>' : '') + '<span class="mi-abrir">abrir ↗</span></span></a></div>';
+}
 function prazoTag(t){
   if(!t.prazo || t.status === "Feita") return t.prazo ? '<span class="tag">' + dBr(t.prazo) + '</span>' : '';
   const h = hojeIso();
@@ -147,15 +172,23 @@ function linhaTarefa(t, paraOutro){
     + ((t.checklist || []).length ? '<span>' + t.checklist.filter(c => c.ok).length + '/' + t.checklist.length + ' itens</span>' : '') + '</span></button></div>';
 }
 async function telaTarefas(){
-  await lerTarefas();
-  const minhas = S.tarefas.filter(t => t.dono === S.me), h = hojeIso();
+  await Promise.all([lerTarefas(), lerExternas()]);
+  const h = hojeIso(), O = S.origem;
+  const proprias = S.tarefas.filter(t => t.dono === S.me);
+  const todas = (O === "todas" || O === "minhas" ? proprias : []).concat(O === "todas" ? S.ext : S.ext.filter(t => t.origem === O));
   const F = {abertas: t => t.status !== "Feita", hoje: t => t.status !== "Feita" && t.prazo && t.prazo <= h, feitas: t => t.status === "Feita"};
-  const lista = minhas.filter(F[S.filtro]).sort((a, b) => S.filtro === "feitas" ? String(b.concluida_em).localeCompare(String(a.concluida_em)) : 0);
-  const n = k => minhas.filter(F[k]).length;
+  const porPrazo = (a, b) => (a.prazo ? 0 : 1) - (b.prazo ? 0 : 1) || String(a.prazo || "").localeCompare(String(b.prazo || ""));
+  const lista = todas.filter(F[S.filtro]).sort((a, b) => S.filtro === "feitas" ? String(b.concluida_em).localeCompare(String(a.concluida_em)) : porPrazo(a, b)).slice(0, S.filtro === "feitas" ? 150 : 400);
+  const n = k => todas.filter(F[k]).length;
+  const nOrig = k => (k === "minhas" ? proprias : S.ext.filter(t => t.origem === k)).filter(t => t.status !== "Feita").length;
+  const temExt = S.ext.length > 0;
   $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><span>Minha área</span></nav>'
-    + '<div class="mi-top"><div><h1>Minhas tarefas</h1><p>O que é seu para fazer: o que você anotou e o que o seu supervisor passou.</p></div><button class="btn primary" type="button" data-nova>+ Nova tarefa</button></div>'
-    + '<div class="mi-seg" role="group">' + [["abertas", "Abertas"], ["hoje", "Hoje e atrasadas"], ["feitas", "Feitas"]].map(([k, t]) => '<button type="button" data-filtro="' + k + '" aria-pressed="' + (S.filtro === k) + '">' + t + ' (' + n(k) + ')</button>').join("") + '</div>'
-    + (lista.length ? '<div class="mi-lista">' + lista.map(t => linhaTarefa(t)).join("") + '</div>'
+    + '<div class="mi-top"><div><h1>Minhas tarefas</h1><p>Tudo o que é seu para fazer: o que você anotou, o que o seu supervisor passou' + (temExt ? ', as tarefas dos eventos do calendário educacional e as atividades dos projetos' : '') + '.</p></div><button class="btn primary" type="button" data-nova>+ Nova tarefa</button></div>'
+    + '<div class="mi-filtros"><div class="mi-seg" role="group">' + [["abertas", "Abertas"], ["hoje", "Hoje e atrasadas"], ["feitas", "Feitas"]].map(([k, t]) => '<button type="button" data-filtro="' + k + '" aria-pressed="' + (S.filtro === k) + '">' + t + ' (' + n(k) + ')</button>').join("") + '</div>'
+    + (temExt ? '<div class="mi-seg mi-orig" role="group" aria-label="Origem">' + [["todas", "Todas"], ["minhas", "Anotadas e passadas"]].concat(Object.keys(ORIGENS).filter(k => S.ext.some(t => t.origem === k)).map(k => [k, ORIGENS[k][0] === "Projeto" ? "Projetos" : "Eventos do calendário"]))
+      .map(([k, t]) => '<button type="button" data-origem="' + k + '" aria-pressed="' + (O === k) + '">' + t + (k !== "todas" ? ' <small>' + nOrig(k) + '</small>' : '') + '</button>').join("") + '</div>' : '') + '</div>'
+    + (temExt && O !== "minhas" ? '<p class="mi-nota">As tarefas de eventos e de projetos são só para acompanhar aqui: conclua no calendário do CORA ou no projeto (clique para abrir).</p>' : '')
+    + (lista.length ? '<div class="mi-lista">' + lista.map(t => t.ext ? linhaExterna(t) : linhaTarefa(t)).join("") + '</div>'
       : '<div class="mi-vazio">' + (S.filtro === "feitas" ? 'Nenhuma tarefa concluída ainda.' : S.filtro === "hoje" ? 'Nada para hoje nem atrasado. 🎉' : 'Nenhuma tarefa aberta. Use “+ Nova tarefa” para anotar o que precisa fazer.') + '</div>');
   document.title = "Minhas tarefas · CORA Wainer";
 }
@@ -370,6 +403,7 @@ async function telaAvaliar(email){
 /* ---------- cliques ---------- */
 document.addEventListener("click", e => { const b = e.target.closest("[data-av-teste]"); if(!b) return; try{ sessionStorage.setItem("av-real", b.dataset.avTeste === "1" ? "0" : "1"); }catch(_){} render(); });
 document.addEventListener("click", async e => {
+  const og = e.target.closest("[data-origem]"); if(og){ S.origem = og.dataset.origem; telaTarefas(); return; }
   const t = e.target.closest("[data-filtro],[data-nova],[data-tarefa],[data-fb],[data-fb-novo],[data-tarefa-para]"); if(!t) return;
   if(t.dataset.filtro){ S.filtro = t.dataset.filtro; telaTarefas(); }
   else if(t.hasAttribute("data-nova")) dlgTarefa(null);

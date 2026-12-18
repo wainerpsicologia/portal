@@ -10,6 +10,7 @@ async function render(manterBusca){
   const velho = {pedagogico: "ped-projetos", producao: "ped-producao", kanban: "ped-producao", gravacoes: "ped-gravacoes"}[id]; if(velho){ history.replaceState(null, "", "#" + velho); id = velho; }
   const idAluno = /^aluno\//.test(id) ? id.slice(6) : null; if(idAluno) id = "alunos";
   const idTurma = /^turma\//.test(id) ? id.slice(6) : null; if(idTurma) id = "painel";
+  const idEv = /^evento\//.test(id) ? id.slice(7) : null; if(idEv) id = "calendario"; // link direto para os detalhes de um evento (ex.: Minha área › Minhas tarefas)
   if(!TELAS[id] || !secaoDe(id)) id = "painel";
   let sec = secaoDe(id);
   if(!podeSecao(sec)){ const outra = SECOES.find(podeSecao); if(!outra){ $("main").innerHTML = '<h1>Sem acesso</h1><p>Seu grupo não inclui o Gestão educacional no CORA Wainer. Peça a liberação a um supervisor em Configurações gerais.</p>'; return; } sec = outra; id = (outra.itens.find(i => podeItem(outra, i[0])) || outra.itens[0])[0]; history.replaceState(null, "", "#" + id); }
@@ -32,6 +33,7 @@ async function render(manterBusca){
     try{ await paginaTurma(m, idTurma); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar a turma: ' + esc(e.message || e) + '</div>'; } return; }
   if(idAluno && sec.id === "alunos"){ m.querySelector(".crumbs span:last-child").outerHTML = '<a href="#alunos">Alunos</a><span>›</span><span>Aluno</span>'; try{ await paginaAluno(m, idAluno); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar a ficha: ' + esc(e.message || e) + '</div>'; } return; }
   try{ await TELAS[tela](m); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar: ' + esc(e.message || e) + '</div>'; }
+  if(idEv && tela === "calendario"){ const x = (D["aba:CALENDARIO_GERAL"] || []).find(y => y.IDEvento === idEv); if(x) fichaEvento(x); history.replaceState(null, "", "#calendario"); }
   const q = $("q"); if(q){ if(manterBusca && tinhaFoco){ q.focus(); try{ const n = q.value.length; q.setSelectionRange(pos === null ? n : Math.min(pos, n), posFim === null ? n : Math.min(posFim, n)); }catch(_){} } q.addEventListener("input", () => { clearTimeout(render.t); render.t = setTimeout(() => { st.q = q.value; render(true); }, 250); }); }
 }
 document.addEventListener("click", e => {

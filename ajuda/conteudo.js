@@ -300,6 +300,7 @@ educacional: {
     ["Por que um aluno aparece \"Nunca acessou\" no Moodle?", "O Moodle não registrou nenhum acesso dele ao curso da turma. Pode ser falta de liberação, e-mail errado ou o aluno ainda não começou."],
     ["Quem vê o financeiro da turma e do aluno?", "Só quem tem Financeiro › Títulos, Educacional › Secretaria ou a Diretoria. Os outros veem o educacional sem os valores."],
     ["De onde vem o calendário?", "Do calendário geral do CORA, atualizado a cada 10 minutos."],
+    ["Onde vejo as tarefas dos eventos que são minhas?", "Em Minha área › Minhas tarefas, junto com as suas outras tarefas (filtro \"Eventos do calendário\"). Clique na tarefa para abrir os detalhes do evento. Para concluir, marque como OK no CORA, como antes."],
     ["O que aparece ao clicar num evento do calendário?", "Os detalhes do evento, como no CORA Educ: tipo, dia da semana e horário; suporte e plantão; link do Zoom; o preparo (o que está OK, pendente ou não se aplica); as tarefas da equipe com responsável e prazo; e as informações gerais. Use Anterior/Próximo (ou as setas do teclado) para passar pelos eventos."],
     ["O Painel de turmas está sem score em uma turma.", "A turma ainda não tem alunos ativos com score calculado. O cálculo roda toda madrugada."]
   ],
