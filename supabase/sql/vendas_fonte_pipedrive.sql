@@ -162,3 +162,7 @@ end $$;
 -- 18/12/2026 (desempenho): com_painel_consultora e vendas_pd_conferencia juntam vendas_origem filtrando o mês
 -- ("... on o.venda_id = v.id and o.mes = p_mes"); sem o filtro o banco casava a origem de todas as vendas de todos os meses
 -- (Painel das consultoras levava ~20 s, Pipedrive × planilha ~18 s; agora ~1,5 s e ~0,5 s). Migração vendas_origem_filtro_mes_desempenho.
+
+-- 18/12/2026 (14h): consultoras (comercial.consultoras) também leem vendas_conferencia; sem isso o Painel das consultoras
+-- mostrava tudo como não conferido (zerado), já que as vendas do Pipedrive não têm a caixinha da planilha.
+-- Migração vendas_conferencia_leitura_consultoras.
