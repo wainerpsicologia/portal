@@ -7,7 +7,7 @@
    Banco: supabase/sql/minha_area_projetos_kanban.sql. Usa S, sb, esc, $, nome, toast, dlg, fechar, linhaTarefa, prazoTag,
    dlgTarefa, hojeIso e dBr do script da página. */
 "use strict";
-const ORIGENS = {minha: ["Anotadas e passadas", "min"], chamado: ["Chamados", "cham"], projeto: ["Projetos", "proj"], evento: ["Eventos do calendário", "cal"]};
+const ORIGENS = {minha: ["Anotadas e passadas", "min"], chamado: ["Chamados", "cham"], projeto: ["Projetos", "proj"], evento: ["Eventos do calendário", "cal"], obra: ["Etapas de obras", "obra"]};
 const ETAPAS = {a_fazer: ["A fazer", "A fazer"], fazendo: ["Fazendo", "Fazendo"], feita: ["Concluída", "Feita"]};
 const etapa = u => u.status === "Feita" ? "feita" : u.status === "Fazendo" ? "fazendo" : "a_fazer";
 const statusDe = e => (ETAPAS[e] || ETAPAS.a_fazer)[1];
@@ -34,7 +34,7 @@ function unificar(){
     status: t.status || "A fazer", concluida_em: t.concluida_em, criada_em: t.criada_em, sub: t.criada_por !== S.me ? "de " + nome(t.criada_por) : "", raw: t}));
   const ext = S.ext.map(x => ({k: x.origem + ":" + x.id, origem: x.origem, id: x.id, titulo: x.titulo || "Tarefa", sub: x.sub || "", prazo: x.prazo, hora: x.hora, prio: x.prioridade,
     status: x.status || (x.feita ? "Feita" : "A fazer"), concluida_em: x.concluida_em, criada_em: x.criada_em, ref: x.ref, inicio: x.inicio,
-    href: x.origem === "evento" ? "../cora/#evento/" + encodeURIComponent(x.ref || "") : "#projetos/" + encodeURIComponent(x.ref || "")}));
+    href: x.origem === "evento" ? "../cora/#evento/" + encodeURIComponent(x.ref || "") : x.origem === "obra" ? "../" + x.link : "#projetos/" + encodeURIComponent(x.ref || "")}));
   return proprias.concat(ext);
 }
 const norm2 = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
@@ -42,7 +42,8 @@ const achar = k => (S.U || []).find(u => u.k === k);
 const somenteLeitura = u => u.origem === "evento";
 async function mudar(u, st){
   if(somenteLeitura(u)){ toast("Tarefa do calendário do CORA: para concluir, marque como OK no CORA."); return false; }
-  const r = u.origem === "projeto" ? await sb.rpc("minha_atividade_status", {p_id: u.id, p_status: st}) : await sb.from("minha_tarefas").update({status: st}).eq("id", u.id);
+  if(u.origem === "obra" && st === "Fazendo"){ toast("Etapa de obra: marque como feita ou a fazer."); return false; }
+  const r = u.origem === "projeto" ? await sb.rpc("minha_atividade_status", {p_id: u.id, p_status: st}) : u.origem === "obra" ? await sb.rpc("adm_etapa_status", {p_obra: String(u.id).split(":")[0], p_etapa: String(u.id).split(":")[1], p_feito: st === "Feita"}) : await sb.from("minha_tarefas").update({status: st}).eq("id", u.id);
   if(r.error){ toast("Não salvou: " + r.error.message); return false; }
   u.status = st; if(u.raw) u.raw.status = st;
   const sx = S.ext.find(x => x.origem === u.origem && x.id === u.id); if(sx){ sx.status = st; sx.feita = st === "Feita"; }
@@ -57,9 +58,9 @@ function abrirU(u){
 
 /* ---------- pedaços ---------- */
 function prazoU(u){ return prazoTag({prazo: u.prazo, status: u.status}) + (u.hora && u.status !== "Feita" ? '<span>até ' + esc(String(u.hora).slice(0, 5)) + '</span>' : ''); }
-const nomeOrig = o => ({minha: "Minha tarefa", chamado: "Chamado", projeto: "Projeto", evento: "Evento do calendário"})[o];
+const nomeOrig = o => ({minha: "Minha tarefa", chamado: "Chamado", projeto: "Projeto", evento: "Evento do calendário", obra: "Obra"})[o];
 /* origem de cada tarefa: ícone e nome curto */
-const ORIG_IC = {minha: "note", chamado: "chat", projeto: "grid", evento: "cal"};
+const ORIG_IC = {minha: "note", chamado: "chat", projeto: "grid", evento: "cal", obra: "administrativo"};
 const tagO = u => '<span class="mi-or o-' + ORIGENS[u.origem][1] + '">' + P.icon(ORIG_IC[u.origem]) + nomeOrig(u.origem) + '</span>';
 const prioDot = p => p ? '<span class="mi-pd p-' + esc(p) + '" title="Prioridade ' + esc(p) + '"><i></i>' + esc(p) + '</span>' : '';
 /* faixas de prazo (agrupam a lista e viram os filtros do topo) */

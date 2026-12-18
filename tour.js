@@ -140,6 +140,13 @@ const TELAS = {
       {sel: "#main .rl-sug, main .rl-sug", opc: 1, tempo: 2500, t: "Sugestões prontas", d: "Listas que a equipe mais usa, já montadas. Clique para abrir e mude o que quiser: filtros, colunas e ordem."},
       {sel: "#main .rl-fontes, main .rl-fontes", opc: 1, t: "Comece do zero", d: "Ou escolha a **base** (alunos, matrículas, títulos, pacientes…), filtre por qualquer coluna, escolha as colunas e **baixe em planilha**."},
       {sel: "#main .rl-salvos, main .rl-salvos", opc: 1, t: "Relatórios salvos", d: "Salve a lista que você montou para usar de novo: só para você, para o seu setor ou para a empresa toda."}]]],
+  administrativo: [
+    ["administrativo.painel", "Resultados", "O relatório mensal da manutenção: custo total, obras separadas da rotina, gasto por mês, setor, categoria, local e prestador. Baixe os slides prontos em PowerPoint."],
+    ["administrativo.projecao", "Projeção do ano", "Realizado e previsto mês a mês até dezembro, comparado com o teto do ano. Escolha o mês dos orçamentos sem previsão direto daqui."],
+    ["administrativo.obras", "Obras e projetos", "O que é maior que a rotina: orçamento aprovado x gasto, etapas com responsável, cronograma de pagamentos e o andamento registrado."],
+    ["administrativo.orcamentos", "Orçamentos", "Tudo o que precisa ser feito, com as cotações dos prestadores. Quando for executado, use Executado para registrar o serviço."],
+    ["administrativo.servicos", "Serviços realizados", "As manutenções de cada mês: problema, o que foi feito, prestador, valores, nota fiscal e setor."],
+    ["administrativo.notas", "Notas e materiais", "Lance a nota item a item e divida cada item entre serviços, setores e áreas."]],
   integracoes: [
     ["integracoes.mapa", "Mapa de integrações", "Os sistemas ligados ao n8n, os fluxos e os erros e pendências das automações."],
     ["integracoes.mapeamento", "Mapeamento do CORA", "Como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie e demais sistemas."],

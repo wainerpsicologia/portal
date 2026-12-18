@@ -213,6 +213,8 @@ const SETORES = [
      desc:"O painel de vendas do Comercial: resultado do mês por consultora, produto e site, metas e evolução."},
     {id:"diretoria.academico", nome:"Painel Acadêmico", href:"academico/?de=diretoria", icon:"educacional",
      desc:"Turmas de pós, formações e Wainer Play: ativos, movimentações do mês, evolução e relatórios."},
+    {id:"diretoria.administrativo", nome:"Manutenção e obras", href:"administrativo/?de=diretoria#painel", icon:"administrativo",
+     desc:"Resultados da manutenção predial, projeção de gastos do ano e andamento das obras e projetos do Administrativo (só leitura)."},
     {id:"diretoria.score", nome:"Score e níveis", href:"diretoria/#score", icon:"gauge",
      desc:"Manual de como o Score Wainer (0 a 1000) e o nível da jornada (1 a 6) de cada aluno são calculados."},
     {id:"diretoria.mural", nome:"Publicar avisos para a empresa toda", oculta:true, desc:"Publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início para todas as pessoas do CORA Wainer."},
@@ -221,7 +223,25 @@ const SETORES = [
     {id:"diretoria.manual", ajuda:true, nome:"Manual e dúvidas", href:"ajuda/#diretoria", icon:"book",
      desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
   ]},
-  {id:"administrativo", nome:"Administrativo", desc:"Rotinas e documentos administrativos.", paginas:[]},
+  {id:"administrativo", nome:"Administrativo", desc:"Manutenção predial, obras e projetos: orçamentos, serviços realizados, notas com rateio por setor, projeção do ano e resultados.", paginas:[
+    {id:"administrativo.painel", grupo:"Acompanhamento", nome:"Resultados", href:"administrativo/#painel", icon:"chart",
+     desc:"O relatório mensal da manutenção: custo total, obras separadas da rotina, gastos por mês, setor, categoria, local e prestador, projetado x executado. Baixa os slides em PowerPoint e planilhas."},
+    {id:"administrativo.projecao", grupo:"Acompanhamento", nome:"Projeção do ano", href:"administrativo/#projecao", icon:"target",
+     desc:"Quanto já foi gasto e quanto está previsto mês a mês até o fim do ano: obras aprovadas, orçamentos com previsão, rotina estimada e o teto de gastos do ano."},
+    {id:"administrativo.obras", grupo:"Obras e manutenção", nome:"Obras e projetos", href:"administrativo/#obras", icon:"stairs",
+     desc:"Obras e projetos fora da rotina: status, responsável, prazo, orçamento aprovado x gasto, etapas, cronograma de pagamentos e linha do tempo do andamento."},
+    {id:"administrativo.orcamentos", grupo:"Obras e manutenção", nome:"Orçamentos", href:"administrativo/#orcamentos", icon:"coins",
+     desc:"Tudo o que a Wainer tem para fazer, por local, com as cotações dos prestadores (mão de obra e material), prioridade, previsão e aprovação. Vira serviço realizado quando é executado."},
+    {id:"administrativo.servicos", grupo:"Obras e manutenção", nome:"Serviços realizados", href:"administrativo/#servicos", icon:"check",
+     desc:"As manutenções feitas mês a mês: problema, o que foi feito, prestador, material, mão de obra, nota fiscal, setor e se faz parte de uma obra."},
+    {id:"administrativo.notas", grupo:"Obras e manutenção", nome:"Notas e materiais", href:"administrativo/#notas", icon:"note",
+     desc:"Notas fiscais e recibos item a item, com o rateio de cada item entre serviços, setores e áreas (ex.: uma tinta usada em 4 salas), e a busca de preço por produto."},
+    {id:"administrativo.aprovar", nome:"Aprovar orçamentos e obras", oculta:true,
+     desc:"Supervisão: marca orçamentos e obras como aprovados, define o teto de gastos do ano e recebe o aviso quando algo fica pronto para aprovar."},
+    {id:"administrativo.mural", nome:"Publicar avisos do setor no mural", oculta:true, desc:"Supervisor do setor: publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início, só para quem é do setor."},
+    {id:"administrativo.manual", ajuda:true, nome:"Manual e dúvidas", grupo:"Ajuda", href:"ajuda/#administrativo", icon:"book",
+     desc:"Como usar cada página do setor: mapa, passo a passo com imagens e perguntas frequentes, com busca."}
+  ]},
   {id:"dp", nome:"Departamento Pessoal", desc:"Avaliação de desempenho 180°: ciclos, acompanhamento, calibração, 9-Box e PDI. Os dados reais só abrem para o DP e a Diretoria; os outros veem uma demonstração fictícia.", paginas:[
     {id:"dp.avaliacao", grupo:"Avaliação de desempenho", nome:"Painel do ciclo", href:"dp/#painel", icon:"chart",
      desc:"Quem já fez a autoavaliação, quem o líder já avaliou, prazos de cada fase, filtro por líder e lembrete aos pendentes."},
@@ -954,6 +974,6 @@ window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instal
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612181500", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612181930", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();
