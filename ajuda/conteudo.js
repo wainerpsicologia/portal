@@ -256,7 +256,7 @@ educacional: {
     "educacional.cora": ["Painel de turmas com score médio da turma", "Análise completa de cada turma: educacional, financeiro e movimentações", "Cursos, catálogo, cronogramas, professores e produção"],
     "educacional.alunos": ["Busca de alunos e ficha completa (score, nível, matrículas, financeiro, engajamento)", "Panorama da base por nível da jornada", "Matrículas do mês, movimentações, trancados e cancelados"],
     "educacional.pedagogico": ["Projetos pedagógicos de Pós, Formação, Extensão e Wainer Play, com etapas, prazos e histórico", "Kanban da produção com Concluir etapa", "Agenda de gravações do estúdio (semana, mês e lista), com choque de horário e Reagendar", "Gravações sincronizadas com o Google Agenda do estúdio"],
-    "educacional.calendario": ["Aulas, lives, avaliações e práticas por dia", "Suporte e plantão de cada evento", "Checklist de preparo e conflitos de agenda"],
+    "educacional.calendario": ["Aulas, lives, avaliações e práticas por dia", "Suporte e plantão de cada evento", "Checklist de preparo e conflitos de agenda", "Clique num evento para ver os detalhes: resumo, Zoom, preparo e tarefas da equipe"],
     "educacional.acompanhamento": ["Engajamento no Moodle por turma e aluno", "Quem já pode certificar", "Documentação das turmas"],
     "educacional.secretaria": ["Documentos dos alunos", "E-mails do educacional", "Contratos assinados no ZapSign"],
     "educacional.faq": ["Passo a passo de tudo no CORA, com busca"]
@@ -300,6 +300,7 @@ educacional: {
     ["Por que um aluno aparece \"Nunca acessou\" no Moodle?", "O Moodle não registrou nenhum acesso dele ao curso da turma. Pode ser falta de liberação, e-mail errado ou o aluno ainda não começou."],
     ["Quem vê o financeiro da turma e do aluno?", "Só quem tem Financeiro › Títulos, Educacional › Secretaria ou a Diretoria. Os outros veem o educacional sem os valores."],
     ["De onde vem o calendário?", "Do calendário geral do CORA, atualizado a cada 10 minutos."],
+    ["O que aparece ao clicar num evento do calendário?", "Os detalhes do evento, como no CORA Educ: tipo, dia da semana e horário; suporte e plantão; link do Zoom; o preparo (o que está OK, pendente ou não se aplica); as tarefas da equipe com responsável e prazo; e as informações gerais. Use Anterior/Próximo (ou as setas do teclado) para passar pelos eventos."],
     ["O Painel de turmas está sem score em uma turma.", "A turma ainda não tem alunos ativos com score calculado. O cálculo roda toda madrugada."]
   ],
   manuais: [["Ajuda do CORA", "cora/#ajuda", "Perguntas frequentes do CORA, com busca"], ["Score e níveis", "diretoria/#score", "Como o score e o nível são calculados"]]

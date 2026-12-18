@@ -128,3 +128,68 @@ document.addEventListener("click", e => {
   if(e.target.closest("[data-calmais]")){ st.callim = (st.callim || 40) + 40; render(true); }
 });
 document.addEventListener("keydown", e => { const c = e.target.closest && e.target.closest("article.ce"); if(c && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); c.click(); } });
+
+/* ---------- Detalhes do evento (abre ao clicar num evento em "Por dia" ou "Mês inteiro") ----------
+   Segue o "Detalhe do Evento" do CORA Educ no AppSheet: título, curso/turma, linha 📌 tipo | dia da semana | horário
+   e linha 👤 suporte | plantão; depois preparo, tarefas da equipe (EVENTO_TAREFAS), informações e logística. */
+let CONF_CACHE = null;
+const statusTxt = v => { const t = limpa(v); return naoSeAplica(t) ? "Não se aplica" : okVal(t) ? "OK" : t || "Pendente"; };
+async function fichaEvento(e){
+  const [, tarefas] = await Promise.all([carregarFotos(), aba("EVENTO_TAREFAS").catch(() => [])]);
+  if(!CONF_CACHE) CONF_CACHE = marcarConflitos(D["aba:CALENDARIO_GERAL"] || []);
+  const [c, s] = calTipo(e), d = dataBR(e.DataEvento), cf = CONF_CACHE.get(e.IDEvento);
+  const quando = diaInteiro(e) ? "Dia inteiro" : [hm(e.HoraInicio), hm(e.HoraFim)].filter(Boolean).join(" – ") || "Horário a definir";
+  const sups = suportes(e).map(infoSuporte), plantao = [hm(e.PlantaoInicio), hm(e.PlantaoFim)].filter(Boolean).join(" às ");
+  const pr = profs(e), zoom = /^https?:/.test(e.LinkZoom || "") ? e.LinkZoom : "";
+  const turmas = [...new Set([e.IDTurma].concat(String(e.IDTurmasVinculadas || "").split(/[,;]\s*/)).map(limpa).filter(Boolean))];
+  const rel = d ? corDia(d) : ["var(--texto-suave)", ""];
+  const chip = (txt, cls) => '<span class="evf-st ' + cls + '">' + esc(txt) + '</span>';
+  const pessoa = i => '<span class="evf-pes">' + avatarSup(i) + '<span>' + esc(i.nome) + '</span></span>';
+
+  // preparo (os 6 controles do calendário)
+  const ck = CAL_CHECK.map(([k, n]) => { const v = e[k], na = naoSeAplica(v), ok = !na && okVal(v); return {n, na, ok, txt: statusTxt(v)}; });
+  const ativos = ck.filter(x => !x.na), feitos = ativos.filter(x => x.ok).length, pct = ativos.length ? Math.round(feitos / ativos.length * 100) : 0;
+  // tarefas distribuídas para a equipe
+  const tf = tarefas.filter(t => t.IDEvento === e.IDEvento).sort((a, b) => String(a.Prazo || "9").localeCompare(String(b.Prazo || "9")));
+  const linhaTarefa = t => { const pz = dataBR(t.Prazo), ok = okVal(t.Status), atras = !ok && pz && pz < hoje, hj = !ok && pz && pz.getTime() === hoje.getTime();
+    const st2 = ok ? chip("OK", "ok") : atras ? chip("Atrasada", "mau") : hj ? chip("Vence hoje", "pend") : chip(limpa(t.Status) || "Pendente", "pend");
+    return '<li class="' + (ok ? 'feita' : '') + '"><div class="evf-tf"><b>' + esc(limpa(t.Tarefa)) + '</b><small>' + (pz ? 'Prazo ' + esc(fd(pz)) + (t.HorarioLimite ? ' até ' + esc(hm(t.HorarioLimite)) : '') : 'Sem prazo')
+      + (ok && t.DataConclusao ? ' · concluída em ' + esc(String(t.DataConclusao).slice(0, 10)) : '') + (t.Observacoes ? ' · ' + esc(limpa(t.Observacoes)) : '') + '</small></div>'
+      + (t.IDEquipe ? pessoa(infoSuporte(String(t.IDEquipe).trim().toLowerCase())) : '<span class="hint">Sem responsável</span>') + st2 + '</li>'; };
+  // navegação entre eventos da lista aberta
+  const nav = (LISTA || []).filter(x => x.IDEvento && dataBR(x.DataEvento)).slice().sort((a, b) => dataBR(a.DataEvento) - dataBR(b.DataEvento) || String(hm(a.HoraInicio)).localeCompare(hm(b.HoraInicio)));
+  const pos = nav.findIndex(x => x.IDEvento === e.IDEvento), ant = pos > 0 ? nav[pos - 1] : null, prox = pos >= 0 && pos < nav.length - 1 ? nav[pos + 1] : null;
+  // informações extras
+  const info = [["Informações gerais", e.InformacoesGerais], ["Motivo da revisão", e.MotivoRevisao]].filter(([, v]) => limpa(v));
+  const logi = [["Hotel", e.Hotel], ["Voos", e.StatusVoos], ["Hospedagem", e.StatusHospedagem], ["Equipamentos", e.Equipamentos]].filter(([, v]) => limpa(v) && !naoSeAplica(v));
+  const cel = (rot, val, html) => val ? '<div><dt>' + esc(rot) + '</dt><dd>' + (html ? val : esc(val)) + '</dd></div>' : '';
+
+  $("dlg").innerHTML = '<div class="dlg evf" style="--c:' + c + ';--s:' + s + ';--d:' + rel[0] + '">'
+    + '<header class="evf-cab"><div class="evf-data">' + (d ? '<b>' + d.getDate() + '</b><span>' + esc(d.toLocaleDateString("pt-BR", {month: "short"}).replace(".", "")) + '</span><small>' + d.getFullYear() + '</small>' : '<b>?</b>') + '</div>'
+    + '<div class="evf-tit"><div class="evf-tags"><span class="ce-tipo">' + esc(limpa(e.TipoEvento) || "Evento") + '</span>' + (rel[1] ? '<span class="evf-rel">' + esc(rel[1]) + '</span>' : '') + (e.StatusEvento ? '<span class="evf-sit">' + esc(limpa(e.StatusEvento)) + '</span>' : '') + '</div>'
+    + '<h2>' + esc(limpa(e.TituloEvento) || limpa(e.TipoEvento) || "Evento") + '</h2>'
+    + '<p class="evf-sub">' + esc(cursoNome(e.IDCurso) || "") + (turmas.length ? (e.IDCurso ? ' · ' : '') + turmas.map(t => '<button type="button" class="evf-turma" data-turma="' + esc(t) + '" title="Abrir a análise da turma">' + esc(turmaNome(t)) + '</button>').join("") : '') + '</p></div>'
+    + '<button type="button" class="pd-x" data-fechar="1" aria-label="Fechar">×</button></header>'
+    + '<div class="evf-resumo"><p>📌 <b>' + esc(limpa(e.TipoEvento) || "Evento") + '</b><i>|</i>' + esc(d ? DIAS_SEM[d.getDay()] : "Data a definir") + '<i>|</i><b>' + esc(quando) + '</b></p>'
+    + '<p>👤 Suporte: ' + (sups.length ? sups.map(pessoa).join("") : '<span class="hint">não definido</span>') + (plantao ? '<i>|</i><span class="evf-pl">Plantão: <b>' + esc(plantao) + '</b></span>' : '') + '</p></div>'
+    + (cf ? '<div class="evf-alerta">⚠️ <div><b>Conflito de agenda</b>' + cf.map(x => '<button type="button" data-ev="' + esc(x.com.IDEvento) + '">' + esc(limpa(x.com.TituloEvento) || "Evento") + ' · ' + esc(diaInteiro(x.com) ? "dia inteiro" : hm(x.com.HoraInicio)) + ' <small>(' + esc(x.motivo) + ')</small></button>').join("") + '</div></div>' : '')
+    + (/^sim|true/i.test(e.RevisarMapeamento || "") ? '<div class="evf-alerta suave">🔎 <div><b>Evento marcado para revisão no CORA</b>' + (e.MotivoRevisao ? esc(limpa(e.MotivoRevisao)) : '') + '</div></div>' : '')
+    + (zoom ? '<div class="evf-acoes"><a class="btn primary" href="' + esc(zoom) + '" target="_blank" rel="noopener" data-nao-abre="1">Entrar no Zoom ↗</a><button type="button" class="btn" data-copiar="' + esc(zoom) + '" data-nao-abre="1">Copiar link</button></div>' : '')
+    + '<dl class="evf-grid">' + cel(pr.length > 1 ? "Professores" : "Professor", pr.join(", ")) + cel("Data", d ? d.toLocaleDateString("pt-BR", {day: "numeric", month: "long", year: "numeric"}) : "")
+    + cel("Modalidade", limpa(e.Modalidade)) + cel("Responsável", limpa(e.LoginResponsavel)) + '</dl>'
+    + '<section class="evf-sec"><h3>Preparo do evento <span>' + (ativos.length ? feitos + ' de ' + ativos.length + ' prontos' : 'nada a preparar') + '</span></h3>'
+    + (ativos.length ? '<div class="evf-barra"><i style="width:' + pct + '%"></i></div>' : '')
+    + '<ul class="evf-ck">' + ck.map(x => '<li class="' + (x.na ? 'na' : x.ok ? 'ok' : 'pend') + '"><span class="evf-ic">' + (x.na ? '–' : x.ok ? '✓' : '!') + '</span><b>' + esc(x.n) + '</b>' + chip(x.txt, x.na ? 'na' : x.ok ? 'ok' : 'pend') + '</li>').join("") + '</ul></section>'
+    + (tf.length ? '<section class="evf-sec"><h3>Tarefas da equipe <span>' + tf.filter(t => okVal(t.Status)).length + ' de ' + tf.length + ' concluídas</span></h3><ul class="evf-tarefas">' + tf.map(linhaTarefa).join("") + '</ul></section>' : '')
+    + (info.length ? '<section class="evf-sec"><h3>Informações</h3>' + info.map(([k, v]) => '<div class="evf-txt"><b>' + esc(k) + '</b><p>' + esc(String(v).trim()) + '</p></div>').join("") + '</section>' : '')
+    + (logi.length ? '<section class="evf-sec"><h3>Logística</h3><dl class="evf-grid">' + logi.map(([k, v]) => cel(k, limpa(v))).join("") + '</dl></section>' : '')
+    + '<footer class="evf-pe">' + (pos >= 0 && nav.length > 1 ? '<button type="button" class="btn sm" ' + (ant ? 'data-ev="' + esc(ant.IDEvento) + '"' : 'disabled') + '>‹ Anterior</button><span class="hint">' + (pos + 1) + ' de ' + nav.length + '</span><button type="button" class="btn sm" ' + (prox ? 'data-ev="' + esc(prox.IDEvento) + '"' : 'disabled') + '>Próximo ›</button>' : '')
+    + '<button class="btn primary" type="button" data-fechar="1">Fechar</button></footer></div>';
+  if(!$("dlg").open) $("dlg").showModal();
+  $("dlg").scrollTop = 0; const dd = $("dlg").querySelector(".dlg"); if(dd) dd.scrollTop = 0;
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-copiar]"); if(!b) return;
+  navigator.clipboard.writeText(b.dataset.copiar).then(() => { const t = b.textContent; b.textContent = "Link copiado ✓"; setTimeout(() => b.textContent = t, 1600); }).catch(() => {}); });
+document.addEventListener("keydown", e => { if(!$("dlg") || !$("dlg").open || !$("dlg").querySelector(".evf")) return; if(/input|select|textarea/i.test(e.target.tagName)) return;
+  if(e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const bs = [...$("dlg").querySelectorAll(".evf-pe button.btn.sm")]; const alvo = e.key === "ArrowLeft" ? bs[0] : bs[1]; if(alvo && !alvo.disabled) alvo.click(); });

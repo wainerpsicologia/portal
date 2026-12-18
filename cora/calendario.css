@@ -42,3 +42,77 @@
 .ce-sups .ce-foto+.ce-foto{margin-left:-12px}
 .ce-foto{width:42px;height:42px;border-radius:50%;object-fit:cover;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--c);display:inline-grid;place-items:center;color:#fff;font-weight:800;font-size:14px;flex:none;background:var(--surface-2)}
 .ce-foto.nenhum{box-shadow:0 0 0 2px var(--line-strong);color:var(--muted);background:var(--surface-2);border-style:dashed}
+
+/* Detalhes do evento (ficha) */
+dialog .evf{padding:0 0 4px}
+.evf-cab{display:flex;gap:14px;align-items:flex-start;padding:20px 22px 16px;background:linear-gradient(180deg,var(--s),transparent);border-top:6px solid var(--c);border-radius:22px 22px 0 0}
+.evf-data{flex:none;width:62px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 0 5px;display:flex;flex-direction:column;line-height:1.1}
+.evf-data b{font-size:24px;color:var(--c);font-family:var(--display)}
+.evf-data span{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.evf-data small{font-size:11px;color:var(--muted);font-weight:700}
+.evf-tit{flex:1;min-width:0}
+.evf-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;font-weight:800;margin-bottom:6px}
+.evf-rel{color:var(--d)}
+.evf-sit{background:var(--surface-2);border-radius:7px;padding:1px 8px;color:var(--muted)}
+dialog .evf h2{font-size:21px;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.evf-sub{margin:4px 0 0;font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.evf-turma{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:1px 9px;cursor:pointer}
+.evf-turma:hover{border-color:var(--c)}
+.evf>*:not(.evf-cab){margin-left:22px;margin-right:22px}
+.evf-resumo{border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-top:4px;background:var(--surface)}
+.evf-resumo p{margin:0;padding:9px 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px}
+.evf-resumo p+p{border-top:1px dashed var(--line)}
+.evf-resumo i{font-style:normal;color:var(--line-strong)}
+.evf-pes{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.evf-pes .ce-foto{width:26px;height:26px;border-width:2px;font-size:10.5px;box-shadow:none}
+.evf-alerta{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--critico-suave);color:var(--critico-texto);font-size:13px}
+.evf-alerta.suave{background:var(--atencao-suave);color:var(--atencao-texto)}
+.evf-alerta>div{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.evf-alerta button{font:inherit;font-weight:700;border:0;background:none;color:inherit;padding:0;text-align:left;cursor:pointer;text-decoration:underline}
+.evf-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.evf-acoes a{text-decoration:none}
+.evf-pl{white-space:nowrap}
+.evf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:14px;margin-bottom:0}
+.evf-grid>div{background:var(--surface-2);border-radius:12px;padding:9px 12px;min-width:0}
+.evf-grid dt{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.evf-grid dd{margin:3px 0 0;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.evf-grid dd::first-letter{text-transform:uppercase}
+.evf-sec{margin-top:20px}
+.evf-sec h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;margin:0 0 9px}
+.evf-sec h3 span{font-size:12.5px;font-weight:700;color:var(--muted)}
+.evf-barra{height:7px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-bottom:10px}
+.evf-barra i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.evf-ck{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:7px}
+.evf-ck li{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13.5px}
+.evf-ck li b{flex:1;font-weight:700}
+.evf-ck li.na{opacity:.6}
+.evf-ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;background:var(--surface-2);color:var(--muted)}
+.evf-ck li.ok .evf-ic{background:var(--ok);color:var(--sobre-marca,#fff)}
+.evf-ck li.pend .evf-ic{background:var(--atencao);color:var(--origem)}
+.evf-st{flex:none;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.evf-st.ok{background:var(--ok-suave);color:var(--ok)}
+.evf-st.pend{background:var(--atencao-suave);color:var(--atencao-texto)}
+.evf-st.mau{background:var(--critico-suave);color:var(--critico-texto)}
+.evf-st.na{background:var(--surface-2);color:var(--muted)}
+.evf-tarefas{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.evf-tarefas li{display:flex;align-items:center;gap:12px;padding:10px 14px;font-size:13.5px}
+.evf-tarefas li+li{border-top:1px solid var(--line)}
+.evf-tarefas li.feita .evf-tf b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-strong)}
+.evf-tf{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.evf-tf small{font-size:12px;color:var(--muted)}
+.evf-txt{background:var(--surface-2);border-radius:12px;padding:10px 14px;font-size:13.5px}
+.evf-txt+.evf-txt{margin-top:8px}
+.evf-txt p{margin:3px 0 0;white-space:pre-wrap}
+.evf-pe{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin-top:22px !important;padding:14px 0 18px;border-top:1px solid var(--line)}
+.evf-pe .btn.primary{margin-left:auto}
+@media (max-width:640px){
+  .evf-cab{padding:16px 14px 12px;gap:10px}
+  .evf-data{width:50px}.evf-data b{font-size:20px}
+  dialog .evf h2{font-size:18px}
+  .evf>*:not(.evf-cab){margin-left:14px;margin-right:14px}
+  .evf-resumo p{font-size:13px}
+  .evf-grid{grid-template-columns:1fr 1fr;gap:7px}
+  .evf-tarefas li{flex-wrap:wrap;gap:6px 10px;padding:9px 12px}
+  .evf-tarefas .evf-tf{flex-basis:100%}
+  .evf-pe{flex-wrap:wrap}
+}

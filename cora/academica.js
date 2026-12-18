@@ -121,9 +121,7 @@ async function telaAgenda(m){
   }
   m.innerHTML += h + '</div>';
 }
-function fichaEvento(e){
-  ficha(e.TituloEvento || e.TipoEvento || "Evento", fds(e.DataEvento) + (e.HoraInicio ? " · " + e.HoraInicio + (e.HoraFim ? "–" + e.HoraFim : "") : ""), [["Tipo", e.TipoEvento], ["Curso", cursoNome(e.IDCurso)], ["Turma", e.IDTurma ? turmaNome(e.IDTurma) : ""], ["Turmas vinculadas", e.IDTurmasVinculadas ? String(e.IDTurmasVinculadas).split(/[,;]\s*/).map(turmaNome).join(", ") : ""], ["Professor", e.Professor], ["Orientações ao professor", e.OrientacoesProfessor], ["Suporte", e.Suporte], ["Plantão", [e.PlantaoInicio, e.PlantaoFim].filter(Boolean).join(" às ")], ["Modalidade", e.Modalidade], ["Link do Zoom", e.LinkZoom && /^https?:/.test(e.LinkZoom) ? '<a href="' + esc(e.LinkZoom) + '" target="_blank" rel="noopener">abrir ↗</a>' : e.LinkZoom, !!(e.LinkZoom && /^https?:/.test(e.LinkZoom))], ["Informações gerais", e.InformacoesGerais], ["Situação", e.StatusEvento], ["Lembrete antecipado", e.LembreteAntecipado], ["Lembrete de véspera", e.LembreteVespera], ["Pesquisa de satisfação", e.PesquisaSatisfacao], ["Gravação no Moodle", e.GravacaoMoodle]]);
-}
+/* fichaEvento (detalhes do evento) fica em calendario.js */
 async function telaProfessores(m){
   const [prof, {data: cont}] = await Promise.all([aba("PROFESSORES"), sb.rpc("cora_professores")]);
   const ped = await aba("PEDAGOGICO");
