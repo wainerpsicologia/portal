@@ -1,20 +1,31 @@
-/* ---------- Quem chamar (Relacionamento com o aluno) ----------
+/* ---------- Relacionamento com o Cliente › Quem chamar ----------
    Lista priorizada de alunos com matrícula ativa que precisam de contato, com o motivo de cada um,
    botões de WhatsApp, ligação e e-mail e o registro de cada contato (rel_contatos).
-   Dados: RPC rel_quem_chamar (supabase/sql/relacionamento.sql). Permissão: educacional.acompanhamento. */
+   Dados: RPC rel_quem_chamar, que lê a régua editável rel_config + rel_criterios (supabase/sql/relacionamento_criterios.sql).
+   Permissão: educacional.relacionamento. As outras abas (contatos, painel, critérios) ficam em rel-area.js. */
 const REL_MOT = {
   nunca_acessou: ["Nunca acessou", "var(--critico)"], risco: ["Em risco no Moodle", "var(--critico-texto)"], atencao: ["Atenção no Moodle", "var(--atencao)"],
   doc_ajuste: ["Documentação com ajustes", "var(--v-laranja)"], doc_pendente: ["Documentação pendente", "var(--v-ouro)"],
-  financeiro: ["Parcelas em atraso", "var(--v-roxo)"], acesso_fim: ["Acesso terminando", "var(--v-azul)"], certificar: ["Pronto para certificar", "var(--ok)"]
+  financeiro: ["Parcelas em atraso", "var(--v-roxo)"], acesso_fim: ["Acesso terminando", "var(--v-azul)"], certificar: ["Pronto para certificar", "var(--ok)"],
+  abaixo_turma: ["Abaixo da média da turma", "var(--v-rosa)"], sem_retorno: ["Várias tentativas sem retorno", "var(--v-cinza)"]
 };
 const REL_NIVEL = {urgente: ["Urgente", "var(--critico)"], alta: ["Alta", "var(--atencao)"], media: ["Média", "var(--marca)"]};
 /* mesmos campos e valores da aba COMUNICACOES_ALUNOS do CORA (o fluxo do n8n "PORTAL · Contatos com alunos ⇄ CORA" copia nos dois sentidos) */
 const REL_CANAIS = ["WhatsApp", "Ligação", "E-mail", "Presencial"];
 const REL_MOTIVO_CONTATO = ["Baixo engajamento", "Muitos dias sem acessar o Moodle", "Nunca acessou o Moodle", "Documentação pendente", "Parcelas em atraso", "Acesso terminando", "Pronto para certificar", "Outro"];
-const REL_MOTIVO_DE = {nunca_acessou: "Nunca acessou o Moodle", risco: "Muitos dias sem acessar o Moodle", atencao: "Baixo engajamento", doc_ajuste: "Documentação pendente", doc_pendente: "Documentação pendente", financeiro: "Parcelas em atraso", acesso_fim: "Acesso terminando", certificar: "Pronto para certificar"};
+const REL_MOTIVO_DE = {abaixo_turma: "Baixo engajamento", sem_retorno: "Outro", nunca_acessou: "Nunca acessou o Moodle", risco: "Muitos dias sem acessar o Moodle", atencao: "Baixo engajamento", doc_ajuste: "Documentação pendente", doc_pendente: "Documentação pendente", financeiro: "Parcelas em atraso", acesso_fim: "Acesso terminando", certificar: "Pronto para certificar"};
 const REL_MOTIVO_ALUNO = ["Não respondeu ao contato", "Falta de tempo / rotina", "Questões de saúde ou pessoais", "Questões financeiras", "Dificuldade com o Moodle ou o acesso", "Dificuldade com o conteúdo", "Outro"];
 const REL_RES = ["Sem retorno do aluno", "Vai retomar os estudos", "Acesso resolvido", "Vai pedir trancamento ou cancelamento", "Pediu para não ser contatado"];
-const REL_DIAS = 7; // quem foi contatado há menos de 7 dias sai da fila (volta na data de retorno)
+/* régua editável (Como definimos quem chamar): rel_config (geral) + rel_criterios (um por motivo) */
+async function relCfg(forcar){
+  if(D.relCfg && !forcar) return D.relCfg;
+  const [g, c] = await Promise.all([sb.from("rel_config").select("*").eq("id", 1).maybeSingle(), sb.from("rel_criterios").select("*").order("ordem")]);
+  if(c.error) throw c.error;
+  const cfg = {geral: g.data || {dias_fora_fila: 7, peso_urgente: 100, peso_alta: 60, peso_media: 30, categorias: []}, crit: c.data || []};
+  cfg.crit.forEach(x => { if(REL_MOT[x.tipo]) REL_MOT[x.tipo][0] = x.nome; });
+  return (D.relCfg = cfg);
+}
+const relDiasFila = () => (D.relCfg && D.relCfg.geral.dias_fora_fila) || 7; // contatado sai da fila por N dias (volta na data de retorno)
 const REL = {mais: 60};
 
 function relCss(){
@@ -56,7 +67,7 @@ function relCss(){
 .rel-csv{margin-left:auto;display:inline-flex!important;align-items:center;gap:6px;width:auto!important;height:auto!important;flex-direction:row!important}
 .rel-csv svg{width:16px!important;height:16px!important;flex:none}
 @media (max-width:800px){ .rel-bar{grid-template-columns:1fr 1fr} .rel-bar input[type=search]{grid-column:1/-1} .rel-csv{margin-left:0} }
-.rel-chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
+.rel-chk{display:inline-flex!important;flex-direction:row!important;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
 .rel-f{display:flex;flex-direction:column;gap:12px}
 .rel-f label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:700;color:var(--muted)}
 .rel-f select,.rel-f input[type=date],.rel-f textarea{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 11px;font:inherit;font-size:14px}
@@ -86,12 +97,13 @@ function relNaFila(a){
   const u = a.ultimo; if(!u) return true;
   if(u.resultado === "Pediu para não ser contatado") return false;
   if(u.retorno) return u.retorno <= relIso();
-  return relDias(u.em) >= REL_DIAS;
+  return relDias(u.em) >= relDiasFila();
 }
 async function telaRelacionamento(m){
   relCss();
   m.querySelector(".aviso") && m.querySelector(".aviso").remove();
-  const [todos] = await Promise.all([relDados(), tabela("cursos"), tabela("turmas")]);
+  const [todos, cfg] = await Promise.all([relDados(), relCfg(), tabela("cursos"), tabela("turmas")]);
+  const REL_DIAS = relDiasFila(), ativos = new Set(cfg.crit.filter(x => x.ativo).map(x => x.tipo));
   const f = st.f, filtro = st.filtro;
   const base = todos.filter(a => f.contatados ? true : relNaFila(a));
   const temMot = (a, t) => a.motivos.some(x => x.tipo === t);
@@ -108,7 +120,7 @@ async function telaRelacionamento(m){
       {n: "Para chamar agora", v: base.length, filtro: null, d: contatados7.length ? contatados7.length + " já contatado(s) nos últimos " + REL_DIAS + " dias" : "ninguém contatado nos últimos " + REL_DIAS + " dias"},
       {n: "Urgentes", v: base.filter(a => a.nivel === "urgente").length, filtro: "urgente", tom: "mau"},
       {n: "Retornos para hoje", v: retornos.length, filtro: "retorno", tom: retornos.length ? "atencao" : ""}])
-    + '<div class="rel-mots" role="group" aria-label="Motivo">' + Object.entries(REL_MOT).map(([k, [n, c]]) => '<button type="button" data-filtro="' + k + '" aria-pressed="' + (filtro === k) + '"><i style="background:' + c + '"></i>' + esc(n) + ' <b>' + num(cnt(k)) + '</b></button>').join("") + '</div>'
+    + '<div class="rel-mots" role="group" aria-label="Motivo">' + Object.entries(REL_MOT).filter(([k]) => ativos.has(k) || cnt(k)).map(([k, [n, c]]) => '<button type="button" data-filtro="' + k + '" aria-pressed="' + (filtro === k) + '"><i style="background:' + c + '"></i>' + esc(n) + ' <b>' + num(cnt(k)) + '</b></button>').join("") + '</div>'
     + '<div class="rel-bar"><input type="search" id="q" placeholder="Buscar aluno, e-mail ou turma" value="' + esc(st.q) + '">' + selecao("curso", "Curso", cursos, f.curso) + selecao("turma", "Turma", turmas, f.turma)
     + '<select class="sel" data-f="ordem"><option value=""' + (f.ordem ? '' : ' selected') + '>Ordem: prioridade</option><option value="nome"' + (f.ordem === "nome" ? ' selected' : '') + '>Ordem: nome</option></select></div>'
     + '<div class="rel-bar2"><label class="rel-chk"><input type="checkbox" id="rel-cont"' + (f.contatados ? ' checked' : '') + '> Mostrar também quem já foi contatado</label>'
@@ -117,10 +129,7 @@ async function telaRelacionamento(m){
     + '<p class="hint" style="margin:-4px 0 12px">' + num(lista.length) + ' aluno(s) · os mais urgentes primeiro. Quem foi contatado sai da fila por ' + REL_DIAS + ' dias ou até a data de retorno marcada.</p>'
     + (lista.length ? '<div class="rel-lista">' + lista.slice(0, REL.mais).map(relCartao).join("") + '</div>' + (lista.length > REL.mais ? '<div class="rel-mais"><button class="btn" type="button" id="rel-mais">Mostrar mais ' + Math.min(60, lista.length - REL.mais) + ' de ' + num(lista.length - REL.mais) + '</button></div>' : '')
       : '<div class="empty">Ninguém para chamar com esses filtros. 🎉</div>')
-    + '<details style="margin-top:18px"><summary class="hint" style="cursor:pointer;font-weight:700">Como a lista é montada</summary><div class="rel-ex" style="margin-top:10px">'
-    + '<div><b>Urgente:</b> nunca acessou o Moodle depois de 7 dias da entrada.</div><div><b>Alta:</b> em risco no Moodle, documentação com ajustes ou parcela atrasada há mais de 30 dias.</div>'
-    + '<div><b>Média:</b> atenção no Moodle, documentação pendente há mais de 60 dias, acesso terminando em 30 dias, parcela atrasada recente, pós pronta para certificar ou aluno novo que ainda não acessou.</div>'
-    + '<div>Só entram matrículas <b>ativas</b>. Os dados vêm do Moodle, da documentação e dos títulos do CORA e são relidos a cada abertura da tela.</div></div></details>';
+    + '<p class="hint" style="margin-top:18px">' + P.icon("note") + ' Os prazos, níveis e pesos que montam esta lista ficam em <a href="#rel-criterios" style="font-weight:700;color:var(--marca)">Como definimos quem chamar</a>' + (P.tem(EU.permissoes, "educacional.relacionamento_criterios") ? ', onde a equipe pode ajustá-los.' : '.') + '</p>';
   $("rel-cont").onchange = e => { st.f.contatados = e.target.checked; render(true); };
   const mais = $("rel-mais"); if(mais) mais.onclick = () => { REL.mais += 60; render(true); };
   $("rel-csv").onclick = e => relExcel(todos.filter(relNaFila), lista, !!(filtro || f.curso || f.turma || f.contatados || st.q), e.currentTarget);
@@ -216,10 +225,10 @@ async function relExcel(fila, lista, comFiltro, botao){
       String(c.por || "").split("@")[0].replace(/\./g, " "), c.canal || "", relMotivosTxt(c), c.motivo_aluno || "", c.resultado || "", c.observacao || "", data(c.retorno), c.origem === "cora" ? "App CORA" : "CORA Wainer", c.origem === "cora" ? "—" : (c.cora_status || "Na fila")])), {cellDates: true, dateNF: "dd/mm/yyyy"});
     wc["!cols"] = cabC.map((c, i) => ({wch: i === 2 ? 34 : i === 12 ? 50 : i === 9 ? 36 : 16})); wc["!autofilter"] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: cont.length, c: cabC.length - 1}})};
     XLSX.utils.book_append_sheet(wb, wc, "Contatos feitos");
-    const resumo = [["Quem chamar (Relacionamento)"], ["Gerado em", new Date().toLocaleString("pt-BR")], [], ["Para chamar", fila.length], ["Urgentes", fila.filter(a => a.nivel === "urgente").length]]
+    const resumo = [["Relacionamento com o Cliente · Quem chamar"], ["Gerado em", new Date().toLocaleString("pt-BR")], [], ["Para chamar", fila.length], ["Urgentes", fila.filter(a => a.nivel === "urgente").length]]
       .concat(Object.entries(REL_MOT).map(([k, [n]]) => [n, fila.filter(a => a.motivos.some(x => x.tipo === k)).length]))
       .concat([[], ["Contatos feitos (todos)", cont.length]]).concat(contar(cont, c => c.categoria).map(([k, v]) => ["  " + (k || "(sem categoria)"), v]))
-      .concat([[], ["A aba Contatos feitos traz todos os contatos já registrados com os alunos (no CORA Wainer e no app CORA), de todos os cursos."], ["A aba Para chamar tem todos que estão na fila hoje: matrículas ativas com algum motivo, sem contato nos últimos " + REL_DIAS + " dias (ou com retorno marcado até hoje). Quem pediu para não ser contatado fica de fora."]]);
+      .concat([[], ["A aba Contatos feitos traz todos os contatos já registrados com os alunos (no CORA Wainer e no app CORA), de todos os cursos."], ["A aba Para chamar tem todos que estão na fila hoje: matrículas ativas com algum motivo, sem contato nos últimos " + relDiasFila() + " dias (ou com retorno marcado até hoje). Quem pediu para não ser contatado fica de fora."]]);
     const wr = XLSX.utils.aoa_to_sheet(resumo); wr["!cols"] = [{wch: 32}, {wch: 22}];
     XLSX.utils.book_append_sheet(wb, wr, "Resumo");
     XLSX.writeFile(wb, "Quem chamar " + relIso() + ".xlsx");

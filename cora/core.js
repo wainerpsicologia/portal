@@ -15,8 +15,10 @@ const SECOES = [
     ["calendario", "Por dia"], ["agenda", "Mês inteiro"]]},
   {id: "alunos", pagina: "educacional.alunos", nome: "Alunos", itens: [
     ["alunos", "Buscar aluno", ""], ["jornada", "Níveis da jornada", ""], ["matriculas-mes", "Matrículas do mês", "Entradas e saídas"], ["movimentacoes", "Movimentações", "Entradas e saídas"], ["mov-pedidos", "Registradas no CORA Wainer", "Entradas e saídas"], ["trancados", "Trancados", "Entradas e saídas"], ["cancelados", "Cancelados", "Entradas e saídas"]]},
+  {id: "relacionamento", pagina: "educacional.relacionamento", nome: "Relacionamento com o Cliente", itens: [
+    ["relacionamento", "Quem chamar"], ["rel-contatos", "Contatos realizados"], ["rel-painel", "Painel de indicadores"], ["rel-criterios", "Como definimos quem chamar"]]},
   {id: "acompanhamento", pagina: "educacional.acompanhamento", nome: "Engajamento e certificação", itens: [
-    ["relacionamento", "Quem chamar (Relacionamento)"], ["engajamento", "Engajamento no Moodle"], ["certificacao", "Certificação"], ["documentacao", "Documentação"]]},
+    ["engajamento", "Engajamento no Moodle"], ["certificacao", "Certificação"], ["documentacao", "Documentação"]]},
   {id: "wainerplay", pagina: "educacional.wainerplay", nome: "Wainer Play", itens: [
     ["wp-painel", "Visão geral"], ["wp-saidas", "Cancelamentos e trancamentos"], ["wp-assinantes", "Assinantes"]]},
   {id: "secretaria", pagina: "educacional.secretaria", nome: "Secretaria", itens: [

@@ -150,8 +150,11 @@ const SETORES = [
     {id:"educacional.moodle_editar", de:"educacional.moodle", nome:"Criar e alterar no Moodle", oculta:true, desc:"Criar e alterar cursos e coortes do Moodle e incluir ou tirar pessoas das coortes pelo CORA Wainer."},
     {id:"educacional.calendario", abas:[["calendario","Por dia"],["agenda","Mês inteiro"]], nome:"Calendário", grupo:"Gestão", href:"cora/#calendario", icon:"cal",
      desc:"Aulas, lives, avaliações e práticas de todas as turmas por dia, com suporte, plantão, checklist de preparo e conflitos de agenda."},
-    {id:"educacional.acompanhamento", abas:[["relacionamento","Quem chamar (Relacionamento)"],["engajamento","Engajamento no Moodle"],["certificacao","Certificação"],["documentacao","Documentação"]], nome:"Engajamento e certificação", grupo:"Gestão", href:"cora/#relacionamento", icon:"chart",
-     desc:"Quem o Relacionamento precisa chamar, engajamento no Moodle, quem já pode certificar e documentação das turmas."},
+    {id:"educacional.relacionamento", abas:[["relacionamento","Quem chamar"],["rel-contatos","Contatos realizados"],["rel-painel","Painel de indicadores"],["rel-criterios","Como definimos quem chamar"]], nome:"Relacionamento com o Cliente", grupo:"Gestão", href:"cora/#relacionamento", icon:"users",
+     desc:"Quem chamar hoje, contatos realizados, painel de indicadores e a régua de prioridade (prazos e critérios editáveis)."},
+    {id:"educacional.relacionamento_criterios", de:"educacional.relacionamento", nome:"Editar critérios de quem chamar", oculta:true, desc:"Ligar e desligar critérios, mudar prazos, níveis, pesos e categorias da régua do Relacionamento com o Cliente."},
+    {id:"educacional.acompanhamento", abas:[["engajamento","Engajamento no Moodle"],["certificacao","Certificação"],["documentacao","Documentação"]], nome:"Engajamento e certificação", grupo:"Gestão", href:"cora/#engajamento", icon:"chart",
+     desc:"Engajamento no Moodle, quem já pode certificar e documentação das turmas."},
     {id:"educacional.wainerplay", abas:[["wp-painel","Visão geral"],["wp-saidas","Cancelamentos e trancamentos"],["wp-assinantes","Assinantes"]], nome:"Wainer Play", grupo:"Gestão", href:"cora/#wp-painel", icon:"activity",
      desc:"A assinatura do Wainer Play à parte: assinantes ativos, entradas, cancelamentos e trancamentos por mês, churn, motivos e quem está com o acesso vencendo."},
     {id:"educacional.secretaria", abas:[["docs-secretaria","Documentos dos alunos"],["emails","E-mails do educacional"],["zapsign","Contratos (ZapSign)"]], nome:"Secretaria", grupo:"Gestão", href:"cora/#docs-secretaria", icon:"note",
@@ -980,6 +983,6 @@ window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instal
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612211145", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612211600", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();
