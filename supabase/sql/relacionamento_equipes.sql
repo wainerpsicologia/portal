@@ -44,3 +44,64 @@ from (select e.*,
       from engajamento_moodle e) x;
 revoke all on engajamento_disponivel from anon;
 grant select on engajamento_disponivel to authenticated;
+
+-- ---------- o que já foi liberado, pelo cronograma da turma (calendário educacional) ----------
+-- O fluxo n8n MOODLE · Engajamento → CORA grava em moodle_secoes_atividades as atividades com conclusão de cada seção dos cursos.
+create table if not exists moodle_secoes_atividades (
+  id_curso text not null, secao int not null, nome text, atividades int not null default 0, visivel boolean not null default true,
+  atualizado_em timestamptz not null default now(), primary key (id_curso, secao));
+alter table moodle_secoes_atividades enable row level security;
+revoke all on moodle_secoes_atividades from anon;
+drop policy if exists msa_ler on moodle_secoes_atividades;
+create policy msa_ler on moodle_secoes_atividades for select to authenticated using ((select portal_tem('educacional.relacionamento')) or (select portal_tem('educacional.academico')));
+grant select on moodle_secoes_atividades to authenticated;
+
+create or replace function rel_norm(t text) returns text language sql immutable set search_path = public as $$
+  select trim(regexp_replace(regexp_replace(lower(public.unaccent(coalesce(t, ''))), '^\s*(disciplina|modulo|aula|unidade)\s*\d+\s*[-–|:.]*\s*', ''), '[^a-z0-9]+', ' ', 'g'))
+$$;
+
+-- seção com o nome de uma disciplina do cronograma = liberada quando a data da disciplina chega;
+-- seção sem disciplina correspondente segue a seção anterior que tem (no começo do curso, liberada)
+create or replace view rel_secoes_liberadas with (security_invoker = true) as
+with ct as (select distinct "IDTurma" turma, "IDMoodleCurso" curso from engajamento_moodle_cursos where "IDMoodleCurso" is not null),
+s as (
+  select ct.turma, s.id_curso, s.secao, s.nome, s.atividades,
+    (select min(c."DataEvento"::date) from cronogramas c
+      where (c."IDTurma" = ct.turma or (',' || replace(coalesce(c."IDTurmasVinculadas", ''), ' ', '') || ',') like '%,' || ct.turma || ',%')
+        and coalesce(c."Ativa", 'Sim') <> 'Não' and length(rel_norm(c."NomeDisciplina")) >= 6
+        and rel_norm(s.nome) like '%' || rel_norm(c."NomeDisciplina") || '%') data_cronograma
+  from ct join moodle_secoes_atividades s on s.id_curso = ct.curso
+  where s.visivel
+),
+g as (select s.*, count(data_cronograma) over (partition by turma, id_curso order by secao) grp from s)
+select turma, id_curso, secao, nome, atividades, data_cronograma,
+  coalesce(first_value(data_cronograma) over (partition by turma, id_curso, grp order by secao), date '1900-01-01') <= current_date liberada,
+  grp > 0 or data_cronograma is not null tem_cronograma
+from g;
+revoke all on rel_secoes_liberadas from anon;
+grant select on rel_secoes_liberadas to authenticated;
+
+-- liberadas por matrícula: pelo cronograma quando a turma tem; sem cronograma, o máximo concluído na turma
+create or replace view engajamento_disponivel with (security_invoker = true) as
+with lib_curso as (
+  select turma, id_curso, sum(atividades) filter (where liberada) lib, bool_or(data_cronograma is not null) usa_crono
+  from rel_secoes_liberadas group by 1, 2
+),
+lib_mat as (
+  select ec."IDMatrícula" mid, sum(coalesce(case when lc.usa_crono then lc.lib end, ec."AtividadesTotal")) lib, bool_or(coalesce(lc.usa_crono, false)) usa_crono
+  from engajamento_moodle_cursos ec left join lib_curso lc on lc.turma = ec."IDTurma" and lc.id_curso = ec."IDMoodleCurso"
+  group by 1
+)
+select x."IDMatrícula", x."IDAluno", x."IDTurma", x."StatusEngajamento", x."DiasSemAcesso", x."UltimoAcesso", x."AtividadesConcluidas", x."AtividadesTotal",
+  x.disp "AtividadesLiberadas", x."PercentualConclusao" "PercentualDoTotal",
+  case when x.disp > 0 and x."AtividadesConcluidas" is not null then least(100, round(100.0 * x."AtividadesConcluidas" / x.disp)) else x."PercentualConclusao" end "PercentualLiberado",
+  x.fonte "FonteLiberacao"
+from (select e.*,
+        case when lm.usa_crono then least(coalesce(nullif(e."AtividadesTotal", 0), 1e9), greatest(coalesce(lm.lib, 0), coalesce(e."AtividadesConcluidas", 0)))
+             else least(coalesce(nullif(e."AtividadesTotal", 0), 1e9), coalesce(nullif(e."AtividadesDisponiveis", 0), 1e9),
+                        coalesce(nullif(max(e."AtividadesConcluidas") over (partition by e."IDTurma"), 0), e."AtividadesDisponiveis", e."AtividadesTotal"))
+        end disp,
+        case when lm.usa_crono then 'cronograma' else 'turma' end fonte
+      from engajamento_moodle e left join lib_mat lm on lm.mid = e."IDMatrícula") x;
+revoke all on engajamento_disponivel from anon;
+grant select on engajamento_disponivel to authenticated;
