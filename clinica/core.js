@@ -154,6 +154,9 @@ CL.iniciar = async () => {
   CL.pode = {agenda: algo("clinica.agenda"), minha: ["clinica.minha_agenda", "clinica.minha.agenda", "clinica.minha.pacientes", "clinica.minha.horarios", "clinica.minha.repasses", "clinica.minha.google"].some(algo), pacientes: algo("clinica.pacientes"), fin: algo("clinica.financeiro"), cad: algo("clinica.cadastros")};
   CL.pode.verPaciente = CL.pode.agenda || CL.pode.pacientes || CL.pode.fin;
   CL.pode.editarPaciente = CL.pode.verPaciente;
+  /* link de pagamento pelo Omie: em teste, só para os e-mails liberados em clin_config (link_omie_emails) */
+  CL.linkOmie = false;
+  if(CL.pode.fin){ try{ const r = await sb.rpc("clin_link_omie_pode"); CL.linkOmie = r.data === true; }catch(_){} }
   /* busca rápida do CORA Wainer (Ctrl K): pacientes por nome, código ou CPF */
   if(CL.pode.verPaciente && P.busca) P.busca.fonte({grupo: "Pacientes", ic: "user", min: 2, buscar: async q => {
     const t = q.replace(/[%,()*]/g, " ").trim(), dig = t.replace(/\D/g, "");

@@ -62,8 +62,9 @@ window.MAPA_INTEGRACOES = {
       {nome:"Formulário Pipedrive → Asaas", de:["pipedrive"], para:["asaas"], quando:"Webhook", status:"ativo", desc:"Gera cobrança no Asaas a partir do formulário do negócio."},
       {nome:"CARTÃO · Pipedrive → Omie → Asaas", de:["pipedrive","omie"], para:["asaas","omie"], quando:"—", status:"preparo", desc:"Boleto e Pix pelo Omie.CASH e cartão pelo Asaas. Fluxos criados, aguardando decisão e regras do BPO."},
       {nome:"Migração dos contratos para o Omie", de:["cora"], para:["omie"], quando:"—", status:"preparo", desc:"Contratos das turmas em andamento, com forma de cobrança e gateway."},
-      {nome:"CLÍNICA · Omie Wainer · OS e cobrança da sessão realizada", de:["supabase"], para:["omie"], quando:"A cada 5 min", status:"preparo", desc:"Sessão Realizada no CORA Wainer vira OS no Omie Wainer e é faturada; a cobrança sai pelo Omie.CASH. Desligado até a nota de serviço sair de homologação."},
-      {nome:"CLÍNICA · Omie Wainer · Baixas → recebimentos da Clínica", de:["omie"], para:["supabase"], quando:"A cada 30 min", status:"ativo", desc:"Títulos das OS pagos no Omie viram recebimento e repasse no Financeiro da Clínica."}
+      {nome:"CLÍNICA · Omie Wainer · OS e cobrança da sessão realizada", de:["supabase"], para:["omie"], quando:"A cada 5 min", status:"preparo", desc:"Sessão Realizada no CORA Wainer vira OS no Omie Wainer e é faturada; a cobrança sai pelo Omie.CASH. Reservado para a virada de 04/01/2027 (sessões a partir dessa data)."},
+      {nome:"CLÍNICA · Omie Wainer · Link de pagamento (teste)", de:["supabase"], para:["omie"], quando:"A cada minuto", status:"ativo", desc:"Botão Link Omie (só Julia e Matheus): conta a receber e Pix no Omie.CASH."},
+      {nome:"CLÍNICA · Omie Wainer · Baixas → recebimentos da Clínica", de:["omie"], para:["supabase"], quando:"A cada 30 min", status:"ativo", desc:"Títulos das OS e dos links pagos no Omie viram recebimento e repasse no Financeiro da Clínica."}
     ]},
     {id:"edu", nome:"Moodle e educacional", itens:[
       {nome:"MOODLE · Espelho de cursos e coortes → CORA", de:["moodle"], para:["cora"], quando:"Agendado", status:"ativo", desc:"Cursos e coortes novos ou alterados vinculados automaticamente."},

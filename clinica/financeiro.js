@@ -6,6 +6,31 @@ const F = {mes: CL.mesAtual(), sit: "abertos", q: "", tipo: "", rec: CL.mesAtual
 if(new Date().getDate() > 15) F.rep.per = "q1"; else { F.rep.mes = CL.mesSoma(CL.mesAtual(), -1); F.rep.per = "q2"; }
 
 CL.tagOmie = x => x.omie ? ' <span class="tag-omie" title="Cobrada pela OS no Omie Wainer: o pagamento entra sozinho quando o Omie dá baixa">Omie</span>' : '';
+/* ---------- link de pagamento pelo Omie (em teste) ---------- */
+CL.linkOmieAbrir = async chave => {
+  CL.abrir('<h2>Link de pagamento pelo Omie</h2><p class="hint">Em teste: cria a conta a receber no Omie Wainer e gera o Pix pelo Omie.CASH. Quando o Omie der baixa, o recebimento entra sozinho aqui.</p><div id="lk-corpo"><p class="hint">Pedindo ao Omie…</p></div>');
+  const corpo = () => $("lk-corpo");
+  const {data, error} = await sb.rpc("clin_link_omie_pedir", {p_chave: chave});
+  if(error){ if(corpo()) corpo().innerHTML = '<p class="ses-erro">' + esc(CL.erro ? CL.erro(error) : error.message) + '</p>'; return; }
+  let x = data, n = 0;
+  const pinta = () => {
+    const el = corpo(); if(!el) return false;
+    if(x.status === "ok"){
+      el.innerHTML = '<p class="ses-ok">Pix gerado no Omie · ' + esc(CL.R$(x.valor)) + ' · vence em ' + esc(CL.fd(x.vencimento)) + '</p>'
+        + '<label class="larga"><span>Pix copia e cola</span><textarea id="lk-cc" rows="3" readonly>' + esc(x.copia_cola || "") + '</textarea></label>'
+        + '<div class="acoes"><button type="button" class="btn primary" id="lk-cp">Copiar o Pix</button>' + (x.url ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(x.url) + '">Abrir o PDF do Omie</a>' : '') + '</div>'
+        + '<p class="hint">O PDF do Omie vale por pouco tempo; o copia e cola não muda. Pedido ' + esc(x.id) + (x.titulo ? ' · título ' + esc(x.titulo) + ' no Omie' : '') + '.</p>';
+      $("lk-cp").onclick = async () => { try{ await navigator.clipboard.writeText(x.copia_cola); CL.toast("Pix copiado"); }catch(_){ $("lk-cc").select(); } };
+      return false;
+    }
+    if(x.status === "erro"){ el.innerHTML = '<p class="ses-erro">' + esc(x.msg || "O Omie não gerou o link.") + '</p>'; return false; }
+    el.innerHTML = '<p class="hint">Gerando no Omie… leva até 1 minuto. Pode fechar esta janela: o link fica guardado e aparece aqui quando você abrir de novo.</p>'; return true;
+  };
+  while(pinta() && n++ < 40){
+    await new Promise(r => setTimeout(r, 5000));
+    const r = await sb.from("clin_omie_links").select("*").eq("id", x.id).maybeSingle(); if(r.data) x = r.data;
+  }
+};
 CL.chipConta = s => '<span class="chip-st ' + ({"Recebido": "st-re", "Atrasado": "st-fs", "Aberto": "st-ag"}[s] || "st-ag") + '">' + esc(s) + '</span>';
 const seletorMes = (k, m) => '<div class="mesbox"><button type="button" data-fmes="' + k + '" data-d="-1" aria-label="Mês anterior">‹</button><input type="month" class="sel" data-fmes-v="' + k + '" value="' + m + '"><button type="button" data-fmes="' + k + '" data-d="1" aria-label="Próximo mês">›</button></div>';
 
@@ -34,13 +59,13 @@ async function cobrar(pacId, contas){
 async function receber(chave){
   const {data: x} = await sb.from("clin_contas").select("*").eq("chave", chave).maybeSingle();
   if(!x){ alert("Conta não encontrada."); return; }
-  CL.abrir('<h2>Registrar recebimento</h2><p class="hint">' + esc(x.paciente) + ' · ' + esc(x.referencia) + ' · saldo ' + CL.R$(x.saldo) + '</p><form id="f-rec" class="form-g">'
+  CL.abrir('<h2>Dar baixa (pago)</h2><p class="hint">' + esc(x.paciente) + ' · ' + esc(x.referencia) + ' · saldo ' + CL.R$(x.saldo) + '</p><form id="f-rec" class="form-g">'
     + CL.campo("Valor recebido (R$)", '<input name="valor" required inputmode="decimal" value="' + String(x.saldo).replace(".", ",") + '">')
     + CL.campo("Recebido em", '<input type="date" name="data" required value="' + CL.hoje() + '">')
     + CL.campo("Forma", '<select name="forma">' + CL.opts(["Pix", "Cartão de crédito", "Cartão de débito", "Dinheiro", "Transferência", "Boleto"], "Pix") + '</select>')
     + CL.campo("Observação", '<input name="obs">', 1)
     + '<p class="hint larga">Pagamento menor que o saldo fica como pagamento parcial (paga primeiro as sessões mais antigas). O repasse guarda o percentual do psicólogo vigente na sessão.</p>'
-    + '<div class="acoes larga"><button class="btn primary" type="submit">Confirmar recebimento</button><button class="btn ghost" type="button" data-fechar>Cancelar</button><span class="msg" id="fr-msg"></span></div></form>');
+    + '<div class="acoes larga"><button class="btn primary" type="submit">Confirmar baixa</button><button class="btn ghost" type="button" data-fechar>Cancelar</button><span class="msg" id="fr-msg"></span></div></form>');
   $("f-rec").onsubmit = async ev => {
     ev.preventDefault(); const f = CL.lerForm(ev.target);
     const {error} = await sb.rpc("clin_receber", {p_paciente: x.paciente_id, p_sessoes: x.sessoes, p_valor: CL.dinheiro(f.valor), p_data: f.data, p_forma: f.forma, p_obs: f.obs || null});
@@ -92,7 +117,7 @@ CL.TELAS.cobrancas = async el => {
     + '<div class="bar"><input type="search" id="cb-q" placeholder="Buscar paciente" value="' + esc(F.q) + '"><div class="chips">' + [["abertos", "Abertos e atrasados"], ["atrasados", "Só atrasados"], ["recebidos", "Recebidos"], ["todos", "Todos"]].map(([k, n]) => '<button type="button" class="chip" data-fsit="' + k + '" aria-pressed="' + (F.sit === k) + '">' + n + '</button>').join("") + '</div>'
     + '<select class="sel" data-ftipo>' + CL.opts([["sessao", "Por sessão"], ["mensal", "Mensal"]], F.tipo, "Por sessão e mensal") + '</select></div>';
   h += CL.tabela([["Paciente", x => '<b>' + esc(x.paciente) + '</b>'], ["Referência", x => esc(x.referencia)], ["Vencimento", x => CL.fd(x.vencimento)], ["Valor", x => CL.R$(x.valor), 1], ["Pago", x => CL.R$(x.pago), 1], ["Saldo", x => '<b>' + CL.R$(x.saldo) + '</b>', 1], ["Situação", x => CL.chipConta(x.situacao) + CL.tagOmie(x)],
-    ["", x => '<span class="acoes-l">' + (x.situacao !== "Recebido" && !x.omie ? '<button type="button" class="btn small primary" data-receber="' + esc(x.chave) + '">Receber</button><button type="button" class="btn small" data-cobrar-pac="' + esc(x.paciente_id) + '" data-chave="' + esc(x.chave) + '">WhatsApp</button>' : '') + '<button type="button" class="btn small ghost" data-paciente-fin="' + esc(x.paciente_id) + '">Paciente</button></span>']],
+    ["", x => '<span class="acoes-l">' + (x.situacao !== "Recebido" && !x.omie ? '<button type="button" class="btn small primary" data-receber="' + esc(x.chave) + '" title="Marcar como pago (baixa manual)">Dar baixa</button>' + (CL.linkOmie ? '<button type="button" class="btn small" data-link-omie="' + esc(x.chave) + '" title="Em teste: gera a cobrança e o Pix no Omie.CASH">Link Omie</button>' : '') + '<button type="button" class="btn small" data-cobrar-pac="' + esc(x.paciente_id) + '" data-chave="' + esc(x.chave) + '">WhatsApp</button>' : '') + '<button type="button" class="btn small ghost" data-paciente-fin="' + esc(x.paciente_id) + '">Paciente</button></span>']],
     l, "Nenhuma conta nessa seleção.");
   el.innerHTML = h;
   const qi = $("cb-q"); if(F._foco){ qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); F._foco = false; }
@@ -174,6 +199,7 @@ document.addEventListener("click", async e => {
   const fm = t.closest("[data-fmes]"); if(fm){ const k = fm.dataset.fmes, d = Number(fm.dataset.d); if(k === "rep") F.rep.mes = CL.mesSoma(F.rep.mes, d); else F[k] = CL.mesSoma(F[k], d); CL.render(); return; }
   const fs = t.closest("[data-fsit]"); if(fs){ F.sit = fs.dataset.fsit; CL.render(); return; }
   const rc = t.closest("[data-receber]"); if(rc){ receber(rc.dataset.receber); return; }
+  const lk = t.closest("[data-link-omie]"); if(lk){ CL.linkOmieAbrir(lk.dataset.linkOmie); return; }
   const cp = t.closest("[data-cobrar-pac]"); if(cp){ let contas = null; if(cp.dataset.chave){ const r = await sb.from("clin_contas").select("*").eq("chave", cp.dataset.chave); contas = r.data || []; } cobrar(cp.dataset.cobrarPac, contas); return; }
   const pf = t.closest("[data-paciente-fin]"); if(pf){ CL.fichaPaciente(pf.dataset.pacienteFin, "contas"); return; }
   const es = t.closest("[data-estornar]"); if(es){ const mot = prompt("Estornar este recebimento? As sessões voltam a ficar em aberto.\n\nMotivo (opcional):"); if(mot === null) return;
