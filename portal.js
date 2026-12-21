@@ -151,7 +151,7 @@ const SETORES = [
     {id:"educacional.moodle", abas:[["moodle-cursos","Cursos"],["moodle-coortes","Coortes"],["moodle-pedidos","Pedidos ao Moodle"]], nome:"Moodle", grupo:"Gestão", href:"cora/#moodle-cursos", icon:"grid",
      desc:"Espelho do Moodle: todos os cursos e coortes, com os membros de cada coorte. Quem pode alterar cria cursos (em branco ou copiando outro), cria e altera coortes e inclui ou tira pessoas; vai para o Moodle em até 1 minuto."},
     {id:"educacional.moodle_editar", de:"educacional.moodle", nome:"Criar e alterar no Moodle", oculta:true, desc:"Criar e alterar cursos e coortes do Moodle e incluir ou tirar pessoas das coortes pelo CORA Wainer."},
-    {id:"educacional.calendario", abas:[["calendario","Por dia"],["agenda","Mês inteiro"]], nome:"Calendário", grupo:"Gestão", href:"cora/#calendario", icon:"cal",
+    {id:"educacional.calendario", abas:[["calendario","Por dia"],["agenda","Mês inteiro"],["cal-importar","Importar eventos"]], nome:"Calendário", grupo:"Gestão", href:"cora/#calendario", icon:"cal",
      desc:"Aulas, lives, avaliações e práticas de todas as turmas por dia, com suporte, plantão, checklist de preparo e conflitos de agenda."},
     {id:"educacional.relacionamento", abas:[["relacionamento","Quem chamar"],["rel-contatos","Contatos realizados"],["rel-painel","Painel de indicadores"],["rel-criterios","Como definimos quem chamar"]], nome:"Relacionamento com o Cliente", grupo:"Gestão", href:"cora/#relacionamento", icon:"users",
      desc:"Quem chamar hoje, contatos realizados, painel de indicadores e a régua de prioridade (prazos e critérios editáveis)."},

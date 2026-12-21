@@ -165,6 +165,9 @@ async function paginaTurma(m, id){
       + '<section class="tu-card"><h3>Situação dos pedidos</h3>' + tuHbar(Object.entries(MV.por_status || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => ({nome: k, v: n, cor: /retid|regulariz/i.test(k) ? "var(--dado-3)" : /tratativa|solicit/i.test(k) ? "var(--atencao)" : COR.canc}))) + '</section></div>'
       + '<section class="tu-card"><h3>Últimas movimentações</h3><ul class="tu-movs">' + (MV.lista || []).map(x => '<li><time>' + fds(x.data) + '</time><div><b>' + esc(x.tipo || "") + ' · <button type="button" class="tu-lk" data-aluno="' + esc(x.id_aluno || "") + '">' + esc(x.aluno || "") + '</button></b><small>' + esc([x.motivo, x.status].filter(Boolean).join(" · ")) + '</small>' + (x.detalhe ? '<p>' + esc(x.detalhe) + (x.detalhe.length >= 200 ? "…" : "") + '</p>' : '') + '</div></li>').join("") + '</ul></section>' : '');
 
+  // agenda da turma (calendário educacional)
+  const calT = await aba("CALENDARIO_GERAL").catch(() => []), agT = eventosDaTurma(calT, id);
+  h += sec("agenda", "cal", "Agenda da turma", agT.length ? agT.filter(e => dataBR(e.DataEvento) >= hoje).length + " próximos de " + agT.length + " eventos · toque para abrir" : "") + '<section class="tu-card">' + agendaLista(agT, {semTurma: true}) + '</section>';
   // alunos
   h += sec("alunos", "users", "Alunos da turma", "Toque no aluno para abrir a ficha") + '<div id="tu-al"></div>';
   m.innerHTML += h;

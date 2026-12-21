@@ -72,12 +72,18 @@ async function telaCursos(m){
     + tabelaHtml([["Curso", c => '<b>' + esc(c.NomeCurso) + '</b>' + (c.NomeCurto && c.NomeCurto !== c.NomeCurso ? '<div class="hint">' + esc(c.NomeCurto) + '</div>' : '')], ["Categoria", c => esc(c.CategoriaCurso || "")], ["Modelo de acesso", c => esc(c.ModeloAcesso || "")], ["Tempo de acesso", c => esc(c.TempoAcesso || "")], ["Situação", c => pill(c.Situacao)], ["Turmas", c => turmas.filter(t => t.IDCurso === c.IDCurso).length, 1], ["Em andamento", c => turmas.filter(t => t.IDCurso === c.IDCurso && emAndamento(t)).length, 1]], l);
 }
 async function fichaCurso(id){
-  const [cursos, turmas, cat] = await Promise.all([tabela("cursos"), tabela("turmas"), aba("CATALOGO_DISCIPLINAS")]);
+  const [cursos, turmas, cat, cal] = await Promise.all([tabela("cursos"), tabela("turmas"), aba("CATALOGO_DISCIPLINAS"), aba("CALENDARIO_GERAL").catch(() => []), typeof calEdInit === "function" ? calEdInit() : null]);
   const c = cursos.find(x => x.IDCurso === id) || {IDCurso: id};
   const ts = turmas.filter(t => t.IDCurso === id).sort((a, b) => (dataBR(b.DataInicio) || 0) - (dataBR(a.DataInicio) || 0));
   const ds = cat.filter(x => x.IDCurso === id);
   let extra = '<h2 class="sec">Turmas (' + ts.length + ')</h2>' + (ts.length ? '<div class="chips">' + ts.map(t => '<button class="chip" type="button" data-turma="' + esc(t.IDTurma) + '">' + esc(t.NomeExibicao || t.IDTurma) + ' · ' + esc(t.SituacaoTurma || "") + '</button>').join("") + '</div>' : '<p class="hint">Nenhuma turma.</p>');
   if(ds.length) extra += '<h2 class="sec">Disciplinas no catálogo (' + ds.length + ')</h2>' + tabelaHtml([["Disciplina", x => esc(x.Disciplina)], ["Categoria", x => esc(x.Categoria || "")], ["Edições", x => esc(x.EdicoesObservadas || "")], ["Produção", x => pill(x.SituacaoProducao)]], ds);
+  // agenda do curso (eventos do calendário ligados ao curso ou às turmas dele)
+  const ag = eventosDoCurso(cal, id, ts.map(t => t.IDTurma)), agFut = ag.filter(e => dataBR(e.DataEvento) >= hoje).length;
+  const edita = typeof CALED !== "undefined" && CALED.edita;
+  extra = '<h2 class="sec">Agenda do curso (' + ag.length + (ag.length ? ' · ' + agFut + ' próximos' : '') + ')</h2>'
+    + (edita ? '<div class="ag-acoes"><button class="btn sm" type="button" data-cal-novo="1" data-curso="' + esc(id) + '">Novo evento</button><a class="btn sm" href="#cal-importar" data-imp-curso="' + esc(id) + '">Importar eventos</a></div>' : '')
+    + agendaLista(ag) + extra;
   ficha(c.NomeCurso || id, c.CategoriaCurso || "", [["Nome curto", c.NomeCurto], ["Categoria", c.CategoriaCurso], ["Modelo de acesso", c.ModeloAcesso], ["Tempo de acesso", c.TempoAcesso], ["Tempo para certificação", c.TempoCertificacao], ["Situação", c.Situacao]], extra);
 }
 async function telaCatalogo(m){

@@ -251,3 +251,30 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-copi
 document.addEventListener("keydown", e => { if(!$("dlg") || !$("dlg").open || !$("dlg").querySelector(".evf")) return; if(/input|select|textarea/i.test(e.target.tagName)) return;
   if(e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
   const bs = [...$("dlg").querySelectorAll(".evf-topo [data-ev], .evf-topo .evf-ib:disabled")].slice(0, 2); const alvo = e.key === "ArrowLeft" ? bs[0] : bs[1]; if(alvo && !alvo.disabled) alvo.click(); });
+
+/* ---------- Agenda de um curso ou turma (ficha do curso e página da turma) ----------
+   Mostra os eventos do calendário ligados ao curso (pelo curso, pela turma ou pelas turmas juntas), por mês.
+   Próximos primeiro; os passados ficam recolhidos. Clicar abre o painel do evento. */
+function eventosDoCurso(cal, idCurso, idsTurmas){
+  const ts = new Set(idsTurmas || []);
+  return cal.filter(e => dataBR(e.DataEvento) && (e.IDCurso === idCurso || ts.has(e.IDTurma) || turmasEv(e).some(t => ts.has(t))));
+}
+function eventosDaTurma(cal, idTurma){ return cal.filter(e => dataBR(e.DataEvento) && turmasEv(e).includes(idTurma)); }
+function agendaLista(evs, op){
+  op = op || {};
+  const ord = evs.slice().sort((a, b) => dataBR(a.DataEvento) - dataBR(b.DataEvento) || String(hm(a.HoraInicio)).localeCompare(hm(b.HoraInicio)));
+  const fut = ord.filter(e => dataBR(e.DataEvento) >= hoje), pas = ord.filter(e => dataBR(e.DataEvento) < hoje).reverse();
+  const linha = e => { const d = dataBR(e.DataEvento), [c, s] = calTipo(e), pl = plataforma(e);
+    const q = diaInteiro(e) ? "dia inteiro" : [hm(e.HoraInicio), hm(e.HoraFim)].filter(Boolean).join("–");
+    const tur = op.semTurma ? "" : turmasEv(e).map(t => turmaNome(t)).join(", ");
+    return '<button type="button" class="ag-li' + (/cancel/i.test(e.StatusEvento || "") ? ' cancelado' : '') + '" data-ev="' + esc(e.IDEvento) + '" style="--c:' + c + ';--s:' + s + '">'
+      + '<span class="ag-d"><b>' + d.getDate() + '</b><small>' + esc(DIAS_SEM[d.getDay()].slice(0, 3)) + '</small></span>'
+      + '<span class="ag-t"><span class="ag-tit">' + esc(limpa(e.TituloEvento) || limpa(e.TipoEvento) || "Evento") + '</span>'
+      + '<small><span class="ce-tipo">' + esc(limpa(e.TipoEvento) || "Evento") + '</span>' + esc([q, tur, profs(e).join(", ")].filter(Boolean).join(" · ")) + '</small></span>'
+      + (pl ? '<img class="ag-pl" src="' + pl.img + '" alt="' + esc(pl.nome) + '" title="' + esc(pl.nome) + '">' : '') + '</button>'; };
+  const porMes = l => { let h = "", ult = ""; l.forEach(e => { const d = dataBR(e.DataEvento), k = d.toLocaleDateString("pt-BR", {month: "long", year: "numeric"});
+    if(k !== ult){ h += '<h4 class="ag-mes">' + esc(k) + '</h4>'; ult = k; } h += linha(e); }); return h; };
+  if(!ord.length) return '<p class="hint">Nenhum evento no calendário ainda.</p>';
+  return '<div class="ag">' + (fut.length ? porMes(fut) : '<p class="hint">Nenhum evento futuro.</p>')
+    + (pas.length ? '<details class="ag-pas"><summary>Eventos que já aconteceram (' + pas.length + ')</summary>' + porMes(pas) + '</details>' : '') + '</div>';
+}

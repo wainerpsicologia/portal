@@ -13,10 +13,19 @@ async function calEdInit(){
   CALED.pode = !!EU && P.tem(EU.permissoes, "educacional.calendario_editar");
   try{ const {data} = await sb.rpc("cora_dono_de", {p_tabela: "cora_calendario"}); CALED.dono = data || "planilha"; }catch(_){}
   CALED.edita = CALED.pode && CALED.dono === "cora";
-  try{ const [t, q] = await Promise.all([sb.from("cora_regras_tipos_evento").select("TipoEvento,Modalidade,Ativa,RegrasPermitidas"), sb.from("cora_equipe").select("IDEquipe,Nome,Email,Ativo")]);
-    CALED.tipos = (t.data || []).filter(x => /true|sim|1/i.test(x.Ativa || "")); CALED.equipe = (q.data || []).filter(x => !/inativ/i.test(x.Ativo || "")); }catch(_){}
+  try{ const [t, q, r] = await Promise.all([sb.from("cora_regras_tipos_evento").select("TipoEvento,Modalidade,Ativa,RegrasPermitidas"), sb.from("cora_equipe").select("IDEquipe,Nome,Email,Ativo"),
+      sb.from("cora_regras_tarefas").select("IDRegra,ColunaStatusCalendario,ModalidadeObrigatoria,Ativa")]);
+    CALED.tipos = (t.data || []).filter(x => /true|sim|1/i.test(x.Ativa || "")); CALED.equipe = (q.data || []).filter(x => !/inativ/i.test(x.Ativo || ""));
+    CALED.regras = (r.data || []).filter(x => /true|sim|1/i.test(x.Ativa || "")); }catch(_){}
   await Promise.all([tabela("cursos"), tabela("turmas")]).catch(() => {});
   CALED.pronto = true; return CALED;
+}
+/* itens de preparo que valem para um tipo de evento (pelas regras dele): Pendente nesses, "-" nos outros */
+function calPreparoDoTipo(tipo, modalidade){
+  const t = (CALED.tipos || []).find(x => norm(x.TipoEvento) === norm(tipo)); if(!t) return null;
+  const ids = String(t.RegrasPermitidas || "").split(/[,;\n]+/).map(x => x.trim()).filter(Boolean), mod = norm(modalidade || t.Modalidade);
+  const cols = new Set((CALED.regras || []).filter(r => ids.includes(r.IDRegra) && r.ColunaStatusCalendario && (!r.ModalidadeObrigatoria || norm(r.ModalidadeObrigatoria) === mod)).map(r => r.ColunaStatusCalendario));
+  return Object.fromEntries(CAL_CHECK.map(([k]) => [k, cols.has(k) ? "Pendente" : "-"]));
 }
 function calLimparCache(){ delete D["aba:CALENDARIO_GERAL"]; delete D["aba:EVENTO_TAREFAS"]; CONF_CACHE = null; }
 const calBR = iso => { const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + "/" + m[2] + "/" + m[1] : ""; };
@@ -31,7 +40,7 @@ function calBotoes(){
   const mes = st.calmes && st.calmes !== "prox" ? st.calmes : null;
   return '<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">'
     + (mes ? '<button class="btn" type="button" data-cal-distmes="' + esc(mes) + '" title="Cria as tarefas da equipe de todos os eventos deste mês, pelas regras do calendário">Distribuir tarefas do mês</button>' : '')
-    + '<button class="btn primary" type="button" data-cal-novo="1">Novo evento</button></span>';
+    + '<a class="btn" href="#cal-importar">Importar eventos</a><button class="btn primary" type="button" data-cal-novo="1">Novo evento</button></span>';
 }
 /* ações no rodapé dos detalhes do evento */
 function calAcoesEvento(e){
@@ -46,8 +55,9 @@ function calAcaoTarefa(t){
   return '<button class="btn sm" type="button" data-cal-tarefa="' + esc(t.IDTarefa) + '" data-st="' + (ok ? 'Pendente' : 'OK') + '">' + (ok ? 'Reabrir' : 'Marcar OK') + '</button>';
 }
 
-function calForm(e){
-  const novo = !e; e = e || {StatusEvento: "Planejado", EventoDiaInteiro: "Não", OrientacoesProfessor: "Pendente", "Links/ProgMoodle": "Pendente", LembreteAntecipado: "Pendente", LembreteVespera: "Pendente", PesquisaSatisfacao: "Pendente", GravacaoMoodle: "Pendente"};
+function calForm(e, forcarNovo){
+  const novo = !e || !!forcarNovo;
+  e = novo ? Object.assign({StatusEvento: "Planejado", EventoDiaInteiro: "Não"}, e || {}) : e;
   const opt = (lista, v) => { const l = lista.slice(); if(v && !l.includes(v)) l.unshift(v); return l.map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join(""); };
   const tipos = [...new Set(CALED.tipos.map(x => x.TipoEvento))];
   const mods = ["Zoom", "Meet", "Moodle", "Hotmart", "Presencial", "Online"];
@@ -78,8 +88,14 @@ function calForm(e){
   if(!$("dlg").open) $("dlg").showModal();
   $("dlg").querySelector('[name="IDCurso"]').addEventListener("change", ev => { const c = ev.target.value, s = $("dlg").querySelector('[name="IDTurma"]');
     s.innerHTML = '<option value="">—</option>' + (D.turmas || []).filter(t => !c || t.IDCurso === c).map(t => '<option value="' + esc(t.IDTurma) + '">' + esc(cursoTurma(t.IDTurma, t.IDCurso)) + '</option>').join(""); });
+  $("dlg").querySelector('[name="IDCurso"]').required = true;
+  $("dlg").querySelector('[name="TipoEvento"]').required = true;
+  const ajustarPreparo = () => { if(!novo) return; const f = $("dlg").querySelector("form"), p = calPreparoDoTipo(f.TipoEvento.value, f.Modalidade.value); if(!p) return;
+    CAL_CHECK.forEach(([k]) => { const s2 = f.querySelector('[name="' + k + '"]'); if(s2){ if(![...s2.options].some(o => o.value === p[k])) s2.add(new Option(p[k], p[k])); s2.value = p[k]; } }); };
   $("dlg").querySelector('[name="TipoEvento"]').addEventListener("change", ev => { const t = CALED.tipos.find(x => x.TipoEvento === ev.target.value), m = $("dlg").querySelector('[name="Modalidade"]');
-    if(t && t.Modalidade && !m.value){ if(![...m.options].some(o => o.value === t.Modalidade)) m.add(new Option(t.Modalidade, t.Modalidade)); m.value = t.Modalidade; } });
+    if(t && t.Modalidade && !m.value){ if(![...m.options].some(o => o.value === t.Modalidade)) m.add(new Option(t.Modalidade, t.Modalidade)); m.value = t.Modalidade; } ajustarPreparo(); });
+  $("dlg").querySelector('[name="Modalidade"]').addEventListener("change", ajustarPreparo);
+  if(novo && e.TipoEvento) ajustarPreparo();
 }
 
 async function calDistribuir(rotulo, args){
@@ -101,7 +117,7 @@ document.addEventListener("click", async ev => {
   const b = ev.target.closest("[data-cal-novo],[data-cal-editar],[data-cal-dist],[data-cal-distmes],[data-cal-tarefa],[data-cal-excluir]"); if(!b) return;
   ev.preventDefault(); ev.stopPropagation();
   await calEdInit();
-  if(b.dataset.calNovo) return calForm(null);
+  if(b.dataset.calNovo) return calForm(b.dataset.curso ? {IDCurso: b.dataset.curso} : null, true);
   if(b.dataset.calEditar){ const x = (D["aba:CALENDARIO_GERAL"] || []).find(y => y.IDEvento === b.dataset.calEditar); return calForm(x); }
   if(b.dataset.calDist){ if(await calDistribuir("este evento", {p_modo: "evento", p_evento: b.dataset.calDist})) calReabrir(b.dataset.calDist); return; }
   if(b.dataset.calDistmes){ const [a, m] = b.dataset.calDistmes.split("-").map(Number);
