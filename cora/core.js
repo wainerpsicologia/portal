@@ -23,6 +23,9 @@ const SECOES = [
     ["wp-painel", "Visão geral"], ["wp-saidas", "Cancelamentos e trancamentos"], ["wp-assinantes", "Assinantes"]]},
   {id: "secretaria", pagina: "educacional.secretaria", nome: "Secretaria", itens: [
     ["docs-secretaria", "Documentos dos alunos"], ["emails", "E-mails do educacional"], ["zapsign", "Contratos (ZapSign)"]]},
+  {id: "cadastros", pagina: "educacional.cadastros", nome: "Cadastros do Educacional", itens: [
+    ["cad-cursos", "Cursos", "Oferta"], ["cad-edicoes", "Edições", "Oferta"], ["cad-turmas", "Turmas", "Oferta"], ["cad-cronogramas", "Cronogramas", "Oferta"],
+    ["cad-professores", "Professores", "Pessoas"], ["cad-catalogo", "Catálogo de disciplinas", "Pedagógico"], ["cad-moodle", "Programas do Moodle", "Moodle"], ["cad-docmoodle", "Documentação no Moodle", "Moodle"]]},
   {id: "configuracoes", pagina: "educacional.configuracoes", nome: "Configurações do Educacional", itens: [
     ["conf-tipos", "Tipos de evento"], ["conf-regras", "Regras de tarefas"], ["conf-lembretes", "Lembretes"], ["conf-equipe", "Equipe"]]},
   {id: "laboratorio", pagina: "educacional.laboratorio", nome: "Códigos do Laboratório", itens: [["laboratorio", "Códigos do Laboratório"]]},
