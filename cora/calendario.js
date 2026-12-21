@@ -1,5 +1,6 @@
 /* Calendário educacional: seção própria do setor Educacional (permissão educacional.calendario).
-   Lê a aba CALENDARIO_GERAL do CORA (espelhada em cora_abas a cada 10 min). Só leitura.
+   Lê CALENDARIO_GERAL via cora_abas. Depois da virada (21/12/2026) a fonte é a tabela cora_calendario, refletida em
+   cora_abas na hora por gatilho; criar, editar, distribuir tarefas e marcar tarefas ficam em cal-editar.js.
    Visão "Por dia": eventos agrupados por data em cartões, com tipo, horário, suporte, plantão,
    professor, checklist de preparo e aviso de conflito de agenda. A visão "Mês" é a agenda em grade (telaAgenda). */
 "use strict";
@@ -81,7 +82,7 @@ async function telaCalendario(m){
   const conf = marcarConflitos(cal);
   const em7 = new Date(hoje); em7.setDate(em7.getDate() + 7);
   // filtros
-  await carregarFotos();
+  await Promise.all([carregarFotos(), calEdInit()]);
   // filtros em cascata: cada lista mostra só o que existe com os outros filtros escolhidos (ex.: escolheu o curso, aparecem só as turmas, professores e tipos dele)
   const turmasDe = e => [e.IDTurma].concat(String(e.IDTurmasVinculadas || "").split(/[,;]\s*/)).filter(Boolean);
   const FAC = {curso: e => [e.IDCurso], turma: turmasDe, tipoev: e => [limpa(e.TipoEvento)], prof: profs, sup: e => suportes(e).map(l => infoSuporte(l).nome)};
@@ -112,7 +113,7 @@ async function telaCalendario(m){
       return sep + '<button type="button" data-calmes="' + kk + '" aria-pressed="' + (mesSel === kk && !st.filtro) + '"' + (d.getFullYear() === hoje.getFullYear() && d.getMonth() === hoje.getMonth() ? ' class="atual"' : '') + '>' + (s => s[0].toUpperCase() + s.slice(1))(d.toLocaleDateString("pt-BR", {month: "long"})) + (n ? ' <b>' + n + '</b>' : '') + '</button>'; }).join("") + '</nav>';
   const filtros = '<div class="bar"><input type="search" id="q" placeholder="Buscar evento, disciplina, professor" value="' + esc(st.q) + '">'
     + selecao("curso", "Curso", op.curso, st.f.curso) + selecao("turma", "Turma", op.turma, st.f.turma)
-    + selecao("tipoev", "Tipo", op.tipoev, st.f.tipoev) + selecao("prof", "Professor", pessoas, st.f.prof) + selecao("sup", "Suporte", listaSup, st.f.sup) + '</div>'
+    + selecao("tipoev", "Tipo", op.tipoev, st.f.tipoev) + selecao("prof", "Professor", pessoas, st.f.prof) + selecao("sup", "Suporte", listaSup, st.f.sup) + calBotoes() + '</div>'
     + '<div class="cr-leg">' + Object.entries({"Live": "live", "Aula gravada": "aula gravada", "Avaliação": "avaliação", "Prática": "prática", "Supervisão": "supervisão", "Recuperação": "recuperação", "Desenv. terapêutico": "desenvolvimento terapêutico", "Workshop / internacional": "workshop"}).map(([n, t]) => '<span><i style="background:' + CAL_TIPOS[t][0] + '"></i>' + n + '</span>').join("") + '</div>';
   let corpo = '';
   if(!grupos.length) corpo = '<div class="vazio-grande"><b>Nenhum evento nesse período.</b>Troque o mês na lateral ou limpe os filtros.</div>';
@@ -137,7 +138,7 @@ document.addEventListener("keydown", e => { const c = e.target.closest && e.targ
 let CONF_CACHE = null;
 const statusTxt = v => { const t = limpa(v); return naoSeAplica(t) ? "Não se aplica" : okVal(t) ? "OK" : t || "Pendente"; };
 async function fichaEvento(e){
-  const [, tarefas] = await Promise.all([carregarFotos(), aba("EVENTO_TAREFAS").catch(() => [])]);
+  const [, tarefas] = await Promise.all([carregarFotos(), aba("EVENTO_TAREFAS").catch(() => []), calEdInit()]);
   if(!CONF_CACHE) CONF_CACHE = marcarConflitos(D["aba:CALENDARIO_GERAL"] || []);
   const [c, s] = calTipo(e), d = dataBR(e.DataEvento), cf = CONF_CACHE.get(e.IDEvento);
   const quando = diaInteiro(e) ? "Dia inteiro" : [hm(e.HoraInicio), hm(e.HoraFim)].filter(Boolean).join(" – ") || "Horário a definir";
@@ -159,7 +160,7 @@ async function fichaEvento(e){
     const st2 = ok ? chip("OK", "ok") : atras ? chip("Atrasada", "mau") : hj ? chip("Vence hoje", "pend") : chip(limpa(t.Status) || "Pendente", "pend");
     return '<li class="' + (ok ? 'feita' : '') + '"><div class="evf-tf"><b>' + esc(limpa(t.Tarefa)) + '</b><small>' + (pz ? 'Prazo ' + esc(fd(pz)) + (t.HorarioLimite ? ' até ' + esc(hm(t.HorarioLimite)) : '') : 'Sem prazo')
       + (ok && t.DataConclusao ? ' · concluída em ' + esc(String(t.DataConclusao).slice(0, 10)) : '') + (t.Observacoes ? ' · ' + esc(limpa(t.Observacoes)) : '') + '</small></div>'
-      + (t.IDEquipe ? pessoa(infoSuporte(String(t.IDEquipe).trim().toLowerCase())) : '<span class="hint">Sem responsável</span>') + st2 + '</li>'; };
+      + (t.IDEquipe ? pessoa(infoSuporte(String(t.IDEquipe).trim().toLowerCase())) : '<span class="hint">Sem responsável</span>') + st2 + calAcaoTarefa(t) + '</li>'; };
   // navegação entre eventos da lista aberta
   const nav = (LISTA || []).filter(x => x.IDEvento && dataBR(x.DataEvento)).slice().sort((a, b) => dataBR(a.DataEvento) - dataBR(b.DataEvento) || String(hm(a.HoraInicio)).localeCompare(hm(b.HoraInicio)));
   const pos = nav.findIndex(x => x.IDEvento === e.IDEvento), ant = pos > 0 ? nav[pos - 1] : null, prox = pos >= 0 && pos < nav.length - 1 ? nav[pos + 1] : null;
@@ -188,7 +189,7 @@ async function fichaEvento(e){
     + (info.length ? '<section class="evf-sec"><h3>Informações</h3>' + info.map(([k, v]) => '<div class="evf-txt"><b>' + esc(k) + '</b><p>' + esc(String(v).trim()) + '</p></div>').join("") + '</section>' : '')
     + (logi.length ? '<section class="evf-sec"><h3>Logística</h3><dl class="evf-grid">' + logi.map(([k, v]) => cel(k, limpa(v))).join("") + '</dl></section>' : '')
     + '<footer class="evf-pe">' + (pos >= 0 && nav.length > 1 ? '<button type="button" class="btn sm" ' + (ant ? 'data-ev="' + esc(ant.IDEvento) + '"' : 'disabled') + '>‹ Anterior</button><span class="hint">' + (pos + 1) + ' de ' + nav.length + '</span><button type="button" class="btn sm" ' + (prox ? 'data-ev="' + esc(prox.IDEvento) + '"' : 'disabled') + '>Próximo ›</button>' : '')
-    + '<button class="btn primary" type="button" data-fechar="1">Fechar</button></footer></div>';
+    + calAcoesEvento(e) + '<button class="btn primary" type="button" data-fechar="1">Fechar</button></footer></div>';
   if(!$("dlg").open) $("dlg").showModal();
   $("dlg").scrollTop = 0; const dd = $("dlg").querySelector(".dlg"); if(dd) dd.scrollTop = 0;
 }

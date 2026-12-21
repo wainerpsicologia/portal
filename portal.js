@@ -162,6 +162,7 @@ const SETORES = [
      desc:"A assinatura do Wainer Play à parte: assinantes ativos, entradas, cancelamentos e trancamentos por mês, churn, motivos e quem está com o acesso vencendo."},
     {id:"educacional.secretaria", abas:[["docs-secretaria","Documentos dos alunos"],["emails","E-mails do educacional"],["zapsign","Contratos (ZapSign)"]], nome:"Secretaria", grupo:"Gestão", href:"cora/#docs-secretaria", icon:"note",
      desc:"Documentação dos alunos, e-mails do educacional e documentos legais do ZapSign."},
+    {id:"educacional.calendario_editar", de:"educacional.calendario", nome:"Editar o calendário", oculta:true, desc:"Criar, alterar e excluir eventos do Calendário educacional, distribuir as tarefas da equipe e marcar qualquer tarefa como OK."},
     {id:"educacional.laboratorio", nome:"Códigos do Laboratório", grupo:"Gestão", href:"cora/#laboratorio", icon:"note",
      desc:"Códigos de acesso ao Laboratório Wainer (Pós TCC): ver as vagas, cadastrar códigos novos e corrigir vagas. Acesso restrito."},
     {id:"educacional.relatorios_listas", geral:true, nome:"Pesquisar e exportar", grupo:"Gestão", href:"relatorios/#educacional", icon:"busca",

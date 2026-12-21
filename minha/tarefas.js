@@ -33,17 +33,18 @@ function unificar(){
   const proprias = S.tarefas.filter(t => t.dono === S.me).map(t => ({k: "t:" + t.id, origem: t.chamado_id ? "chamado" : t.mov_pedido_id ? "sophia" : "minha", id: t.id, titulo: t.titulo, prazo: t.prazo, prio: t.prioridade,
     status: t.status || "A fazer", concluida_em: t.concluida_em, criada_em: t.criada_em, sub: t.criada_por !== S.me ? "de " + nome(t.criada_por) : "", raw: t}));
   const ext = S.ext.map(x => ({k: x.origem + ":" + x.id, origem: x.origem, id: x.id, titulo: x.titulo || "Tarefa", sub: x.sub || "", prazo: x.prazo, hora: x.hora, prio: x.prioridade,
-    status: x.status || (x.feita ? "Feita" : "A fazer"), concluida_em: x.concluida_em, criada_em: x.criada_em, ref: x.ref, inicio: x.inicio,
+    status: x.status || (x.feita ? "Feita" : "A fazer"), concluida_em: x.concluida_em, criada_em: x.criada_em, ref: x.ref, inicio: x.inicio, editavel: x.editavel,
     href: x.origem === "evento" ? "../cora/#evento/" + encodeURIComponent(x.ref || "") : (x.origem === "obra" || x.origem === "conteudo") ? "../" + x.link : "#projetos/" + encodeURIComponent(x.ref || "")}));
   return proprias.concat(ext);
 }
 const norm2 = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 const achar = k => (S.U || []).find(u => u.k === k);
-const somenteLeitura = u => u.origem === "evento";
+const somenteLeitura = u => u.origem === "evento" && !u.editavel; // eventos: editáveis depois da virada do calendário para o Cora Wainer
 async function mudar(u, st){
   if(somenteLeitura(u)){ toast("Tarefa do calendário do CORA: para concluir, marque como OK no CORA."); return false; }
+  if(u.origem === "evento" && st === "Fazendo"){ toast("Tarefa do calendário: marque como feita ou a fazer."); return false; }
   if(u.origem === "obra" && st === "Fazendo"){ toast("Etapa de projeto: marque como feita ou a fazer."); return false; }
-  const r = u.origem === "projeto" ? await sb.rpc("minha_atividade_status", {p_id: u.id, p_status: st}) : u.origem === "obra" ? await sb.rpc("adm_etapa_feita", {p_id: u.id, p_feito: st === "Feita"}) : u.origem === "conteudo" ? await sb.rpc("mkt_conteudo_tarefa", {p_id: u.id, p_status: st}) : await sb.from("minha_tarefas").update({status: st}).eq("id", u.id);
+  const r = u.origem === "projeto" ? await sb.rpc("minha_atividade_status", {p_id: u.id, p_status: st}) : u.origem === "obra" ? await sb.rpc("adm_etapa_feita", {p_id: u.id, p_feito: st === "Feita"}) : u.origem === "conteudo" ? await sb.rpc("mkt_conteudo_tarefa", {p_id: u.id, p_status: st}) : u.origem === "evento" ? await sb.rpc("cora_tarefa_status", {p_id: u.id, p_status: st === "Feita" ? "OK" : "Pendente"}) : await sb.from("minha_tarefas").update({status: st}).eq("id", u.id);
   if(r.error){ toast("Não salvou: " + r.error.message); return false; }
   u.status = st; if(u.raw) u.raw.status = st;
   const sx = S.ext.find(x => x.origem === u.origem && x.id === u.id); if(sx){ sx.status = st; sx.feita = st === "Feita"; }

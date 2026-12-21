@@ -51,7 +51,7 @@ window.MAPA_INTEGRACOES = {
       {nome:"PORTAL · Planilha do CORA → Supabase", de:["cora"], para:["supabase"], quando:"A cada hora", status:"ativo", desc:"Cursos, turmas, alunos, matrículas, movimentações, cronogramas e documentação para o Painel Acadêmico."},
       {nome:"CENTRAL · Erros das automações", de:["n8n"], para:["supabase","cora"], quando:"Chamado pelos fluxos", status:"ativo", desc:"Registra pendências e erros; a linha pendente é atualizada quando resolvida."},
       {nome:"NOTIFICAÇÕES · avisos e e-mails do CORA", de:["cora"], para:["google"], quando:"Agendado", status:"ativo", desc:"Gera avisos de chamados, tarefas e aulas e envia os e-mails."},
-      {nome:"CALENDÁRIO · Gerador universal de tarefas", de:["cora"], para:["cora"], quando:"Agendado", status:"ativo", desc:"Cria as tarefas do calendário a partir dos cronogramas."}
+      {nome:"CALENDÁRIO · Gerador universal de tarefas", de:["cora"], para:["cora"], quando:"Desligado em 21/12/2026", status:"desligado", desc:"Substituído pela função cora_cal_gerar_tarefas no Supabase (botão Distribuir tarefas do Calendário educacional no Cora Wainer)."}
     ]},
     {id:"fin", nome:"Financeiro e cobrança", itens:[
       {nome:"FINANCEIRO · Entrada de eventos Asaas e Pagar.me (fila)", de:["asaas","pagarme"], para:["supabase"], quando:"Webhook", status:"ativo", desc:"Cada evento de cobrança entra numa fila para não se perder."},
