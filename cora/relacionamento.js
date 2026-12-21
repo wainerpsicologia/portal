@@ -4,6 +4,7 @@
    Dados: RPC rel_quem_chamar, que lê a régua editável rel_config + rel_criterios (supabase/sql/relacionamento_criterios.sql).
    Permissão: educacional.relacionamento. As outras abas (contatos, painel, critérios) ficam em rel-area.js. */
 const REL_MOT = {
+  perigo: ["Perigo: matrícula antiga sem acesso", "var(--critico)"],
   nunca_acessou: ["Nunca acessou", "var(--critico)"], risco: ["Em risco no Moodle", "var(--critico-texto)"], atencao: ["Atenção no Moodle", "var(--atencao)"],
   doc_ajuste: ["Documentação com ajustes", "var(--v-laranja)"], doc_pendente: ["Documentação pendente", "var(--v-ouro)"],
   financeiro: ["Parcelas em atraso", "var(--v-roxo)"], acesso_fim: ["Acesso terminando", "var(--v-azul)"], certificar: ["Pronto para certificar", "var(--ok)"],
@@ -13,9 +14,27 @@ const REL_NIVEL = {urgente: ["Urgente", "var(--critico)"], alta: ["Alta", "var(-
 /* mesmos campos e valores da aba COMUNICACOES_ALUNOS do CORA (o fluxo do n8n "PORTAL · Contatos com alunos ⇄ CORA" copia nos dois sentidos) */
 const REL_CANAIS = ["WhatsApp", "Ligação", "E-mail", "Presencial"];
 const REL_MOTIVO_CONTATO = ["Baixo engajamento", "Muitos dias sem acessar o Moodle", "Nunca acessou o Moodle", "Documentação pendente", "Parcelas em atraso", "Acesso terminando", "Pronto para certificar", "Outro"];
-const REL_MOTIVO_DE = {abaixo_turma: "Baixo engajamento", sem_retorno: "Outro", nunca_acessou: "Nunca acessou o Moodle", risco: "Muitos dias sem acessar o Moodle", atencao: "Baixo engajamento", doc_ajuste: "Documentação pendente", doc_pendente: "Documentação pendente", financeiro: "Parcelas em atraso", acesso_fim: "Acesso terminando", certificar: "Pronto para certificar"};
+const REL_MOTIVO_DE = {perigo: "Muitos dias sem acessar o Moodle", abaixo_turma: "Baixo engajamento", sem_retorno: "Outro", nunca_acessou: "Nunca acessou o Moodle", risco: "Muitos dias sem acessar o Moodle", atencao: "Baixo engajamento", doc_ajuste: "Documentação pendente", doc_pendente: "Documentação pendente", financeiro: "Parcelas em atraso", acesso_fim: "Acesso terminando", certificar: "Pronto para certificar"};
 const REL_MOTIVO_ALUNO = ["Não respondeu ao contato", "Falta de tempo / rotina", "Questões de saúde ou pessoais", "Questões financeiras", "Dificuldade com o Moodle ou o acesso", "Dificuldade com o conteúdo", "Outro"];
 const REL_RES = ["Sem retorno do aluno", "Vai retomar os estudos", "Acesso resolvido", "Vai pedir trancamento ou cancelamento", "Pediu para não ser contatado"];
+/* equipes que chamam: cada critério tem a sua (Como definimos quem chamar); a fila filtra por equipe */
+const REL_EQUIPES = {relacionamento: ["Relacionamento com o Cliente", "Educacional"], documentacao: ["Documentação e certificação", "Educacional"], cobranca: ["Cobrança", "Financeiro"]};
+const relEqNome = k => (REL_EQUIPES[k] || [k || "Relacionamento com o Cliente"])[0];
+// equipe da tela: escolhida (fica salva), vinda do link (?equipe=) ou, na primeira vez, pelo setor da pessoa (Financeiro = Cobrança)
+function relEquipe(){
+  if(st.f.equipe === undefined){ const u = new URLSearchParams(location.search).get("equipe"); st.f.equipe = REL_EQUIPES[u] ? u : (EU && EU.setor === "financeiro" ? "cobranca" : ""); }
+  return st.f.equipe || "";
+}
+// só os motivos da equipe, com nível, pontos e último contato dessa equipe
+function relDaEquipe(l, eq){
+  if(!eq) return l;
+  const g = (D.relCfg && D.relCfg.geral) || {peso_urgente: 100, peso_alta: 60, peso_media: 30}, pts = n => n === "urgente" ? g.peso_urgente : n === "alta" ? g.peso_alta : g.peso_media, ord = {urgente: 3, alta: 2, media: 1};
+  return l.map(a => { const mt = a.motivos.filter(x => (x.equipe || "relacionamento") === eq); if(!mt.length) return null;
+    const nv = mt.reduce((m, x) => ord[x.nivel] > ord[m] ? x.nivel : m, "media");
+    return Object.assign({}, a, {motivos: mt, nivel: nv, prioridade: mt.reduce((t, x) => t + pts(x.nivel), 0), ultimo: (a.ultimos || {})[eq] || null,
+      cursos: [...new Set(mt.map(x => x.curso).filter(Boolean))], turmas: [...new Set(mt.map(x => x.turma).filter(Boolean))]}); })
+    .filter(Boolean).sort((x, y) => y.prioridade - x.prioridade || String(x.nome).localeCompare(String(y.nome), "pt-BR"));
+}
 /* régua editável (Como definimos quem chamar): rel_config (geral) + rel_criterios (um por motivo) */
 async function relCfg(forcar){
   if(D.relCfg && !forcar) return D.relCfg;
@@ -40,6 +59,12 @@ function relCss(){
 .rel-mots button i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .rel-mots button b{color:var(--muted);font-weight:800}
 .rel-mots button[aria-pressed="true"]{border-color:var(--marca);background:var(--marca-suave)}
+.rel-eqs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 14px}
+.rel-eqs>span{font-size:12.5px;font-weight:800;color:var(--muted);margin-right:2px}
+.rel-eqs button{border:1px solid var(--line-strong);background:var(--surface);border-radius:12px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink)}
+.rel-eqs button b{color:var(--muted);font-weight:800;margin-left:2px}
+.rel-eqs button[aria-pressed="true"]{border-color:var(--marca);background:var(--marca);color:#fff}.rel-eqs button[aria-pressed="true"] b{color:#fff}
+.rel-eqt{font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px;margin-left:6px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
 .rel-lista{display:flex;flex-direction:column;gap:10px}
 .rel-c{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--k);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px}
 .rel-c .nm{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -123,8 +148,10 @@ function relNaFila(a){
 async function telaRelacionamento(m){
   relCss();
   m.querySelector(".aviso") && m.querySelector(".aviso").remove();
-  const [todos, cfg] = await Promise.all([relDados(), relCfg(), tabela("cursos"), tabela("turmas")]);
-  const REL_DIAS = relDiasFila(), ativos = new Set(cfg.crit.filter(x => x.ativo).map(x => x.tipo));
+  const [todos0, cfg] = await Promise.all([relDados(), relCfg(), tabela("cursos"), tabela("turmas")]);
+  const eq = relEquipe(), todos = relDaEquipe(todos0, eq);
+  const REL_DIAS = relDiasFila(), ativos = new Set(cfg.crit.filter(x => x.ativo && (!eq || (x.equipe || "relacionamento") === eq)).map(x => x.tipo));
+  const daEquipe = k => !eq || ((cfg.crit.find(x => x.tipo === k) || {}).equipe || "relacionamento") === eq;
   const f = st.f, filtro = st.filtro;
   const base = todos.filter(a => f.contatados ? true : relNaFila(a));
   const temMot = (a, t) => a.motivos.some(x => x.tipo === t);
@@ -137,11 +164,13 @@ async function telaRelacionamento(m){
   LISTA = lista; ABRIR = a => fichaAluno(a.id);
   const cnt = t => base.filter(a => temMot(a, t)).length;
   const cursos = [...new Set(todos.flatMap(a => a.cursos || []))], turmas = [...new Set(todos.flatMap(a => (f.curso ? a.motivos.filter(x => x.curso === f.curso) : a.motivos).map(x => x.turma)).filter(Boolean))];
-  m.innerHTML += kpis([
+  const eqBtn = (k, n) => '<button type="button" data-rel-eq="' + k + '" aria-pressed="' + (eq === k) + '">' + esc(n) + (k ? ' <b>' + num(relDaEquipe(todos0, k).filter(relNaFila).length) + '</b>' : '') + '</button>';
+  m.innerHTML += '<div class="rel-eqs" role="group" aria-label="Equipe que chama"><span>Equipe:</span>' + eqBtn("", "Todas") + Object.entries(REL_EQUIPES).map(([k, [n, s]]) => eqBtn(k, n + " · " + s)).join("") + '</div>'
+    + kpis([
       {n: "Para chamar agora", v: base.length, filtro: null, d: contatados7.length ? contatados7.length + " já contatado(s) nos últimos " + REL_DIAS + " dias" : "ninguém contatado nos últimos " + REL_DIAS + " dias"},
       {n: "Urgentes", v: base.filter(a => a.nivel === "urgente").length, filtro: "urgente", tom: "mau"},
       {n: "Retornos para hoje", v: retornos.length, filtro: "retorno", tom: retornos.length ? "atencao" : ""}])
-    + '<div class="rel-mots" role="group" aria-label="Motivo">' + Object.entries(REL_MOT).filter(([k]) => ativos.has(k) || cnt(k)).map(([k, [n, c]]) => '<button type="button" data-filtro="' + k + '" aria-pressed="' + (filtro === k) + '"><i style="background:' + c + '"></i>' + esc(n) + ' <b>' + num(cnt(k)) + '</b></button>').join("") + '</div>'
+    + '<div class="rel-mots" role="group" aria-label="Motivo">' + Object.entries(REL_MOT).filter(([k]) => daEquipe(k) && (ativos.has(k) || cnt(k))).map(([k, [n, c]]) => '<button type="button" data-filtro="' + k + '" aria-pressed="' + (filtro === k) + '"><i style="background:' + c + '"></i>' + esc(n) + ' <b>' + num(cnt(k)) + '</b></button>').join("") + '</div>'
     + '<div class="rel-bar"><input type="search" id="q" placeholder="Buscar aluno, e-mail ou turma" value="' + esc(st.q) + '">' + selecao("curso", "Curso", cursos, f.curso) + selecao("turma", "Turma", turmas, f.turma)
     + '<select class="sel" data-f="ordem"><option value=""' + (f.ordem ? '' : ' selected') + '>Ordem: prioridade</option><option value="nome"' + (f.ordem === "nome" ? ' selected' : '') + '>Ordem: nome</option></select></div>'
     + '<div class="rel-bar2"><label class="rel-chk"><input type="checkbox" id="rel-cont"' + (f.contatados ? ' checked' : '') + '> Mostrar também quem já foi contatado</label>'
@@ -149,7 +178,7 @@ async function telaRelacionamento(m){
     + '<button class="btn sm rel-csv" type="button" id="rel-csv">' + P.icon("baixar") + '<span>Baixar relatório (Excel)</span></button></div>'
     + '<p class="hint" style="margin:-4px 0 12px">' + num(lista.length) + ' aluno(s) · os mais urgentes primeiro. Quem foi contatado sai da fila por ' + REL_DIAS + ' dias ou até a data de retorno marcada.</p>'
     + (lista.length ? '<div class="rel-lista">' + lista.slice(0, REL.mais).map(relCartao).join("") + '</div>' + (lista.length > REL.mais ? '<div class="rel-mais"><button class="btn" type="button" id="rel-mais">Mostrar mais ' + Math.min(60, lista.length - REL.mais) + ' de ' + num(lista.length - REL.mais) + '</button></div>' : '')
-      : '<div class="empty">Ninguém para chamar com esses filtros. 🎉</div>')
+      : '<div class="empty">' + (eq && !ativos.size ? 'Nenhum critério ligado para a equipe ' + esc(relEqNome(eq)) + '. Os critérios desta equipe ficam em <a href="#rel-criterios" style="color:var(--marca);font-weight:700">Como definimos quem chamar</a>.' : 'Ninguém para chamar com esses filtros. 🎉') + '</div>')
     + '<p class="hint" style="margin-top:18px">' + P.icon("note") + ' Os prazos, níveis e pesos que montam esta lista ficam em <a href="#rel-criterios" style="font-weight:700;color:var(--marca)">Como definimos quem chamar</a>' + (P.tem(EU.permissoes, "educacional.relacionamento_criterios") ? ', onde a equipe pode ajustá-los.' : '.') + '</p>';
   $("rel-cont").onchange = e => { st.f.contatados = e.target.checked; render(true); };
   const mais = $("rel-mais"); if(mais) mais.onclick = () => { REL.mais += 60; render(true); };
@@ -161,7 +190,7 @@ function relCartao(a){
   const ret = u && u.retorno && u.retorno <= relIso();
   return '<article class="rel-c" style="--k:' + nv[1] + '"><div><div class="nm"><button type="button" data-aluno="' + esc(a.id) + '">' + esc(a.nome || a.id) + '</button><span class="rel-niv">' + nv[0] + '</span></div>'
     + '<div class="cur"><button type="button" class="rel-vermat" data-rel-mats="' + esc(a.id) + '" title="Ver todas as matrículas deste aluno">' + P.icon("educacional") + esc(relMatsRot(a) || (a.cursos || []).map(cursoNome).join(" · ") || "Matrículas") + '</button>' + (a.tel || a.tel2 ? ' · ' + esc(relTelFmt(a.tel || a.tel2)) : '') + (a.email ? ' · ' + esc(a.email) : '') + '</div>'
-    + '<ul>' + a.motivos.map(x => { const c = (REL_MOT[x.tipo] || [0, "var(--dado-outros)"])[1]; return '<li><i style="background:' + c + '"></i><span>' + esc(x.texto || (REL_MOT[x.tipo] || [x.tipo])[0]) + (x.turma && (a.turmas || []).length > 1 ? ' <span class="hint">(' + esc(cursoTurma(x.turma, x.curso)) + ')</span>' : '') + '</span></li>'; }).join("") + '</ul></div>'
+    + '<ul>' + a.motivos.map(x => { const c = (REL_MOT[x.tipo] || [0, "var(--dado-outros)"])[1]; return '<li><i style="background:' + c + '"></i><span>' + esc(x.texto || (REL_MOT[x.tipo] || [x.tipo])[0]) + (x.turma && (a.turmas || []).length > 1 ? ' <span class="hint">(' + esc(cursoTurma(x.turma, x.curso)) + ')</span>' : '') + (!st.f.equipe ? '<span class="rel-eqt">' + esc(relEqNome(x.equipe)) + '</span>' : '') + '</span></li>'; }).join("") + '</ul></div>'
     + '<div class="rel-ac">'
     + '<a class="wa' + (tel ? '' : ' off') + '" href="' + (tel ? 'https://wa.me/' + tel + '?text=' + encodeURIComponent(msg) : '#') + '" target="_blank" rel="noopener">' + P.icon("chat") + 'WhatsApp</a>'
     + '<a class="' + (tel ? '' : 'off') + '" href="' + (tel ? 'tel:+' + tel : '#') + '">' + P.icon("activity") + 'Ligar</a>'
@@ -174,7 +203,8 @@ function relCartao(a){
 async function relRegistrar(id){
   const a = (D.rel || []).find(x => x.id === id); if(!a) return;
   const {data: hist} = await sb.from("rel_contatos").select("*").eq("IDAluno", id).order("em", {ascending: false}).limit(20);
-  const tipos = [...new Set(a.motivos.map(x => x.tipo))];
+  const tipos = [...new Set(a.motivos.filter(x => !st.f.equipe || (x.equipe || "relacionamento") === st.f.equipe).map(x => x.tipo))];
+  const eqs = [...new Set(a.motivos.map(x => x.equipe || "relacionamento"))], eqPadrao = st.f.equipe || (eqs.length === 1 ? eqs[0] : "relacionamento");
   const mats = [...new Set(a.motivos.map(x => x.mat).filter(Boolean).concat(a.mats || []))];
   const turmaDaMat = m => { const x = a.motivos.find(y => y.mat === m); return x && x.turma ? cursoTurma(x.turma, x.curso) : ""; };
   const motPadrao = [...new Set(tipos.map(t => REL_MOTIVO_DE[t]).filter(Boolean))]; if(!motPadrao.length) motPadrao.push("Baixo engajamento");
@@ -183,6 +213,7 @@ async function relRegistrar(id){
   $("dlg").innerHTML = '<form class="dlg rel-f" id="rel-f"><h2>Registrar contato · ' + esc(a.nome || id) + '</h2>'
     + '<p class="hint" style="margin:-6px 0 0">O contato fica salvo aqui e vai sozinho para o CORA (aba de comunicações com o aluno) em até 5 minutos.</p>'
     + '<div class="g2"><label>Matrícula<select name="mat" required>' + mats.map(m => '<option value="' + esc(m) + '">' + esc(m) + (turmaDaMat(m) ? ' · ' + esc(turmaDaMat(m)) : '') + '</option>').join("") + '</select></label>'
+    + '<label>Equipe que chamou<select name="equipe">' + Object.entries(REL_EQUIPES).map(([k, [n]]) => '<option value="' + k + '"' + (k === eqPadrao ? ' selected' : '') + '>' + esc(n) + '</option>').join("") + '</select></label>'
     + '<label>Data do contato<input type="date" name="data" value="' + relIso() + '" max="' + relIso() + '" required></label></div>'
     + '<label>Canal<span class="ops">' + REL_CANAIS.map((c, i) => '<label><input type="radio" name="canal" value="' + c + '"' + (i === 0 ? ' checked' : '') + '>' + c + '</label>').join("") + '</span></label>'
     + '<label>Motivos do contato <span class="hint" style="font-weight:600">(marque todos que se aplicam)</span><span class="ops">' + REL_MOTIVO_CONTATO.map(v => '<label><input type="checkbox" name="motc" value="' + esc(v) + '"' + (motPadrao.includes(v) ? ' checked' : '') + '>' + esc(v) + '</label>').join("") + '</span></label>'
@@ -197,11 +228,12 @@ async function relRegistrar(id){
     e.preventDefault(); const F = e.target.elements, b = e.target.querySelector("[type=submit]"); b.disabled = true;
     const motc = [...e.target.querySelectorAll('input[name=motc]:checked')].map(x => x.value);
     if(!motc.length){ b.disabled = false; $("rel-msg").textContent = "Marque pelo menos um motivo do contato."; return; }
-    const reg = {IDAluno: id, id_matricula: F.mat.value || null, data_contato: F.data.value, canal: F.canal.value, motivo_contato: motc.join(", "), motivos_contato: motc, motivo_aluno: F.mota.value || null,
+    const reg = {IDAluno: id, equipe: F.equipe.value, id_matricula: F.mat.value || null, data_contato: F.data.value, canal: F.canal.value, motivo_contato: motc.join(", "), motivos_contato: motc, motivo_aluno: F.mota.value || null,
       resultado: F.resultado.value || null, motivos: tipos, observacao: F.obs.value.trim() || null, retorno: F.retorno.value || null, por: String(EU.email || "").toLowerCase()};
     const {error} = await sb.from("rel_contatos").insert(reg);
     if(error){ b.disabled = false; $("rel-msg").textContent = "Não salvou: " + error.message; return; }
     a.ultimo = {em: new Date().toISOString(), por: reg.por, canal: reg.canal, resultado: reg.resultado, observacao: reg.observacao, retorno: reg.retorno, motivo_contato: reg.motivo_contato, motivo_aluno: reg.motivo_aluno, origem: "portal"};
+    a.ultimos = Object.assign({}, a.ultimos || {}, {[reg.equipe]: a.ultimo});
     $("dlg").close(); render(true);
   };
 }
@@ -289,6 +321,7 @@ async function relExcel(fila, lista, comFiltro, botao){
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-rel-reg]"); if(b){ relRegistrar(b.dataset.relReg); return; }
+  const eqb = e.target.closest("[data-rel-eq]"); if(eqb){ st.f.equipe = eqb.dataset.relEq; st.filtro = null; REL.mais = 60; render(true); return; }
   const mt = e.target.closest("[data-rel-mats]"); if(mt){ e.stopPropagation(); relMatriculas(mt.dataset.relMats); return; }
   if(e.target.closest("[data-fechar-ir]")) $("dlg").close();
 });

@@ -151,7 +151,7 @@ declare hoje date := current_date; r jsonb; cfg rel_config; c jsonb;
 begin
   if not ((select portal_tem('educacional.relacionamento')) or (select portal_tem('educacional.acompanhamento'))) then raise exception 'sem permissão'; end if;
   select * into cfg from rel_config where id = 1;
-  select jsonb_object_agg(tipo, jsonb_build_object('on', ativo, 'nivel', nivel, 'p', params, 'cat', categorias)) into c from rel_criterios;
+  select jsonb_object_agg(tipo, jsonb_build_object('on', ativo, 'nivel', nivel, 'p', params, 'cat', categorias, 'eq', equipe)) into c from rel_criterios;
   with mat as (
     select m."IDMatrícula" mid, m."IDAluno" aid, m."IDCurso" cid, m."IDTurma" tid, m."DataEntrada" ent, m."DataFimAcesso" fim, cu."CategoriaCurso" cat
     from matriculas m left join cursos cu on cu."IDCurso" = m."IDCurso"
@@ -159,8 +159,19 @@ begin
       and (cardinality(cfg.categorias) = 0 or cu."CategoriaCurso" = any(cfg.categorias))
   ),
   -- liga/desliga e categorias de cada critério
-  ok as (select k tipo, (v->>'on')::boolean liga, v->>'nivel' nivel, v->'p' p, array(select jsonb_array_elements_text(v->'cat')) cat from jsonb_each(c) x(k, v)),
-  mot as (
+  ok as (select k tipo, (v->>'on')::boolean liga, v->>'nivel' nivel, v->'p' p, array(select jsonb_array_elements_text(v->'cat')) cat, v->>'eq' eq from jsonb_each(c) x(k, v)),
+  -- perigo: matrícula com mais de N meses e mais de N dias sem acesso (ou nunca acessou), ainda longe de concluir
+  perigo as (
+    select mt.aid, mt.mid, mt.cid, mt.tid, 'perigo' tipo, o.nivel,
+      'Perigo: matrícula há ' || (hoje - mt.ent) || ' dias e ' || case when e."StatusEngajamento" = 'Nunca acessou' then 'nunca acessou o Moodle' else e."DiasSemAcesso"::int || ' dias sem acessar o Moodle' end
+        || coalesce(', ' || round(e."PercentualConclusao") || '% concluído', '') texto
+    from mat mt join engajamento_moodle e on e."IDMatrícula" = mt.mid join ok o on o.tipo = 'perigo'
+    where o.liga and mt.ent <= hoje - make_interval(months => coalesce((o.p->>'meses_matricula')::int, 3))
+      and (e."StatusEngajamento" = 'Nunca acessou' or e."DiasSemAcesso" > coalesce((o.p->>'dias_sem_acesso')::numeric, 30))
+      and e."StatusEngajamento" <> 'Concluído' and coalesce(e."PercentualConclusao", 0) < coalesce((o.p->>'conclusao_max')::numeric, 90)
+      and (cardinality(o.cat) = 0 or mt.cat = any(o.cat))
+  ),
+  mot0 as (
     -- nunca acessou
     select mt.aid, mt.mid, mt.cid, mt.tid, 'nunca_acessou' tipo,
       case when mt.ent is null or mt.ent <= hoje - coalesce((o.p->>'carencia_dias')::int, 7) then o.nivel else o.p->>'nivel_carencia' end nivel,
@@ -190,9 +201,14 @@ begin
     where o.liga and d."StatusDoc" = 'Pendente' and mt.ent <= hoje - coalesce((o.p->>'dias_entrada')::int, 60) and (cardinality(o.cat) = 0 or mt.cat = any(o.cat))
     union all
     -- acesso terminando
+    -- acesso terminando e o aluno ainda não concluiu: conclusão pela turma (engajamento_moodle) ou, se não houver, pelos cursos do Moodle da matrícula
     select mt.aid, mt.mid, mt.cid, mt.tid, 'acesso_fim', o.nivel, 'Acesso termina em ' || to_char(mt.fim, 'DD/MM/YYYY') || ' (' || (mt.fim - hoje) || ' dias)'
-    from mat mt join ok o on o.tipo = 'acesso_fim'
+      || coalesce(' e o aluno está com ' || round(coalesce(e."PercentualConclusao", ec.pct)) || '% concluído', ' (o Moodle não informa a conclusão deste curso)')
+    from mat mt join ok o on o.tipo = 'acesso_fim' left join engajamento_moodle e on e."IDMatrícula" = mt.mid
+    left join lateral (select avg(x."PercentualConclusao") pct, bool_and(x."CursoConcluido" = 'Sim') concl from engajamento_moodle_cursos x where x."IDMatrícula" = mt.mid) ec on true
     where o.liga and mt.fim between hoje and hoje + coalesce((o.p->>'dias_antes')::int, 30) and (cardinality(o.cat) = 0 or mt.cat = any(o.cat))
+      and coalesce(e."StatusEngajamento", '') <> 'Concluído' and not coalesce(ec.concl, false)
+      and coalesce(e."PercentualConclusao", ec.pct, 0) < coalesce((o.p->>'conclusao_max')::numeric, 100)
     union all
     -- pronto para certificar
     select mt.aid, mt.mid, mt.cid, mt.tid, 'certificar', o.nivel, 'Pronto para certificar: tempo mínimo cumprido e documentação aprovada'
@@ -207,6 +223,12 @@ begin
       and e."StatusEngajamento" not in ('Nunca acessou','Concluído')
       and e."MediaTurma" - e."PercentualConclusao" >= coalesce((o.p->>'pontos_abaixo')::numeric, 30)
       and mt.ent <= hoje - coalesce((o.p->>'dias_entrada')::int, 60) and (cardinality(o.cat) = 0 or mt.cat = any(o.cat))
+  ),
+  -- com Perigo, a mesma matrícula não repete Nunca acessou / Em risco / Atenção / Abaixo da turma
+  mot as (
+    select * from perigo
+    union all
+    select * from mot0 m where not (m.tipo in ('nunca_acessou','risco','atencao','abaixo_turma') and m.mid in (select mid from perigo))
   ),
   fin as (
     select t."IDAluno" aid, count(*) n, sum(coalesce(t."ValorPrevisto",0)) v, max(hoje - t."DataVencimento") d
@@ -236,15 +258,23 @@ begin
     select s.aid, null, null, null, 'sem_retorno', o.nivel, s.n || ' tentativas de contato sem retorno nos últimos ' || coalesce((o.p->>'dias')::int, 30) || ' dias'
     from sret s join ok o on o.tipo = 'sem_retorno'
   ),
-  todos2 as (select * from todos where nivel in ('urgente','alta','media') and aid in (select aid from todos where tipo <> 'sem_retorno')),
+  todos2 as (select t.*, coalesce(o.eq, 'relacionamento') eq from todos t left join ok o on o.tipo = t.tipo
+             where t.nivel in ('urgente','alta','media') and t.aid in (select aid from todos where tipo <> 'sem_retorno')),
   ult as (
-    select distinct on ("IDAluno") "IDAluno" aid, em, por, canal, resultado, observacao, retorno, motivo_contato, motivo_aluno, origem from rel_contatos order by "IDAluno", em desc
+    select distinct on ("IDAluno") "IDAluno" aid, em, por, canal, resultado, observacao, retorno, motivo_contato, motivo_aluno, origem, equipe from rel_contatos order by "IDAluno", em desc
+  ),
+  -- último contato de cada equipe (contato antigo sem equipe = Relacionamento): uma equipe chamar não tira o aluno da fila da outra
+  ult_eq as (
+    select aid, jsonb_object_agg(eq, jsonb_build_object('em', em, 'por', por, 'canal', canal, 'resultado', resultado, 'observacao', observacao, 'retorno', retorno, 'motivo_contato', motivo_contato, 'motivo_aluno', motivo_aluno, 'origem', origem)) por_eq
+    from (select distinct on ("IDAluno", coalesce(equipe, 'relacionamento')) "IDAluno" aid, coalesce(equipe, 'relacionamento') eq, em, por, canal, resultado, observacao, retorno, motivo_contato, motivo_aluno, origem
+          from rel_contatos order by "IDAluno", coalesce(equipe, 'relacionamento'), em desc) z
+    group by aid
   ),
   por_aluno as (
     select t.aid,
       sum(case t.nivel when 'urgente' then cfg.peso_urgente when 'alta' then cfg.peso_alta else cfg.peso_media end) prioridade,
       max(case t.nivel when 'urgente' then 3 when 'alta' then 2 else 1 end) nivel_max,
-      jsonb_agg(jsonb_build_object('tipo', t.tipo, 'nivel', t.nivel, 'texto', t.texto, 'curso', t.cid, 'turma', t.tid, 'mat', t.mid) order by case t.nivel when 'urgente' then 0 when 'alta' then 1 else 2 end) motivos,
+      jsonb_agg(jsonb_build_object('tipo', t.tipo, 'nivel', t.nivel, 'texto', t.texto, 'curso', t.cid, 'turma', t.tid, 'mat', t.mid, 'equipe', t.eq) order by case t.nivel when 'urgente' then 0 when 'alta' then 1 else 2 end) motivos,
       array_agg(distinct t.cid) filter (where t.cid is not null) cursos,
       array_agg(distinct t.tid) filter (where t.tid is not null) turmas,
       (select array_agg(mm.mid) from mat mm where mm.aid = t.aid) mats,
@@ -257,9 +287,9 @@ begin
     'tel2', nullif(regexp_replace(coalesce(a."DDD Telefone 2",'') || coalesce(a."Telefone 2",''), '\D', '', 'g'), ''),
     'prioridade', p.prioridade, 'nivel', case p.nivel_max when 3 then 'urgente' when 2 then 'alta' else 'media' end,
     'motivos', p.motivos, 'cursos', p.cursos, 'turmas', p.turmas, 'mats', p.mats, 'categorias', p.cats,
-    'ultimo', case when u.aid is null then null else jsonb_build_object('em', u.em, 'por', u.por, 'canal', u.canal, 'resultado', u.resultado, 'observacao', u.observacao, 'retorno', u.retorno, 'motivo_contato', u.motivo_contato, 'motivo_aluno', u.motivo_aluno, 'origem', u.origem) end
-  ) order by p.prioridade desc, a."NomeCompleto"), '[]') into r
-  from por_aluno p left join alunos a on a."IDAluno" = p.aid left join ult u on u.aid = p.aid;
+    'ultimo', case when u.aid is null then null else jsonb_build_object('em', u.em, 'por', u.por, 'canal', u.canal, 'resultado', u.resultado, 'observacao', u.observacao, 'retorno', u.retorno, 'motivo_contato', u.motivo_contato, 'motivo_aluno', u.motivo_aluno, 'origem', u.origem, 'equipe', u.equipe) end
+  , 'ultimos', ue.por_eq) order by p.prioridade desc, a."NomeCompleto"), '[]') into r
+  from por_aluno p left join alunos a on a."IDAluno" = p.aid left join ult u on u.aid = p.aid left join ult_eq ue on ue.aid = p.aid;
   return r;
 end $$;
 revoke execute on function rel_quem_chamar() from anon, public;
@@ -276,7 +306,7 @@ begin
     'id', x.id, 'aluno', x."IDAluno", 'nome', a."NomeCompleto", 'mat', x.id_matricula, 'data', coalesce(x.data_contato, x.em::date), 'em', x.em,
     'por', x.por, 'canal', x.canal, 'resultado', x.resultado, 'motivo_aluno', x.motivo_aluno, 'motivos', x.motivos,
     'motivos_contato', coalesce(x.motivos_contato, case when x.motivo_contato is null then '{}'::text[] else string_to_array(x.motivo_contato, ', ') end),
-    'retorno', x.retorno, 'origem', x.origem, 'cora_status', x.cora_status, 'obs', x.observacao,
+    'retorno', x.retorno, 'origem', x.origem, 'equipe', x.equipe, 'cora_status', x.cora_status, 'obs', x.observacao,
     'curso', m."IDCurso", 'turma', m."IDTurma", 'categoria', cu."CategoriaCurso",
     'voltou_moodle', (e."UltimoAcesso" is not null and e."UltimoAcesso" > coalesce(x.data_contato, x.em::date)),
     'pagou', exists (select 1 from titulos_financeiros t where t."IDAluno" = x."IDAluno" and t."DataRecebimento" > coalesce(x.data_contato, x.em::date)

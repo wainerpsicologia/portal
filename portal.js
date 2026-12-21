@@ -204,6 +204,8 @@ const SETORES = [
      desc:"Todos os títulos em aberto, vencidos e a vencer: CORA (Sophia, Asaas, Pagar.me) e Omie das 4 empresas, por origem e por mês."},
     {id:"financeiro.contratos", nome:"Contratos e títulos", href:"financeiro/contratos/", icon:"note",
      desc:"Todos os contratos dos alunos no Cora, com parcelas, pagamentos e renegociações de cada um, e os títulos sem contrato para ligar ao contrato certo."},
+    {id:"financeiro.cobranca", nome:"Quem chamar (Cobrança)", href:"cora/?equipe=cobranca#relacionamento", icon:"users",
+     desc:"A fila de alunos que a Cobrança precisa chamar (parcelas em atraso e outros critérios da equipe), com WhatsApp, matrículas do aluno e registro do contato."},
     {id:"financeiro.migracao", nome:"Pendências da migração", href:"financeiro/migracao/", icon:"note",
      desc:"Tudo o que impede ou distorce a carga do CORA no Omie, ao vivo: contratos sem curso, títulos sem contrato, CPF, endereço, saídas não aplicadas e divergências, com marcação de cada caso."},
     {id:"financeiro.contratos_admin", de:"financeiro.contratos", nome:"Ligar títulos a contratos", oculta:true,

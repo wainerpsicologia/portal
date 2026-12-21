@@ -9,13 +9,14 @@ const REL_NIVEIS = [["urgente", "Urgente"], ["alta", "Alta"], ["media", "Média"
 const relNivelNome = n => n === "nenhum" ? "Não entra na lista" : (REL_NIVEL[n] || [n])[0];
 /* parâmetros de cada critério: [chave, rótulo, unidade] — unidade "nivel" vira seleção de nível (com opção de não entrar) */
 const REL_PARAMS = {
+  perigo: [["meses_matricula", "Matrícula com mais de", "meses"], ["dias_sem_acesso", "Sem acessar o Moodle há mais de", "dias"], ["conclusao_max", "Só se a conclusão estiver abaixo de", "%"]],
   nunca_acessou: [["carencia_dias", "Dias de carência depois da entrada", "dias"], ["nivel_carencia", "Nível durante a carência", "nivel"]],
   risco: [["dias_sem_acesso", "Dias sem acessar o Moodle (a partir de)", "dias"], ["conclusao_max", "Só se a conclusão estiver abaixo de", "%"]],
   atencao: [["dias_sem_acesso", "Dias sem acessar o Moodle (a partir de)", "dias"], ["conclusao_max", "Só se a conclusão estiver abaixo de", "%"]],
   doc_ajuste: [],
   doc_pendente: [["dias_entrada", "Dias depois da entrada sem enviar", "dias"]],
   financeiro: [["dias_alta", "Atraso que usa o nível do critério (mais de)", "dias"], ["nivel_recente", "Nível para atraso mais recente", "nivel"], ["janela_dias", "Considerar parcelas vencidas dos últimos", "dias"], ["valor_minimo", "Valor mínimo em aberto", "R$"]],
-  acesso_fim: [["dias_antes", "Avisar quando faltarem", "dias"]],
+  acesso_fim: [["dias_antes", "Avisar quando faltarem", "dias"], ["conclusao_max", "Só se a conclusão estiver abaixo de", "%"]],
   certificar: [["dias_entrada", "Tempo mínimo desde a entrada", "dias"]],
   abaixo_turma: [["pontos_abaixo", "Pontos percentuais abaixo da média da turma", "pontos"], ["dias_entrada", "Só depois de quantos dias da entrada", "dias"]],
   sem_retorno: [["tentativas", "Tentativas sem retorno (a partir de)", "vezes"], ["dias", "Dentro dos últimos", "dias"]]
@@ -24,13 +25,14 @@ const REL_PARAMS = {
 function relRegra(c){
   const p = c.params || {}, n = relNivelNome(c.nivel), v = k => '<b>' + esc(String(p[k] ?? "—")) + '</b>';
   switch(c.tipo){
+    case "perigo": return 'A matrícula tem mais de ' + v("meses_matricula") + ' meses e o aluno está <b>há mais de ' + v("dias_sem_acesso") + ' dias sem acessar o Moodle</b> (ou nunca acessou), com menos de ' + v("conclusao_max") + '% concluído. Nível <b>' + n + '</b>. Quando o aluno entra aqui, a mesma matrícula não repete Nunca acessou, Em risco, Atenção ou Abaixo da turma.';
     case "nunca_acessou": return 'A matrícula está ativa e o aluno <b>nunca entrou no Moodle</b>. Depois de ' + v("carencia_dias") + ' dias da entrada vira <b>' + n + '</b>; antes disso: <b>' + relNivelNome(p.nivel_carencia) + '</b> (boas-vindas).';
     case "risco": return 'O aluno está há ' + v("dias_sem_acesso") + ' dias ou mais <b>sem acessar o Moodle</b> e concluiu menos de ' + v("conclusao_max") + '% do curso. Nível <b>' + n + '</b>.';
     case "atencao": return 'O aluno está há ' + v("dias_sem_acesso") + ' dias ou mais <b>sem acessar o Moodle</b> (e ainda não chegou ao prazo de "Em risco") com menos de ' + v("conclusao_max") + '% concluído. Nível <b>' + n + '</b>.';
     case "doc_ajuste": return 'A documentação enviada no Moodle foi avaliada como <b>"Necessita ajustes"</b>. Nível <b>' + n + '</b>.';
     case "doc_pendente": return 'A documentação ainda está <b>pendente</b> ' + v("dias_entrada") + ' dias depois da entrada. Nível <b>' + n + '</b>.';
     case "financeiro": return 'Há <b>parcelas vencidas e não pagas</b> (vencidas nos últimos ' + v("janela_dias") + ' dias, somando pelo menos R$ ' + v("valor_minimo") + '). Se a mais antiga passa de ' + v("dias_alta") + ' dias: <b>' + n + '</b>; se é mais recente: <b>' + relNivelNome(p.nivel_recente) + '</b>.';
-    case "acesso_fim": return 'O <b>acesso ao curso termina</b> nos próximos ' + v("dias_antes") + ' dias. Nível <b>' + n + '</b>.';
+    case "acesso_fim": return 'O <b>acesso ao curso termina</b> nos próximos ' + v("dias_antes") + ' dias e o aluno <b>ainda não concluiu</b> (conclusão no Moodle abaixo de ' + v("conclusao_max") + '%). Nível <b>' + n + '</b>. Quando o Moodle não informa a conclusão do curso, o aluno entra e o motivo avisa.';
     case "certificar": return 'Passaram ' + v("dias_entrada") + ' dias da entrada e a <b>documentação está aprovada</b>: o aluno já pode certificar. Nível <b>' + n + '</b> (contato positivo).';
     case "abaixo_turma": return 'Depois de ' + v("dias_entrada") + ' dias da entrada, a conclusão do aluno está ' + v("pontos_abaixo") + ' pontos ou mais <b>abaixo da média da turma</b>. Nível <b>' + n + '</b>.';
     case "sem_retorno": return 'O aluno já está na lista por outro motivo e teve ' + v("tentativas") + ' ou mais <b>contatos sem retorno</b> (sem retorno, não atendeu ou deixou recado) nos últimos ' + v("dias") + ' dias: soma este motivo com nível <b>' + n + '</b>.';
@@ -125,7 +127,7 @@ async function telaRelContatos(m){
   relAreaCss();
   const [l] = await Promise.all([relContatosPeriodo(), relCfg(), tabela("cursos"), tabela("turmas")]);
   const f = st.f, filtro = st.filtro, h = iso(hoje);
-  const defs = {pessoa: x => [x.por], canal: x => [x.canal], resultado: x => [x.resultado || "(sem resultado)"], categoria: x => [x.categoria || "(sem matrícula)"]};
+  const defs = {equipe: x => [x.equipe || "relacionamento"], pessoa: x => [x.por], canal: x => [x.canal], resultado: x => [x.resultado || "(sem resultado)"], categoria: x => [x.categoria || "(sem matrícula)"]};
   const fac = facetas(l, defs);
   const retornos = l.filter(x => x.retorno && x.retorno >= h);
   let lista = l.filter(x => facetaOk(x, defs) && busca({n: x.nome, c: x.curso && cursoNome(x.curso), t: x.turma && turmaNome(x.turma), o: x.obs}, st.q)
@@ -141,7 +143,7 @@ async function telaRelContatos(m){
       {n: "Retornos marcados", v: retornos.length, filtro: "retorno", d: "próximos contatos a fazer"}])
     + '<div class="rel-bar"><input type="search" id="q" placeholder="Buscar aluno, curso, turma ou observação" value="' + esc(st.q) + '">'
     + sel("pessoa", "Feito por", fac.pessoa, relQuem) + sel("canal", "Canal", fac.canal) + sel("resultado", "Resultado", fac.resultado) + '</div>'
-    + '<div class="rel-bar2">' + sel("categoria", "Categoria", fac.categoria)
+    + '<div class="rel-bar2">' + sel("equipe", "Equipe", fac.equipe, relEqNome) + sel("categoria", "Categoria", fac.categoria)
     + '<button class="btn sm rel-csv" type="button" id="rela-xls">' + P.icon("baixar") + '<span>Baixar lista (Excel)</span></button></div>'
     + '<p class="hint" style="margin:-4px 0 10px">' + num(lista.length) + ' contato(s), do mais recente para o mais antigo. Inclui os registrados aqui e no app CORA. Clique na linha para ver tudo.</p>'
     + tabelaHtml([
@@ -153,7 +155,7 @@ async function telaRelContatos(m){
       ["O que o aluno disse", x => esc(x.motivo_aluno || "—")],
       ["Resultado", x => x.resultado ? pill(x.resultado) : '<span class="hint">—</span>'],
       ["Próximo contato", x => x.retorno ? (x.retorno <= h ? '<b style="color:var(--atencao-texto)">' + esc(fds(x.retorno)) + '</b>' : esc(fds(x.retorno))) : '<span class="hint">—</span>'],
-      ["Feito por", x => esc(relQuem(x.por)) + (x.origem === "cora" ? ' <span class="tag-cora">app CORA</span>' : '')]], lista.slice(0, 300))
+      ["Feito por", x => esc(relQuem(x.por)) + '<div class="hint">' + esc(relEqNome(x.equipe)) + '</div>' + (x.origem === "cora" ? ' <span class="tag-cora">app CORA</span>' : '')]], lista.slice(0, 300))
     + (lista.length > 300 ? '<p class="hint">Mostrando 300 de ' + num(lista.length) + '. Baixe a lista para ver todos.</p>' : '');
   $("rela-xls").onclick = e => relContatosExcel(lista, e.currentTarget);
 }
@@ -164,7 +166,7 @@ function relContatoFicha(x){
     ["O que o aluno disse", x.motivo_aluno || ""], ["Resultado", x.resultado || "Não registrado"], ["Observações", x.obs || ""],
     ["Próximo contato", x.retorno ? fds(x.retorno) : ""],
     ["Depois do contato", [x.voltou_moodle ? "voltou ao Moodle" : "", x.pagou ? "pagou parcela vencida" : "", x.saiu ? "pediu " + x.saiu.toLowerCase() : ""].filter(Boolean).join(" · ") || "nada registrado ainda"],
-    ["Registrado", x.origem === "cora" ? "no app CORA" : "no CORA Wainer" + (x.cora_status ? " (" + x.cora_status.toLowerCase() + " no CORA)" : "")]],
+    ["Equipe", relEqNome(x.equipe)], ["Registrado", x.origem === "cora" ? "no app CORA" : "no CORA Wainer" + (x.cora_status ? " (" + x.cora_status.toLowerCase() + " no CORA)" : "")]],
     '<div style="margin-top:12px"><a class="btn sm" href="#aluno/' + encodeURIComponent(x.aluno) + '">Abrir a ficha do aluno</a></div>');
 }
 async function relContatosExcel(l, botao){
@@ -172,9 +174,9 @@ async function relContatosExcel(l, botao){
   try{
     await relXlsxCarregar();
     const d = v => v ? new Date(String(v).length === 10 ? v + "T12:00:00" : v) : null;
-    const cab = ["Data", "Aluno", "Categoria", "Curso", "Turma", "Canal", "Motivos do contato", "O que o aluno disse", "Resultado", "Observações", "Próximo contato", "Feito por", "Voltou ao Moodle", "Pagou parcela vencida", "Cancelou/trancou em 90 dias", "Onde foi registrado"];
-    const ws = XLSX.utils.aoa_to_sheet([cab].concat(l.map(x => [d(x.data), x.nome || x.aluno, x.categoria || "", x.curso ? cursoNome(x.curso) : "", x.turma ? turmaNome(x.turma) : "", x.canal || "", (x.motivos_contato || []).join(", "), x.motivo_aluno || "", x.resultado || "", x.obs || "", d(x.retorno), relQuem(x.por), x.voltou_moodle ? "Sim" : "Não", x.pagou ? "Sim" : "Não", x.saiu || "", x.origem === "cora" ? "App CORA" : "CORA Wainer"])), {cellDates: true, dateNF: "dd/mm/yyyy"});
-    ws["!cols"] = cab.map((c, i) => ({wch: [1, 6, 9].includes(i) ? 36 : 16}));
+    const cab = ["Data", "Equipe", "Aluno", "Categoria", "Curso", "Turma", "Canal", "Motivos do contato", "O que o aluno disse", "Resultado", "Observações", "Próximo contato", "Feito por", "Voltou ao Moodle", "Pagou parcela vencida", "Cancelou/trancou em 90 dias", "Onde foi registrado"];
+    const ws = XLSX.utils.aoa_to_sheet([cab].concat(l.map(x => [d(x.data), relEqNome(x.equipe), x.nome || x.aluno, x.categoria || "", x.curso ? cursoNome(x.curso) : "", x.turma ? turmaNome(x.turma) : "", x.canal || "", (x.motivos_contato || []).join(", "), x.motivo_aluno || "", x.resultado || "", x.obs || "", d(x.retorno), relQuem(x.por), x.voltou_moodle ? "Sim" : "Não", x.pagou ? "Sim" : "Não", x.saiu || "", x.origem === "cora" ? "App CORA" : "CORA Wainer"])), {cellDates: true, dateNF: "dd/mm/yyyy"});
+    ws["!cols"] = cab.map((c, i) => ({wch: [1, 2, 7, 10].includes(i) ? 32 : 16}));
     ws["!autofilter"] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: l.length, c: cab.length - 1}})};
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Contatos"); XLSX.writeFile(wb, "Contatos realizados " + iso(hoje) + ".xlsx");
   }catch(e){ alert("Não consegui gerar a planilha: " + (e.message || e)); }
@@ -215,6 +217,7 @@ async function telaRelPainel(m){
     + '<div class="ok"><b>' + pct(pagou.length, comFin.length) + '</b><small>pagaram uma parcela vencida depois do contato<br>' + num(pagou.length) + ' de ' + num(comFin.length) + ' contatos com atraso</small></div>'
     + '<div class="mau"><b>' + num(saiu.length) + '</b><small>pediram cancelamento ou trancamento em até 90 dias depois do contato<br>' + num(saiu.filter(x => x.saiu === "Cancelamento").length) + ' cancelamento(s) · ' + num(saiu.filter(x => x.saiu === "Trancamento").length) + ' trancamento(s)</small></div></div>'
     + '<div class="painel" style="margin:0 0 14px"><h3>Contatos por semana</h3>' + (l.length ? '<div class="rela-sem" role="img" aria-label="Contatos por semana">' + semV.map(x => '<div class="m" title="Semana de ' + esc(fds(x.a)) + ' a ' + esc(fds(x.b)) + ': ' + x.n + ' contato(s)"><em>' + (x.n || "") + '</em><div class="b"><i style="height:' + (x.n / mx * 100) + '%"></i></div><span>' + esc(x.rot) + '</span></div>').join("") + '</div>' : '<p class="hint">Nenhum contato no período.</p>') + '</div>'
+    + '<div class="dois">' + barras("Contatos por equipe", contar(l, x => relEqNome(x.equipe)), 4) + barras("Fila de hoje por equipe", Object.keys(REL_EQUIPES).map(k => [relEqNome(k), relDaEquipe(fila, k).filter(relNaFila).length]).sort((a, b) => b[1] - a[1]), 4) + '</div>'
     + '<div class="dois">' + barras("Contatos por pessoa", contar(l, x => relQuem(x.por)), 10) + barras("Por canal", contar(l, x => x.canal), 6) + '</div>'
     + '<div class="dois">' + barras("Resultado", contar(l, x => x.resultado || "Sem resultado registrado"), 8) + barras("O que o aluno disse", contar(l.filter(x => x.motivo_aluno), x => x.motivo_aluno), 8) + '</div>'
     + '<div class="dois">' + barras("Motivos do contato", contar(l.flatMap(x => (x.motivos_contato || []).map(v => ({v}))), x => x.v), 8) + barras("Por categoria de curso", contar(l, x => x.categoria || "(sem matrícula)"), 8) + '</div>'
@@ -235,7 +238,8 @@ async function telaRelCriterios(m){
     + '<div><strong><span class="n">1</span>Quem entra</strong>Só alunos com <b>matrícula ativa</b>' + ((g.categorias || []).length ? ' nas categorias <b>' + esc(g.categorias.join(", ")) + '</b>' : ' de todos os cursos') + '. O <b>Wainer Play</b> fica fora (tem área própria). Cada critério ligado abaixo pode colocar o aluno na lista, e um aluno pode ter vários motivos ao mesmo tempo.</div>'
     + '<div><strong><span class="n">2</span>Nível de cada motivo</strong>Cada motivo tem um nível: <b>Urgente</b>, <b>Alta</b> ou <b>Média</b>. O nível do aluno é o mais alto entre os motivos dele.</div>'
     + '<div><strong><span class="n">3</span>Pontuação de risco</strong>Cada motivo soma pontos pelo nível (Urgente <b>' + g.peso_urgente + '</b>, Alta <b>' + g.peso_alta + '</b>, Média <b>' + g.peso_media + '</b>). A lista é ordenada pela soma: quem tem mais motivos e mais graves aparece primeiro.</div>'
-    + '<div><strong><span class="n">4</span>Depois do contato</strong>Quem foi contatado sai da fila por <b>' + g.dias_fora_fila + ' dias</b>, ou até a data de próximo contato marcada. Quem "pediu para não ser contatado" sai de vez.</div></div>'
+    + '<div><strong><span class="n">4</span>Quem chama</strong>Cada critério tem a equipe responsável: <b>Relacionamento com o Cliente</b> e <b>Documentação e certificação</b> (Educacional) ou <b>Cobrança</b> (Financeiro). Em Quem chamar, cada equipe vê só os motivos dela.</div>'
+    + '<div><strong><span class="n">5</span>Depois do contato</strong>Quem foi contatado sai da fila <b>daquela equipe</b> por <b>' + g.dias_fora_fila + ' dias</b>, ou até a data de próximo contato marcada. Quem "pediu para não ser contatado" sai de vez.</div></div>'
     + '<div class="aviso"><span>' + (pode ? '<b>Você pode editar esta régua.</b> Mudou um prazo ou um nível, a lista de Quem chamar muda na hora. Cada alteração fica no histórico no fim da página, com quem mudou e quando.' : 'Esta é a régua usada hoje. Para sugerir uma mudança, registre uma ideia no fim da página.') + '</span></div>'
     + '<div class="rela-h2"><h2>Configuração geral</h2>' + btn('data-rela-geral="1"', 'Editar') + '</div>'
     + '<div class="rela-geral"><div><small>Sai da fila depois do contato</small><b>' + g.dias_fora_fila + ' dias</b></div><div><small>Pontos · Urgente</small><b>' + g.peso_urgente + '</b></div><div><small>Pontos · Alta</small><b>' + g.peso_alta + '</b></div><div><small>Pontos · Média</small><b>' + g.peso_media + '</b></div>'
@@ -244,6 +248,7 @@ async function telaRelCriterios(m){
     + '<div class="rela-h2"><h2>Critérios</h2><span class="hint">' + cfg.crit.filter(c => c.ativo).length + ' ligados · ' + cfg.crit.filter(c => !c.ativo).length + ' em estudo (desligados)</span></div>'
     + '<div class="rela-crits">' + cfg.crit.map(c => { const cor = (REL_NIVEL[c.nivel] || REL_NIVEL.media)[1], n = qtd(c.tipo);
       return '<article class="rela-cr' + (c.ativo ? '' : ' off') + '" style="--k:' + cor + '"><header><h3>' + esc(c.nome) + '</h3><span class="rela-tag ' + (c.ativo ? 'on' : '') + '">' + (c.ativo ? 'Ligado' : 'Desligado · em estudo') + '</span><span class="rela-tag niv">' + esc(relNivelNome(c.nivel)) + '</span></header>'
+        + '<p><b>Quem chama:</b> ' + esc(relEqNome(c.equipe)) + ' <span class="hint">(' + esc((REL_EQUIPES[c.equipe] || ["", "Educacional"])[1]) + ')</span></p>'
         + '<div class="regra"><b>Entra na lista quando:</b> ' + relRegra(c) + ((c.categorias || []).length ? ' Só para <b>' + esc(c.categorias.join(", ")) + '</b>.' : '') + '</div>'
         + (c.explicacao ? '<p><b>Por que chamar:</b> ' + esc(c.explicacao) + '</p>' : '')
         + (c.como_abordar ? '<p><b>Como abordar:</b> ' + esc(c.como_abordar) + '</p>' : '')
@@ -258,13 +263,13 @@ async function telaRelCriterios(m){
     + '<details style="margin-top:20px"><summary class="hint" style="cursor:pointer;font-weight:700">Histórico de alterações da régua</summary><ul class="rela-hist">'
     + (hist.length ? hist.map(h => '<li><b>' + esc(new Date(h.em).toLocaleString("pt-BR", {dateStyle: "short", timeStyle: "short"})) + '</b> · ' + esc(relQuem(h.por)) + ' · ' + esc(h.chave === "geral" ? "Configuração geral" : ((cfg.crit.find(c => c.tipo === h.chave) || {}).nome || h.chave)) + ': ' + esc(relDiff(h.antes, h.depois)) + '</li>').join("") : '<li>Nenhuma alteração ainda.</li>') + '</ul></details>';
 }
-const REL_CAMPOS = {ativo: "ligado", nivel: "nível", nome: "nome", categorias: "categorias", explicacao: "por que chamar", como_abordar: "como abordar", notas: "em discussão", dias_fora_fila: "dias fora da fila", peso_urgente: "pontos urgente", peso_alta: "pontos alta", peso_media: "pontos média", observacoes: "anotações"};
+const REL_CAMPOS = {equipe: "equipe", ativo: "ligado", nivel: "nível", nome: "nome", categorias: "categorias", explicacao: "por que chamar", como_abordar: "como abordar", notas: "em discussão", dias_fora_fila: "dias fora da fila", peso_urgente: "pontos urgente", peso_alta: "pontos alta", peso_media: "pontos média", observacoes: "anotações"};
 function relDiff(a, b){
   a = a || {}; b = b || {}; const out = [];
   Object.keys(b).forEach(k => {
     if(k === "params"){ Object.keys(Object.assign({}, a.params, b.params)).forEach(p => { if(String((a.params || {})[p]) !== String((b.params || {})[p])) out.push(p.replace(/_/g, " ") + " " + ((a.params || {})[p] ?? "—") + " → " + ((b.params || {})[p] ?? "—")); }); return; }
     if(JSON.stringify(a[k]) === JSON.stringify(b[k]) || !REL_CAMPOS[k]) return;
-    const fmt = v => Array.isArray(v) ? (v.join(", ") || "todas") : typeof v === "boolean" ? (v ? "sim" : "não") : k === "nivel" ? relNivelNome(v) : (String(v ?? "—").length > 40 ? "texto alterado" : String(v ?? "—"));
+    const fmt = v => Array.isArray(v) ? (v.join(", ") || "todas") : typeof v === "boolean" ? (v ? "sim" : "não") : k === "nivel" ? relNivelNome(v) : k === "equipe" ? relEqNome(v) : (String(v ?? "—").length > 40 ? "texto alterado" : String(v ?? "—"));
     out.push(REL_CAMPOS[k] + " " + fmt(a[k]) + " → " + fmt(b[k]));
   });
   return out.join("; ") || "sem mudança visível";
@@ -280,7 +285,8 @@ function relEditarCriterio(tipo){
   const ps = REL_PARAMS[tipo] || [], p = c.params || {};
   $("dlg").innerHTML = '<form class="dlg rel-f rela-f" id="rela-f"><h2>Editar critério</h2>'
     + '<label class="sw"><input type="checkbox" name="ativo"' + (c.ativo ? ' checked' : '') + '> Critério ligado (coloca alunos na lista)</label>'
-    + '<div class="pr"><label>Nome<input type="text" name="nome" value="' + esc(c.nome) + '" required></label><label>Nível<select name="nivel">' + REL_NIVEIS.map(([k, n]) => '<option value="' + k + '"' + (k === c.nivel ? ' selected' : '') + '>' + n + '</option>').join("") + '</select></label></div>'
+    + '<div class="pr"><label>Nome<input type="text" name="nome" value="' + esc(c.nome) + '" required></label><label>Nível<select name="nivel">' + REL_NIVEIS.map(([k, n]) => '<option value="' + k + '"' + (k === c.nivel ? ' selected' : '') + '>' + n + '</option>').join("") + '</select></label>'
+    + '<label>Equipe que chama<select name="equipe">' + Object.entries(REL_EQUIPES).map(([k, [n, st2]]) => '<option value="' + k + '"' + (k === (c.equipe || "relacionamento") ? ' selected' : '') + '>' + esc(n) + ' (' + st2 + ')</option>').join("") + '</select></label></div>'
     + (ps.length ? '<div class="pr">' + ps.map(([k, rot, u]) => '<label>' + esc(rot) + (u === "nivel" ? relNivelSel("p_" + k, p[k], true) : '<input type="number" name="p_' + k + '" min="0" step="1" value="' + esc(p[k] ?? "") + '" required>' + '<span class="hint" style="font-weight:600">' + esc(u) + '</span>') + '</label>').join("") + '</div>' : '')
     + '<label>Só para estas categorias <span class="hint" style="font-weight:600">(nenhuma marcada = todas)</span>' + relCatsHtml("cat", c.categorias) + '</label>'
     + '<label>Por que chamar<textarea name="explicacao" rows="2">' + esc(c.explicacao || "") + '</textarea></label>'
@@ -291,7 +297,7 @@ function relEditarCriterio(tipo){
   $("rela-f").onsubmit = async e => {
     e.preventDefault(); const F = e.target.elements, b = e.target.querySelector("[type=submit]"); b.disabled = true;
     const params = Object.assign({}, p); ps.forEach(([k, , u]) => { const v = F["p_" + k].value; params[k] = u === "nivel" ? v : Number(v); });
-    const upd = {ativo: F.ativo.checked, nome: F.nome.value.trim(), nivel: F.nivel.value, params, categorias: [...e.target.querySelectorAll('input[name=cat]:checked')].map(x => x.value),
+    const upd = {ativo: F.ativo.checked, nome: F.nome.value.trim(), nivel: F.nivel.value, equipe: F.equipe.value, params, categorias: [...e.target.querySelectorAll('input[name=cat]:checked')].map(x => x.value),
       explicacao: F.explicacao.value.trim() || null, como_abordar: F.como_abordar.value.trim() || null, notas: F.notas.value.trim() || null};
     const {error} = await sb.from("rel_criterios").update(upd).eq("tipo", tipo);
     if(error){ b.disabled = false; $("rela-msg").textContent = "Não salvou: " + error.message; return; }

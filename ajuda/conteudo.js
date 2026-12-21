@@ -374,7 +374,7 @@ educacional: {
   },
   guias: [
     {t: "Chamar alunos e registrar o contato", ic: "users", passos: [
-      ["users", "Abra Quem chamar", "Educacional › Relacionamento com o Cliente › Quem chamar. Os mais urgentes aparecem primeiro; os botões coloridos filtram por motivo."],
+      ["users", "Abra Quem chamar", "Educacional › Relacionamento com o Cliente › Quem chamar (a Cobrança abre por Financeiro › Quem chamar (Cobrança)). Escolha a sua equipe no topo: Relacionamento com o Cliente, Documentação e certificação ou Cobrança. Os mais urgentes aparecem primeiro; os botões coloridos filtram por motivo."],
       ["educacional", "Veja as matrículas", "Antes de falar, toque em Ver matrículas (ou no curso, abaixo do nome): abre todas as matrículas do aluno com compra, Moodle, documentação, parcelas vencidas e contatos anteriores, sem sair da lista. As que colocaram o aluno na lista vêm primeiro, destacadas."],
       ["chat", "Fale com o aluno", "Use WhatsApp, Ligar ou E-mail no cartão do aluno. Cada linha colorida diz por que ele está na lista."],
       ["check", "Registre o contato", "Toque em Registrar contato: canal, motivos, o que o aluno disse, resultado e, se combinar, a data do próximo contato. Vai sozinho para o CORA."],
@@ -382,7 +382,7 @@ educacional: {
       ["chart", "Acompanhe", "Contatos realizados lista tudo o que foi feito; o Painel de indicadores mostra resposta, retorno ao Moodle e pagamentos depois do contato."]]},
     {t: "Ajustar quem entra na lista de Quem chamar", ic: "note", passos: [
       ["note", "Abra Como definimos quem chamar", "Educacional › Relacionamento com o Cliente. Cada critério mostra a regra em uma frase e quantos alunos estão na fila por ele hoje."],
-      ["edit", "Toque em Editar", "Ligue ou desligue o critério, mude prazos (dias), nível, categorias de curso e os textos de por que chamar e como abordar."],
+      ["edit", "Toque em Editar", "Ligue ou desligue o critério, mude prazos (dias), nível, a equipe que chama, categorias de curso e os textos de por que chamar e como abordar."],
       ["gauge", "Configuração geral", "Dias fora da fila depois do contato e os pontos de cada nível, que ordenam a lista."],
       ["alert", "Ainda pensando?", "Escreva no campo Em discussão do critério ou crie uma ideia em Ideias e pontos para pensar. Toda mudança fica no histórico, com quem mudou."]]},
     {t: "Cancelar, trancar, transferir, reter ou regularizar uma matrícula", ic: "edit", passos: [
