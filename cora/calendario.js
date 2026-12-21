@@ -4,11 +4,15 @@
    Visão "Por dia": eventos agrupados por data em cartões, com tipo, horário, suporte, plantão,
    professor, checklist de preparo e aviso de conflito de agenda. A visão "Mês" é a agenda em grade (telaAgenda). */
 "use strict";
-const CAL_TIPOS = { /* manual de cores: aulas em Verde Wainer, práticas neutras, avaliações em atenção, recuperação em crítico */
-  "live": ["var(--marca)", "var(--marca-suave)"], "live inaugural": ["var(--marca)", "var(--marca-suave)"], "aula gravada": ["var(--marca)", "var(--marca-suave)"], "aula internacional": ["var(--marca)", "var(--marca-suave)"], "workshop": ["var(--marca)", "var(--marca-suave)"],
-  "prática": ["var(--texto)", "var(--superficie-2)"], "prática online": ["var(--texto)", "var(--superficie-2)"], "prática presencial": ["var(--texto)", "var(--superficie-2)"], "supervisão": ["var(--texto)", "var(--superficie-2)"], "desenvolvimento terapêutico": ["var(--texto)", "var(--superficie-2)"],
-  "avaliação": ["var(--atencao-texto)", "var(--atencao-suave)"], "trabalho de conclusão": ["var(--atencao-texto)", "var(--atencao-suave)"], "recuperação": ["var(--critico-texto)", "var(--critico-suave)"]
-};
+/* cores por família de evento (tokens --cat-* em cores.css): ao vivo azul, gravada roxo, prática laranja,
+   acompanhamento rosa, avaliação mostarda, recuperação vermelho. Verde fica para "pronto/OK". */
+const CAL_FAM = {vivo: ["Ao vivo", "var(--cat-vivo)", "var(--cat-vivo-suave)"], gravada: ["Gravada", "var(--cat-gravada)", "var(--cat-gravada-suave)"],
+  pratica: ["Prática", "var(--cat-pratica)", "var(--cat-pratica-suave)"], acomp: ["Supervisão e desenv. terapêutico", "var(--cat-acomp)", "var(--cat-acomp-suave)"],
+  aval: ["Avaliação e TCC", "var(--cat-aval)", "var(--cat-aval-suave)"], recup: ["Recuperação", "var(--cat-recup)", "var(--cat-recup-suave)"]};
+const CAL_TIPO_FAM = {"live": "vivo", "live inaugural": "vivo", "workshop": "vivo", "aula internacional": "vivo", "aula gravada": "gravada",
+  "prática": "pratica", "prática online": "pratica", "prática presencial": "pratica", "supervisão": "acomp", "desenvolvimento terapêutico": "acomp",
+  "avaliação": "aval", "trabalho de conclusão": "aval", "recuperação": "recup"};
+const CAL_TIPOS = Object.fromEntries(Object.entries(CAL_TIPO_FAM).map(([t, f]) => [t, CAL_FAM[f].slice(1)]));
 const calTipo = e => CAL_TIPOS[String(e.TipoEvento || "").trim().toLowerCase()] || ["var(--texto-suave)", "var(--superficie-2)"];
 const CAL_CHECK = [["OrientacoesProfessor", "Orientação"], ["Links/ProgMoodle", "Links Moodle"], ["LembreteAntecipado", "Lembrete antecipado"], ["LembreteVespera", "Lembrete véspera"], ["GravacaoMoodle", "Gravação"], ["PesquisaSatisfacao", "Pesquisa"]];
 const DIAS_SEM = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
@@ -133,7 +137,7 @@ async function telaCalendario(m){
   const filtros = '<div class="bar"><input type="search" id="q" placeholder="Buscar evento, disciplina, professor" value="' + esc(st.q) + '">'
     + selecao("curso", "Curso", op.curso, st.f.curso) + selecao("turma", "Turma", op.turma, st.f.turma)
     + selecao("tipoev", "Tipo", op.tipoev, st.f.tipoev) + selecao("prof", "Professor", pessoas, st.f.prof) + selecao("sup", "Suporte", listaSup, st.f.sup) + calBotoes() + '</div>'
-    + '<div class="cr-leg">' + Object.entries({"Live": "live", "Aula gravada": "aula gravada", "Avaliação": "avaliação", "Prática": "prática", "Supervisão": "supervisão", "Recuperação": "recuperação", "Desenv. terapêutico": "desenvolvimento terapêutico", "Workshop / internacional": "workshop"}).map(([n, t]) => '<span><i style="background:' + CAL_TIPOS[t][0] + '"></i>' + n + '</span>').join("") + '</div>';
+    + '<div class="cr-leg">' + Object.values(CAL_FAM).map(([n, c]) => '<span><i style="background:' + c + '"></i>' + esc(n) + '</span>').join("") + '</div>';
   let corpo = '';
   if(!grupos.length) corpo = '<div class="vazio-grande"><b>Nenhum evento nesse período.</b>Troque o mês na lateral ou limpe os filtros.</div>';
   grupos.slice(0, limite).forEach(g => { const [cd, rel] = corDia(g.d);

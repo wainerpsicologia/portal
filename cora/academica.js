@@ -105,7 +105,6 @@ async function telaAgenda(m){
   const evs = cal.filter(e => (!st.f.curso || e.IDCurso === st.f.curso) && (!st.f.tipoev || e.TipoEvento === st.f.tipoev) && busca(e, st.q));
   const porDia = {}; evs.forEach(e => { const d = dataBR(e.DataEvento); if(!d) return; const k = d.toDateString(); (porDia[k] = porDia[k] || []).push(e); });
   Object.values(porDia).forEach(l => l.sort((a, b) => String(a.HoraInicio || "").localeCompare(String(b.HoraInicio || ""))));
-  const tipos = unicos(cal, "TipoEvento"); const corTipo = t => "t" + (tipos.indexOf(t) % 4);
   const primeiro = new Date(ano, mes, 1 - ((new Date(ano, mes, 1).getDay() + 6) % 7));
   LISTA = evs; ABRIR = null;
   let h = '<div class="bar"><input type="search" id="q" placeholder="Buscar evento, professor, turma" value="' + esc(st.q) + '">' + selecao("curso", "Curso", unicos(cal.filter(e => !st.f.tipoev || e.TipoEvento === st.f.tipoev), "IDCurso"), st.f.curso) + selecao("tipoev", "Tipo", unicos(cal.filter(e => !st.f.curso || e.IDCurso === st.f.curso), "TipoEvento"), st.f.tipoev) + '</div>'
@@ -116,7 +115,7 @@ async function telaAgenda(m){
     if(i >= 35 && d.getMonth() !== mes) break;
     const l = porDia[d.toDateString()] || [];
     h += '<div class="dia' + (d.getMonth() !== mes ? ' fora' : '') + (d.getTime() === hoje.getTime() ? ' hoje' : '') + '"><span class="d">' + d.getDate() + '</span>'
-      + l.slice(0, 4).map(e => '<div class="ev ' + corTipo(e.TipoEvento) + '" data-ev="' + esc(e.IDEvento) + '" title="' + esc((e.HoraInicio || "") + " " + (e.TituloEvento || "")) + '">' + esc((e.HoraInicio ? e.HoraInicio + " " : "") + (e.TituloEvento || e.TipoEvento || "")) + '</div>').join("")
+      + l.slice(0, 4).map(e => '<div class="ev" style="background:' + calTipo(e)[1] + ';color:' + calTipo(e)[0] + ';border-color:' + calTipo(e)[0] + '" data-ev="' + esc(e.IDEvento) + '" title="' + esc((e.HoraInicio || "") + " " + (e.TituloEvento || "")) + '">' + esc((e.HoraInicio ? e.HoraInicio + " " : "") + (e.TituloEvento || e.TipoEvento || "")) + '</div>').join("")
       + (l.length > 4 ? '<div class="ev mais" data-dia="' + d.toISOString() + '">+' + (l.length - 4) + ' eventos</div>' : '') + '</div>';
   }
   m.innerHTML += h + '</div>';

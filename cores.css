@@ -15,6 +15,9 @@ html:root{
   --critico:#d77966; --critico-texto:#a8473a; --critico-suave:#f6e1da;
   /* dados */
   --dado-1:#21776a; --dado-2:#f1ab55; --dado-3:#073f3e; --dado-4:#d77966; --dado-5:#9ed86b; --dado-outros:#c9c1b1;
+  /* categorias do Calendário educacional (tipo de evento): uma cor por família */
+  --cat-vivo:#2b65a3; --cat-vivo-suave:#e2ecf7; --cat-gravada:#6f4a9e; --cat-gravada-suave:#eee6f6; --cat-pratica:#9c4f15; --cat-pratica-suave:#fae6d4;
+  --cat-acomp:#a63f70; --cat-acomp-suave:#f7e2ec; --cat-aval:#856100; --cat-aval-suave:#f5ebc6; --cat-recup:#b2352a; --cat-recup-suave:#f8dedb;
 }
 @media (prefers-color-scheme: dark){
   html:root:not([data-theme="light"]){
@@ -24,6 +27,8 @@ html:root{
     --atencao:#f1ab55; --atencao-texto:#f6c48a; --atencao-suave:#3d2e17;
     --critico:#e8917f; --critico-texto:#f3ab9d; --critico-suave:#3e2420;
     --dado-1:#5fbfab; --dado-2:#f6b968; --dado-3:#cfe3dd; --dado-4:#e8917f; --dado-5:#b5e48c; --dado-outros:#4a5e5b;
+    --cat-vivo:#8dbbec; --cat-vivo-suave:#16304a; --cat-gravada:#c8a9ec; --cat-gravada-suave:#2f2442; --cat-pratica:#f2ab6c; --cat-pratica-suave:#3f2a17;
+    --cat-acomp:#ee9fc4; --cat-acomp-suave:#3d2030; --cat-aval:#e9c75e; --cat-aval-suave:#3a3015; --cat-recup:#f2917f; --cat-recup-suave:#43211d;
   }
 }
 html:root[data-theme="dark"]{
@@ -33,6 +38,8 @@ html:root[data-theme="dark"]{
   --atencao:#f1ab55; --atencao-texto:#f6c48a; --atencao-suave:#3d2e17;
   --critico:#e8917f; --critico-texto:#f3ab9d; --critico-suave:#3e2420;
   --dado-1:#5fbfab; --dado-2:#f6b968; --dado-3:#cfe3dd; --dado-4:#e8917f; --dado-5:#b5e48c; --dado-outros:#4a5e5b;
+  --cat-vivo:#8dbbec; --cat-vivo-suave:#16304a; --cat-gravada:#c8a9ec; --cat-gravada-suave:#2f2442; --cat-pratica:#f2ab6c; --cat-pratica-suave:#3f2a17;
+  --cat-acomp:#ee9fc4; --cat-acomp-suave:#3d2030; --cat-aval:#e9c75e; --cat-aval-suave:#3a3015; --cat-recup:#f2917f; --cat-recup-suave:#43211d;
 }
 
 /* variáveis antigas → tokens (todas as páginas, inclusive o Painel de Marketing) */
