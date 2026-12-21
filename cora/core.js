@@ -12,7 +12,7 @@ const SECOES = [
   {id: "moodle", pagina: "educacional.moodle", nome: "Moodle", itens: [
     ["moodle-cursos", "Cursos"], ["moodle-coortes", "Coortes"], ["moodle-pedidos", "Pedidos ao Moodle"]]},
   {id: "calendario", pagina: "educacional.calendario", nome: "Calendário", itens: [
-    ["calendario", "Por dia"], ["agenda", "Mês inteiro"], ["cal-importar", "Importar eventos"]]},
+    ["calendario", "Por dia"], ["agenda", "Agenda"], ["cal-importar", "Importar eventos"]]},
   {id: "alunos", pagina: "educacional.alunos", nome: "Alunos", itens: [
     ["alunos", "Buscar aluno", ""], ["jornada", "Níveis da jornada", ""], ["matriculas-mes", "Matrículas do mês", "Entradas e saídas"], ["movimentacoes", "Movimentações", "Entradas e saídas"], ["mov-pedidos", "Registradas no CORA Wainer", "Entradas e saídas"], ["trancados", "Trancados", "Entradas e saídas"], ["cancelados", "Cancelados", "Entradas e saídas"]]},
   {id: "relacionamento", pagina: "educacional.relacionamento", nome: "Relacionamento com o Cliente", itens: [

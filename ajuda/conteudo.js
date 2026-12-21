@@ -430,7 +430,7 @@ educacional: {
       ["check", "Marque a etapa concluída", "Clique na etapa para marcar como feita hoje. A etapa Gravação se marca sozinha quando todas as gravações ficam realizadas."],
       ["chat", "Anote os contatos", "Na aba Histórico, registre e-mails, combinados e pendências com o professor."]]},
     {t: "Preparar as aulas da semana", ic: "cal", passos: [
-      ["cal", "Abra o Calendário", "Educacional › Calendário › Mês inteiro."],
+      ["cal", "Abra o Calendário", "Educacional › Calendário › Agenda (Dia, Semana ou Mês)."],
       ["users", "Confira suporte e plantão", "Cada evento mostra quem está escalado."],
       ["check", "Siga o checklist", "Marque o preparo de cada aula e veja os conflitos de agenda."]]}
   ],

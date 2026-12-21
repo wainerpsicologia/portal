@@ -104,28 +104,74 @@ async function telaCronogramas(m){
   m.innerHTML += '<div class="bar"><select class="sel" data-turma-sel="1" style="max-width:420px">' + opts.map(t => '<option value="' + esc(t.IDTurma) + '"' + (t.IDTurma === st.turma ? " selected" : "") + '>' + esc(cursoTurma(t.IDTurma, t.IDCurso) + (emAndamento(t) ? "" : " (" + (t.SituacaoTurma || "") + ")")) + '</option>').join("") + '</select><input type="search" id="q" placeholder="Buscar disciplina ou professor" value="' + esc(st.q) + '"><span class="hint">' + feitos + ' de ' + cr.length + ' já realizadas</span></div>'
     + tabelaHtml([["#", c => esc(c.Ordem || "")], ["Data", c => fds(c.DataEvento)], ["Horário", c => esc([c.HoraInicio, c.HoraFim].filter(Boolean).join(" – "))], ["Disciplina", c => '<b>' + esc(c.NomeDisciplina || "") + '</b>'], ["Tipo", c => esc(c.TipoAula || c.TipoConteudo || "")], ["Modalidade", c => esc(c.Modalidade || "")], ["Professores", c => esc(c.Professores || "")]], cr, c => { const d = dataBR(c.DataEvento); return d && d < hoje ? "passado" : ""; });
 }
+/* Calendário › Agenda: visões Dia / Semana / Mês (como o calendário do marketing), semana começando no domingo,
+   setas para andar, "Hoje" e seletor para ir direto a qualquer mês. Cores por família de evento (calTipo). */
+const CV_DOW = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+const cvHora = e => diaInteiro(e) ? "" : hm(e.HoraInicio);
+const cvOrd = (a, b) => (diaInteiro(b) - diaInteiro(a)) || String(hm(a.HoraInicio)).localeCompare(hm(b.HoraInicio));
+const cvIniSemana = d => { const x = new Date(d); x.setDate(x.getDate() - x.getDay()); x.setHours(0, 0, 0, 0); return x; };
+const cvMai = s => s[0].toUpperCase() + s.slice(1);
 async function telaAgenda(m){
   const cal = await aba("CALENDARIO_GERAL");
-  if(!st.mes) st.mes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
-  const ini = st.mes, ano = ini.getFullYear(), mes = ini.getMonth();
+  if(!st.cv) st.cv = "mes";
+  if(!st.cref) st.cref = new Date(hoje);
+  const ref = st.cref, vista = st.cv;
   const evs = cal.filter(e => (!st.f.curso || e.IDCurso === st.f.curso) && (!st.f.tipoev || e.TipoEvento === st.f.tipoev) && busca(e, st.q));
-  const porDia = {}; evs.forEach(e => { const d = dataBR(e.DataEvento); if(!d) return; const k = d.toDateString(); (porDia[k] = porDia[k] || []).push(e); });
-  Object.values(porDia).forEach(l => l.sort((a, b) => String(a.HoraInicio || "").localeCompare(String(b.HoraInicio || ""))));
-  const primeiro = new Date(ano, mes, 1 - ((new Date(ano, mes, 1).getDay() + 6) % 7));
-  LISTA = evs; ABRIR = null;
+  const porDia = {}; evs.forEach(e => { const d = dataBR(e.DataEvento); if(!d) return; (porDia[d.toDateString()] = porDia[d.toDateString()] || []).push(e); });
+  Object.values(porDia).forEach(l => l.sort(cvOrd));
+  LISTA = evs.filter(e => dataBR(e.DataEvento)).sort((a, b) => dataBR(a.DataEvento) - dataBR(b.DataEvento) || cvOrd(a, b)); ABRIR = null;
+  const evHtml = e => { const [c, s2] = calTipo(e), h2 = cvHora(e);
+    return '<div class="ev' + (/cancel/i.test(e.StatusEvento || "") ? ' cancelado' : '') + '" style="background:' + s2 + ';color:' + c + ';border-color:' + c + '" data-ev="' + esc(e.IDEvento) + '" title="' + esc([h2 || "Dia inteiro", limpa(e.TituloEvento), rotuloTurmas(e)].filter(Boolean).join(" · ")) + '">' + (h2 ? '<b>' + esc(h2) + '</b> ' : '') + esc(limpa(e.TituloEvento) || e.TipoEvento || "") + '</div>'; };
+  // título do período
+  let titulo;
+  if(vista === "mes") titulo = cvMai(ref.toLocaleDateString("pt-BR", {month: "long", year: "numeric"}));
+  else if(vista === "semana"){ const a = cvIniSemana(ref), b = new Date(a); b.setDate(a.getDate() + 6);
+    titulo = a.getMonth() === b.getMonth() ? a.getDate() + " a " + b.getDate() + " de " + b.toLocaleDateString("pt-BR", {month: "long", year: "numeric"}) : a.toLocaleDateString("pt-BR", {day: "numeric", month: "short"}) + " a " + b.toLocaleDateString("pt-BR", {day: "numeric", month: "short", year: "numeric"}); }
+  else titulo = cvMai(ref.toLocaleDateString("pt-BR", {weekday: "long", day: "numeric", month: "long", year: "numeric"}));
+  const mesVal = ref.getFullYear() + "-" + String(ref.getMonth() + 1).padStart(2, "0");
   let h = '<div class="bar"><input type="search" id="q" placeholder="Buscar evento, professor, turma" value="' + esc(st.q) + '">' + selecao("curso", "Curso", unicos(cal.filter(e => !st.f.tipoev || e.TipoEvento === st.f.tipoev), "IDCurso"), st.f.curso) + selecao("tipoev", "Tipo", unicos(cal.filter(e => !st.f.curso || e.IDCurso === st.f.curso), "TipoEvento"), st.f.tipoev) + '</div>'
-    + '<div class="cal-h"><button class="btn sm" type="button" data-mes="-1">←</button><h2>' + (s => s[0].toUpperCase() + s.slice(1))(ini.toLocaleDateString("pt-BR", {month: "long", year: "numeric"})) + '</h2><button class="btn sm" type="button" data-mes="1">→</button><button class="chip" type="button" data-mes="0">Hoje</button></div><div class="cal">'
-    + ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map(d => '<div class="dow">' + d + '</div>').join("");
-  for(let i = 0; i < 42; i++){
-    const d = new Date(primeiro); d.setDate(primeiro.getDate() + i);
-    if(i >= 35 && d.getMonth() !== mes) break;
-    const l = porDia[d.toDateString()] || [];
-    h += '<div class="dia' + (d.getMonth() !== mes ? ' fora' : '') + (d.getTime() === hoje.getTime() ? ' hoje' : '') + '"><span class="d">' + d.getDate() + '</span>'
-      + l.slice(0, 4).map(e => '<div class="ev" style="background:' + calTipo(e)[1] + ';color:' + calTipo(e)[0] + ';border-color:' + calTipo(e)[0] + '" data-ev="' + esc(e.IDEvento) + '" title="' + esc((e.HoraInicio || "") + " " + (e.TituloEvento || "")) + '">' + esc((e.HoraInicio ? e.HoraInicio + " " : "") + (e.TituloEvento || e.TipoEvento || "")) + '</div>').join("")
-      + (l.length > 4 ? '<div class="ev mais" data-dia="' + d.toISOString() + '">+' + (l.length - 4) + ' eventos</div>' : '') + '</div>';
+    + '<div class="cal-h cv-h"><button class="btn sm" type="button" data-cv-nav="-1" aria-label="Anterior">←</button><h2>' + esc(titulo) + '</h2><button class="btn sm" type="button" data-cv-nav="1" aria-label="Próximo">→</button>'
+    + '<button class="chip" type="button" data-cv-nav="0">Hoje</button><label class="cv-ir" title="Ir para o mês">Ir para<input type="month" id="cv-mes" value="' + mesVal + '"></label>'
+    + '<div class="seg cv-seg">' + [["dia", "Dia"], ["semana", "Semana"], ["mes", "Mês"]].map(([k, n]) => '<button type="button" data-cv-vista="' + k + '" aria-pressed="' + (vista === k) + '">' + n + '</button>').join("") + '</div></div>';
+  if(vista === "mes"){
+    const mes = ref.getMonth(), primeiro = new Date(ref.getFullYear(), mes, 1); primeiro.setDate(1 - primeiro.getDay());
+    h += '<div class="cal">' + CV_DOW.map(d => '<div class="dow">' + d + '</div>').join("");
+    for(let i = 0; i < 42; i++){
+      const d = new Date(primeiro); d.setDate(primeiro.getDate() + i);
+      if(i >= 35 && d.getMonth() !== mes) break;
+      const l = porDia[d.toDateString()] || [];
+      h += '<div class="dia' + (d.getMonth() !== mes ? ' fora' : '') + (d.getTime() === hoje.getTime() ? ' hoje' : '') + '"><button type="button" class="d" data-cv-dia="' + iso(d) + '" title="Ver o dia">' + d.getDate() + '</button>'
+        + l.slice(0, 4).map(evHtml).join("") + (l.length > 4 ? '<button type="button" class="ev mais" data-cv-dia="' + iso(d) + '">+' + (l.length - 4) + ' eventos</button>' : '') + '</div>';
+    }
+    h += '</div>';
+  } else if(vista === "semana"){
+    const a = cvIniSemana(ref);
+    h += '<div class="cv-sem">' + Array.from({length: 7}, (_, i) => { const d = new Date(a); d.setDate(a.getDate() + i); const l = porDia[d.toDateString()] || [];
+      return '<div class="cv-col' + (d.getTime() === hoje.getTime() ? ' hoje' : '') + '"><button type="button" class="cv-cab" data-cv-dia="' + iso(d) + '"><span>' + CV_DOW[i] + '</span><b>' + d.getDate() + '</b></button>'
+        + (l.length ? l.map(e => { const [c, s2] = calTipo(e), pl = plataforma(e), h2 = cvHora(e), tur = rotuloTurmas(e);
+            return '<button type="button" class="cv-ev' + (/cancel/i.test(e.StatusEvento || "") ? ' cancelado' : '') + '" data-ev="' + esc(e.IDEvento) + '" style="--c:' + c + ';--s:' + s2 + '">'
+              + '<small>' + esc(h2 ? h2 + (hm(e.HoraFim) ? "–" + hm(e.HoraFim) : "") : "Dia inteiro") + (pl ? '<img src="' + pl.img + '" alt="">' : '') + '</small>'
+              + '<b>' + esc(limpa(e.TituloEvento) || e.TipoEvento || "") + '</b><span>' + esc(tur) + '</span></button>'; }).join("") : '<span class="cv-vazio">—</span>') + '</div>'; }).join("") + '</div>';
+  } else {
+    const l = porDia[ref.toDateString()] || [], conf = marcarConflitos(cal), [cd] = corDia(ref);
+    await carregarFotos().catch(() => {});
+    h += l.length ? '<div class="cr-cards">' + l.map(e => cardEvento(e, conf, cd)).join("") + '</div>' : '<div class="vazio-grande"><b>Nenhum evento neste dia.</b>Use as setas ou escolha outro dia na visão Semana ou Mês.</div>';
   }
-  m.innerHTML += h + '</div>';
+  h += '<div class="cr-leg" style="margin-top:12px">' + Object.values(CAL_FAM).map(([n, c]) => '<span><i style="background:' + c + '"></i>' + esc(n) + '</span>').join("") + '</div>';
+  m.innerHTML += h;
 }
+document.addEventListener("click", e => {
+  const nv = e.target.closest("[data-cv-nav]"); if(nv){ const n = +nv.dataset.cvNav, r = new Date(st.cref || hoje);
+    if(n === 0) st.cref = new Date(hoje);
+    else if(st.cv === "mes") st.cref = new Date(r.getFullYear(), r.getMonth() + n, 1);
+    else { r.setDate(r.getDate() + n * (st.cv === "semana" ? 7 : 1)); st.cref = r; }
+    render(true); return; }
+  const vs = e.target.closest("[data-cv-vista]"); if(vs){ st.cv = vs.dataset.cvVista; const r = st.cref || hoje;
+    if(st.cv !== "mes" && r.getFullYear() === hoje.getFullYear() && r.getMonth() === hoje.getMonth() && r.getDate() === 1) st.cref = new Date(hoje); // no mês atual, Dia/Semana abrem em hoje
+    render(true); return; }
+  const dd = e.target.closest("[data-cv-dia]"); if(dd){ const [a, mm, d] = dd.dataset.cvDia.split("-").map(Number); st.cref = new Date(a, mm - 1, d); st.cv = "dia"; render(true); return; }
+});
+document.addEventListener("change", e => { if(e.target.id !== "cv-mes" || !e.target.value) return; const [a, mm] = e.target.value.split("-").map(Number); st.cref = new Date(a, mm - 1, 1); if(st.cv === "dia") st.cv = "mes"; render(true); });
 /* fichaEvento (detalhes do evento) fica em calendario.js */
 async function telaProfessores(m){
   const [prof, {data: cont}] = await Promise.all([aba("PROFESSORES"), sb.rpc("cora_professores")]);
