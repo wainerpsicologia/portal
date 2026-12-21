@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="../paineis.css?v=202612171245">
 <link rel="stylesheet" href="../cores.css?v=202612212355">
 <link rel="stylesheet" href="../movel.css?v=202612171130">
+<link rel="stylesheet" href="agenda.css?v=202612211815">
 <link rel="stylesheet" href="../integracoes/projetos.css?v=202612211235">
 <style>
 main{max-width:1100px}
@@ -213,13 +214,14 @@ dialog.mi-dlg::backdrop{background:rgba(4,20,30,.45)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612220030"></script>
+<script src="../portal.js?v=202612220031"></script>
 <script src="../avaliacao.js?v=202612172030"></script>
 <script src="../integracoes/projetos.js?v=202612211235"></script>
 <script src="tarefas.js?v=202612212215"></script>
+<script src="agenda.js?v=202612211815"></script>
 <script>
 "use strict";
-/* Minha área: Minhas tarefas, Meus feedbacks, Minha avaliação (desempenho 180°), Minha equipe e Avaliar a equipe (só para supervisores).
+/* Minha área: Minhas tarefas, Minha agenda (agenda.js), Meus feedbacks, Minha avaliação (desempenho 180°), Minha equipe e Avaliar a equipe (só para supervisores).
    Banco (supabase/sql/minha_area.sql): minha_tarefas, fb_registros, fb_versoes, fb_comentarios, fb_perfil,
    portal_supervisores e as RPCs minha_area_info, minha_equipe e fb_ciente. Quem vê o quê é decidido pelas regras (RLS)
    do banco: feedbacks e perfil profissional só para a própria pessoa e o supervisor dela. */
@@ -248,6 +250,7 @@ async function render(){
   const r = rota();
   if(r.aba === "feedbacks" && !S.info.feedbacks && /^[0-9a-f-]{36}$/.test(r.b)){ menu("minha.tarefas"); await telaTarefas(); abrirFeedback(r.b); return; }
   if(r.aba === "feedbacks" && S.info.feedbacks){ menu("minha.feedbacks"); await telaFeedbacks(); if(/^[0-9a-f-]{36}$/.test(r.b)) abrirFeedback(r.b); return; }
+  if(r.aba === "agenda"){ menu("minha.agenda"); await window.MinhaAgenda.tela(); return; }
   if(r.aba === "projetos"){ menu("minha.projetos"); telaProjetos(r.b); return; }
   if(r.aba === "produtividade"){ menu("minha.produtividade"); await telaProdutividade(); return; }
   if(r.aba === "avaliacao"){ menu("minha.avaliacao"); await telaAvaliacao(); return; }
@@ -285,8 +288,8 @@ function colegas(){
 }
 function opcoesPara(sel){ return '<option value="' + esc(S.me) + '">Eu mesmo(a)</option>' + colegas().map(p => '<option value="' + esc(p.email) + '"' + (p.email === sel ? ' selected' : '') + '>' + esc(p.nome || p.email) + '</option>').join(""); }
 /* telaTarefas, lerExternas, kanban, produtividade e meus projetos: minha/tarefas.js */
-function dlgTarefa(t, dono){
-  const nova = !t; t = t || {titulo: "", descricao: "", prazo: "", prioridade: "Média", status: "A fazer", checklist: [], criada_por: S.me, dono: dono || S.me};
+function dlgTarefa(t, dono, prazo){
+  const nova = !t; t = t || {titulo: "", descricao: "", prazo: prazo || "", prioridade: "Média", status: "A fazer", checklist: [], criada_por: S.me, dono: dono || S.me};
   const pode = t.criada_por === S.me && !t.chamado_id, ro = pode ? '' : ' disabled';
   dlg('<form id="f-t"><div class="hd"><h2>' + (nova ? (t.dono !== S.me ? 'Nova tarefa para ' + esc(nome(t.dono)) : 'Nova tarefa') : 'Tarefa') + '</h2><button type="button" class="x" data-x aria-label="Fechar">×</button></div>'
     + (t.chamado_id ? '<p class="meta">Tarefa do <a href="../chamados/#' + t.chamado_id + '">chamado #' + t.chamado_id + '</a>: título, prazo e prioridade vêm do chamado. Ao marcar como <b>Fazendo</b>, o chamado fica Em andamento; ao marcar como <b>Feita</b>, o chamado é concluído e quem abriu recebe um aviso.</p>'

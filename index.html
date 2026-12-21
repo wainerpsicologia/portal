@@ -348,7 +348,7 @@ dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=202612171130"></script>
-<script src="portal.js?v=202612220030"></script>
+<script src="portal.js?v=202612220031"></script>
 <script src="mural.js?v=202612161300"></script>
 <script>
 (function(){
@@ -666,7 +666,7 @@ function agendaHtml(){
     + '<div class="ag-cal"><div class="ag-top"><button type="button" class="ag-nav" data-ag-mes="-1" aria-label="Mês anterior">‹</button><b>' + esc(mesNome.charAt(0).toUpperCase() + mesNome.slice(1)) + '</b><button type="button" class="ag-nav" data-ag-mes="1" aria-label="Próximo mês">›</button><button type="button" class="ag-hoje" data-ag-mes="0">Hoje</button></div>'
     + '<div class="ag-g">' + ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"].map(x => '<span class="ag-dw">' + x + '</span>').join("") + g + '</div>'
     + '<div class="ag-leg">' + leg + '</div></div>'
-    + '<div class="ag-lado"><div class="ag-lt"><h3>' + esc((t => t.charAt(0).toUpperCase() + t.slice(1))(dSel.toLocaleDateString("pt-BR", {weekday: "long", day: "numeric", month: "long"}))) + '</h3><button type="button" class="ag-novo" data-ag-novo="1">+ Novo compromisso</button></div>'
+    + '<div class="ag-lado"><div class="ag-lt"><h3>' + esc((t => t.charAt(0).toUpperCase() + t.slice(1))(dSel.toLocaleDateString("pt-BR", {weekday: "long", day: "numeric", month: "long"}))) + '</h3><button type="button" class="ag-novo" data-ag-novo="1">+ Novo compromisso</button></div><p class="vazio" style="margin:0 0 6px"><a href="minha/#agenda">Abrir a agenda completa (dia, semana e mês)</a></p>'
     + (lista.length ? '<div class="ag-lista">' + lista.map(x => agItem(x, false)).join("") + '</div>' : '<p class="vazio">Nada marcado neste dia.</p>')
     + (atras.length ? '<h3 class="ag-at">' + P.icon("alert") + 'Atrasadas (' + atras.length + ')</h3><div class="ag-lista">' + atras.slice(0, 6).map(x => agItem(x, true)).join("") + '</div>' + (atras.length > 6 ? '<p class="vazio">E mais ' + (atras.length - 6) + '.</p>' : '') : '')
     + '</div></div>';

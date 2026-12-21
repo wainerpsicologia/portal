@@ -579,7 +579,7 @@ function navSetorHtml(o){
   let minhaSub = '';
   if(o.setor === "minha"){ // Minha área: itens da própria pessoa, logo abaixo do link
     const mi = o.minha || {}, item = (k, ic, nome) => '<a href="' + base + 'minha/#' + k + '"' + (o.pagina === "minha." + k ? ' aria-current="page"' : '') + '>' + icon(ic) + esc(nome) + '</a>';
-    minhaSub = '<div class="sub">' + item("tarefas", "check", "Minhas tarefas") + item("projetos", "grid", "Meus projetos") + item("produtividade", "chart", "Produtividade") + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.feedbacks || mi.avaliacao ? item("avaliacao", "award", "Minha avaliação") : '') + (mi.equipe ? item("equipe", "users", "Minha equipe") : '') + (mi.equipe || mi.av_equipe || mi.av_teste ? item("avaliar", "target", "Avaliar a equipe") : '') + '</div>';
+    minhaSub = '<div class="sub">' + item("tarefas", "check", "Minhas tarefas") + item("agenda", "cal", "Minha agenda") + item("projetos", "grid", "Meus projetos") + item("produtividade", "chart", "Produtividade") + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.feedbacks || mi.avaliacao ? item("avaliacao", "award", "Minha avaliação") : '') + (mi.equipe ? item("equipe", "users", "Minha equipe") : '') + (mi.equipe || mi.av_equipe || mi.av_teste ? item("avaliar", "target", "Avaliar a equipe") : '') + '</div>';
   }
   const fixos = '<a href="' + (base || "./") + '"' + (o.inicioAtual ? ' aria-current="page"' : '') + '>' + icon("home") + 'Início</a>'
     + (ativo ? '<a href="' + base + 'minha/" data-pt-minha-nav' + (o.setor === "minha" ? ' aria-current="page"' : '') + '>' + icon("user") + 'Minha área</a>' + minhaSub + '<a href="' + base + 'arquivos/" data-pt-arq-nav' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>'
@@ -825,6 +825,7 @@ function itensFixos(){
     if(pags.length) l.push({g: "Setores", t: s.nome, sub: pags.length + (pags.length > 1 ? " páginas" : " página"), kw: s.desc, ic: s.id, href: base + "#" + s.id, so: true});
   });
   if(eu.ativo) l.push({g: "Páginas", t: "Política de uso interno", sub: "Regras de uso do CORA Wainer, LGPD, horário e regra da Clínica", kw: "politica lgpd privacidade regras uso silencio plantao clinica pacientes sigilo", ic: "note", href: base + "politica/"});
+  if(eu.ativo) l.push({g: "Páginas", t: "Minha agenda", sub: "Minhas tarefas, entregas e reuniões por dia, semana e mês", kw: "agenda calendario prazo prazos entregas reunioes reuniao compromisso semana mes dia google", ic: "cal", href: base + "minha/#agenda"});
   if(eu.ativo) l.push({g: "Páginas", t: "Minha área", sub: "Minhas tarefas, meus projetos, produtividade, feedbacks e equipe", kw: "minha area tarefas tarefa kanban projetos projeto produtividade relatorio feedback feedbacks equipe supervisor pdi metas 1:1 perfil profissional", ic: "user", href: base + "minha/"});
   if(eu.ativo) l.push({g: "Páginas", t: "Meus arquivos", sub: "Documentos, planilhas e apresentações no drive da Wainer", kw: "arquivos drive google docs planilha documento apresentação pasta upload enviar compartilhado", ic: "pasta", href: base + "arquivos/"});
   if(eu.ativo) l.push({g: "Páginas", t: "Chamados", sub: "Pedir ajustes e melhorias nos sistemas", kw: "chamado suporte pedido ajuste melhoria erro bug cora kanban", ic: "chat", href: base + "chamados/"});
@@ -995,6 +996,6 @@ window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instal
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612212000", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612212001", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();

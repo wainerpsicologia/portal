@@ -1,0 +1,75 @@
+/* Minha área › Minha agenda. Mesmo desenho do Calendário de conteúdo (marketing/calendario/cal.css), só dentro de .ag.
+   Cor = tipo; cheio = tem dia e hora; tracejado = prazo; crítico = atrasada. Cores só pelos tokens (cores.css). */
+main:has(.ag){max-width:1320px}
+.ag{--t-tarefa:var(--dado-1);--t-entrega:var(--dado-4);--t-reuniao:var(--dado-2);--t-evento:var(--cat-vivo);--t-clinica:var(--cat-gravada)}
+.ag,.ag > *{min-width:0;max-width:100%}
+.ag-topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.ag-topo h1{margin:0}.ag-topo p{margin:4px 0 0;color:var(--texto-suave);font-size:14px;font-weight:600}
+.ag-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ag .btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}
+.ag-nav{display:inline-flex;align-items:center;gap:6px}.ag-nav b{min-width:10em;text-align:center;font-size:15px}
+.ag-seg{display:inline-flex;padding:3px;border-radius:12px;background:var(--superficie-2);border:1px solid var(--linha);gap:2px;margin:0 0 12px}
+.ag-seg button{border:0;background:none;border-radius:9px;padding:6px 14px;font:inherit;font-weight:700;font-size:13px;color:var(--texto-suave);cursor:pointer}
+.ag-seg button[aria-pressed="true"]{background:var(--superficie);color:var(--marca);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ag-tipos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.ag-tipos .chip{display:inline-flex;align-items:center;gap:6px}.ag-tipos .chip i{width:9px;height:9px;border-radius:50%;background:var(--tc)}.ag-tipos .chip span{font-weight:600;opacity:.75}
+.ag-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.ag-filtros input{flex:1;min-width:200px;border:1px solid var(--linha);background:var(--superficie);border-radius:12px;padding:9px 12px;font:inherit;color:var(--texto)}
+/* mês */
+.ag .cal .dia{min-height:122px;min-width:0}
+.ag .cal .d{cursor:pointer;border:0;background:none;font:inherit;font-size:12px;font-weight:800;color:inherit;padding:0 6px;border-radius:999px}
+.ag .cal .d:hover{background:var(--marca-suave)}.ag .cal .dia.hoje{background:var(--marca-suave)}.ag .cal .dia.hoje .d{background:var(--marca);color:var(--sobre-marca)}
+.ag-ev{display:block;width:100%;text-align:left;border:1px solid transparent;border-left:3px solid var(--tc);font:inherit;font-size:11.5px;font-weight:700;border-radius:7px;padding:2px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--tc) 17%,var(--superficie));color:var(--texto)}
+.ag-ev i{font-style:normal;font-weight:800;font-size:10.5px;opacity:.8}
+.ag-ev.prazo{background:var(--superficie);border:1px dashed var(--tc);border-left:3px solid var(--tc)}
+.ag-ev.atr{border-color:var(--critico);background:var(--critico-suave);color:var(--critico-texto)}
+.ag-ev.feito{opacity:.55;text-decoration:line-through}
+.ag-mais,.ag-link{border:0;background:none;font:inherit;font-size:11.5px;font-weight:700;color:var(--texto-suave);text-align:left;cursor:pointer;padding:0 4px}
+.ag-link{font-size:inherit;color:var(--marca);text-decoration:underline;padding:0}
+.ag-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;font-weight:600;color:var(--texto-suave);margin:10px 0 14px}
+.ag-leg i{display:inline-block;width:12px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;box-sizing:border-box}
+.ag-leg .cheio{background:var(--dado-outros)}.ag-leg .prazo{border:1px dashed var(--texto-suave)}.ag-leg .atr{background:var(--critico-suave);border:1px solid var(--critico)}
+/* cartões, semana e dia */
+.ag-card{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--linha);border-left:4px solid var(--tc);background:color-mix(in srgb,var(--tc) 9%,var(--superficie));border-radius:10px;padding:7px 9px;min-width:0}
+.ag-card:hover{border-color:var(--tc)}
+.ag-card.prazo{background:var(--superficie);border-style:dashed;border-left-style:solid}
+.ag-card.atr{border-color:var(--critico);border-left-color:var(--critico)}
+.ag-card.feito{opacity:.65}.ag-card.feito b{text-decoration:line-through}
+.ag-ck{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:var(--ok);cursor:pointer}
+.ag-card-b{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:0;background:none;padding:0;font:inherit;color:var(--texto);text-align:left;cursor:pointer}
+.ag-card-b b{font-size:13px;line-height:1.3;font-weight:700;overflow-wrap:anywhere}
+.ag-card-t{font-size:11px;font-weight:800;color:var(--texto-suave)}
+.ag-card-b small{font-size:11.5px;color:var(--texto-suave);font-weight:600;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ag-st{border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:800;background:var(--superficie-2);color:var(--texto-suave)}
+.ag-st.atr{background:var(--critico-suave);color:var(--critico-texto)}.ag-st.ok{background:var(--ok-suave);color:var(--ok)}
+.ag-semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:start}
+.ag-sd{background:var(--superficie);border:1px solid var(--linha);border-radius:14px;padding:8px;min-height:160px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ag-sd.hoje{border-color:var(--marca);box-shadow:inset 0 0 0 1px var(--marca)}
+.ag-sd header{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ag-sd header button[data-ag-dia]{border:0;background:none;font:inherit;color:inherit;cursor:pointer;display:flex;align-items:baseline;gap:5px;padding:2px 4px;border-radius:8px}
+.ag-sd header button[data-ag-dia]:hover{background:var(--marca-suave)}
+.ag-sd header b{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--texto-suave)}.ag-sd header span{font-size:18px;font-weight:800}.ag-sd.hoje header span{color:var(--marca)}
+.ag-add{border:1px solid var(--linha);background:var(--superficie);color:var(--texto-suave);border-radius:8px;width:26px;height:26px;cursor:pointer;font-size:16px;line-height:1;flex:none}
+.ag-add:hover{color:var(--marca);border-color:var(--marca)}
+.ag-nada{margin:4px 2px!important;font-size:12.5px;color:var(--texto-suave)}
+.ag-sec{margin:0 0 12px}.ag .painel h3 small{color:var(--texto-suave);font-weight:700;margin-left:4px}
+.ag-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px}
+.ag-dois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:12px;margin-top:12px;align-items:start}
+.ag-dois .ag-card + .ag-card{margin-top:6px}
+.ag-sem{margin:14px 0 0;font-size:13.5px;font-weight:600;color:var(--texto-suave)}.ag-sem a{color:var(--marca)}
+@media (max-width:1100px) and (min-width:761px){.ag-semana{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){
+  .ag-topo{gap:8px;margin-bottom:8px}.ag-topo > div:first-child{flex:1 1 100%}.ag-topo h1{font-size:22px!important}.ag-topo p{display:none}
+  .ag-acoes{flex:1 1 100%}.ag-nav{flex:1 1 100%;gap:4px}.ag-nav b{flex:1;min-width:0;font-size:14px}.ag-acoes > .btn{flex:1}
+  .ag-seg{display:flex}.ag-seg button{flex:1}
+  .ag-tipos{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;margin-bottom:8px;scrollbar-width:none}.ag-tipos .chip{flex:none;padding:5px 10px;font-size:12.5px}
+  .ag-filtros{gap:6px;margin-bottom:10px}.ag-filtros .sel{flex:1 1 0;min-width:0;padding:7px 8px;font-size:13px}.ag-filtros input{flex:1 1 100%;min-width:0;padding:7px 10px;font-size:14px}
+  .ag .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}.ag .kpi{padding:8px;border-radius:12px}.ag .kpi b{font-size:20px}.ag .kpi span{font-size:10.5px;line-height:1.2}
+  .ag .cal .dia{min-height:64px;padding:3px}
+  .ag-ev,.ag-ev.prazo{font-size:0;height:6px;padding:0;border:0;border-radius:3px;background:var(--tc);pointer-events:none}.ag-ev i{display:none}.ag-ev.prazo{background:none;border:1px solid var(--tc)}.ag-ev.atr{background:var(--critico);border-color:var(--critico)}
+  .ag-mais{font-size:10.5px}.ag-mais span{display:none}
+  .ag-semana{grid-template-columns:minmax(0,1fr)}.ag-sd{min-height:0}.ag-sd .ag-nada{display:none}.ag-sd.vazia{padding:6px 8px;opacity:.75}
+}
+/* janela de detalhes */
+.mi-dlg .meta > svg{width:16px;height:16px;flex:none}
+.mi-dlg .ac a.btn{text-decoration:none;color:var(--texto)}
