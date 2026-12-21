@@ -146,6 +146,8 @@
 .pv .prob th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--texto-suave);background:var(--superficie-2);padding:10px 12px}
 .pv .prob td{padding:10px 12px;border-top:1px solid var(--linha);vertical-align:top;line-height:1.45}
 .pv .prob td:first-child{font-weight:700;width:34%}
+.pv .tcart td:first-child{width:22%}
+.pv .tcart td{font-size:13.5px}
 /* regras de ouro */
 .pv .ouro{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .pv .ouro div{background:var(--atencao-suave);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45}
@@ -181,7 +183,7 @@
   <div>
     <h1 style="margin:0">Manual e mapa da venda</h1>
     <p>O caminho completo de uma venda no Pipedrive, do lead até a matrícula no CORA, como está valendo hoje. Escolha o produto abaixo e o mapa mostra só o que vale para ele. Clique em cada etapa para ver o que você faz e o que a automação faz.</p>
-    <div class="meta">Atualizado em 21/12/2026 · Funil: FUNIL NOVO - WAINER COMERCIAL</div>
+    <div class="meta">Atualizado em 21/12/2026 às 12h · Funil: FUNIL NOVO - WAINER COMERCIAL</div>
   </div>
   <div class="acoes"><button class="btn" type="button" onclick="print()">Imprimir ou salvar em PDF</button></div>
 </div>
@@ -279,7 +281,7 @@ const PROD = [
    ex:"Ex.: Instituto Pós TCC Psicologia Clínica, Instituto Pós Contextuais",
    rota:["NOVOS LEADS","FUP","APRESENTAÇÃO","NEGOCIAÇÃO","FECHAMENTO","LINK DE PAGAMENTO","PAGAMENTO CONFIRMADO","CONTRATO","GANHO"],
    dados:"Conferência completa: inclui data de nascimento e estado civil.",
-   pag:"Cartão recorrente ou parcelado (link no Asaas com o nome do curso por extenso), Boleto ou Pix (Omie.CASH).",
+   pag:"Cartão recorrente ou parcelado (link no Asaas com o nome do curso por extenso), Boleto ou Pix (Omie.CASH): em construção.",
    contrato:"<b>Contrato manual.</b> As Pós ainda não têm modelo no ZapSign: a automação anota \"Contrato manual\". Faça o contrato pelo caminho de sempre, arraste para CONTRATO depois de enviar e para GANHO depois de assinado.",
    extra:"Campanha: escolha <b>um</b> Curso Cortesia (Formação em TCC ou Raciocínio Clínico). Veja a seção Cortesia.",
    projeto:"Identificar venda → Cadastrar aluno (Sophia) → Adicionar aluno(a) à turma, e-mail de liberação, documentos (e, na Pós em TCC, código do Laboratório)."},
@@ -287,7 +289,7 @@ const PROD = [
    ex:"Título só pode ser: Formação em TE Online 2027/1 ON · POA · SP",
    rota:["NOVOS LEADS","FUP","APRESENTAÇÃO","NEGOCIAÇÃO","FECHAMENTO","LINK DE PAGAMENTO","PAGAMENTO CONFIRMADO","CONTRATO","GANHO"],
    dados:"Conferência completa. <b>Polo obrigatório</b> (Online, Porto Alegre ou São Paulo): ao preencher o Polo, o título se ajusta sozinho.",
-   pag:"Cartão recorrente ou parcelado (Asaas), Boleto ou Pix (Omie.CASH).",
+   pag:"Cartão recorrente ou parcelado (Asaas), Boleto ou Pix (Omie.CASH): em construção.",
    contrato:"<b>Contrato automático no ZapSign.</b> Pagamento confirmado → o contrato é gerado com os dados do negócio e o negócio vai sozinho para CONTRATO. O link vai ao aluno pelo e-mail do ZapSign e fica na anotação. Só o aluno assina (a assinatura da escola já vem no modelo). Assinou → o negócio vai sozinho para GANHO.",
    extra:"O modelo atual tem o termo de benefícios da matrícula antecipada e vale até 31/12/2026. A anotação do link já avisa se o contrato vai travar.",
    projeto:"Identificar venda → Cadastrar aluno (Sophia) → Adicionar aluno(a) à turma, e-mail de liberação e mensagem de acesso pelo WhatsApp."},
@@ -295,7 +297,7 @@ const PROD = [
    ex:"Vendida pelas consultoras no Funil Novo (as compras da Hotmart entram sozinhas)",
    rota:["NOVOS LEADS","FUP","APRESENTAÇÃO","NEGOCIAÇÃO","FECHAMENTO","LINK DE PAGAMENTO","PAGAMENTO CONFIRMADO","GANHO"], pula:["CONTRATO"],
    dados:"Conferência completa: inclui data de nascimento e estado civil.",
-   pag:"Cartão recorrente ou parcelado (Asaas), Boleto ou Pix (Omie.CASH).",
+   pag:"Cartão recorrente ou parcelado (Asaas), Boleto ou Pix (Omie.CASH): em construção.",
    contrato:"<b>Não tem contrato.</b> Quando o pagamento é confirmado, o negócio vai direto para GANHO e a conferência final roda sozinha.",
    extra:"",
    projeto:"Identificar venda → liberação de acesso pelo Acadêmico."},
@@ -303,7 +305,7 @@ const PROD = [
    ex:"Ex.: EAD Combo TE, cursos de extensão, Wainer Play",
    rota:["NOVOS LEADS","FUP","APRESENTAÇÃO","NEGOCIAÇÃO","FECHAMENTO","LINK DE PAGAMENTO","PAGAMENTO CONFIRMADO","CONTRATO","GANHO"],
    dados:"<b>Conferência mais leve:</b> data de nascimento e estado civil não são exigidos.",
-   pag:"Cartão recorrente ou parcelado (Asaas), Boleto ou Pix (Omie.CASH).",
+   pag:"Cartão recorrente ou parcelado (Asaas), Boleto ou Pix (Omie.CASH): em construção.",
    contrato:"Sem modelo no ZapSign: a automação anota \"Contrato manual\". Siga o combinado com a supervisão para o contrato, arraste para CONTRATO e depois para GANHO.",
    extra:"Wainer Play e alguns EAD também são vendidos pelo site e pela Hotmart: essas compras entram sozinhas e não passam pelo seu funil.",
    projeto:"Identificar venda → Liberar acesso, e-mail de liberação e mensagem de acesso pelo WhatsApp."},
@@ -339,8 +341,9 @@ const ET = [
    det:{voce:["Combine valor, parcelas, data do 1º pagamento e taxa de matrícula.","Já comece a pedir os dados do cliente (CPF, endereço com CEP...)."], auto:["Nada automático aqui."]}},
   {k:"FECHAMENTO", c:"--dado-2", voce:["Completar todos os dados do cliente e do curso."], auto:["É para cá que o negócio volta quando falta algo no link."],
    det:{voce:["Preencha a pessoa e o negócio (veja a seção 3).","Escolha uma forma de pagamento só.","Formação em TE: preencha o Polo.","Pós: escolha o Curso Cortesia, se houver."], auto:["Se o negócio voltou da coluna LINK DE PAGAMENTO, a anotação lista o que corrigir e há uma tarefa para você."]}},
-  {k:"LINK DE PAGAMENTO", c:"--dado-1", voce:["Arrastar o negócio para cá e enviar o link ao cliente."], auto:["Confere os dados. Faltou algo: volta para FECHAMENTO.","Cartão: gera o link no Asaas e anota no negócio."],
-   det:{voce:["Arraste para cá só com tudo preenchido.","Copie o link da anotação e envie ao cliente.","Boleto ou Pix: o financeiro emite pelo Omie.CASH; quando o pagamento entrar, mova para PAGAMENTO CONFIRMADO."], auto:["Confere pessoa e curso com as mesmas regras do ganho e do contrato.","Cartão recorrente: assinatura mensal no Asaas; o link é da 1ª mensalidade e o cartão fica salvo para as próximas.","Cartão parcelado: compra parcelada no cartão (até 21x).","Taxa de matrícula: link separado quando a forma da taxa é Asaas.","Cortesia: vai direto para PAGAMENTO CONFIRMADO.","A anotação já avisa se o contrato vai travar mais à frente."]}},
+  {k:"LINK DE PAGAMENTO", c:"--dado-1", voce:["Arrastar o negócio para cá e enviar o link ao cliente."], auto:["Vale para <b>qualquer produto</b>.","Confere os dados. Faltou algo: volta para FECHAMENTO.","Cartão recorrente ou parcelado: gera o link no Asaas e anota no negócio.","Boleto e Pix: <b>em construção</b>."],
+   campos:true,
+   det:{voce:["Arraste para cá só com tudo preenchido (os campos do cartão estão no quadro abaixo).","Copie o link da anotação e envie ao cliente.","Boleto ou Pix: a geração automática está em construção. Por enquanto a automação só confere os dados e anota; combine a cobrança com o financeiro e, quando o pagamento entrar, mova para PAGAMENTO CONFIRMADO."], auto:["Funciona igual para <b>qualquer produto</b> (Pós, Formação em TE, Formação em TCC, EAD, Extensão, Wainer Play): o produto só muda o nome que aparece na cobrança e as regras da conferência.","Confere pessoa e curso com as mesmas regras do ganho e do contrato.","Cartão recorrente: assinatura mensal no Asaas; o link é da 1ª mensalidade e o cartão fica salvo para as próximas.","Cartão parcelado: compra parcelada no cartão (até 21x).","Taxa de matrícula: link separado quando a forma da taxa é Asaas.","Cortesia: vai direto para PAGAMENTO CONFIRMADO.","A anotação já avisa se o contrato vai travar mais à frente."]}},
   {k:"PAGAMENTO CONFIRMADO", c:"--dado-1", voce:["Nada no cartão: é sozinho."], auto:["Pagamento do Asaas confirmado: o negócio chega aqui na hora, com anotação.","Gera o contrato e leva para CONTRATO (ou GANHO se o curso não tem contrato)."],
    det:{voce:["Cartão: não precisa mover, o pagamento confirmado traz o negócio sozinho.","Boleto ou Pix: você move para cá quando o financeiro confirmar o pagamento."], auto:["Assim que chega aqui, roda o contrato do curso:","Com modelo no ZapSign (Formação em TE): gera e leva para CONTRATO.","Sem contrato (Formação em TCC): leva direto para GANHO.","Sem modelo (Pós, EAD...): anota \"Contrato manual\".","Se der erro no contrato, o negócio fica aqui com a anotação do motivo."]}},
   {k:"CONTRATO", c:"--dado-4", voce:["Contrato manual: arrastar para cá depois de enviar.","Acompanhar a assinatura."], auto:["Contrato do ZapSign gerado: link e status gravados no negócio.","Assinado por todos: vai sozinho para GANHO."],
@@ -349,6 +352,16 @@ const ET = [
    det:{voce:["Só a <b>proprietária</b> do negócio pode colocar em GANHO.","Etiqueta vermelha: leia a anotação, corrija no negócio ou na pessoa e espere; não precisa mover."], auto:["Confere nome, CPF (válido e sem outra pessoa com o mesmo CPF), e-mail, telefone com DDD, nascimento, gênero, estado civil, endereço com CEP e número, título, valor e duplicados.","Reconfere a cada alteração e dá o ganho quando estiver tudo certo.","Valor zero só passa com Forma de pagamento = Cortesia.","Depois do ganho: abre o projeto, cria a matrícula no CORA e a venda aparece no painel."]}}
 ];
 
+
+const CAMPOS_CARTAO = [
+  ["Forma de pagamento do curso","Cartão recorrente (Asaas)","Cartão parcelado (Asaas)"],
+  ["O que o cliente recebe","Assinatura mensal: um link da 1ª mensalidade; o cartão fica salvo e as próximas são cobradas sozinhas todo mês.","Compra parcelada: um link só; o valor total é dividido nas parcelas do cartão."],
+  ["Número de Parcelas do Curso","Quantas mensalidades (ex.: 18).","Quantas parcelas no cartão: 1 = à vista, máximo 21."],
+  ["Valor da parcela do curso","Valor de cada mensalidade, um valor só (ex.: 535,00).","Valor de cada parcela, um valor só (ex.: 535,00)."],
+  ["Início dos pagamentos","Vencimento da 1ª mensalidade; as outras vencem no mesmo dia dos meses seguintes.","Data da cobrança no cartão."],
+  ["Valor total do curso","Parcelas × valor da parcela. Se não bater, a anotação avisa e vale parcelas × parcela.","Igual ao recorrente."],
+  ["Taxa de matrícula","Com valor e forma da taxa = Asaas (ou vazia): sai um link separado, vence em 3 dias, o aluno escolhe Pix, boleto ou cartão.","Igual ao recorrente."]
+];
 /* ---------- campos ---------- */
 const CPES = [
   ["Nome completo","Nome e sobrenome, sem números."],
@@ -376,10 +389,10 @@ const CNEG = [
 
 /* ---------- pagamentos ---------- */
 const PAGS = [
-  {n:"Cartão recorrente (Asaas)", c:"--dado-1", onde:"Link gerado sozinho", p:["Arraste para LINK DE PAGAMENTO.","A automação cria a assinatura mensal no Asaas com o número de parcelas.","Envie ao cliente o link da 1ª mensalidade (está na anotação). O cartão fica salvo para as próximas.","Pagou: o negócio vai sozinho para PAGAMENTO CONFIRMADO."]},
-  {n:"Cartão parcelado (Asaas)", c:"--dado-3", onde:"Link gerado sozinho", p:["Arraste para LINK DE PAGAMENTO.","A automação cria a compra parcelada no cartão (até 21x).","Envie o link da anotação ao cliente.","Pagou: o negócio vai sozinho para PAGAMENTO CONFIRMADO."]},
-  {n:"Boleto (Omie.CASH)", c:"--dado-2", onde:"Financeiro emite", p:["Arraste para LINK DE PAGAMENTO: a automação confere os dados e anota.","O boleto é emitido pelo financeiro no Omie.CASH.","Quando o pagamento entrar, mova para PAGAMENTO CONFIRMADO."]},
-  {n:"Pix (Omie.CASH)", c:"--dado-5", onde:"Financeiro emite", p:["Arraste para LINK DE PAGAMENTO: a automação confere os dados e anota.","A cobrança Pix é emitida pelo financeiro no Omie.CASH.","Quando o pagamento entrar, mova para PAGAMENTO CONFIRMADO."]},
+  {n:"Cartão recorrente (Asaas)", c:"--dado-1", onde:"Link gerado sozinho · qualquer produto", p:["Preencha: Número de Parcelas = quantas mensalidades; Valor da parcela = valor de cada mês; Início dos pagamentos = 1ª cobrança.","Arraste para LINK DE PAGAMENTO.","A automação cria a assinatura mensal no Asaas com o número de parcelas.","Envie ao cliente o link da 1ª mensalidade (está na anotação). O cartão fica salvo para as próximas.","Pagou: o negócio vai sozinho para PAGAMENTO CONFIRMADO."]},
+  {n:"Cartão parcelado (Asaas)", c:"--dado-3", onde:"Link gerado sozinho · qualquer produto", p:["Preencha: Número de Parcelas = parcelas no cartão (1 = à vista, até 21); Valor da parcela = valor de cada parcela; Início dos pagamentos = data da cobrança.","Arraste para LINK DE PAGAMENTO.","A automação cria a compra parcelada no cartão (até 21x).","Envie o link da anotação ao cliente.","Pagou: o negócio vai sozinho para PAGAMENTO CONFIRMADO."]},
+  {n:"Boleto (Omie.CASH)", c:"--dado-2", onde:"Em construção", p:["A geração automática do boleto pelo Omie.CASH está em construção.","Por enquanto: arraste para LINK DE PAGAMENTO, a automação confere os dados e anota.","Combine a cobrança com o financeiro e, quando o pagamento entrar, mova para PAGAMENTO CONFIRMADO."]},
+  {n:"Pix (Omie.CASH)", c:"--dado-5", onde:"Em construção", p:["A cobrança Pix automática pelo Omie.CASH está em construção.","Por enquanto: arraste para LINK DE PAGAMENTO, a automação confere os dados e anota.","Combine a cobrança com o financeiro e, quando o pagamento entrar, mova para PAGAMENTO CONFIRMADO."]},
   {n:"Cortesia", c:"--dado-4", onde:"Sem cobrança", p:["Valor pode ser zero.","Arraste para LINK DE PAGAMENTO: vai direto para PAGAMENTO CONFIRMADO.","Não conta na meta nem na comissão."]}
 ];
 
@@ -463,6 +476,7 @@ function detalhe(e){
   return '<div class="det ab" id="detEt" style="--ec:var(' + e.c + ');--pcs:var(' + p.cs + ')"><h3>' + esc(e.k) + '</h3><div class="cols">'
     + '<div><h4><span class="tag voce" data-i="user">Você</span> o que fazer</h4><ul>' + lis(e.det.voce) + '</ul></div>'
     + '<div><h4><span class="tag auto" data-i="sparkle">Automação</span> o que acontece</h4><ul>' + lis(e.det.auto) + '</ul></div></div>'
+    + (e.campos ? '<h4 style="margin-top:14px">Campos do cartão no negócio · valem para qualquer produto</h4><div class="tblw"><table class="prob tcart"><thead><tr><th>Campo</th><th>Cartão recorrente (link recorrente)</th><th>Cartão parcelado</th></tr></thead><tbody>' + CAMPOS_CARTAO.slice(1).map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>').join("") + '</tbody></table></div><div class="alerta at" style="margin-bottom:0"><span data-i="alert"></span><div><b>Boleto e Pix (Omie.CASH): em construção.</b> Hoje a coluna só confere os dados e anota; a cobrança é combinada com o financeiro.</div></div>' : '')
     + (nota ? '<div class="prodnota"><b>' + esc(p.nome) + ':</b> ' + nota + '</div>' : '') + '</div>';
 }
 function posDetalhe(){
