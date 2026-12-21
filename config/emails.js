@@ -16,10 +16,14 @@ const GAT = {
     para: "Quem ainda não confirmou a leitura do aviso",
     params: ["apos_dias","hora","semana"], vars: ["nome","titulo","dias","ate"],
     ex: {titulo: "Nova regra de documentação", dias: "2", ate: "30/12", link: "https://cora.wainerpsicologia.com.br/"}},
-  tarefas_atrasadas: {nome: "Atividades de projetos atrasadas", tipo: "agenda", alvo: "pessoa", ic: "clock", quando: "Uma vez por dia, no horário escolhido",
-    para: "Cada responsável por atividade atrasada ou vencendo",
-    params: ["hora","semana","antecedencia"], vars: ["nome","qtd","atrasadas","lista"],
-    ex: {qtd: "2", atrasadas: "1", lista: '<ul style="padding-left:18px"><li><b>Revisar contrato</b> · Projeto ZapSign · <span style="color:#b4432f">atrasada 2 dia(s)</span></li><li><b>Gravar aula 3</b> · Pós TCC · vence hoje</li></ul>', link: "https://cora.wainerpsicologia.com.br/integracoes/#projetos"}},
+  tarefas_dia: {nome: "Minhas tarefas do dia", tipo: "agenda", alvo: "pessoa", ic: "clock", quando: "Uma vez por dia, no horário escolhido",
+    para: "Cada pessoa com tarefa vencendo hoje ou atrasada (Minha área, chamados, projetos, calendário educacional, obras e conteúdo)",
+    params: ["hora","semana"], vars: ["nome","qtd","hoje","atrasadas","lista"],
+    ex: {qtd: "3", hoje: "1", atrasadas: "2", lista: '<div style="margin:18px 0 4px;font-weight:bold;color:#21776a">📌 Para hoje</div><ul style="padding-left:18px"><li><b>Programar no Moodle</b> · Aula 3 · 4ª Turma (Calendário educacional)</li></ul><div style="margin:18px 0 4px;font-weight:bold;color:#21776a">⏰ Atrasadas</div><ul style="padding-left:18px"><li><b>Revisar contrato</b> · <span style="color:#b4432f">venceu 19/12 (2 dias)</span> (Projeto)</li></ul>', link: "https://cora.wainerpsicologia.com.br/minha/#tarefas"}},
+  chamado_atualizado: {nome: "Chamado atualizado", tipo: "evento", alvo: "pessoa", ic: "bell", quando: "Alguns minutos depois que o chamado muda de status ou recebe resposta",
+    para: "Quem abriu o chamado (não vai quando a própria pessoa fez a mudança)",
+    params: [], vars: ["nome","id","titulo","status","emoji","quem","lista"],
+    ex: {id: "25", titulo: "Saldo das contas - Caixa Wainer", status: "Concluído", emoji: "✅", quem: "Julia Ribeiro", lista: '<ul style="padding-left:18px"><li>Status: <b>Concluído</b> (antes: Em análise)</li></ul><div style="background:#eef6ea;border-left:4px solid #21776a;border-radius:8px;padding:12px 14px"><b>Resposta</b><br>Feito!</div>', link: "https://cora.wainerpsicologia.com.br/chamados/#25"}},
   clinica_agenda_dia: {nome: "Agenda do dia da clínica", tipo: "agenda", alvo: "pessoa", ic: "clinica", quando: "Uma vez por dia, no horário escolhido",
     para: "Cada psicólogo com atendimento marcado no dia",
     params: ["hora","semana"], vars: ["nome","qtd","lista"],
@@ -42,7 +46,7 @@ const GAT = {
     ex: {email: "nome@wainerpsicologia.com.br", senha: "Wainer-Kabc2345", link: "https://cora.wainerpsicologia.com.br/"}}
 };
 const VAR_DESC = {nome: "primeiro nome de quem recebe", senha: "senha provisória do primeiro acesso", titulo: "título do aviso", texto: "texto do aviso", publico: "para quem é o aviso", autor: "quem publicou", ate: "até quando fica no ar",
-  acao: "frase pedindo a confirmação", dias: "há quantos dias foi publicado", qtd: "quantidade", atrasadas: "quantas já venceram", lista: "a lista com os itens",
+  acao: "frase pedindo a confirmação", hoje: "quantas vencem hoje", id: "número do chamado", status: "status atual do chamado", emoji: "emoji do status", quem: "quem atualizou", dias: "há quantos dias foi publicado", qtd: "quantidade", atrasadas: "quantas já venceram", lista: "a lista com os itens",
   erros: "quantos erros", pendencias: "quantas pendências", periodo: "datas da semana", email: "e-mail de acesso"};
 const S = {regras: [], hist: [], pessoas: [], grupos: [], aba: "regras", box: null, ed: null, carregando: true, erro: null};
 
@@ -184,7 +188,7 @@ function destHtml(gid, d){
     + '<div><small><b>Setores</b></small><div class="em-chips">' + setores + '</div></div><div><small><b>Grupos de acesso</b></small><div class="em-chips">' + grupos + '</div></div>';
 }
 function editor(r){
-  r = r ? JSON.parse(JSON.stringify(r)) : {id: "", nome: "", descricao: "", gatilho: "tarefas_atrasadas", ativo: false, params: {hora: "08:00"}, dest: {}, assunto: "", corpo: "Olá, {{nome}}!\n\n", botao: "Abrir o CORA Wainer"};
+  r = r ? JSON.parse(JSON.stringify(r)) : {id: "", nome: "", descricao: "", gatilho: "tarefas_dia", ativo: false, params: {hora: "08:00"}, dest: {}, assunto: "", corpo: "Olá, {{nome}}!\n\n", botao: "Abrir o CORA Wainer"};
   S.ed = r;
   const d = dlg(), g = GAT[r.gatilho] || {vars: []};
   d.innerHTML = '<button type="button" class="em-x" data-em-fechar aria-label="Fechar">×</button><div class="em-ed"><form class="em-form" id="em-form" autocomplete="off">'
