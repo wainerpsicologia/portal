@@ -576,6 +576,11 @@ financeiro: {
       ["financeiro", "Abra o Caixa Wainer", "Os saldos e lançamentos chegam sozinhos do Omie das 4 empresas, de hora em hora nos dias úteis. O ponto verde mostra a hora da última leitura."],
       ["out", "Precisa de agora?", "Clique em Atualizar agora. A leitura nova do Omie leva de 1 a 3 minutos."],
       ["check", "Confira os saldos", "No Dia a dia, saldos e movimentação são os do Omie. Se o BPO ainda não conciliou um movimento, pode diferir do app do banco."]]},
+    {t: "Acompanhar as contas a pagar (BPO)", ic: "check", passos: [
+      ["bell", "Receba o aviso", "Quando a equipe lança conta nova no Caixa, o BPO recebe aviso no sino do CORA Wainer (e no celular, se o app estiver instalado) e um e-mail com a lista."],
+      ["financeiro", "Abra Contas a pagar", "Financeiro › Caixa Wainer. O BPO vê só as contas a pagar, sem alterar nada, e baixa os anexos pelo clipe."],
+      ["check", "Marque Vi", "Na coluna **BPO**, marque **Vi** em cada conta conferida. A faixa azul mostra as contas que ainda faltam ver."],
+      ["alert", "Conta mudou?", "Se a equipe mudar data, valor, fornecedor, empresa, descrição, NF, CNPJ ou anexos depois do visto, o visto cai e a conta volta para a faixa com o selo \"Mudou depois do visto do BPO\"."]]},
     {t: "Fazer o fechamento do mês", ic: "chart", passos: [
       ["out", "Atualize a base do Omie", "Importar dados › Puxar direto do Omie (o n8n também atualiza em dias úteis)."],
       ["chart", "Abra o Fechamento", "Visão geral do ano e mês detalhado."],
@@ -587,6 +592,7 @@ financeiro: {
     ["Quando um aluno entra em trancamento?", "A regra automática considera 2 ou mais parcelas em aberto. A lista fica em Contas a Receber › Trancamentos, para o fechamento do mês."],
     ["De onde vêm os títulos?", "Do CORA (Sophia, Asaas e Pagar.me) e do Omie das 4 empresas. Títulos a receber junta tudo por origem e por mês."],
     ["Não vejo Importar dados nem Configurações.", "Essas áreas são só para administradores de cada sistema. Peça a quem administra o Caixa ou o Contas a Receber."],
+    ["Como dou acesso ao BPO?", "Em Configurações gerais › Usuários, crie o login da pessoa no grupo **BPO financeiro**. Ela vê só Contas a pagar do Caixa (sem alterar nada), recebe os avisos de conta nova e marca Vi em cada conta. A equipe vê ✓ BPO nas contas já vistas."],
     ["Como dou acesso a alguém?", "Primeiro em Configurações gerais do CORA Wainer (permissão da página). Depois, dentro do sistema, em Configurações › Equipe."]
   ].concat(window.MANUAIS_FIN_FAQ || []),
   manuais: [],
