@@ -5,6 +5,7 @@ const CL = window.CL, sb = CL.sb, esc = CL.esc, $ = CL.$;
 const F = {mes: CL.mesAtual(), sit: "abertos", q: "", tipo: "", rec: CL.mesAtual(), fat: CL.mesSoma(CL.mesAtual(), -1), rep: {mes: CL.mesAtual(), per: "q1", crit: "pagamento"}};
 if(new Date().getDate() > 15) F.rep.per = "q1"; else { F.rep.mes = CL.mesSoma(CL.mesAtual(), -1); F.rep.per = "q2"; }
 
+CL.tagOmie = x => x.omie ? ' <span class="tag-omie" title="Cobrada pela OS no Omie Wainer: o pagamento entra sozinho quando o Omie dá baixa">Omie</span>' : '';
 CL.chipConta = s => '<span class="chip-st ' + ({"Recebido": "st-re", "Atrasado": "st-fs", "Aberto": "st-ag"}[s] || "st-ag") + '">' + esc(s) + '</span>';
 const seletorMes = (k, m) => '<div class="mesbox"><button type="button" data-fmes="' + k + '" data-d="-1" aria-label="Mês anterior">‹</button><input type="month" class="sel" data-fmes-v="' + k + '" value="' + m + '"><button type="button" data-fmes="' + k + '" data-d="1" aria-label="Próximo mês">›</button></div>';
 
@@ -90,8 +91,8 @@ CL.TELAS.cobrancas = async el => {
     + CL.kpis([{n: "Contas na lista", v: CL.num(l.length)}, {n: "Saldo", v: CL.R$(soma("saldo")), tom: soma("saldo") > 0 ? "atencao" : ""}, {n: "Atrasado", v: CL.R$(atr.reduce((a, x) => a + Number(x.saldo), 0)), d: atr.length + " contas", tom: atr.length ? "mau" : ""}, F.sit === "recebidos" || F.sit === "todos" ? {n: "Recebido", v: CL.R$(soma("pago"))} : null])
     + '<div class="bar"><input type="search" id="cb-q" placeholder="Buscar paciente" value="' + esc(F.q) + '"><div class="chips">' + [["abertos", "Abertos e atrasados"], ["atrasados", "Só atrasados"], ["recebidos", "Recebidos"], ["todos", "Todos"]].map(([k, n]) => '<button type="button" class="chip" data-fsit="' + k + '" aria-pressed="' + (F.sit === k) + '">' + n + '</button>').join("") + '</div>'
     + '<select class="sel" data-ftipo>' + CL.opts([["sessao", "Por sessão"], ["mensal", "Mensal"]], F.tipo, "Por sessão e mensal") + '</select></div>';
-  h += CL.tabela([["Paciente", x => '<b>' + esc(x.paciente) + '</b>'], ["Referência", x => esc(x.referencia)], ["Vencimento", x => CL.fd(x.vencimento)], ["Valor", x => CL.R$(x.valor), 1], ["Pago", x => CL.R$(x.pago), 1], ["Saldo", x => '<b>' + CL.R$(x.saldo) + '</b>', 1], ["Situação", x => CL.chipConta(x.situacao)],
-    ["", x => '<span class="acoes-l">' + (x.situacao !== "Recebido" ? '<button type="button" class="btn small primary" data-receber="' + esc(x.chave) + '">Receber</button><button type="button" class="btn small" data-cobrar-pac="' + esc(x.paciente_id) + '" data-chave="' + esc(x.chave) + '">WhatsApp</button>' : '') + '<button type="button" class="btn small ghost" data-paciente-fin="' + esc(x.paciente_id) + '">Paciente</button></span>']],
+  h += CL.tabela([["Paciente", x => '<b>' + esc(x.paciente) + '</b>'], ["Referência", x => esc(x.referencia)], ["Vencimento", x => CL.fd(x.vencimento)], ["Valor", x => CL.R$(x.valor), 1], ["Pago", x => CL.R$(x.pago), 1], ["Saldo", x => '<b>' + CL.R$(x.saldo) + '</b>', 1], ["Situação", x => CL.chipConta(x.situacao) + CL.tagOmie(x)],
+    ["", x => '<span class="acoes-l">' + (x.situacao !== "Recebido" && !x.omie ? '<button type="button" class="btn small primary" data-receber="' + esc(x.chave) + '">Receber</button><button type="button" class="btn small" data-cobrar-pac="' + esc(x.paciente_id) + '" data-chave="' + esc(x.chave) + '">WhatsApp</button>' : '') + '<button type="button" class="btn small ghost" data-paciente-fin="' + esc(x.paciente_id) + '">Paciente</button></span>']],
     l, "Nenhuma conta nessa seleção.");
   el.innerHTML = h;
   const qi = $("cb-q"); if(F._foco){ qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); F._foco = false; }

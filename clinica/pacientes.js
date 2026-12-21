@@ -186,8 +186,8 @@ CL.fichaPaciente = async (id, aba, envio) => {
     const {data} = await sb.from("clin_contas").select("*").eq("paciente_id", p.id).order("vencimento", {ascending: false}).limit(200);
     const l = data || [], abertas = l.filter(x => x.situacao !== "Recebido"), saldo = abertas.reduce((a, x) => a + Number(x.saldo), 0);
     c.innerHTML = CL.kpis([{n: "Em aberto", v: CL.R$(saldo), tom: saldo > 0 ? "mau" : "ok"}, {n: "Contas abertas", v: abertas.length}, {n: "Cobrança", v: p.cobranca === "mensal" ? "Mensal" : "Por sessão"}])
-      + CL.tabela([["Referência", x => esc(x.referencia)], ["Vencimento", x => CL.fd(x.vencimento)], ["Valor", x => CL.R$(x.valor), 1], ["Pago", x => CL.R$(x.pago), 1], ["Saldo", x => '<b>' + CL.R$(x.saldo) + '</b>', 1], ["Situação", x => CL.chipConta(x.situacao)],
-        ["", x => x.situacao !== "Recebido" ? '<button type="button" class="btn small primary" data-receber="' + esc(x.chave) + '">Receber</button>' : '']], l, "Nenhuma conta: entram aqui as sessões realizadas e as faltas sem aviso.")
+      + CL.tabela([["Referência", x => esc(x.referencia)], ["Vencimento", x => CL.fd(x.vencimento)], ["Valor", x => CL.R$(x.valor), 1], ["Pago", x => CL.R$(x.pago), 1], ["Saldo", x => '<b>' + CL.R$(x.saldo) + '</b>', 1], ["Situação", x => CL.chipConta(x.situacao) + (CL.tagOmie ? CL.tagOmie(x) : '')],
+        ["", x => x.situacao !== "Recebido" && !x.omie ? '<button type="button" class="btn small primary" data-receber="' + esc(x.chave) + '">Receber</button>' : '']], l, "Nenhuma conta: entram aqui as sessões realizadas e as faltas sem aviso.")
       + (saldo > 0 ? '<div class="acoes"><button type="button" class="btn" data-cobrar-pac="' + esc(p.id) + '">Cobrar pelo WhatsApp (tudo em aberto)</button></div>' : '');
     CL._contas = l;
   }

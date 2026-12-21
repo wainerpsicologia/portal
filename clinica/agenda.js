@@ -80,7 +80,7 @@ function blocoCobranca(s){
   const p = s.clin_pacientes || {}, os = s.omie_os_num ? "OS " + s.omie_os_num : "Ordem de serviço";
   let h = '<section class="ses-cob"><h3>' + ic("nota") + 'Cobrança no Omie</h3>';
   if(s.cobranca_status === "ok") h += '<p class="ses-ok">' + ic("ok") + esc(os) + ' faturada · ' + esc(CL.R$(s.valor_cobrado)) + (s.omie_vencimento ? ' · vence em ' + esc(CL.fd(s.omie_vencimento)) : '') + '</p>'
-    + '<p class="hint">A cobrança sai pelo Omie.CASH: o Omie manda o Pix por e-mail' + (p.email ? ' para ' + esc(p.email) : ' para o e-mail do cadastro no Omie') + '. Pagamento e baixa ficam no Omie.</p>';
+    + '<p class="hint">A cobrança sai pelo Omie.CASH: o Omie manda o Pix por e-mail' + (p.email ? ' para ' + esc(p.email) : ' para o e-mail do cadastro no Omie') + '. Quando o Omie dá baixa, o recebimento e o repasse entram sozinhos no Financeiro da Clínica.</p>';
   else if(s.cobranca_status === "erro") h += '<p class="ses-erro">' + ic("alerta") + esc(s.cobranca_msg || "O Omie não gerou a cobrança.") + '</p><div class="ses-zap-b">'
     + '<button type="button" class="btn btn-ic" data-paciente="' + esc(s.paciente_id) + '">' + ic("pac") + 'Abrir o cadastro</button>'
     + '<button type="button" class="btn btn-ic" data-cob-denovo="' + esc(s.id) + '">' + ic("repetir") + 'Tentar de novo</button></div>';
