@@ -31,6 +31,15 @@ const COR_SUP = ["var(--dado-1)", "var(--dado-2)", "var(--dado-3)", "var(--dado-
 function avatarSup(i){ const n = i.nome || "?", ini = n.split(" ").filter(Boolean).map(p => p[0]).slice(0, 2).join("").toUpperCase();
   let h = 0; for(const c of i.login) h = (h * 31 + c.charCodeAt(0)) >>> 0; const cor = COR_SUP[h % COR_SUP.length];
   return i.foto ? '<img class="ce-foto" src="' + esc(i.foto) + '" alt="" title="Suporte: ' + esc(n) + '">' : '<span class="ce-foto ini" style="background:' + cor + '" title="Suporte: ' + esc(n) + '">' + esc(ini) + '</span>'; }
+/* plataforma do evento: Wainer Play (Hotmart ou turmas WPLAY) ou Moodle; o logo vai no lugar da foto do suporte */
+const CAL_PLAT = {wplay: {img: "img/wainerplay.png", nome: "Wainer Play (Hotmart)"}, moodle: {img: "img/moodle.png", nome: "Moodle"}};
+function plataforma(e){
+  const tur = [e.IDTurma].concat(String(e.IDTurmasVinculadas || "").split(/[,;]\s*/)).join(" ");
+  if(/hotmart/i.test(e.Modalidade || "") || e.IDCurso === "WPLAY" || /\bWPLAY/i.test(tur)) return CAL_PLAT.wplay;
+  if(/moodle/i.test(e.Modalidade || "")) return CAL_PLAT.moodle;
+  return null;
+}
+const logoPlat = (pl, cls) => '<img class="ce-foto plat' + (cls ? ' ' + cls : '') + '" src="' + pl.img + '" alt="' + esc(pl.nome) + '" title="' + esc(pl.nome) + '">';
 const profs = e => limpa(e.Professor).split(/\s*(?:,|;|\be\b|\/)\s*/i).map(limpa).filter(x => x.length > 2);
 const okVal = v => /^(ok|sim|feito|feita|conclu|true|verdadeiro|enviad|realizad|pront)/i.test(String(v || "").trim());
 const naoSeAplica = v => { const t = String(v || "").trim(); return !t || t === "-" || /^n\/?a$|não se aplica/i.test(t); };
@@ -62,13 +71,13 @@ function marcarConflitos(evs){
 function cardEvento(e, conf, corD){
   const [c, s] = calTipo(e), ck = checklist(e), feitos = ck.filter(x => x[1]).length, cf = conf.get(e.IDEvento);
   const d = dataBR(e.DataEvento), quando = diaInteiro(e) ? "Dia inteiro" : [hm(e.HoraInicio), hm(e.HoraFim)].filter(Boolean).join(" – ");
-  const sups = suportes(e).map(infoSuporte), sup = sups.map(x => x.nome).join(", ") || limpa(e.LoginResponsavel), plantao = [hm(e.PlantaoInicio), hm(e.PlantaoFim)].filter(Boolean).join(" às ");
+  const plat = plataforma(e), sups = suportes(e).map(infoSuporte), sup = sups.map(x => x.nome).join(", ") || limpa(e.LoginResponsavel), plantao = [hm(e.PlantaoInicio), hm(e.PlantaoFim)].filter(Boolean).join(" às ");
   const pr = profs(e), zoom = /^https?:/.test(e.LinkZoom || "") ? e.LinkZoom : "";
   const turma = e.IDTurma ? cursoTurma(e.IDTurma, e.IDCurso) : (e.IDTurmasVinculadas ? String(e.IDTurmasVinculadas).split(/[,;]\s*/).map(t => cursoTurma(t)).join(", ") : "");
   return '<article class="ce" style="--c:' + c + ';--s:' + s + ';--d:' + corD + '" data-ev="' + esc(e.IDEvento) + '" tabindex="0">'
-    + '<div class="ce-top"><span class="ce-sups' + (sups.length ? '' : ' vazio') + '">' + (sups.length ? sups.map(avatarSup).join("") : '<span class="ce-foto nenhum" title="Sem suporte definido">?</span>') + '</span>'
+    + '<div class="ce-top"><span class="ce-sups' + (sups.length || plat ? '' : ' vazio') + '">' + (plat ? logoPlat(plat) : '') + (sups.length ? sups.map(avatarSup).join("") : plat ? '' : '<span class="ce-foto nenhum" title="Sem suporte definido">?</span>') + '</span>'
     + '<div><div class="ce-l1"><span class="ce-tipo">' + esc(limpa(e.TipoEvento) || "Evento") + '</span><span>' + esc(d ? DIAS_SEM[d.getDay()] : "") + '</span><b>' + esc(quando || "Horário a definir") + '</b></div>'
-    + '<div class="ce-l2">👤 Suporte: ' + esc(sup || "—") + (plantao ? ' · Plantão: ' + esc(plantao) : '') + (e.Modalidade ? ' · ' + esc(limpa(e.Modalidade)) : '') + '</div></div></div>'
+    + '<div class="ce-l2">' + (plat && !sups.length ? esc(plat.nome) : '👤 Suporte: ' + esc(sup || "—")) + (plantao ? ' · Plantão: ' + esc(plantao) : '') + (e.Modalidade && !plat ? ' · ' + esc(limpa(e.Modalidade)) : '') + '</div></div></div>'
     + '<h3>' + esc(limpa(e.TituloEvento) || limpa(e.TipoEvento) || "Evento") + '</h3>'
     + (cf ? '<div class="ce-conf" title="' + esc(cf.map(x => limpa(x.com.TituloEvento) + " (" + x.motivo + ")").join("\n")) + '">⚠️ Conflito de agenda · ' + esc(cf[0].motivo) + (cf.length > 1 ? ' e mais ' + (cf.length - 1) : '') + '</div>' : '')
     + '<p class="ce-sub">' + esc([cursoNome(e.IDCurso), turma].filter(Boolean).join(" · ")) + (pr.length ? ' · 🎓 ' + esc(pr.join(", ")) : '') + '</p>'
@@ -142,7 +151,7 @@ async function fichaEvento(e){
   if(!CONF_CACHE) CONF_CACHE = marcarConflitos(D["aba:CALENDARIO_GERAL"] || []);
   const [c, s] = calTipo(e), d = dataBR(e.DataEvento), cf = CONF_CACHE.get(e.IDEvento);
   const quando = diaInteiro(e) ? "Dia inteiro" : [hm(e.HoraInicio), hm(e.HoraFim)].filter(Boolean).join(" – ") || "Horário a definir";
-  const sups = suportes(e).map(infoSuporte), plantao = [hm(e.PlantaoInicio), hm(e.PlantaoFim)].filter(Boolean).join(" às ");
+  const plat = plataforma(e), sups = suportes(e).map(infoSuporte), plantao = [hm(e.PlantaoInicio), hm(e.PlantaoFim)].filter(Boolean).join(" às ");
   const pr = profs(e), zoom = /^https?:/.test(e.LinkZoom || "") ? e.LinkZoom : "";
   // ID da reunião tirado do link do Zoom (…/j/84401418611), para digitar no app quando o Zoom pedir (chamado #1)
   const zid = (n => n ? (n.length === 11 ? n.replace(/(\d{3})(\d{4})(\d{4})/, "$1 $2 $3") : n.replace(/(\d{3})(\d{3})(\d+)/, "$1 $2 $3")) : "")((zoom.match(/\/j\/(\d{9,11})(?!\d)/) || [])[1]);
@@ -173,7 +182,7 @@ async function fichaEvento(e){
   const svgX = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   const svgSeta = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (d < 0 ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6') + '"/></svg>';
   const ib = (attrs, svg, rot, off) => '<button type="button" class="evf-ib" ' + attrs + ' title="' + esc(rot) + '" aria-label="' + esc(rot) + '"' + (off ? ' disabled' : '') + '>' + svg + '</button>';
-  const linha = (ic, rot, corpo) => '<div class="evf-li"><span class="evf-lic">' + P.icon(ic) + '</span><div><small>' + esc(rot) + '</small>' + corpo + '</div></div>';
+  const linha = (ic, rot, corpo, img) => '<div class="evf-li"><span class="evf-lic' + (img ? ' img' : '') + '">' + (img || P.icon(ic)) + '</span><div><small>' + esc(rot) + '</small>' + corpo + '</div></div>';
   const dataLonga = d ? d.toLocaleDateString("pt-BR", {weekday: "long", day: "numeric", month: "long", year: "numeric"}) : "Data a definir";
   const edita = typeof CALED !== "undefined" && CALED.edita;
   const tfFeitas = tf.filter(t => okVal(t.Status)).length;
@@ -192,10 +201,10 @@ async function fichaEvento(e){
   const info = '<div class="evf-info">'
     + linha("cal", "Quando", '<b>' + esc(dataLonga) + '</b><span>' + esc(quando) + (plantao ? ' · plantão ' + esc(plantao) : '') + '</span>')
     + (pr.length ? linha("user", pr.length > 1 ? "Professores" : "Professor", '<b>' + esc(pr.join(", ")) + '</b>') : '')
-    + linha("users", "Suporte", sups.length ? '<span class="evf-pess">' + sups.map(pessoa).join("") + '</span>' : '<span class="hint">não definido</span>')
-    + (zoom || limpa(e.Modalidade) ? linha("link", "Onde", '<b>' + esc(limpa(e.Modalidade) || "Online") + '</b>'
+    + linha("users", "Suporte", sups.length ? '<span class="evf-pess">' + sups.map(pessoa).join("") + '</span>' : plat ? '<span class="evf-pess"><span class="evf-pes">' + logoPlat(plat) + '<span>' + esc(plat.nome) + '</span></span></span>' : '<span class="hint">não definido</span>')
+    + (zoom || limpa(e.Modalidade) || plat ? linha("link", "Onde", '<b>' + esc(plat ? plat.nome : limpa(e.Modalidade) || "Online") + '</b>'
         + (zoom ? '<div class="evf-acoes"><a class="btn primary sm" href="' + esc(zoom) + '" target="_blank" rel="noopener" data-nao-abre="1">Entrar ↗</a><button type="button" class="btn sm" data-copiar="' + esc(zoom) + '" data-nao-abre="1">Copiar link</button>'
-          + (zid ? '<button type="button" class="btn sm" data-copiar="' + esc(zid.replace(/ /g, "")) + '" data-nao-abre="1" title="Copiar o ID da reunião">ID ' + esc(zid) + '</button>' : '') + '</div>' : '')) : '')
+          + (zid ? '<button type="button" class="btn sm" data-copiar="' + esc(zid.replace(/ /g, "")) + '" data-nao-abre="1" title="Copiar o ID da reunião">ID ' + esc(zid) + '</button>' : '') + '</div>' : ''), plat ? '<img src="' + plat.img + '" alt="">' : '') : '')
     + '</div>';
 
   const alertas = (cf ? '<div class="evf-alerta">⚠️ <div><b>Conflito de agenda</b>' + cf.map(x => '<button type="button" data-ev="' + esc(x.com.IDEvento) + '">' + esc(limpa(x.com.TituloEvento) || "Evento") + ' · ' + esc(diaInteiro(x.com) ? "dia inteiro" : hm(x.com.HoraInicio)) + ' <small>(' + esc(x.motivo) + ')</small></button>').join("") + '</div></div>' : '')
