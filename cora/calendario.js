@@ -143,6 +143,8 @@ async function fichaEvento(e){
   const quando = diaInteiro(e) ? "Dia inteiro" : [hm(e.HoraInicio), hm(e.HoraFim)].filter(Boolean).join(" – ") || "Horário a definir";
   const sups = suportes(e).map(infoSuporte), plantao = [hm(e.PlantaoInicio), hm(e.PlantaoFim)].filter(Boolean).join(" às ");
   const pr = profs(e), zoom = /^https?:/.test(e.LinkZoom || "") ? e.LinkZoom : "";
+  // ID da reunião tirado do link do Zoom (…/j/84401418611), para digitar no app quando o Zoom pedir (chamado #1)
+  const zid = (n => n ? (n.length === 11 ? n.replace(/(\d{3})(\d{4})(\d{4})/, "$1 $2 $3") : n.replace(/(\d{3})(\d{3})(\d+)/, "$1 $2 $3")) : "")((zoom.match(/\/j\/(\d{9,11})(?!\d)/) || [])[1]);
   const turmas = [...new Set([e.IDTurma].concat(String(e.IDTurmasVinculadas || "").split(/[,;]\s*/)).map(limpa).filter(Boolean))];
   const rel = d ? corDia(d) : ["var(--texto-suave)", ""];
   const chip = (txt, cls) => '<span class="evf-st ' + cls + '">' + esc(txt) + '</span>';
@@ -176,7 +178,7 @@ async function fichaEvento(e){
     + '<p>👤 Suporte: ' + (sups.length ? sups.map(pessoa).join("") : '<span class="hint">não definido</span>') + (plantao ? '<i>|</i><span class="evf-pl">Plantão: <b>' + esc(plantao) + '</b></span>' : '') + '</p></div>'
     + (cf ? '<div class="evf-alerta">⚠️ <div><b>Conflito de agenda</b>' + cf.map(x => '<button type="button" data-ev="' + esc(x.com.IDEvento) + '">' + esc(limpa(x.com.TituloEvento) || "Evento") + ' · ' + esc(diaInteiro(x.com) ? "dia inteiro" : hm(x.com.HoraInicio)) + ' <small>(' + esc(x.motivo) + ')</small></button>').join("") + '</div></div>' : '')
     + (/^sim|true/i.test(e.RevisarMapeamento || "") ? '<div class="evf-alerta suave">🔎 <div><b>Evento marcado para revisão no CORA</b>' + (e.MotivoRevisao ? esc(limpa(e.MotivoRevisao)) : '') + '</div></div>' : '')
-    + (zoom ? '<div class="evf-acoes"><a class="btn primary" href="' + esc(zoom) + '" target="_blank" rel="noopener" data-nao-abre="1">Entrar no Zoom ↗</a><button type="button" class="btn" data-copiar="' + esc(zoom) + '" data-nao-abre="1">Copiar link</button></div>' : '')
+    + (zoom ? '<div class="evf-acoes"><a class="btn primary" href="' + esc(zoom) + '" target="_blank" rel="noopener" data-nao-abre="1">Entrar no Zoom ↗</a><button type="button" class="btn" data-copiar="' + esc(zoom) + '" data-nao-abre="1">Copiar link</button>' + (zid ? '<span class="hint">ID da reunião: <b>' + esc(zid) + '</b></span><button type="button" class="btn sm" data-copiar="' + esc(zid.replace(/ /g, "")) + '" data-nao-abre="1">Copiar ID</button>' : '') + '</div>' : '')
     + '<dl class="evf-grid">' + cel(pr.length > 1 ? "Professores" : "Professor", pr.join(", ")) + cel("Data", d ? d.toLocaleDateString("pt-BR", {day: "numeric", month: "long", year: "numeric"}) : "")
     + cel("Modalidade", limpa(e.Modalidade)) + cel("Responsável", limpa(e.LoginResponsavel)) + '</dl>'
     + '<section class="evf-sec"><h3>Preparo do evento <span>' + (ativos.length ? feitos + ' de ' + ativos.length + ' prontos' : 'nada a preparar') + '</span></h3>'
@@ -191,7 +193,7 @@ async function fichaEvento(e){
   $("dlg").scrollTop = 0; const dd = $("dlg").querySelector(".dlg"); if(dd) dd.scrollTop = 0;
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-copiar]"); if(!b) return;
-  navigator.clipboard.writeText(b.dataset.copiar).then(() => { const t = b.textContent; b.textContent = "Link copiado ✓"; setTimeout(() => b.textContent = t, 1600); }).catch(() => {}); });
+  navigator.clipboard.writeText(b.dataset.copiar).then(() => { const t = b.textContent; b.textContent = "Copiado ✓"; setTimeout(() => b.textContent = t, 1600); }).catch(() => {}); });
 document.addEventListener("keydown", e => { if(!$("dlg") || !$("dlg").open || !$("dlg").querySelector(".evf")) return; if(/input|select|textarea/i.test(e.target.tagName)) return;
   if(e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
   const bs = [...$("dlg").querySelectorAll(".evf-pe button.btn.sm")]; const alvo = e.key === "ArrowLeft" ? bs[0] : bs[1]; if(alvo && !alvo.disabled) alvo.click(); });
