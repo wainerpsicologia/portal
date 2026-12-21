@@ -554,7 +554,7 @@ function setoresAccHtml(o){
 function navSetorHtml(o){
   const base = o.base || "", perms = (o.eu && o.eu.ativo && o.eu.permissoes) || [];
   if(o.pagina && o.sub && o.sub.length && paginaPorId(o.pagina)) o = Object.assign({}, o, {sub: o.sub.filter(x => temAba(perms, o.pagina, chaveAba(x.href)))});
-  const subHtml = it => { if(!(o.sub && o.sub.length)) return ''; let g = null; return '<div class="sub">' + o.sub.map(x => { let t = ''; if(x.grupo && x.grupo !== g){ g = x.grupo; t = '<div class="sub-t">' + esc(g) + '</div>'; } return t + '<a href="' + esc(x.href) + '"' + (x.atual ? ' aria-current="page"' : '') + '>' + (x.svg || (x.ic ? icon(x.ic) : '')) + esc(x.nome) + '</a>'; }).join("") + '</div>'; };
+  const subHtml = it => { if(o.subPainel) return '<div class="sub psb-sub" data-sub-painel></div>'; /* Financeiro: o menu do painel (Caixa, Contas a receber) entra aqui */ if(!(o.sub && o.sub.length)) return ''; let g = null; return '<div class="sub">' + o.sub.map(x => { let t = ''; if(x.grupo && x.grupo !== g){ g = x.grupo; t = '<div class="sub-t">' + esc(g) + '</div>'; } return t + '<a href="' + esc(x.href) + '"' + (x.atual ? ' aria-current="page"' : '') + '>' + (x.svg || (x.ic ? icon(x.ic) : '')) + esc(x.nome) + '</a>'; }).join("") + '</div>'; };
   // Início, Minha área, Meus arquivos e Chamados ficam sempre no topo do menu, em qualquer tela
   const ativo = !!(o.eu && o.eu.ativo);
   let minhaSub = '';

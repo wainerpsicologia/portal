@@ -281,22 +281,16 @@ function montarMenu(){
     const topo = document.createElement('div'); topo.className = 'psb-topo';
     topo.innerHTML = '<a class="marca" href="../../"><svg viewBox="10 70 940 415" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="30" stroke-linejoin="miter" stroke-miterlimit="10"><path d="M400 100H40L315 455L570 100H920L645 455Z"/><path d="M230 100L480 455L735 100"/></svg><span><span class="gw">Grupo Wainer</span><b>CORA</b></span></a>'
       + '<a class="me" href="../../" title="Ir para o meu início">' + P.avatar(eu || {}, 42) + '<span class="t"><b>' + P.esc((eu && (eu.nome || eu.email)) || 'Meu início') + '</b><small>' + P.esc([eu && eu.cargo, P.nomeSetor(eu && eu.setor)].filter(Boolean).join(' · ') || (eu && eu.email) || '') + '</small></span></a>'
-      + '<a class="voltar" href="../../">' + P.icon('home') + 'Início</a>'
-      + '<div class="setor-t">' + P.icon('financeiro') + 'Financeiro</div>';
-    const lista = document.createElement('div'); lista.className = 'psb-pags';
-    pags.forEach(p => {
-      const a = document.createElement('a'); a.href = '../../' + p.href; a.innerHTML = P.icon(p.icon || 'chart') + P.esc(p.nome);
-      lista.appendChild(a);
-      if(p.id === PAG){ a.setAttribute('aria-current', 'page'); const sub = document.createElement('div'); sub.className = 'psb-sub'; lista.appendChild(sub); sub.appendChild(nav); }
-    });
-    if(!lista.querySelector('.psb-sub')){ const sub = document.createElement('div'); sub.className = 'psb-sub'; lista.appendChild(sub); sub.appendChild(nav); }
+      + (eu ? P.trocaPerfilHtml(eu) : '');
+    // mesmo menu de todas as telas (21/12): Início, Minha área, Meus arquivos, Chamados e os setores em sanfona;
+    // o menu do painel (Dia a dia e fechamento, Importar e configurar...) vira o submenu da página aberta
+    const lista = document.createElement('nav'); lista.className = 'nav psb-nav'; lista.setAttribute('aria-label', 'Menu do CORA Wainer');
+    lista.innerHTML = P.navSetorHtml({base: '../../', eu: eu || {}, setor: 'financeiro', pagina: PAG, subPainel: true});
+    const sub = lista.querySelector('[data-sub-painel]');
+    if(sub) sub.appendChild(nav); else { const s2 = document.createElement('div'); s2.className = 'sub psb-sub'; s2.appendChild(nav); (lista.querySelector('details.pt-acc.atual .acc-c') || lista).appendChild(s2); }
     const pe = document.createElement('div'); pe.className = 'psb-pe';
     pe.innerHTML = P.instalarBotao() + (P.tem(perms, 'config') ? '<a href="../../config/">' + P.icon('config') + 'Configurações gerais</a>' : '') + '<button type="button" id="psb-sair">' + P.icon('out') + 'Sair</button>';
-    // os outros setores em sanfona, para trocar de setor sem passar pelo início
-    const outros = document.createElement('nav'); outros.className = 'nav psb-outros';
-    const ac = P.setoresAccHtml({base: '../../', perms, sem: 'financeiro'});
-    if(ac) outros.innerHTML = '<div class="nav-t">Outros setores</div>' + ac;
-    rail.prepend(topo); topo.after(lista); if(ac) lista.after(outros); rail.appendChild(pe);
+    rail.prepend(topo); topo.after(lista); rail.appendChild(pe);
     document.getElementById('psb-sair').onclick = async () => { await sb.auth.signOut(); location.href = '../../'; };
     document.documentElement.classList.remove('railopen');
     const pb = document.querySelector('.band .portalbtn'); if(pb){ pb.href = '../../'; pb.removeAttribute('target'); }
