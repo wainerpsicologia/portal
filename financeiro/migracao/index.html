@@ -92,22 +92,38 @@ const TIPOS = [
   ['divergencia', 'Contrato em divergência', 'Impacto financeiro', 'Contratos que migram com status "Divergência encontrada". O texto mostra o motivo. <b>O que fazer:</b> conferir e corrigir títulos ou status.', 'Financeiro', true],
   ['saida_com_parcelas', 'Saiu do curso e tem parcelas a vencer', 'Impacto financeiro', 'Matrícula cancelada, trancada ou transferida com parcelas futuras em aberto. Migrariam como cobrança. <b>O que fazer:</b> confirmar acordo/multa ou baixar as parcelas.', 'Financeiro', true],
   ['turma_sem_omie', 'Turma sem serviço do Omie', 'Impacto financeiro', 'Contratos com parcelas a vencer cuja turma não tem serviço do Omie na aba INTEGRAÇÕES. <b>O que fazer:</b> preencher CodServicoOMIE/IDServicoOMIE da turma.', 'Sistemas', true],
+  ['titulo_sem_aluno', 'Título sem aluno (pagador sem cadastro)', 'Impede a migração', 'Títulos desde 2025 (Sophia, Asaas, Pagar.me, Hotmart) que não estão ligados a nenhum aluno: o Omie não tem cliente para lançar. O detalhe traz o nome/CPF do pagador quando o gateway informou. <b>O que fazer:</b> achar o aluno (ou criar o cadastro) e ligar o título; se for teste ou venda que não existe, marcar "Não migra". <b>Some sozinho</b> quando o título ganha aluno.', 'Financeiro', true],
+  ['cob_ja_paga', 'Cobrança de parcela já paga', 'Cobrança indevida nos gateways', 'A parcela já foi paga (ou baixada) e ainda tem cobrança em aberto em algum gateway: no Sophia (boleto Santander) ou no Asaas. O detalhe diz onde está cobrando e onde foi pago. <b>O que fazer:</b> baixar/cancelar no gateway que ainda cobra. <b>Some sozinho</b> quando o CORA receber do gateway que a cobrança foi baixada (Asaas pelo webhook; Sophia na próxima conferência).', 'Financeiro', true],
+  ['cob_sophia_aberto', 'Pago no gateway e em aberto no Sophia', 'Cobrança indevida nos gateways', 'O pagamento entrou (Asaas, Pagar.me, extrato) e o CORA já está como recebido, mas no Sophia o título segue em aberto: o boleto do Santander pode ser emitido de novo. <b>O que fazer:</b> baixar o título no Sophia e marcar como Resolvido aqui.', 'Financeiro', true],
+  ['cob_dobro', 'Cobrança em dobro', 'Cobrança indevida nos gateways', 'A mesma parcela está em aberto em duas cobranças (Sophia e Asaas, ou duas no Asaas). <b>O que fazer:</b> manter uma e baixar a outra no gateway. <b>Some sozinho</b> quando a cobrança listada deixa de estar em aberto.', 'Financeiro', true],
+  ['cob_encerrado', 'Cobrança de contrato quitado ou cancelado', 'Cobrança indevida nos gateways', 'Cobrança em aberto (quase sempre no Asaas) de um contrato que já está quitado ou cancelado. <b>O que fazer:</b> cancelar no gateway ou, se o contrato não acabou, corrigir o status dele. <b>Some sozinho</b> quando a cobrança deixa de estar em aberto.', 'Financeiro', true],
+  ['cob_saida', 'Saiu ou trancou e segue cobrado', 'Cobrança indevida nos gateways', 'Títulos em aberto que vencem depois do cancelamento, da transferência ou do trancamento da matrícula (multas e taxas de rescisão ficam de fora). Calculado ao vivo. <b>O que fazer:</b> baixar no gateway, salvo acordo/multa; no trancamento, suspender se a regra parar a cobrança.', 'Financeiro', true],
+  ['cob_pago_2x', 'Pago duas vezes ou a mais', 'Cobrança indevida nos gateways', 'A mesma parcela entrou por dois meios (Pagar.me e boleto/Asaas) ou foi paga depois de o contrato já estar quitado. <b>O que fazer:</b> conferir no extrato; se entrou duas vezes, devolver ou abater na próxima parcela, e marcar aqui.', 'Financeiro', true],
+  ['mat_status_sophia', 'Matrícula com status diferente do Sophia', 'Espelho do Sophia', 'Cursos regulares em que a situação da matrícula no Sophia (exportação de 21/12) é diferente da do CORA. Eventos e turmas encerradas que o Sophia nunca fechou ficam de fora. <b>O que fazer:</b> conferir com o Educacional; corrigir no CORA (planilha) ou no Sophia. <b>Some sozinho</b> quando o CORA fica igual ao Sophia.', 'Educacional', false],
+  ['mat_falta_cora', 'Matrícula do Sophia que não está no CORA', 'Espelho do Sophia', 'Matrículas ativas/trancadas de cursos regulares no Sophia sem matrícula do mesmo curso no CORA: venda que não gerou matrícula (ganho com erro, valor zero, fora do Pipedrive), aluno com cadastro em outro nome ou curso registrado diferente. <b>O que fazer:</b> conferir a venda e criar/corrigir a matrícula no CORA. <b>Some sozinho</b> quando o aluno passa a ter a matrícula do curso.', 'Educacional', false],
+  ['recebido_sem_comprovante', 'Recebido no CORA sem comprovante', 'Espelho do Sophia', 'Títulos que o CORA dá como recebidos sem nenhum gateway que comprove, e que o Sophia mostra vencidos. <b>O que fazer:</b> conferir no extrato; se não entrou, voltar o título para em aberto.', 'Financeiro', true],
 ];
 const T = Object.fromEntries(TIPOS.map(t => [t[0], t]));
-const F = {tipo: (location.hash.slice(1) in T) ? location.hash.slice(1) : 'contrato_sem_curso', busca: '', situacao: 'Em análise', pag: 0};
+const F = {tipo: (location.hash.slice(1) in T) ? location.hash.slice(1) : 'contrato_sem_curso', busca: '', situacao: 'Em análise', pag: 0, curso: ''};
 let R = null;
 
 main.innerHTML = `
 <nav class="crumbs"><a href="../../">Início</a><span>›</span><a href="../../#financeiro">Financeiro</a><span>›</span><span>Pendências da migração</span></nav>
 <h1>Pendências da migração para o Omie</h1>
-<p class="nota">Tudo o que impede ou distorce a carga do CORA no Omie, calculado ao vivo sobre a base. Quando um caso é corrigido no CORA, ele sai daqui sozinho; o que se resolve fora (no Omie, com o aluno) pode ser marcado como resolvido. Comece pelo grupo "Impede a migração".</p>
+<p class="nota">Tudo o que impede ou distorce a carga do CORA no Omie: o que está errado no CORA e o que os gateways (Sophia, Asaas, Pagar.me, Hotmart) mostram diferente. Quando um caso é corrigido no CORA ou o gateway devolve a baixa, ele sai daqui sozinho; o que se resolve fora (no Sophia, no Omie, com o aluno) é marcado como resolvido. Escolha um produto para ver só os casos dele.</p>
+<div class="filtros"><label for="prod" style="font-weight:700;font-size:13px">Produto</label><select id="prod"><option value="">Todos os produtos</option></select><span class="sync" id="foto"></span></div>
 <div id="cards"></div>
 <section class="det" id="det"></section>`;
 
 async function resumo(){
-  const {data, error} = await sb.rpc('mig_pendencias_resumo');
+  const {data, error} = await sb.rpc('mig_pendencias_resumo', {p_curso: F.curso});
   if(error){ $('cards').innerHTML = '<p class="vazio">Não consegui ler as pendências: ' + esc(error.message) + '</p>'; return; }
   R = data;
+  const ps = $('prod'), atual = F.curso;
+  ps.innerHTML = '<option value="">Todos os produtos</option>' + (R.cursos || []).map(c => `<option value="${esc(c.curso)}">${esc(c.nome)} (${num(c.abertos)})</option>`).join('');
+  if(atual && !(R.cursos || []).some(c => c.curso === atual)) ps.insertAdjacentHTML('beforeend', `<option value="${esc(atual)}">${esc(atual)} (0)</option>`);
+  ps.value = atual;
+  $('foto').textContent = R.foto ? 'Conferência com os gateways e o Sophia: ' + new Date(R.foto).toLocaleDateString('pt-BR') : '';
   const grupos = [...new Set(TIPOS.map(t => t[2]))];
   $('cards').innerHTML = grupos.map(g => '<div class="grupo">' + esc(g) + '</div><div class="cards">' + TIPOS.filter(t => t[2] === g).map(t => {
     const x = (R.tipos || {})[t[0]] || {n: 0, v: 0, abertos: 0};
@@ -133,10 +149,11 @@ function detalheCasca(){
 }
 function detalhe(){ detalheCasca(); lista(); }
 
+$('prod') && ($('prod').onchange = () => { F.curso = $('prod').value; F.pag = 0; resumo(); lista(); });
 async function lista(){
   const t = T[F.tipo], podeEd = R && R.pode_editar;
   $('tb').innerHTML = '<tr><td colspan="4">Carregando…</td></tr>';
-  const {data, error} = await sb.rpc('mig_pendencias_lista', {p_tipo: F.tipo, p_busca: F.busca, p_situacao: F.situacao, p_limite: POR, p_offset: F.pag * POR});
+  const {data, error} = await sb.rpc('mig_pendencias_lista', {p_tipo: F.tipo, p_busca: F.busca, p_situacao: F.situacao, p_limite: POR, p_offset: F.pag * POR, p_curso: F.curso});
   if(error){ $('tb').innerHTML = '<tr><td colspan="4">Não consegui ler: ' + esc(error.message) + '</td></tr>'; return; }
   $('tot').innerHTML = '<b>' + num(data.n) + '</b> casos' + (t[5] && Number(data.v) ? ' · ' + brl(data.v) : '') + (F.busca ? ' com essa busca' : '');
   const sitc = s => s === 'Resolvido' ? 're' : s === 'Não migra' ? 'nm' : 'ea';
@@ -145,10 +162,11 @@ async function lista(){
     const ac = [];
     if(l.id_contrato && F.tipo !== 'titulo_sem_contrato') ac.push(`<button class="btn sm" type="button" data-fc-abrir="${esc(l.id_contrato)}">Ver contrato</button>`);
     if(F.tipo === 'titulo_sem_contrato') ac.push(`<button class="btn sm ${podeEd ? 'pri' : ''}" type="button" data-fc-titulo="${esc(l.chave)}">${podeEd ? 'Ligar ao contrato' : 'Ver título'}</button>`);
+    else if(l.titulo) ac.push(`<button class="btn sm" type="button" data-fc-titulo="${esc(l.titulo)}">Ver título</button>`);
     if(F.tipo === 'contrato_sem_curso' && podeEd) ac.push(`<button class="btn sm pri" type="button" data-curso="${esc(l.chave)}">Definir curso</button>`);
     if(podeEd) ac.push(`<button class="btn sm" type="button" data-mk="${esc(l.chave)}">Marcar</button>`);
     return `<tr><td>${aluno}<small>${esc([l.cpf, l.curso, l.turma].filter(Boolean).join(' · '))}</small></td>
-      <td>${esc(l.detalhe || '')}<small>${esc(l.chave)}${l.sugestao ? ' · sugestão: ' + esc(l.sugestao) : ''}</small><div class="acoes">${ac.join('')}</div></td>
+      <td>${esc(l.detalhe || '')}<small>${esc(l.chave)}${l.sugestao ? ' · ' + (F.tipo.startsWith('cob_') || F.tipo.startsWith('mat_') || F.tipo === 'recebido_sem_comprovante' ? 'o que fazer: ' : 'sugestão: ') + esc(l.sugestao) : ''}</small><div class="acoes">${ac.join('')}</div></td>
       <td class="n hm">${l.valor != null ? brl(l.valor) : '—'}</td>
       <td><span class="sit ${sitc(l.situacao)}">${esc(l.situacao)}</span>${l.nota ? '<small>' + esc(l.nota) + '</small>' : ''}${l.autor ? '<small>' + esc(l.autor.split('@')[0]) + '</small>' : ''}</td></tr>`;
   }).join('') || '<tr><td colspan="4" class="vazio">' + (F.situacao === 'Em análise' && !F.busca ? 'Nada pendente aqui. 🎉' : 'Nenhum caso com esses filtros.') + '</td></tr>';
@@ -202,13 +220,13 @@ async function definirCurso(chave, l){
 async function baixar(){
   const b = $('csv'); b.disabled = true; b.textContent = 'Preparando…';
   const todas = []; let off = 0, n = 1;
-  while(off < n){ const {data, error} = await sb.rpc('mig_pendencias_lista', {p_tipo: F.tipo, p_busca: F.busca, p_situacao: F.situacao, p_limite: 200, p_offset: off});
+  while(off < n){ const {data, error} = await sb.rpc('mig_pendencias_lista', {p_tipo: F.tipo, p_busca: F.busca, p_situacao: F.situacao, p_limite: 200, p_offset: off, p_curso: F.curso});
     if(error){ alert(error.message); break; } n = data.n; todas.push(...(data.linhas || [])); off += 200; }
   const col = ['chave','id_aluno','nome','cpf','email','id_contrato','curso','turma','valor','detalhe','sugestao','situacao','nota'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const csv = '\ufeff' + col.join(';') + '\n' + todas.map(l => col.map(c => q(c === 'valor' && l[c] != null ? String(l[c]).replace('.', ',') : l[c])).join(';')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
-  a.download = 'pendencias_migracao_' + F.tipo + '.csv'; a.click(); URL.revokeObjectURL(a.href);
+  a.download = 'pendencias_migracao_' + F.tipo + (F.curso ? '_' + F.curso.replace(/\W+/g, '') : '') + '.csv'; a.click(); URL.revokeObjectURL(a.href);
   b.disabled = false; b.textContent = 'Baixar lista (CSV)';
 }
 
