@@ -8,11 +8,13 @@ comercial: {
   cor: "var(--dado-1)",
   intro: "Tudo o que o Comercial usa para acompanhar as vendas do mês e a distribuição dos leads entre as consultoras, e as regras automáticas do Pipedrive, do lead até a matrícula no CORA.",
   comecar: [
+    ["compass", "Aprenda o processo", "Abra Manual e mapa da venda: o caminho da venda no Pipedrive, produto por produto, do lead até o CORA."],
     ["chart", "Veja o mês", "Abra Vendas do mês para ver quanto já foi vendido, a meta e quem vendeu o quê."],
     ["check", "Confira as vendas", "Na aba Conferir vendas, marque cada venda conferida. Só as conferidas contam na meta das consultoras."],
     ["target", "Acompanhe os leads", "Em Bot › Leads, veja o painel do dia e quem recebeu cada lead."]
   ],
   paginas: {
+    "comercial.processo": ["Mapa clicável do Funil Novo: o que você faz e o que a automação faz em cada coluna", "Como fica cada produto (Pós, Formação em TE, Formação em TCC, EAD, Extensão, Wainer Play, workshops)", "O que preencher antes do link, formas de pagamento e cortesia", "O projeto do Pipedrive depois do ganho e a entrada no CORA", "O que fazer quando algo dá errado"],
     "comercial.vendas": ["Resumo do mês com o total da equipe, por produto e do site", "Vendas da semana, com comparação com a semana anterior", "Evolução semana a semana", "Origem das vendas por canal, forma de pagamento e origem", "Lista de todas as vendas para conferir"],
     "comercial.leads": ["Fila das consultoras e de quem é a vez", "Quem atende cada produto (Pós, Wainer Play, Extensão, FTCC)", "Prazo de posse do lead, folgas e regras", "Registro de todas as entradas de leads"]
   },
@@ -212,7 +214,7 @@ marketing: {
   ],
   paginas: {
     "marketing.painel": ["Leads do mês por produto e canal", "Vendas que vieram do marketing", "Comparação com o mês anterior"],
-    "marketing.calendario": ["Calendário com visualização por mês, semana ou dia (no celular abre na semana)", "Entrega do material sempre 2 dias antes, também em Minhas tarefas do responsável", "Produção em kanban (planejado → publicado) e lista por prazo", "Revisão: comentar, pedir ajuste e aprovar, com aviso ao responsável", "Produto por categoria (Pós-Graduação, Formações, Cursos online, Eventos, Institucional), com \"＋ Criar novo produto\" no próprio formulário", "Objetivo, resultado (leads, cliques) e o status Não aconteceu", "Marcar como programado: depois da data e hora, o responsável recebe um aviso \"Deu certo?\" e confirma com um toque (✓ Deu certo ou ✗ Não aconteceu)", "Produção (kanban) filtrada pelos prazos de hoje, da semana ou do mês"],
+    "marketing.calendario": ["Calendário com visualização por mês, semana ou dia (no celular abre na semana)", "Entrega do material sempre 2 dias antes, também em Minhas tarefas do responsável", "Produção em kanban (planejado → publicado) e lista por prazo", "Revisão: comentar, pedir ajuste e aprovar, com aviso ao responsável", "Produto por categoria (Pós-Graduação, Formações, Cursos online, Eventos, Institucional), com \"＋ Criar novo produto\" no próprio formulário", "Objetivo, resultado (leads, cliques) e o status Não aconteceu"],
     "marketing.anuncios": ["Meta Ads: investimento, resultados, saldo e alertas", "Google Ads", "Funil pago: do clique à venda"],
     "marketing.redes": ["Instagram: alcance, seguidores e posts", "Vendas do site", "Acessos aos sites"],
     "marketing.mensagens": ["Disparos de WhatsApp (BotConversa)", "Manual das etiquetas de ganhos e perdidos", "E-mail marketing (RD Station)"],
@@ -266,23 +268,11 @@ educacional: {
     "educacional.pedagogico": ["Projetos pedagógicos de Pós, Formação, Extensão e Wainer Play, com etapas, prazos e histórico", "Kanban da produção com Concluir etapa", "Agenda de gravações do estúdio (semana, mês e lista), com choque de horário e Reagendar", "Gravações sincronizadas com o Google Agenda do estúdio"],
     "educacional.moodle": ["Espelho de todos os cursos e coortes do Moodle, com os membros de cada coorte", "Criar curso em branco ou copiando outro, e alterar curso", "Criar e alterar coortes, incluir pessoas por e-mail e tirar pessoas", "Pedidos ao Moodle com a situação de cada um e aviso no sino"],
     "educacional.calendario": ["Aulas, lives, avaliações e práticas por dia", "Suporte e plantão de cada evento", "Checklist de preparo e conflitos de agenda", "Clique num evento para ver os detalhes: resumo, Zoom, preparo e tarefas da equipe"],
-    "educacional.relacionamento": ["Quem chamar: fila do dia por prioridade, com WhatsApp, ligação, e-mail e registro do contato", "Contatos realizados: todos os contatos por período, pessoa, canal e resultado, com Excel", "Painel de indicadores: fila de hoje, contatos por semana e por pessoa, taxa de resposta e o que aconteceu depois do contato", "Como definimos quem chamar: a régua explicada, com prazos, níveis e critérios editáveis, ideias e histórico"],
     "educacional.acompanhamento": ["Engajamento no Moodle por turma e aluno", "Quem já pode certificar", "Documentação das turmas"],
     "educacional.secretaria": ["Documentos dos alunos", "E-mails do educacional", "Contratos assinados no ZapSign"],
     "educacional.faq": ["Passo a passo de tudo no CORA, com busca"]
   },
   guias: [
-    {t: "Chamar alunos e registrar o contato", ic: "users", passos: [
-      ["users", "Abra Quem chamar", "Educacional › Relacionamento com o Cliente › Quem chamar. Os mais urgentes aparecem primeiro; os botões coloridos filtram por motivo."],
-      ["chat", "Fale com o aluno", "Use WhatsApp, Ligar ou E-mail no cartão do aluno. Cada linha colorida diz por que ele está na lista."],
-      ["check", "Registre o contato", "Toque em Registrar contato: canal, motivos, o que o aluno disse, resultado e, se combinar, a data do próximo contato. Vai sozinho para o CORA."],
-      ["clock", "Ele sai da fila", "Quem foi contatado some da lista pelos dias definidos na régua, ou até a data de próximo contato."],
-      ["chart", "Acompanhe", "Contatos realizados lista tudo o que foi feito; o Painel de indicadores mostra resposta, retorno ao Moodle e pagamentos depois do contato."]]},
-    {t: "Ajustar quem entra na lista de Quem chamar", ic: "note", passos: [
-      ["note", "Abra Como definimos quem chamar", "Educacional › Relacionamento com o Cliente. Cada critério mostra a regra em uma frase e quantos alunos estão na fila por ele hoje."],
-      ["edit", "Toque em Editar", "Ligue ou desligue o critério, mude prazos (dias), nível, categorias de curso e os textos de por que chamar e como abordar."],
-      ["gauge", "Configuração geral", "Dias fora da fila depois do contato e os pontos de cada nível, que ordenam a lista."],
-      ["alert", "Ainda pensando?", "Escreva no campo Em discussão do critério ou crie uma ideia em Ideias e pontos para pensar. Toda mudança fica no histórico, com quem mudou."]]},
     {t: "Cancelar, trancar, transferir, reter ou regularizar uma matrícula", ic: "edit", passos: [
       ["busca", "Abra a ficha do aluno", "Educacional › Alunos, busque o aluno e vá na aba Matrículas."],
       ["edit", "Registrar movimentação", "No cartão da matrícula certa, toque em Registrar movimentação e escolha o tipo. Transferência que veio de um pedido de cancelamento ou trancamento: marque \"Veio de uma retenção?\"."],

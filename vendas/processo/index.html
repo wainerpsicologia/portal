@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Manual e mapa da venda · CORA Wainer</title>
+<link rel="icon" href="../../favicon.svg?v=2" type="image/svg+xml">
+<link rel="manifest" href="../../manifest.webmanifest?v=3">
+<meta name="theme-color" content="#073f3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="../../favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../portal.css?v=202612181400">
+<link rel="stylesheet" href="../../paineis.css?v=202612171245">
+<link rel="stylesheet" href="../../cores.css?v=202612171130">
+<link rel="stylesheet" href="../../movel.css?v=202612171130">
+<style>
+.pv{max-width:1120px}
+.pv .topo-pv{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
+.pv .topo-pv p{margin:4px 0 0;color:var(--texto-suave);font-size:15px;max-width:720px;line-height:1.5}
+.pv .meta{font-size:12.5px;color:var(--texto-suave);font-weight:600}
+.pv h2{font-size:21px;margin:34px 0 4px;scroll-margin-top:80px;display:flex;align-items:center;gap:10px}
+.pv h2 .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--texto);color:var(--superficie);font-size:14px;font-weight:800;flex:none}
+.pv .sub{color:var(--texto-suave);margin:0 0 14px;font-size:14.5px}
+.pv .toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.pv .toc a{padding:7px 12px;border-radius:999px;border:1px solid var(--linha);background:var(--superficie);font-weight:700;font-size:13px;color:var(--texto);text-decoration:none}
+.pv .toc a:hover{border-color:var(--marca)}
+/* produto selecionado */
+.pv .prodsel{background:var(--superficie);border:1px solid var(--linha);border-radius:16px;padding:12px 14px;margin:14px 0 4px}
+.pv .prodsel .rot{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--texto-suave);margin-bottom:6px}
+.pv .prodsel .bt{display:flex;flex-wrap:wrap;gap:6px}
+.pv .prodsel button{font:inherit;font-size:13.5px;font-weight:700;padding:7px 12px;border-radius:12px;border:2px solid var(--linha);background:var(--superficie);color:var(--texto);cursor:pointer}
+.pv .prodsel button[aria-pressed="true"]{border-color:var(--pc,var(--marca));background:var(--pcs,var(--marca-suave))}
+.pv .prodsel button i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pc);margin-right:6px;vertical-align:0}
+/* legenda */
+.pv .leg2{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--texto-suave);margin:8px 0 14px}
+.pv .bx-leg{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px dashed var(--texto-suave)}
+.pv .leg2 span{display:inline-flex;align-items:center;gap:6px}
+.pv .tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.pv .tag.voce{background:var(--atencao-suave);color:var(--atencao-texto)}
+.pv .tag.auto{background:var(--marca-suave);color:var(--marca)}
+.pv .tag.outro{background:var(--v-cinza-s);color:var(--v-cinza)}
+.pv .tag svg{width:13px;height:13px}
+/* mapa do funil */
+.pv .mapa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 30px;counter-reset:et}
+.pv .et{position:relative;background:var(--superficie);border:1px solid var(--linha);border-top:6px solid var(--ec);border-radius:16px;padding:12px 14px 14px;cursor:pointer;transition:transform .12s, box-shadow .12s;text-align:left;font:inherit;color:inherit}
+.pv .et:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.pv .et[aria-expanded="true"]{outline:3px solid var(--ec);outline-offset:2px}
+.pv .et.pulada{opacity:.38;border-top-style:dashed}
+.pv .et.pulada .pul{display:block}
+.pv .et .pul{display:none;font-size:12px;font-weight:800;color:var(--critico-texto);margin-top:6px}
+.pv .et .num{counter-increment:et;font-size:11px;font-weight:800;color:var(--texto-suave);letter-spacing:.05em}
+.pv .et .num::before{content:"ETAPA " counter(et)}
+.pv .et b.nm{display:block;font-size:15.5px;margin:2px 0 8px;letter-spacing:.01em}
+.pv .et .lin{display:flex;gap:6px;align-items:flex-start;font-size:13px;line-height:1.4;margin-top:6px}
+.pv .et .lin .tag{flex:none}
+.pv .et::after{content:"";position:absolute;right:-24px;top:50%;width:18px;height:18px;transform:translateY(-50%);background:var(--texto-suave);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+.pv .et.fim::after,.pv .et:nth-child(4n)::after{display:none}
+.pv .det{grid-column:1/-1;background:var(--superficie);border:2px solid var(--ec);border-radius:16px;padding:16px 18px;display:none}
+.pv .det.ab{display:block}
+.pv .det h3{margin:0 0 8px;font-size:17px}
+.pv .det .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pv .det h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;display:flex;gap:6px;align-items:center}
+.pv .det ul{margin:0;padding-left:18px}
+.pv .det li{margin:4px 0;font-size:14px;line-height:1.45}
+.pv .det .prodnota{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--pcs,var(--superficie-2));font-size:14px}
+.pv .perda{margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--critico-suave);border-radius:14px;padding:10px 14px;font-size:14px}
+.pv .perda b{color:var(--critico-texto)}
+/* rota do produto */
+.pv .rota{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px}
+.pv .rota span{font-size:12px;font-weight:800;padding:4px 9px;border-radius:8px;background:var(--superficie-2);border:1px solid var(--linha)}
+.pv .rota span.x{text-decoration:line-through;opacity:.5}
+.pv .rota em{font-style:normal;color:var(--texto-suave);font-weight:800}
+/* cartões de produto */
+.pv .prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.pv .pc{background:var(--superficie);border:1px solid var(--linha);border-left:7px solid var(--pc);border-radius:16px;padding:14px 16px}
+.pv .pc.apag{display:none}
+.pv .pc h3{margin:0;font-size:17px}
+.pv .pc .ex{font-size:12.5px;color:var(--texto-suave);margin:3px 0 6px}
+.pv .pc dl{margin:10px 0 0;display:grid;grid-template-columns:118px 1fr;gap:6px 10px;font-size:13.5px;line-height:1.4}
+.pv .pc dt{font-weight:800;color:var(--texto-suave);font-size:12px;text-transform:uppercase;letter-spacing:.03em;padding-top:2px}
+.pv .pc dd{margin:0}
+/* campos */
+.pv .campos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pv .cx{background:var(--superficie);border:1px solid var(--linha);border-radius:16px;padding:14px 16px}
+.pv .cx h3{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px}
+.pv .cx h3 svg{width:18px;height:18px}
+.pv .chkl{list-style:none;margin:0;padding:0}
+.pv .chkl li{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px dashed var(--linha);font-size:14px;line-height:1.4}
+.pv .chkl li:first-child{border-top:0}
+.pv .chkl li .bx{flex:none;width:18px;height:18px;border-radius:5px;border:2px solid var(--marca);margin-top:1px}
+.pv .chkl li.op .bx{border-style:dashed;border-color:var(--texto-suave)}
+.pv .chkl li small{display:block;color:var(--texto-suave);font-size:12.5px}
+/* pagamento */
+.pv .pags{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.pv .pg{background:var(--superficie);border:1px solid var(--linha);border-radius:16px;padding:14px;position:relative;overflow:hidden}
+.pv .pg::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:var(--gc)}
+.pv .pg h3{margin:4px 0 2px;font-size:15.5px}
+.pv .pg .onde{font-size:12px;font-weight:800;color:var(--gc)}
+.pv .pg ol{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45}
+.pv .pg ol li{margin:3px 0}
+.pv .alerta{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:11px 14px;margin:12px 0;font-size:14px;line-height:1.45}
+.pv .alerta svg{width:20px;height:20px;flex:none;margin-top:1px}
+.pv .alerta.at{background:var(--atencao-suave);color:var(--atencao-texto)}
+.pv .alerta.ok{background:var(--ok-suave);color:var(--texto)}
+.pv .alerta.cr{background:var(--critico-suave);color:var(--critico-texto)}
+.pv .alerta.in{background:var(--superficie);border:1px solid var(--linha);color:var(--texto)}
+/* cortesia */
+.pv .dois2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pv .cort{background:var(--superficie);border:1px solid var(--linha);border-radius:16px;padding:14px 16px}
+.pv .cort .tit{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.pv .cort .tit .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--critico-suave);color:var(--critico-texto);flex:none}
+.pv .cort .tit .ic svg{width:20px;height:20px}
+.pv .cort h3{margin:0;font-size:16px}
+.pv .cort .q{font-size:12.5px;color:var(--texto-suave)}
+.pv .passos{list-style:none;counter-reset:ps;margin:8px 0 0;padding:0}
+.pv .passos li{counter-increment:ps;position:relative;padding:6px 0 6px 34px;font-size:14px;line-height:1.45}
+.pv .passos li::before{content:counter(ps);position:absolute;left:0;top:5px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--critico-suave);color:var(--critico-texto)}
+/* projeto */
+.pv .fases{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--linha);border-radius:16px;overflow:hidden;background:var(--superficie)}
+.pv .fase{padding:14px 16px;border-left:1px solid var(--linha)}
+.pv .fase:first-child{border-left:0}
+.pv .fase .fh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pv .fase .fh b{font-size:15px}
+.pv .fase .fh i{width:12px;height:12px;border-radius:4px;background:var(--fc)}
+.pv .fase .tk{border:1px solid var(--linha);border-radius:12px;padding:9px 11px;margin-top:8px;font-size:13.5px;background:var(--superficie-2)}
+.pv .fase .tk b{display:block;font-size:14px}
+.pv .fase .tk .q{font-size:12px;color:var(--texto-suave);font-weight:700}
+.pv .fase .tk.ativ{border-style:dashed}
+/* linha do tempo CORA */
+.pv .tl{list-style:none;margin:0;padding:0;position:relative}
+.pv .tl::before{content:"";position:absolute;left:17px;top:8px;bottom:8px;width:3px;background:var(--linha);border-radius:3px}
+.pv .tl li{position:relative;padding:4px 0 14px 52px}
+.pv .tl li .bol{position:absolute;left:4px;top:2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--tc,var(--marca));color:var(--superficie)}
+.pv .tl li .bol svg{width:16px;height:16px}
+.pv .tl li b{font-size:15px}
+.pv .tl li .qd{font-size:12px;font-weight:800;color:var(--texto-suave);margin-left:6px}
+.pv .tl li p{margin:2px 0 0;font-size:14px;color:var(--texto-suave);line-height:1.45}
+/* problemas */
+.pv .prob{width:100%;border-collapse:separate;border-spacing:0;background:var(--superficie);border:1px solid var(--linha);border-radius:16px;overflow:hidden;font-size:14px}
+.pv .prob th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--texto-suave);background:var(--superficie-2);padding:10px 12px}
+.pv .prob td{padding:10px 12px;border-top:1px solid var(--linha);vertical-align:top;line-height:1.45}
+.pv .prob td:first-child{font-weight:700;width:34%}
+/* regras de ouro */
+.pv .ouro{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.pv .ouro div{background:var(--atencao-suave);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45}
+.pv .ouro b{display:block;font-size:14.5px;margin-bottom:2px}
+@media (max-width:900px){
+  .pv .mapa{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pv .et:nth-child(4n)::after{display:block}
+  .pv .et:nth-child(2n)::after{display:none}
+  .pv .campos,.pv .dois2,.pv .det .cols{grid-template-columns:1fr}
+  .pv .fases{grid-template-columns:1fr}
+  .pv .fase{border-left:0;border-top:1px solid var(--linha)}
+  .pv .fase:first-child{border-top:0}
+}
+@media (max-width:560px){
+  .pv .mapa{grid-template-columns:1fr;gap:22px}
+  .pv .et::after,.pv .et:nth-child(2n)::after,.pv .et:nth-child(4n)::after{display:block;right:auto;left:50%;top:auto;bottom:-20px;transform:translateX(-50%) rotate(90deg)}
+  .pv .et.fim::after{display:none}
+  .pv .pc dl{grid-template-columns:1fr}
+  .pv .prob td:first-child{width:auto}
+  .pv h2{font-size:18px}
+}
+@media print{
+  .pv .prodsel,.pv .toc,.pv .acoes{display:none}
+  .pv .det{display:block!important;break-inside:avoid}
+  .pv .pc.apag{display:block}
+  .pv .et.pulada{opacity:1}
+}
+</style>
+</head>
+<body>
+<main id="main"><article class="pv" id="pv">
+<div class="topo-pv">
+  <div>
+    <h1 style="margin:0">Manual e mapa da venda</h1>
+    <p>O caminho completo de uma venda no Pipedrive, do lead até a matrícula no CORA, como está valendo hoje. Escolha o produto abaixo e o mapa mostra só o que vale para ele. Clique em cada etapa para ver o que você faz e o que a automação faz.</p>
+    <div class="meta">Atualizado em 21/12/2026 · Funil: FUNIL NOVO - WAINER COMERCIAL</div>
+  </div>
+  <div class="acoes"><button class="btn" type="button" onclick="print()">Imprimir ou salvar em PDF</button></div>
+</div>
+<nav class="toc" aria-label="Seções">
+  <a href="#mapa">1. Mapa da venda</a><a href="#produtos">2. Cada produto</a><a href="#campos">3. O que preencher</a><a href="#pagamento">4. Formas de pagamento</a><a href="#cortesia">5. Cortesia</a><a href="#projeto">6. Projeto depois do ganho</a><a href="#cora">7. Entrada no CORA</a><a href="#erros">8. Quando algo dá errado</a><a href="#ouro">9. Regras de ouro</a>
+</nav>
+
+<div class="prodsel" role="group" aria-label="Produto">
+  <div class="rot">Estou vendendo</div>
+  <div class="bt" id="prodBt"></div>
+</div>
+
+<h2 id="mapa"><span class="n">1</span>Mapa da venda no Pipedrive</h2>
+<p class="sub">Cada cartão é uma coluna do Funil Novo. Arraste o negócio de coluna em coluna, nunca use o botão Ganho.</p>
+<div class="leg2">
+  <span><span class="tag voce" data-i="user">Você</span> o que a consultora faz</span>
+  <span><span class="tag auto" data-i="sparkle">Automação</span> o que acontece sozinho</span>
+</div>
+<div class="mapa" id="mapaEt"></div>
+<div class="perda"><b>PERDA</b> Cliente desistiu ou não responde? Marque como perdido com o motivo. A conversa no BotConversa só é finalizada quando todos os negócios da pessoa estão perdidos. Se ela voltar a chamar pelo mesmo produto, o negócio é reaberto em NOVOS LEADS para quem receber o lead.</div>
+
+<h2 id="produtos"><span class="n">2</span>Como fica cada produto</h2>
+<p class="sub">O título do negócio é o que diz qual é o produto. É por ele que o link, o contrato e a matrícula no CORA acham o curso certo.</p>
+<div class="prods" id="prodCards"></div>
+
+<h2 id="campos"><span class="n">3</span>O que preencher antes de LINK DE PAGAMENTO</h2>
+<p class="sub">Quadrado cheio = obrigatório; tracejado = opcional ou só para alguns produtos. Preencha tudo em FECHAMENTO. Se faltar algo, o negócio volta para FECHAMENTO com a lista na anotação e uma tarefa para você.</p>
+<div class="campos">
+  <div class="cx"><h3><span data-i="user"></span>Na pessoa</h3><ul class="chkl" id="cPessoa"></ul></div>
+  <div class="cx"><h3><span data-i="note"></span>No negócio</h3><ul class="chkl" id="cNegocio"></ul></div>
+</div>
+<div class="alerta in"><span data-i="compass"></span><div><b>Aluno internacional:</b> marque <b>Aluno internacional = Sim</b> na pessoa. CPF e CEP deixam de ser exigidos e o telefone com o código do país (ex.: +351...) vira a chave do aluno. Sem CPF, o Asaas não gera o link sozinho: gere a cobrança manualmente e, quando o pagamento entrar, mova para PAGAMENTO CONFIRMADO.</div></div>
+
+<h2 id="pagamento"><span class="n">4</span>Formas de pagamento</h2>
+<p class="sub">Marque <b>uma opção só</b> em "Forma de pagamento do curso". A coluna LINK DE PAGAMENTO aceita estas cinco:</p>
+<div class="pags" id="pags"></div>
+<div class="alerta at"><span data-i="alert"></span><div><b>As outras opções do campo</b> (as marcadas com "(Desativado)", PIX CNPJ, Cartão de Crédito Site e Outro) não passam na coluna LINK DE PAGAMENTO: o negócio volta para FECHAMENTO. Use uma das cinco acima.</div></div>
+<div class="alerta in"><span data-i="coins"></span><div><b>Taxa de matrícula:</b> se o negócio tem valor de taxa e a forma da taxa é <b>Asaas</b> (ou está vazia), sai um link separado só da taxa, com vencimento em 3 dias, e o aluno escolhe Pix, boleto ou cartão na página do Asaas. Taxa isenta ou paga por outro meio: o link não é gerado e a anotação avisa.</div></div>
+
+<h2 id="cortesia"><span class="n">5</span>Cortesia</h2>
+<p class="sub">Existem dois tipos de cortesia no Pipedrive. Nenhum deles conta nas vendas, na meta ou na comissão, mas os dois viram matrícula no CORA.</p>
+<div class="dois2">
+  <div class="cort">
+    <div class="tit"><span class="ic" data-i="heart"></span><div><h3>O curso inteiro é cortesia</h3><div class="q">Forma de pagamento do curso = Cortesia</div></div></div>
+    <ol class="passos">
+      <li>No negócio, marque <b>Forma de pagamento do curso = Cortesia</b>. O valor pode ficar <b>zero</b> (é o único caso em que o ganho aceita valor zero).</li>
+      <li>Arraste para <b>LINK DE PAGAMENTO</b>. A conferência roda e, como não há o que cobrar, o negócio vai sozinho para <b>PAGAMENTO CONFIRMADO</b>.</li>
+      <li>Segue o caminho normal do produto: contrato (quando o curso tem) e <b>GANHO</b>.</li>
+      <li>No ganho, o CORA cria a matrícula. A venda não entra na meta nem na comissão.</li>
+    </ol>
+  </div>
+  <div class="cort">
+    <div class="tit"><span class="ic" data-i="sparkle"></span><div><h3>Curso cortesia junto com a Pós</h3><div class="q">Campo "Curso Cortesia" (campanha das Pós)</div></div></div>
+    <ol class="passos">
+      <li>No negócio da <b>Pós</b>, escolha <b>um</b> curso no campo <b>Curso Cortesia</b>: Formação em TCC Online (Moodle) <b>ou</b> Formação em Raciocínio Clínico (Moodle). Nunca os dois.</li>
+      <li>Siga a venda da Pós normalmente até o <b>GANHO</b>.</li>
+      <li>No ganho, a automação cria sozinha um <b>negócio já ganho</b> no funil CURSOS CORTESIA (valor zero, sem projeto, você aparece como consultora da venda).</li>
+      <li>Ela também <b>inscreve o aluno no Moodle</b>, <b>envia o e-mail de boas-vindas</b> do curso e cria a <b>matrícula no CORA</b> com o contrato quitado. Você não precisa fazer nada disso.</li>
+    </ol>
+  </div>
+</div>
+<div class="alerta at"><span data-i="alert"></span><div>Esqueceu de marcar o Curso Cortesia? Pode marcar depois do ganho: quando o campo é preenchido num negócio já ganho, a automação libera a cortesia do mesmo jeito.</div></div>
+
+<h2 id="projeto"><span class="n">6</span>Depois do ganho: o projeto no Pipedrive</h2>
+<p class="sub">Cada venda ganha abre sozinha um projeto no quadro <b>Fluxo de vendas</b> (aba Projetos do Pipedrive), com o nome do produto e você como dona. Ele passa por três fases, e cada equipe cuida da sua. A venda de cortesia do funil CURSOS CORTESIA não abre projeto.</p>
+<div class="fases" id="fases"></div>
+<div class="alerta ok"><span data-i="mail"></span><div><b>Atividades que disparam e-mail:</b> ao concluir a atividade <b>E-mail de liberação de acesso</b>, o aluno recebe o e-mail de boas-vindas do curso. Nas Pós, <b>E-mail solicitação de documentos</b> pede a documentação, e na Pós em TCC <b>E-mail do código de laboratório</b> manda o código do Laboratório. Só conclua essas atividades quando for para o e-mail sair de verdade.</div></div>
+<div class="alerta in"><span data-i="user"></span><div>No <b>Painel das consultoras</b> você acompanha se o aluno já recebeu o acesso (pelas atividades concluídas no projeto).</div></div>
+
+<h2 id="cora"><span class="n">7</span>Do ganho até o CORA</h2>
+<p class="sub">Depois que a conferência dá o ganho, ninguém precisa preencher planilha. Tudo isto acontece sozinho:</p>
+<ol class="tl" id="tlCora"></ol>
+
+<h2 id="erros"><span class="n">8</span>Quando algo dá errado</h2>
+<p class="sub">A automação sempre deixa uma <b>anotação no negócio</b> dizendo o que aconteceu. Leia a anotação mais recente antes de qualquer coisa.</p>
+<table class="prob"><thead><tr><th>O que aconteceu</th><th>O que fazer</th></tr></thead><tbody id="probs"></tbody></table>
+
+<h2 id="ouro"><span class="n">9</span>Regras de ouro</h2>
+<div class="ouro" id="ouroL"></div>
+<p class="meta" style="margin-top:22px">Dúvidas sobre as regras automáticas: Comercial › Manual e dúvidas › Regras automáticas do Pipedrive. Algo não bate com o que está aqui? Abra um chamado para Sistemas.</p>
+</article></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../../config.js?v=202612171130"></script>
+<script src="../../portal.js?v=202612211800"></script>
+<script>
+"use strict";
+(() => {
+const P = window.Portal, esc = P.esc, ic = k => P.icon(k);
+const $ = id => document.getElementById(id);
+
+/* ---------- produtos ---------- */
+const PROD = [
+  {id:"todos", nome:"Todos os produtos", c:"--marca", cs:"--marca-suave"},
+  {id:"pos", nome:"Pós-graduações (Instituto)", c:"--dado-1", cs:"--marca-suave",
+   ex:"Ex.: Instituto Pós TCC Psicologia Clínica, Instituto Pós Contextuais",
+   rota:["NOVOS LEADS","FUP","APRESENTAÇÃO","NEGOCIAÇÃO","FECHAMENTO","LINK DE PAGAMENTO","PAGAMENTO CONFIRMADO","CONTRATO","GANHO"],
+   dados:"Conferência completa: inclui data de nascimento e estado civil.",
+   pag:"Cartão recorrente ou parcelado (link no Asaas com o nome do curso por extenso), Boleto ou Pix (Omie.CASH).",
+   contrato:"<b>Contrato manual.</b> As Pós ainda não têm modelo no ZapSign: a automação anota \"Contrato manual\". Faça o contrato pelo caminho de sempre, arraste para CONTRATO depois de enviar e para GANHO depois de assinado.",
+   extra:"Campanha: escolha <b>um</b> Curso Cortesia (Formação em TCC ou Raciocínio Clínico). Veja a seção Cortesia.",
+   projeto:"Identificar venda → Cadastrar aluno (Sophia) → Adicionar aluno(a) à turma, e-mail de liberação, documentos (e, na Pós em TCC, código do Laboratório)."},
+  {id:"te", nome:"Formação em TE 2027/1", c:"--dado-3", cs:"--superficie-2",
+   ex:"Título só pode ser: Formação em TE Online 2027/1 ON · POA · SP",
+   rota:["NOVOS LEADS","FUP","APRESENTAÇÃO","NEGOCIAÇÃO","FECHAMENTO","LINK DE PAGAMENTO","PAGAMENTO CONFIRMADO","CONTRATO","GANHO"],
+   dados:"Conferência completa. <b>Polo obrigatório</b> (Online, Porto Alegre ou São Paulo): ao preencher o Polo, o título se ajusta sozinho.",
+   pag:"Cartão recorrente ou parcelado (Asaas), Boleto ou Pix (Omie.CASH).",
+   contrato:"<b>Contrato automático no ZapSign.</b> Pagamento confirmado → o contrato é gerado com os dados do negócio e o negócio vai sozinho para CONTRATO. O link vai ao aluno pelo e-mail do ZapSign e fica na anotação. Só o aluno assina (a assinatura da escola já vem no modelo). Assinou → o negócio vai sozinho para GANHO.",
+   extra:"O modelo atual tem o termo de benefícios da matrícula antecipada e vale até 31/12/2026. A anotação do link já avisa se o contrato vai travar.",
+   projeto:"Identificar venda → Cadastrar aluno (Sophia) → Adicionar aluno(a) à turma, e-mail de liberação e mensagem de acesso pelo WhatsApp."},
+  {id:"tcc", nome:"Formação em TCC", c:"--dado-5", cs:"--ok-suave",
+   ex:"Vendida pelas consultoras no Funil Novo (as compras da Hotmart entram sozinhas)",
+   rota:["NOVOS LEADS","FUP","APRESENTAÇÃO","NEGOCIAÇÃO","FECHAMENTO","LINK DE PAGAMENTO","PAGAMENTO CONFIRMADO","GANHO"], pula:["CONTRATO"],
+   dados:"Conferência completa: inclui data de nascimento e estado civil.",
+   pag:"Cartão recorrente ou parcelado (Asaas), Boleto ou Pix (Omie.CASH).",
+   contrato:"<b>Não tem contrato.</b> Quando o pagamento é confirmado, o negócio vai direto para GANHO e a conferência final roda sozinha.",
+   extra:"",
+   projeto:"Identificar venda → liberação de acesso pelo Acadêmico."},
+  {id:"ead", nome:"EAD, Extensão e Wainer Play", c:"--dado-2", cs:"--atencao-suave",
+   ex:"Ex.: EAD Combo TE, cursos de extensão, Wainer Play",
+   rota:["NOVOS LEADS","FUP","APRESENTAÇÃO","NEGOCIAÇÃO","FECHAMENTO","LINK DE PAGAMENTO","PAGAMENTO CONFIRMADO","CONTRATO","GANHO"],
+   dados:"<b>Conferência mais leve:</b> data de nascimento e estado civil não são exigidos.",
+   pag:"Cartão recorrente ou parcelado (Asaas), Boleto ou Pix (Omie.CASH).",
+   contrato:"Sem modelo no ZapSign: a automação anota \"Contrato manual\". Siga o combinado com a supervisão para o contrato, arraste para CONTRATO e depois para GANHO.",
+   extra:"Wainer Play e alguns EAD também são vendidos pelo site e pela Hotmart: essas compras entram sozinhas e não passam pelo seu funil.",
+   projeto:"Identificar venda → Liberar acesso, e-mail de liberação e mensagem de acesso pelo WhatsApp."},
+  {id:"eventos", nome:"Workshops e eventos", c:"--dado-4", cs:"--critico-suave",
+   ex:"Ex.: Workshop Internacional Ida e Joan",
+   rota:["VENDAS SITE › Confirmar pagamento","Entrada da venda do site","GANHO (equipe)"],
+   dados:"Conferência leve das vendas do site: nome, CPF, e-mail, telefone e CEP.",
+   pag:"Link de pagamento do próprio evento (Asaas). Pagou → o negócio vai sozinho para Entrada da venda do site.",
+   contrato:"Sem contrato.",
+   extra:"A venda é sua? <b>Troque o proprietário para você</b> e mova para o Funil Novo (direto em GANHO se o pagamento já entrou). No VENDAS SITE só Robson e Marketing dão ganho. Venda de workshop conta na sua meta e comissão.",
+   projeto:"Conforme o evento."},
+  {id:"transf", nome:"Transferência de turma", c:"--dado-outros", cs:"--superficie-2",
+   ex:"Feita pelo Acadêmico Wainer",
+   rota:["Acadêmico cria o negócio","CONTRATO","GANHO"],
+   dados:"O Acadêmico Wainer é o proprietário e preenche os dados.",
+   pag:"Conforme o acordo da transferência.",
+   contrato:"Pelo caminho do produto da nova turma.",
+   extra:"Aparece sinalizada nos painéis e <b>não conta na meta</b> de ninguém.",
+   projeto:"Conforme o produto."}
+];
+const PX = Object.fromEntries(PROD.map(p => [p.id, p]));
+let atual = "todos", aberta = null;
+
+/* ---------- etapas do Funil Novo ---------- */
+const ET = [
+  {k:"NOVOS LEADS", c:"--dado-3", voce:["Fazer o primeiro contato em até 24h."], auto:["Recebe o lead do bot, do site ou da Meta já com a dona escolhida pela fila.","Passou de 24h sem contato (dias com posse ligada): o lead vai para a próxima consultora, com anotação."],
+   det:{voce:["Abra a conversa pelo link da anotação (BotConversa Central ou Disparos).","Faça o primeiro contato e registre a atividade.","Mova para FUP assim que falar com o cliente."], auto:["Um negócio por produto: se a pessoa já tem negócio aberto do mesmo produto, o lead cai nele.","Negócio perdido do mesmo produto é reaberto aqui para quem recebeu o lead.","Trocar a dona à mão zera o prazo: a nova dona ganha 24h novas e a conversa no BotConversa passa para ela.","Formulário da Meta: espera 30 min; se a pessoa não chamou no WhatsApp, distribui com origem Meta."]}},
+  {k:"FUP", c:"--dado-3", voce:["Seguir o contato e registrar cada tentativa."], auto:[],
+   det:{voce:["Boa prática: ligação, mensagem e e-mail por dia, até 6 tentativas; sem resposta, encerre como perdido.","Registre cada contato como atividade."], auto:["Nada automático aqui. A atividade registrada é o que mostra que o lead está sendo trabalhado."]}},
+  {k:"APRESENTAÇÃO", c:"--dado-3", voce:["Apresentar o curso e registrar."], auto:[],
+   det:{voce:["Apresente o curso, tire dúvidas e registre a atividade.","Confira se o título do negócio é o produto que o cliente quer."], auto:["Nada automático aqui."]}},
+  {k:"NEGOCIAÇÃO", c:"--dado-3", voce:["Negociar valor e forma de pagamento."], auto:[],
+   det:{voce:["Combine valor, parcelas, data do 1º pagamento e taxa de matrícula.","Já comece a pedir os dados do cliente (CPF, endereço com CEP...)."], auto:["Nada automático aqui."]}},
+  {k:"FECHAMENTO", c:"--dado-2", voce:["Completar todos os dados do cliente e do curso."], auto:["É para cá que o negócio volta quando falta algo no link."],
+   det:{voce:["Preencha a pessoa e o negócio (veja a seção 3).","Escolha uma forma de pagamento só.","Formação em TE: preencha o Polo.","Pós: escolha o Curso Cortesia, se houver."], auto:["Se o negócio voltou da coluna LINK DE PAGAMENTO, a anotação lista o que corrigir e há uma tarefa para você."]}},
+  {k:"LINK DE PAGAMENTO", c:"--dado-1", voce:["Arrastar o negócio para cá e enviar o link ao cliente."], auto:["Confere os dados. Faltou algo: volta para FECHAMENTO.","Cartão: gera o link no Asaas e anota no negócio."],
+   det:{voce:["Arraste para cá só com tudo preenchido.","Copie o link da anotação e envie ao cliente.","Boleto ou Pix: o financeiro emite pelo Omie.CASH; quando o pagamento entrar, mova para PAGAMENTO CONFIRMADO."], auto:["Confere pessoa e curso com as mesmas regras do ganho e do contrato.","Cartão recorrente: assinatura mensal no Asaas; o link é da 1ª mensalidade e o cartão fica salvo para as próximas.","Cartão parcelado: compra parcelada no cartão (até 21x).","Taxa de matrícula: link separado quando a forma da taxa é Asaas.","Cortesia: vai direto para PAGAMENTO CONFIRMADO.","A anotação já avisa se o contrato vai travar mais à frente."]}},
+  {k:"PAGAMENTO CONFIRMADO", c:"--dado-1", voce:["Nada no cartão: é sozinho."], auto:["Pagamento do Asaas confirmado: o negócio chega aqui na hora, com anotação.","Gera o contrato e leva para CONTRATO (ou GANHO se o curso não tem contrato)."],
+   det:{voce:["Cartão: não precisa mover, o pagamento confirmado traz o negócio sozinho.","Boleto ou Pix: você move para cá quando o financeiro confirmar o pagamento."], auto:["Assim que chega aqui, roda o contrato do curso:","Com modelo no ZapSign (Formação em TE): gera e leva para CONTRATO.","Sem contrato (Formação em TCC): leva direto para GANHO.","Sem modelo (Pós, EAD...): anota \"Contrato manual\".","Se der erro no contrato, o negócio fica aqui com a anotação do motivo."]}},
+  {k:"CONTRATO", c:"--dado-4", voce:["Contrato manual: arrastar para cá depois de enviar.","Acompanhar a assinatura."], auto:["Contrato do ZapSign gerado: link e status gravados no negócio.","Assinado por todos: vai sozinho para GANHO."],
+   det:{voce:["Acompanhe o campo \"Status do contrato\": Gerando, Enviado ao cliente, Assinado pelo cliente, Assinado por todos.","Contrato manual: depois de assinado, arraste para GANHO.","Cliente recusou ou deu erro: corrija e arraste de novo para CONTRATO (ou apague o Status do contrato) para gerar outro."], auto:["O link do contrato fica no campo \"Link do contrato\" e na anotação.","O aluno recebe o link pelo e-mail do ZapSign; a assinatura é só na tela, sem código.","Assinado por todas as partes: o negócio vai para GANHO e o documento é salvo no drive da empresa e ligado à matrícula no CORA."]}},
+  {k:"GANHO", c:"--ok", fim:true, voce:["Arrastar para cá (nunca clicar no botão Ganho)."], auto:["Conferência final: tudo certo, dá o ganho sozinha (etiqueta verde).","Algo errado: fica aberto aqui com etiqueta vermelha, anotação e tarefa."],
+   det:{voce:["Só a <b>proprietária</b> do negócio pode colocar em GANHO.","Etiqueta vermelha: leia a anotação, corrija no negócio ou na pessoa e espere; não precisa mover."], auto:["Confere nome, CPF (válido e sem outra pessoa com o mesmo CPF), e-mail, telefone com DDD, nascimento, gênero, estado civil, endereço com CEP e número, título, valor e duplicados.","Reconfere a cada alteração e dá o ganho quando estiver tudo certo.","Valor zero só passa com Forma de pagamento = Cortesia.","Depois do ganho: abre o projeto, cria a matrícula no CORA e a venda aparece no painel."]}}
+];
+
+/* ---------- campos ---------- */
+const CPES = [
+  ["Nome completo","Nome e sobrenome, sem números."],
+  ["CPF","Válido, no formato 000.000.000-00. Não pode estar em outra pessoa (cadastro duplicado)."],
+  ["E-mail","Válido."],
+  ["Telefone com DDD","No padrão do BotConversa (+55 DDD número)."],
+  ["Data de nascimento","Não é exigida em EAD, Extensão e Wainer Play.", "ead"],
+  ["Gênero",""],
+  ["Estado civil","Uma opção só: Solteiro(a), Casado(a), Divorciado(a), Viúvo(a) ou União Estável. Não é exigido em EAD, Extensão e Wainer Play.", "ead"],
+  ["Endereço (com CEP)","Com CEP que exista e número (ou S/N). O CEP que o Pipedrive sugere pelo Google não vale."],
+  ["Aluno internacional","Só para quem mora fora do Brasil.", "op"]
+];
+const CNEG = [
+  ["Título = produto","Ex.: Formação em TE Online 2027/1 POA. Nunca \"Lead\" ou \"Negócio\"."],
+  ["Valor do negócio","Maior que zero (zero só em Cortesia)."],
+  ["Forma de pagamento do curso","Uma opção só (seção 4)."],
+  ["Número de Parcelas do Curso","Número inteiro. Cartão parcelado: até 21."],
+  ["Valor da parcela do curso","Um valor só (ex.: 535,00). Condição mista vai para o financeiro."],
+  ["Início dos pagamentos","Data do 1º vencimento."],
+  ["Valor total do curso","Parcelas × valor da parcela. Se não bater, o link e o contrato usam parcelas × parcela."],
+  ["Valor e forma da taxa de matrícula","Se houver taxa. Taxa isenta: marque Taxa isenta.", "op"],
+  ["Polo","Obrigatório só na Formação em TE (Online, Porto Alegre ou São Paulo).", "te"],
+  ["Curso Cortesia","Só na campanha das Pós: um curso só.", "pos"]
+];
+
+/* ---------- pagamentos ---------- */
+const PAGS = [
+  {n:"Cartão recorrente (Asaas)", c:"--dado-1", onde:"Link gerado sozinho", p:["Arraste para LINK DE PAGAMENTO.","A automação cria a assinatura mensal no Asaas com o número de parcelas.","Envie ao cliente o link da 1ª mensalidade (está na anotação). O cartão fica salvo para as próximas.","Pagou: o negócio vai sozinho para PAGAMENTO CONFIRMADO."]},
+  {n:"Cartão parcelado (Asaas)", c:"--dado-3", onde:"Link gerado sozinho", p:["Arraste para LINK DE PAGAMENTO.","A automação cria a compra parcelada no cartão (até 21x).","Envie o link da anotação ao cliente.","Pagou: o negócio vai sozinho para PAGAMENTO CONFIRMADO."]},
+  {n:"Boleto (Omie.CASH)", c:"--dado-2", onde:"Financeiro emite", p:["Arraste para LINK DE PAGAMENTO: a automação confere os dados e anota.","O boleto é emitido pelo financeiro no Omie.CASH.","Quando o pagamento entrar, mova para PAGAMENTO CONFIRMADO."]},
+  {n:"Pix (Omie.CASH)", c:"--dado-5", onde:"Financeiro emite", p:["Arraste para LINK DE PAGAMENTO: a automação confere os dados e anota.","A cobrança Pix é emitida pelo financeiro no Omie.CASH.","Quando o pagamento entrar, mova para PAGAMENTO CONFIRMADO."]},
+  {n:"Cortesia", c:"--dado-4", onde:"Sem cobrança", p:["Valor pode ser zero.","Arraste para LINK DE PAGAMENTO: vai direto para PAGAMENTO CONFIRMADO.","Não conta na meta nem na comissão."]}
+];
+
+/* ---------- projeto ---------- */
+const FASES = [
+  {n:"Comercial", c:"--dado-3", t:[["Identificar venda","Robson / supervisão comercial","Confere a venda e passa para o acadêmico."]]},
+  {n:"Financeiro", c:"--dado-2", t:[["Cadastrar aluno (Sophia)","Dona do negócio","Pós e Formações: cadastro do aluno no Sophia."]]},
+  {n:"Educacional", c:"--dado-1", t:[["Adicionar aluno(a) à turma / Liberar acesso","Acadêmico Wainer",""],["E-mail de liberação de acesso","Atividade · Acadêmico","Concluir dispara o e-mail de boas-vindas.",1],["Mensagem de acesso pelo WhatsApp","Atividade · Acadêmico","",1],["E-mail solicitação de documentos","Atividade · só nas Pós","Pede a documentação.",1]]}
+];
+
+/* ---------- linha do tempo CORA ---------- */
+const TL = [
+  ["award","Ganho dado pela conferência","na hora","A conferência final confere tudo e marca o negócio como ganho.","--ok"],
+  ["clinica","Matrícula criada no CORA","em minutos","O ganho cria (ou acha) o aluno pelo CPF, a matrícula na turma ligada ao título do negócio e o contrato financeiro com os valores do negócio. Negócio duplicado (mesma pessoa, mesmo produto) é barrado e anotado.","--dado-3"],
+  ["coins","Venda no painel","até 2 min","A venda aparece em Vendas do mês e no seu Painel das consultoras pela data do ganho.","--dado-1"],
+  ["check","Supervisão confere","no mesmo dia","A supervisora recebe aviso de cada venda nova. Só a venda conferida conta na sua meta e comissão.","--dado-2"],
+  ["pasta","Contrato assinado guardado","a cada 15 min","Contratos do ZapSign assinados vão para o drive da empresa (curso / turma / aluno) e ficam ligados à matrícula no CORA.","--dado-4"],
+  ["users","Projeto segue com as equipes","nos dias seguintes","Financeiro e Acadêmico cuidam das tarefas do projeto até o aluno receber o acesso.","--dado-5"]
+];
+
+/* ---------- problemas ---------- */
+const PROBS = [
+  ["Voltou de LINK DE PAGAMENTO para FECHAMENTO","Faltou ou está errado algum dado. A anotação \"NÃO LIBERADO PARA LINK DE PAGAMENTO\" lista cada item e há uma tarefa para você. Corrija e arraste de novo."],
+  ["O link não foi gerado (\"LINK DE PAGAMENTO NÃO GERADO\")","O Asaas recusou a cobrança. Leia o motivo na anotação, corrija os dados do curso e arraste de novo para LINK DE PAGAMENTO."],
+  ["Quero refazer o link com outro valor","Peça ao financeiro para excluir a cobrança no Asaas e arraste o negócio de novo para LINK DE PAGAMENTO."],
+  ["Cliente pagou o cartão e o negócio não andou","Em geral chega na hora; há uma conferência de reserva a cada 10 minutos. Se passar disso, abra um chamado para Sistemas com o número do negócio."],
+  ["\"Contrato não gerado\"","A anotação diz o que falta (ex.: CPF, CEP, condição de pagamento). Corrija e apague o campo \"Status do contrato\" para gerar de novo."],
+  ["Cliente recusou o contrato","Converse com o cliente, corrija se for preciso e arraste de novo para CONTRATO: sai um contrato novo."],
+  ["Está em GANHO com etiqueta vermelha","A conferência achou algo a corrigir. Leia a anotação, corrija no negócio ou na pessoa e espere: ela confere de novo sozinha e dá o ganho."],
+  ["\"Negócio duplicado\"","A pessoa tem outro negócio do mesmo produto aberto ou ganho nos últimos 180 dias. Se for a mesma venda, marque o que sobrar como perdido."],
+  ["Cliquei em Ganho e o negócio reabriu","Ganho dado pelo botão é desfeito quando você não é a proprietária, quando é no VENDAS SITE ou quando o valor é zero sem Cortesia. Use a coluna GANHO."],
+  ["A venda é minha mas está no VENDAS SITE","Troque o proprietário para você e mova para o Funil Novo, na coluna em que a venda está."],
+  ["Lead saiu do meu nome","Passou de 24h em NOVOS LEADS sem contato. Ele foi para a próxima consultora da fila, com anotação."]
+];
+
+const OURO = [
+  ["Um negócio por produto","O título diz o produto. Nada de dois negócios abertos do mesmo produto para a mesma pessoa."],
+  ["Nunca o botão Ganho","Arraste para a coluna GANHO e deixe a conferência dar o ganho."],
+  ["Só a dona dá o ganho","Se a venda é sua, o negócio precisa estar no seu nome."],
+  ["Tudo preenchido antes do link","O link e o contrato usam os dados do negócio. Dado errado vira cobrança e contrato errados."],
+  ["Uma forma de pagamento só","E sempre uma das opções novas (Asaas ou Omie.CASH) ou Cortesia."],
+  ["Leia a anotação","Toda automação explica o que fez numa anotação. É lá que está a resposta."],
+  ["Funil antigo não existe mais","Tudo no FUNIL NOVO - WAINER COMERCIAL. Negócio no funil antigo volta sozinho para NOVOS LEADS."],
+  ["Cortesia é valor zero","Cortesia não entra em meta nem comissão, mas vira matrícula no CORA."]
+];
+
+/* ---------- pintar ---------- */
+function icones(root){ (root || document).querySelectorAll("[data-i]").forEach(el => { if(el.dataset.ip) return; el.dataset.ip = 1; el.insertAdjacentHTML("afterbegin", ic(el.dataset.i)); }); }
+const lis = (arr, cls) => arr.map(t => '<li' + (cls ? ' class="' + cls + '"' : '') + '>' + t + '</li>').join("");
+
+function pintarBotoes(){
+  $("prodBt").innerHTML = PROD.map(p => '<button type="button" data-p="' + p.id + '" aria-pressed="' + (p.id === atual) + '" style="--pc:var(' + p.c + ');--pcs:var(' + p.cs + ')"><i></i>' + esc(p.nome) + '</button>').join("");
+}
+
+function pintarMapa(){
+  const p = PX[atual], rota = p.rota ? new Set(p.rota) : null, pula = new Set(p.pula || []);
+  const foraDoFunil = p.id === "eventos" || p.id === "transf";
+  let h = "";
+  ET.forEach((e, i) => {
+    const pulada = pula.has(e.k) || (foraDoFunil && !(rota && rota.has(e.k)));
+    h += '<button type="button" class="et' + (e.fim ? ' fim' : '') + (pulada ? ' pulada' : '') + '" data-et="' + i + '" aria-expanded="' + (aberta === i) + '" style="--ec:var(' + e.c + ')">'
+      + '<span class="num"></span><b class="nm">' + esc(e.k) + '</b>'
+      + e.voce.map(t => '<div class="lin"><span class="tag voce" data-i="user">Você</span><span>' + t + '</span></div>').join("")
+      + e.auto.map(t => '<div class="lin"><span class="tag auto" data-i="sparkle">Auto</span><span>' + t + '</span></div>').join("")
+      + '<span class="pul">Este produto não passa por aqui</span></button>';
+    if(aberta !== null && (i === aberta) ) h += detalhe(e);
+  });
+  $("mapaEt").innerHTML = h;
+  // detalhe logo depois da linha da etapa aberta: move para o fim da linha
+  posDetalhe();
+  icones($("mapaEt"));
+}
+function detalhe(e){
+  const p = PX[atual];
+  let nota = "";
+  if(p.id !== "todos"){
+    if(e.k === "CONTRATO" || e.k === "PAGAMENTO CONFIRMADO") nota = p.contrato;
+    else if(e.k === "LINK DE PAGAMENTO") nota = p.pag;
+    else if(e.k === "GANHO" || e.k === "FECHAMENTO") nota = p.dados;
+  }
+  return '<div class="det ab" id="detEt" style="--ec:var(' + e.c + ');--pcs:var(' + p.cs + ')"><h3>' + esc(e.k) + '</h3><div class="cols">'
+    + '<div><h4><span class="tag voce" data-i="user">Você</span> o que fazer</h4><ul>' + lis(e.det.voce) + '</ul></div>'
+    + '<div><h4><span class="tag auto" data-i="sparkle">Automação</span> o que acontece</h4><ul>' + lis(e.det.auto) + '</ul></div></div>'
+    + (nota ? '<div class="prodnota"><b>' + esc(p.nome) + ':</b> ' + nota + '</div>' : '') + '</div>';
+}
+function posDetalhe(){
+  const d = $("detEt"); if(!d) return;
+  const cols = getComputedStyle($("mapaEt")).gridTemplateColumns.split(" ").length;
+  const fimLinha = Math.min(ET.length - 1, Math.floor(aberta / cols) * cols + cols - 1);
+  const alvo = $("mapaEt").querySelector('[data-et="' + fimLinha + '"]');
+  if(alvo) alvo.after(d);
+}
+
+function rotaHtml(p){
+  const pula = new Set(p.pula || []);
+  const r = p.rota.map(k => '<span>' + esc(k) + '</span>');
+  if(pula.has("CONTRATO")) r.splice(r.length - 1, 0, '<span class="x">CONTRATO</span>');
+  return '<div class="rota">' + r.join('<em>›</em>') + '</div>';
+}
+function pintarProdutos(){
+  $("prodCards").innerHTML = PROD.filter(p => p.id !== "todos").map(p => '<div class="pc' + (atual !== "todos" && atual !== p.id ? ' apag' : '') + '" style="--pc:var(' + p.c + ')">'
+    + '<h3>' + esc(p.nome) + '</h3><div class="ex">' + esc(p.ex) + '</div>' + rotaHtml(p)
+    + '<dl><dt>Dados</dt><dd>' + p.dados + '</dd><dt>Pagamento</dt><dd>' + p.pag + '</dd><dt>Contrato</dt><dd>' + p.contrato + '</dd>'
+    + (p.extra ? '<dt>Atenção</dt><dd>' + p.extra + '</dd>' : '') + '<dt>Projeto</dt><dd>' + p.projeto + '</dd></dl></div>').join("");
+}
+function pintarCampos(){
+  const vale = c => c[2] === "ead" ? (atual !== "ead" && atual !== "eventos") : (c[2] === "te" || c[2] === "pos") ? (atual === "todos" || atual === c[2]) : true;
+  const opc = c => c[2] === "op" || ((c[2] === "te" || c[2] === "pos" || c[2] === "ead") && atual === "todos");
+  const item = c => '<li class="' + (opc(c) ? 'op' : '') + '"><span class="bx"></span><span><b>' + esc(c[0]) + '</b>' + (c[1] ? '<small>' + esc(c[1]) + '</small>' : '') + '</span></li>';
+  $("cPessoa").innerHTML = CPES.filter(vale).map(item).join("");
+  $("cNegocio").innerHTML = CNEG.filter(vale).map(item).join("");
+}
+function pintarFixos(){
+  $("pags").innerHTML = PAGS.map(g => '<div class="pg" style="--gc:var(' + g.c + ')"><div class="onde">' + esc(g.onde) + '</div><h3>' + esc(g.n) + '</h3><ol>' + lis(g.p.map(esc)) + '</ol></div>').join("");
+  $("fases").innerHTML = FASES.map(f => '<div class="fase" style="--fc:var(' + f.c + ')"><div class="fh"><i></i><b>' + esc(f.n) + '</b></div>'
+    + f.t.map(t => '<div class="tk' + (t[3] ? ' ativ' : '') + '"><b>' + esc(t[0]) + '</b><span class="q">' + esc(t[1]) + '</span>' + (t[2] ? '<div>' + esc(t[2]) + '</div>' : '') + '</div>').join("") + '</div>').join("");
+  $("tlCora").innerHTML = TL.map(t => '<li style="--tc:var(' + t[4] + ')"><span class="bol" data-i="' + t[0] + '"></span><b>' + esc(t[1]) + '</b><span class="qd">' + esc(t[2]) + '</span><p>' + esc(t[3]) + '</p></li>').join("");
+  $("probs").innerHTML = PROBS.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join("");
+  $("ouroL").innerHTML = OURO.map(r => '<div><b>' + esc(r[0]) + '</b>' + esc(r[1]) + '</div>').join("");
+}
+function tudo(){
+  const p = PX[atual];
+  document.getElementById("pv").style.setProperty("--pc", "var(" + p.c + ")");
+  pintarBotoes(); pintarMapa(); pintarProdutos(); pintarCampos(); icones();
+}
+
+$("prodBt").addEventListener("click", ev => { const b = ev.target.closest("[data-p]"); if(!b) return; atual = b.dataset.p; try{ localStorage.setItem("pv_prod", atual); }catch(_){} tudo(); });
+$("mapaEt").addEventListener("click", ev => { const b = ev.target.closest("[data-et]"); if(!b) return; const i = Number(b.dataset.et); aberta = aberta === i ? null : i; pintarMapa(); if(aberta !== null){ const d = $("detEt"); if(d && d.getBoundingClientRect().bottom > innerHeight) d.scrollIntoView({behavior:"smooth", block:"nearest"}); } });
+addEventListener("resize", () => { if(aberta !== null) posDetalhe(); });
+
+try{ const s = localStorage.getItem("pv_prod"); if(s && PX[s]) atual = s; }catch(_){}
+pintarFixos(); tudo();
+
+/* login e menu */
+(async () => {
+  const sb = P.sb;
+  const {data: {session}} = await sb.auth.getSession();
+  if(!session){ location.replace("../../?volta=" + encodeURIComponent("vendas/processo/")); return; }
+  let eu = null; try{ eu = await P.eu(); }catch(_){}
+  if(eu && !P.tem(eu.permissoes || [], "comercial.processo")){ document.getElementById("main").innerHTML = '<p style="padding:24px">Você não tem acesso a esta página. Peça a quem administra o CORA Wainer.</p>'; }
+  P.shell({base: "../../", eu, setor: "comercial", pagina: "comercial.processo"});
+})();
+})();
+</script>
+</body>
+</html>

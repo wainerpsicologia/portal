@@ -76,6 +76,9 @@ const SETORES = [
   {id:"comercial", nome:"Comercial", desc:"Leads, funil de vendas e consultoras.", paginas:[
     {id:"comercial.consultoras", grupo:"Vendas", nome:"Painel das consultoras", href:"vendas/#minhas", icon:"user",
      desc:"Minhas vendas: quanto falta da meta, previsão da comissão, vendas do mês por produto, o que aguarda conferência, pagamento ou contrato, acesso dos alunos, prazo de posse e atualizações dos negócios. Cada consultora vê só o dela."},
+    {id:"comercial.processo", grupo:"Vendas", nome:"Manual e mapa da venda", href:"vendas/processo/", icon:"compass",
+     desc:"Treinamento do processo de vendas no Pipedrive: o mapa do Funil Novo, como fica cada produto, o que preencher, formas de pagamento, cortesia, o projeto depois do ganho e a entrada no CORA.",
+     subs:[["Mapa da venda", "vendas/processo/#mapa"], ["Cada produto", "vendas/processo/#produtos"], ["O que preencher", "vendas/processo/#campos"], ["Formas de pagamento", "vendas/processo/#pagamento"], ["Cortesia", "vendas/processo/#cortesia"], ["Projeto e CORA", "vendas/processo/#projeto"], ["Quando algo dá errado", "vendas/processo/#erros"]]},
     {id:"comercial.painel", grupo:"Vendas", nome:"Painel de vendas", href:"vendas/#painel", icon:"chart",
      desc:"O painel de vendas do mês, para acompanhar o resultado do dia a dia."},
     {id:"comercial.vendas", grupo:"Vendas", nome:"Vendas do mês", href:"vendas/#resumo", icon:"coins",
@@ -983,6 +986,6 @@ window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instal
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612211600", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612211800", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();

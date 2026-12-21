@@ -52,6 +52,7 @@ const PORTAL = [
 const TELAS = {
   comercial: [
     ["comercial.consultoras", "Painel das consultoras", "Suas vendas do mês: quanto falta da meta, previsão da comissão, o que aguarda conferência, pagamento ou contrato, acesso dos alunos e prazo de posse. Só você vê o seu."],
+    ["comercial.processo", "Manual e mapa da venda", "O treinamento do processo de vendas: o mapa do Funil Novo, como fica cada produto, o que preencher, formas de pagamento, cortesia, o projeto depois do ganho e a entrada no CORA."],
     ["comercial.painel", "Painel de vendas", "O painel de vendas do mês, para acompanhar o resultado do dia a dia."],
     ["comercial.vendas", "Vendas do mês", "O acompanhamento da equipe: resumo do mês, vendas da semana, evolução, origem das vendas e a lista de todas as vendas."],
     ["comercial.bot_leads", "Leads", "Para a gestão comercial e o Marketing: o painel do dia, cada lead que o bot distribuiu e as campanhas exclusivas."],
@@ -85,8 +86,7 @@ const TELAS = {
     ["educacional.moodle", "Moodle", "O espelho do Moodle: **todos os cursos e coortes**, quem está em cada coorte e quais coortes inscrevem em cada curso. Atualiza de hora em hora (ou em **Sincronizar agora**).", [
       {pag: "cora/#moodle-coortes", sel: "#main .md-sync, main .md-sync", opc: 1, tempo: 5000, t: "Mudanças vão para o Moodle", d: "Quem tem permissão cria **curso** (em branco ou copiando outro) e **coorte**, altera os dois e **inclui ou tira pessoas** das coortes. Cada pedido chega ao Moodle em até 1 minuto e o aviso vem no sino."}]],
     ["educacional.calendario", "Calendário", "Aulas, lives, avaliações e práticas de todas as turmas, dia a dia."],
-    ["educacional.relacionamento", "Relacionamento com o Cliente", "**Quem chamar**: a fila do dia, com os urgentes primeiro, o motivo de cada aluno, WhatsApp, ligação, e-mail e o registro do contato. Também tem **Contatos realizados**, o **Painel de indicadores** e **Como definimos quem chamar**, onde a equipe ajusta prazos, níveis e critérios da régua."],
-    ["educacional.acompanhamento", "Engajamento e certificação", "Engajamento no Moodle por turma e aluno, quem já pode certificar e a documentação das turmas."],
+    ["educacional.acompanhamento", "Engajamento e certificação", "Abre em **Quem chamar**: a fila do Relacionamento, com os alunos que precisam de contato (os urgentes primeiro), o motivo de cada um, WhatsApp, ligação e e-mail e o registro de cada contato. Nas outras abas: engajamento no Moodle, certificação e documentação."],
     ["educacional.wainerplay", "Wainer Play", "A assinatura do Wainer Play à parte: assinantes, entradas, cancelamentos e trancamentos por mês, churn, motivos e acessos vencendo. Nas outras telas de saídas ele fica de fora (dá para incluir marcando **Incluir Wainer Play**)."],
     ["educacional.relatorios_listas", "Pesquisar e exportar", "Monte listas da base de dados do jeito que precisar e baixe em planilha.", [
       {sel: "#main .rl-sug, main .rl-sug", opc: 1, tempo: 2500, t: "Sugestões prontas", d: "Listas que a equipe mais usa, já montadas. Clique para abrir e mude o que quiser: filtros, colunas e ordem."},
