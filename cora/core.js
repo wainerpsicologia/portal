@@ -9,6 +9,8 @@ const SECOES = [
     ["cursos", "Cursos", "Cursos"], ["catalogo", "Catálogo de disciplinas", "Cursos"]]},
   {id: "pedagogico", pagina: "educacional.pedagogico", nome: "Pedagógico", itens: [
     ["ped-projetos", "Projetos"], ["ped-producao", "Produção (kanban)"], ["ped-gravacoes", "Agenda de gravações"]]},
+  {id: "moodle", pagina: "educacional.moodle", nome: "Moodle", itens: [
+    ["moodle-cursos", "Cursos"], ["moodle-coortes", "Coortes"], ["moodle-pedidos", "Pedidos ao Moodle"]]},
   {id: "calendario", pagina: "educacional.calendario", nome: "Calendário", itens: [
     ["calendario", "Por dia"], ["agenda", "Mês inteiro"]]},
   {id: "alunos", pagina: "educacional.alunos", nome: "Alunos", itens: [

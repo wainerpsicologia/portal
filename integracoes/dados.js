@@ -64,6 +64,8 @@ window.MAPA_INTEGRACOES = {
     ]},
     {id:"edu", nome:"Moodle e educacional", itens:[
       {nome:"MOODLE · Espelho de cursos e coortes → CORA", de:["moodle"], para:["cora"], quando:"Agendado", status:"ativo", desc:"Cursos e coortes novos ou alterados vinculados automaticamente."},
+      {nome:"MOODLE · Espelho do Moodle → CORA Wainer (Supabase)", de:["moodle"], para:["supabase","portal"], quando:"De hora em hora", status:"ativo", desc:"Cursos, coortes, membros e vínculos coorte → curso na área Educacional › Moodle."},
+      {nome:"MOODLE · Pedidos do CORA Wainer → Moodle", de:["portal","supabase"], para:["moodle"], quando:"A cada minuto", status:"ativo", desc:"Cria e altera cursos e coortes e inclui ou tira pessoas das coortes, pedidos em Educacional › Moodle."},
       {nome:"MOODLE · Engajamento → CORA (diário)", de:["moodle"], para:["cora","supabase"], quando:"Diário", status:"ativo", desc:"Atividades feitas por aluno nas turmas em andamento."},
       {nome:"MOODLE · Documentação → CORA (diário)", de:["moodle"], para:["cora"], quando:"Diário", status:"ativo", desc:"Status da documentação (Aprovado / Necessita ajustes) visível no app."},
       {nome:"MOODLE · Vincular ID de alunos novos", de:["moodle"], para:["cora"], quando:"Diário", status:"ativo", desc:"Grava o IDMoodle de cada aluno no CORA."},

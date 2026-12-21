@@ -9,11 +9,11 @@ function filtrosSalvar(tela){ try{ const t = filtrosTodos(); if(filtrosTem() || 
 const secaoDe = k => SECOES.find(s => s.itens.some(i => i[0] === k));
 const podeSecao = s => !!EU && P.temAlgo(EU.permissoes, s.pagina);
 const podeItem = (s, k) => !!EU && P.temAba(EU.permissoes, s.pagina, k);
-const DESC = {wainerplay: "A assinatura do Wainer Play, separada das pós e formações: assinantes, entradas, saídas, churn e renovações.", academica: "Gestão acadêmica do CORA, lida da planilha a cada 10 minutos.", pedagogico: "Projetos pedagógicos de cada curso, da orientação ao lançamento, e a agenda de gravações do estúdio.", calendario: "Aulas, lives, avaliações e práticas de todas as turmas, do calendário geral do CORA (atualiza a cada 10 minutos).", alunos: "Alunos, matrículas e movimentações do CORA.", acompanhamento: "Engajamento no Moodle, certificação e documentação das turmas.", secretaria: "Documentação, e-mails e documentos legais.", ajuda: "Passo a passo do CORA, com busca."};
+const DESC = {wainerplay: "A assinatura do Wainer Play, separada das pós e formações: assinantes, entradas, saídas, churn e renovações.", academica: "Gestão acadêmica do CORA, lida da planilha a cada 10 minutos.", moodle: "Espelho do Moodle, lido de hora em hora. Cursos e coortes criados ou alterados aqui vão para o Moodle em até 1 minuto.", pedagogico: "Projetos pedagógicos de cada curso, da orientação ao lançamento, e a agenda de gravações do estúdio.", calendario: "Aulas, lives, avaliações e práticas de todas as turmas, do calendário geral do CORA (atualiza a cada 10 minutos).", alunos: "Alunos, matrículas e movimentações do CORA.", acompanhamento: "Engajamento no Moodle, certificação e documentação das turmas.", secretaria: "Documentação, e-mails e documentos legais.", ajuda: "Passo a passo do CORA, com busca."};
 async function render(manterBusca){
   const qAntes = $("q"), tinhaFoco = !!qAntes && document.activeElement === qAntes, pos = qAntes ? qAntes.selectionStart : null, posFim = qAntes ? qAntes.selectionEnd : null;
   let id = decodeURIComponent(location.hash.replace("#", "")) || "painel";
-  const velho = {pedagogico: "ped-projetos", producao: "ped-producao", kanban: "ped-producao", gravacoes: "ped-gravacoes"}[id]; if(velho){ history.replaceState(null, "", "#" + velho); id = velho; }
+  const velho = {moodle: "moodle-cursos", pedagogico: "ped-projetos", producao: "ped-producao", kanban: "ped-producao", gravacoes: "ped-gravacoes"}[id]; if(velho){ history.replaceState(null, "", "#" + velho); id = velho; }
   const idAluno = /^aluno\//.test(id) ? id.slice(6) : null; if(idAluno) id = "alunos";
   const idTurma = /^turma\//.test(id) ? id.slice(6) : null; if(idTurma) id = "painel";
   const idEv = /^evento\//.test(id) ? id.slice(7) : null; if(idEv) id = "calendario"; // link direto para os detalhes de um evento (ex.: Minha área › Minhas tarefas)
@@ -33,7 +33,7 @@ async function render(manterBusca){
   const nome = sec.itens.find(x => x[0] === tela)[1]; document.title = nome + " · " + sec.nome + " · CORA Wainer";
   const m = $("main");
   m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#educacional">Educacional</a><span>›</span><span>' + esc(sec.nome) + '</span></nav><h1>' + esc(nome) + '</h1><p>' + esc(DESC[sec.id] || "") + '</p>'
-    + (sec.id === "pedagogico" ? '' : '<div class="aviso"><b>Somente leitura.</b> Cadastros e alterações continuam sendo feitos no CORA enquanto o CORA Wainer é testado.</div>');
+    + (sec.id === "pedagogico" || sec.id === "moodle" ? '' : '<div class="aviso"><b>Somente leitura.</b> Cadastros e alterações continuam sendo feitos no CORA enquanto o CORA Wainer é testado.</div>');
   try{ await Promise.all([tabela("turmas"), tabela("cursos")]); }catch(_){}
   if(idTurma && sec.id === "academica"){ m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#educacional">Educacional</a><span>›</span><a href="#painel">Painel de turmas</a><span>›</span><span>Análise da turma</span></nav>';
     try{ await paginaTurma(m, idTurma); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar a turma: ' + esc(e.message || e) + '</div>'; } return; }

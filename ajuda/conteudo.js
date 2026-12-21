@@ -264,6 +264,7 @@ educacional: {
     "educacional.cora": ["Painel de turmas com score médio da turma", "Análise completa de cada turma: educacional, financeiro e movimentações", "Cursos, catálogo, cronogramas, professores e produção"],
     "educacional.alunos": ["Busca de alunos e ficha completa (score, nível, matrículas, financeiro, engajamento)", "Panorama da base por nível da jornada", "Matrículas do mês, movimentações, trancados e cancelados"],
     "educacional.pedagogico": ["Projetos pedagógicos de Pós, Formação, Extensão e Wainer Play, com etapas, prazos e histórico", "Kanban da produção com Concluir etapa", "Agenda de gravações do estúdio (semana, mês e lista), com choque de horário e Reagendar", "Gravações sincronizadas com o Google Agenda do estúdio"],
+    "educacional.moodle": ["Espelho de todos os cursos e coortes do Moodle, com os membros de cada coorte", "Criar curso em branco ou copiando outro, e alterar curso", "Criar e alterar coortes, incluir pessoas por e-mail e tirar pessoas", "Pedidos ao Moodle com a situação de cada um e aviso no sino"],
     "educacional.calendario": ["Aulas, lives, avaliações e práticas por dia", "Suporte e plantão de cada evento", "Checklist de preparo e conflitos de agenda", "Clique num evento para ver os detalhes: resumo, Zoom, preparo e tarefas da equipe"],
     "educacional.acompanhamento": ["Engajamento no Moodle por turma e aluno", "Quem já pode certificar", "Documentação das turmas"],
     "educacional.secretaria": ["Documentos dos alunos", "E-mails do educacional", "Contratos assinados no ZapSign"],
@@ -286,6 +287,16 @@ educacional: {
       ["cal", "Mais de um dia?", "Escreva os outros dias em “Outros dias da mesma gravação” (ex.: 21/12/2026, 22/12/2026)."],
       ["alert", "Veja o aviso de choque", "Se o estúdio ou o professor já estiver ocupado nesse horário, o CORA Wainer avisa antes de salvar."],
       ["check", "Marque", "A gravação entra na agenda do CORA Wainer e no Google Agenda do estúdio."]]},
+    {t: "Incluir alunos numa coorte do Moodle", ic: "users", passos: [
+      ["grid", "Abra Educacional › Moodle › Coortes", "Busque a coorte pelo nome ou código e clique nela."],
+      ["user", "Aba Incluir pessoas", "Cole os e-mails (um por linha). Só entra quem já tem cadastro no Moodle com esse e-mail."],
+      ["clock", "Espere até 1 minuto", "O pedido vai para o Moodle e você recebe aviso no sino quando ele confirmar, com quem não foi encontrado."],
+      ["check", "Confira os membros", "A aba Membros mostra todos; para tirar alguém, marque e clique em Tirar selecionados."]]},
+    {t: "Criar um curso novo no Moodle", ic: "grid", passos: [
+      ["grid", "Abra Educacional › Moodle › Cursos", "Clique em Novo curso (ou, na ficha de um curso pronto, em Copiar como curso novo)."],
+      ["edit", "Preencha", "Nome completo, nome curto (não pode repetir), categoria, datas e se fica visível. Copiar traz as aulas e atividades, sem os alunos."],
+      ["clock", "Espere a confirmação", "Criar leva até 1 minuto; copiar pode levar alguns minutos. O aviso chega no sino com o link do curso."],
+      ["users", "Vincule a coorte no Moodle", "Na ficha do curso, Vincular coorte no Moodle abre a tela certa (o Moodle não deixa fazer isso por integração)."]]},
     {t: "Acompanhar a produção de uma disciplina", ic: "stairs", passos: [
       ["stairs", "Abra Pedagógico › Projetos", "Use os filtros de tipo, curso e situação ou busque pelo professor."],
       ["note", "Abra o projeto", "A ficha mostra as etapas, as gravações, os dados e o histórico."],

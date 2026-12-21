@@ -144,6 +144,9 @@ const SETORES = [
      desc:"Projetos pedagógicos (da orientação ao lançamento), kanban da produção e a agenda de gravações do estúdio, ligada ao Google Agenda."},
     {id:"educacional.pedagogico_editar", de:"educacional.pedagogico", nome:"Editar projetos pedagógicos", oculta:true, desc:"Criar e alterar projetos, marcar etapas da produção e mudar a situação."},
     {id:"educacional.gravacoes_editar", de:"educacional.pedagogico", nome:"Marcar e editar gravações", oculta:true, desc:"Agenda de gravações: marcar, reagendar, confirmar e cancelar gravações (vão para o Google Agenda do estúdio)."},
+    {id:"educacional.moodle", abas:[["moodle-cursos","Cursos"],["moodle-coortes","Coortes"],["moodle-pedidos","Pedidos ao Moodle"]], nome:"Moodle", grupo:"Gestão", href:"cora/#moodle-cursos", icon:"grid",
+     desc:"Espelho do Moodle: todos os cursos e coortes, com os membros de cada coorte. Quem pode alterar cria cursos (em branco ou copiando outro), cria e altera coortes e inclui ou tira pessoas; vai para o Moodle em até 1 minuto."},
+    {id:"educacional.moodle_editar", de:"educacional.moodle", nome:"Criar e alterar no Moodle", oculta:true, desc:"Criar e alterar cursos e coortes do Moodle e incluir ou tirar pessoas das coortes pelo CORA Wainer."},
     {id:"educacional.calendario", abas:[["calendario","Por dia"],["agenda","Mês inteiro"]], nome:"Calendário", grupo:"Gestão", href:"cora/#calendario", icon:"cal",
      desc:"Aulas, lives, avaliações e práticas de todas as turmas por dia, com suporte, plantão, checklist de preparo e conflitos de agenda."},
     {id:"educacional.acompanhamento", abas:[["relacionamento","Quem chamar (Relacionamento)"],["engajamento","Engajamento no Moodle"],["certificacao","Certificação"],["documentacao","Documentação"]], nome:"Engajamento e certificação", grupo:"Gestão", href:"cora/#relacionamento", icon:"chart",
@@ -976,6 +979,6 @@ window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instal
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612182300", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612211145", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();
