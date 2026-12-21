@@ -385,6 +385,10 @@ educacional: {
       ["edit", "Toque em Editar", "Ligue ou desligue o critério, mude prazos (dias), nível, a equipe que chama, categorias de curso e os textos de por que chamar e como abordar."],
       ["gauge", "Configuração geral", "Dias fora da fila depois do contato e os pontos de cada nível, que ordenam a lista."],
       ["alert", "Ainda pensando?", "Escreva no campo Em discussão do critério ou crie uma ideia em Ideias e pontos para pensar. Toda mudança fica no histórico, com quem mudou."]]},
+    {t: "Ver tudo o que acontece numa matrícula", ic: "educacional", passos: [
+      ["busca", "Abra a ficha do aluno", "Educacional › Alunos, busque o aluno e vá na aba Matrículas."],
+      ["seta", "Toque em Ver detalhes da matrícula", "No cartão da matrícula. Abre uma página só dela: dados, compra e contrato, parcelas, renegociações, Moodle (engajamento, cursos e liberações), documentação, movimentações, documentos, e-mails e a linha do tempo."],
+      ["grid", "Troque de matrícula", "No topo, os atalhos de Outras matrículas levam direto para as outras; Todas as matrículas volta para os cartões."]]},
     {t: "Cancelar, trancar, transferir, reter ou regularizar uma matrícula", ic: "edit", passos: [
       ["busca", "Abra a ficha do aluno", "Educacional › Alunos, busque o aluno e vá na aba Matrículas."],
       ["edit", "Registrar movimentação", "No cartão da matrícula certa, toque em Registrar movimentação e escolha o tipo. Transferência que veio de um pedido de cancelamento ou trancamento: marque \"Veio de uma retenção?\"."],

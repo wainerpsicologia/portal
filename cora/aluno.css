@@ -32,7 +32,20 @@ button.lk{display:block;margin-top:2px;border:0;background:none;padding:0;font:i
 .mbloco > b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .mbloco > span{color:var(--muted)}
 .mlinks{display:flex;gap:14px;flex-wrap:wrap}
-.mlinks a{color:var(--accent);text-decoration:none;font-weight:700}
+.mlinks a,.mlinks .lk{color:var(--accent);text-decoration:none;font-weight:700}
+/* detalhe de uma matrícula (#aluno/<id>/m/<matrícula>) */
+.mcard .pd-acoes a.btn,.mdet-mov a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.pd-acoes a.btn.primary{color:var(--accent-ink)}
+.mcard .mc-acoes{margin:0}
+.mdet-volta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.mdet-volta > a.lk{font-weight:800;text-decoration:none;color:var(--accent);margin-right:8px}
+.mdet-volta a.chip{text-decoration:none;color:inherit}
+.mdet-topo{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.mdet-topo h2{margin:4px 0 2px;font-size:19px}
+.mdet-mov .mbloco{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+.mdet-mov .pd-acoes{margin:0 0 10px}
+.mdet-sep{border:0;border-top:1px solid var(--line);margin:12px 0}
+#alu-corpo .sec2{font-size:14px;margin:18px 0 8px}
 @media (max-width:640px){
   .alu-topo{padding:12px 14px;gap:12px;align-items:flex-start}
   .alu-av{width:44px;height:44px;font-size:16px}
@@ -42,6 +55,8 @@ button.lk{display:block;margin-top:2px;border:0;background:none;padding:0;font:i
   .mcards{grid-template-columns:1fr}
   #alu-corpo .kpi b{font-size:19px}
   .mcard header{flex-wrap:wrap}
+  .mdet-topo{flex-wrap:wrap;padding:12px 14px}
+  .mdet-topo h2{font-size:17px}
   .kv2{grid-template-columns:1fr;gap:0}
   .kv2 dd{margin-bottom:6px}
   .tl-i{grid-template-columns:30px minmax(0,1fr);}
