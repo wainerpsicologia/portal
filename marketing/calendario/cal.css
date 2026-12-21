@@ -244,3 +244,4 @@ dialog#dlg.gaveta .dlg-x{position:absolute;top:14px;right:16px;float:none;margin
 .cc-conf b{font-size:14px}
 .cc-conf .bts{display:flex;flex-wrap:wrap;gap:6px}
 @media (max-width:760px){.cc-lin .cc-ok-w{grid-column:3;justify-self:end}}
+.cc-ajuda{text-decoration:none;display:inline-flex;align-items:center;gap:2px}

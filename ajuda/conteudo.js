@@ -205,7 +205,7 @@ comercial: {
 /* ============================== MARKETING ============================== */
 marketing: {
   cor: "var(--dado-4)",
-  intro: "Resultados de campanhas, anúncios, redes, sites e disparos, e os relatórios do mês. As páginas são grupos do Painel de Marketing.",
+  intro: "Planejamento de conteúdo (Calendário de conteúdo), resultados de campanhas, anúncios, redes, sites e disparos, e os relatórios do mês. O manual completo do Calendário de conteúdo está no fim desta página.",
   comecar: [
     ["chart", "Comece pelos Resultados", "Visão geral do mês: leads gerados para o Comercial e vendas que vieram do marketing."],
     ["cal", "Planeje o conteúdo", "No Calendário de conteúdo, programe disparos, posts e e-mails do mês, com responsável e data de entrega."],
@@ -231,7 +231,8 @@ marketing: {
       ["cal", "Abra o Calendário de conteúdo", "Marketing › Calendário de conteúdo. Clique no número do dia ou em + Conteúdo."],
       ["edit", "Preencha", "Tipo (disparo, rede ou e-mail), título, data, canal, responsável, produto e o link da peça. A entrega fica 2 dias antes, sozinha."],
       ["check", "Revise e aprove", "Quem revisa abre o conteúdo e clica em Pedir ajuste ou Aprovar. O responsável recebe o aviso no sino."],
-      ["chart", "Marque como publicado", "Depois de postar ou enviar, use Marcar como publicado (ou arraste para a última coluna da Produção)."]]},
+      ["cal", "Marque como programado", "Agendou na ferramenta? Use 📅 Marcar como programado. Depois da data, o sistema pergunta ao responsável se deu certo."],
+      ["check", "Dê o check", "No aviso \"Deu certo?\", toque em ✓ Sim, foi publicado ou ✗ Não aconteceu."]]},
     {t: "Ver se uma campanha está dando resultado", ic: "target", passos: [
       ["coins", "Abra Anúncios", "Veja investimento e resultados por campanha."],
       ["target", "Siga o funil pago", "Do clique ao lead e do lead à venda."],
@@ -244,12 +245,110 @@ marketing: {
   faq: [
     ["De quanto em quanto tempo os números atualizam?", "As integrações do n8n atualizam ao longo do dia. A data da última atualização aparece no topo de cada painel."],
     ["Por que a entrega é 2 dias antes da publicação?", "É o prazo combinado para o material ficar pronto e passar pela revisão. A entrega aparece no calendário (com ⏱) e em Minha área › Minhas tarefas de quem é responsável; em vermelho quando atrasa."],
+    ["Recebi um aviso \"Deu certo?\". O que faço?", "É um conteúdo que estava programado e cuja data já passou. Toque no aviso e escolha ✓ Sim, foi publicado ou ✗ Não aconteceu. Se mudou de data, use Reprogramar."],
+    ["Onde está o manual completo do Calendário de conteúdo?", "Nesta página, em Manual completo › Calendário de conteúdo."],
     ["O saldo do Meta Ads está baixo. Quem é avisado?", "O painel de Anúncios mostra o alerta de saldo. Quem cuida da conta deve recarregar antes de acabar para as campanhas não pararem."],
     ["O que são as etiquetas de ganhos e perdidos?", "São marcações no BotConversa de disparos, sincronizadas com as matrículas do CORA e o Pipedrive, para não mandar oferta a quem já comprou. O manual está em Mensagens."],
     ["Por que os leads do marketing e os do comercial não batem?", "O marketing conta o lead quando ele entra; o comercial conta quando vira negócio no Pipedrive. Veja Operação › Inconsistências para os casos sem origem."],
     ["Onde ficam os links que o marketing usa (Canva, Instagram, admin do site)?", "Em Ferramentas do setor, no menu lateral e na página do Marketing."]
   ],
-  manuais: []
+  manuais: [],
+  completos: [
+ {
+  id: "calendario",
+  nome: "Calendário de conteúdo",
+  pagina: "marketing.calendario",
+  lead: "O Calendário de conteúdo é onde o Marketing **planeja, produz, aprova e confirma** tudo o que vai para o público: **disparos de WhatsApp, posts nas redes e e-mails**. Ele substitui o cronograma do Canva e as planilhas: cada conteúdo tem data, responsável, status e histórico, e o sistema avisa as pessoas certas na hora certa.",
+  secoes: [
+   {id: "onde", t: "Onde fica e quem usa", b: [
+    {p: "Menu lateral › **Marketing › Planejamento › Calendário de conteúdo**. Ele tem três telas, que aparecem como submenus:"},
+    {ul: ["**Calendário do mês**: o que publica ou envia em cada dia, com visualização por **Dia, Semana ou Mês**.", "**Produção (kanban)**: os conteúdos em colunas por status, filtrados pelos prazos de **hoje, da semana ou do mês**.", "**Lista e prazos**: tudo agrupado por urgência (confirmar, atrasados, próximos 7 dias, resto do mês…)."]},
+    {quem: "Quem tem acesso: o grupo **Marketing · equipe** e a **supervisão do Marketing** (permissão Calendário de conteúdo). Quem vê também pode criar e editar."}
+   ]},
+   {id: "telas", t: "As três telas", b: [
+    {h: "Calendário (Dia, Semana, Mês)"},
+    {ul: ["Use o seletor **Dia / Semana / Mês** abaixo do título e as setas **‹ ›** para andar um dia, uma semana ou um mês. **Hoje** volta para a data atual.", "**Mês**: a grade do mês com os números do mês no topo (programados, publicados, esperando revisão, entregas atrasadas), **Próximos 7 dias** e o **Resumo do mês** por tipo.", "**Semana**: de segunda a domingo, cada conteúdo em um cartão inteiro (tipo, horário, título, responsável e status). Clique no dia para abrir a visão do dia.", "**Dia**: o que publica ou envia no dia, as **entregas de material** do dia e, quando é hoje, as entregas atrasadas.", "No celular o calendário abre na **Semana**; no computador, no **Mês**. A última escolha fica guardada no seu aparelho."]},
+    {p: "Cores: **verde-azulado = disparos**, **coral = redes**, **laranja = e-mails**. Cartões tracejados com **⏱** são **entregas de material** (ficam vermelhos quando atrasam)."},
+    {h: "Produção (kanban)"},
+    {ul: ["Colunas: **Planejado → Em produção → Em revisão → Aprovado → Programado → Publicado / enviado** (e **Não aconteceu**, quando houver).", "**Arraste o cartão** para outra coluna para mudar o status.", "O seletor **Hoje / Semana / Mês** filtra pelos **prazos**: a data de **entrega do material**, ou a data de **publicação** quando o material já está pronto (aprovado, programado ou publicado).", "Quando o período inclui hoje, o que está **atrasado** ou **esperando confirmação** sempre aparece, para não sumir do quadro."]},
+    {h: "Lista e prazos"},
+    {p: "Grupos na ordem de urgência: **Confirmar se foi publicado ou enviado**, **Entregas atrasadas**, **Próximos 7 dias**, **Ainda neste mês**, **Mais adiante**, **Aprovados e programados**, **Publicados e enviados (30 dias)** e **Não aconteceram (30 dias)**. No computador dá para trocar o status direto na tabela."}
+   ]},
+   {id: "criar", t: "Criar um conteúdo", b: [
+    {passos: [["Clique em **+ Conteúdo**", "Ou no número de um dia (no mês), no **+** de um dia (na semana) ou em **+ Conteúdo neste dia** (no dia): a data já vem preenchida."], ["Escolha o tipo", "**Disparos**, **Redes** ou **E-mails**. O tipo define a lista de canais."], ["Preencha e salve", "O responsável recebe um aviso no sino e a entrega do material entra em **Minhas tarefas** dele."]]},
+    {table: {head: ["Campo", "Para que serve"], rows: [
+     ["Título", "O nome do conteúdo como o time reconhece (ex.: \"Carrossel sobre esquemas iniciais\")."],
+     ["Data e horário", "Quando **publica** (redes) ou **envia** (disparos e e-mails). Sem horário, o sistema considera **9h** para cobrar a confirmação."],
+     ["Entrega do material", "Calculada sozinha: **sempre 2 dias antes** da data. Não precisa preencher."],
+     ["Canal", "Disparos: WhatsApp (API), lista, grupo, SMS. Redes: Instagram feed, reels, stories, carrossel, Facebook, YouTube, LinkedIn, TikTok. E-mails: RD Station, régua de nutrição, transacional."],
+     ["Status", "Em que etapa está (veja \"O caminho de um conteúdo\")."],
+     ["Responsável", "Quem produz e cuida do conteúdo. Recebe os avisos e a tarefa da entrega."],
+     ["Prioridade", "Alta, média ou baixa. Aparece em Minhas tarefas."],
+     ["Produto / curso", "O que está sendo divulgado, por categoria (veja \"Produtos e categorias\")."],
+     ["Campanha", "Agrupa conteúdos de uma mesma ação (ex.: Promo de Natal, #EUSOUWAINER)."],
+     ["Público / segmento", "Só disparos e e-mails: para quem vai (ex.: Ganhos FTCC, Perdidos Pós TCC, etiqueta do BotConversa)."],
+     ["Objetivo", "O que se espera do conteúdo (leads para as consultoras, engajamento, levar para o YouTube…)."],
+     ["Link", "A peça, a arte no Canva ou o rascunho (sempre começando com https://)."],
+     ["Texto / legenda", "A mensagem do disparo, a legenda do post ou observações."],
+     ["Resultado", "Depois de publicar: leads, cliques, respostas (ex.: \"64 cliques\")."]]}},
+    {tip: "**Duplicar** copia o conteúdo (útil para o mesmo disparo em outro horário ou público). **Excluir** pede confirmação com um segundo clique."}
+   ]},
+   {id: "produtos", t: "Produtos e categorias", b: [
+    {p: "A lista de **Produto / curso** começa com os produtos em andamento de Vendas e do Controle do Bot, separados por categoria: **Pós-Graduação**, **Formações**, **Cursos online**, **Eventos e encontros** e **Institucional**."},
+    {passos: [["Abra a lista Produto / curso", "No formulário do conteúdo."], ["Escolha \"＋ Criar novo produto…\"", "É a última opção da lista."], ["Dê o nome e a categoria", "Escolha uma categoria existente ou **＋ Nova categoria…** e clique em **Criar**. O produto passa a valer para todo o time."]]},
+    {p: "No topo das telas, o filtro **Todos os produtos** mostra um produto só ou uma **categoria inteira**."}
+   ]},
+   {id: "status", t: "O caminho de um conteúdo (status)", b: [
+    {table: {head: ["Status", "Quando usar", "O que o sistema faz"], rows: [
+     ["Planejado", "A ideia está no calendário, mas ainda não começou.", "A entrega aparece em Minhas tarefas como **A fazer**."],
+     ["Em produção", "Alguém está fazendo a peça, o texto ou o vídeo.", "Em Minhas tarefas fica **Fazendo**."],
+     ["Em revisão", "O material está pronto e espera a revisão.", "Conta em **Esperando revisão** no topo do mês."],
+     ["Aprovado", "Revisado e aprovado; falta programar ou publicar.", "A entrega conta como **feita**."],
+     ["Programado", "Já está **agendado** na ferramenta (Meta, BotConversa, RD).", "Depois da data e hora, pergunta ao responsável **\"Deu certo?\"**."],
+     ["Publicado / enviado", "Foi ao ar.", "Conta como publicado no Resumo do mês."],
+     ["Não aconteceu", "Não foi publicado (faltou material, mudou a estratégia…).", "Sai de Minhas tarefas e fica registrado em **Não aconteceram**."]]}},
+    {ok: "Para mudar o status: arraste o cartão na Produção, troque no campo **Status** do formulário, use os botões **📅 Marcar como programado** e **Marcar como publicado**, ou troque direto na Lista (computador)."}
+   ]},
+   {id: "entrega", t: "Entrega do material e Minhas tarefas", b: [
+    {p: "A **entrega do material é sempre 2 dias antes** da publicação ou do envio: é o prazo para a peça ficar pronta e passar pela revisão."},
+    {ul: ["Aparece no calendário com **⏱** e na **Minha área › Minhas tarefas** do responsável, com o nome **\"Entrega: <título>\"**.", "Marcar a tarefa como **Feita** em Minhas tarefas deixa o conteúdo como **Aprovado** (se já estava programado ou publicado, continua assim). **Fazendo** deixa **Em produção**.", "Passou da data e o material não está aprovado: a entrega fica **vermelha (atrasada)** no calendário, na Produção e na Lista."]}
+   ]},
+   {id: "revisao", t: "Revisão: comentar, pedir ajuste e aprovar", b: [
+    {p: "Dentro do conteúdo, em **Revisão e comentários**, escreva e escolha:"},
+    {table: {head: ["Botão", "O que acontece"], rows: [
+     ["Comentar", "Registra o comentário no histórico do conteúdo."],
+     ["Pedir ajuste", "Registra o pedido, volta o conteúdo para **Em produção** (se estava em revisão ou aprovado) e **avisa o responsável** no sino."],
+     ["✓ Aprovar", "Muda para **Aprovado** e **avisa o responsável**."]]}},
+    {tip: "O histórico fica guardado no conteúdo: quem comentou, quando e o quê."}
+   ]},
+   {id: "programado", t: "Programado e a confirmação \"Deu certo?\"", b: [
+    {p: "Quando o material já está **agendado** na ferramenta, marque **📅 Marcar como programado**. Assim ninguém precisa lembrar de voltar para conferir: o próprio sistema pergunta."},
+    {passos: [["Marque como programado", "No conteúdo, botão **📅 Marcar como programado** (ou arraste para a coluna Programado)."], ["Chega a data e a hora", "A cada 10 minutos o sistema confere. Passou a data e a hora (sem horário, 9h), o responsável recebe no sino **\"Deu certo? <título>\"**."], ["Dê o check", "O aviso abre o conteúdo com **✓ Sim, foi publicado/enviado**, **✗ Não aconteceu** ou **Reprogramar**. Nos cartões, no kanban e na Lista também aparecem os botões **✓ Deu certo** e **✗**."]]},
+    {ul: ["Enquanto ninguém confirma, o status aparece como **Confirmar?** e o conteúdo fica no grupo **Confirmar se foi publicado ou enviado** da Lista.", "**Reprogramar**: troque a data ou a hora e salve. O conteúdo continua Programado e a pergunta vale para a nova data.", "**✗ Não aconteceu** registra no histórico e tira o conteúdo das tarefas."]},
+    {alerta: "Sem responsável, o aviso vai para quem criou o conteúdo. Deixe sempre um responsável para a confirmação chegar à pessoa certa."}
+   ]},
+   {id: "avisos", t: "Avisos que o calendário manda", b: [
+    {table: {head: ["Quando", "Quem recebe", "Aviso"], rows: [
+     ["Um conteúdo é criado ou passado para alguém", "O novo responsável", "\"Post/Disparo/E-mail para você\", com a data de publicação e a entrega do material."],
+     ["Alguém pede ajuste", "O responsável", "\"Ajuste pedido: <título>\", com o comentário."],
+     ["Alguém aprova", "O responsável", "\"Aprovado: <título>\"."],
+     ["Passa a data/hora de um conteúdo programado", "O responsável (ou quem criou)", "\"Deu certo? <título>\", pedindo a confirmação."]]}},
+    {p: "Ninguém recebe aviso das próprias ações. Tocar no aviso abre o conteúdo direto no calendário."}
+   ]},
+   {id: "filtros", t: "Filtros e busca", b: [
+    {ul: ["**Tudo / Disparos / Redes / E-mails**: com o total de cada tipo.", "**Toda a equipe / Só os meus / uma pessoa**: filtra pelo responsável.", "**Todos os produtos / uma categoria / um produto**.", "**Buscar**: procura no título, texto, produto, campanha, público, objetivo e resultado.", "**Limpar** tira os filtros. O tipo, o responsável e o produto escolhidos ficam guardados no seu aparelho."]},
+    {tip: "A busca do topo do CORA Wainer (lupa ou Ctrl K) também encontra conteúdos do calendário."}
+   ]},
+   {id: "celular", t: "No celular", b: [
+    {ul: ["Abre na **Semana**, com um dia embaixo do outro. Toque no dia para ver só ele.", "No Mês, os conteúdos viram faixas coloridas; toque no dia para abrir a visão do dia.", "O botão **+** do topo cria um conteúdo; o formulário abre em tela cheia.", "Se a tela parecer antiga depois de uma atualização, feche e abra o CORA Wainer de novo."]}
+   ]},
+   {id: "dezembro", t: "De onde vieram os dados de dezembro", b: [
+    {p: "O **Cronograma DEZEMBRO** do Canva (feed, stories, disparos e e-mails de 14 a 31/12) foi importado para o calendário em 18/12/2026. Feed e stories ficaram com o Leonardo; disparos e e-mails, com o Patrick. As anotações do Canva estão no campo de texto de cada conteúdo, e os leads e cliques, em **Resultado**."},
+    {ok: "A partir de agora o planejamento é feito direto no calendário, sem o Canva: tudo o que for criado aqui já entra nas tarefas e nos avisos."}
+   ]}
+  ]
+ }
+  ]
 },
 
 /* ============================== EDUCACIONAL ============================== */

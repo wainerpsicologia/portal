@@ -141,6 +141,7 @@ function topo(){
     + '<div class="cc-topo"><div><h1>' + esc(S.view === "calendario" ? "Calendário de conteúdo" : vNome) + '</h1><p>Disparos, posts nas redes e e-mails. A entrega do material é sempre 2 dias antes da publicação.</p></div>'
     + '<div class="cc-acoes">' + (S.view !== "lista" ? '<span class="cc-mes"><button type="button" class="btn small" data-mes="-1" aria-label="Anterior (' + lb + ')">‹</button><b>' + esc(rotuloPeriodo()) + '</b><button type="button" class="btn small" data-mes="1" aria-label="Próximo (' + lb + ')">›</button>'
       + (!ehHoje() ? '<button type="button" class="btn small" data-mes="0">Hoje</button>' : '') + '</span>' : '')
+    + '<a class="btn small cc-ajuda" href="../../ajuda/#marketing" title="Manual completo do Calendário de conteúdo">?<span class="cc-novo-t"> Como funciona</span></a>'
     + (S.pode ? '<button type="button" class="btn primary" data-novo="1" aria-label="Novo conteúdo">+<span class="cc-novo-t"> Conteúdo</span></button>' : '') + '</div></div>'
     + (comEscala() ? '<div class="seg cc-esc" role="group" aria-label="' + (S.view === "producao" ? "Prazos" : "Visualização") + '">' + ESCALAS.map(([k, n]) => '<button type="button" data-escala="' + k + '" aria-pressed="' + (S.escala === k) + '">' + (S.view === "producao" && k === "dia" && S.ref === hoje() ? "Hoje" : n) + '</button>').join("") + '</div>' : '');
 }
