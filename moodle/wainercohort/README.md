@@ -1,0 +1,33 @@
+# local_wainercohort — integração da sincronização de coorte (Wainer Psicologia)
+
+Plugin local do Moodle que acrescenta funções de integração (web service) para **colocar e tirar coortes dos cursos**
+(método de inscrição "Sincronização de coorte"). O Moodle padrão não tem essas funções. Usado pelo CORA Wainer
+(Educacional › Moodle) através do n8n.
+
+Compatível com Moodle 4.5, 5.0 e 5.1. Não guarda dados e não muda nada no Moodle por conta própria:
+só age quando uma das funções é chamada com um token que tenha permissão.
+
+## Instalação
+1. Administração do site › Plugins › Instalar plugins › envie o arquivo `local_wainercohort.zip` (tipo: Plugin local).
+   Ou copie a pasta `wainercohort` para `local/` (Moodle 5.1: `public/local/`) e abra Administração do site › Notificações.
+2. Confirme a atualização do banco quando o Moodle pedir.
+3. Administração do site › Servidor › Serviços web › Serviços externos › no serviço do token do n8n, clique em **Funções** e inclua:
+   `local_wainercohort_add_instance`, `local_wainercohort_delete_instance`, `local_wainercohort_set_status`, `local_wainercohort_get_instances`.
+4. O método "Sincronização de coorte" precisa estar ativo em Administração do site › Plugins › Inscrições › Gerenciar plugins de inscrição.
+
+## Funções
+| Função | Parâmetros | O que faz |
+|---|---|---|
+| `local_wainercohort_add_instance` | `courseid`, `cohortid`, `roleid` (0 = padrão, normalmente Estudante), `groupid` (0 = nenhum, -1 = criar grupo com o nome da coorte, ou id de um grupo do curso), `name` (opcional) | Coloca a coorte no curso e inscreve os membros. Se a coorte já estiver no curso, devolve a existente (`created: false`). |
+| `local_wainercohort_delete_instance` | `instanceid` | Tira a coorte do curso. Quem estava inscrito só por ela perde a inscrição. |
+| `local_wainercohort_set_status` | `instanceid`, `enabled` (1/0) | Ativa ou desativa a sincronização (desativada: alunos ficam inscritos, mas sem acesso). |
+| `local_wainercohort_get_instances` | `courseid` (0 = todos os cursos) | Lista as sincronizações de coorte com coorte, papel, grupo, situação e quantas pessoas cada uma inscreveu. |
+
+Permissões exigidas do usuário do token: `moodle/course:enrolconfig` e `enrol/cohort:config` (colocar/tirar/ativar)
+e `moodle/course:enrolreview` (listar). O usuário administrador já tem todas.
+
+Exemplo: `server.php?wstoken=TOKEN&moodlewsrestformat=json&wsfunction=local_wainercohort_add_instance&courseid=12&cohortid=34`
+
+## Testado
+21/12/2026 num Moodle 4.5 de teste via REST: colocar, não duplicar, listar (um curso e todos), desativar e reativar
+(alunos ficam sem acesso e voltam), criar grupo com o nome da coorte, tirar a coorte (inscrições saem) e erros de id inválido.
