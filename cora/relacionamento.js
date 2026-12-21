@@ -100,6 +100,12 @@ dialog:has(.rel-mf){width:min(1100px,96vw)}
 const relTel = t => { t = String(t || "").replace(/\D/g, ""); if(!t) return ""; if(t.length <= 11 && !t.startsWith("55")) t = "55" + t; return t; };
 const relTelFmt = t => { t = String(t || "").replace(/\D/g, ""); const m = t.match(/^(\d{2})(\d{4,5})(\d{4})$/); return m ? "(" + m[1] + ") " + m[2] + "-" + m[3] : t; };
 const relMatsRot = a => [...new Set(a.motivos.filter(x => x.curso || x.turma).map(x => cursoTurma(x.turma, x.curso)))].join(" · ");
+/* mensagem do WhatsApp com o nome de quem está chamando: "Olá, Maria! Aqui é Julia da Wainer Psicologia. Tudo bem?" */
+const relPrimeiro = n => { const p = String(n || "").trim().split(/\s+/)[0] || ""; return p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : ""; };
+function relMsgWa(nomeAluno){
+  const al = relPrimeiro(nomeAluno), eu = relPrimeiro(EU && (EU.nome || String(EU.email || "").split(/[.@]/)[0]));
+  return "Olá" + (al ? ", " + al : "") + "! Aqui é " + (eu ? eu + " " : "") + "da Wainer Psicologia. Tudo bem?";
+}
 const relDias = d => Math.floor((Date.now() - new Date(d).getTime()) / 864e5);
 const relIso = () => iso(hoje);
 async function relDados(forcar){
@@ -151,8 +157,7 @@ async function telaRelacionamento(m){
 }
 function relCartao(a){
   const nv = REL_NIVEL[a.nivel] || REL_NIVEL.media, tel = relTel(a.tel || a.tel2), u = a.ultimo;
-  const primeiro = (a.nome || "").split(" ")[0];
-  const msg = "Olá, " + primeiro + "! Aqui é da Wainer Psicologia. Tudo bem?";
+  const msg = relMsgWa(a.nome);
   const ret = u && u.retorno && u.retorno <= relIso();
   return '<article class="rel-c" style="--k:' + nv[1] + '"><div><div class="nm"><button type="button" data-aluno="' + esc(a.id) + '">' + esc(a.nome || a.id) + '</button><span class="rel-niv">' + nv[0] + '</span></div>'
     + '<div class="cur"><button type="button" class="rel-vermat" data-rel-mats="' + esc(a.id) + '" title="Ver todas as matrículas deste aluno">' + P.icon("educacional") + esc(relMatsRot(a) || (a.cursos || []).map(cursoNome).join(" · ") || "Matrículas") + '</button>' + (a.tel || a.tel2 ? ' · ' + esc(relTelFmt(a.tel || a.tel2)) : '') + (a.email ? ' · ' + esc(a.email) : '') + '</div>'
@@ -215,7 +220,7 @@ async function relMatriculas(id){
   const tel = relTel(a.tel || a.tel2);
   const vc = (A.titulos || []).filter(t => /vencid/i.test(t.SituacaoOriginal || "") && !t.DataRecebimento).sort((x, y) => String(x.DataVencimento).localeCompare(String(y.DataVencimento)));
   let h = '<div class="dlg rel-mf"><div class="topo"><div><h2>' + esc(A.a.NomeCompleto || a.nome || id) + '</h2><p class="hint">' + [a.tel || a.tel2 ? relTelFmt(a.tel || a.tel2) : "", A.a.Email || a.email].filter(Boolean).map(esc).join(" · ") + '</p></div>'
-    + '<div class="acoes">' + (tel ? '<a class="btn sm" href="https://wa.me/' + tel + '" target="_blank" rel="noopener">WhatsApp</a>' : '');
+    + '<div class="acoes">' + (tel ? '<a class="btn sm" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(relMsgWa(A.a.NomeCompleto || a.nome)) + '" target="_blank" rel="noopener">WhatsApp</a>' : '');
   h += '<button class="btn sm primary" type="button" data-rel-reg="' + esc(id) + '">Registrar contato</button><a class="btn sm" href="#aluno/' + encodeURIComponent(id) + '" data-fechar-ir="1">Ficha completa</a><button class="btn sm" type="button" data-fechar="1">Fechar</button></div></div>';
   if(a.motivos.length) h += '<div class="mot"><b>Por que está na lista</b>' + a.motivos.map(x => '<div><i style="background:' + (REL_MOT[x.tipo] || [0, "var(--dado-outros)"])[1] + '"></i><span>' + esc(x.texto || "") + (x.turma || x.curso ? ' <span class="hint">(' + esc(cursoTurma(x.turma, x.curso)) + ')</span>' : '') + '</span></div>').join("") + '</div>';
   // ordem: as matrículas do motivo da lista, depois as ativas, depois as outras
