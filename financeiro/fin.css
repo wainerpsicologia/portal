@@ -154,3 +154,5 @@ html[data-painel] .band h1{font-size:clamp(24px,3vw,32px)!important;line-height:
 .rail.psb .psb-nav .psb-sub .nvi svg{width:15px;height:15px;opacity:.75}
 .rail.psb .psb-nav .psb-sub .nvi[aria-current="page"]{background:none;color:var(--hi);font-weight:800}
 .rail.psb .psb-nav .psb-sub .nvi[aria-current="page"] svg{opacity:1}
+.rail.psb .psb-nav details.pt-acc.atual > summary.setor-t{margin:0;font-size:15.5px}
+.rail.psb .psb-nav details.pt-acc.atual > summary.setor-t > svg:first-child{width:18px;height:18px}
