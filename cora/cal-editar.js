@@ -13,7 +13,7 @@ async function calEdInit(){
   CALED.pode = !!EU && P.tem(EU.permissoes, "educacional.calendario_editar");
   try{ const {data} = await sb.rpc("cora_dono_de", {p_tabela: "cora_calendario"}); CALED.dono = data || "planilha"; }catch(_){}
   CALED.edita = CALED.pode && CALED.dono === "cora";
-  try{ const [t, q] = await Promise.all([sb.from("cora_regras_tipos_evento").select("TipoEvento,Modalidade,Ativa"), sb.from("cora_equipe").select("IDEquipe,Nome,Email,Ativo")]);
+  try{ const [t, q] = await Promise.all([sb.from("cora_regras_tipos_evento").select("TipoEvento,Modalidade,Ativa,RegrasPermitidas"), sb.from("cora_equipe").select("IDEquipe,Nome,Email,Ativo")]);
     CALED.tipos = (t.data || []).filter(x => /true|sim|1/i.test(x.Ativa || "")); CALED.equipe = (q.data || []).filter(x => !/inativ/i.test(x.Ativo || "")); }catch(_){}
   await Promise.all([tabela("cursos"), tabela("turmas")]).catch(() => {});
   CALED.pronto = true; return CALED;

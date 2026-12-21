@@ -39,11 +39,18 @@ function plataforma(e){
   if(/moodle/i.test(e.Modalidade || "")) return CAL_PLAT.moodle;
   return null;
 }
+const turmasEv = e => [...new Set([e.IDTurma].concat(String(e.IDTurmasVinculadas || "").split(/[,;]\s*/)).map(limpa).filter(Boolean))];
+function rotuloTurmas(e){ const ts = turmasEv(e);
+  if(!ts.length) return e.IDCurso ? cursoNome(e.IDCurso) : "";
+  if(ts.length === 1) return cursoTurma(ts[0], e.IDCurso);
+  const c = e.IDCurso ? cursoNome(e.IDCurso) : ""; return [c, ts.map(t => { const n = turmaNome(t); return c && String(n).toLowerCase().startsWith(String(c).toLowerCase()) ? String(n).slice(c.length).replace(/^[\s·\-–]+/, "") || n : n; }).join(", ")].filter(Boolean).join(" · "); }
+const naoPadrao = st => limpa(st) && !/^planejad/i.test(limpa(st)); // situação só aparece quando foge do normal (Concluído, Cancelado…)
 const logoPlat = (pl, cls) => '<img class="ce-foto plat' + (cls ? ' ' + cls : '') + '" src="' + pl.img + '" alt="' + esc(pl.nome) + '" title="' + esc(pl.nome) + '">';
 const profs = e => limpa(e.Professor).split(/\s*(?:,|;|\be\b|\/)\s*/i).map(limpa).filter(x => x.length > 2);
 const okVal = v => /^(ok|sim|feito|feita|conclu|true|verdadeiro|enviad|realizad|pront)/i.test(String(v || "").trim());
 const naoSeAplica = v => { const t = String(v || "").trim(); return !t || t === "-" || /^n\/?a$|não se aplica/i.test(t); };
-function checklist(e){ return CAL_CHECK.filter(([k]) => !naoSeAplica(e[k])).map(([k, n]) => [n, okVal(e[k])]); }
+const nomeCheck = (e, k, n) => k === "Links/ProgMoodle" && plataforma(e) === CAL_PLAT.wplay ? "Programar na Hotmart" : n;
+function checklist(e){ return CAL_CHECK.filter(([k]) => !naoSeAplica(e[k])).map(([k, n]) => [nomeCheck(e, k, n), okVal(e[k])]); }
 function iniciaisProf(nome){ const p = limpa(nome).split(" ").filter(x => x.length > 2 || /^[A-ZÁ-Ú]/.test(x)); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); }
 function corDia(d){ const n = Math.round((d - hoje) / 864e5); if(n < 0) return ["var(--texto-suave)", "passado"]; if(n === 0) return ["var(--marca)", "hoje"]; if(n <= 7) return ["var(--atencao-texto)", n === 1 ? "amanhã" : "em " + n + " dias"]; return ["var(--texto-suave)", "em " + n + " dias"]; }
 
@@ -71,19 +78,22 @@ function marcarConflitos(evs){
 function cardEvento(e, conf, corD){
   const [c, s] = calTipo(e), ck = checklist(e), feitos = ck.filter(x => x[1]).length, cf = conf.get(e.IDEvento);
   const d = dataBR(e.DataEvento), quando = diaInteiro(e) ? "Dia inteiro" : [hm(e.HoraInicio), hm(e.HoraFim)].filter(Boolean).join(" – ");
-  const plat = plataforma(e), sups = suportes(e).map(infoSuporte), sup = sups.map(x => x.nome).join(", ") || limpa(e.LoginResponsavel), plantao = [hm(e.PlantaoInicio), hm(e.PlantaoFim)].filter(Boolean).join(" às ");
-  const pr = profs(e), zoom = /^https?:/.test(e.LinkZoom || "") ? e.LinkZoom : "";
-  const turma = e.IDTurma ? cursoTurma(e.IDTurma, e.IDCurso) : (e.IDTurmasVinculadas ? String(e.IDTurmasVinculadas).split(/[,;]\s*/).map(t => cursoTurma(t)).join(", ") : "");
-  return '<article class="ce" style="--c:' + c + ';--s:' + s + ';--d:' + corD + '" data-ev="' + esc(e.IDEvento) + '" tabindex="0">'
-    + '<div class="ce-top"><span class="ce-sups' + (sups.length || plat ? '' : ' vazio') + '">' + (plat ? logoPlat(plat) : '') + (sups.length ? sups.map(avatarSup).join("") : plat ? '' : '<span class="ce-foto nenhum" title="Sem suporte definido">?</span>') + '</span>'
-    + '<div><div class="ce-l1"><span class="ce-tipo">' + esc(limpa(e.TipoEvento) || "Evento") + '</span><span>' + esc(d ? DIAS_SEM[d.getDay()] : "") + '</span><b>' + esc(quando || "Horário a definir") + '</b></div>'
-    + '<div class="ce-l2">' + (plat && !sups.length ? esc(plat.nome) : '👤 Suporte: ' + esc(sup || "—")) + (plantao ? ' · Plantão: ' + esc(plantao) : '') + (e.Modalidade && !plat ? ' · ' + esc(limpa(e.Modalidade)) : '') + '</div></div></div>'
+  const plat = plataforma(e), sups = suportes(e).map(infoSuporte), plantao = [hm(e.PlantaoInicio), hm(e.PlantaoFim)].filter(Boolean).join(" às ");
+  const pr = profs(e), zoom = /^https?:/.test(e.LinkZoom || "") ? e.LinkZoom : "", tur = rotuloTurmas(e);
+  // só o que se aplica: suporte e plantão quando existem; modalidade quando não há logo; situação quando não é "Planejado"
+  const l2 = [sups.length ? "👤 " + sups.map(x => x.nome).join(", ") : "", plantao ? "Plantão " + plantao : "", !plat && limpa(e.Modalidade) ? limpa(e.Modalidade) : ""].filter(Boolean);
+  const fotos = (plat ? logoPlat(plat) : '') + sups.map(avatarSup).join("");
+  const pend = ck.filter(x => !x[1]);
+  return '<article class="ce' + (/cancel/i.test(e.StatusEvento || "") ? ' cancelado' : '') + '" style="--c:' + c + ';--s:' + s + ';--d:' + corD + '" data-ev="' + esc(e.IDEvento) + '" tabindex="0">'
+    + '<div class="ce-top">' + (fotos ? '<span class="ce-sups">' + fotos + '</span>' : '')
+    + '<div><div class="ce-l1"><span class="ce-tipo">' + esc(limpa(e.TipoEvento) || "Evento") + '</span>' + (quando ? '<b>' + esc(quando) + '</b>' : '') + (naoPadrao(e.StatusEvento) ? '<span class="ce-st2">' + esc(limpa(e.StatusEvento)) + '</span>' : '') + '</div>'
+    + (l2.length ? '<div class="ce-l2">' + esc(l2.join(" · ")) + '</div>' : '') + '</div></div>'
     + '<h3>' + esc(limpa(e.TituloEvento) || limpa(e.TipoEvento) || "Evento") + '</h3>'
     + (cf ? '<div class="ce-conf" title="' + esc(cf.map(x => limpa(x.com.TituloEvento) + " (" + x.motivo + ")").join("\n")) + '">⚠️ Conflito de agenda · ' + esc(cf[0].motivo) + (cf.length > 1 ? ' e mais ' + (cf.length - 1) : '') + '</div>' : '')
-    + '<p class="ce-sub">' + esc([cursoNome(e.IDCurso), turma].filter(Boolean).join(" · ")) + (pr.length ? ' · 🎓 ' + esc(pr.join(", ")) : '') + '</p>'
-    + (ck.length ? '<div class="ce-ck"><b>' + feitos + '/' + ck.length + ' prontos</b>' + ck.map(([n, ok]) => '<span class="' + (ok ? 'ok' : 'pend') + '">' + (ok ? '✓' : '•') + ' ' + esc(n) + '</span>').join("") + '</div>' : '')
-    + '<div class="ce-pe"><span class="ce-lk">Ver os detalhes</span>' + (zoom ? '<a class="ce-zoom" data-nao-abre="1" href="' + esc(zoom) + '" target="_blank" rel="noopener">Link do Zoom ↗</a>' : '')
-    + (e.StatusEvento ? '<span class="ce-st">' + esc(limpa(e.StatusEvento)) + '</span>' : '') + '</div></article>';
+    + (tur || pr.length ? '<p class="ce-sub">' + esc(tur) + (pr.length ? (tur ? ' · ' : '') + '🎓 ' + esc(pr.join(", ")) : '') + '</p>' : '')
+    + (ck.length ? '<div class="ce-ck">' + (pend.length ? '<b>' + feitos + '/' + ck.length + ' prontos</b>' + pend.map(([n]) => '<span class="pend">• ' + esc(n) + '</span>').join("") : '<span class="ok">✓ Preparo completo</span>') + '</div>' : '')
+    + (zoom ? '<div class="ce-pe"><a class="ce-zoom" data-nao-abre="1" href="' + esc(zoom) + '" target="_blank" rel="noopener">Entrar no Zoom ↗</a></div>' : '')
+    + '</article>';
 }
 
 async function telaCalendario(m){
@@ -155,13 +165,13 @@ async function fichaEvento(e){
   const pr = profs(e), zoom = /^https?:/.test(e.LinkZoom || "") ? e.LinkZoom : "";
   // ID da reunião tirado do link do Zoom (…/j/84401418611), para digitar no app quando o Zoom pedir (chamado #1)
   const zid = (n => n ? (n.length === 11 ? n.replace(/(\d{3})(\d{4})(\d{4})/, "$1 $2 $3") : n.replace(/(\d{3})(\d{3})(\d+)/, "$1 $2 $3")) : "")((zoom.match(/\/j\/(\d{9,11})(?!\d)/) || [])[1]);
-  const turmas = [...new Set([e.IDTurma].concat(String(e.IDTurmasVinculadas || "").split(/[,;]\s*/)).map(limpa).filter(Boolean))];
+  const turmas = turmasEv(e);
   const rel = d ? corDia(d) : ["var(--texto-suave)", ""];
   const chip = (txt, cls) => '<span class="evf-st ' + cls + '">' + esc(txt) + '</span>';
   const pessoa = i => '<span class="evf-pes">' + avatarSup(i) + '<span>' + esc(i.nome) + '</span></span>';
 
   // preparo (os 6 controles do calendário)
-  const ck = CAL_CHECK.map(([k, n]) => { const v = e[k], na = naoSeAplica(v), ok = !na && okVal(v); return {n, na, ok, txt: statusTxt(v)}; });
+  const ck = CAL_CHECK.map(([k, n]) => { const v = e[k], na = naoSeAplica(v), ok = !na && okVal(v); return {n: nomeCheck(e, k, n), na, ok, txt: statusTxt(v)}; });
   const ativos = ck.filter(x => !x.na), feitos = ativos.filter(x => x.ok).length, pct = ativos.length ? Math.round(feitos / ativos.length * 100) : 0;
   // tarefas distribuídas para a equipe
   const tf = tarefas.filter(t => t.IDEvento === e.IDEvento).sort((a, b) => String(a.Prazo || "9").localeCompare(String(b.Prazo || "9")));
@@ -194,14 +204,14 @@ async function fichaEvento(e){
     + ib('data-fechar="1"', svgX, "Fechar") + '</div>';
 
   const cab = '<header class="evf-cab"><div class="evf-tit"><div class="evf-tags"><span class="ce-tipo">' + esc(limpa(e.TipoEvento) || "Evento") + '</span>'
-    + (rel[1] ? '<span class="evf-rel">' + esc(rel[1]) + '</span>' : '') + (e.StatusEvento ? '<span class="evf-sit">' + esc(limpa(e.StatusEvento)) + '</span>' : '') + '</div>'
+    + (rel[1] ? '<span class="evf-rel">' + esc(rel[1]) + '</span>' : '') + (naoPadrao(e.StatusEvento) ? '<span class="evf-sit">' + esc(limpa(e.StatusEvento)) + '</span>' : '') + '</div>'
     + '<h2>' + esc(limpa(e.TituloEvento) || limpa(e.TipoEvento) || "Evento") + '</h2>'
-    + '<p class="evf-sub">' + esc(cursoNome(e.IDCurso) || "") + (turmas.length ? (e.IDCurso ? ' · ' : '') + turmas.map(t => '<button type="button" class="evf-turma" data-turma="' + esc(t) + '" title="Abrir a análise da turma">' + esc(turmaNome(t)) + '</button>').join("") : '') + '</p></div></header>';
+    + (turmas.length || e.IDCurso ? '<p class="evf-sub">' + (turmas.length ? turmas.map(t => '<button type="button" class="evf-turma" data-turma="' + esc(t) + '" title="Abrir a análise da turma">' + esc(cursoTurma(t, e.IDCurso)) + '</button>').join("") : esc(cursoNome(e.IDCurso))) + '</p>' : '') + '</div></header>';
 
   const info = '<div class="evf-info">'
     + linha("cal", "Quando", '<b>' + esc(dataLonga) + '</b><span>' + esc(quando) + (plantao ? ' · plantão ' + esc(plantao) : '') + '</span>')
     + (pr.length ? linha("user", pr.length > 1 ? "Professores" : "Professor", '<b>' + esc(pr.join(", ")) + '</b>') : '')
-    + linha("users", "Suporte", sups.length ? '<span class="evf-pess">' + sups.map(pessoa).join("") + '</span>' : plat ? '<span class="evf-pess"><span class="evf-pes">' + logoPlat(plat) + '<span>' + esc(plat.nome) + '</span></span></span>' : '<span class="hint">não definido</span>')
+    + (sups.length ? linha("users", "Suporte", '<span class="evf-pess">' + sups.map(pessoa).join("") + '</span>') : '')
     + (zoom || limpa(e.Modalidade) || plat ? linha("link", "Onde", '<b>' + esc(plat ? plat.nome : limpa(e.Modalidade) || "Online") + '</b>'
         + (zoom ? '<div class="evf-acoes"><a class="btn primary sm" href="' + esc(zoom) + '" target="_blank" rel="noopener" data-nao-abre="1">Entrar ↗</a><button type="button" class="btn sm" data-copiar="' + esc(zoom) + '" data-nao-abre="1">Copiar link</button>'
           + (zid ? '<button type="button" class="btn sm" data-copiar="' + esc(zid.replace(/ /g, "")) + '" data-nao-abre="1" title="Copiar o ID da reunião">ID ' + esc(zid) + '</button>' : '') + '</div>' : ''), plat ? '<img src="' + plat.img + '" alt="">' : '') : '')
@@ -210,17 +220,20 @@ async function fichaEvento(e){
   const alertas = (cf ? '<div class="evf-alerta">⚠️ <div><b>Conflito de agenda</b>' + cf.map(x => '<button type="button" data-ev="' + esc(x.com.IDEvento) + '">' + esc(limpa(x.com.TituloEvento) || "Evento") + ' · ' + esc(diaInteiro(x.com) ? "dia inteiro" : hm(x.com.HoraInicio)) + ' <small>(' + esc(x.motivo) + ')</small></button>').join("") + '</div></div>' : '')
     + (/^sim|true/i.test(e.RevisarMapeamento || "") ? '<div class="evf-alerta suave">🔎 <div><b>Evento marcado para revisão no CORA</b>' + (e.MotivoRevisao ? esc(limpa(e.MotivoRevisao)) : '') + '</div></div>' : '');
 
-  const preparo = '<section class="evf-sec"><h3>Preparo <span>' + (ativos.length ? feitos + ' de ' + ativos.length + ' prontos' : 'nada a preparar') + '</span></h3>'
-    + (ativos.length ? '<div class="evf-barra"><i style="width:' + pct + '%"></i></div>' : '')
-    + '<ul class="evf-ck">' + ck.filter(x => !x.na).concat(ck.filter(x => x.na)).map(x => '<li class="' + (x.na ? 'na' : x.ok ? 'ok' : 'pend') + '"><span class="evf-ic">' + (x.na ? '–' : x.ok ? '✓' : '!') + '</span><b>' + esc(x.n) + '</b>' + chip(x.txt, x.na ? 'na' : x.ok ? 'ok' : 'pend') + '</li>').join("") + '</ul></section>';
+  // preparo: só os itens que se aplicam a este evento
+  const preparo = !ativos.length ? '' : '<section class="evf-sec"><h3>Preparo <span>' + feitos + ' de ' + ativos.length + ' prontos</span></h3>'
+    + '<div class="evf-barra"><i style="width:' + pct + '%"></i></div>'
+    + '<ul class="evf-ck">' + ativos.map(x => '<li class="' + (x.na ? 'na' : x.ok ? 'ok' : 'pend') + '"><span class="evf-ic">' + (x.na ? '–' : x.ok ? '✓' : '!') + '</span><b>' + esc(x.n) + '</b>' + chip(x.txt, x.na ? 'na' : x.ok ? 'ok' : 'pend') + '</li>').join("") + '</ul></section>';
 
-  const tarefasSec = (tf.length || edita) ? '<section class="evf-sec"><h3>Tarefas da equipe <span>' + (tf.length ? tfFeitas + ' de ' + tf.length + ' concluídas' : 'nenhuma distribuída') + '</span>'
+  // tarefas: aparecem quando existem, ou para quem edita quando o tipo de evento tem regras
+  const temRegras = edita && (CALED.tipos || []).some(t => norm(t.TipoEvento) === norm(e.TipoEvento) && String(t.RegrasPermitidas || "").trim());
+  const tarefasSec = (tf.length || temRegras) ? '<section class="evf-sec"><h3>Tarefas da equipe <span>' + (tf.length ? tfFeitas + ' de ' + tf.length + ' concluídas' : 'nenhuma distribuída') + '</span>'
     + (edita ? '<button type="button" class="btn sm" data-cal-dist="' + esc(e.IDEvento) + '" title="Cria as tarefas que faltam, pelas regras do tipo de evento">Distribuir tarefas</button>' : '') + '</h3>'
     + (tf.length ? '<ul class="evf-tarefas">' + tf.map(linhaTarefa).join("") + '</ul>' : '<p class="hint" style="margin:0">As tarefas saem das regras em Educacional › Configurações.</p>') + '</section>' : '';
 
   const infoTxt = info2.length ? '<section class="evf-sec"><h3>Informações</h3>' + info2.map(([k, v]) => '<div class="evf-txt"><b>' + esc(k) + '</b><p>' + esc(String(v).trim()) + '</p></div>').join("") + '</section>' : '';
   const logSec = logi.length ? '<section class="evf-sec"><h3>Logística</h3><dl class="evf-grid">' + logi.map(([k, v]) => cel(k, limpa(v))).join("") + '</dl></section>' : '';
-  const resp = limpa(e.LoginResponsavel) ? '<p class="hint evf-resp">Cadastrado por ' + esc(limpa(e.LoginResponsavel)) + '</p>' : '';
+  const resp = '';
 
   const dlg = $("dlg");
   if(!dlg._lado){ dlg._lado = true; dlg.addEventListener("close", () => dlg.classList.remove("lado")); }

@@ -161,3 +161,9 @@ dialog.lado{max-width:100vw}
 .ce-foto.plat{object-fit:cover;padding:0}
 .evf-lic.img{background:var(--surface);border:1px solid var(--line);overflow:hidden;padding:2px}
 .evf-lic.img img{width:100%;height:100%;object-fit:contain;border-radius:8px}
+
+/* cartão enxuto (21/12/2026) */
+.ce-st2{font-size:11.5px;font-weight:800;border-radius:7px;padding:1px 8px;background:var(--surface-2);color:var(--muted)}
+.ce.cancelado{opacity:.6}
+.ce.cancelado h3{text-decoration:line-through;text-decoration-color:var(--line-strong)}
+.ce-ck .ok{color:var(--ok);font-weight:700}
