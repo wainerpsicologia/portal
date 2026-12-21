@@ -31,6 +31,8 @@ async function mdCarregarPedidos(){
 }
 const coortesDoCurso = id => (MD.vinc || []).filter(v => v.curso_id === id);
 const cursosDaCoorte = id => (MD.vinc || []).filter(v => v.coorte_id === id);
+// a API do Moodle não lista a "Sincronização de coorte": sem vínculos lidos, as colunas e números de vínculo ficam escondidos
+const temVinc = () => (MD.vinc || []).length > 0;
 
 /* faixa de estado: última leitura, erros do Moodle, pedidos na fila e botões */
 function mdBarraSync(extra){
@@ -63,7 +65,7 @@ TELAS["moodle-cursos"] = async m => {
   const lim = Date.now() - 30 * 864e5;
   m.innerHTML += kpis([{v: vivos.length, n: "Cursos no Moodle", filtro: ""}, {v: vivos.filter(c => c.visivel).length, n: "Visíveis para os alunos"},
     {v: vivos.filter(c => new Date(c.primeiro_visto).getTime() > lim).length, n: "Novos nos últimos 30 dias", filtro: "novos"},
-    {v: vivos.filter(c => c.visivel && !coortesDoCurso(c.id).length).length, n: "Visíveis sem coorte vinculada", filtro: "semcoorte", tom: "atencao"}])
+    ...(temVinc() ? [{v: vivos.filter(c => c.visivel && !coortesDoCurso(c.id).length).length, n: "Visíveis sem coorte vinculada", filtro: "semcoorte", tom: "atencao"}] : [])])
     + '<div class="bar"><input type="search" id="q" placeholder="Buscar curso, nome curto ou código" value="' + esc(st.q) + '">' + mdSel("mcat", "Categoria: todas", cats)
     + mdSel("mvis", "Visíveis e ocultos", [["1", "Só visíveis"], ["0", "Só ocultos"]])
     + '<label class="chk md-chk"><input type="checkbox" data-md-exc="1"' + (st.f.mexc ? " checked" : "") + '> Excluídos no Moodle</label><span class="hint">' + l.length + ' cursos</span></div>';
@@ -72,7 +74,7 @@ TELAS["moodle-cursos"] = async m => {
     ["Curso", c => '<b>' + esc(c.nome) + '</b><br><small class="hint">' + esc(c.nome_curto || "") + (mdEmFila(["editar_curso"], c.id).length ? ' · <span class="pill a">alteração na fila</span>' : '') + '</small>'],
     ["Categoria", c => esc(mdCat(c.categoria_id))],
     ["Início", c => esc(mdDia(c.inicio))], ["Fim", c => esc(mdDia(c.fim))],
-    ["Coortes que inscrevem", c => { const v = coortesDoCurso(c.id); return v.length ? v.map(x => pill((mdCoorte(x.coorte_id) || {}).nome || x.nome_metodo)).join(" ") : '<span class="hint">—</span>'; }],
+    ...(temVinc() ? [["Coortes que inscrevem", c => { const v = coortesDoCurso(c.id); return v.length ? v.map(x => pill((mdCoorte(x.coorte_id) || {}).nome || x.nome_metodo)).join(" ") : '<span class="hint">—</span>'; }]] : []),
     ["Situação", c => c.excluido ? pill("Excluído no Moodle") : c.visivel ? '<span class="pill v">Visível</span>' : '<span class="pill">Oculto</span>']], l) + '</div>';
 };
 
@@ -86,9 +88,9 @@ function mdFichaCurso(id){
     + (c.id_number ? '<dt>Código (ID number)</dt><dd>' + esc(c.id_number) + '</dd>' : '')
     + '<dt>Última alteração no Moodle</dt><dd>' + esc(mdData(c.alterado_moodle)) + '</dd>'
     + (mdTxt(c.resumo) ? '<dt>Resumo</dt><dd>' + esc(mdTxt(c.resumo).slice(0, 600)) + '</dd>' : '') + '</dl>'
-    + '<h3 class="pd-h3">Coortes que inscrevem neste curso</h3>'
+    + (temVinc() ? '<h3 class="pd-h3">Coortes que inscrevem neste curso</h3>'
     + (v.length ? '<ul class="md-lista">' + v.map(x => { const co = mdCoorte(x.coorte_id); return '<li>' + (co ? '<button type="button" class="lnk" data-md-coorte="' + co.id + '">' + esc(co.nome) + '</button> <small class="hint">' + num(co.qtd_membros) + ' membros</small>' : esc(x.nome_metodo)) + (x.ativo ? '' : ' <span class="pill r">desativado</span>') + '</li>'; }).join("") + '</ul>'
-      : '<p class="hint">Nenhuma coorte inscreve alunos neste curso.</p>')
+      : '<p class="hint">Nenhuma coorte inscreve alunos neste curso.</p>') : '')
     + '<p class="hint">Vincular uma coorte a um curso continua sendo feito no Moodle (o Moodle não deixa fazer isso por integração). O botão abaixo abre a tela certa.</p>'
     + '<div class="pd-acoes"><a class="btn" href="' + MOODLE_URL + '/course/view.php?id=' + c.id + '" target="_blank" rel="noopener">Abrir no Moodle ↗</a>'
     + (mdPode() && !c.excluido ? '<a class="btn" href="' + MOODLE_URL + '/enrol/editinstance.php?type=cohort&courseid=' + c.id + '" target="_blank" rel="noopener">Vincular coorte no Moodle ↗</a>'
@@ -128,7 +130,7 @@ TELAS["moodle-coortes"] = async m => {
   if(st.filtro === "vazias") l = l.filter(c => !Number(c.qtd_membros));
   if(st.f.mexc) l = MD.coortes.filter(c => c.excluida);
   m.innerHTML += kpis([{v: vivas.length, n: "Coortes no Moodle", filtro: ""}, {v: vivas.reduce((s, c) => s + Number(c.qtd_membros || 0), 0), n: "Inscrições em coortes"},
-    {v: vivas.filter(c => !cursosDaCoorte(c.id).length).length, n: "Sem curso vinculado", filtro: "semcurso", tom: "atencao"},
+    ...(temVinc() ? [{v: vivas.filter(c => !cursosDaCoorte(c.id).length).length, n: "Sem curso vinculado", filtro: "semcurso", tom: "atencao"}] : []),
     {v: vivas.filter(c => !Number(c.qtd_membros)).length, n: "Sem membros", filtro: "vazias"}])
     + '<div class="bar"><input type="search" id="q" placeholder="Buscar coorte ou código" value="' + esc(st.q) + '">'
     + mdSel("mvis", "Visíveis e ocultas", [["1", "Só visíveis"], ["0", "Só ocultas"]])
@@ -138,7 +140,7 @@ TELAS["moodle-coortes"] = async m => {
     ["Coorte", c => '<b>' + esc(c.nome) + '</b>' + (c.id_number ? '<br><small class="hint">' + esc(c.id_number) + '</small>' : '') + (mdEmFila(null, c.id).filter(p => /coorte|membros/.test(p.tipo)).length ? ' <span class="pill a">pedido na fila</span>' : '')],
     ["Membros", c => num(c.qtd_membros), 1],
     ["Duração da inscrição", c => c.duracao_dias ? esc(c.duracao_dias + " dias") : '<span class="hint">sem limite</span>'],
-    ["Cursos em que inscreve", c => { const v = cursosDaCoorte(c.id); return v.length ? v.length + (v.length === 1 ? " curso" : " cursos") : '<span class="hint">—</span>'; }, 1],
+    ...(temVinc() ? [["Cursos em que inscreve", c => { const v = cursosDaCoorte(c.id); return v.length ? v.length + (v.length === 1 ? " curso" : " cursos") : '<span class="hint">—</span>'; }, 1]] : []),
     ["Situação", c => c.excluida ? pill("Excluída no Moodle") : c.visivel ? '<span class="pill v">Visível</span>' : '<span class="pill">Oculta</span>']], l) + '</div>';
 };
 
@@ -148,7 +150,7 @@ async function mdFichaCoorte(id, aba){
   const v = cursosDaCoorte(c.id), fila = mdEmFila(null, c.id).filter(p => /coorte|membros/.test(p.tipo));
   $("dlg").innerHTML = '<div class="dlg pd-ficha md-coorte" data-id="' + c.id + '"><div class="pd-cab"><div><h2>' + esc(c.nome) + '</h2><p class="hint" style="margin:0">' + (c.id_number ? esc(c.id_number) + ' · ' : '') + num(c.qtd_membros) + ' membros · ' + (c.duracao_dias ? 'inscrição de ' + esc(c.duracao_dias) + ' dias' : 'inscrição sem limite') + (c.visivel ? '' : ' · oculta') + '</p></div><button class="pd-x" type="button" data-fechar="1" aria-label="Fechar">×</button></div>'
     + (fila.length ? '<div class="aviso">Há ' + fila.length + ' pedido(s) desta coorte a caminho do Moodle. A lista muda quando o Moodle confirmar.</div>' : '')
-    + '<div class="pd-abas" role="tablist"><button type="button" data-md-aba="membros" aria-selected="' + (aba === "membros") + '">Membros</button><button type="button" data-md-aba="cursos" aria-selected="' + (aba === "cursos") + '">Cursos (' + v.length + ')</button>' + (mdPode() ? '<button type="button" data-md-aba="incluir" aria-selected="' + (aba === "incluir") + '">Incluir pessoas</button>' : '') + '</div>'
+    + '<div class="pd-abas" role="tablist"><button type="button" data-md-aba="membros" aria-selected="' + (aba === "membros") + '">Membros</button>' + (temVinc() ? '<button type="button" data-md-aba="cursos" aria-selected="' + (aba === "cursos") + '">Cursos (' + v.length + ')</button>' : '') + '' + (mdPode() ? '<button type="button" data-md-aba="incluir" aria-selected="' + (aba === "incluir") + '">Incluir pessoas</button>' : '') + '</div>'
     + '<section data-md-painel="membros"' + (aba === "membros" ? '' : ' hidden') + '><p class="hint">Carregando membros…</p></section>'
     + '<section data-md-painel="cursos"' + (aba === "cursos" ? '' : ' hidden') + '>' + (v.length ? '<ul class="md-lista">' + v.map(x => { const cu = mdCurso(x.curso_id); return '<li>' + (cu ? '<button type="button" class="lnk" data-md-curso="' + cu.id + '">' + esc(cu.nome) + '</button>' + (cu.visivel ? '' : ' <span class="pill">oculto</span>') : 'Curso ' + x.curso_id) + (x.ativo ? '' : ' <span class="pill r">vínculo desativado</span>') + '</li>'; }).join("") + '</ul>' : '<p class="hint">Esta coorte ainda não inscreve alunos em nenhum curso. O vínculo é feito no Moodle, no curso: Participantes › Métodos de inscrição › Sincronização de coorte.</p>') + '</section>'
     + (mdPode() ? '<section data-md-painel="incluir"' + (aba === "incluir" ? '' : ' hidden') + '><form class="pd-form" data-md-incluir="' + c.id + '"><label>E-mails das pessoas (um por linha, ou separados por vírgula)<textarea name="emails" rows="6" placeholder="aluna@exemplo.com&#10;aluno@exemplo.com" required></textarea></label><p class="hint" style="margin:0">Só entra quem já tem cadastro no Moodle com esse e-mail. Quem não tiver aparece no resultado do pedido. Até 300 por vez.</p><div class="pd-acoes"><button class="btn primary" type="submit">Incluir na coorte</button></div></form></section>' : '')
