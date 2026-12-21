@@ -37,8 +37,10 @@ select x."IDMatrícula", x."IDAluno", x."IDTurma", x."StatusEngajamento", x."Dia
   x.disp "AtividadesLiberadas", x."PercentualConclusao" "PercentualDoTotal",
   case when x.disp > 0 and x."AtividadesConcluidas" is not null then least(100, round(100.0 * x."AtividadesConcluidas" / x.disp)) else x."PercentualConclusao" end "PercentualLiberado"
 from (select e.*,
-        least(coalesce(nullif(e."AtividadesTotal", 0), 1e9),
-              greatest(coalesce(e."AtividadesDisponiveis", 0), coalesce(max(e."AtividadesConcluidas") over (partition by e."IDTurma"), 0))) disp
+        -- liberadas = o máximo que alguém da turma já concluiu (ninguém conclui o que não foi liberado),
+        -- sem passar do que o Moodle diz que já abriu por data nem do total do próprio aluno; se ninguém fez nada, vale o do Moodle
+        least(coalesce(nullif(e."AtividadesTotal", 0), 1e9), coalesce(nullif(e."AtividadesDisponiveis", 0), 1e9),
+              coalesce(nullif(max(e."AtividadesConcluidas") over (partition by e."IDTurma"), 0), e."AtividadesDisponiveis", e."AtividadesTotal")) disp
       from engajamento_moodle e) x;
 revoke all on engajamento_disponivel from anon;
 grant select on engajamento_disponivel to authenticated;
