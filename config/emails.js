@@ -45,6 +45,10 @@ const GAT = {
     params: [], vars: ["tipo","tipo_min","aluno","curso","turma","data","responsavel","lista"],
     ex: {tipo: "Cancelamento", tipo_min: "cancelamento", aluno: "Maria Exemplo", curso: "Pós-Graduação em TCC", turma: "Única", data: "21/12/2026", responsavel: "Márcio Oliveira",
       lista: '<ul style="padding-left:18px"><li><b>Movimentação:</b> Cancelamento</li><li><b>Data:</b> 21/12/2026</li><li><b>Motivo:</b> Indisponibilidade de tempo</li><li><b>Multa:</b> R$ 300,00</li></ul>', link: "https://cora.wainerpsicologia.com.br/minha/#tarefas"}},
+  contas_pagar_novas: {nome: "Contas a pagar novas (BPO)", tipo: "evento", alvo: "lista", ic: "financeiro", quando: "Até 15 minutos depois que entram contas novas no Caixa Wainer (várias seguidas vão num e-mail só)",
+    para: "A lista de destinatários escolhida abaixo (o grupo BPO financeiro)",
+    params: [], vars: ["nome","qtd","total","lista"],
+    ex: {qtd: "3", total: "R$ 4.210,90", lista: '<ul style="padding-left:18px"><li><b>Unimed</b> · Wainer · R$ 1.700,00 · vence 05/01/2027</li><li><b>Claro</b> · LMW · R$ 219,95 · vence 10/01/2027</li></ul>', link: "https://cora.wainerpsicologia.com.br/financeiro/caixa/#contas-a-pagar"}},
   novo_acesso: {nome: "Primeiro acesso", tipo: "evento", alvo: "pessoa", ic: "user", quando: "Quando você toca em Enviar primeiro acesso, em Usuários",
     para: "A pessoa escolhida em Usuários",
     params: [], vars: ["nome","email","senha"],
@@ -52,7 +56,7 @@ const GAT = {
 };
 const VAR_DESC = {nome: "primeiro nome de quem recebe", senha: "senha provisória do primeiro acesso", titulo: "título do aviso", texto: "texto do aviso", publico: "para quem é o aviso", autor: "quem publicou", ate: "até quando fica no ar",
   acao: "frase pedindo a confirmação", hoje: "quantas vencem hoje", id: "número do chamado", status: "status atual do chamado", emoji: "emoji do status", quem: "quem atualizou", dias: "há quantos dias foi publicado", qtd: "quantidade", atrasadas: "quantas já venceram", lista: "a lista com os itens",
-  erros: "quantos erros", pendencias: "quantas pendências", tipo: "tipo da movimentação", tipo_min: "tipo da movimentação em minúsculas", aluno: "nome do aluno", curso: "curso", turma: "turma", data: "data da movimentação", responsavel: "quem registrou", periodo: "datas da semana", email: "e-mail de acesso"};
+  erros: "quantos erros", pendencias: "quantas pendências", tipo: "tipo da movimentação", tipo_min: "tipo da movimentação em minúsculas", aluno: "nome do aluno", curso: "curso", turma: "turma", data: "data da movimentação", responsavel: "quem registrou", periodo: "datas da semana", email: "e-mail de acesso", total: "soma dos valores"};
 const S = {regras: [], hist: [], pessoas: [], grupos: [], aba: "regras", box: null, ed: null, carregando: true, erro: null};
 
 function css(){

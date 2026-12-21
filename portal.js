@@ -212,6 +212,8 @@ const SETORES = [
      desc:"Liga um título que está sem contrato ao contrato certo do mesmo aluno (fica registrado quem ligou e quando)."},
     {id:"financeiro.caixa_admin", de:"financeiro.caixa", nome:"Administrar o Caixa Wainer", oculta:true,
      desc:"Dono do Caixa: equipe e módulos de cada pessoa, cópia de segurança e restauração."},
+    {id:"financeiro.caixa_bpo", de:"financeiro.caixa", nome:"BPO: acompanhar as contas a pagar", oculta:true,
+     desc:"Para a empresa de BPO: vê só Contas a pagar do Caixa Wainer (sem alterar nada), recebe aviso e e-mail quando entra conta nova e marca \"BPO viu\" em cada conta."},
     {id:"financeiro.receber_admin", de:"financeiro.receber", nome:"Administrar o Contas a Receber", oculta:true,
      desc:"Administrador do Contas a Receber em qualquer cadastro: equipe, importações e cópia de segurança."},
     {id:"financeiro.mural", nome:"Publicar avisos do setor no mural", oculta:true, desc:"Supervisor do setor: publica avisos, enquetes e pedidos de confirmação de leitura no mural do Início, só para quem é do setor."},
@@ -301,7 +303,7 @@ const ARQ_PERM = {id:"arquivos.equipe", nome:"Meus arquivos: ver as pastas da eq
 /* páginas da Diretoria abrem os mesmos painéis de outros setores (a mesma regra está em portal_permissoes no Supabase) */
 const ALIAS = {"comercial.vendas": "diretoria.vendas", "educacional.academico": "diretoria.academico"};
 /* páginas do bot que o Marketing também vê; a gestão comercial (comercial.leads) vê todas */
-const IMPLICA = {"comercial.bot_leads": "comercial.leads", "comercial.equipe_bot": "comercial.leads"};
+const IMPLICA = {"comercial.bot_leads": "comercial.leads", "comercial.equipe_bot": "comercial.leads", "financeiro.caixa": "financeiro.caixa_bpo"};
 /* permissões por tela: cada página do menu tem a sua (o id); cada submenu é "pagina#aba"; quem tem a página vê todas as abas.
    Os dados que cada tela precisa (ex.: as telas da gestão comercial leem comercial.leads) são liberados no Supabase (portal_perm_dados). */
 const chaveAba = href => { const h = String(href || ""); const i = h.indexOf("#"); return i < 0 ? "" : decodeURIComponent(h.slice(i + 1)); };

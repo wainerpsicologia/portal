@@ -14,7 +14,7 @@ const PAG = 'financeiro.' + PAINEL;
 const erro = (code, msg) => Object.assign(new Error(msg || code), {code});
 const T = 'fin_docs';
 
-let eu = null, perms = [], meuId = null, meuNome = '', meuEmail = '', pode = false, dono = false;
+let eu = null, perms = [], meuId = null, meuNome = '', meuEmail = '', pode = false, dono = false, bpo = false;
 
 /* ---------- sessão, permissões e identidade ---------- */
 const pronto = (async () => {
@@ -24,6 +24,10 @@ const pronto = (async () => {
   perms = (eu && eu.ativo && eu.permissoes) || [];
   pode = P.tem(perms, PAG);
   dono = P.tem(perms, PAG + '_admin');
+  /* BPO (financeiro.caixa_bpo sem financeiro.caixa): só Contas a pagar, sem alterar nada. ?ver=bpo mostra essa tela a quem tem tudo (*). */
+  bpo = PAINEL === 'caixa' && ((perms.includes('financeiro.caixa_bpo') && !P.tem(perms.filter(x => x !== 'financeiro.caixa_bpo'), PAG))
+        || (perms.includes('*') && /[?&]ver=bpo\b/.test(location.search)));
+  if(bpo) dono = false;
   meuEmail = String((eu && eu.email) || session.user.email || '').toLowerCase();
   meuNome = (eu && eu.nome) || meuEmail.split('@')[0];
   meuId = 'p:' + meuEmail;
@@ -53,6 +57,8 @@ const ACESSO = PAINEL === 'caixa' ? ['cashcfg', 'access'] : ['access', 'config']
 function comigo(col, id, dados){
   if(col !== ACESSO[0] || id !== ACESSO[1] || !pode || !meuEmail) return dados;
   const d = Object.assign({}, dados || {}); const ps = (d.people || []).slice();
+  if(bpo){ d.people = ps.filter(p => !(p.uid === meuId || String(p.email || '').toLowerCase() === meuEmail))
+      .concat([{key: 'portal', uid: meuId, name: meuNome, cargo: 'BPO', email: meuEmail, type: 'colab', notify: false, hide: ['dia', 'prev', 'ano', 'dem', 'rel', 'imp']}]); return d; }
   if(ps.some(p => p.uid === meuId || String(p.email || '').toLowerCase() === meuEmail)) return d;
   ps.push(PAINEL === 'caixa' ? {key: 'portal', uid: meuId, name: meuNome, cargo: (eu && eu.cargo) || '', email: meuEmail, type: dono ? 'admin' : 'colab'}
                              : {id: 'portal-' + meuEmail, uid: meuId, name: meuNome, email: meuEmail, role: dono ? 'admin' : 'equipe'});
@@ -268,7 +274,7 @@ window.claude = { use: async name => {
   if(name === 'mcp') return PAINEL === 'caixa' ? mcp : null;
   return null;
 }};
-window.__fin = { pronto, painel: PAINEL, sb, pode: () => pode, dono: () => dono, eu: () => eu };
+window.__fin = { pronto, painel: PAINEL, sb, pode: () => pode, dono: () => dono, bpo: () => bpo, eu: () => eu };
 
 /* ---------- menu lateral do CORA Wainer: o menu do painel vira o submenu da página ---------- */
 function montarMenu(){
