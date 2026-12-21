@@ -152,3 +152,86 @@ do $do$ declare d text; begin
     execute d;
   end if;
 end $do$;
+
+-- 21/12/2026: status "programado" (agendado na ferramenta) e confirmação depois da data
+-- Quando passa a data/hora de um conteúdo programado, o responsável recebe um aviso perguntando se deu certo;
+-- na gaveta do conteúdo ele confirma (publicado/enviado) ou marca Não aconteceu. pg_cron a cada 10 min.
+alter table public.mkt_conteudo add column if not exists confirmar_aviso_em timestamptz;
+alter table public.mkt_conteudo drop constraint if exists mkt_conteudo_status_check;
+alter table public.mkt_conteudo add constraint mkt_conteudo_status_check check (status in ('planejado','producao','revisao','aprovado','programado','enviado','cancelado'));
+
+create or replace function public.mkt_conteudo_antes() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare v_eu text := portal_meu_email(); c jsonb; v_rot text;
+begin
+  new.atualizado_em := now(); new.atualizado_por := v_eu;
+  new.responsavel := nullif(lower(trim(coalesce(new.responsavel,''))), '');
+  if tg_op = 'UPDATE' and (new.data is distinct from old.data or new.hora is distinct from old.hora
+       or (new.status = 'programado' and old.status is distinct from 'programado')) then
+    new.confirmar_aviso_em := null;
+  end if;
+  v_rot := case new.tipo when 'disparo' then 'Disparo' when 'email' then 'E-mail' else 'Post' end;
+  if new.responsavel is not null and new.responsavel <> coalesce(v_eu,'')
+     and (tg_op = 'INSERT' or old.responsavel is distinct from new.responsavel) then
+    insert into portal_notificacoes(para, de, titulo, texto, link)
+    values (new.responsavel, v_eu, v_rot || ' para você: ' || left(new.titulo, 90),
+            'Publica em ' || to_char(new.data, 'DD/MM') || '. Entrega do material até ' || to_char(new.data - 2, 'DD/MM') || '.',
+            'marketing/calendario/#c/' || new.id);
+  end if;
+  if tg_op = 'UPDATE' and jsonb_array_length(new.coments) > jsonb_array_length(old.coments) then
+    c := new.coments -> (jsonb_array_length(new.coments) - 1);
+    if c->>'tipo' in ('ajuste','aprovado') and new.responsavel is not null and new.responsavel <> coalesce(v_eu,'') then
+      insert into portal_notificacoes(para, de, titulo, texto, link)
+      values (new.responsavel, v_eu, case when c->>'tipo' = 'ajuste' then 'Ajuste pedido: ' else 'Aprovado: ' end || left(new.titulo, 90),
+              left(coalesce(c->>'txt',''), 240), 'marketing/calendario/#c/' || new.id);
+    end if;
+  end if;
+  return new;
+end $$;
+
+create or replace function public.mkt_conteudo_avisar_programados() returns int
+language plpgsql security definer set search_path = public as $$
+declare n int := 0; x record;
+begin
+  for x in
+    select c.id, c.tipo, c.titulo, c.data, c.hora, coalesce(c.responsavel, nullif(c.criado_por, '')) para
+    from mkt_conteudo c
+    where c.status = 'programado' and c.confirmar_aviso_em is null
+      and ((c.data + case when c.hora ~ '^\d{1,2}:\d{2}' then c.hora::time else time '09:00' end)::timestamp at time zone 'America/Sao_Paulo') <= now()
+  loop
+    if x.para like '%@%' then
+      insert into portal_notificacoes(para, de, titulo, texto, link)
+      values (x.para, null, 'Deu certo? ' || left(x.titulo, 90),
+              'Estava programado para ' || to_char(x.data, 'DD/MM') || coalesce(' às ' || nullif(x.hora, ''), '') || '. Confirme se o '
+                || case x.tipo when 'rede' then 'post foi publicado' when 'email' then 'e-mail foi enviado' else 'disparo foi enviado' end || ' ou marque que não aconteceu.',
+              'marketing/calendario/#c/' || x.id);
+    end if;
+    update mkt_conteudo set confirmar_aviso_em = now() where id = x.id;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+revoke execute on function public.mkt_conteudo_avisar_programados() from anon, authenticated, public;
+
+select cron.unschedule('mkt-conteudo-programados') where exists (select 1 from cron.job where jobname = 'mkt-conteudo-programados');
+select cron.schedule('mkt-conteudo-programados', '*/10 * * * *', 'select public.mkt_conteudo_avisar_programados()');
+
+-- Minhas tarefas: programado conta como entrega feita; Feita não desfaz o programado
+do $do$ declare d text; begin
+  d := pg_get_functiondef('public.minhas_tarefas_externas()'::regprocedure);
+  d := replace(d, 'c.status in (''aprovado'',''enviado'')', 'c.status in (''aprovado'',''programado'',''enviado'')');
+  execute d;
+end $do$;
+create or replace function public.mkt_conteudo_tarefa(p_id uuid, p_status text)
+returns void language plpgsql security definer set search_path = public as $$
+declare x record; v_eu text := portal_meu_email();
+begin
+  select * into x from mkt_conteudo where id = p_id;
+  if x is null then raise exception 'Conteúdo não encontrado.'; end if;
+  if not (portal_tem('marketing.calendario') or lower(coalesce(x.responsavel,'')) = v_eu) then raise exception 'Sem permissão para mudar este conteúdo.'; end if;
+  update mkt_conteudo set status = case
+    when p_status = 'Feita' then case when x.status in ('programado','enviado') then x.status else 'aprovado' end
+    when p_status = 'Fazendo' then 'producao'
+    else 'planejado' end
+  where id = p_id;
+end $$;

@@ -13,7 +13,7 @@ const TIPOS = {
   rede: {n: "Redes", u: "Post nas redes", ab: "RS", canais: ["Instagram · feed", "Instagram · reels", "Instagram · stories", "Instagram · carrossel", "Facebook", "YouTube", "LinkedIn", "TikTok"]},
   email: {n: "E-mails", u: "E-mail", ab: "EM", canais: ["E-mail marketing (RD)", "Régua de nutrição", "E-mail transacional"]}
 };
-const ST = [["planejado", "Planejado", "var(--texto-suave)"], ["producao", "Em produção", "var(--marca)"], ["revisao", "Em revisão", "var(--atencao)"], ["aprovado", "Aprovado", "var(--ok)"], ["enviado", "Publicado / enviado", "var(--crescimento)"], ["cancelado", "Não aconteceu", "var(--critico)"]];
+const ST = [["planejado", "Planejado", "var(--texto-suave)"], ["producao", "Em produção", "var(--marca)"], ["revisao", "Em revisão", "var(--atencao)"], ["aprovado", "Aprovado", "var(--ok)"], ["programado", "Programado", "var(--dado-3)"], ["enviado", "Publicado / enviado", "var(--crescimento)"], ["cancelado", "Não aconteceu", "var(--critico)"]];
 const STN = Object.fromEntries(ST.map(s => [s[0], s[1]]));
 const PRIO = [["alta", "Alta"], ["media", "Média"], ["baixa", "Baixa"]];
 const VIEWS = [["calendario", "Calendário do mês"], ["producao", "Produção (kanban)"], ["lista", "Lista e prazos"]];
@@ -36,7 +36,11 @@ const br = s => s ? String(s).slice(0, 10).split("-").reverse().join("/") : "—
 const br5 = s => br(s).slice(0, 5);
 const somaDias = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ymd(d); };
 const ENT = s => s ? somaDias(s, -2) : "";
-const feito = x => ["aprovado", "enviado"].includes(x.status);
+const feito = x => ["aprovado", "programado", "enviado"].includes(x.status);
+/* programado e a data/hora já passou: falta o responsável confirmar se deu certo */
+const momento = x => new Date(x.data + "T" + (/^\d{1,2}:\d{2}/.test(x.hora || "") ? x.hora.padStart(5, "0") : "09:00") + ":00");
+const passou = x => x.status === "programado" && momento(x) <= new Date();
+const btnOk = x => passou(x) && S.pode ? '<span class="cc-ok-w"><button type="button" class="cc-ok" data-ok="' + esc(x.id) + '" title="Confirmar que foi ' + (x.tipo === "rede" ? "publicado" : "enviado") + '">✓ Deu certo</button><button type="button" class="cc-nok" data-nok="' + esc(x.id) + '" title="Marcar que não aconteceu">✗</button></span>' : "";
 const fora = x => x.status === "cancelado";
 const atrasado = x => !feito(x) && !fora(x) && ENT(x.data) < hoje();
 /* produtos agrupados por categoria (na ordem da lista) */
@@ -50,16 +54,17 @@ const ESCALAS = [["dia", "Dia"], ["semana", "Semana"], ["mes", "Mês"]];
 const DSEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 const MES3 = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const segunda = k => { const d = pd(k); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); };
+const comEscala = () => S.view === "calendario" || S.view === "producao";
 function rotuloPeriodo(){
-  if(S.view !== "calendario" || S.escala === "mes"){ const mn = MESES[S.mes.getMonth()] + " de " + S.mes.getFullYear(); return mn[0].toUpperCase() + mn.slice(1); }
+  if(!comEscala() || S.escala === "mes"){ const mn = MESES[S.mes.getMonth()] + " de " + S.mes.getFullYear(); return mn[0].toUpperCase() + mn.slice(1); }
   if(S.escala === "dia"){ const d = pd(S.ref); return DSEM[d.getDay()] + ", " + d.getDate() + " de " + MES3[d.getMonth()]; }
   const a = pd(segunda(S.ref)), b = pd(somaDias(segunda(S.ref), 6));
   return a.getDate() + (a.getMonth() !== b.getMonth() ? " de " + MES3[a.getMonth()] : "") + " a " + b.getDate() + " de " + MES3[b.getMonth()];
 }
-const ehHoje = () => S.view === "calendario" && S.escala !== "mes" ? (S.escala === "dia" ? S.ref === hoje() : segunda(S.ref) === segunda(hoje())) : ymd(S.mes).slice(0, 7) === hoje().slice(0, 7);
+const ehHoje = () => comEscala() && S.escala !== "mes" ? (S.escala === "dia" ? S.ref === hoje() : segunda(S.ref) === segunda(hoje())) : ymd(S.mes).slice(0, 7) === hoje().slice(0, 7);
 function andar(n){
   if(!n){ S.ref = hoje(); const t = new Date(); S.mes = new Date(t.getFullYear(), t.getMonth(), 1); return; }
-  if(S.view === "calendario" && S.escala !== "mes"){ S.ref = somaDias(S.ref, n * (S.escala === "dia" ? 1 : 7)); const d = pd(S.ref); S.mes = new Date(d.getFullYear(), d.getMonth(), 1); return; }
+  if(comEscala() && S.escala !== "mes"){ S.ref = somaDias(S.ref, n * (S.escala === "dia" ? 1 : 7)); const d = pd(S.ref); S.mes = new Date(d.getFullYear(), d.getMonth(), 1); return; }
   S.mes = new Date(S.mes.getFullYear(), S.mes.getMonth() + n, 1);
   S.ref = ymd(S.mes).slice(0, 7) === hoje().slice(0, 7) ? hoje() : ymd(S.mes);
 }
@@ -73,7 +78,7 @@ const primeiro = email => String(nomeDe(email)).split(/\s+/)[0];
 const av = (email, t) => email ? P.avatar(pessoa(email) || {nome: email, email}, t || 26) : '<span class="avatar" style="width:' + (t || 26) + 'px;height:' + (t || 26) + 'px;font-size:10px;opacity:.5">–</span>';
 const tc = t => "var(--t-" + (TIPOS[t] ? t : "rede") + ")";
 const verbo = x => x.tipo === "rede" ? "publica" : "envia";
-const stPill = s => '<span class="cc-st s-' + esc(s) + '">' + esc(STN[s] || s) + '</span>';
+const stPill = (s, x) => x && passou(x) ? '<span class="cc-st s-confirmar">Confirmar?</span>' : '<span class="cc-st s-' + esc(s) + '">' + esc(STN[s] || s) + '</span>';
 const opts = (l, sel, vazio) => (vazio !== undefined ? '<option value="">' + esc(vazio) + '</option>' : '') + l.map(o => { const v = Array.isArray(o) ? o[0] : o, n = Array.isArray(o) ? o[1] : o; return '<option value="' + esc(v) + '"' + (String(v) === String(sel == null ? "" : sel) ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join("");
 const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const linkOk = l => /^https:\/\//.test(String(l || ""));
@@ -131,13 +136,13 @@ function nav(){
 
 /* ---------- telas ---------- */
 function topo(){
-  const vNome = (VIEWS.find(v => v[0] === S.view) || VIEWS[0])[1], esc2 = S.view === "calendario" ? S.escala : "mes", lb = esc2 === "dia" ? "dia" : esc2 === "semana" ? "semana" : "mês";
+  const vNome = (VIEWS.find(v => v[0] === S.view) || VIEWS[0])[1], esc2 = comEscala() ? S.escala : "mes", lb = esc2 === "dia" ? "dia" : esc2 === "semana" ? "semana" : "mês";
   return '<nav class="crumbs"><a href="../../">Início</a><span>›</span><a href="../../#marketing">Marketing</a><span>›</span><span>Calendário de conteúdo</span></nav>'
     + '<div class="cc-topo"><div><h1>' + esc(S.view === "calendario" ? "Calendário de conteúdo" : vNome) + '</h1><p>Disparos, posts nas redes e e-mails. A entrega do material é sempre 2 dias antes da publicação.</p></div>'
     + '<div class="cc-acoes">' + (S.view !== "lista" ? '<span class="cc-mes"><button type="button" class="btn small" data-mes="-1" aria-label="Anterior (' + lb + ')">‹</button><b>' + esc(rotuloPeriodo()) + '</b><button type="button" class="btn small" data-mes="1" aria-label="Próximo (' + lb + ')">›</button>'
       + (!ehHoje() ? '<button type="button" class="btn small" data-mes="0">Hoje</button>' : '') + '</span>' : '')
     + (S.pode ? '<button type="button" class="btn primary" data-novo="1" aria-label="Novo conteúdo">+<span class="cc-novo-t"> Conteúdo</span></button>' : '') + '</div></div>'
-    + (S.view === "calendario" ? '<div class="seg cc-esc" role="group" aria-label="Visualização">' + ESCALAS.map(([k, n]) => '<button type="button" data-escala="' + k + '" aria-pressed="' + (S.escala === k) + '">' + n + '</button>').join("") + '</div>' : '');
+    + (comEscala() ? '<div class="seg cc-esc" role="group" aria-label="' + (S.view === "producao" ? "Prazos" : "Visualização") + '">' + ESCALAS.map(([k, n]) => '<button type="button" data-escala="' + k + '" aria-pressed="' + (S.escala === k) + '">' + (S.view === "producao" && k === "dia" && S.ref === hoje() ? "Hoje" : n) + '</button>').join("") + '</div>' : '');
 }
 function filtrosHtml(base){
   const cnt = t => base.filter(x => t === "tudo" || x.tipo === t).length;
@@ -160,14 +165,14 @@ function chipEnt(x){
 function linha(x, comData){
   return '<div class="cc-lin" data-abrir="' + esc(x.id) + '"><span class="cc-dot" style="--tc:' + tc(x.tipo) + '">' + TIPOS[x.tipo].ab + '</span>' + (comData ? '<span class="dt">' + br5(x.data) + (x.hora ? ' · ' + esc(x.hora) : '') + '</span>' : '')
     + '<span class="t"><b>' + esc(x.titulo) + '</b><small>' + esc(x.canal || TIPOS[x.tipo].u) + (x.produto ? ' · ' + esc(x.produto) : '') + ' · <span class="' + (atrasado(x) ? 'cc-atr' : '') + '">' + (feito(x) || fora(x) ? verbo(x) + ' ' + br5(x.data) : 'entrega ' + br5(ENT(x.data)) + (atrasado(x) ? ' (atrasada)' : '')) + '</span></small></span>'
-    + av(x.responsavel) + stPill(x.status) + '</div>';
+    + av(x.responsavel) + (btnOk(x) || stPill(x.status, x)) + '</div>';
 }
 
 /* cartão de um conteúdo nas escalas Semana e Dia */
 function cartao(x, ent){
   return '<button type="button" class="cc-card' + (ent ? ' ent' + (atrasado(x) ? ' atr' : '') : '') + (x.status === "enviado" && !ent ? ' feito' : '') + (fora(x) ? ' fora' : '') + '" data-abrir="' + esc(x.id) + '" style="--tc:' + tc(x.tipo) + '">'
     + '<span class="cc-card-t">' + (ent ? '⏱ Entrega · ' : '') + esc(TIPOS[x.tipo].u) + (x.hora && !ent ? ' · ' + esc(x.hora) : '') + '</span><b>' + esc(x.titulo) + '</b>'
-    + '<span class="cc-card-r">' + (x.responsavel ? av(x.responsavel, 20) + '<small>' + esc(primeiro(x.responsavel)) + '</small>' : '<small>Sem responsável</small>') + (ent ? (atrasado(x) ? '<small class="cc-atr">atrasada</small>' : '<small>' + verbo(x) + ' ' + br5(x.data) + '</small>') : stPill(x.status)) + '</span></button>';
+    + '<span class="cc-card-r">' + (x.responsavel ? av(x.responsavel, 20) + '<small>' + esc(primeiro(x.responsavel)) + '</small>' : '<small>Sem responsável</small>') + (ent ? (atrasado(x) ? '<small class="cc-atr">atrasada</small>' : '<small>' + verbo(x) + ' ' + br5(x.data) + '</small>') : (btnOk(x) || stPill(x.status, x))) + '</span></button>';
 }
 function doDia(l, k){ return {pub: l.filter(x => x.data === k).sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99")), ent: l.filter(x => ENT(x.data) === k && !feito(x) && !fora(x))}; }
 function telaSemana(){
@@ -218,23 +223,31 @@ function telaCalendario(){
     + (atr.length ? '<h3 style="margin-top:14px">Entregas atrasadas</h3>' + atr.slice(0, 8).map(x => linha(x, true)).join("") : '') + '</section></div>';
 }
 
+/* prazo de um conteúdo na Produção: a entrega do material, ou a data de publicação quando o material já está pronto */
+const prazo = x => feito(x) || fora(x) ? x.data : ENT(x.data);
+function periodo(){
+  if(S.escala === "dia") return [S.ref, S.ref, S.ref === hoje() ? "Prazos de hoje" : "Prazos de " + br(S.ref)];
+  if(S.escala === "semana"){ const a = segunda(S.ref); return [a, somaDias(a, 6), segunda(hoje()) === a ? "Prazos desta semana" : "Prazos da semana"]; }
+  const mk = ymd(S.mes).slice(0, 7), y = S.mes.getFullYear(), m = S.mes.getMonth();
+  return [mk + "-01", ymd(new Date(y, m + 1, 0)), "Prazos do mês"];
+}
 function telaProducao(){
-  const base = filtrados(true), mk = ymd(S.mes).slice(0, 7), h = hoje(), antigo = somaDias(h, -7);
-  const l = base.filter(x => (S.tipo === "tudo" || x.tipo === S.tipo) && (x.data.startsWith(mk) || (!feito(x) && !fora(x) && x.data < mk + "-01") || (feito(x) && x.data >= antigo && x.data <= h)));
-  return filtrosHtml(base) + '<p class="hint" style="margin:-4px 0 10px">Conteúdos do mês, mais os atrasados de meses anteriores. ' + (S.pode ? 'Arraste os cartões entre as colunas para mudar o status.' : '') + '</p>'
+  const base = filtrados(true), h = hoje(), [ini, fim, rot] = periodo(), comHoje = ini <= h && h <= fim;
+  const l = base.filter(x => (S.tipo === "tudo" || x.tipo === S.tipo) && ((prazo(x) >= ini && prazo(x) <= fim) || (comHoje && (atrasado(x) || passou(x)))));
+  return filtrosHtml(base) + '<p class="hint" style="margin:-4px 0 10px"><b>' + esc(rot) + '</b>: entrega do material (ou a publicação, se já estiver pronto)' + (comHoje ? ', mais o que está atrasado ou esperando confirmação' : '') + '. ' + (S.pode ? 'Arraste os cartões entre as colunas para mudar o status.' : '') + '</p>'
     + '<div class="kb">' + ST.filter(s => s[0] !== "cancelado" || l.some(x => x.status === "cancelado")).map(([k, n, c]) => { const col = l.filter(x => x.status === k).sort((a, b) => (a.data + (a.hora || "")).localeCompare(b.data + (b.hora || "")));
       return '<section class="col" data-col="' + k + '" style="--cc-col:' + c + '"><h3><span style="color:var(--texto)"><i></i>' + esc(n) + '</span><span>' + col.length + '</span></h3>'
         + col.map(x => '<article class="kc' + (atrasado(x) ? ' atraso' : '') + '" data-abrir="' + esc(x.id) + '" style="--tc:' + tc(x.tipo) + '"' + (S.pode ? ' draggable="true"' : '') + '><span class="tp">' + esc(x.canal || TIPOS[x.tipo].u) + '</span><b>' + esc(x.titulo) + '</b>'
           + '<div class="meta">' + (feito(x) || fora(x) ? '' : '<span class="' + (atrasado(x) ? 'cc-atr' : '') + '">⏱ entrega ' + br5(ENT(x.data)) + '</span>') + '<span>' + verbo(x) + ' ' + br5(x.data) + (x.hora ? ' · ' + esc(x.hora) : '') + '</span>' + ((x.coments || []).length ? '<span>💬 ' + x.coments.length + '</span>' : '') + '</div>'
-          + '<div class="rod">' + (x.produto ? '<span class="meta">' + esc(x.produto) + '</span>' : '<span></span>') + av(x.responsavel, 24) + '</div></article>').join("")
+          + '<div class="rod">' + (x.produto ? '<span class="meta">' + esc(x.produto) + '</span>' : '<span></span>') + btnOk(x) + av(x.responsavel, 24) + '</div></article>').join("")
         + (col.length ? '' : '<p class="vazio">Nada aqui.</p>') + '</section>'; }).join("") + '</div>';
 }
 
 function telaLista(){
   const base = filtrados(true), l = base.filter(x => S.tipo === "tudo" || x.tipo === S.tipo), h = hoje(), em7 = somaDias(h, 7), mk = h.slice(0, 7), lim = somaDias(h, -30);
-  const G = [["Entregas atrasadas", "var(--critico-texto)", x => atrasado(x)], ["Próximos 7 dias", "var(--marca)", x => !atrasado(x) && !fora(x) && x.status !== "enviado" && x.data >= h && x.data <= em7],
+  const G = [["Confirmar se foi publicado ou enviado", "var(--atencao-texto)", x => passou(x)], ["Entregas atrasadas", "var(--critico-texto)", x => atrasado(x)], ["Próximos 7 dias", "var(--marca)", x => !atrasado(x) && !fora(x) && x.status !== "enviado" && x.data >= h && x.data <= em7],
     ["Ainda neste mês", "var(--dado-1)", x => !atrasado(x) && !fora(x) && x.status !== "enviado" && x.data > em7 && x.data.startsWith(mk)], ["Mais adiante", "var(--dado-4)", x => !atrasado(x) && !fora(x) && x.status !== "enviado" && x.data > em7 && !x.data.startsWith(mk)],
-    ["Aprovados aguardando a data", "var(--ok)", x => x.status === "aprovado" && x.data < h], ["Publicados e enviados (últimos 30 dias)", "var(--texto-suave)", x => x.status === "enviado" && x.data >= lim], ["Não aconteceram (últimos 30 dias)", "var(--critico-texto)", x => fora(x) && x.data >= lim]];
+    ["Aprovados e programados", "var(--ok)", x => ["aprovado", "programado"].includes(x.status) && x.data < h], ["Publicados e enviados (últimos 30 dias)", "var(--texto-suave)", x => x.status === "enviado" && x.data >= lim], ["Não aconteceram (últimos 30 dias)", "var(--critico-texto)", x => fora(x) && x.data >= lim]];
   const usados = new Set();
   const grupos = G.map(([n, c, f]) => { const rows = l.filter(x => !usados.has(x.id) && f(x)); rows.forEach(x => usados.add(x.id)); return {n, c, rows}; }).filter(g => g.rows.length);
   const row = x => '<tr class="lin" data-abrir="' + esc(x.id) + '"><td class="tit" style="--tc:' + tc(x.tipo) + '"><b>' + esc(x.titulo) + '</b><small>' + esc(TIPOS[x.tipo].u) + ' · ' + esc(x.canal || "") + (x.produto ? ' · ' + esc(x.produto) : '') + '</small></td>'
@@ -275,7 +288,8 @@ function abrirConteudo(id, dia, modelo){
   const camps = [...new Set(S.itens.map(z => z.campanha).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const desenhar = () => {
     const T = TIPOS[x.tipo];
-    const d = abrirDlg('<h2>' + (o ? esc(x.titulo || "Conteúdo") : "Novo " + esc(T.u.toLowerCase())) + '</h2>' + (o ? '<p class="hint" style="margin:2px 0 0">' + stPill(x.status) + ' · criado por ' + esc(primeiro(o.criado_por)) + (o.atualizado_por ? ' · alterado por ' + esc(primeiro(o.atualizado_por)) + ' em ' + br(o.atualizado_em) : '') + '</p>' : '')
+    const d = abrirDlg('<h2>' + (o ? esc(x.titulo || "Conteúdo") : "Novo " + esc(T.u.toLowerCase())) + '</h2>' + (o ? '<p class="hint" style="margin:2px 0 0">' + stPill(x.status, o) + ' · criado por ' + esc(primeiro(o.criado_por)) + (o.atualizado_por ? ' · alterado por ' + esc(primeiro(o.atualizado_por)) + ' em ' + br(o.atualizado_em) : '') + '</p>' : '')
+      + (o && passou(o) && S.pode ? '<div class="cc-conf"><b>📅 Estava programado para ' + br(o.data) + (o.hora ? ' às ' + esc(o.hora) : '') + '. Deu certo?</b><div class="bts"><button type="button" class="btn primary small" id="cc-conf-ok">✓ Sim, foi ' + (o.tipo === "rede" ? "publicado" : "enviado") + '</button><button type="button" class="btn small mau" id="cc-conf-nao">✗ Não aconteceu</button><button type="button" class="btn small" id="cc-conf-rep">Reprogramar</button></div></div>' : '')
       + '<form id="cc-f" class="form-g"' + (ro ? ' inert' : '') + '>'
       + '<div class="larga"><div class="cc-tipo" role="group" aria-label="Tipo">' + Object.entries(TIPOS).map(([k, v]) => '<button type="button" data-ftipo="' + k + '" aria-pressed="' + (x.tipo === k) + '" style="--tc:' + tc(k) + '">' + esc(v.n) + '</button>').join("") + '</div></div>'
       + '<label class="larga"><span>Título</span><input name="titulo" required maxlength="200" value="' + esc(x.titulo) + '" placeholder="' + (x.tipo === "disparo" ? "Ex.: Lembrete da live de quinta" : x.tipo === "email" ? "Ex.: Abertura das inscrições TE 2027" : "Ex.: Carrossel sobre esquemas iniciais") + '"></label>'
@@ -298,7 +312,7 @@ function abrirConteudo(id, dia, modelo){
       + '</form>'
       + (o ? '<div class="cc-com"><h3>Revisão e comentários</h3>' + ((x.coments || []).map(c => '<div class="cc-cm ' + esc(c.tipo) + '"><small>' + esc(nomeDe(c.por)) + ' · ' + br(c.em) + ' · ' + (c.tipo === "aprovado" ? "Aprovou" : c.tipo === "ajuste" ? "Pediu ajuste" : "Comentário") + '</small>' + esc(c.txt) + '</div>').join("") || '<p class="hint" style="margin:0">Sem comentários.</p>')
         + (S.pode ? '<div style="margin-top:10px"><textarea id="cc-cmt" rows="2" placeholder="Escreva um comentário (opcional para aprovar ou pedir ajuste)"></textarea><div class="bts"><button type="button" class="btn small" data-cm="comentario">Comentar</button><button type="button" class="btn small mau" data-cm="ajuste">Pedir ajuste</button><button type="button" class="btn small" data-cm="aprovado" style="color:var(--ok)">✓ Aprovar</button></div></div>' : '') + '</div>' : '')
-      + (S.pode ? '<div class="cc-rodape">' + (o ? '<button type="button" class="btn small mau esq" id="cc-del">Excluir</button><button type="button" class="btn small" id="cc-dup">Duplicar</button>' + (!["enviado", "cancelado"].includes(x.status) ? '<button type="button" class="btn small" id="cc-pub">Marcar como ' + (x.tipo === "rede" ? "publicado" : "enviado") + '</button>' : '') : '<span class="esq"></span>')
+      + (S.pode ? '<div class="cc-rodape">' + (o ? '<button type="button" class="btn small mau esq" id="cc-del">Excluir</button><button type="button" class="btn small" id="cc-dup">Duplicar</button>' + (["planejado", "producao", "revisao", "aprovado"].includes(x.status) ? '<button type="button" class="btn small" id="cc-prog">📅 Marcar como programado</button>' : '') + (!["enviado", "cancelado"].includes(x.status) ? '<button type="button" class="btn small" id="cc-pub">Marcar como ' + (x.tipo === "rede" ? "publicado" : "enviado") + '</button>' : '') : '<span class="esq"></span>')
         + '<button type="button" class="btn small" data-fechar>Cancelar</button><button type="button" class="btn primary small" id="cc-ok">Salvar</button></div>' : '<p class="hint">Somente visualização.</p>'));
     const f = d.querySelector("#cc-f");
     const ler = () => { const fd = new FormData(f); for(const k of ["titulo", "data", "hora", "canal", "status", "responsavel", "prioridade", "produto", "campanha", "publico", "link", "texto", "objetivo", "resultado"]) if(fd.has(k)) x[k] = String(fd.get(k) || "").trim(); if(x.produto === "__novo") x.produto = ""; };
@@ -325,6 +339,10 @@ function abrirConteudo(id, dia, modelo){
       try{ const r = await salvar(reg); toast(msg || "Salvo no calendário"); return r; }catch(e){ toast("Não foi possível salvar: " + erroTxt(e)); return false; }
     };
     const ok = d.querySelector("#cc-ok"); if(ok) ok.onclick = async () => { ok.disabled = true; const r = await guardar(); ok.disabled = false; if(r){ fechar(); render(); } };
+    const prog = d.querySelector("#cc-prog"); if(prog) prog.onclick = async () => { const r = await guardar({status: "programado"}, "Marcado como programado. Depois da data, " + (x.responsavel ? primeiro(x.responsavel) : "o responsável") + " confirma se deu certo."); if(r){ fechar(); render(); } };
+    const cok = d.querySelector("#cc-conf-ok"); if(cok) cok.onclick = async () => { const r = await guardar({status: "enviado"}, "Confirmado: deu certo"); if(r){ fechar(); render(); } };
+    const cnao = d.querySelector("#cc-conf-nao"); if(cnao) cnao.onclick = async () => { const t = (d.querySelector("#cc-cmt") || {}).value || ""; ler(); x.coments = (x.coments || []).concat([{por: S.me, tipo: "comentario", txt: "Não aconteceu." + (t.trim() ? " " + t.trim() : ""), em: hoje()}]); const r = await guardar({status: "cancelado"}, "Marcado como Não aconteceu"); if(r){ fechar(); render(); } };
+    const crep = d.querySelector("#cc-conf-rep"); if(crep) crep.onclick = () => { f.data.focus(); if(f.data.showPicker) try{ f.data.showPicker(); }catch(_){ } toast("Escolha a nova data e salve; o status continua Programado."); };
     const pub = d.querySelector("#cc-pub"); if(pub) pub.onclick = async () => { const r = await guardar({status: "enviado"}, x.tipo === "rede" ? "Marcado como publicado" : "Marcado como enviado"); if(r){ fechar(); render(); } };
     const dup = d.querySelector("#cc-dup"); if(dup) dup.onclick = () => { ler(); const m = {tipo: x.tipo, titulo: x.titulo + " (cópia)", hora: x.hora, canal: x.canal, responsavel: x.responsavel, prioridade: x.prioridade, produto: x.produto, campanha: x.campanha, publico: x.publico, texto: x.texto, objetivo: x.objetivo}; fechar(); abrirConteudo(null, x.data, m); };
     const del = d.querySelector("#cc-del"); if(del) del.onclick = async () => { if(!del.dataset.certeza){ del.dataset.certeza = 1; del.textContent = "Confirmar exclusão"; return; }
@@ -355,13 +373,15 @@ function abrirDia(k){
 /* ---------- eventos ---------- */
 document.addEventListener("click", e => {
   if(e.target.closest("[data-fechar]")){ fechar(); return; }
+  const ok = e.target.closest("[data-ok],[data-nok]");
+  if(ok && (ok.closest("#main") || ok.closest("#dlg"))){ e.stopPropagation(); const id = ok.dataset.ok || ok.dataset.nok, x = S.itens.find(z => z.id === id); if(x) mudarStatus(id, ok.dataset.ok ? "enviado" : "cancelado"); return; }
   const b = e.target.closest("[data-mes],[data-escala],[data-irdia],[data-novo],[data-tipo],[data-limpar],[data-dia],[data-abrir]"); if(!b) return;
   if(!b.closest("#main") && !b.closest("#dlg")) return;
   const d = b.dataset;
   if(d.mes !== undefined){ andar(+d.mes); render(); }
   else if(d.escala){ S.escala = d.escala; lsS("escala", d.escala); if(d.escala === "mes"){ const r = pd(S.ref); S.mes = new Date(r.getFullYear(), r.getMonth(), 1); } else if(ymd(S.mes).slice(0, 7) !== S.ref.slice(0, 7)) S.ref = ymd(S.mes).slice(0, 7) === hoje().slice(0, 7) ? hoje() : ymd(S.mes); render(); }
   else if(d.irdia){ S.ref = d.irdia; S.escala = "dia"; lsS("escala", "dia"); render(); }
-  else if(d.novo){ fechar(); abrirConteudo(null, /^\d{4}-/.test(d.novo) ? d.novo : (S.view === "calendario" && S.escala !== "mes" ? S.ref : ymd(S.mes).slice(0, 7) === hoje().slice(0, 7) ? hoje() : ymd(S.mes))); }
+  else if(d.novo){ fechar(); abrirConteudo(null, /^\d{4}-/.test(d.novo) ? d.novo : (comEscala() && S.escala !== "mes" ? S.ref : ymd(S.mes).slice(0, 7) === hoje().slice(0, 7) ? hoje() : ymd(S.mes))); }
   else if(d.tipo){ S.tipo = d.tipo; lsS("tipo", d.tipo); render(); }
   else if(d.limpar){ S.resp = ""; S.q = ""; S.prod = ""; lsS("resp", ""); lsS("prod", ""); render(); }
   else if(d.dia){ if(celular()){ S.ref = d.dia; S.escala = "dia"; lsS("escala", "dia"); render(); scrollTo(0, 0); } else abrirDia(d.dia); }

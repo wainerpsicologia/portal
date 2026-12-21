@@ -231,3 +231,16 @@ dialog#dlg.gaveta .dlg-x{position:absolute;top:14px;right:16px;float:none;margin
   .cc-mes{gap:4px}
 }
 @media (min-width:761px){.cc-sd header em{display:none}.cc-sd header .cc-mais2{margin-left:auto}}
+/* programado e confirmação depois da data */
+.cc-st.s-programado{background:color-mix(in srgb,var(--dado-1) 16%,var(--superficie));color:var(--dado-1)}
+.cc-st.s-confirmar{background:var(--atencao-suave);color:var(--atencao-texto)}
+.cc-ok-w{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
+.cc-ok,.cc-nok{border:1px solid var(--ok);background:var(--ok-suave);color:var(--ok);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+.cc-nok{border-color:var(--linha);background:var(--superficie);color:var(--critico-texto);padding:3px 8px}
+.cc-ok:hover{background:var(--ok);color:var(--superficie)}
+.cc-card-r .cc-ok-w,.cc .kc .rod .cc-ok-w{margin-left:auto}
+.cc-lin .cc-ok-w{flex:none}
+.cc-conf{margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:var(--atencao-suave);border:1px solid var(--atencao);display:grid;gap:8px}
+.cc-conf b{font-size:14px}
+.cc-conf .bts{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:760px){.cc-lin .cc-ok-w{grid-column:3;justify-self:end}}
