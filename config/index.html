@@ -180,7 +180,7 @@ label.chk input{width:18px;height:18px;margin:0;flex:none}
 "use strict";
 const P = window.Portal, sb = P.sb, esc = P.esc;
 const $ = id => document.getElementById(id);
-const st = {aba: location.hash === "#grupos" ? "grupos" : location.hash === "#chats" ? "chats" : location.hash === "#emails" ? "emails" : location.hash === "#silencio" ? "silencio" : location.hash === "#supervisores" ? "supervisores" : location.hash.startsWith("#docs") ? "docs" : "usuarios", exclusoes: null, docQ: "", q: "", fSetor: "", fStatus: "", fGrupo: "", usuarios: [], grupos: [], logins: {}, eu: null};
+const st = {aba: location.hash === "#grupos" ? "grupos" : location.hash === "#chats" ? "chats" : location.hash === "#emails" ? "emails" : location.hash === "#silencio" ? "silencio" : location.hash === "#avisos" ? "avisos" : location.hash === "#supervisores" ? "supervisores" : location.hash.startsWith("#docs") ? "docs" : "usuarios", exclusoes: null, docQ: "", q: "", fSetor: "", fStatus: "", fGrupo: "", usuarios: [], grupos: [], logins: {}, eu: null};
 
 function toast(t){ const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 2600); }
 function fmtData(iso){ if(!iso) return "Nunca entrou"; const d = new Date(iso); return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}); }
@@ -257,19 +257,20 @@ const grupoNome = id => (st.grupos.find(g => g.id === id) || {}).nome || "Sem gr
 
 /* ---------- telas ---------- */
 function menu(){
-  const o = {admin: true, sub: [["usuarios","Usuários"],["supervisores","Supervisores"],["grupos","Grupos e permissões"],["emails","E-mails automáticos"],["chats","Conversas excluídas"],["silencio","Silêncio e plantão"],["docs","Documentação técnica"]].map(([k, n]) => ({nome: n, href: "#" + k, atual: st.aba === k}))};
+  const o = {admin: true, sub: [["usuarios","Usuários"],["supervisores","Supervisores"],["grupos","Grupos e permissões"],["avisos","Quem recebe cada aviso"],["emails","E-mails automáticos"],["chats","Conversas excluídas"],["silencio","Silêncio e plantão"],["docs","Documentação técnica"]].map(([k, n]) => ({nome: n, href: "#" + k, atual: st.aba === k}))};
   if(!document.body.classList.contains("com-shell")) P.shell(Object.assign({base: "../", eu: st.eu}, o)); else P.shellAtualizar(o);
 }
-window.addEventListener("hashchange", () => { const h = location.hash; const a = h === "#grupos" ? "grupos" : h === "#chats" ? "chats" : h === "#emails" ? "emails" : h === "#silencio" ? "silencio" : h === "#supervisores" ? "supervisores" : h.startsWith("#docs") ? "docs" : h === "#usuarios" || h === "" || h === "#" ? "usuarios" : st.aba; if(a !== st.aba){ st.aba = a; render(); } });
+window.addEventListener("hashchange", () => { const h = location.hash; const a = h === "#grupos" ? "grupos" : h === "#avisos" ? "avisos" : h === "#chats" ? "chats" : h === "#emails" ? "emails" : h === "#silencio" ? "silencio" : h === "#supervisores" ? "supervisores" : h.startsWith("#docs") ? "docs" : h === "#usuarios" || h === "" || h === "#" ? "usuarios" : st.aba; if(a !== st.aba){ st.aba = a; render(); } });
 function render(){
   menu();
   const m = $("main");
   let h = '<nav class="crumbs"><a href="../">Início</a><span>›</span><span>Configurações gerais</span></nav>'
-    + ({usuarios: '<h1>Usuários</h1><p>Quem entra no CORA Wainer, de que setor é e o que pode ver.</p>', supervisores: '<h1>Supervisores</h1><p>O responsável de cada setor. É ele quem registra e vê os feedbacks das pessoas do setor na Minha área.</p>', grupos: '<h1>Grupos e permissões</h1><p>Cada grupo define o que as pessoas dele veem. Toque num grupo para editar.</p>', emails: '<h1>E-mails automáticos</h1><p>E-mails que o CORA Wainer manda sozinho para o time: escolha o que dispara cada um, quem recebe e o texto.</p>', chats: '<h1>Conversas excluídas</h1><p>Registro das conversas apagadas do chat.</p>', silencio: '<h1>Silêncio e plantão</h1><p>Fora do expediente o CORA Wainer guarda as notificações e os e-mails automáticos da equipe e entrega tudo de uma vez quando o expediente começa.</p>', docs: '<h1>Documentação técnica</h1><p>Como o CORA Wainer funciona, para quem for mexer no código.</p>'})[st.aba]
+    + ({usuarios: '<h1>Usuários</h1><p>Quem entra no CORA Wainer, de que setor é e o que pode ver.</p>', supervisores: '<h1>Supervisores</h1><p>O responsável de cada setor. É ele quem registra e vê os feedbacks das pessoas do setor na Minha área.</p>', grupos: '<h1>Grupos e permissões</h1><p>Cada grupo define o que as pessoas dele veem. Toque num grupo para editar.</p>', avisos: '<h1>Quem recebe cada aviso</h1><p>Avisos automáticos do sistema que vão para pessoas específicas. Marque os grupos (quem entrar no grupo depois passa a receber) e as pessoas.</p>', emails: '<h1>E-mails automáticos</h1><p>E-mails que o CORA Wainer manda sozinho para o time: escolha o que dispara cada um, quem recebe e o texto.</p>', chats: '<h1>Conversas excluídas</h1><p>Registro das conversas apagadas do chat.</p>', silencio: '<h1>Silêncio e plantão</h1><p>Fora do expediente o CORA Wainer guarda as notificações e os e-mails automáticos da equipe e entrega tudo de uma vez quando o expediente começa.</p>', docs: '<h1>Documentação técnica</h1><p>Como o CORA Wainer funciona, para quem for mexer no código.</p>'})[st.aba]
     + '<div class="bar"><div class="seg" role="group" aria-label="Seção">'
     + '<button type="button" data-aba="usuarios" aria-pressed="'+(st.aba==="usuarios")+'">Usuários ('+st.usuarios.length+')</button>'
     + '<button type="button" data-aba="supervisores" aria-pressed="'+(st.aba==="supervisores")+'">Supervisores</button>'
     + '<button type="button" data-aba="grupos" aria-pressed="'+(st.aba==="grupos")+'">Grupos ('+st.grupos.length+')</button>'
+    + '<button type="button" data-aba="avisos" aria-pressed="'+(st.aba==="avisos")+'">Avisos</button>'
     + '<button type="button" data-aba="emails" aria-pressed="'+(st.aba==="emails")+'">E-mails automáticos</button>'
     + '<button type="button" data-aba="chats" aria-pressed="'+(st.aba==="chats")+'">Conversas excluídas</button>'
     + '<button type="button" data-aba="silencio" aria-pressed="'+(st.aba==="silencio")+'">Silêncio e plantão</button>'
@@ -357,6 +358,22 @@ function render(){
       h += '<h2 style="margin:22px 0 6px">Plantão</h2><p class="hint" style="margin:0 0 10px">Marque só quem tem plantão combinado por escrito (com o pagamento previsto). Essas pessoas recebem notificações também no horário de silêncio.</p>'
         + '<div class="plist">' + ativos.map(u => '<label class="chk prow"><input type="checkbox" data-plantao="'+esc(u.email)+'"'+(u.plantao ? ' checked' : '')+'><span><b>'+esc(u.nome || u.email)+'</b><span class="em"> · '+esc(u.setor ? P.nomeSetor(u.setor) : "Sem setor")+'</span></span></label>').join("") + '</div>';
     }
+  } else if(st.aba === "avisos"){
+    h += '</div>';
+    if(st.avisos === undefined){ h += '<p class="em">Carregando…</p>'; P.sb.from("portal_avisos_regras").select("*").order("ordem").then(r => { st.avisos = r.data || []; if(st.aba === "avisos") render(); }); }
+    else {
+      const ativos = st.usuarios.filter(u => u.ativo !== false).sort((a, b) => (a.nome || a.email).localeCompare(b.nome || b.email));
+      const grupos = st.grupos.slice().sort((a, b) => (a.nome || a.id).localeCompare(b.nome || b.id));
+      h += st.avisos.map(r => {
+        const d = r.dest || {}, ge = new Set(d.grupos || []), pe = new Set((d.emails || []).map(x => x.toLowerCase()));
+        const recebem = ativos.filter(u => pe.has(u.email.toLowerCase()) || ge.has(u.grupo) || (d.setores || []).includes(u.setor));
+        return '<details class="gcard avcard" data-av="'+esc(r.id)+'"'+(st.avAberto === r.id ? ' open' : '')+'><summary><b>'+esc(r.nome)+'</b><small>'+recebem.length+' pessoa(s): '+esc(recebem.map(u => (u.nome || u.email).split(" ")[0]).join(", ") || "ninguém")+'</small></summary>'
+          + '<form data-avf="'+esc(r.id)+'"><p class="hint" style="margin:4px 0 12px">'+esc(r.descricao || "")+'</p>'
+          + '<h3 style="margin:0 0 6px;font-size:14px">Grupos</h3><div class="plist">' + grupos.map(g => '<label class="chk prow"><input type="checkbox" name="g" value="'+esc(g.id)+'"'+(ge.has(g.id) ? ' checked' : '')+'><span>'+esc(g.nome || g.id)+'</span></label>').join("") + '</div>'
+          + '<h3 style="margin:14px 0 6px;font-size:14px">Pessoas</h3><div class="plist">' + ativos.map(u => '<label class="chk prow"><input type="checkbox" name="p" value="'+esc(u.email)+'"'+(pe.has(u.email.toLowerCase()) ? ' checked' : '')+'><span><b>'+esc(u.nome || u.email)+'</b><span class="em"> · '+esc(u.setor ? P.nomeSetor(u.setor) : "Sem setor")+'</span></span></label>').join("") + '</div>'
+          + '<div style="margin-top:12px"><button class="btn primary" type="submit">Salvar</button> <span class="em av-msg"></span></div></form></details>';
+      }).join("");
+    }
   } else if(st.aba === "docs"){
     const D = window.DOCS_TECNICA || {secoes: []}, q = st.docQ.toLowerCase();
     const txt = html => html.replace(/<[^>]+>/g, " ");
@@ -399,6 +416,16 @@ function render(){
     const {error} = await sb.from("portal_supervisores").delete().eq("setor", setor).eq("email", em);
     if(error){ toast("Não salvou: " + error.message); return; }
     st.sup = undefined; render(); toast("Supervisor retirado.");
+  });
+  m.querySelectorAll("details.avcard").forEach(d => d.addEventListener("toggle", () => { if(d.open) st.avAberto = d.dataset.av; else if(st.avAberto === d.dataset.av) st.avAberto = null; }));
+  m.querySelectorAll("form[data-avf]").forEach(f => f.onsubmit = async e => {
+    e.preventDefault(); const msg = f.querySelector(".av-msg"); msg.textContent = "Salvando…";
+    const val = n => Array.from(f.querySelectorAll('input[name="'+n+'"]:checked'), i => i.value);
+    const r = st.avisos.find(x => x.id === f.dataset.avf);
+    const dest = {grupos: val("g"), emails: val("p"), setores: (r.dest || {}).setores || []};
+    const {error} = await P.sb.rpc("portal_aviso_regra_salvar", {p_id: r.id, p_dest: dest});
+    if(error){ msg.textContent = "Não salvou: " + error.message; return; }
+    r.dest = dest; st.avAberto = r.id; render(); toast("Aviso atualizado.");
   });
   const fs = $("f-silencio"); if(fs) fs.onsubmit = async e => {
     e.preventDefault(); const f = fs.elements, msg = $("sil-msg");
@@ -663,7 +690,7 @@ document.addEventListener("click", async e => {
   const fs = e.target.closest("[data-fstatus]"); if(fs){ st.fStatus = st.fStatus === fs.dataset.fstatus ? "" : fs.dataset.fstatus; render(); return; }
   if(!e.target.closest(".umais")) document.querySelectorAll(".umais[open]").forEach(d => d.removeAttribute("open"));
   const b = e.target.closest("[data-aba],[data-a]"); if(!b || b.closest("dialog")) return;
-  if(b.dataset.aba){ st.aba = b.dataset.aba; history.replaceState(null, "", st.aba === "grupos" ? "#grupos" : st.aba === "docs" ? "#docs" : st.aba === "chats" ? "#chats" : st.aba === "emails" ? "#emails" : st.aba === "silencio" ? "#silencio" : st.aba === "supervisores" ? "#supervisores" : "#"); render(); return; }
+  if(b.dataset.aba){ st.aba = b.dataset.aba; history.replaceState(null, "", st.aba === "grupos" ? "#grupos" : st.aba === "docs" ? "#docs" : st.aba === "chats" ? "#chats" : st.aba === "emails" ? "#emails" : st.aba === "silencio" ? "#silencio" : st.aba === "avisos" ? "#avisos" : st.aba === "supervisores" ? "#supervisores" : "#"); render(); return; }
   const a = b.dataset.a, em = b.dataset.e, gid = b.dataset.g;
   if(a === "exportar-doc"){ dlgExportar(); return; }
   if(a === "limpar-filtros"){ st.q = ""; st.fSetor = ""; st.fGrupo = ""; st.fStatus = ""; render(); return; }
