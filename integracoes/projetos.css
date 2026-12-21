@@ -136,3 +136,10 @@ dialog.pj-form{width:min(640px,94vw)}
 .pjp-vazio li{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--superficie-2);border-radius:14px;padding:12px;font-size:13.5px;font-weight:600}
 .pjp-vazio li span{width:28px;height:28px;border-radius:50%;background:var(--marca);color:var(--sobre-marca,#fff);display:grid;place-items:center;font-weight:800}
 @media (max-width:640px){.pjp-bar .mi-seg{display:flex;overflow-x:auto;flex-wrap:nowrap;max-width:100%}.pjp-bar .mi-seg button{white-space:nowrap}.pjp-side{position:static}}
+
+/* editar tarefa: botão visível e prazo clicável */
+.pj-tlado{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.pj-pzb{border:0;background:none;padding:0;font:inherit;cursor:pointer;border-radius:7px}
+.pj-pzb:hover .pj-dt,.pj-pzb:focus-visible .pj-dt{outline:1px dashed var(--line-strong);outline-offset:2px;border-radius:7px}
+.pj-tedit{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:2px 9px;font:inherit;font-size:12px;font-weight:700;color:var(--accent);cursor:pointer;white-space:nowrap}
+.pj-tedit:hover{border-color:var(--accent)}

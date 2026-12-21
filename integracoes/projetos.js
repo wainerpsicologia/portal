@@ -282,7 +282,8 @@ function detalhe(id){
           + '<div class="pj-tres">' + (t.resp ? pessoa(t.resp, 22) : '<span class="pj-av pj-sem" style="width:22px;height:22px" title="Sem responsável">?</span>') + '</div>'
           + '<div><b' + (ed ? ' class="pj-lk" data-pj-edittask="' + esc(t.id) + '" role="button" tabindex="0" title="Editar tarefa"' : '') + '>' + esc(t.nome) + '</b>'
           + (t.atual ? ' <span class="pj-agora">agora</span>' : '') + '<small>' + (t.resp ? esc(nomeP(t.resp)) : 'sem responsável') + (t.prio ? ' · ' + esc(t.prio) : '') + (t.feita && t.feitaEm ? ' · concluída em ' + new Date(t.feitaEm).toLocaleDateString("pt-BR") : '') + '</small>'
-          + (t.notas ? '<details class="pj-nt"><summary>Anotações</summary><pre>' + esc(t.notas) + '</pre></details>' : '') + '</div>' + prazoTag(t.prazo, t.feita) + '</li>').join("")
+          + (t.notas ? '<details class="pj-nt"><summary>Anotações</summary><pre>' + esc(t.notas) + '</pre></details>' : '') + '</div>'
+          + (ed ? '<div class="pj-tlado"><button type="button" class="pj-pzb" data-pj-edittask="' + esc(t.id) + '" data-foco="prazo" title="Mudar o prazo">' + prazoTag(t.prazo, t.feita) + '</button><button type="button" class="pj-tedit" data-pj-edittask="' + esc(t.id) + '" title="Editar título, prazo, responsável, fase e anotações">✎ Editar</button></div>' : prazoTag(t.prazo, t.feita)) + '</li>').join("")
         + (ed ? '<li class="pj-add"><span class="pj-ck">+</span><input type="text" placeholder="Nova tarefa nesta fase (Enter para salvar)" data-pj-addtask="' + esc(f.id) + '" data-proj="' + esc(p.id) + '"></li>' : '') + '</ul></details>'; }).join("")
     + (!p.fases.length ? '<div class="empty">Ainda não há fases.' + (ed ? ' Use “+ Fase” para começar.' : '') + '</div>' : '') + '</div>'
     + '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px"><button class="btn primary" type="button" data-fechar="1">Fechar</button></div>';
@@ -369,7 +370,7 @@ function formFase(projId, faseId){
     return gravar(() => f ? P.sb.from("proj_fases").update(row).eq("id", faseId) : P.sb.from("proj_fases").insert(Object.assign({projeto_id: projId}, row)), (f ? "Fase editada · " : "Fase criada · ") + row.nome + " · " + p.nome, projId);
   }, f ? () => gravar(() => P.sb.from("proj_fases").delete().eq("id", faseId), "Fase apagada (com as tarefas) · " + f.nome + " · " + p.nome, projId) : null);
 }
-function formTarefa(tid){
+function formTarefa(tid, foco){
   const t = pj.dados.ativs.find(x => x.id === tid); if(!t) return; const p = pj.dados.projetos.find(x => x.id === t.proj);
   const corpo = campo("Tarefa", '<input name="nome" required value="' + esc(t.nome) + '">', 1)
     + campo("Responsável (recebe aviso e entra no projeto)", '<select name="responsavel">' + opts(gentes(), t.resp, "Sem responsável") + '</select>')
@@ -386,6 +387,8 @@ function formTarefa(tid){
       return P.sb.from("proj_atividades").update(row).eq("id", tid);
     }, (row.concluida && !t.feita ? "Concluída · " : "Tarefa editada · ") + row.nome + " · " + p.nome, t.proj);
   }, () => gravar(() => P.sb.from("proj_atividades").delete().eq("id", tid), "Tarefa apagada · " + t.nome + " · " + p.nome, t.proj));
+  // aberto pelo prazo: já vai direto para a data
+  if(foco){ const el = formDlg().querySelector('[name="' + foco + '"]'); if(el){ el.focus(); try{ if(el.showPicker) el.showPicker(); }catch(_){} } }
 }
 function formPessoas(){
   const L = Object.values(pj.dados.pessoas).sort((a, b) => a.nome.localeCompare(b.nome));
@@ -410,7 +413,7 @@ function clique(e, rerender){
   const ck = e.target.closest("[data-pj-ck]"); if(ck){ const t = pj.dados && pj.dados.ativs.find(x => x.id === ck.dataset.pjCk); if(t && podeMarcar(t)) marcar(ck.dataset.pjCk); return true; }
   if(e.target.closest("[data-pj-todos]")){ pj.todos = !pj.todos; rerender(); return true; }
   const ab = e.target.closest("[data-pj-aba]"); if(ab){ pj.aba = ab.dataset.pjAba; rerender(); return true; }
-  const et = e.target.closest("[data-pj-edittask]"); if(et){ formTarefa(et.dataset.pjEdittask); return true; }
+  const et = e.target.closest("[data-pj-edittask]"); if(et){ formTarefa(et.dataset.pjEdittask, et.dataset.foco); return true; }
   const ep = e.target.closest("[data-pj-editproj]"); if(ep){ formProjeto(ep.dataset.pjEditproj); return true; }
   const cp = e.target.closest("[data-pj-compartilhar]"); if(cp){ formCompartilhar(cp.dataset.pjCompartilhar); return true; }
   const nf = e.target.closest("[data-pj-novafase]"); if(nf){ formFase(nf.dataset.pjNovafase); return true; }
