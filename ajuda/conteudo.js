@@ -370,6 +370,7 @@ educacional: {
     "educacional.relacionamento": ["Quem chamar: fila do dia por prioridade, com WhatsApp, ligação, e-mail e registro do contato", "Ver matrículas: todas as matrículas do aluno (compra, Moodle, documentação, parcelas vencidas e contatos anteriores) sem sair da lista", "Contatos realizados: todos os contatos por período, pessoa, canal e resultado, com Excel", "Painel de indicadores: fila de hoje, contatos por semana e por pessoa, taxa de resposta e o que aconteceu depois do contato", "Como definimos quem chamar: a régua explicada, com prazos, níveis e critérios editáveis, ideias e histórico"],
     "educacional.acompanhamento": ["Engajamento no Moodle por turma e aluno", "Quem já pode certificar", "Documentação das turmas"],
     "educacional.secretaria": ["Documentos dos alunos", "E-mails do educacional", "Contratos assinados no ZapSign"],
+    "educacional.laboratorio": ["Vagas de código do Laboratório Wainer: livres, enviadas e com aluno a identificar", "Cadastrar código novo do terceirizado com várias vagas de uma vez", "Corrigir uma vaga (aluno, datas, situação e observações)", "Acesso restrito a quem cuida dos códigos"],
     "educacional.faq": ["Passo a passo de tudo no CORA, com busca"]
   },
   guias: [

@@ -23,6 +23,7 @@ const SECOES = [
     ["wp-painel", "Visão geral"], ["wp-saidas", "Cancelamentos e trancamentos"], ["wp-assinantes", "Assinantes"]]},
   {id: "secretaria", pagina: "educacional.secretaria", nome: "Secretaria", itens: [
     ["docs-secretaria", "Documentos dos alunos"], ["emails", "E-mails do educacional"], ["zapsign", "Contratos (ZapSign)"]]},
+  {id: "laboratorio", pagina: "educacional.laboratorio", nome: "Códigos do Laboratório", itens: [["laboratorio", "Códigos do Laboratório"]]},
   {id: "ajuda", pagina: "educacional.faq", nome: "Ajuda do CORA", itens: [["ajuda", "Perguntas frequentes"]]}
 ];
 const TELAS = {};
