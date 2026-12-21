@@ -88,6 +88,11 @@ drop policy if exists fin_pagar_avisos_ler on public.fin_pagar_avisos;
 create policy fin_pagar_avisos_ler on public.fin_pagar_avisos for select to authenticated
   using ((select portal_tem('financeiro.caixa')) or (select portal_tem('financeiro.caixa_bpo')));
 
+-- valor com centavos (email_brl arredonda para reais)
+create or replace function public.fin_brl(v numeric) returns text language sql immutable as $$
+  select case when v is null then '' else 'R$ ' || translate(to_char(v, 'FM999,999,999,990.00'), ',.', '.,') end
+$$;
+
 create or replace function public.fin_pagar_nova() returns trigger language plpgsql security definer set search_path = public as $$
 declare e text; n_id bigint; n_desde timestamptz; qtd int; linha text;
 begin
@@ -95,13 +100,13 @@ begin
   values (new.id, new.dados->>'empresa', new.dados->>'fornecedor', nullif(new.dados->>'valor','')::numeric,
           case when new.dados->>'date' ~ '^\d{4}-\d{2}-\d{2}$' then (new.dados->>'date')::date end, new.atualizado_por);
   linha := coalesce(new.dados->>'fornecedor', 'Conta') || ' · ' || coalesce(new.dados->>'empresa', '') || ' · '
-        || coalesce(email_brl(nullif(new.dados->>'valor','')::numeric), '')
+        || fin_brl(nullif(new.dados->>'valor','')::numeric)
         || case when new.dados->>'date' ~ '^\d{4}-\d{2}-\d{2}$' then ' · vence ' || to_char((new.dados->>'date')::date, 'DD/MM/YYYY') else '' end;
   for e in select x from fin_bpo_emails() x where x <> lower(coalesce(new.atualizado_por, '')) loop
     n_id := null;
     -- várias contas seguidas (recorrência, importação) viram um aviso só enquanto ele não é lido (30 min)
-    select id, criado_em into n_id, n_desde from portal_notificacoes
-     where para = e and lida_em is null and link like '%financeiro/caixa/%' and titulo like 'Conta%a pagar nova%' and criado_em > now() - interval '30 minutes'
+    select id, criada_em into n_id, n_desde from portal_notificacoes
+     where para = e and lida_em is null and link like '%financeiro/caixa/%' and (titulo = 'Conta a pagar nova' or titulo like '% contas a pagar novas') and criada_em > now() - interval '30 minutes'
      order by id desc limit 1;
     if n_id is null then
       insert into portal_notificacoes(para, de, titulo, texto, link)
@@ -122,12 +127,13 @@ create trigger fin_pagar_nova after insert on public.fin_docs
 --   elsif p_gat = 'contas_pagar_novas' then
 --     return query
 --       select null::text, null::text, 'cp:' || max(a.id)::text,
---         jsonb_build_object('qtd', count(*)::text, 'total', email_brl(sum(a.valor)),
+--         jsonb_build_object('qtd', count(*)::text, 'total', fin_brl(sum(a.valor)),
 --           'lista', email_ul(string_agg(email_li('<b>' || email_esc(coalesce(a.fornecedor,'—')) || '</b> · ' || email_esc(coalesce(a.empresa,''))
---              || ' · ' || email_brl(a.valor) || coalesce(' · vence ' || to_char(a.venc, 'DD/MM/YYYY'), '')), '' order by a.venc nulls last, a.id)
+--              || ' · ' || fin_brl(a.valor) || coalesce(' · vence ' || to_char(a.venc, 'DD/MM/YYYY'), '')), '' order by a.venc nulls last, a.id)
 --              filter (where a.rn <= 40)) || case when count(*) > 40 then '<p>… e mais ' || (count(*) - 40) || ' contas no CORA Wainer.</p>' else '' end,
 --           'link', url || 'financeiro/caixa/#contas-a-pagar')
 --       from (select x.*, row_number() over (order by x.venc nulls last, x.id) rn from fin_pagar_avisos x
 --              where case when p_forcar then x.id > (select coalesce(max(id), 0) - 3 from fin_pagar_avisos) else x.criado_em >= coalesce(p_desde, now()) end) a
 --       having count(*) > 0;
--- Regra: portal_email_regras id 'contas_pagar_bpo', gatilho 'contas_pagar_novas', dest {"grupos":["bpo"]}.
+-- Regra: portal_email_regras id 'contas_pagar_bpo', gatilho 'contas_pagar_novas', ativo, dest {"grupos":["bpo"]},
+--   assunto '🧾 {{qtd}} conta(s) a pagar nova(s) no Caixa Wainer', botão 'Ver as contas a pagar'.
