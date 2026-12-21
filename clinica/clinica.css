@@ -577,3 +577,10 @@ label.ver-como2 > span{font-size:12.5px;font-weight:800;color:var(--texto);margi
   .ag-tb .ag-visoes::-webkit-scrollbar{display:none}
 }
 .mc-abas{display:none!important} /* as mesmas páginas já estão no menu lateral */
+
+/* cobrança Pix na janela da sessão */
+.ses-cob{margin-top:14px;border:1px solid var(--linha);background:var(--superficie-2);border-radius:16px;padding:12px 14px}
+.ses-cob h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14.5px}
+.ses-cob h3 .ic{color:var(--marca)}
+.ses-cob textarea{width:100%;border:1px solid var(--linha);border-radius:12px;padding:9px 11px;font:inherit;font-size:12.5px;line-height:1.4;background:var(--superficie);color:var(--texto);resize:none;word-break:break-all}
+.ses-erro{display:flex;align-items:flex-start;gap:8px;margin:0 0 8px;font-size:13.5px;font-weight:600;color:var(--critico)}

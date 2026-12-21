@@ -8,7 +8,7 @@ const salvar = () => { try{ sessionStorage.setItem("clin_agenda", JSON.stringify
 const PXMIN = 1.1; // altura por minuto na grade
 const cfg = () => CL.cad.cfg || {};
 const HI = () => CL.min(cfg().hora_ini || "07:00"), HF = () => CL.min(cfg().hora_fim || "21:00");
-const SEL = "id,paciente_id,profissional_id,servico_id,data,inicio,fim,modalidade,sala_id,status,obs,valor_cobrado,valor_tabela,serie_id,cobrar,confirmacao,origem,criado_por,clin_pacientes(nome,whatsapp,telefone,responsavel,tel_responsavel)";
+const SEL = "id,paciente_id,profissional_id,servico_id,data,inicio,fim,modalidade,sala_id,status,obs,valor_cobrado,valor_tabela,serie_id,cobrar,confirmacao,origem,criado_por,cobranca_status,cobranca_msg,pix_copia_cola,omie_vencimento,clin_pacientes(nome,whatsapp,telefone,responsavel,tel_responsavel)";
 
 /* ---------- ícones (traço, 24x24) ---------- */
 const ICS = {
@@ -39,6 +39,8 @@ const ICS = {
   lixo: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
   esq: '<path d="m15 18-6-6 6-6"/>', dir: '<path d="m9 18 6-6-6-6"/>',
   mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  pix: '<path d="M12 3l4 4-4 4-4-4z"/><path d="M12 13l4 4-4 4-4-4z"/><path d="M3 12l4-4 4 4-4 4z"/><path d="M13 12l4-4 4 4-4 4z"/>',
+  copiar: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
   enviado: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'
 };
 const ic = k => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICS[k] || "") + '</svg>';
@@ -73,6 +75,29 @@ const textoConfirmacao = (s, c) => {
   if(!resp) t = t.replace("a sessão de você", "sua sessão"); // texto padrão, quando quem recebe é o próprio paciente
   return t;
 };
+/* cobrança Pix (Omie.CASH): a automação cria a conta a receber e o Pix quando a sessão fica Realizada */
+const COB_DESDE = "2026-12-01";
+const textoPix = (s, c) => {
+  const p = s.clin_pacientes || {}, resp = c && c.quem === "responsavel";
+  return "Olá, " + primeiro(resp ? c.nome : p.nome) + "! Segue o Pix da sessão de " + (resp ? primeiro(p.nome) + " " : "") + "do dia " + CL.fd(s.data) + " com " + CL.curto(CL.pro(s.profissional_id).nome)
+    + ", no valor de " + CL.R$(s.valor_cobrado) + (s.omie_vencimento ? ", com vencimento em " + CL.fd(s.omie_vencimento) : "") + ".\n\nPix copia e cola:\n" + s.pix_copia_cola + "\n\nQualquer dúvida, é só responder esta mensagem.";
+};
+function blocoCobranca(s){
+  if(!(CL.pode.agenda || CL.pode.fin) || s.status !== "Realizado" || !s.cobrar || !(Number(s.valor_cobrado) > 0) || s.data < COB_DESDE) return "";
+  let h = '<section class="ses-cob"><h3>' + ic("pix") + 'Cobrança Pix</h3>';
+  if(s.pix_copia_cola){
+    const cs = contatos(s);
+    h += '<p class="ses-ok">' + ic("ok") + 'Pix gerado no Omie · ' + esc(CL.R$(s.valor_cobrado)) + (s.omie_vencimento ? ' · vence em ' + esc(CL.fd(s.omie_vencimento)) : '') + '</p>'
+      + '<label class="ses-msg"><small>Pix copia e cola</small><textarea id="pix-cc" rows="3" readonly>' + esc(s.pix_copia_cola) + '</textarea></label>'
+      + '<div class="ses-zap-b"><button type="button" class="btn btn-ic" data-pix-copiar>' + ic("copiar") + 'Copiar o Pix</button>'
+      + cs.map((c, i) => '<button type="button" class="btn btn-ic btn-zap" data-pix-zap="' + i + '">' + ic("zap") + (c.quem === "responsavel" ? "Mandar ao responsável" : "Mandar ao paciente") + '<small>' + esc(primeiro(c.nome) + " · " + c.fone) + '</small></button>').join("") + '</div>';
+  } else if(s.cobranca_status === "erro"){
+    h += '<p class="ses-erro">' + ic("alerta") + esc(s.cobranca_msg || "O Omie não gerou a cobrança.") + '</p><div class="ses-zap-b">'
+      + '<button type="button" class="btn btn-ic" data-paciente="' + esc(s.paciente_id) + '">' + ic("pac") + 'Abrir o cadastro</button>'
+      + '<button type="button" class="btn btn-ic" data-cob-denovo="' + esc(s.id) + '">' + ic("repetir") + 'Tentar de novo</button></div>';
+  } else h += '<p class="ses-pedido">' + ic("hora") + 'Gerando a conta a receber e o Pix no Omie. Leva até 5 minutos depois de marcar como realizada.</p>';
+  return h + '</section>';
+}
 const linkWa = (fone, texto) => "https://wa.me/" + CL.tel(fone) + "?text=" + encodeURIComponent(texto);
 const pedidoEnviado = s => /^Pedido enviado/i.test(s.confirmacao || "");
 async function registrarPedido(id){
@@ -269,6 +294,8 @@ CL.fichaSessao = async id => {
     h += '</section>';
   }
 
+  h += blocoCobranca(s);
+
   if(podeSt){
     h += '<h3 class="sec2">O que aconteceu</h3><div class="st-acoes">' + [["Confirmado", "Confirmada"], ["Realizado", "Realizada"], ["Falta sem aviso", "Falta sem aviso"], ["Falta justificada", "Falta justificada"], ["Desmarcado", "Desmarcar"], ["Agendado", "Voltar para agendada"]]
       .filter(([v]) => v !== s.status).map(([v, n]) => '<button type="button" class="btn btn-st ' + CL.stCls(v) + '-b" data-st="' + esc(v) + '" data-id="' + esc(s.id) + '">' + ic(v === "Agendado" ? "voltar" : ST_IC[v]) + '<span>' + esc(n) + '</span></button>').join("") + '</div>';
@@ -451,6 +478,9 @@ document.addEventListener("click", async e => {
     window.open(linkWa(c.fone, txt), "_blank", "noopener");
     await registrarPedido(s.id); CL.toast("WhatsApp aberto. Quando o paciente responder, marque como confirmada."); CL.fichaSessao(s.id); CL.render(); return;
   }
+  if(t.closest("[data-pix-copiar]")){ try{ await navigator.clipboard.writeText(CL._sessao.pix_copia_cola); CL.toast("Pix copiado"); }catch(_){ $("pix-cc").select(); } return; }
+  const pz = t.closest("[data-pix-zap]"); if(pz){ const s = CL._sessao, c = contatos(s)[Number(pz.dataset.pixZap)]; if(c) window.open(linkWa(c.fone, textoPix(s, c)), "_blank", "noopener"); return; }
+  const dn = t.closest("[data-cob-denovo]"); if(dn){ const {error} = await sb.rpc("clin_cob_tentar_de_novo", {p_sessao: dn.dataset.cobDenovo}); if(error){ alert("Não consegui: " + CL.erro(error)); return; } CL.toast("Vou tentar de novo em até 5 minutos."); CL.fichaSessao(dn.dataset.cobDenovo); return; }
   const ev = t.closest(".ag-ev"); if(ev){ CL.fichaSessao(ev.dataset.sessao); return; }
   const col = t.closest(".ag-col");
   if(col && !t.closest(".ag-bloq") && CL.rota().r === "minha" && euMinha()){
