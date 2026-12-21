@@ -262,7 +262,7 @@ educacional: {
   paginas: {
     "educacional.academico": ["Ativos por turma de Pós, Formação e Wainer Play", "Movimentações e saídas do mês", "Evolução mês a mês e relatórios"],
     "educacional.cora": ["Painel de turmas com score médio da turma", "Análise completa de cada turma: educacional, financeiro e movimentações", "Cursos, catálogo, cronogramas, professores e produção"],
-    "educacional.alunos": ["Busca de alunos e ficha completa (score, nível, matrículas, financeiro, engajamento)", "Panorama da base por nível da jornada", "Matrículas do mês, movimentações, trancados e cancelados"],
+    "educacional.alunos": ["Busca de alunos e ficha completa (score, nível, matrículas, financeiro, engajamento)", "Panorama da base por nível da jornada", "Matrículas do mês, movimentações, trancados e cancelados", "Registrar cancelamento, trancamento, transferência, retenção e regularização (vai para o CORA, o Pipedrive e o financeiro)"],
     "educacional.pedagogico": ["Projetos pedagógicos de Pós, Formação, Extensão e Wainer Play, com etapas, prazos e histórico", "Kanban da produção com Concluir etapa", "Agenda de gravações do estúdio (semana, mês e lista), com choque de horário e Reagendar", "Gravações sincronizadas com o Google Agenda do estúdio"],
     "educacional.moodle": ["Espelho de todos os cursos e coortes do Moodle, com os membros de cada coorte", "Criar curso em branco ou copiando outro, e alterar curso", "Criar e alterar coortes, incluir pessoas por e-mail e tirar pessoas", "Pedidos ao Moodle com a situação de cada um e aviso no sino"],
     "educacional.calendario": ["Aulas, lives, avaliações e práticas por dia", "Suporte e plantão de cada evento", "Checklist de preparo e conflitos de agenda", "Clique num evento para ver os detalhes: resumo, Zoom, preparo e tarefas da equipe"],
@@ -271,6 +271,13 @@ educacional: {
     "educacional.faq": ["Passo a passo de tudo no CORA, com busca"]
   },
   guias: [
+    {t: "Cancelar, trancar, transferir, reter ou regularizar uma matrícula", ic: "edit", passos: [
+      ["busca", "Abra a ficha do aluno", "Educacional › Alunos, busque o aluno e vá na aba Matrículas."],
+      ["edit", "Registrar movimentação", "No cartão da matrícula certa, toque em Registrar movimentação e escolha o tipo. Transferência que veio de um pedido de cancelamento ou trancamento: marque \"Veio de uma retenção?\"."],
+      ["note", "Preencha data, motivo e valores", "O quadro \"O que acontece ao registrar\" mostra o que muda no CORA, no Pipedrive e no financeiro."],
+      ["clock", "Espere alguns minutos", "O CORA e o Pipedrive são atualizados sozinhos e você recebe aviso no sino. O financeiro recebe e-mail e a tarefa Atualizar no Sophia."],
+      ["alert", "Se pedir o negócio", "Quando o CORA Wainer não tem certeza de qual é o negócio no Pipedrive, a matrícula mostra \"escolher o negócio\": toque e escolha (ou siga sem Pipedrive)."],
+      ["check", "Acompanhe", "Alunos › Registradas no CORA Wainer mostra cada movimentação, o que já foi feito e se o Sophia já foi atualizado."]]},
     {t: "Analisar uma turma", ic: "chart", passos: [
       ["educacional", "Abra o Painel de turmas", "Educacional › Turmas e cursos."],
       ["gauge", "Olhe o cartão", "Ativos, retenção, cronograma e o círculo com o Score Wainer médio da turma."],

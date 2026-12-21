@@ -7,7 +7,7 @@
    Banco: supabase/sql/minha_area_projetos_kanban.sql. Usa S, sb, esc, $, nome, toast, dlg, fechar, linhaTarefa, prazoTag,
    dlgTarefa, hojeIso e dBr do script da página. */
 "use strict";
-const ORIGENS = {minha: ["Anotadas e passadas", "min"], chamado: ["Chamados", "cham"], projeto: ["Projetos", "proj"], evento: ["Eventos do calendário", "cal"], obra: ["Etapas de projetos", "obra"], conteudo: ["Calendário de conteúdo", "cont"]};
+const ORIGENS = {minha: ["Anotadas e passadas", "min"], chamado: ["Chamados", "cham"], sophia: ["Atualizar no Sophia", "sop"], projeto: ["Projetos", "proj"], evento: ["Eventos do calendário", "cal"], obra: ["Etapas de projetos", "obra"], conteudo: ["Calendário de conteúdo", "cont"]};
 const ETAPAS = {a_fazer: ["A fazer", "A fazer"], fazendo: ["Fazendo", "Fazendo"], feita: ["Concluída", "Feita"]};
 const etapa = u => u.status === "Feita" ? "feita" : u.status === "Fazendo" ? "fazendo" : "a_fazer";
 const statusDe = e => (ETAPAS[e] || ETAPAS.a_fazer)[1];
@@ -30,7 +30,7 @@ async function lerQuadro(){
   S.quadro = {}; (q.data || []).forEach(x => S.quadro[x.item] = x);
 }
 function unificar(){
-  const proprias = S.tarefas.filter(t => t.dono === S.me).map(t => ({k: "t:" + t.id, origem: t.chamado_id ? "chamado" : "minha", id: t.id, titulo: t.titulo, prazo: t.prazo, prio: t.prioridade,
+  const proprias = S.tarefas.filter(t => t.dono === S.me).map(t => ({k: "t:" + t.id, origem: t.chamado_id ? "chamado" : t.mov_pedido_id ? "sophia" : "minha", id: t.id, titulo: t.titulo, prazo: t.prazo, prio: t.prioridade,
     status: t.status || "A fazer", concluida_em: t.concluida_em, criada_em: t.criada_em, sub: t.criada_por !== S.me ? "de " + nome(t.criada_por) : "", raw: t}));
   const ext = S.ext.map(x => ({k: x.origem + ":" + x.id, origem: x.origem, id: x.id, titulo: x.titulo || "Tarefa", sub: x.sub || "", prazo: x.prazo, hora: x.hora, prio: x.prioridade,
     status: x.status || (x.feita ? "Feita" : "A fazer"), concluida_em: x.concluida_em, criada_em: x.criada_em, ref: x.ref, inicio: x.inicio,
@@ -58,9 +58,9 @@ function abrirU(u){
 
 /* ---------- pedaços ---------- */
 function prazoU(u){ return prazoTag({prazo: u.prazo, status: u.status}) + (u.hora && u.status !== "Feita" ? '<span>até ' + esc(String(u.hora).slice(0, 5)) + '</span>' : ''); }
-const nomeOrig = o => ({minha: "Minha tarefa", chamado: "Chamado", projeto: "Projeto", evento: "Evento do calendário", obra: "Projeto"})[o];
+const nomeOrig = o => ({minha: "Minha tarefa", chamado: "Chamado", sophia: "Movimentação · Sophia", projeto: "Projeto", evento: "Evento do calendário", obra: "Projeto"})[o];
 /* origem de cada tarefa: ícone e nome curto */
-const ORIG_IC = {minha: "note", chamado: "chat", projeto: "grid", evento: "cal", obra: "administrativo", conteudo: "cal"};
+const ORIG_IC = {minha: "note", chamado: "chat", sophia: "financeiro", projeto: "grid", evento: "cal", obra: "administrativo", conteudo: "cal"};
 const tagO = u => '<span class="mi-or o-' + ORIGENS[u.origem][1] + '">' + P.icon(ORIG_IC[u.origem]) + nomeOrig(u.origem) + '</span>';
 const prioDot = p => p ? '<span class="mi-pd p-' + esc(p) + '" title="Prioridade ' + esc(p) + '"><i></i>' + esc(p) + '</span>' : '';
 /* faixas de prazo (agrupam a lista e viram os filtros do topo) */
