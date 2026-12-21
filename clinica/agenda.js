@@ -107,9 +107,17 @@ async function barraVisoes(atual, minha){
 
 /* ---------- grade ---------- */
 function lanes(evs){ // coloca sessões que se cruzam lado a lado
-  evs.sort((a, b) => CL.min(a.inicio) - CL.min(b.inicio));
-  const fins = []; evs.forEach(e => { let i = fins.findIndex(f => f <= CL.min(e.inicio)); if(i < 0){ i = fins.length; fins.push(0); } fins[i] = CL.min(e.fim); e._lane = i; });
-  evs.forEach(e => e._lanes = fins.length);
+  // só divide a largura entre as sessões que se cruzam de fato: cada grupo de sessões encadeadas tem as próprias faixas
+  evs.sort((a, b) => CL.min(a.inicio) - CL.min(b.inicio) || CL.min(b.fim) - CL.min(a.fim));
+  let grupo = [], fins = [], fimGrupo = -1;
+  const fecha = () => { grupo.forEach(e => e._lanes = fins.length); grupo = []; fins = []; };
+  evs.forEach(e => {
+    const ini = CL.min(e.inicio);
+    if(grupo.length && ini >= fimGrupo) fecha();
+    let i = fins.findIndex(f => f <= ini); if(i < 0){ i = fins.length; fins.push(0); }
+    fins[i] = CL.min(e.fim); e._lane = i; grupo.push(e); fimGrupo = Math.max(grupo.length > 1 ? fimGrupo : -1, CL.min(e.fim));
+  });
+  fecha();
   return evs;
 }
 const marcas = s => (s.modalidade === "Online" ? ic("online") : "") + (s.serie_id ? ic("repetir") : "");
