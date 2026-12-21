@@ -54,7 +54,7 @@ document.addEventListener("click", e => {
   const tu = e.target.closest("[data-turma]"); if(tu){ if($("dlg").open) $("dlg").close(); location.hash = "turma/" + encodeURIComponent(tu.dataset.turma); scrollTo(0, 0); return; }
   const ev = e.target.closest("[data-ev]"); if(ev){ const x = (D["aba:CALENDARIO_GERAL"] || []).find(y => y.IDEvento === ev.dataset.ev); if(x) fichaEvento(x); return; }
   const dia = e.target.closest("[data-dia]"); if(dia){ const d = new Date(dia.dataset.dia); const l = LISTA.filter(x => { const dd = dataBR(x.DataEvento); return dd && dd.toDateString() === d.toDateString(); });
-    ficha(d.toLocaleDateString("pt-BR", {weekday: "long", day: "numeric", month: "long"}), l.length + " eventos", [], tabelaHtml([["Hora", x => esc(x.HoraInicio || "")], ["Evento", x => esc(x.TituloEvento || x.TipoEvento || "")], ["Turma", x => esc(turmaNome(x.IDTurma) || "")], ["Professor", x => esc(x.Professor || "")]], l)); return; }
+    ficha(d.toLocaleDateString("pt-BR", {weekday: "long", day: "numeric", month: "long"}), l.length + " eventos", [], tabelaHtml([["Hora", x => esc(x.HoraInicio || "")], ["Evento", x => esc(x.TituloEvento || x.TipoEvento || "")], ["Curso / turma", x => esc(cursoTurma(x.IDTurma, x.IDCurso) || "")], ["Professor", x => esc(x.Professor || "")]], l)); return; }
   const mb = e.target.closest("[data-mes]"); if(mb){ const n = +mb.dataset.mes; st.mes = n === 0 ? new Date(hoje.getFullYear(), hoje.getMonth(), 1) : new Date(st.mes.getFullYear(), st.mes.getMonth() + n, 1); render(true); return; }
   const tp = e.target.closest("[data-tipo]"); if(tp){ st.tipo = tp.dataset.tipo; st.f.curso = ""; render(true); return; }
   const kc = e.target.closest(".kc"); if(kc){ ABRIR(LISTA[+kc.dataset.i]); return; }

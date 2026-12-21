@@ -141,7 +141,7 @@ function relCartao(a){
   const ret = u && u.retorno && u.retorno <= relIso();
   return '<article class="rel-c" style="--k:' + nv[1] + '"><div><div class="nm"><button type="button" data-aluno="' + esc(a.id) + '">' + esc(a.nome || a.id) + '</button><span class="rel-niv">' + nv[0] + '</span></div>'
     + '<div class="cur">' + esc((a.turmas || []).map(turmaNome).join(" · ") || (a.cursos || []).map(cursoNome).join(" · ")) + (a.tel || a.tel2 ? ' · ' + esc(relTelFmt(a.tel || a.tel2)) : '') + (a.email ? ' · ' + esc(a.email) : '') + '</div>'
-    + '<ul>' + a.motivos.map(x => { const c = (REL_MOT[x.tipo] || [0, "var(--dado-outros)"])[1]; return '<li><i style="background:' + c + '"></i><span>' + esc(x.texto || (REL_MOT[x.tipo] || [x.tipo])[0]) + (x.turma && (a.turmas || []).length > 1 ? ' <span class="hint">(' + esc(turmaNome(x.turma)) + ')</span>' : '') + '</span></li>'; }).join("") + '</ul></div>'
+    + '<ul>' + a.motivos.map(x => { const c = (REL_MOT[x.tipo] || [0, "var(--dado-outros)"])[1]; return '<li><i style="background:' + c + '"></i><span>' + esc(x.texto || (REL_MOT[x.tipo] || [x.tipo])[0]) + (x.turma && (a.turmas || []).length > 1 ? ' <span class="hint">(' + esc(cursoTurma(x.turma, x.curso)) + ')</span>' : '') + '</span></li>'; }).join("") + '</ul></div>'
     + '<div class="rel-ac">'
     + '<a class="wa' + (tel ? '' : ' off') + '" href="' + (tel ? 'https://wa.me/' + tel + '?text=' + encodeURIComponent(msg) : '#') + '" target="_blank" rel="noopener">' + P.icon("chat") + 'WhatsApp</a>'
     + '<a class="' + (tel ? '' : 'off') + '" href="' + (tel ? 'tel:+' + tel : '#') + '">' + P.icon("activity") + 'Ligar</a>'
@@ -155,7 +155,7 @@ async function relRegistrar(id){
   const {data: hist} = await sb.from("rel_contatos").select("*").eq("IDAluno", id).order("em", {ascending: false}).limit(20);
   const tipos = [...new Set(a.motivos.map(x => x.tipo))];
   const mats = [...new Set(a.motivos.map(x => x.mat).filter(Boolean).concat(a.mats || []))];
-  const turmaDaMat = m => { const x = a.motivos.find(y => y.mat === m); return x && x.turma ? turmaNome(x.turma) : ""; };
+  const turmaDaMat = m => { const x = a.motivos.find(y => y.mat === m); return x && x.turma ? cursoTurma(x.turma, x.curso) : ""; };
   const motPadrao = [...new Set(tipos.map(t => REL_MOTIVO_DE[t]).filter(Boolean))]; if(!motPadrao.length) motPadrao.push("Baixo engajamento");
   const op = (l, sel) => l.map(v => '<option' + (v === sel ? ' selected' : '') + '>' + esc(v) + '</option>').join("");
   const sync = h => h.origem === "cora" ? '<span class="tag-cora">no app CORA</span>' : h.cora_status === "Enviado" ? '<span class="tag-cora ok">copiado no CORA</span>' : h.cora_status === "Falhou" ? '<span class="tag-cora erro" title="' + esc(h.cora_erro || "") + '">não foi para o CORA</span>' : h.cora_status ? '<span class="tag-cora">' + esc(h.cora_status) + '</span>' : '<span class="tag-cora">indo para o CORA…</span>';

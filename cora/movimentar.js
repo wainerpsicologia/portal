@@ -56,7 +56,7 @@ function formMov(id){
       const ts = (D.turmas || []).filter(x => x.IDTurma !== m.IDTurma && !/hist|encerr|conclu|cancel/i.test(x.SituacaoTurma || ""));
       const grupos = {}; ts.forEach(x => { const c = cursoNome(x.IDCurso); (grupos[c] = grupos[c] || []).push(x); });
       const ordem = Object.keys(grupos).sort((a, b) => (b === cursoNome(m.IDCurso)) - (a === cursoNome(m.IDCurso)) || a.localeCompare(b, "pt-BR"));
-      h = '<label>Turma de destino<select name="turma_destino" required><option value="">Escolha…</option>' + ordem.map(c => '<optgroup label="' + esc(c) + '">' + grupos[c].sort((a, b) => String(turmaNome(a.IDTurma)).localeCompare(String(turmaNome(b.IDTurma)), "pt-BR")).map(x => '<option value="' + esc(x.IDTurma) + '">' + esc(turmaNome(x.IDTurma)) + (x.SituacaoTurma ? ' · ' + esc(x.SituacaoTurma) : '') + '</option>').join("") + '</optgroup>').join("") + '</select></label>'
+      h = '<label>Turma de destino<select name="turma_destino" required><option value="">Escolha…</option>' + ordem.map(c => '<optgroup label="' + esc(c) + '">' + grupos[c].sort((a, b) => String(turmaNome(a.IDTurma)).localeCompare(String(turmaNome(b.IDTurma)), "pt-BR")).map(x => '<option value="' + esc(x.IDTurma) + '">' + esc(cursoTurma(x.IDTurma, x.IDCurso)) + (x.SituacaoTurma ? ' · ' + esc(x.SituacaoTurma) : '') + '</option>').join("") + '</optgroup>').join("") + '</select></label>'
         + '<div class="pd-g2">' + data("Data da transferência") + '<label>Veio de uma retenção?<select name="pedido_original"><option value="">Não, o aluno pediu a transferência</option><option value="Cancelamento">Sim, ele pediu cancelamento</option><option value="Trancamento">Sim, ele pediu trancamento</option></select></label></div>'
         + '<p class="hint" style="margin:0">No Pipedrive, o negócio atual fica com a matrícula Cancelada e nasce um negócio novo para a turma de destino, do Acadêmico Wainer, para preencher os dados e passar para Contrato.</p>' + obs;
     }
@@ -110,7 +110,7 @@ TELAS["mov-pedidos"] = async m => {
     + '<div class="bar"><input id="q" type="search" placeholder="Buscar aluno, curso ou turma" value="' + esc(st.q) + '"></div>');
   LISTA = l; ABRIR = x => fichaMov(x.id);
   m.insertAdjacentHTML("beforeend", tabelaHtml([["Registrado", x => esc(new Date(x.criado_em).toLocaleDateString("pt-BR"))], ["Aluno", x => '<button type="button" class="lk" data-aluno="' + esc(x.id_aluno) + '">' + esc(x.nome_aluno || x.id_aluno) + '</button>'],
-    ["Movimentação", x => esc(x.tipo) + (x.pedido_original ? ' <small class="hint">(pediu ' + esc(x.pedido_original.toLowerCase()) + ')</small>' : '')], ["Turma", x => esc(turmaNome(x.id_turma)) + (x.turma_destino ? ' → ' + esc(turmaNome(x.turma_destino)) : '')],
+    ["Movimentação", x => esc(x.tipo) + (x.pedido_original ? ' <small class="hint">(pediu ' + esc(x.pedido_original.toLowerCase()) + ')</small>' : '')], ["Curso / turma", x => esc(cursoTurma(x.id_turma, x.id_curso)) + (x.turma_destino ? ' → ' + esc(cursoTurma(x.turma_destino)) : '')],
     ["Data", x => fds(x.data_evento)], ["Situação", x => pill(x.situacao)], ["Sophia", x => x.sophia_ok ? (x.sophia_por === "não se aplica" ? '<span class="hint">não se aplica</span>' : pill("Atualizado")) : x.situacao === "Concluído" ? pill("Aguardando") : '<span class="hint">—</span>'],
     ["Por", x => esc(String(x.criado_por || "").split("@")[0])]], l));
 };
@@ -119,7 +119,7 @@ function fichaMov(id){
   const et = x.etapas || {}, v = x.valores || {}, ok = e => e ? (e.ok ? "✅ " : "⚠️ ") + (e.msg || (e.ok ? "feito" : "")) + (e.em ? " · " + new Date(e.em).toLocaleString("pt-BR") : "") : "—";
   const PD = "https://wainerpsicologiacognitiva.pipedrive.com/deal/";
   const campos = [["Aluno", x.nome_aluno], ["Movimentação", x.tipo + (x.pedido_original ? " (o aluno pediu " + x.pedido_original.toLowerCase() + ")" : "")], ["Curso", cursoNome(x.id_curso)], ["Turma", turmaNome(x.id_turma)],
-    ["Turma de destino", x.turma_destino ? turmaNome(x.turma_destino) : ""], ["Data", fds(x.data_evento)], ["Motivo", x.motivo], ["Solução", x.solucao],
+    ["Turma de destino", x.turma_destino ? cursoTurma(x.turma_destino) : ""], ["Data", fds(x.data_evento)], ["Motivo", x.motivo], ["Solução", x.solucao],
     ["Acesso", x.a_pedido === true ? "A pedido do aluno (acesso retirado)" : x.a_pedido === false ? "Inadimplência (mantém o acesso)" : ""],
     ["Valores", Object.entries(v).map(([k, y]) => ({valor_curso: "curso", valor_recebido: "recebido", valor_multa: "multa", valor_aberto: "em aberto", taxa: "taxa", valor_mes: "mensal negociado", valor_total: "total a entrar"}[k] || k) + " R$ " + y).join(" · ")],
     ["Observações", x.detalhamento], ["Registrado por", x.criado_por + " em " + new Date(x.criado_em).toLocaleString("pt-BR")], ["Situação", x.situacao], ["Aviso / erro", x.erro],

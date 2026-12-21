@@ -63,7 +63,7 @@ function cardEvento(e, conf, corD){
   const d = dataBR(e.DataEvento), quando = diaInteiro(e) ? "Dia inteiro" : [hm(e.HoraInicio), hm(e.HoraFim)].filter(Boolean).join(" – ");
   const sups = suportes(e).map(infoSuporte), sup = sups.map(x => x.nome).join(", ") || limpa(e.LoginResponsavel), plantao = [hm(e.PlantaoInicio), hm(e.PlantaoFim)].filter(Boolean).join(" às ");
   const pr = profs(e), zoom = /^https?:/.test(e.LinkZoom || "") ? e.LinkZoom : "";
-  const turma = e.IDTurma ? turmaNome(e.IDTurma) : (e.IDTurmasVinculadas ? String(e.IDTurmasVinculadas).split(/[,;]\s*/).map(turmaNome).join(", ") : "");
+  const turma = e.IDTurma ? cursoTurma(e.IDTurma, e.IDCurso) : (e.IDTurmasVinculadas ? String(e.IDTurmasVinculadas).split(/[,;]\s*/).map(t => cursoTurma(t)).join(", ") : "");
   return '<article class="ce" style="--c:' + c + ';--s:' + s + ';--d:' + corD + '" data-ev="' + esc(e.IDEvento) + '" tabindex="0">'
     + '<div class="ce-top"><span class="ce-sups' + (sups.length ? '' : ' vazio') + '">' + (sups.length ? sups.map(avatarSup).join("") : '<span class="ce-foto nenhum" title="Sem suporte definido">?</span>') + '</span>'
     + '<div><div class="ce-l1"><span class="ce-tipo">' + esc(limpa(e.TipoEvento) || "Evento") + '</span><span>' + esc(d ? DIAS_SEM[d.getDay()] : "") + '</span><b>' + esc(quando || "Horário a definir") + '</b></div>'

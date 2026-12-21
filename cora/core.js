@@ -94,6 +94,16 @@ const unicos = (l, k) => [...new Set(l.map(x => x[k]).filter(Boolean))].sort((a,
 const emAndamento = t => /andamento/i.test(t.SituacaoTurma || "");
 const turmaNome = id => { const t = (D.turmas || []).find(x => x.IDTurma === id); return t ? (t.NomeExibicao || t.NomeTurma || id) : id; };
 const cursoNome = id => { const c = (D.cursos || []).find(x => x.IDCurso === id); return c ? (c.NomeCurso || c.NomeCurto || id) : id; };
+/* curso + turma juntos ("Curso · Turma"): o nome da turma sozinho ("1ª Turma | Online") não diz de qual curso é.
+   Se o nome da turma já contém o nome do curso, mostra só a turma. */
+const cursoDaTurma = id => { const t = (D.turmas || []).find(x => x.IDTurma === id); return t ? t.IDCurso : ""; };
+const cursoTurma = (idTurma, idCurso) => {
+  const c = (idCurso || idTurma) ? cursoNome(idCurso || cursoDaTurma(idTurma)) : "";
+  if(!idTurma) return c || "";
+  const t = turmaNome(idTurma);
+  if(!c || String(t).toLowerCase().includes(String(c).toLowerCase())) return t;
+  return c + " · " + t;
+};
 const ativos = (r, id) => (r[id] || {})["Ativa"] || 0;
 
 
