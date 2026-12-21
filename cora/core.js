@@ -23,6 +23,8 @@ const SECOES = [
     ["wp-painel", "Visão geral"], ["wp-saidas", "Cancelamentos e trancamentos"], ["wp-assinantes", "Assinantes"]]},
   {id: "secretaria", pagina: "educacional.secretaria", nome: "Secretaria", itens: [
     ["docs-secretaria", "Documentos dos alunos"], ["emails", "E-mails do educacional"], ["zapsign", "Contratos (ZapSign)"]]},
+  {id: "configuracoes", pagina: "educacional.configuracoes", nome: "Configurações do Educacional", itens: [
+    ["conf-tipos", "Tipos de evento"], ["conf-regras", "Regras de tarefas"], ["conf-lembretes", "Lembretes"], ["conf-equipe", "Equipe"]]},
   {id: "laboratorio", pagina: "educacional.laboratorio", nome: "Códigos do Laboratório", itens: [["laboratorio", "Códigos do Laboratório"]]},
   {id: "ajuda", pagina: "educacional.faq", nome: "Ajuda do CORA", itens: [["ajuda", "Perguntas frequentes"]]}
 ];
