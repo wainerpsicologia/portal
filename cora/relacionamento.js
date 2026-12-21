@@ -59,6 +59,20 @@ function relCss(){
 .rel-ac .wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
 .rel-ac .reg{background:var(--marca);border-color:var(--marca);color:#fff}
 .rel-ac .off{opacity:.45;pointer-events:none}
+.rel-vermat{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--marca);cursor:pointer;text-align:left}
+.rel-vermat:hover{text-decoration:underline}.rel-vermat svg{width:14px;height:14px;flex:none}
+dialog:has(.rel-mf){width:min(1100px,96vw)}
+.rel-mf .topo{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start;justify-content:space-between;margin:0 0 12px}
+.rel-mf .topo .hint{margin:2px 0 0}
+.rel-mf a.btn{text-decoration:none;color:var(--ink)}.rel-mf a.btn.primary{color:#fff}
+.rel-mf .kpis{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+@media (max-width:700px){ .rel-mf .kpis .kpi{padding:8px 10px} .rel-mf .kpis .kpi b{font-size:20px} }
+.rel-mf .acoes{display:flex;flex-wrap:wrap;gap:6px}
+.rel-mf .mot{display:flex;flex-direction:column;gap:4px;background:var(--surface-2);border-radius:14px;padding:10px 12px;margin:0 0 14px;font-size:13.5px}
+.rel-mf .mot div{display:flex;gap:8px;align-items:baseline}.rel-mf .mot i{flex:none;width:9px;height:9px;border-radius:50%}
+.rel-mf .mcard.na-fila{outline:2px solid var(--atencao);outline-offset:-2px}
+.rel-mf .mcard .na-fila-tag{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;background:var(--atencao-suave);color:var(--atencao-texto);margin:0 0 6px}
+.rel-mf h3.sec2{font-size:15px;margin:18px 0 8px}
 .rel-mais{display:flex;justify-content:center;margin:14px 0}
 .rel-bar{display:grid;grid-template-columns:minmax(200px,2fr) repeat(3,minmax(150px,1fr));gap:8px;margin:0 0 8px}
 .rel-bar input[type=search],.rel-bar select{width:100%;box-sizing:border-box;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;min-width:0}
@@ -85,6 +99,7 @@ function relCss(){
 }
 const relTel = t => { t = String(t || "").replace(/\D/g, ""); if(!t) return ""; if(t.length <= 11 && !t.startsWith("55")) t = "55" + t; return t; };
 const relTelFmt = t => { t = String(t || "").replace(/\D/g, ""); const m = t.match(/^(\d{2})(\d{4,5})(\d{4})$/); return m ? "(" + m[1] + ") " + m[2] + "-" + m[3] : t; };
+const relMatsRot = a => [...new Set(a.motivos.filter(x => x.curso || x.turma).map(x => cursoTurma(x.turma, x.curso)))].join(" · ");
 const relDias = d => Math.floor((Date.now() - new Date(d).getTime()) / 864e5);
 const relIso = () => iso(hoje);
 async function relDados(forcar){
@@ -140,12 +155,13 @@ function relCartao(a){
   const msg = "Olá, " + primeiro + "! Aqui é da Wainer Psicologia. Tudo bem?";
   const ret = u && u.retorno && u.retorno <= relIso();
   return '<article class="rel-c" style="--k:' + nv[1] + '"><div><div class="nm"><button type="button" data-aluno="' + esc(a.id) + '">' + esc(a.nome || a.id) + '</button><span class="rel-niv">' + nv[0] + '</span></div>'
-    + '<div class="cur">' + esc((a.turmas || []).map(turmaNome).join(" · ") || (a.cursos || []).map(cursoNome).join(" · ")) + (a.tel || a.tel2 ? ' · ' + esc(relTelFmt(a.tel || a.tel2)) : '') + (a.email ? ' · ' + esc(a.email) : '') + '</div>'
+    + '<div class="cur"><button type="button" class="rel-vermat" data-rel-mats="' + esc(a.id) + '" title="Ver todas as matrículas deste aluno">' + P.icon("educacional") + esc(relMatsRot(a) || (a.cursos || []).map(cursoNome).join(" · ") || "Matrículas") + '</button>' + (a.tel || a.tel2 ? ' · ' + esc(relTelFmt(a.tel || a.tel2)) : '') + (a.email ? ' · ' + esc(a.email) : '') + '</div>'
     + '<ul>' + a.motivos.map(x => { const c = (REL_MOT[x.tipo] || [0, "var(--dado-outros)"])[1]; return '<li><i style="background:' + c + '"></i><span>' + esc(x.texto || (REL_MOT[x.tipo] || [x.tipo])[0]) + (x.turma && (a.turmas || []).length > 1 ? ' <span class="hint">(' + esc(cursoTurma(x.turma, x.curso)) + ')</span>' : '') + '</span></li>'; }).join("") + '</ul></div>'
     + '<div class="rel-ac">'
     + '<a class="wa' + (tel ? '' : ' off') + '" href="' + (tel ? 'https://wa.me/' + tel + '?text=' + encodeURIComponent(msg) : '#') + '" target="_blank" rel="noopener">' + P.icon("chat") + 'WhatsApp</a>'
     + '<a class="' + (tel ? '' : 'off') + '" href="' + (tel ? 'tel:+' + tel : '#') + '">' + P.icon("activity") + 'Ligar</a>'
     + '<a class="' + (a.email ? '' : 'off') + '" href="' + (a.email ? 'mailto:' + esc(a.email) : '#') + '">' + P.icon("mail") + 'E-mail</a>'
+    + '<button type="button" data-rel-mats="' + esc(a.id) + '">' + P.icon("educacional") + 'Ver matrículas</button>'
     + '<button type="button" class="reg" data-rel-reg="' + esc(a.id) + '">' + P.icon("check") + 'Registrar contato</button></div>'
     + (u ? '<div class="ult' + (ret ? ' ret' : '') + '">Último contato: ' + esc(new Date(u.em).toLocaleDateString("pt-BR")) + ' · ' + esc(u.canal || "") + (u.motivo_contato ? ' · ' + esc(u.motivo_contato) : '') + (u.resultado ? ' · <b>' + esc(u.resultado) + '</b>' : '') + (u.motivo_aluno ? ' · ' + esc(u.motivo_aluno) : '') + ' · por ' + esc(String(u.por || "").split("@")[0].replace(/\./g, " ")) + (u.origem === "cora" ? ' <span class="tag-cora">no app CORA</span>' : '') + (u.observacao ? ' · “' + esc(u.observacao.slice(0, 140)) + '”' : '') + (u.retorno ? ' · próximo contato ' + (ret ? '<b>hoje</b>' : 'em ' + esc(new Date(u.retorno + "T12:00").toLocaleDateString("pt-BR"))) : '') + '</div>' : '')
     + '</article>';
@@ -183,6 +199,37 @@ async function relRegistrar(id){
     a.ultimo = {em: new Date().toISOString(), por: reg.por, canal: reg.canal, resultado: reg.resultado, observacao: reg.observacao, retorno: reg.retorno, motivo_contato: reg.motivo_contato, motivo_aluno: reg.motivo_aluno, origem: "portal"};
     $("dlg").close(); render(true);
   };
+}
+/* todas as matrículas do aluno sem sair da lista: mesmos cartões da ficha (compra, Moodle, documentação, movimentações),
+   parcelas vencidas e contatos anteriores. A matrícula que colocou o aluno na fila fica destacada. */
+async function relMatriculas(id){
+  const a = (D.rel || []).find(x => x.id === id) || {id, motivos: []};
+  $("dlg").innerHTML = '<div class="dlg rel-mf"><h2>' + esc(a.nome || id) + '</h2><p class="hint">Carregando as matrículas…</p></div>';
+  if(!$("dlg").open) $("dlg").showModal();
+  let A, hist;
+  try{
+    [A, hist] = await Promise.all([carregarAluno(id), sb.from("rel_contatos").select("*").eq("IDAluno", id).order("em", {ascending: false}).limit(10).then(r => r.data || [])]);
+  }catch(e){ $("dlg").querySelector(".hint").textContent = "Não consegui carregar: " + (e.message || e); return; }
+  ALU.id = id; ALU.aba = "matriculas"; ALU.dados = A; // a ficha completa e o Registrar movimentação usam os mesmos dados
+  const naFila = new Set(a.motivos.map(x => x.mat).filter(Boolean));
+  const tel = relTel(a.tel || a.tel2);
+  const vc = (A.titulos || []).filter(t => /vencid/i.test(t.SituacaoOriginal || "") && !t.DataRecebimento).sort((x, y) => String(x.DataVencimento).localeCompare(String(y.DataVencimento)));
+  let h = '<div class="dlg rel-mf"><div class="topo"><div><h2>' + esc(A.a.NomeCompleto || a.nome || id) + '</h2><p class="hint">' + [a.tel || a.tel2 ? relTelFmt(a.tel || a.tel2) : "", A.a.Email || a.email].filter(Boolean).map(esc).join(" · ") + '</p></div>'
+    + '<div class="acoes">' + (tel ? '<a class="btn sm" href="https://wa.me/' + tel + '" target="_blank" rel="noopener">WhatsApp</a>' : '');
+  h += '<button class="btn sm primary" type="button" data-rel-reg="' + esc(id) + '">Registrar contato</button><a class="btn sm" href="#aluno/' + encodeURIComponent(id) + '" data-fechar-ir="1">Ficha completa</a><button class="btn sm" type="button" data-fechar="1">Fechar</button></div></div>';
+  if(a.motivos.length) h += '<div class="mot"><b>Por que está na lista</b>' + a.motivos.map(x => '<div><i style="background:' + (REL_MOT[x.tipo] || [0, "var(--dado-outros)"])[1] + '"></i><span>' + esc(x.texto || "") + (x.turma || x.curso ? ' <span class="hint">(' + esc(cursoTurma(x.turma, x.curso)) + ')</span>' : '') + '</span></div>').join("") + '</div>';
+  // ordem: as matrículas do motivo da lista, depois as ativas, depois as outras
+  const peso = m => naFila.has(idMat(m)) ? 0 : /ativ/i.test(m.StatusMatricula || "") ? 1 : 2;
+  const mats = A.mats.slice().sort((x, y) => peso(x) - peso(y));
+  h += abaMatriculas(Object.assign({}, A, {mats}));
+  if(vc.length) h += '<h3 class="sec2">Parcelas vencidas em aberto (' + vc.length + ')</h3>' + tabelaHtml([["Vencimento", t => fds(t.DataVencimento)], ["Descrição", t => esc(t.Descricao || "") + (t.NumeroParcela && t.TotalParcelas ? '<div class="hint">parcela ' + t.NumeroParcela + '/' + t.TotalParcelas + '</div>' : '')], ["Valor", t => moeda(t.ValorPrevisto), 1], ["Como", t => esc([t.GatewayCobranca, t.FormaPagamento || t.MeioRecebimento].filter(Boolean).join(" · "))]], vc);
+  else if(!podeT("fin")) h += '<p class="hint" style="margin-top:12px">Seu acesso não mostra as parcelas do aluno.</p>';
+  h += '<h3 class="sec2">Contatos anteriores</h3>' + (hist.length ? '<div class="rel-hist">' + hist.map(x => '<div><small>' + esc(new Date(x.em).toLocaleString("pt-BR", {dateStyle: "short", timeStyle: "short"})) + ' · ' + esc(x.canal || "") + (x.motivo_contato ? ' · ' + esc(x.motivo_contato) : '') + (x.resultado ? ' · ' + esc(x.resultado) : '') + ' · ' + esc(String(x.por || "").split("@")[0].replace(/\./g, " ")) + (x.id_matricula ? ' · ' + esc(x.id_matricula) : '') + '</small>' + esc([x.motivo_aluno, x.observacao].filter(Boolean).join(" · ")) + '</div>').join("") + '</div>' : '<p class="hint">Nenhum contato registrado ainda.</p>');
+  h += '</div>';
+  $("dlg").innerHTML = h;
+  // destaca as matrículas que colocaram o aluno na fila
+  const ids = mats.map(idMat);
+  $("dlg").querySelectorAll(".mcard").forEach((c, i) => { if(naFila.has(ids[i])){ c.classList.add("na-fila"); c.insertAdjacentHTML("afterbegin", '<span class="na-fila-tag">Motivo da lista</span>'); } });
 }
 function relXlsxCarregar(){
   if(window.XLSX) return Promise.resolve();
@@ -235,5 +282,9 @@ async function relExcel(fila, lista, comFiltro, botao){
   }catch(e){ alert("Não consegui gerar o relatório: " + (e.message || e)); }
   finally{ botao.disabled = false; rot.textContent = txt; }
 }
-document.addEventListener("click", e => { const b = e.target.closest("[data-rel-reg]"); if(b) relRegistrar(b.dataset.relReg); });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-rel-reg]"); if(b){ relRegistrar(b.dataset.relReg); return; }
+  const mt = e.target.closest("[data-rel-mats]"); if(mt){ e.stopPropagation(); relMatriculas(mt.dataset.relMats); return; }
+  if(e.target.closest("[data-fechar-ir]")) $("dlg").close();
+});
 Object.assign(TELAS, {relacionamento: telaRelacionamento});
