@@ -9,14 +9,14 @@ const REL_NIVEIS = [["urgente", "Urgente"], ["alta", "Alta"], ["media", "Média"
 const relNivelNome = n => n === "nenhum" ? "Não entra na lista" : (REL_NIVEL[n] || [n])[0];
 /* parâmetros de cada critério: [chave, rótulo, unidade] — unidade "nivel" vira seleção de nível (com opção de não entrar) */
 const REL_PARAMS = {
-  perigo: [["meses_matricula", "Matrícula com mais de", "meses"], ["dias_sem_acesso", "Sem acessar o Moodle há mais de", "dias"], ["conclusao_max", "Só se a conclusão estiver abaixo de", "%"]],
+  perigo: [["meses_matricula", "Matrícula com mais de", "meses"], ["dias_sem_acesso", "Sem acessar o Moodle há mais de", "dias"], ["conclusao_max", "Só se tiver feito menos de (% do já liberado)", "%"]],
   nunca_acessou: [["carencia_dias", "Dias de carência depois da entrada", "dias"], ["nivel_carencia", "Nível durante a carência", "nivel"]],
-  risco: [["dias_sem_acesso", "Dias sem acessar o Moodle (a partir de)", "dias"], ["conclusao_max", "Só se a conclusão estiver abaixo de", "%"]],
-  atencao: [["dias_sem_acesso", "Dias sem acessar o Moodle (a partir de)", "dias"], ["conclusao_max", "Só se a conclusão estiver abaixo de", "%"]],
+  risco: [["dias_sem_acesso", "Dias sem acessar o Moodle (a partir de)", "dias"], ["conclusao_max", "Só se tiver feito menos de (% do já liberado)", "%"]],
+  atencao: [["dias_sem_acesso", "Dias sem acessar o Moodle (a partir de)", "dias"], ["conclusao_max", "Só se tiver feito menos de (% do já liberado)", "%"]],
   doc_ajuste: [],
   doc_pendente: [["dias_entrada", "Dias depois da entrada sem enviar", "dias"]],
   financeiro: [["dias_alta", "Atraso que usa o nível do critério (mais de)", "dias"], ["nivel_recente", "Nível para atraso mais recente", "nivel"], ["janela_dias", "Considerar parcelas vencidas dos últimos", "dias"], ["valor_minimo", "Valor mínimo em aberto", "R$"]],
-  acesso_fim: [["dias_antes", "Avisar quando faltarem", "dias"], ["conclusao_max", "Só se a conclusão estiver abaixo de", "%"]],
+  acesso_fim: [["dias_antes", "Avisar quando faltarem", "dias"], ["conclusao_max", "Só se tiver feito menos de (% do já liberado)", "%"]],
   certificar: [["dias_entrada", "Tempo mínimo desde a entrada", "dias"]],
   abaixo_turma: [["pontos_abaixo", "Pontos percentuais abaixo da média da turma", "pontos"], ["dias_entrada", "Só depois de quantos dias da entrada", "dias"]],
   sem_retorno: [["tentativas", "Tentativas sem retorno (a partir de)", "vezes"], ["dias", "Dentro dos últimos", "dias"]]
@@ -25,14 +25,14 @@ const REL_PARAMS = {
 function relRegra(c){
   const p = c.params || {}, n = relNivelNome(c.nivel), v = k => '<b>' + esc(String(p[k] ?? "—")) + '</b>';
   switch(c.tipo){
-    case "perigo": return 'A matrícula tem mais de ' + v("meses_matricula") + ' meses e o aluno está <b>há mais de ' + v("dias_sem_acesso") + ' dias sem acessar o Moodle</b> (ou nunca acessou), com menos de ' + v("conclusao_max") + '% concluído. Nível <b>' + n + '</b>. Quando o aluno entra aqui, a mesma matrícula não repete Nunca acessou, Em risco, Atenção ou Abaixo da turma.';
+    case "perigo": return 'A matrícula tem mais de ' + v("meses_matricula") + ' meses e o aluno está <b>há mais de ' + v("dias_sem_acesso") + ' dias sem acessar o Moodle</b> (ou nunca acessou), com menos de ' + v("conclusao_max") + '% do que já foi liberado feito. Nível <b>' + n + '</b>. Quando o aluno entra aqui, a mesma matrícula não repete Nunca acessou, Em risco, Atenção ou Abaixo da turma.';
     case "nunca_acessou": return 'A matrícula está ativa e o aluno <b>nunca entrou no Moodle</b>. Depois de ' + v("carencia_dias") + ' dias da entrada vira <b>' + n + '</b>; antes disso: <b>' + relNivelNome(p.nivel_carencia) + '</b> (boas-vindas).';
-    case "risco": return 'O aluno está há ' + v("dias_sem_acesso") + ' dias ou mais <b>sem acessar o Moodle</b> e concluiu menos de ' + v("conclusao_max") + '% do curso. Nível <b>' + n + '</b>.';
-    case "atencao": return 'O aluno está há ' + v("dias_sem_acesso") + ' dias ou mais <b>sem acessar o Moodle</b> (e ainda não chegou ao prazo de "Em risco") com menos de ' + v("conclusao_max") + '% concluído. Nível <b>' + n + '</b>.';
+    case "risco": return 'O aluno está há ' + v("dias_sem_acesso") + ' dias ou mais <b>sem acessar o Moodle</b> e fez menos de ' + v("conclusao_max") + '% do que já foi liberado. Nível <b>' + n + '</b>.';
+    case "atencao": return 'O aluno está há ' + v("dias_sem_acesso") + ' dias ou mais <b>sem acessar o Moodle</b> (e ainda não chegou ao prazo de "Em risco") com menos de ' + v("conclusao_max") + '% do que já foi liberado feito. Nível <b>' + n + '</b>.';
     case "doc_ajuste": return 'A documentação enviada no Moodle foi avaliada como <b>"Necessita ajustes"</b>. Nível <b>' + n + '</b>.';
     case "doc_pendente": return 'A documentação ainda está <b>pendente</b> ' + v("dias_entrada") + ' dias depois da entrada. Nível <b>' + n + '</b>.';
     case "financeiro": return 'Há <b>parcelas vencidas e não pagas</b> (vencidas nos últimos ' + v("janela_dias") + ' dias, somando pelo menos R$ ' + v("valor_minimo") + '). Se a mais antiga passa de ' + v("dias_alta") + ' dias: <b>' + n + '</b>; se é mais recente: <b>' + relNivelNome(p.nivel_recente) + '</b>.';
-    case "acesso_fim": return 'O <b>acesso ao curso termina</b> nos próximos ' + v("dias_antes") + ' dias e o aluno <b>ainda não concluiu</b> (conclusão no Moodle abaixo de ' + v("conclusao_max") + '%). Nível <b>' + n + '</b>. Quando o Moodle não informa a conclusão do curso, o aluno entra e o motivo avisa.';
+    case "acesso_fim": return 'O <b>acesso ao curso termina</b> nos próximos ' + v("dias_antes") + ' dias e o aluno <b>ainda não concluiu</b> (fez menos de ' + v("conclusao_max") + '% do que já foi liberado). Nível <b>' + n + '</b>. Quando o Moodle não informa a conclusão do curso, o aluno entra e o motivo avisa.';
     case "certificar": return 'Passaram ' + v("dias_entrada") + ' dias da entrada e a <b>documentação está aprovada</b>: o aluno já pode certificar. Nível <b>' + n + '</b> (contato positivo).';
     case "abaixo_turma": return 'Depois de ' + v("dias_entrada") + ' dias da entrada, a conclusão do aluno está ' + v("pontos_abaixo") + ' pontos ou mais <b>abaixo da média da turma</b>. Nível <b>' + n + '</b>.';
     case "sem_retorno": return 'O aluno já está na lista por outro motivo e teve ' + v("tentativas") + ' ou mais <b>contatos sem retorno</b> (sem retorno, não atendeu ou deixou recado) nos últimos ' + v("dias") + ' dias: soma este motivo com nível <b>' + n + '</b>.';
@@ -236,6 +236,7 @@ async function telaRelCriterios(m){
   const btn = (attr, txt, cls) => pode ? '<button class="btn sm' + (cls ? " " + cls : "") + '" type="button" ' + attr + '>' + txt + '</button>' : '';
   m.innerHTML += '<div class="rela-intro">'
     + '<div><strong><span class="n">1</span>Quem entra</strong>Só alunos com <b>matrícula ativa</b>' + ((g.categorias || []).length ? ' nas categorias <b>' + esc(g.categorias.join(", ")) + '</b>' : ' de todos os cursos') + '. O <b>Wainer Play</b> fica fora (tem área própria). Cada critério ligado abaixo pode colocar o aluno na lista, e um aluno pode ter vários motivos ao mesmo tempo.</div>'
+    + '<div><strong><span class="n">%</span>Conclusão = o que já foi liberado</strong>Toda porcentagem de conclusão da régua é sobre as atividades <b>já liberadas</b> no Moodle, não sobre o curso inteiro: quem está em dia com o que já abriu não aparece como atrasado. Liberadas = as que já passaram da data de liberação no Moodle (ou, no mínimo, o máximo que alguém da turma já concluiu).</div>'
     + '<div><strong><span class="n">2</span>Nível de cada motivo</strong>Cada motivo tem um nível: <b>Urgente</b>, <b>Alta</b> ou <b>Média</b>. O nível do aluno é o mais alto entre os motivos dele.</div>'
     + '<div><strong><span class="n">3</span>Pontuação de risco</strong>Cada motivo soma pontos pelo nível (Urgente <b>' + g.peso_urgente + '</b>, Alta <b>' + g.peso_alta + '</b>, Média <b>' + g.peso_media + '</b>). A lista é ordenada pela soma: quem tem mais motivos e mais graves aparece primeiro.</div>'
     + '<div><strong><span class="n">4</span>Quem chama</strong>Cada critério tem a equipe responsável: <b>Relacionamento com o Cliente</b> e <b>Documentação e certificação</b> (Educacional) ou <b>Cobrança</b> (Financeiro). Em Quem chamar, cada equipe vê só os motivos dela.</div>'

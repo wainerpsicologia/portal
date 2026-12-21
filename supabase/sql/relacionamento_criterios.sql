@@ -158,14 +158,20 @@ begin
     where m."StatusMatricula" = 'Ativa' and m."IDCurso" <> 'WPLAY'  -- Wainer Play tem área própria
       and (cardinality(cfg.categorias) = 0 or cu."CategoriaCurso" = any(cfg.categorias))
   ),
+  -- engajamento com a % sobre o que JÁ FOI LIBERADO no Moodle (view engajamento_disponivel), não sobre o curso inteiro
+  engp as (
+    select v."IDMatrícula", v."StatusEngajamento", v."DiasSemAcesso", v."PercentualLiberado" "PercentualConclusao",
+      round(avg(v."PercentualLiberado") over (partition by v."IDTurma")) "MediaTurma"
+    from engajamento_disponivel v
+  ),
   -- liga/desliga e categorias de cada critério
   ok as (select k tipo, (v->>'on')::boolean liga, v->>'nivel' nivel, v->'p' p, array(select jsonb_array_elements_text(v->'cat')) cat, v->>'eq' eq from jsonb_each(c) x(k, v)),
   -- perigo: matrícula com mais de N meses e mais de N dias sem acesso (ou nunca acessou), ainda longe de concluir
   perigo as (
     select mt.aid, mt.mid, mt.cid, mt.tid, 'perigo' tipo, o.nivel,
       'Perigo: matrícula há ' || (hoje - mt.ent) || ' dias e ' || case when e."StatusEngajamento" = 'Nunca acessou' then 'nunca acessou o Moodle' else e."DiasSemAcesso"::int || ' dias sem acessar o Moodle' end
-        || coalesce(', ' || round(e."PercentualConclusao") || '% concluído', '') texto
-    from mat mt join engajamento_moodle e on e."IDMatrícula" = mt.mid join ok o on o.tipo = 'perigo'
+        || coalesce(', ' || round(e."PercentualConclusao") || '% do que já foi liberado', '') texto
+    from mat mt join engp e on e."IDMatrícula" = mt.mid join ok o on o.tipo = 'perigo'
     where o.liga and mt.ent <= hoje - make_interval(months => coalesce((o.p->>'meses_matricula')::int, 3))
       and (e."StatusEngajamento" = 'Nunca acessou' or e."DiasSemAcesso" > coalesce((o.p->>'dias_sem_acesso')::numeric, 30))
       and e."StatusEngajamento" <> 'Concluído' and coalesce(e."PercentualConclusao", 0) < coalesce((o.p->>'conclusao_max')::numeric, 90)
@@ -176,13 +182,13 @@ begin
     select mt.aid, mt.mid, mt.cid, mt.tid, 'nunca_acessou' tipo,
       case when mt.ent is null or mt.ent <= hoje - coalesce((o.p->>'carencia_dias')::int, 7) then o.nivel else o.p->>'nivel_carencia' end nivel,
       'Nunca acessou o Moodle' || coalesce(' (entrou em ' || to_char(mt.ent, 'DD/MM/YYYY') || ', há ' || (hoje - mt.ent) || ' dias)', '') texto
-    from mat mt join engajamento_moodle e on e."IDMatrícula" = mt.mid join ok o on o.tipo = 'nunca_acessou'
+    from mat mt join engp e on e."IDMatrícula" = mt.mid join ok o on o.tipo = 'nunca_acessou'
     where o.liga and e."StatusEngajamento" = 'Nunca acessou' and (cardinality(o.cat) = 0 or mt.cat = any(o.cat))
     union all
     -- em risco / atenção pelos dias sem acesso (o maior que se aplica)
     select mt.aid, mt.mid, mt.cid, mt.tid, o.tipo, o.nivel,
-      case when o.tipo = 'risco' then 'Em risco' else 'Atenção' end || ' no Moodle: ' || e."DiasSemAcesso"::int || ' dias sem acessar' || coalesce(', ' || round(e."PercentualConclusao") || '% concluído', '')
-    from mat mt join engajamento_moodle e on e."IDMatrícula" = mt.mid
+      case when o.tipo = 'risco' then 'Em risco' else 'Atenção' end || ' no Moodle: ' || e."DiasSemAcesso"::int || ' dias sem acessar' || coalesce(', ' || round(e."PercentualConclusao") || '% do que já foi liberado', '')
+    from mat mt join engp e on e."IDMatrícula" = mt.mid
     join lateral (select * from ok where ok.tipo in ('risco','atencao') and ok.liga
                     and e."DiasSemAcesso" >= coalesce((ok.p->>'dias_sem_acesso')::numeric, 9999)
                     and coalesce(e."PercentualConclusao", 0) < coalesce((ok.p->>'conclusao_max')::numeric, 90)
@@ -203,9 +209,9 @@ begin
     -- acesso terminando
     -- acesso terminando e o aluno ainda não concluiu: conclusão pela turma (engajamento_moodle) ou, se não houver, pelos cursos do Moodle da matrícula
     select mt.aid, mt.mid, mt.cid, mt.tid, 'acesso_fim', o.nivel, 'Acesso termina em ' || to_char(mt.fim, 'DD/MM/YYYY') || ' (' || (mt.fim - hoje) || ' dias)'
-      || coalesce(' e o aluno está com ' || round(coalesce(e."PercentualConclusao", ec.pct)) || '% concluído', ' (o Moodle não informa a conclusão deste curso)')
-    from mat mt join ok o on o.tipo = 'acesso_fim' left join engajamento_moodle e on e."IDMatrícula" = mt.mid
-    left join lateral (select avg(x."PercentualConclusao") pct, bool_and(x."CursoConcluido" = 'Sim') concl from engajamento_moodle_cursos x where x."IDMatrícula" = mt.mid) ec on true
+      || coalesce(' e o aluno está com ' || round(coalesce(e."PercentualConclusao", ec.pct)) || '% do que já foi liberado', ' (o Moodle não informa a conclusão deste curso)')
+    from mat mt join ok o on o.tipo = 'acesso_fim' left join engp e on e."IDMatrícula" = mt.mid
+    left join lateral (select avg(coalesce(x."PercentualDisponivel", x."PercentualConclusao")) pct, bool_and(x."CursoConcluido" = 'Sim') concl from engajamento_moodle_cursos x where x."IDMatrícula" = mt.mid) ec on true
     where o.liga and mt.fim between hoje and hoje + coalesce((o.p->>'dias_antes')::int, 30) and (cardinality(o.cat) = 0 or mt.cat = any(o.cat))
       and coalesce(e."StatusEngajamento", '') <> 'Concluído' and not coalesce(ec.concl, false)
       and coalesce(e."PercentualConclusao", ec.pct, 0) < coalesce((o.p->>'conclusao_max')::numeric, 100)
@@ -217,8 +223,8 @@ begin
     union all
     -- abaixo da média da turma
     select mt.aid, mt.mid, mt.cid, mt.tid, 'abaixo_turma', o.nivel,
-      'Conclusão ' || round(e."PercentualConclusao") || '% contra ' || round(e."MediaTurma") || '% da média da turma'
-    from mat mt join engajamento_moodle e on e."IDMatrícula" = mt.mid join ok o on o.tipo = 'abaixo_turma'
+      'Conclusão ' || round(e."PercentualConclusao") || '% do liberado contra ' || round(e."MediaTurma") || '% da média da turma'
+    from mat mt join engp e on e."IDMatrícula" = mt.mid join ok o on o.tipo = 'abaixo_turma'
     where o.liga and e."MediaTurma" is not null and e."PercentualConclusao" is not null
       and e."StatusEngajamento" not in ('Nunca acessou','Concluído')
       and e."MediaTurma" - e."PercentualConclusao" >= coalesce((o.p->>'pontos_abaixo')::numeric, 30)

@@ -28,3 +28,17 @@ where tipo = 'acesso_fim' and not params ? 'conclusao_max';
 -- Cobrança (Financeiro) também usa a fila
 update portal_grupos set permissoes = (select array_agg(distinct p) from unnest(permissoes || array['educacional.relacionamento','financeiro.cobranca']) p)
 where id in ('financeiro','sup-financeiro');
+
+-- % sobre o que já foi liberado no Moodle (não sobre o curso inteiro)
+alter table engajamento_moodle add column if not exists "AtividadesDisponiveis" numeric, add column if not exists "PercentualDisponivel" numeric;
+alter table engajamento_moodle_cursos add column if not exists "AtividadesDisponiveis" numeric, add column if not exists "PercentualDisponivel" numeric;
+create or replace view engajamento_disponivel with (security_invoker = true) as
+select x."IDMatrícula", x."IDAluno", x."IDTurma", x."StatusEngajamento", x."DiasSemAcesso", x."UltimoAcesso", x."AtividadesConcluidas", x."AtividadesTotal",
+  x.disp "AtividadesLiberadas", x."PercentualConclusao" "PercentualDoTotal",
+  case when x.disp > 0 and x."AtividadesConcluidas" is not null then least(100, round(100.0 * x."AtividadesConcluidas" / x.disp)) else x."PercentualConclusao" end "PercentualLiberado"
+from (select e.*,
+        least(coalesce(nullif(e."AtividadesTotal", 0), 1e9),
+              greatest(coalesce(e."AtividadesDisponiveis", 0), coalesce(max(e."AtividadesConcluidas") over (partition by e."IDTurma"), 0))) disp
+      from engajamento_moodle e) x;
+revoke all on engajamento_disponivel from anon;
+grant select on engajamento_disponivel to authenticated;
