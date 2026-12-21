@@ -116,3 +116,43 @@ dialog .evf h2{font-size:21px;line-height:1.25;margin:0;overflow-wrap:anywhere}
   .evf-tarefas .evf-tf{flex-basis:100%}
   .evf-pe{flex-wrap:wrap}
 }
+
+/* ---- Detalhes do evento em painel à direita (21/12/2026) ---- */
+dialog.lado{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(580px,100vw);border-radius:22px 0 0 22px;border-right:0;animation:evf-entra .2s ease-out}
+dialog.lado::backdrop{background:rgba(4,20,30,.28)}
+dialog.lado .dlg{max-height:100dvh;height:100%;padding:0}
+dialog.lado .pd-ficha{padding:20px 22px}
+@keyframes evf-entra{from{transform:translateX(48px);opacity:.3}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){dialog.lado{animation:none}}
+.evf-topo{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:6px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);margin:0 !important}
+.evf-topo .esp{flex:1}
+.evf-pos{font-size:12.5px;color:var(--muted);font-weight:700;margin-left:4px}
+.evf-ib{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.evf-ib:hover:not(:disabled){border-color:var(--c);color:var(--c);background:var(--s)}
+.evf-ib:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.evf-ib:disabled{opacity:.35;cursor:default}
+.evf-ib svg{width:19px;height:19px}
+dialog.lado .evf-cab{border-radius:0;border-top:0;border-left:5px solid var(--c);padding:18px 22px 14px}
+.evf-info{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--surface);margin-top:2px}
+.evf-li{display:flex;gap:12px;padding:12px 14px;align-items:flex-start}
+.evf-li+.evf-li{border-top:1px solid var(--line)}
+.evf-lic{flex:none;width:32px;height:32px;border-radius:10px;background:var(--s);color:var(--c);display:grid;place-items:center}
+.evf-lic svg{width:17px;height:17px}
+.evf-li>div{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.evf-li small{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.evf-li b{font-weight:700;overflow-wrap:anywhere}
+.evf-li b::first-letter{text-transform:uppercase}
+.evf-li span{color:var(--muted)}
+.evf-li .evf-acoes{margin-top:8px}
+.evf-pess{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--ink) !important}
+.evf-sec h3 .btn{margin-left:auto}
+.evf-sec h3 span{margin-right:auto;margin-left:8px}
+.evf-tarefas li .btn.sm{flex:none}
+.evf-resp{margin:18px 22px 22px !important;font-size:12px}
+@media (max-width:640px){
+  dialog.lado{width:100vw;border-radius:0;border-left:0}
+  dialog.lado .evf-cab{padding:14px}
+  .evf-li{padding:10px 12px}
+}
+dialog.lado{max-width:100vw}
+.evf .btn.sm{padding:6px 12px;font-size:13px;border-radius:10px;min-height:0}
