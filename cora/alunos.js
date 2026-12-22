@@ -66,6 +66,10 @@ async function telaMatriculasMes(m){
 }
 
 async function telaMovimentacoes(m){
+  // movimentações registradas pelo Cora Wainer têm etapas (cora_mov_pedidos.id_mov_cora = IDMovimentacao)
+  const peds = await sb.from("cora_mov_pedidos").select("*").not("id_mov_cora", "is", null).then(r => r.data || [], () => []);
+  if(typeof mvExtras === "function"){ await mvExtras(peds); peds.forEach(p => { if(!MOVP.find(y => y.id === p.id)) MOVP.push(p); }); }
+  const pedDe = x => peds.find(p => p.id_mov_cora === x.IDMovimentacao);
   const l = (await todas("movimentacoes", '*', x => x.order("DataSolicitacao", {ascending: false}), "movs")).filter(x => !foraWP(x["ID Curso"] || ((D.turmas || []).find(t => t.IDTurma === x.IDTurma) || {}).IDCurso));
   const ini = iso(inicioMes(hoje)), d12 = iso(inicioMes(hoje, -11));
   const doMes = l.filter(x => (x.DataSolicitacao || "") >= ini);
@@ -75,7 +79,7 @@ async function telaMovimentacoes(m){
   const tipoMes = t => doMes.filter(x => x.TipoMovimentacao === t).length;
   let lista = l.filter(x => (!st.f.tipo || x.TipoMovimentacao === st.f.tipo) && (!st.f.status || x.StatusSolicitacao === st.f.status) && (!st.f.motivo || x.Motivo === st.f.motivo)
     && (st.filtro === null || st.filtro === undefined || (st.filtro === "abertas" ? abertas.includes(x) : st.filtro === "mes" ? doMes.includes(x) : x.TipoMovimentacao === st.filtro && doMes.includes(x))) && busca(x, st.q));
-  LISTA = lista; ABRIR = x => ficha(x.NomeCompleto || "Movimentação", (x.TipoMovimentacao || "") + " · " + fds(x.DataSolicitacao), camposCora(x), '<div style="margin-top:14px"><button class="btn" type="button" data-aluno="' + esc(x.IDAluno) + '">Abrir ficha do aluno</button></div>');
+  LISTA = lista; ABRIR = x => pedDe(x) ? fichaMov(pedDe(x).id) : ficha(x.NomeCompleto || "Movimentação", (x.TipoMovimentacao || "") + " · " + fds(x.DataSolicitacao), camposCora(x), '<div style="margin-top:14px"><button class="btn" type="button" data-aluno="' + esc(x.IDAluno) + '">Abrir ficha do aluno</button></div>');
   // série dos últimos 12 meses
   const meses = []; for(let i = 11; i >= 0; i--){ const d = inicioMes(hoje, -i); const k = iso(d).slice(0, 7); meses.push([d.toLocaleDateString("pt-BR", {month: "short"}).replace(".", ""), l.filter(x => (x.DataSolicitacao || "").startsWith(k) && x.TipoMovimentacao === "Cancelamento").length, l.filter(x => (x.DataSolicitacao || "").startsWith(k) && x.TipoMovimentacao === "Trancamento").length]); }
   const mx = Math.max(1, ...meses.map(x => x[1] + x[2]));
@@ -83,7 +87,7 @@ async function telaMovimentacoes(m){
     + '<div class="dois"><div class="painel"><h3>Últimos 12 meses</h3><div class="colunas">' + meses.map(([r, c, t]) => '<div class="cl" title="' + r + ': ' + c + ' cancelamentos, ' + t + ' trancamentos"><div class="pilha"><i class="t" style="height:' + (t / mx * 100) + '%"></i><i class="c" style="height:' + (c / mx * 100) + '%"></i></div><span>' + r + '</span></div>').join("") + '</div><div class="leg"><span><i style="background:var(--rose)"></i>Cancelamentos</span><span><i style="background:var(--amber)"></i>Trancamentos</span></div></div>'
     + barras("Motivos (12 meses)", contar(l.filter(x => (x.DataSolicitacao || "") >= d12), x => x.Motivo), 8) + '</div>'
     + '<div class="bar"><input type="search" id="q" placeholder="Buscar aluno, turma, motivo" value="' + esc(st.q) + '">' + selecao("tipo", "Tipo", unicos(l, "TipoMovimentacao"), st.f.tipo) + selecao("status", "Situação", unicos(l, "StatusSolicitacao"), st.f.status) + selecao("motivo", "Motivo", unicos(l, "Motivo"), st.f.motivo) + wpChk() + '<span class="hint">' + lista.length + ' movimentações</span></div>'
-    + tabelaHtml([["Data", x => fds(x.DataSolicitacao)], ["Aluno", x => '<b>' + esc(x.NomeCompleto || x.IDAluno || "") + '</b>'], ["Curso / turma", x => esc(cursoTurma(x.IDTurma, x.IDCurso) || "")], ["Tipo", x => esc(x.TipoMovimentacao || "")], ["Situação", x => pill(x.StatusSolicitacao)], ["Motivo", x => esc(x.Motivo || "")], ["Responsável", x => esc(x.Responsavel || "")]], lista);
+    + tabelaHtml([["Data", x => fds(x.DataSolicitacao)], ["Aluno", x => '<b>' + esc(x.NomeCompleto || x.IDAluno || "") + '</b>'], ["Curso / turma", x => esc(cursoTurma(x.IDTurma, x.IDCurso) || "")], ["Tipo", x => esc(x.TipoMovimentacao || "")], ["Situação", x => pill(x.StatusSolicitacao)], ["Motivo", x => esc(x.Motivo || "")], ["Responsável", x => esc(x.Responsavel || "")], ["Etapas", x => { const p = pedDe(x); if(!p || typeof movResumo !== "function") return '<span class="hint" title="Registrada no CORA antigo: as etapas não eram acompanhadas">—</span>'; const r = movResumo(p); return '<span class="pill ' + MV_GERAL[r.g][1] + '">' + r.feitas + '/' + r.total + ' · ' + MV_GERAL[r.g][0] + '</span>'; }]], lista);
 }
 
 async function telaStatus(m, status, campoData, titulo){
