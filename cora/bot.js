@@ -6,7 +6,7 @@
    3) rodízio (assunto marcado: entre responsável e reservas, quem recebeu menos hoje); 4) responsável do assunto; 5) reservas.
    Assunto casa pelo nome ou pelos apelidos (outros textos que o bot grava); sem casar vai para "Outros". Em cada passo: se a pessoa está de férias/folga
    (atd_ausencias) vai para a substituta escolhida; se está OFFLINE (atd_atendentes.online) passa adiante.
-   Horário de atendimento: atd_horarios (semana) + atd_fechamentos (dias/horários sem atendimento).
+   Horário de atendimento: atd_horarios (semana) + atd_dias (horário especial ou fechado num dia) + atd_fechamentos (pausas).
    ONLINE/OFFLINE é do Cora Wainer (RPC atd_online); não usa o campo de status do bot.
    SQL em supabase/sql/atendimento_bot.sql. */
 const BOT_SETOR = CORA_SETOR; // educacional ou financeiro (cora/?setor=financeiro)
@@ -35,9 +35,10 @@ async function botDados(forcar){
     q("atd_horarios", x => x.eq("setor", BOT_SETOR).order("dia_semana")),
     q("atd_fechamentos", x => x.eq("setor", BOT_SETOR).gte("data_fim", iso(new Date(Date.now() - 60 * 864e5))).order("data")),
     q("atd_setores", x => x.eq("setor", BOT_SETOR)),
+    q("atd_dias", x => x.eq("setor", BOT_SETOR).gte("data", iso(new Date(Date.now() - 120 * 864e5))).order("data")),
     BOT_EDU ? sb.rpc("atd_plantonista", {p_setor: BOT_SETOR}) : Promise.resolve({data: []})]);
-  r.slice(0, 7).forEach(x => { if(x.error) throw x.error; });
-  D.bot = {at: r[0].data || [], mo: r[1].data || [], au: r[2].data || [], es: r[3].data || [], ho: r[4].data || [], fe: r[5].data || [], se: (r[6].data || [])[0] || {}, pl: (r[7].data || [])[0] || null};
+  r.slice(0, 8).forEach(x => { if(x.error) throw x.error; });
+  D.bot = {at: r[0].data || [], mo: r[1].data || [], au: r[2].data || [], es: r[3].data || [], ho: r[4].data || [], fe: r[5].data || [], se: (r[6].data || [])[0] || {}, di: r[7].data || [], pl: (r[8].data || [])[0] || null};
   return D.bot;
 }
 const botPes = (b, id) => b.at.find(a => a.id === id);
@@ -45,7 +46,21 @@ function botAv(a, peq){ const c = "bt-av" + (peq ? " p" : ""); if(!a) return '<s
 function botAusAgora(b, id){ const n = Date.now(); return b.au.find(a => a.atendente_id === id && a.status !== "cancelada" && new Date(a.inicio).getTime() <= n && new Date(a.fim).getTime() > n); }
 function botAberto(b){ const g = botAgora();
   const k = g.dia + "T" + g.hora; if(b.fe.some(f => k >= botFeIni(f) && k < botFeFim(f))) return false;
-  return b.ho.some(h => h.dia_semana === g.dow && g.hora >= botH(h.inicio) && g.hora < botH(h.fim)); }
+  const j = botJanela(b, g.dia); return !!j && g.hora >= j.ini && g.hora < j.fim; }
+/* funcionamento de um dia: dia especial (atd_dias) ou horário da semana. null = fechado */
+function botJanela(b, k){
+  const e = (b.di || []).find(x => x.data === k);
+  if(e) return e.tipo === "fechado" ? null : {ini: botH(e.inicio), fim: botH(e.fim), esp: e};
+  const h = b.ho.find(x => x.dia_semana === new Date(k + "T12:00").getDay());
+  return h ? {ini: botH(h.inicio), fim: botH(h.fim)} : null;
+}
+const botEsp = (b, k) => (b.di || []).find(x => x.data === k);
+/* pausas (atd_fechamentos) que tocam o dia k, recortadas para o dia */
+function botPausasDia(b, k){
+  return b.fe.filter(f => botFeIni(f) < k + "T24:00" && botFeFim(f) > k + "T00:00").map(f => {
+    const a = botFeIni(f), z = botFeFim(f);
+    return {f, ini: a > k + "T00:00" ? a.slice(11) : "00:00", fim: z < k + "T24:00" ? z.slice(11) : "24:00"}; });
+}
 function botResolver(b, id, nivel){
   nivel = nivel || 0; if(!id || nivel > 3) return null;
   const aus = botAusAgora(b, id); if(aus) return aus.substituto_id ? botResolver(b, aus.substituto_id, nivel + 1) : null;
@@ -164,36 +179,55 @@ TELAS["bot-horario"] = async m => {
       return '<b>' + BOT_DSEM[d] + '</b><label class="chk"><input type="checkbox" data-bh-dia="' + d + '"' + (h ? " checked" : "") + botDis() + '> aberto</label>'
         + '<input type="time" data-bh-ini="' + d + '" value="' + esc(h ? botH(h.inicio) : "08:00") + '"' + botDis() + '><input type="time" data-bh-fim="' + d + '" value="' + esc(h ? botH(h.fim) : "17:00") + '"' + botDis() + '>'; }).join("")
     + '</div>' + (botPode() ? '<div class="bar" style="margin-top:12px"><button class="btn primary" type="button" data-bh-salvar="1">Salvar horário</button></div>' : '') + '</div>';
-  m.innerHTML += '<div class="bt-sec"><div><h2>Mensagem de atendimento fechado</h2><p>O bot manda esta mensagem quando o atendimento está fechado. Num período sem atendimento que tenha mensagem própria (ex.: recesso), vale a mensagem do período.</p></div></div>'
+  m.innerHTML += '<div class="bt-sec"><div><h2>Mensagem de atendimento fechado</h2><p>O bot manda esta mensagem quando o atendimento está fechado. Num dia com horário especial ou numa pausa com mensagem própria (ex.: recesso), vale a mensagem do dia.</p></div></div>'
     + '<div class="bt-painel"><textarea id="bhMsg" rows="8" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink)"' + botDis() + '>' + esc(b.se.msg_fechado || "") + '</textarea>'
     + (botPode() ? '<div class="bar" style="margin-top:10px"><button class="btn primary" type="button" data-bh-msg="1">Salvar mensagem</button></div>' : '') + '</div>';
-  /* calendário de fechamentos */
+  /* calendário de funcionamento: horário de cada dia + pausas */
   const base = st.botMes ? new Date(st.botMes + "-01T12:00") : new Date(); base.setDate(1);
   const ano = base.getFullYear(), mes = base.getMonth(), ult = new Date(ano, mes + 1, 0).getDate();
   const nomeMes = (n => n.charAt(0).toUpperCase() + n.slice(1))(base.toLocaleDateString("pt-BR", {month: "long", year: "numeric"})), hj = iso(new Date());
   let cal = '<div class="bt-cal">' + ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map(x => '<div class="dsem">' + x + '</div>').join("");
   for(let i = 0; i < (base.getDay() + 6) % 7; i++) cal += '<div></div>';
   for(let d = 1; d <= ult; d++){
-    const dt = new Date(ano, mes, d), k = iso(dt), exp = porDia(dt.getDay())[0];
-    const fs = b.fe.filter(f => botFeIni(f) < k + "T24:00" && botFeFim(f) > k + "T00:00");
-    const dia = fs.find(f => botFeIni(f) <= k + "T00:00" && botFeFim(f) >= k + "T24:00"), parc = fs.filter(f => f !== dia);
-    const cls = dia ? "fech" : parc.length ? "parc" : exp ? "" : "semexp";
-    const pi = parc[0], txt = dia ? "fechado" : pi ? "fechado " + (botFeIni(pi) > k + "T00:00" ? "a partir das " + botH(pi.hora_inicio) : "até " + botH(pi.hora_fim)) : exp ? botH(exp.inicio) + "–" + botH(exp.fim) : "sem expediente";
-    cal += '<button type="button" class="bt-dia ' + cls + (k === hj ? " hoje" : "") + '" data-bh-cal="' + k + '" title="' + esc(fs.map(f => f.motivo).filter(Boolean).join(" · ") || "Clique para fechar o dia inteiro") + '"' + botDis() + '><b>' + d + '</b><small>' + esc(txt) + '</small></button>';
+    const k = iso(new Date(ano, mes, d)), j = botJanela(b, k), esp = botEsp(b, k);
+    const pz = j ? botPausasDia(b, k).filter(p => p.ini < j.fim && p.fim > j.ini) : [];
+    const cheio = j && pz.some(p => p.ini <= j.ini && p.fim >= j.fim);
+    const cls = !j || cheio ? (esp ? "fech" : "semexp") : esp ? "esp" : "";
+    const txt = !j ? (esp ? "fechado" : "sem expediente") : cheio ? "pausado" : j.ini + "–" + j.fim;
+    const tit = [esp ? (esp.motivo || "Dia especial") : "Horário da semana"].concat(pz.map(p => "Pausa " + p.ini + "–" + p.fim + (p.f.motivo ? " (" + p.f.motivo + ")" : ""))).join(" · ");
+    cal += '<button type="button" class="bt-dia ' + cls + (k === hj ? " hoje" : "") + '" data-bh-cal="' + k + '" title="' + esc(tit) + '"><b>' + d + '</b><small>' + esc(txt) + '</small>'
+      + (pz.length && !cheio ? '<i class="bt-pz">' + pz.length + (pz.length > 1 ? " pausas" : " pausa") + '</i>' : '') + '</button>';
   }
-  cal += '</div>';
-  m.innerHTML += '<div class="bt-sec"><div><h2>Dias sem atendimento</h2><p>Clique num dia do calendário para fechar o dia inteiro (clique de novo para reabrir). Para fechar por um período com horário, use o formulário abaixo do calendário.</p></div>'
+  cal += '</div><div class="bt-leg"><span><i class="esp"></i>horário especial</span><span><i class="fech"></i>fechado no dia</span><span><i class="semexp"></i>sem expediente na semana</span><span><i class="pz"></i>com pausa</span></div>';
+  m.innerHTML += '<div class="bt-sec"><div><h2>Calendário de funcionamento</h2><p>Cada dia mostra o horário em que o atendimento funciona. Clique num dia para mudar o horário dele (ex.: recesso das 9h às 15h), fechar o dia ou agendar pausas.</p></div>'
     + '<div class="bar"><button class="btn" type="button" data-bh-mes="-1">‹</button><b style="min-width:150px;text-align:center">' + esc(nomeMes) + '</b><button class="btn" type="button" data-bh-mes="1">›</button></div></div>'
-    + '<div class="bt-painel">' + cal
-    + (botPode() ? '<h3 style="margin:18px 0 4px;font-size:15px">Fechar o atendimento por um período</h3><p class="hint" style="margin:0 0 8px">Ex.: fecha dia 23/12 às 15h e reabre dia 26/12 às 9h. Nesse período o bot avisa que o atendimento está fechado.</p>'
-      + '<div class="bt-form"><label>Fecha no dia<input type="date" id="bfDia" value="' + hj + '"></label><label>às<input type="time" id="bfHi" value="12:00"></label>'
-      + '<label>Reabre no dia<input type="date" id="bfDiaF" value="' + hj + '"></label><label>às<input type="time" id="bfHf" value="17:00"></label>'
-      + '<label>Motivo<input id="bfMot" placeholder="ex.: confraternização"></label><button class="btn primary" type="button" data-bh-fechar="1">Fechar o atendimento</button></div>'
-      + '<label style="display:block;margin-top:10px;font-weight:700;font-size:13px">Mensagem do bot neste período (opcional; vazio = mensagem de atendimento fechado)<textarea id="bfMsg" rows="5" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;margin-top:4px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink)" placeholder="ex.: Estamos em recesso. Atendemos dias 28 e 29/12, das 9h às 15h."></textarea></label>' : '')
-    + '</div>';
-  const prox = b.fe.filter(f => (f.data_fim || f.data) >= hj);
-  if(prox.length) m.innerHTML += '<h3 style="margin:16px 0 6px;font-size:15px">Períodos sem atendimento marcados</h3><div class="bt-lista">' + prox.map(f => '<div class="bt-item"><div class="tx"><b>' + esc(botFeTxt(f)) + '</b><small>' + esc(f.motivo || "Sem atendimento") + (f.mensagem ? ' · com mensagem própria' : '') + '</small></div>' + (botPode() ? '<button class="btn" type="button" data-bh-del="' + f.id + '">Reabrir</button>' : '') + '</div>').join("") + '</div>';
+    + '<div class="bt-painel">' + cal + '</div>';
+  const esps = (b.di || []).filter(x => x.data >= hj), pzs = b.fe.filter(f => (f.data_fim || f.data) >= hj);
+  if(esps.length) m.innerHTML += '<h3 style="margin:16px 0 6px;font-size:15px">Dias com horário especial</h3><div class="bt-lista">' + esps.map(x => '<div class="bt-item"><div class="tx"><b>' + esc(botDia(x.data) + " (" + BOT_DSEM[new Date(x.data + "T12:00").getDay()].toLowerCase() + ") · " + (x.tipo === "fechado" ? "fechado" : botH(x.inicio) + " às " + botH(x.fim))) + '</b><small>' + esc(x.motivo || "Horário especial") + (x.mensagem ? ' · com mensagem própria' : '') + '</small></div><button class="btn" type="button" data-bh-cal="' + x.data + '">' + (botPode() ? "Editar" : "Ver") + '</button></div>').join("") + '</div>';
+  if(pzs.length) m.innerHTML += '<h3 style="margin:16px 0 6px;font-size:15px">Pausas agendadas</h3><div class="bt-lista">' + pzs.map(f => '<div class="bt-item"><div class="tx"><b>' + esc(botFeTxt(f)) + '</b><small>' + esc(f.motivo || "Pausa") + (f.mensagem ? ' · com mensagem própria' : '') + '</small></div>' + (botPode() ? '<button class="btn" type="button" data-bh-del="' + f.id + '">Excluir pausa</button>' : '') + '</div>').join("") + '</div>';
 };
+function botFormDia(b, k){
+  const esp = botEsp(b, k), sem = b.ho.find(x => x.dia_semana === new Date(k + "T12:00").getDay()), so = botDis();
+  const modo = esp ? esp.tipo : "semana", pz = botPausasDia(b, k);
+  const semTxt = sem ? botH(sem.inicio) + " às " + botH(sem.fim) : "sem expediente";
+  const ta = 'style="width:100%;box-sizing:border-box;font:inherit;padding:10px;margin-top:4px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink)"';
+  const titulo = new Date(k + "T12:00").toLocaleDateString("pt-BR", {weekday: "long", day: "2-digit", month: "long"});
+  $("dlg").innerHTML = '<div class="dlg pd-ficha"><div class="pd-cab"><div><h2>' + esc(titulo.charAt(0).toUpperCase() + titulo.slice(1)) + '</h2><p class="hint" style="margin:0">Horário da semana neste dia: ' + esc(semTxt) + '</p></div><button class="pd-x" type="button" data-fechar="1" aria-label="Fechar">×</button></div>'
+    + '<form data-bh-dia-form="' + k + '" class="bt-diaf">'
+    + '<fieldset><legend>Funcionamento do dia</legend>'
+    + '<label class="chk"><input type="radio" name="bdModo" value="semana"' + (modo === "semana" ? " checked" : "") + so + '> Horário da semana (' + esc(semTxt) + ')</label>'
+    + '<label class="chk"><input type="radio" name="bdModo" value="horario"' + (modo === "horario" ? " checked" : "") + so + '> Horário especial: das <input type="time" id="bdIni" value="' + esc(esp && esp.inicio ? botH(esp.inicio) : "09:00") + '"' + so + '> às <input type="time" id="bdFim" value="' + esc(esp && esp.fim ? botH(esp.fim) : "15:00") + '"' + so + '></label>'
+    + '<label class="chk"><input type="radio" name="bdModo" value="fechado"' + (modo === "fechado" ? " checked" : "") + so + '> Fechado o dia todo</label></fieldset>'
+    + '<div class="bt-form"><label>Motivo<input id="bdMot" value="' + esc(esp && esp.motivo || "") + '" placeholder="ex.: recesso, feriado"' + so + '></label>'
+    + (botPode() ? '<label>Aplicar também até o dia<input type="date" id="bdAte" min="' + k + '" title="Repete o mesmo funcionamento em todos os dias até esta data"></label>' : '') + '</div>'
+    + '<label style="display:block;margin-top:10px;font-weight:700;font-size:13px">Mensagem do bot quando o atendimento estiver fechado neste dia (opcional; vazio = mensagem padrão)<textarea id="bdMsg" rows="6" ' + ta + so + '>' + esc(esp && esp.mensagem || "") + '</textarea></label>'
+    + '<fieldset style="margin-top:12px"><legend>Pausas neste dia</legend>'
+    + (pz.length ? pz.map(p => '<div class="bt-item" style="margin:0 0 6px"><div class="tx"><b>' + esc(p.f.data === (p.f.data_fim || p.f.data) ? p.ini + " às " + p.fim : botFeTxt(p.f)) + '</b><small>' + esc(p.f.motivo || "Pausa") + '</small></div>' + (botPode() ? '<button class="btn" type="button" data-bh-del="' + p.f.id + '">Excluir</button>' : '') + '</div>').join("") : '<p class="hint" style="margin:0 0 6px">Nenhuma pausa. Durante uma pausa o bot trata o atendimento como fechado.</p>')
+    + (botPode() ? '<div class="bt-form"><label>Das<input type="time" id="bpIni" value="12:00"></label><label>às<input type="time" id="bpFim" value="13:00"></label><label>Motivo<input id="bpMot" placeholder="ex.: reunião de equipe"></label><button class="btn" type="button" data-bh-pausa="' + k + '">Agendar pausa</button></div>' : '')
+    + '</fieldset>'
+    + '<div class="pd-acoes"><button class="btn" type="button" data-fechar="1">' + (botPode() ? "Cancelar" : "Fechar") + '</button>' + (botPode() ? '<button class="btn primary" type="submit">Salvar o dia</button>' : '') + '</div></form></div>';
+  if(!$("dlg").open) $("dlg").showModal();
+}
 
 /* ================= Tela: Plantões ================= */
 TELAS["bot-plantao"] = async m => {
@@ -227,11 +261,11 @@ TELAS["bot-registro"] = async m => {
 /* ================= ações ================= */
 const botQuemSou = () => (EU && (EU.email || EU.nome)) || "portal";
 async function botGravar(fn, depois){
-  try{ const r = await fn(); if(r && r.error) throw r.error; delete D.bot; if(depois) depois(); await render(true); }
+  try{ const r = await fn(); if(r && r.error) throw r.error; delete D.bot; await render(true); if(depois) depois(); }
   catch(err){ alert("Não consegui salvar: " + (err.message || err)); }
 }
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-bot-on],[data-bot-off],[data-bot-mo],[data-bot-mo-novo],[data-bot-esc-nova],[data-bot-esc-del],[data-bot-aus-nova],[data-bot-aus-salvar],[data-bot-aus-canc],[data-bot-aus-ed],[data-bot-aus-canced],[data-bh-salvar],[data-bh-cal],[data-bh-mes],[data-bh-fechar],[data-bh-del],[data-bh-msg]");
+  const t = e.target.closest("[data-bot-on],[data-bot-off],[data-bot-mo],[data-bot-mo-novo],[data-bot-esc-nova],[data-bot-esc-del],[data-bot-aus-nova],[data-bot-aus-salvar],[data-bot-aus-canc],[data-bot-aus-ed],[data-bot-aus-canced],[data-bh-salvar],[data-bh-cal],[data-bh-mes],[data-bh-pausa],[data-bh-del],[data-bh-msg]");
   if(!t || t.disabled) return;
   const ds = t.dataset, quem = botQuemSou(), v = id => ($(id) || {}).value || "";
   if(ds.botOn || ds.botOff){ const id = Number(ds.botOn || ds.botOff), on = !!ds.botOn; const a = botPes(D.bot, id); if(a && a.online === on) return; botGravar(() => sb.rpc("atd_online", {p_id: id, p_online: on})); }
@@ -267,16 +301,25 @@ document.addEventListener("click", async e => {
     botGravar(async () => { const r = await sb.from("atd_horarios").delete().eq("setor", BOT_SETOR); if(r.error) return r; return linhas.length ? sb.from("atd_horarios").insert(linhas) : {}; });
   }
   else if(ds.bhMes){ const b = st.botMes ? new Date(st.botMes + "-01T12:00") : new Date(); b.setDate(1); b.setMonth(b.getMonth() + Number(ds.bhMes)); st.botMes = b.getFullYear() + "-" + String(b.getMonth() + 1).padStart(2, "0"); render(true); }
-  else if(ds.bhCal){ const k = ds.bhCal, f = D.bot.fe.find(x => x.data === k && (x.data_fim || x.data) === k && !x.hora_inicio && !x.hora_fim);
-    if(f) botGravar(() => sb.from("atd_fechamentos").delete().eq("id", f.id));
-    else { const mot = prompt("Fechar o atendimento o dia " + botDia(k) + " inteiro. Motivo (opcional):", "Feriado"); if(mot === null) return;
-      botGravar(() => sb.from("atd_fechamentos").insert({setor: BOT_SETOR, data: k, data_fim: k, motivo: mot || null, criado_por: quem})); } }
-  else if(ds.bhFechar){ const dia = v("bfDia"), diaF = v("bfDiaF") || dia, hi = v("bfHi"), hf = v("bfHf");
-    if(!dia || !diaF) return alert("Escolha o dia em que fecha e o dia em que reabre.");
-    if((diaF + "T" + (hf || "24:00")) <= (dia + "T" + (hi || "00:00"))) return alert("A reabertura precisa ser depois do fechamento.");
-    botGravar(() => sb.from("atd_fechamentos").insert({setor: BOT_SETOR, data: dia, data_fim: diaF, hora_inicio: hi || null, hora_fim: hf || null, motivo: v("bfMot") || null, mensagem: v("bfMsg").trim() || null, criado_por: quem})); }
+  else if(ds.bhCal){ botFormDia(D.bot, ds.bhCal); }
+  else if(ds.bhPausa){ const k = ds.bhPausa, hi = v("bpIni"), hf = v("bpFim");
+    if(!hi || !hf || hf <= hi) return alert("A pausa precisa terminar depois de começar.");
+    botGravar(() => sb.from("atd_fechamentos").insert({setor: BOT_SETOR, data: k, data_fim: k, hora_inicio: hi, hora_fim: hf, motivo: v("bpMot") || null, criado_por: quem}), () => botFormDia(D.bot, k)); }
   else if(ds.bhMsg){ botGravar(() => sb.from("atd_setores").update({msg_fechado: v("bhMsg").trim() || null, atualizado_em: new Date().toISOString()}).eq("setor", BOT_SETOR)); }
-  else if(ds.bhDel){ botGravar(() => sb.from("atd_fechamentos").delete().eq("id", Number(ds.bhDel))); }
+  else if(ds.bhDel){ if(!confirm("Excluir esta pausa?")) return; const form = t.closest("[data-bh-dia-form]");
+    botGravar(() => sb.from("atd_fechamentos").delete().eq("id", Number(ds.bhDel)), form ? () => botFormDia(D.bot, form.dataset.bhDiaForm) : null); }
+});
+document.addEventListener("submit", e => {
+  const f = e.target.closest("[data-bh-dia-form]"); if(!f) return; e.preventDefault();
+  const k = f.dataset.bhDiaForm, modo = (f.querySelector('[name="bdModo"]:checked') || {}).value || "semana";
+  const ini = $("bdIni").value, fim = $("bdFim").value, ate = ($("bdAte") || {}).value || k;
+  if(modo === "horario" && (!ini || !fim || fim <= ini)) return alert("O horário especial precisa terminar depois de começar.");
+  if(ate < k) return alert("O \"aplicar até\" precisa ser no mesmo dia ou depois.");
+  const dias = []; for(let d = new Date(k + "T12:00"); iso(d) <= ate; d.setDate(d.getDate() + 1)) dias.push(iso(d));
+  if(dias.length > 62) return alert("Aplique no máximo 62 dias de uma vez.");
+  const linha = dia => ({setor: BOT_SETOR, data: dia, tipo: modo, inicio: modo === "horario" ? ini : null, fim: modo === "horario" ? fim : null, motivo: $("bdMot").value.trim() || null, mensagem: $("bdMsg").value.trim() || null, criado_por: botQuemSou()});
+  botGravar(() => modo === "semana" ? sb.from("atd_dias").delete().eq("setor", BOT_SETOR).in("data", dias)
+    : sb.from("atd_dias").upsert(dias.map(linha), {onConflict: "setor,data"}), () => $("dlg").close());
 });
 document.addEventListener("submit", async e => {
   const f = e.target.closest("[data-bot-mo-form]"); if(!f) return;
