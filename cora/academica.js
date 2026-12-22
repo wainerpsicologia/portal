@@ -175,13 +175,14 @@ document.addEventListener("change", e => { if(e.target.id !== "cv-mes" || !e.tar
 /* fichaEvento (detalhes do evento) fica em calendario.js */
 async function telaProfessores(m){
   const [prof, {data: cont}] = await Promise.all([aba("PROFESSORES"), sb.rpc("cora_professores")]);
-  const ped = await aba("PEDAGOGICO");
+  const {data: pedL} = await sb.from("ped_projetos").select("titulo,curso_id,professores,situacao,lancamento").not("professores", "is", null);
+  const ped = pedL || [];
   const C = {}; (cont || []).forEach(x => C[x.id_aluno] = x);
   let l = prof.map(p => Object.assign({}, p, C[p.IDAluno] || {})).filter(p => (!st.f.ativo || (st.f.ativo === "Ativos" ? /verdadeiro|true|sim/i.test(p.AtivoProfessor) : !/verdadeiro|true|sim/i.test(p.AtivoProfessor))) && busca(p, st.q));
   l.sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
-  LISTA = l; ABRIR = p => { const ds = ped.filter(x => String(x.IDProfessores || "").includes(p.IDAluno) || (p.nome && norm(x.Professores).includes(norm(p.nome).split(" ")[0]) && norm(x.Professores).includes(norm(p.nome).split(" ").slice(-1)[0])));
+  LISTA = l; ABRIR = p => { const ds = ped.filter(x => p.nome && norm(x.professores).includes(norm(p.nome).split(" ")[0]) && norm(x.professores).includes(norm(p.nome).split(" ").slice(-1)[0]));
     ficha(p.nome || "Professor", "Professor", [["E-mail", p.email], ["Telefone", p.telefone], ["Cidade", p.cidade], ["Naturalidade", p.Naturalidade], ["Titulação", p.ProfissaoTitulacao], ["Ativo", /verdadeiro|true|sim/i.test(p.AtivoProfessor) ? "Sim" : "Não"], ["Cadastro", p.DataCadastroProfessor], ["Observações", p.ObservacoesProfessor]],
-      ds.length ? '<h2 class="sec">Disciplinas no pedagógico (' + ds.length + ')</h2>' + tabelaHtml([["Disciplina", x => esc(x["Nome Disciplina/Atividade"] || "")], ["Curso", x => esc(cursoNome(x.IDCurso) || "")], ["Status", x => pill(x["StatusDisciplina/Atividade"])], ["Lançamento", x => esc(x.DataLancamento || "")]], ds) : ""); };
+      ds.length ? '<h2 class="sec">Disciplinas no pedagógico (' + ds.length + ')</h2>' + tabelaHtml([["Disciplina", x => esc(x.titulo || "")], ["Curso", x => esc(cursoNome(x.curso_id) || "")], ["Situação", x => pill(x.situacao)], ["Lançamento", x => esc(x.lancamento ? x.lancamento.split("-").reverse().join("/") : "")]], ds) : ""); };
   m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar professor" value="' + esc(st.q) + '">' + selecao("ativo", "Situação", ["Ativos", "Inativos"], st.f.ativo) + '<span class="hint">' + l.length + ' professores</span></div>'
     + tabelaHtml([["Professor", p => '<b>' + esc(p.nome || "(sem nome no cadastro)") + '</b><div class="hint">ID ' + esc(p.IDAluno) + '</div>'], ["E-mail", p => esc(p.email || "")], ["Telefone", p => esc(p.telefone || "")], ["Titulação", p => esc(p.ProfissaoTitulacao || "")], ["Ativo", p => /verdadeiro|true|sim/i.test(p.AtivoProfessor) ? pill("Ativo") : pill("Inativo")]], l);
 }

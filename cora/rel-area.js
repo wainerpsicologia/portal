@@ -166,7 +166,7 @@ function relContatoFicha(x){
     ["O que o aluno disse", x.motivo_aluno || ""], ["Resultado", x.resultado || "Não registrado"], ["Observações", x.obs || ""],
     ["Próximo contato", x.retorno ? fds(x.retorno) : ""],
     ["Depois do contato", [x.voltou_moodle ? "voltou ao Moodle" : "", x.pagou ? "pagou parcela vencida" : "", x.saiu ? "pediu " + x.saiu.toLowerCase() : ""].filter(Boolean).join(" · ") || "nada registrado ainda"],
-    ["Equipe", relEqNome(x.equipe)], ["Registrado", x.origem === "cora" ? "no app CORA" : "no CORA Wainer" + (x.cora_status ? " (" + x.cora_status.toLowerCase() + " no CORA)" : "")]],
+    ["Equipe", relEqNome(x.equipe)], ["Registrado", x.origem === "cora" ? "no app CORA antigo" : "no CORA Wainer"]],
     '<div style="margin-top:12px"><a class="btn sm" href="#aluno/' + encodeURIComponent(x.aluno) + '">Abrir a ficha do aluno</a></div>');
 }
 async function relContatosExcel(l, botao){

@@ -211,7 +211,7 @@ async function relRegistrar(id){
   const turmaDaMat = m => { const x = a.motivos.find(y => y.mat === m); return x && x.turma ? cursoTurma(x.turma, x.curso) : ""; };
   const motPadrao = [...new Set(tipos.map(t => REL_MOTIVO_DE[t]).filter(Boolean))]; if(!motPadrao.length) motPadrao.push("Baixo engajamento");
   const op = (l, sel) => l.map(v => '<option' + (v === sel ? ' selected' : '') + '>' + esc(v) + '</option>').join("");
-  const sync = h => h.origem === "cora" ? '<span class="tag-cora">no app CORA</span>' : h.cora_status === "Enviado" ? '<span class="tag-cora ok">copiado no CORA</span>' : h.cora_status === "Falhou" ? '<span class="tag-cora erro" title="' + esc(h.cora_erro || "") + '">não foi para o CORA</span>' : h.cora_status ? '<span class="tag-cora">' + esc(h.cora_status) + '</span>' : '<span class="tag-cora">indo para o CORA…</span>';
+  const sync = h => h.origem === "cora" ? '<span class="tag-cora">veio do app CORA antigo</span>' : "";
   $("dlg").innerHTML = '<form class="dlg rel-f" id="rel-f"><h2>Registrar contato · ' + esc(a.nome || id) + '</h2>'
     + '<p class="hint" style="margin:-6px 0 0">O contato fica salvo aqui e vai sozinho para o CORA (aba de comunicações com o aluno) em até 5 minutos.</p>'
     + '<div class="g2"><label>Matrícula<select name="mat" required>' + mats.map(m => '<option value="' + esc(m) + '">' + esc(m) + (turmaDaMat(m) ? ' · ' + esc(turmaDaMat(m)) : '') + '</option>').join("") + '</select></label>'
@@ -306,9 +306,9 @@ async function relExcel(fila, lista, comFiltro, botao){
     XLSX.utils.book_append_sheet(wb, aba(fila), "Para chamar");
     if(comFiltro) XLSX.utils.book_append_sheet(wb, aba(lista), "Com os filtros");
     const cont = await relContatosTodos();
-    const cabC = ["Data do contato", "Registrado em", "Aluno", "Categoria", "Curso", "Turma", "Matrícula", "Feito por", "Canal", "Motivos do contato", "O que o aluno disse", "Resultado", "Observações", "Próximo contato", "Onde foi registrado", "No app CORA"];
+    const cabC = ["Data do contato", "Registrado em", "Aluno", "Categoria", "Curso", "Turma", "Matrícula", "Feito por", "Canal", "Motivos do contato", "O que o aluno disse", "Resultado", "Observações", "Próximo contato", "Onde foi registrado"];
     const wc = XLSX.utils.aoa_to_sheet([cabC].concat(cont.map(c => [data(c.data_contato), data(c.em), nomeAluno(c.IDAluno), c.categoria, c.curso ? cursoNome(c.curso) : "", c.turma ? turmaNome(c.turma) : "", c.id_matricula || "",
-      String(c.por || "").split("@")[0].replace(/\./g, " "), c.canal || "", relMotivosTxt(c), c.motivo_aluno || "", c.resultado || "", c.observacao || "", data(c.retorno), c.origem === "cora" ? "App CORA" : "CORA Wainer", c.origem === "cora" ? "—" : (c.cora_status || "Na fila")])), {cellDates: true, dateNF: "dd/mm/yyyy"});
+      String(c.por || "").split("@")[0].replace(/\./g, " "), c.canal || "", relMotivosTxt(c), c.motivo_aluno || "", c.resultado || "", c.observacao || "", data(c.retorno), c.origem === "cora" ? "App CORA antigo" : "CORA Wainer"])), {cellDates: true, dateNF: "dd/mm/yyyy"});
     wc["!cols"] = cabC.map((c, i) => ({wch: i === 2 ? 34 : i === 12 ? 50 : i === 9 ? 36 : 16})); wc["!autofilter"] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: cont.length, c: cabC.length - 1}})};
     XLSX.utils.book_append_sheet(wb, wc, "Contatos feitos");
     const resumo = [["Relacionamento com o Cliente · Quem chamar"], ["Gerado em", new Date().toLocaleString("pt-BR")], [], ["Para chamar", fila.length], ["Urgentes", fila.filter(a => a.nivel === "urgente").length]]
