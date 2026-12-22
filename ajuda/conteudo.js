@@ -660,7 +660,8 @@ financeiro: {
   comecar: [
     ["financeiro", "Abra o Caixa Wainer", "Dia a dia: saldo dos bancos, contas a pagar e o saldo que fica, tudo lido do Omie."],
     ["note", "Veja quem está devendo", "Contas a Receber › Cobrança: a fila de alunos em aberto com o próximo passo de cada um."],
-    ["chart", "Feche o mês", "Caixa Wainer › Fechamento: resultado pelo Omie, demonstrativo e apresentação mensal."]
+    ["chart", "Feche o mês", "Caixa Wainer › Fechamento: resultado pelo Omie, demonstrativo e apresentação mensal."],
+    ["users", "Configure o bot do atendimento", "Bot do atendimento: quem atende cada assunto do bot Central (responsável, rodízio e reservas), ONLINE/OFFLINE, férias e folgas com substituta, dias sem atendimento e indicadores."]
   ],
   paginas: {
     "financeiro.caixa": ["Dia a dia e fechamento, num item só com abas: saldos e movimentação, contas a pagar, previsão, visão do ano, demonstrativo e apresentação", "Importar e configurar: base do Omie, extratos, empresas e contas (ativar e desativar contas)"],

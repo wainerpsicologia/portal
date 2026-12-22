@@ -36,6 +36,11 @@ const SECOES = [
     ["bot-motivos", "Quem atende", ""], ["bot-painel", "Indicadores", ""], ["bot-equipe", "Escalas, férias e folgas", ""], ["bot-horario", "Horário de atendimento", ""], ["bot-plantao", "Plantões do calendário", ""], ["bot-registro", "Registro do bot", ""]]},
   {id: "ajuda", pagina: "educacional.faq", nome: "Ajuda do CORA", itens: [["ajuda", "Perguntas frequentes"]]}
 ];
+/* ?setor=financeiro: o mesmo Bot do atendimento, só com a seção do bot e as permissões do setor (financeiro.bot / financeiro.bot_editar) */
+const CORA_SETOR = new URLSearchParams(location.search).get("setor") === "financeiro" ? "financeiro" : "educacional";
+const CORA_SETOR_NOME = {educacional: "Educacional", financeiro: "Financeiro"}[CORA_SETOR];
+if(CORA_SETOR !== "educacional") SECOES.splice(0, SECOES.length, {id: "bot", pagina: CORA_SETOR + ".bot", nome: "Bot do atendimento", itens: [
+  ["bot-motivos", "Quem atende", ""], ["bot-painel", "Indicadores", ""], ["bot-equipe", "Escalas, férias e folgas", ""], ["bot-horario", "Horário de atendimento", ""], ["bot-registro", "Registro do bot", ""]]});
 /* telas que pedem uma permissão própria além da página da seção (a seção aparece para quem tem a página OU alguma dessas) */
 const ITEM_PERM = {"conf-tipos": "educacional.configuracoes", "conf-regras": "educacional.configuracoes", "conf-lembretes": "educacional.configuracoes", "conf-equipe": "educacional.configuracoes",
   "email-modelos": "educacional.emails", "email-tipos": "educacional.emails", "laboratorio": "educacional.laboratorio", "cad-professores": "educacional.professores"};

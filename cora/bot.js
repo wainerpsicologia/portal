@@ -1,17 +1,19 @@
-/* ---------- Bot do atendimento (Educacional) ----------
+/* ---------- Bot do atendimento (Educacional e Financeiro: cora/?setor=financeiro) ----------
    Quem atende cada assunto do menu do Educacional no bot Central.
    Regras (RPC atd_escolher, chamada pelo bot via webhook n8n I9ILVjIxKtPvmUPf), nesta ordem:
    1) assunto de plantão + plantão agora no Calendário educacional → quem é o Suporte do evento;
    2) escala do dia (atd_escalas: "no dia X vai para Fulana", todos os assuntos ou um só);
-   3) responsável do assunto; 4) reservas. Em cada passo: se a pessoa está de férias/folga
+   3) rodízio (assunto marcado: entre responsável e reservas, quem recebeu menos hoje); 4) responsável do assunto; 5) reservas.
+   Assunto casa pelo nome ou pelos apelidos (outros textos que o bot grava); sem casar vai para "Outros". Em cada passo: se a pessoa está de férias/folga
    (atd_ausencias) vai para a substituta escolhida; se está OFFLINE (atd_atendentes.online) passa adiante.
    Horário de atendimento: atd_horarios (semana) + atd_fechamentos (dias/horários sem atendimento).
    ONLINE/OFFLINE é do Cora Wainer (RPC atd_online); não usa o campo de status do bot.
    SQL em supabase/sql/atendimento_bot.sql. */
-const BOT_SETOR = "educacional";
+const BOT_SETOR = CORA_SETOR; // educacional ou financeiro (cora/?setor=financeiro)
+const BOT_EDU = BOT_SETOR === "educacional";
 const BOT_AUS_MOT = ["Férias", "Folga", "Recesso", "Afastamento"];
 const BOT_DSEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-const botPode = () => !!EU && P.tem(EU.permissoes, "educacional.bot_editar");
+const botPode = () => !!EU && P.tem(EU.permissoes, BOT_SETOR + ".bot_editar");
 const botDis = () => botPode() ? "" : " disabled";
 const botQuando = s => { const d = new Date(s); return isNaN(d) ? "—" : d.toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}).replace(",", ""); };
 const botLocal = s => { const d = new Date(s); return iso(d) + "T" + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
@@ -32,7 +34,7 @@ async function botDados(forcar){
     q("atd_escalas", x => x.eq("setor", BOT_SETOR).gte("data_fim", iso(new Date(Date.now() - 30 * 864e5))).order("data_inicio")),
     q("atd_horarios", x => x.eq("setor", BOT_SETOR).order("dia_semana")),
     q("atd_fechamentos", x => x.eq("setor", BOT_SETOR).gte("data_fim", iso(new Date(Date.now() - 60 * 864e5))).order("data")),
-    sb.rpc("atd_plantonista", {p_setor: BOT_SETOR})]);
+    BOT_EDU ? sb.rpc("atd_plantonista", {p_setor: BOT_SETOR}) : Promise.resolve({data: []})]);
   r.slice(0, 6).forEach(x => { if(x.error) throw x.error; });
   D.bot = {at: r[0].data || [], mo: r[1].data || [], au: r[2].data || [], es: r[3].data || [], ho: r[4].data || [], fe: r[5].data || [], pl: (r[6].data || [])[0] || null};
   return D.bot;
@@ -59,6 +61,8 @@ function botQuem(b, m){
   if(m.plantao && b.pl) return {id: b.pl.atendente_id, por: "De plantão agora (" + String(b.pl.evento || "").replace(/\s+/g, " ").slice(0, 40) + ")", tag: ["v", "Plantão"]};
   const e = botEscala(b, m.id);
   if(e){ const r = botResolver(b, e.atendente_id); if(r) return {id: r, por: r === e.atendente_id ? "Escala de hoje" : "Escala de hoje · substituta de " + (botPes(b, e.atendente_id) || {}).nome, tag: ["a", "Escala"]}; }
+  if(m.rodizio){ const l = [...new Set([m.responsavel_id].concat(m.reservas || []).map(x => botResolver(b, x)).filter(Boolean))];
+    if(l.length) return {id: l[0], ids: l, por: l.length > 1 ? "Rodízio entre " + l.map(x => ((botPes(b, x) || {}).nome || "").split(" ")[0]).join(" e ") : "Rodízio: só " + ((botPes(b, l[0]) || {}).nome || "") + " disponível", tag: ["v", "Rodízio"]}; }
   const r = botResolver(b, m.responsavel_id);
   if(r) return {id: r, por: (m.plantao ? "Sem plantão agora · " : "") + (r === m.responsavel_id ? "Responsável" : "Substituta de " + ((botPes(b, m.responsavel_id) || {}).nome || "")), tag: r === m.responsavel_id ? null : ["a", "Substituta"]};
   for(const x of m.reservas || []){ const rr = botResolver(b, x); if(rr) return {id: rr, por: "Reserva (responsável indisponível)", tag: ["a", "Reserva"]}; }
@@ -76,7 +80,7 @@ function botSitPessoa(b, a){
 TELAS["bot-motivos"] = async m => {
   const b = await botDados(true);
   const aberto = botAberto(b);
-  m.innerHTML += '<div class="bt-painel bt-status"><span class="bt-dot' + (aberto ? '' : ' r') + '"></span>' + (aberto ? 'Atendimento aberto agora' : 'Atendimento fechado agora: o bot avisa o horário e deixa na fila')
+  m.innerHTML += '<div class="bt-painel bt-status"><span class="bt-dot' + (aberto ? '' : ' r') + '"></span>' + (aberto ? 'Atendimento aberto agora' : 'Atendimento fechado agora: o bot manda a mensagem de fora do horário e encerra a conversa')
     + (b.pl ? ' · <span>De plantão: <b>' + esc((botPes(b, b.pl.atendente_id) || {}).nome || b.pl.nome_bot) + '</b> até ' + esc(botH(b.pl.fim)) + '</span>' : '') + '</div>';
   /* pessoas */
   m.innerHTML += '<div class="bt-sec"><div><h2>Equipe</h2><p>ONLINE recebe as conversas dos assuntos dela. OFFLINE passa para a substituta ou a reserva.</p></div></div><div class="bt-pessoas">'
@@ -89,9 +93,9 @@ TELAS["bot-motivos"] = async m => {
     + (botPode() ? '<button class="btn" type="button" data-bot-mo-novo="1">Novo assunto</button>' : '') + '</div><div class="bt-assuntos">'
     + b.mo.map(x => { const q = botQuem(b, x), a = botPes(b, q.id), resp = botPes(b, x.responsavel_id);
       const res = (x.reservas || []).map(i => (botPes(b, i) || {}).nome).filter(Boolean);
-      return '<button type="button" class="bt-card' + (x.ativo ? '' : ' desl') + '" data-bot-mo="' + x.id + '"><div class="bt-tags">' + (x.plantao ? '<span class="pill" title="Durante um plantão do Calendário educacional vai para quem está de plantão; fora do plantão vai para a responsável">Segue o plantão do calendário</span>' : '') + (q.tag ? '<span class="pill ' + q.tag[0] + '">' + esc(q.tag[1]) + '</span>' : '') + (x.ativo ? '' : '<span class="pill r">Desligado</span>') + '</div>'
-        + '<h3>' + esc(x.nome || x.problema) + '</h3><div class="quem">' + botAv(a) + '<div><b>' + esc(a ? a.nome : "Ninguém") + '</b><small>' + esc(q.por) + '</small></div></div>'
-        + '<div class="det">Responsável: ' + esc(resp ? resp.nome : "—") + (res.length ? ' · Reservas: ' + esc(res.join(", ")) : ' · sem reserva') + '</div></button>'; }).join("") + '</div>';
+      return '<button type="button" class="bt-card' + (x.ativo ? '' : ' desl') + '" data-bot-mo="' + x.id + '"><div class="bt-tags">' + (x.rodizio && !q.ids ? '<span class="pill">Rodízio</span>' : '') + (x.plantao ? '<span class="pill" title="Durante um plantão do Calendário educacional vai para quem está de plantão; fora do plantão vai para a responsável">Segue o plantão do calendário</span>' : '') + (q.tag ? '<span class="pill ' + q.tag[0] + '">' + esc(q.tag[1]) + '</span>' : '') + (x.ativo ? '' : '<span class="pill r">Desligado</span>') + '</div>'
+        + '<h3>' + esc(x.nome || x.problema) + '</h3><div class="quem">' + (q.ids && q.ids.length > 1 ? q.ids.map(i => botAv(botPes(b, i))).join("") : botAv(a)) + '<div><b>' + esc(q.ids && q.ids.length > 1 ? q.ids.map(i => (botPes(b, i) || {}).nome).join(" / ") : a ? a.nome : "Ninguém") + '</b><small>' + esc(q.por) + '</small></div></div>'
+        + '<div class="det">' + (x.rodizio ? 'Rodízio: ' + esc([resp && resp.nome].concat(res).filter(Boolean).join(", ")) : 'Responsável: ' + esc(resp ? resp.nome : "—") + (res.length ? ' · Reservas: ' + esc(res.join(", ")) : ' · sem reserva')) + ((x.apelidos || []).length ? '<br>Também recebe: ' + esc(x.apelidos.join(", ")) : '') + '</div></button>'; }).join("") + '</div>';
 };
 function botFormMotivo(b, x){
   const novo = !x; x = x || {problema: "", ativo: true, plantao: false, reservas: [], se_ninguem: "responsavel"};
@@ -100,10 +104,12 @@ function botFormMotivo(b, x){
   $("dlg").innerHTML = '<div class="dlg pd-ficha"><div class="pd-cab"><div><h2>' + (novo ? "Novo assunto" : esc(x.nome || x.problema)) + '</h2><p class="hint" style="margin:0">' + (novo ? "Use o texto exato que o bot grava no campo Problema." : "Valor no bot: " + esc(x.problema)) + '</p></div><button class="pd-x" type="button" data-fechar="1" aria-label="Fechar">×</button></div>'
     + '<form class="pd-form" data-bot-mo-form="' + (x.id || "") + '">'
     + (novo ? '<label>Assunto (campo Problema no bot)<input name="problema" required maxlength="120"></label>' : '')
+    + '<label class="chk"><input type="checkbox" name="rodizio"' + (x.rodizio ? " checked" : "") + so + '> Rodízio: dividir entre a responsável e as reservas (vai para quem recebeu menos conversas hoje)</label>'
     + '<label>Responsável<select name="responsavel_id"' + so + '>' + ops(x.responsavel_id, "—") + '</select></label>'
     + '<div class="pd-g2"><label>Reserva 1<select name="r1"' + so + '>' + ops(r[0], "sem reserva") + '</select></label><label>Reserva 2<select name="r2"' + so + '>' + ops(r[1], "sem reserva") + '</select></label></div>'
     + '<label>Se ninguém estiver disponível<select name="se_ninguem"' + so + '><option value="responsavel"' + (x.se_ninguem === "responsavel" ? " selected" : "") + '>Fica na fila da responsável</option><option value="nenhum"' + (x.se_ninguem === "nenhum" ? " selected" : "") + '>Ninguém</option></select></label>'
-    + '<label class="chk"><input type="checkbox" name="plantao"' + (x.plantao ? " checked" : "") + so + '> Durante um plantão do Calendário educacional, vai para quem está de plantão</label>'
+    + '<label>Outros textos que o bot grava para este assunto<input name="apelidos" value="' + esc((x.apelidos || []).join("; ")) + '" placeholder="separe com ponto e vírgula"' + so + '></label>'
+    + (BOT_EDU ? '<label class="chk"><input type="checkbox" name="plantao"' + (x.plantao ? " checked" : "") + so + '> Durante um plantão do Calendário educacional, vai para quem está de plantão</label>' : '')
     + '<label class="chk"><input type="checkbox" name="ativo"' + (x.ativo ? " checked" : "") + so + '> Assunto ligado</label>'
     + '<div class="pd-acoes"><button class="btn" type="button" data-fechar="1">' + (botPode() ? "Cancelar" : "Fechar") + '</button>' + (botPode() ? '<button class="btn primary" type="submit">Salvar</button>' : '') + '</div></form></div>';
   if(!$("dlg").open) $("dlg").showModal();
@@ -152,7 +158,7 @@ TELAS["bot-equipe"] = async m => {
 TELAS["bot-horario"] = async m => {
   const b = await botDados(true);
   const porDia = d => b.ho.filter(h => h.dia_semana === d);
-  m.innerHTML += '<div class="bt-sec"><div><h2>Horário da semana</h2><p>Fora desse horário o bot avisa que o atendimento está fechado e deixa a conversa na fila.</p></div></div><div class="bt-painel"><div class="bt-semana">'
+  m.innerHTML += '<div class="bt-sec"><div><h2>Horário da semana</h2><p>Fora desse horário o bot manda a mensagem de fora do horário e encerra a conversa.</p></div></div><div class="bt-painel"><div class="bt-semana">'
     + [1, 2, 3, 4, 5, 6, 0].map(d => { const h = porDia(d)[0];
       return '<b>' + BOT_DSEM[d] + '</b><label class="chk"><input type="checkbox" data-bh-dia="' + d + '"' + (h ? " checked" : "") + botDis() + '> aberto</label>'
         + '<input type="time" data-bh-ini="' + d + '" value="' + esc(h ? botH(h.inicio) : "08:00") + '"' + botDis() + '><input type="time" data-bh-fim="' + d + '" value="' + esc(h ? botH(h.fim) : "17:00") + '"' + botDis() + '>'; }).join("")
@@ -201,7 +207,7 @@ TELAS["bot-plantao"] = async m => {
 };
 
 /* ================= Tela: Registro ================= */
-const BOT_REGRA = {responsavel: "Responsável", substituta: "Substituta (férias/folga)", reserva: "Reserva", plantao: "Plantão", escala: "Escala do dia", escala_substituta: "Escala · substituta", responsavel_indisponivel: "Fila da responsável", sem_atendente: "Ninguém", sem_plantao: "Sem plantão"};
+const BOT_REGRA = {responsavel: "Responsável", substituta: "Substituta (férias/folga)", reserva: "Reserva", plantao: "Plantão", escala: "Escala do dia", escala_substituta: "Escala · substituta", responsavel_indisponivel: "Fila da responsável", rodizio: "Rodízio", sem_atendente: "Ninguém", sem_plantao: "Sem plantão"};
 TELAS["bot-registro"] = async m => {
   const b = await botDados();
   const {data, error} = await sb.from("atd_decisoes").select("*").eq("setor", BOT_SETOR).eq("acao", "escolher").order("criado_em", {ascending: false}).limit(300);
@@ -270,7 +276,7 @@ document.addEventListener("submit", async e => {
   const f = e.target.closest("[data-bot-mo-form]"); if(!f) return;
   e.preventDefault();
   const fd2 = new FormData(f), id = f.dataset.botMoForm, r = [fd2.get("r1"), fd2.get("r2")].filter(Boolean).map(Number);
-  const d = {responsavel_id: fd2.get("responsavel_id") ? Number(fd2.get("responsavel_id")) : null, reservas: r, se_ninguem: fd2.get("se_ninguem"), plantao: !!fd2.get("plantao"), ativo: !!fd2.get("ativo"), atualizado_em: new Date().toISOString(), atualizado_por: botQuemSou()};
+  const d = {responsavel_id: fd2.get("responsavel_id") ? Number(fd2.get("responsavel_id")) : null, reservas: r, se_ninguem: fd2.get("se_ninguem"), plantao: BOT_EDU && !!fd2.get("plantao"), rodizio: !!fd2.get("rodizio"), apelidos: String(fd2.get("apelidos") || "").split(/[;\n]/).map(x => x.trim()).filter(Boolean), ativo: !!fd2.get("ativo"), atualizado_em: new Date().toISOString(), atualizado_por: botQuemSou()};
   if(!id){ const p = String(fd2.get("problema") || "").trim(); if(!p) return alert("Escreva o assunto."); Object.assign(d, {setor: BOT_SETOR, problema: p, nome: p, ordem: 50}); }
   botGravar(() => id ? sb.from("atd_motivos").update(d).eq("id", Number(id)) : sb.from("atd_motivos").insert(d), () => $("dlg").close());
 });
@@ -312,7 +318,7 @@ TELAS["bot-painel"] = async m => {
   const hrs = (r.por_hora || []).filter(x => x.n);
   m.innerHTML += '<div class="bt-duas"><div><div class="bt-sec"><div><h2>Por dia da semana</h2></div></div><div class="bt-painel">' + botBarras(dow, x => DS[x.d], x => x.n) + '</div></div>'
     + '<div><div class="bt-sec"><div><h2>Por horário de chegada</h2>' + (r.com_hora < r.total ? '<p>Só os atendimentos com horário registrado.</p>' : '') + '</div></div><div class="bt-painel">' + botBarras(hrs, x => String(x.hora).padStart(2, "0") + "h", x => x.n) + '</div></div></div>';
-  m.innerHTML += '<div class="bt-sec"><div><h2>Cursos e turmas que mais procuram</h2><p>Como o aluno escreveu no bot.</p></div></div><div class="bt-painel">' + botBarras(r.por_curso || [], x => x.curso, x => x.n) + '</div>'
-    + '<p class="hint">Fonte: planilha "Relatório de atendimentos Educacional", gravada pelo bot Central e copiada para o Cora Wainer a cada 30 minutos. Histórico desde ' + esc(r.desde ? new Date(r.desde).toLocaleDateString("pt-BR") : "—") + '.</p>';
+  if(BOT_EDU) m.innerHTML += '<div class="bt-sec"><div><h2>Cursos e turmas que mais procuram</h2><p>Como o aluno escreveu no bot.</p></div></div><div class="bt-painel">' + botBarras(r.por_curso || [], x => x.curso, x => x.n) + '</div>';
+  m.innerHTML += '<p class="hint">Fonte: planilha ' + (BOT_EDU ? '"Relatório de atendimentos Educacional"' : '"Atendimentos setores", aba ' + esc(CORA_SETOR_NOME)) + ', gravada pelo bot Central e copiada para o Cora Wainer a cada 30 minutos. Histórico desde ' + esc(r.desde ? new Date(r.desde).toLocaleDateString("pt-BR") : "—") + '.</p>';
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-bot-per]"); if(b){ st.botPer = b.dataset.botPer; render(true); } });
