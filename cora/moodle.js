@@ -4,7 +4,7 @@
    Mudanças viram pedidos em moodle_pedidos; o fluxo "MOODLE · Pedidos do CORA Wainer → Moodle" aplica em até 1 minuto
    e quem pediu recebe aviso no sino. Ver: educacional.moodle. Criar e alterar: educacional.moodle_editar. */
 const MD = {cat: null, cursos: null, coortes: null, vinc: null, sync: null, ped: null, membros: {}, vigia: null, sel: new Set(), qm: ""};
-const MOODLE_URL = "https://wainerpsicologiaead.com.br";
+const MD_URL = "https://wainerpsicologiaead.com.br";
 const mdPode = () => EU && P.tem(EU.permissoes, "educacional.moodle_editar");
 const TIPO_PED = {criar_curso: "Criar curso", copiar_curso: "Copiar curso", editar_curso: "Alterar curso", criar_coorte: "Criar coorte", editar_coorte: "Alterar coorte",
   incluir_membros: "Incluir na coorte", remover_membros: "Tirar da coorte", sincronizar: "Sincronizar agora"};
@@ -92,8 +92,8 @@ function mdFichaCurso(id){
     + (v.length ? '<ul class="md-lista">' + v.map(x => { const co = mdCoorte(x.coorte_id); return '<li>' + (co ? '<button type="button" class="lnk" data-md-coorte="' + co.id + '">' + esc(co.nome) + '</button> <small class="hint">' + num(co.qtd_membros) + ' membros</small>' : esc(x.nome_metodo)) + (x.ativo ? '' : ' <span class="pill r">desativado</span>') + '</li>'; }).join("") + '</ul>'
       : '<p class="hint">Nenhuma coorte inscreve alunos neste curso.</p>') : '')
     + '<p class="hint">Vincular uma coorte a um curso continua sendo feito no Moodle (o Moodle não deixa fazer isso por integração). O botão abaixo abre a tela certa.</p>'
-    + '<div class="pd-acoes"><a class="btn" href="' + MOODLE_URL + '/course/view.php?id=' + c.id + '" target="_blank" rel="noopener">Abrir no Moodle ↗</a>'
-    + (mdPode() && !c.excluido ? '<a class="btn" href="' + MOODLE_URL + '/enrol/editinstance.php?type=cohort&courseid=' + c.id + '" target="_blank" rel="noopener">Vincular coorte no Moodle ↗</a>'
+    + '<div class="pd-acoes"><a class="btn" href="' + MD_URL + '/course/view.php?id=' + c.id + '" target="_blank" rel="noopener">Abrir no Moodle ↗</a>'
+    + (mdPode() && !c.excluido ? '<a class="btn" href="' + MD_URL + '/enrol/editinstance.php?type=cohort&courseid=' + c.id + '" target="_blank" rel="noopener">Vincular coorte no Moodle ↗</a>'
       + '<button class="btn" type="button" data-md-copiar="' + c.id + '">Copiar como curso novo</button><button class="btn primary" type="button" data-md-editar-curso="' + c.id + '">Alterar</button>' : '') + '</div></div>';
   if(!$("dlg").open) $("dlg").showModal();
 }
@@ -154,7 +154,7 @@ async function mdFichaCoorte(id, aba){
     + '<section data-md-painel="membros"' + (aba === "membros" ? '' : ' hidden') + '><p class="hint">Carregando membros…</p></section>'
     + '<section data-md-painel="cursos"' + (aba === "cursos" ? '' : ' hidden') + '>' + (v.length ? '<ul class="md-lista">' + v.map(x => { const cu = mdCurso(x.curso_id); return '<li>' + (cu ? '<button type="button" class="lnk" data-md-curso="' + cu.id + '">' + esc(cu.nome) + '</button>' + (cu.visivel ? '' : ' <span class="pill">oculto</span>') : 'Curso ' + x.curso_id) + (x.ativo ? '' : ' <span class="pill r">vínculo desativado</span>') + '</li>'; }).join("") + '</ul>' : '<p class="hint">Esta coorte ainda não inscreve alunos em nenhum curso. O vínculo é feito no Moodle, no curso: Participantes › Métodos de inscrição › Sincronização de coorte.</p>') + '</section>'
     + (mdPode() ? '<section data-md-painel="incluir"' + (aba === "incluir" ? '' : ' hidden') + '><form class="pd-form" data-md-incluir="' + c.id + '"><label>E-mails das pessoas (um por linha, ou separados por vírgula)<textarea name="emails" rows="6" placeholder="aluna@exemplo.com&#10;aluno@exemplo.com" required></textarea></label><p class="hint" style="margin:0">Só entra quem já tem cadastro no Moodle com esse e-mail. Quem não tiver aparece no resultado do pedido. Até 300 por vez.</p><div class="pd-acoes"><button class="btn primary" type="submit">Incluir na coorte</button></div></form></section>' : '')
-    + '<div class="pd-acoes"><a class="btn" href="' + MOODLE_URL + '/cohort/assign.php?id=' + c.id + '" target="_blank" rel="noopener">Abrir no Moodle ↗</a>' + (mdPode() && !c.excluida ? '<button class="btn primary" type="button" data-md-editar-coorte="' + c.id + '">Alterar coorte</button>' : '') + '</div></div>';
+    + '<div class="pd-acoes"><a class="btn" href="' + MD_URL + '/cohort/assign.php?id=' + c.id + '" target="_blank" rel="noopener">Abrir no Moodle ↗</a>' + (mdPode() && !c.excluida ? '<button class="btn primary" type="button" data-md-editar-coorte="' + c.id + '">Alterar coorte</button>' : '') + '</div></div>';
   if(!$("dlg").open) $("dlg").showModal();
   await mdMembros(c.id);
 }

@@ -53,7 +53,7 @@ const FILTROS_MP = {
 function mpChipCurso(id){
   const c = mdCurso(id);
   if(!c) return '<span class="mp-chip r"><b>Curso ' + esc(id) + '</b><small>não encontrado no Moodle</small></span>';
-  return '<a class="mp-chip' + (c.excluido ? ' r' : c.visivel ? '' : ' a') + '" href="' + MOODLE_URL + '/course/view.php?id=' + c.id + '" target="_blank" rel="noopener" title="Abrir no Moodle"><b>' + esc(c.nome) + '</b><small>sala ' + c.id + (c.excluido ? ' · excluído' : c.visivel ? '' : ' · oculto') + (c.inscritos_em ? ' · ' + num(c.qtd_ativos) + ' alunos ativos' : '') + '</small></a>';
+  return '<a class="mp-chip' + (c.excluido ? ' r' : c.visivel ? '' : ' a') + '" href="' + MD_URL + '/course/view.php?id=' + c.id + '" target="_blank" rel="noopener" title="Abrir no Moodle"><b>' + esc(c.nome) + '</b><small>sala ' + c.id + (c.excluido ? ' · excluído' : c.visivel ? '' : ' · oculto') + (c.inscritos_em ? ' · ' + num(c.qtd_ativos) + ' alunos ativos' : '') + '</small></a>';
 }
 function mpChipCoorte(id){
   const c = mdCoorte(id);
