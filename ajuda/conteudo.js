@@ -418,6 +418,11 @@ educacional: {
       ["plus", "Anexe arquivos e vincule os cursos", "Em Anexos, suba PDFs ou imagens (até 10 MB): vão em todo envio. Em Cursos e produtos, escolha o curso e marque os produtos que recebem este e-mail de boas-vindas."],
       ["mail", "Salve e mande um teste para você", "Salvar vale para os próximos envios. Enviar teste para mim manda o e-mail com os anexos para o seu e-mail da Wainer. A versão anterior fica guardada no histórico."],
       ["check", "Ative ou desative", "Cada cartão da lista tem a chave Ativado/Desativado. Desativado não sai em nenhum envio automático (boas-vindas, Andamento, cortesias) até ser ativado de novo; o teste continua funcionando. O filtro Situação mostra só os ativados ou só os desativados."]]},
+    {t: "Enviar um e-mail para um aluno específico", ic: "mail", passos: [
+      ["search", "Abra o e-mail em Secretaria › Modelos de e-mail", "Na coluna da direita, em Enviar para um aluno, busque pelo nome, e-mail ou CPF e escolha o aluno."],
+      ["book", "Escolha a matrícula", "Ela define o curso e a turma que aparecem no e-mail (a turma só aparece em Pós, Especialização e Formação em TE). Confira o e-mail de destino: dá para trocar."],
+      ["mail", "Clique em Enviar para o aluno", "Sai do educacional@, com os anexos, em até 1 minuto. A tela mostra quando saiu, e o envio fica em Envios recentes com o seu nome."],
+      ["alert", "Quando não dá para enviar", "E-mail desativado ou com alterações não salvas não sai. O e-mail do Laboratório só sai se o aluno já tiver código reservado em Códigos do Laboratório."]]},
     {t: "Montar um e-mail com o design em blocos", ic: "mail", passos: [
       ["edit", "Abra o e-mail em Secretaria › Modelos de e-mail", "Os e-mails têm cabeçalho (rótulo, título, linha do curso e resumo da caixa de entrada) e blocos: texto, título de seção, quadro de acesso, item com ícone, destaque, código, botão, contatos e despedida."],
       ["plus", "Monte com os blocos", "Use \"+ Adicionar bloco aqui\" entre os blocos, ↑ ↓ para mudar a ordem, ⧉ para repetir um bloco e × para tirar. Para formatar ou inserir um campo do aluno, clique no texto e use a barra de cima."],

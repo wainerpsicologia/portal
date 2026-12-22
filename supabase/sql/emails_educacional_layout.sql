@@ -266,3 +266,7 @@ end $do$;
 
 -- 22/12/2026 14:35: link_modelo_doc era obrigatório sem valor padrão; Duplicar e Novo e-mail falhavam.
 alter table public.modelos_email alter column link_modelo_doc set default '';
+
+-- 22/12/2026 14:50: envio para um aluno específico (Secretaria › Modelos de e-mail): email_alunos_buscar, email_enviar_aluno,
+-- email_fila_situacao; email_fila.origem aceita 'manual'; email_fila_gravar registra "Enviado para o aluno na tela de E-mails por ...".
+-- (definições aplicadas pela migração email_enviar_aluno)

@@ -112,3 +112,17 @@
 .em-add-bl select{font:inherit;font-size:12px;color:var(--muted);background:transparent;border:1px dashed var(--line);border-radius:8px;padding:4px 8px;cursor:pointer;width:100%}
 .em-add-bl select:hover,.em-add-bl select:focus{border-color:var(--marca);color:var(--marca)}
 @media (max-width:640px){.em-contato{grid-template-columns:1fr}}
+/* enviar para um aluno */
+.em-envio label{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;font-weight:700;color:var(--muted)}
+.em-envio input{font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.em-envio-lista{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.em-envio-lista button{width:100%;text-align:left;display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+.em-envio-lista button:hover,.em-envio-lista button:focus-visible{border-color:var(--marca)}
+.em-envio-lista span{font-size:12px;color:var(--muted)}
+.em-envio-aluno{display:flex;align-items:center;gap:10px;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+.em-envio-aluno>div{display:flex;flex-direction:column;gap:2px}
+.em-envio-acoes{margin-top:12px}
+.em-envio-acoes .btn{display:inline-flex;align-items:center;gap:8px}
+.em-envio-msg{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.em-envio-msg.ok{color:var(--ok)}
+.em-envio-msg.mau{color:var(--critico-texto)}
