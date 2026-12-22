@@ -59,7 +59,7 @@ function abrirU(u){
 
 /* ---------- pedaços ---------- */
 function prazoU(u){ return prazoTag({prazo: u.prazo, status: u.status}) + (u.hora && u.status !== "Feita" ? '<span>até ' + esc(String(u.hora).slice(0, 5)) + '</span>' : ''); }
-const nomeOrig = o => ({minha: "Minha tarefa", chamado: "Chamado", sophia: "Movimentação · Sophia", projeto: "Projeto", evento: "Evento do calendário", obra: "Projeto"})[o];
+const nomeOrig = o => ({minha: "Minha tarefa", chamado: "Chamado", sophia: "Movimentação · Sophia", projeto: "Projeto", evento: "Evento do calendário", obra: "Projeto", conteudo: "Calendário de conteúdo"})[o];
 /* origem de cada tarefa: ícone e nome curto */
 const ORIG_IC = {minha: "note", chamado: "chat", sophia: "financeiro", projeto: "grid", evento: "cal", obra: "administrativo", conteudo: "cal"};
 const tagO = u => '<span class="mi-or o-' + ORIGENS[u.origem][1] + '">' + P.icon(ORIG_IC[u.origem]) + nomeOrig(u.origem) + '</span>';
@@ -218,7 +218,7 @@ function dlgColunas(){
   };
 }
 
-/* ---------- Produtividade (só a própria pessoa vê) ---------- */
+/* ---------- Produtividade (a própria pessoa; o supervisor vê os números em minha/supervisor.js) ---------- */
 const diasEntre = (a, b) => (new Date(b) - new Date(a)) / 864e5;
 const isoDia = d => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
 function inicioSemana(d){ const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
@@ -258,7 +258,7 @@ async function telaProdutividade(){
   $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span><span>Produtividade</span></nav>'
     + '<div class="mi-top"><div><h1>Minha produtividade</h1><p>Como andam as suas entregas: tarefas anotadas e passadas, chamados, projetos e eventos do calendário.</p></div>'
     + '<div class="mi-seg" role="group" aria-label="Período" style="margin-left:auto;margin-bottom:0">' + [[30, "30 dias"], [90, "90 dias"], [180, "6 meses"]].map(([d, t]) => '<button type="button" data-per="' + d + '" aria-pressed="' + (S.per === d) + '">' + t + '</button>').join("") + '</div></div>'
-    + '<div class="mi-priv">' + P.icon("shield") + 'Só você vê este relatório.</div>'
+    + '<div class="mi-priv">' + P.icon("shield") + '<span>Você vê tudo. O seu supervisor acompanha estes números e as tarefas de trabalho na Área do supervisor; o que você anotou só para você conta nos números, mas ele não vê o que está escrito.</span></div>'
     + '<div class="mi-ks">' + k("Concluídas", feitasP.length, (feitasP.length / semanas).toFixed(1).replace(".", ",") + ' por semana em média')
     + k("Entregues no prazo", comPrazo.length ? pct(noPrazo.length, comPrazo.length) + '%' : '—', comPrazo.length ? noPrazo.length + ' de ' + comPrazo.length + ' com prazo' : 'nenhuma concluída com prazo', comPrazo.length && pct(noPrazo.length, comPrazo.length) < 70 ? 'atencao' : '')
     + k("Em aberto agora", abertas.length, atrasadas.length ? atrasadas.length + ' atrasada' + (atrasadas.length > 1 ? 's' : '') : 'nenhuma atrasada', atrasadas.length ? 'mau' : '')

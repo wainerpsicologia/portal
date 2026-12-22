@@ -589,6 +589,8 @@ function setoresAccHtml(o){
   accCss(); setTimeout(ferrPintarNav, 0);
   return setoresVisiveis(perms).filter(s => s.id !== o.sem).map(s => setorAccHtml(s, o, perms, base, o.subHtml)).join("");
 }
+const SUP_TELAS = [["supervisor", "gauge", "Visão geral"], ["equipe", "chat", "Feedbacks da equipe"], ["avaliar", "target", "Avaliação de desempenho"], ["sup-tarefas", "check", "Tarefas da equipe"], ["sup-produtividade", "chart", "Produtividade da equipe"], ["sup-indicadores", "grid", "Indicadores do setor"]];
+const souSupervisor = u => !!(u && u.ativo && (u.supervisor || u.grupo === "sistemas" || u.email === "sistemas@wainerpsicologia.com.br"));
 function navSetorHtml(o){
   const base = o.base || "", perms = (o.eu && o.eu.ativo && o.eu.permissoes) || [];
   if(o.pagina && o.sub && o.sub.length && paginaPorId(o.pagina)) o = Object.assign({}, o, {sub: o.sub.filter(x => temAba(perms, o.pagina, chaveAba(x.href)))});
@@ -598,10 +600,14 @@ function navSetorHtml(o){
   let minhaSub = '';
   if(o.setor === "minha"){ // Minha área: itens da própria pessoa, logo abaixo do link
     const mi = o.minha || {}, item = (k, ic, nome) => '<a href="' + base + 'minha/#' + k + '"' + (o.pagina === "minha." + k ? ' aria-current="page"' : '') + '>' + icon(ic) + esc(nome) + '</a>';
-    minhaSub = '<div class="sub">' + item("tarefas", "check", "Minhas tarefas") + item("agenda", "cal", "Minha agenda") + item("projetos", "grid", "Meus projetos") + item("produtividade", "chart", "Produtividade") + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.feedbacks || mi.avaliacao ? item("avaliacao", "award", "Minha avaliação") : '') + (mi.equipe ? item("equipe", "users", "Minha equipe") : '') + (mi.equipe || mi.av_equipe || mi.av_teste ? item("avaliar", "target", "Avaliar a equipe") : '') + '</div>';
+    minhaSub = '<div class="sub">' + item("tarefas", "check", "Minhas tarefas") + item("agenda", "cal", "Minha agenda") + item("projetos", "grid", "Meus projetos") + item("produtividade", "chart", "Produtividade") + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.feedbacks || mi.avaliacao ? item("avaliacao", "award", "Minha avaliação") : '') + '</div>';
   }
+  // Área do supervisor: só para quem está em portal_supervisores (e o perfil de teste dos Sistemas); telas em minha/supervisor.js
+  const ehSup = ativo && souSupervisor(o.eu); let supSub = '';
+  if(ehSup && o.setor === "supervisor") supSub = '<div class="sub">' + SUP_TELAS.map(([k, ic, nome]) => '<a href="' + base + 'minha/#' + k + '"' + (o.pagina === "supervisor." + k ? ' aria-current="page"' : '') + '>' + icon(ic) + esc(nome) + '</a>').join("") + '</div>';
+  const supNav = ehSup ? '<a href="' + base + 'minha/#supervisor" data-pt-sup-nav' + (o.setor === "supervisor" ? ' aria-current="page"' : '') + '>' + icon("shield") + 'Área do supervisor</a>' + supSub : '';
   const fixos = '<a href="' + (base || "./") + '"' + (o.inicioAtual ? ' aria-current="page"' : '') + '>' + icon("home") + 'Início</a>'
-    + (ativo ? '<a href="' + base + 'minha/" data-pt-minha-nav' + (o.setor === "minha" ? ' aria-current="page"' : '') + '>' + icon("user") + 'Minha área</a>' + minhaSub + '<a href="' + base + 'arquivos/" data-pt-arq-nav' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>'
+    + (ativo ? '<a href="' + base + 'minha/" data-pt-minha-nav' + (o.setor === "minha" ? ' aria-current="page"' : '') + '>' + icon("user") + 'Minha área</a>' + minhaSub + supNav + '<a href="' + base + 'arquivos/" data-pt-arq-nav' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>'
       + '<a href="' + base + 'chamados/"' + (o.pagina === "chamados" ? ' aria-current="page"' : '') + '>' + icon("chat") + 'Chamados</a>' : '');
   if(o.pagina && o.sub && o.sub.length > 1 && !o.admin && !(paginaPorId(o.pagina) || {}).subs) menuSubs({[o.pagina]: o.sub});
   const lista = setoresAccHtml(Object.assign({}, o, {subHtml}));
@@ -845,7 +851,8 @@ function itensFixos(){
   });
   if(eu.ativo) l.push({g: "Páginas", t: "Política de uso interno", sub: "Regras de uso do CORA Wainer, LGPD, horário e regra da Clínica", kw: "politica lgpd privacidade regras uso silencio plantao clinica pacientes sigilo", ic: "note", href: base + "politica/"});
   if(eu.ativo) l.push({g: "Páginas", t: "Minha agenda", sub: "Minhas tarefas, entregas e reuniões por dia, semana e mês", kw: "agenda calendario prazo prazos entregas reunioes reuniao compromisso semana mes dia google", ic: "cal", href: base + "minha/#agenda"});
-  if(eu.ativo) l.push({g: "Páginas", t: "Minha área", sub: "Minhas tarefas, meus projetos, produtividade, feedbacks e equipe", kw: "minha area tarefas tarefa kanban projetos projeto produtividade relatorio feedback feedbacks equipe supervisor pdi metas 1:1 perfil profissional", ic: "user", href: base + "minha/"});
+  if(eu.ativo) l.push({g: "Páginas", t: "Minha área", sub: "Minhas tarefas, meus projetos, produtividade e feedbacks", kw: "minha area tarefas tarefa kanban projetos projeto produtividade relatorio feedback feedbacks pdi metas 1:1 perfil profissional", ic: "user", href: base + "minha/"});
+  if(souSupervisor(eu)) SUP_TELAS.forEach(([k, ic, n], i) => l.push({g: "Páginas", t: i ? n : "Área do supervisor", sub: i ? "Área do supervisor" : "Feedbacks, avaliação, tarefas, produtividade e indicadores da equipe", kw: "supervisor equipe time gestao feedback avaliacao tarefas produtividade indicadores setor", ic, href: base + "minha/#" + k}));
   if(eu.ativo) l.push({g: "Páginas", t: "Meus arquivos", sub: "Documentos, planilhas e apresentações no drive da Wainer", kw: "arquivos drive google docs planilha documento apresentação pasta upload enviar compartilhado", ic: "pasta", href: base + "arquivos/"});
   if(eu.ativo) l.push({g: "Páginas", t: "Chamados", sub: "Pedir ajustes e melhorias nos sistemas", kw: "chamado suporte pedido ajuste melhoria erro bug cora kanban", ic: "chat", href: base + "chamados/"});
   if(tem(perms, "config")) l.push({g: "Páginas", t: CONFIG_PERM.nome, sub: "Administração", kw: CONFIG_PERM.desc + " usuários grupos permissões documentação", ic: "config", href: base + "config/"});
@@ -1008,13 +1015,13 @@ else { cartoesTabelas(); cartoesObs.observe(document.body, {childList: true, sub
 /* notificações entre pessoas e chat interno (avisos.js), carregados ao lado do portal.js em todas as páginas */
 (function(){ const me = document.currentScript; if(!me || !me.src) return; const s = document.createElement("script"); s.src = me.src.replace(/portal\.js(\?.*)?$/, "avisos.js?v=202612171510"); s.defer = true; document.head.appendChild(s); })();
 
-window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, setoresAccHtml, menuSubs, subsDe, paginaDoSub, paginaPorId, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}, temPagina, temAba, temAlgo, abasDe, chaveAba, hrefPermitido};
+window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instalarBotao, appAberto, ferramentasSetor: ferrLista, ferrIcone, ferrPintarNav, topoHtml, MARCA_SVG, sinoPintar, sb, SETORES, ALIAS, CONFIG_PERM, ARQ_PERM, BASE_PERM, SETORES_PESSOA, nomeSetor, tem, setoresVisiveis, paginasVisiveis, paginasTodas, visoesDe, visaoAtual, visaoMudar, visaoSeletorHtml, rotulo, eu, admin, esc, icon, primeiroNome, iniciais, avatar, enviarFoto, shell, shellAtualizar, navSetorHtml, SUP_TELAS, souSupervisor, setoresAccHtml, menuSubs, subsDe, paginaDoSub, paginaPorId, ferramentas, busca, tema: {atual: temaAtual, aplicar: t => temaAplicar(t, true), alternar: temaAlternar}, temPagina, temAba, temAlgo, abasDe, chaveAba, hrefPermitido};
 })();
 
 /* tour guiado (manual de primeiro acesso): carregado em todas as páginas que usam o portal.js */
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612231100", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612232200", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();

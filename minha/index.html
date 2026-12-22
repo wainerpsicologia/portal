@@ -203,6 +203,20 @@ dialog.mi-dlg::backdrop{background:rgba(4,20,30,.45)}
   .mi-resumo{display:flex;overflow-x:auto;gap:6px;padding-bottom:2px}.mi-rs{flex:none;min-width:96px;padding:7px 10px}.mi-rs b{font-size:19px}
   .mi-row{padding:9px 11px;gap:10px;flex-wrap:wrap}.mi-row-b{flex-basis:calc(100% - 34px)}.mi-row .mi-pz{margin-left:30px}.mi-row-s{max-width:100%;white-space:normal}
 }
+/* Área do supervisor (supervisor.js) */
+.sup-abas{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:4px}
+.sup-abas a{flex:none;display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--muted);font-weight:700;font-size:13.5px;text-decoration:none}
+.sup-abas svg{width:16px;height:16px}.sup-abas a[aria-current="page"]{background:var(--marca);border-color:var(--marca);color:var(--surface)}
+.sup-bts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}.mi-top .sup-bts .btn{margin-left:0}
+a.sup-k{text-decoration:none;color:inherit}a.sup-k:hover{border-color:var(--line-strong)}
+.sup-var{display:block;margin-top:3px;font-weight:700;color:var(--muted)}.mi-k small .sup-var{font-size:12px}.sup-var.ok{color:var(--ok)}.sup-var.mal{color:var(--critico-texto)}
+.sup-pes{display:inline-flex;align-items:center;gap:7px}.sup-tab td{vertical-align:middle}.sup-part{font-style:italic;font-weight:600;color:var(--muted)}
+.sup-h3{font-size:14px;margin:6px 0 10px}
+.sup-bar{display:flex;gap:6px;align-items:flex-end}.sup-bar>div{flex:1;min-width:0;text-align:center}
+.sup-bar em{font-style:normal;font-size:12px;font-weight:800}.sup-bar i{display:flex;align-items:flex-end;justify-content:center;height:120px;border-bottom:1px solid var(--line-strong)}
+.sup-bar i b{width:min(70%,38px);background:var(--marca);border-radius:4px 4px 0 0}.sup-bar small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden}
+@media (max-width:640px){.sup-bts{margin-left:0}.sup-bar{gap:3px}.sup-bar small{font-size:9px}.mi-ks{grid-template-columns:repeat(2,minmax(0,1fr))}.mi-k{padding:12px}.mi-k b{font-size:20px;white-space:nowrap}}
+@media (min-width:901px){.sup-abas{display:none}} /* no computador, as telas já estão no menu lateral */
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:30;box-shadow:0 8px 30px rgba(0,0,0,.2)}
 </style>
 </head>
@@ -214,14 +228,16 @@ dialog.mi-dlg::backdrop{background:rgba(4,20,30,.45)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612232110"></script>
+<script src="../portal.js?v=202612232200"></script>
 <script src="../avaliacao.js?v=202612172030"></script>
 <script src="../integracoes/projetos.js?v=202612211235"></script>
-<script src="tarefas.js?v=202612212215"></script>
+<script src="tarefas.js?v=202612232200"></script>
+<script src="supervisor.js?v=202612232200"></script>
 <script src="agenda.js?v=202612211815"></script>
 <script>
 "use strict";
-/* Minha área: Minhas tarefas, Minha agenda (agenda.js), Meus feedbacks, Minha avaliação (desempenho 180°), Minha equipe e Avaliar a equipe (só para supervisores).
+/* Minha área: Minhas tarefas, Minha agenda (agenda.js), Meus feedbacks, Minha avaliação (desempenho 180°).
+   Área do supervisor (supervisor.js; só portal_supervisores): visão geral, feedbacks, avaliação, tarefas, produtividade e indicadores do setor.
    Banco (supabase/sql/minha_area.sql): minha_tarefas, fb_registros, fb_versoes, fb_comentarios, fb_perfil,
    portal_supervisores e as RPCs minha_area_info, minha_equipe e fb_ciente. Quem vê o quê é decidido pelas regras (RLS)
    do banco: feedbacks e perfil profissional só para a própria pessoa e o supervisor dela. */
@@ -243,7 +259,7 @@ $("dlg").addEventListener("close", () => { if(/^#(feedbacks|equipe\/[^/]+)\/[0-9
 /* ---------- rotas ---------- */
 function rota(){ const [a, b, c] = location.hash.replace(/^#\/?/, "").split("/"); return {aba: a || "tarefas", b: b ? decodeURIComponent(b) : "", c: c || ""}; }
 function menu(pag){
-  const o = {base: "../", eu: S.eu, setor: "minha", pagina: pag, minha: S.info};
+  const o = {base: "../", eu: S.eu, setor: pag.split(".")[0], pagina: pag, minha: S.info};
   if(!document.body.classList.contains("com-shell")) P.shell(o); else P.shellAtualizar(o);
 }
 async function render(){
@@ -254,8 +270,13 @@ async function render(){
   if(r.aba === "projetos"){ menu("minha.projetos"); telaProjetos(r.b); return; }
   if(r.aba === "produtividade"){ menu("minha.produtividade"); await telaProdutividade(); return; }
   if(r.aba === "avaliacao"){ menu("minha.avaliacao"); await telaAvaliacao(); return; }
-  if(r.aba === "avaliar" && (S.info.equipe || S.info.av_equipe || S.info.av_teste)){ menu("minha.avaliar"); await telaAvaliar(r.b); return; }
-  if(r.aba === "equipe" && S.info.equipe){ menu("minha.equipe"); if(r.b){ await telaPessoa(r.b); if(/^[0-9a-f-]{36}$/.test(r.c)) abrirFeedback(r.c); } else await telaEquipe(); return; }
+  if(P.SUP_TELAS.some(x => x[0] === r.aba) && P.souSupervisor(S.eu)){
+    menu("supervisor." + r.aba);
+    if(r.aba === "avaliar") await telaAvaliar(r.b);
+    else if(r.aba === "equipe" && r.b){ await telaPessoa(r.b); if(/^[0-9a-f-]{36}$/.test(r.c)) abrirFeedback(r.c); }
+    else await window.AreaSupervisor.tela(r.aba);
+    return;
+  }
   menu("minha.tarefas"); await telaTarefas();
 }
 window.addEventListener("hashchange", () => { const dm = $("dlg-mp"); if(dm && dm.open && !/^#projetos/.test(location.hash)) dm.close(); render(); });
@@ -409,29 +430,17 @@ function dlgFeedback(email, f){
   };
 }
 
-/* ---------- minha equipe ---------- */
-async function telaEquipe(){
-  const {data, error} = await sb.rpc("minha_equipe"); if(error) throw error;
-  S.equipe = Array.isArray(data) ? data : [];
-  const dias = d => d ? Math.floor((Date.now() - new Date(d + "T12:00")) / 864e5) : null;
-  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span><span>Minha equipe</span></nav>'
-    + '<div class="mi-top"><div><h1>Minha equipe</h1><p>Quem responde a você. Registre feedbacks, acompanhe a ciência e passe tarefas.</p></div>' + '<a class="btn primary" href="#avaliar">Avaliação de desempenho da equipe</a>' + '</div>' + PRIV.replace("Só você e o seu supervisor veem esta área", "Os feedbacks de cada pessoa só são vistos por ela e por você")
-    + (S.equipe.length ? '<div class="mi-eq">' + S.equipe.map(p => { const d = dias(p.ultimo_feedback);
-        return '<a class="mi-p" href="#equipe/' + encodeURIComponent(p.email) + '">' + P.avatar(p, 46) + '<span style="min-width:0"><b>' + esc(p.nome || p.email) + '</b><small>' + esc([p.cargo, P.nomeSetor(p.setor)].filter(Boolean).join(" · ")) + '</small>'
-          + '<span class="mi-m">' + (d == null ? '<span class="tag hoje">Sem feedback ainda</span>' : d > 60 ? '<span class="tag atr">Último feedback há ' + d + ' dias</span>' : '<span class="tag">Último feedback há ' + d + (d === 1 ? ' dia' : ' dias') + '</span>')
-          + (p.sem_ciencia ? '<span class="tag hoje">' + p.sem_ciencia + ' sem ciência</span>' : '') + (p.tarefas_atrasadas ? '<span class="tag atr">' + p.tarefas_atrasadas + ' tarefa(s) atrasada(s)</span>' : p.tarefas_abertas ? '<span class="tag">' + p.tarefas_abertas + ' tarefa(s) aberta(s)</span>' : '') + '</span></span></a>'; }).join("") + '</div>'
-      : '<div class="mi-vazio">Ninguém na sua equipe ainda.</div>');
-  document.title = "Minha equipe · CORA Wainer";
-}
+/* ---------- pessoa da equipe (Área do supervisor › Feedbacks da equipe; as outras telas ficam em supervisor.js) ---------- */
 async function telaPessoa(email){
   email = email.toLowerCase();
+  if(modoTeste()){ window.AreaSupervisor.pessoaTeste(email); return; }
   if(!S.equipe) { const {data} = await sb.rpc("minha_equipe"); S.equipe = Array.isArray(data) ? data : []; }
   const p = S.equipe.find(x => x.email === email);
-  if(!p){ $("main").innerHTML = '<nav class="crumbs"><a href="#equipe">Minha equipe</a></nav><div class="mi-vazio">Esta pessoa não está na sua equipe.</div>'; return; }
+  if(!p){ $("main").innerHTML = '<nav class="crumbs"><a href="#supervisor">Área do supervisor</a><span>›</span><a href="#equipe">Feedbacks da equipe</a></nav><div class="mi-vazio">Esta pessoa não está na sua equipe.</div>'; return; }
   await lerTarefas();
   const [fbs, pf] = await Promise.all([lerFeedbacks(email), sb.from("fb_perfil").select("*").eq("pessoa", email).maybeSingle()]);
   const tars = S.tarefas.filter(t => t.dono === email && t.criada_por === S.me);
-  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#equipe">Minha equipe</a><span>›</span><span>' + esc(p.nome || p.email) + '</span></nav>'
+  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#supervisor">Área do supervisor</a><span>›</span><a href="#equipe">Feedbacks da equipe</a><span>›</span><span>' + esc(p.nome || p.email) + '</span></nav>'
     + '<div class="mi-top"><div style="display:flex;gap:12px;align-items:center">' + P.avatar(p, 54) + '<div><h1>' + esc(p.nome || p.email) + '</h1><p>' + esc([p.cargo, P.nomeSetor(p.setor)].filter(Boolean).join(" · ")) + '</p></div></div>'
     + '<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-tarefa-para="' + esc(email) + '">+ Passar tarefa</button><button class="btn primary" type="button" data-fb-novo="' + esc(email) + '">+ Registrar feedback</button></span></div>' + PRIV.replace("Só você e o seu supervisor veem esta área", "Só " + esc((p.nome || "").split(" ")[0] || "a pessoa") + " e você veem esta área")
     + '<section class="mi-card"><h2>' + P.icon("chat") + 'Feedbacks</h2>' + (fbs.length ? '<div class="mi-lista">' + fbs.map(cartaoFb).join("") + '</div>' : '<div class="mi-vazio">Nenhum feedback registrado ainda.</div>') + '</section>'
@@ -442,7 +451,7 @@ async function telaPessoa(email){
     ["data_entrada", "formacao", "metas", "pdi", "observacoes"].forEach(k => v[k] = F[k].value.trim() || null);
     const {error} = await sb.from("fb_perfil").upsert(v); $("pf-msg").textContent = error ? "Não salvou: " + error.message : "Salvo.";
   };
-  document.title = (p.nome || p.email) + " · Minha equipe · CORA Wainer";
+  document.title = (p.nome || p.email) + " · Feedbacks da equipe · CORA Wainer";
 }
 
 /* ---------- avaliação de desempenho (avaliacao.js + supabase/sql/avaliacao_desempenho.sql) ---------- */
@@ -481,21 +490,21 @@ async function telaAvaliacao(){
 }
 async function telaAvaliar(email){
   if(modoTeste()){
-    $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span><span>Avaliar a equipe</span></nav><div id="av-el"></div>';
+    $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#supervisor">Área do supervisor</a><span>›</span><span>Avaliação de desempenho</span></nav>' + window.AreaSupervisor.abas("avaliar") + '<div id="av-el"></div>';
     const D = window.AV.demo, o = AVS.testeL || (AVS.testeL = {api: D.api(() => render()), lider: "Perfil de teste", href: e => "#avaliar/" + encodeURIComponent(e)});
     o.el = $("av-el"); o.itens = D.lider(D.TESTE); o.aviso = faixaTeste(false);
     o.sel = {ciclo: (o.sel && o.sel.ciclo) || (o.itens[0] && o.itens[0].ciclo.id), email: email ? email.toLowerCase() : ""};
-    window.AV.telaLider(o); document.title = "Avaliar a equipe (perfil de teste) · CORA Wainer"; return;
+    window.AV.telaLider(o); document.title = "Avaliação de desempenho (perfil de teste) · CORA Wainer"; return;
   }
   const {data, error} = await sb.rpc("av_equipe"); if(error) throw error;
-  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span>' + (email ? '<a href="#avaliar">Avaliar a equipe</a><span>›</span><span>' + esc(nome(email)) + '</span>' : '<span>Avaliar a equipe</span>') + '</nav>'
+  $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#supervisor">Área do supervisor</a><span>›</span>' + (email ? '<a href="#avaliar">Avaliação de desempenho</a><span>›</span><span>' + esc(nome(email)) + '</span>' : '<span>Avaliação de desempenho</span>') + '</nav>' + window.AreaSupervisor.abas("avaliar")
     + '<div id="av-el"></div>';
   const o = AVS.lider || (AVS.lider = {api: AV_API, lider: (S.eu && S.eu.nome) || S.me, href: e => "#avaliar/" + encodeURIComponent(e)});
   o.el = $("av-el"); o.itens = Array.isArray(data) ? data : []; o.aviso = (sistemas() ? faixaTeste(true) : '') + PRIV_AV.replace("a sua avaliação", "a avaliação de cada pessoa").replace("Só você, o seu supervisor,", "Só a pessoa, você (supervisor),");
   o.sel = Object.assign({}, o.sel, {email: email ? email.toLowerCase() : ""});
   if(o.sel.email && !o.itens.some(x => x.ciclo.id === o.sel.ciclo && (x.pessoas || []).some(p => p.email === o.sel.email))){ const it = o.itens.find(x => (x.pessoas || []).some(p => p.email === o.sel.email)); if(it) o.sel.ciclo = it.ciclo.id; }
   window.AV.telaLider(o);
-  document.title = (email ? nome(email) + " · " : "") + "Avaliar a equipe · CORA Wainer";
+  document.title = (email ? nome(email) + " · " : "") + "Avaliação de desempenho · CORA Wainer";
 }
 
 /* ---------- cliques ---------- */
@@ -505,7 +514,7 @@ document.addEventListener("click", async e => {
   if(t.dataset.filtro){ S.filtro = t.dataset.filtro; telaTarefas(); }
   else if(t.hasAttribute("data-nova")) dlgTarefa(null);
   else if(t.dataset.tarefa){ const x = S.tarefas.find(y => y.id === t.dataset.tarefa) || (await sb.from("minha_tarefas").select("*").eq("id", t.dataset.tarefa).maybeSingle()).data; if(x) dlgTarefa(x); }
-  else if(t.dataset.fb){ const r = rota(); history.replaceState(null, "", "#" + (r.aba === "equipe" && r.b ? "equipe/" + encodeURIComponent(r.b) : "feedbacks") + "/" + t.dataset.fb); abrirFeedback(t.dataset.fb); }
+  else if(t.dataset.fb){ const r = rota(); if(r.aba !== "equipe" || r.b) history.replaceState(null, "", "#" + (r.aba === "equipe" && r.b ? "equipe/" + encodeURIComponent(r.b) : "feedbacks") + "/" + t.dataset.fb); abrirFeedback(t.dataset.fb); }
   else if(t.dataset.fbNovo) dlgFeedback(t.dataset.fbNovo);
   else if(t.dataset.tarefaPara) dlgTarefa(null, t.dataset.tarefaPara);
 });
