@@ -21,13 +21,14 @@ async function fichaAluno(id){ if($("dlg").open) $("dlg").close(); location.hash
 
 async function carregarAluno(id){
   const q = (t, c, col, ok) => (ok === false ? Promise.resolve([]) : sb.from(t).select(c || "*").eq(col || "IDAluno", id).then(r => r.data || [], () => []));
-  const [al, mats, movs, eng, engc, docM, contr, tits, quit, reneg, docs, ems, lib, movped] = await Promise.all([
+  const [al, mats, movs, eng, engc, docM, contr, tits, quit, reneg, docs, ems, lib, movped, pd] = await Promise.all([
     sb.from("alunos").select("*").eq("IDAluno", id).maybeSingle().then(r => r.data, () => null),
     q("matriculas"), q("movimentacoes"), q("engajamento_moodle"), q("engajamento_moodle_cursos", "*", "IDAluno", podeT("engc")), q("documentacao_moodle"),
     q("contratos_financeiros", "*", "IDAluno", podeT("fin")), q("titulos_financeiros", "*", "IDAluno", podeT("fin")), q("titulos_quitados", "*", "IDAluno", podeT("quit")),
     q("renegociacoes", "*", "IDAluno", podeT("reneg")), q("documentos_legais", "*", "IDAluno", podeT("docs")), q("envios_email", "*", "id_aluno", podeT("email")),
     podeT("lib") ? sb.from("moodle_liberacoes").select("*").or("id_aluno.eq." + id + ",cora_id_aluno.eq." + id).then(r => r.data || [], () => []) : Promise.resolve([]),
-    sb.from("cora_mov_pedidos").select("*").eq("id_aluno", id).order("criado_em", {ascending: false}).then(r => r.data || [], () => [])
+    sb.from("cora_mov_pedidos").select("*").eq("id_aluno", id).order("criado_em", {ascending: false}).then(r => r.data || [], () => []),
+    sb.rpc("aluno_negocios_pd", {p_id: id}).then(r => r.error ? null : r.data, () => null)
   ]);
   const vistos = new Set(); const titulos = [];
   tits.concat(quit).forEach(t => { if(vistos.has(t.IDTitulo)) return; vistos.add(t.IDTitulo); titulos.push(t); });
@@ -36,7 +37,7 @@ async function carregarAluno(id){
   // score e nível: gravados toda madrugada (aluno_indicadores_cache); se o aluno ainda não tem, calcula na hora
   let ind = await sb.from("aluno_indicadores_cache").select("dados,calculado_em").eq("id_aluno", id).maybeSingle().then(r => r.data ? Object.assign(r.data.dados || {}, {calculado_em: r.data.calculado_em}) : null, () => null);
   if(!ind) ind = await sb.rpc("aluno_indicadores", {p_id: id}).then(r => r.error ? null : r.data, () => null);
-  return {a: al || {IDAluno: id}, mats, movs, eng, engc, docM, contr, titulos, reneg, docs, ems, lib, ind, movped};
+  return {a: al || {IDAluno: id}, mats, movs, eng, engc, docM, contr, titulos, reneg, docs, ems, lib, ind, movped, pd};
 }
 
 /* eventos da linha do tempo */
@@ -85,6 +86,54 @@ function abaTempo(A){
   return h;
 }
 
+/* ---------- Negócios do Pipedrive por matrícula (RPC aluno_negocios_pd) ----------
+   Ordem do casamento: vínculo explícito (código MT9P<negócio>, contrato, movimentação, ZapSign) →
+   título do negócio igual ao TítuloPipedrive da turma (ou do curso) no mapeamento das integrações, o mais próximo da entrada. */
+const PD_ST = {won: ["Ganho", "v"], lost: ["Perdido", "r"], open: ["Em aberto", "a"]};
+const pdPill = n => n && PD_ST[n.status] ? '<span class="pill ' + PD_ST[n.status][1] + '">' + PD_ST[n.status][0] + '</span>' : '<span class="pill">Situação não sincronizada</span>';
+const pdNorm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+function pdCasar(A){
+  if(A._pd && A._pd.mats === A.mats) return A._pd;
+  const negs = (A.pd && A.pd.negocios) || [], tit = {}; ((A.pd && A.pd.titulos) || []).forEach(t => tit[t.mat] = t);
+  const porMat = {}, usados = new Set(), porId = {}; negs.forEach(n => porId[n.id] = n);
+  negs.forEach(n => (n.mats || []).forEach(m => { if(!porMat[m]){ porMat[m] = {n, como: "vinculado"}; usados.add(n.id); } }));
+  A.mats.forEach(m => { const id = idMat(m); if(porMat[id]) return;
+    const mt = /^MT9P(\d+)/.exec(id) || null, c = A.contr.find(x => x["IDMatrícula"] === id && x.IDNegocioPipedrive);
+    const d = mt ? mt[1] : c ? String(c.IDNegocioPipedrive).replace(/\D/g, "") : null;
+    if(d){ porMat[id] = {n: porId[d] || {id: d}, como: "vinculado"}; usados.add(Number(d)); } });
+  A.mats.slice().sort((x, y) => String(y.DataEntrada || "").localeCompare(String(x.DataEntrada || ""))).forEach(m => {
+    const id = idMat(m); if(porMat[id]) return; const t = tit[id]; if(!t) return;
+    const ent = dt(m.DataEntrada), alvo = l => new Set((l || []).map(pdNorm));
+    for(const l of [t.turma, t.curso]){ const ok = alvo(l); if(!ok.size) continue;
+      const cand = negs.filter(n => !usados.has(n.id) && ok.has(pdNorm(n.titulo)));
+      if(!cand.length) continue;
+      const dist = n => ent ? Math.abs(new Date(n.won_time || n.add_time) - ent) : 0;
+      cand.sort((a, b) => (a.status === "won" ? 0 : 1) - (b.status === "won" ? 0 : 1) || dist(a) - dist(b));
+      porMat[id] = {n: cand[0], como: "pelo nome do curso"}; usados.add(cand[0].id); break; } });
+  return (A._pd = {mats: A.mats, porMat, outros: negs.filter(n => !usados.has(n.id))});
+}
+function pdBloco(A, m){
+  const x = pdCasar(A).porMat[idMat(m)];
+  if(!x) return A.pd ? '<div class="mbloco"><b>Pipedrive</b><span class="hint">Nenhum negócio encontrado para esta matrícula.</span></div>' : '';
+  const n = x.n;
+  return '<div class="mbloco"><b>Pipedrive</b><span>' + pdPill(n.status ? n : null) + ' ' + esc(n.titulo || "Negócio " + n.id) + (n.status === "won" && n.won_time ? ' · ganho em ' + fds(String(n.won_time).slice(0, 10)) : n.status === "lost" && n.lost_time ? ' · perdido em ' + fds(String(n.lost_time).slice(0, 10)) + (n.motivo_perda ? ' (' + esc(n.motivo_perda) + ')' : '') : '') + (n.dono ? ' · ' + esc(n.dono) : '') + '</span>'
+    + '<span class="mlinks"><a href="' + PD_DEAL + esc(n.id) + '" target="_blank" rel="noopener">Abrir negócio no Pipedrive ↗</a>' + (x.como !== "vinculado" ? '<span class="hint">ligado ' + esc(x.como) + '</span>' : '') + '</span></div>';
+}
+function pdOutros(A, titulo){
+  const l = pdCasar(A).outros; if(!l.length) return '';
+  return '<h2 class="sec">' + esc(titulo) + ' (' + l.length + ')</h2>' + tabelaHtml([["Negócio", n => '<b>' + esc(n.titulo || "") + '</b>' + (n.por_telefone ? '<div class="hint">achado pelo telefone</div>' : '')], ["Situação", n => pdPill(n) + (n.motivo_perda ? '<div class="hint">' + esc(n.motivo_perda) + '</div>' : '')], ["Criado", n => fds(String(n.add_time || "").slice(0, 10))], ["Ganho / perdido", n => fds(String(n.won_time || n.lost_time || "").slice(0, 10))], ["Consultora", n => esc(n.dono || "")], ["Valor", n => n.valor ? moeda(n.valor) : "—", 1], ["", n => '<a href="' + PD_DEAL + esc(n.id) + '" target="_blank" rel="noopener">abrir ↗</a>']], l)
+    + '<p class="hint">Negócios da mesma pessoa no Pipedrive que não foram ligados a nenhuma matrícula (ex.: combo, curso sem nome no mapeamento ou negócio perdido).</p>';
+}
+
+function pdDetalhe(A, m){
+  const x = pdCasar(A).porMat[idMat(m)];
+  if(!x) return A.pd ? '<div class="pd-det vazio"><b>Pipedrive</b><span class="hint">Nenhum negócio encontrado para esta matrícula. Veja abaixo os outros negócios do aluno, se houver.</span></div>' : '';
+  const n = x.n, d = v => v ? fds(String(v).slice(0, 10)) : "";
+  return '<div class="pd-det"><div class="pd-det-t"><b>Negócio no Pipedrive</b>' + pdPill(n.status ? n : null) + '</div>'
+    + '<dl class="kv2">' + [["Negócio", n.titulo], ["Consultora", n.dono], ["Valor", n.valor ? moeda(n.valor) : ""], ["Criado em", d(n.add_time)], ["Ganho em", d(n.won_time)], ["Perdido em", d(n.lost_time)], ["Motivo da perda", n.motivo_perda], ["Como foi ligado", x.como === "vinculado" ? "" : "pelo nome do curso no mapeamento das integrações"]].filter(([, v]) => v).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>'
+    + '<span class="mlinks"><a href="' + PD_DEAL + esc(n.id) + '" target="_blank" rel="noopener">Abrir negócio no Pipedrive ↗</a></span></div>';
+}
+
 function abaMatriculas(A){
   if(ALU.mat && A === ALU.dados) return detalheMatricula(A, ALU.mat);
   if(!A.mats.length) return '<div class="empty">Nenhuma matrícula no CORA.' + (typeof aedPode === "function" && aedPode() ? ' Use <b>Nova matrícula</b> no topo da ficha.' : '') + '</div>';
@@ -97,7 +146,8 @@ function abaMatriculas(A){
     let h = '<article class="mcard"><header><div><h3>' + esc(cursoNome(m.IDCurso)) + '</h3>' + (m.IDTurma ? '<button type="button" class="lk" data-turma="' + esc(m.IDTurma) + '">' + esc(turmaNome(m.IDTurma)) + '</button>' : '') + '</div>' + pill(m.StatusMatricula) + '</header>'
       + '<dl class="kv2">' + kv.filter(([, v]) => v && String(v).trim() && v !== "—").map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>';
     if(c) h += '<div class="mbloco"><b>Compra</b><span>' + [c.DataVenda ? fds(c.DataVenda) : (c.DataContrato ? fds(c.DataContrato) : ""), c.ConsultorVenda ? "consultora " + c.ConsultorVenda : "", c.CanalVenda, c.ValorContratado ? moeda(c.ValorContratado) + (c.QuantidadeParcelas ? " em " + c.QuantidadeParcelas + "x" : "") : "", c.FormaPagamentoVenda || c.MetodoPagamentoPipedrive].filter(Boolean).map(esc).join(" · ") + '</span><span>' + pill(c.SituacaoFinanceira || c.StatusContrato) + ' recebido ' + moeda(c.ValorRecebido) + (Number(c.ValorVencido) > 0 ? ' · <b class="mau-t">vencido ' + moeda(c.ValorVencido) + '</b>' : Number(c.ValorEmAberto) > 0 ? ' · em aberto ' + moeda(c.ValorEmAberto) : '') + '</span>'
-      + '<span class="mlinks">' + (c.LinkContratoAssinado ? '<a href="' + esc(c.LinkContratoAssinado) + '" target="_blank" rel="noopener">Contrato assinado ↗</a>' : '') + (c.IDNegocioPipedrive ? '<a href="' + PD_DEAL + esc(c.IDNegocioPipedrive) + '" target="_blank" rel="noopener">Negócio no Pipedrive ↗</a>' : '') + '</span></div>';
+      + '<span class="mlinks">' + (c.LinkContratoAssinado ? '<a href="' + esc(c.LinkContratoAssinado) + '" target="_blank" rel="noopener">Contrato assinado ↗</a>' : '') + '</span></div>';
+    h += pdBloco(A, m);
     if(e) h += '<div class="mbloco"><b>Moodle</b><span>' + pill(e.StatusEngajamento) + ' ' + (e.PercentualConclusao != null ? Math.round(e.PercentualConclusao) + '% concluído' : '') + (e.AtividadesTotal ? ' · ' + num(e.AtividadesConcluidas) + ' de ' + num(e.AtividadesTotal) + ' atividades' : '') + (e.UltimoAcesso ? ' · último acesso ' + fds(e.UltimoAcesso) : '') + (e.DiasSemAcesso != null ? ' (' + esc(e.DiasSemAcesso) + ' dias)' : '') + '</span></div>';
     if(d) h += '<div class="mbloco"><b>Documentação</b><span>' + pill(d.StatusDoc) + (d.DataEnvio ? ' enviada ' + fds(d.DataEnvio) : '') + (d.Comentario ? ' · ' + esc(d.Comentario) : '') + '</span></div>';
     if(mv.length) h += '<div class="mbloco"><b>Movimentações</b>' + mv.map(x => '<span>' + fds(x.DataSolicitacao) + ' · ' + esc(x.TipoMovimentacao || "") + ' ' + pill(x.StatusSolicitacao) + (x.Motivo ? ' · ' + esc(x.Motivo) : '') + '</span>').join("") + '</div>';
@@ -109,7 +159,7 @@ function abaMatriculas(A){
     if(id) mb = mb.includes(ab) ? mb.replace(ab, ab + ver + ed) : mb + '<div class="pd-acoes mc-acoes">' + ver + ed + '</div>';
     h += mb;
     return h + '</article>';
-  }).join("") + '</div>';
+  }).join("") + '</div>' + pdOutros(A, "Outros negócios do aluno no Pipedrive");
 }
 
 /* ---------- Detalhe de uma matrícula: tudo o que acontece com o aluno naquela matrícula ----------
@@ -158,11 +208,11 @@ function detalheMatricula(A, idm){
   h += '<div class="dois"><section class="painel"><h3 class="tit-ic">' + P.icon("educacional") + 'Dados da matrícula</h3>' + kv([["Curso", cursoNome(m.IDCurso)], ["Turma", turmaNome(m.IDTurma)], ["Situação", m.StatusMatricula], ["Entrada", fds(m.DataEntrada)], ["Fim do acesso", m.DataFimAcesso ? fds(m.DataFimAcesso) : ""], ["Tipo de acesso", m.TipoAcesso], ["Trancamento", m.DataTrancamento ? fds(m.DataTrancamento) : ""], ["Cancelamento", m.DataCancelamento ? fds(m.DataCancelamento) + (m.MotivoCancelamento ? " · " + m.MotivoCancelamento : "") : ""], ["Transferência", m["DataTransferência"] ? fds(m["DataTransferência"]) : ""], ["Matrícula anterior", m.MatriculaAnterior], ["Nova matrícula", m.NovaMatricula], ["Cadastrado por", m.ResponsavelCadastro], ["Último contato", [m.DataContato ? fds(m.DataContato) : "", m.Contato].filter(Boolean).join(" · ")], ["Observações", obsMatricula(m.Observacoes)], ["Código", idm]]) + '</section>';
 
   // compra e contrato
-  h += '<section class="painel"><h3 class="tit-ic">' + P.icon("comercial") + 'Compra e contrato</h3>';
+  h += '<section class="painel"><h3 class="tit-ic">' + P.icon("comercial") + 'Compra e contrato</h3>' + pdDetalhe(A, m);
   if(!podeT("fin")) h += '<p class="hint">Seu acesso não inclui o financeiro do aluno. Peça a liberação de Financeiro › Títulos a receber ou Educacional › Secretaria.</p>';
   else if(!cs.length) h += '<div class="empty">Nenhuma compra vinculada a esta matrícula.</div>';
   else h += cs.map(c => kv([["Item vendido", c.ItemVendido], ["Data da venda", c.DataVenda ? fds(c.DataVenda) : (c.DataContrato ? fds(c.DataContrato) : "")], ["Consultora", c.ConsultorVenda], ["Canal", c.CanalVenda], ["Valor contratado", c.ValorContratado ? moeda(c.ValorContratado) + (c.QuantidadeParcelas ? " em " + c.QuantidadeParcelas + "x" : "") : ""], ["Forma de pagamento", c.FormaPagamentoVenda || c.MetodoPagamentoPipedrive], ["Taxa de matrícula", c.ValorTaxaMatricula ? moeda(c.ValorTaxaMatricula) + (c.SituacaoTaxaMatricula ? " · " + c.SituacaoTaxaMatricula : "") : ""], ["Situação financeira", c.SituacaoFinanceira], ["Situação do contrato", [c.StatusContrato, c.MotivoStatusContrato].filter(Boolean).join(" · ")], ["Divergência", c.DetalheDivergencia], ["Recebido", moeda(c.ValorRecebido)], ["Em aberto", moeda(c.ValorEmAberto)], ["Vencido", Number(c.ValorVencido) > 0 ? moeda(c.ValorVencido) : ""], ["Baixado no cancelamento", Number(c.ValorBaixadoCancelamento) > 0 ? moeda(c.ValorBaixadoCancelamento) : ""], ["Renegociações", Number(c.QtdRenegociacoes) > 0 ? String(c.QtdRenegociacoes) : ""], ["Gateways", c.GatewaysUtilizados], ["Contrato assinado em", c.DataContratoAssinado ? fds(c.DataContratoAssinado) : ""], ["Origem", c.OrigemContrato], ["Código do contrato", c.IDContrato]])
-    + '<span class="mlinks">' + (c.LinkContratoAssinado ? '<a href="' + esc(c.LinkContratoAssinado) + '" target="_blank" rel="noopener">Contrato assinado ↗</a>' : '') + (c.IDNegocioPipedrive ? '<a href="' + PD_DEAL + esc(c.IDNegocioPipedrive) + '" target="_blank" rel="noopener">Negócio no Pipedrive ↗</a>' : '') + (window.FinContrato && c.IDContrato ? '<button type="button" class="lk" data-fc-abrir="' + esc(c.IDContrato) + '">Ver contrato e parcelas</button>' : '') + '</span>').join('<hr class="mdet-sep">');
+    + '<span class="mlinks">' + (c.LinkContratoAssinado ? '<a href="' + esc(c.LinkContratoAssinado) + '" target="_blank" rel="noopener">Contrato assinado ↗</a>' : '') + (window.FinContrato && c.IDContrato ? '<button type="button" class="lk" data-fc-abrir="' + esc(c.IDContrato) + '">Ver contrato e parcelas</button>' : '') + '</span>').join('<hr class="mdet-sep">');
   h += '</section></div>';
 
   // parcelas
@@ -207,6 +257,7 @@ function detalheMatricula(A, idm){
 
   // linha do tempo só desta matrícula
   const ev = eventosAluno(Object.assign({}, A, {mats: [m], movs: mvs, contr: cs, titulos: ts, reneg: rs, docs, ems, lib: libs, docM: dms, eng: eng ? [eng] : []}));
+  h += pdOutros(A, "Outros negócios do aluno no Pipedrive");
   h += '<h2 class="sec">Linha do tempo da matrícula</h2>' + (ev.length ? '<ol class="tl">' + ev.map(e => '<li class="tl-i ' + e.tom + '"><span class="tl-ic">' + P.icon(ICA[e.tipo] || "chart") + '</span><div><b>' + esc(e.titulo) + '</b>' + (e.det ? '<span>' + esc(e.det) + '</span>' : '') + '</div><time>' + fd(e.d) + '</time></li>').join("") + '</ol>' : '<div class="empty">Nada registrado ainda.</div>');
   return h;
 }

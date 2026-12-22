@@ -46,6 +46,11 @@ button.lk{display:block;margin-top:2px;border:0;background:none;padding:0;font:i
 .mdet-mov .pd-acoes{margin:0 0 10px}
 .mdet-sep{border:0;border-top:1px solid var(--line);margin:12px 0}
 #alu-corpo .sec2{font-size:14px;margin:18px 0 8px}
+.pd-det{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.pd-det-t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pd-det-t b,.pd-det.vazio > b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.pd-det.vazio{gap:3px;font-size:13px}
+.mlinks .hint{font-weight:600}
 @media (max-width:640px){
   .alu-topo{padding:12px 14px;gap:12px;align-items:flex-start}
   .alu-av{width:44px;height:44px;font-size:16px}
