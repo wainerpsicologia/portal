@@ -242,3 +242,9 @@ dialog#dlg.gaveta .dlg-x{position:absolute;top:14px;right:16px;float:none;margin
 .cc-gr h4{margin:2px 2px 0;font-size:11px;font-weight:800;letter-spacing:.03em;color:var(--texto-suave)}
 .cc-dia-g{display:grid;gap:14px}
 .cc-dia-g .cc-gr h4{grid-column:1/-1;font-size:13px;color:var(--texto)}
+/* Mês: o quadrado do dia inteiro abre a pauta */
+.cc .cal .dia[data-dia]{cursor:pointer}
+.cc .cal .dia[data-dia]:hover{box-shadow:inset 0 0 0 2px var(--marca)}
+.cc-pauta{margin-top:16px}
+.cc-pauta h3{margin:0 0 8px;font-size:15px}
+.cc-pauta h3 small{color:var(--texto-suave)}

@@ -225,7 +225,7 @@ function telaCalendario(){
     if(i >= 35 && d.getMonth() !== mo) break;
     const pub = l.filter(x => x.data === k).sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99")), ent = l.filter(x => ENT(x.data) === k && !feito(x) && !fora(x));
     const it = [...ent.map(chipEnt), ...pub.map(chipEv)];
-    cel += '<div class="dia' + (d.getMonth() !== mo ? ' fora' : '') + (k === h ? ' hoje' : '') + '"><button type="button" class="d" data-dia="' + k + '" title="' + (S.pode ? 'Ver o dia ou adicionar conteúdo' : 'Ver o dia') + '">' + d.getDate() + '</button>'
+    cel += '<div class="dia' + (d.getMonth() !== mo ? ' fora' : '') + (k === h ? ' hoje' : '') + '" data-dia="' + k + '"><button type="button" class="d" data-dia="' + k + '" title="' + (S.pode ? 'Ver a pauta do dia ou adicionar conteúdo' : 'Ver a pauta do dia') + '">' + d.getDate() + '</button>'
       + it.slice(0, 4).join("") + (it.length > 4 ? '<button type="button" class="cc-mais" data-dia="' + k + '">+' + (it.length - 4) + ' mais</button>' : '') + '</div>';
   }
   const doMes = l.filter(x => x.data.startsWith(mk)), em7 = somaDias(h, 7);
@@ -381,13 +381,16 @@ function abrirConteudo(id, dia, modelo){
   desenhar();
 }
 
+/* pauta do dia (clique no quadrado do dia, no Mês): tudo que publica/envia e as entregas, com o botão de adicionar */
 function abrirDia(k){
-  const l = filtrados().filter(x => x.data === k || (ENT(x.data) === k && !feito(x))).sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99"));
+  const {pub, ent} = doDia(filtrados(), k), t = doDia(S.itens, k), ocultos = t.pub.length + t.ent.length - pub.length - ent.length;
   const d = pd(k), nome = d.toLocaleDateString("pt-BR", {weekday: "long", day: "2-digit", month: "long"});
-  if(!l.length && S.pode){ abrirConteudo(null, k); return; }
+  const add = S.pode ? '<button type="button" class="btn primary small" data-novo="' + k + '">+ Conteúdo neste dia</button>' : '';
+  const sec = (tit, l, isEnt) => l.length ? '<section class="cc-pauta"><h3>' + tit + ' <small>' + l.length + '</small></h3><div class="cc-dia-g">' + porGrupo(l, isEnt) + '</div></section>' : '';
   abrirDlg('<h2>' + esc(nome[0].toUpperCase() + nome.slice(1)) + '</h2>'
-    + (l.length ? l.map(x => x.data === k ? linha(x) : linha(x).replace('<span class="t"><b>', '<span class="t"><b>⏱ Entrega: ')).join("") : '<p class="vazio">Nada programado neste dia.</p>')
-    + '<div class="cc-rodape"><span class="esq"></span>' + (S.pode ? '<button type="button" class="btn primary small" data-novo="' + k + '">+ Conteúdo neste dia</button>' : '') + '<button type="button" class="btn small" data-fechar>Fechar</button></div>');
+    + (ocultos ? '<p class="hint">' + ocultos + (ocultos > 1 ? ' itens deste dia estão escondidos' : ' item deste dia está escondido') + ' pelos filtros.</p>' : '')
+    + (pub.length + ent.length ? sec("Publica ou envia", pub) + sec("Entregas de material", ent, true) : '<p class="vazio">Nada na pauta deste dia.</p>')
+    + '<div class="cc-rodape"><span class="esq"></span><button type="button" class="btn small" data-fechar>Fechar</button>' + add + '</div>');
 }
 
 /* ---------- eventos ---------- */
@@ -397,7 +400,8 @@ document.addEventListener("click", e => {
   if(ok && (ok.closest("#main") || ok.closest("#dlg"))){ e.stopPropagation(); const id = ok.dataset.ok || ok.dataset.nok, x = S.itens.find(z => z.id === id); if(x) mudarStatus(id, ok.dataset.ok ? "enviado" : "cancelado"); return; }
   const b = e.target.closest("[data-mes],[data-escala],[data-irdia],[data-novo],[data-tipo],[data-limpar],[data-dia],[data-abrir]"); if(!b) return;
   if(!b.closest("#main") && !b.closest("#dlg")) return;
-  const d = b.dataset;
+  const cel = celular() && b.matches(".cal .cc-ev") && b.closest(".dia"); // no celular as faixas são finas: tocar abre o dia
+  const d = (cel || b).dataset;
   if(d.mes !== undefined){ andar(+d.mes); render(); }
   else if(d.escala){ S.escala = d.escala; lsS("escala", d.escala); if(d.escala === "mes"){ const r = pd(S.ref); S.mes = new Date(r.getFullYear(), r.getMonth(), 1); } else if(ymd(S.mes).slice(0, 7) !== S.ref.slice(0, 7)) S.ref = ymd(S.mes).slice(0, 7) === hoje().slice(0, 7) ? hoje() : ymd(S.mes); render(); }
   else if(d.irdia){ S.ref = d.irdia; S.escala = "dia"; lsS("escala", "dia"); render(); }
