@@ -14,7 +14,8 @@ const AND_IR = {moodle: ["#moodle-coortes", "Abrir Moodle › Coortes"], documen
   central: ["../integracoes/#mapeamento", "Abrir o Mapeamento"], venda_central: ["../integracoes/#mapeamento", "Abrir o Mapeamento"],
   mov_cora: ["#mov-pedidos", "Abrir pedidos de movimentação"], mov_tarefa: ["#mov-pedidos", "Abrir pedidos de movimentação"], mov_sophia: ["#mov-pedidos", "Abrir pedidos de movimentação"],
   turma_produto: ["../integracoes/#mapeamento", "Abrir o Mapeamento"], turma_moodle: ["#moodle-coortes", "Abrir Moodle › Coortes"],
-  mov_moodle: ["#moodle-coortes", "Abrir Moodle › Coortes"], bot: ["../integracoes/#mapeamento", "Etiqueta no Mapeamento"],
+  mov_moodle: ["#moodle-coortes", "Abrir Moodle › Coortes"], bot: ["../integracoes/#mapeamento", "Etiqueta no Mapeamento"], mov_bot: ["../integracoes/#mapeamento", "Etiqueta no Mapeamento"],
+  rd: ["../integracoes/#mapeamento", "Tag no Mapeamento"], mov_rd: ["../integracoes/#mapeamento", "Tag no Mapeamento"],
   turma_cronograma: ["#cad-cronogramas", "Abrir Cronogramas"], turma_calendario: ["#cal-importar", "Importar eventos"]};
 const andData = v => { if(!v) return ""; const d = new Date(String(v).length === 10 ? v + "T12:00:00" : v); return isNaN(d) ? "" : d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"}) + (String(v).length > 10 ? " " + d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}) : ""); };
 const andRel = v => { if(!v) return ""; const d = new Date(String(v).length === 10 ? v + "T12:00:00" : v), h = new Date(); const dia = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()); const dias = Math.round((dia(h) - dia(d)) / 864e5); return dias <= 0 ? "hoje" : dias === 1 ? "ontem" : "há " + dias + " dias"; };

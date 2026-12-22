@@ -479,3 +479,12 @@ insert into public.cora_andamento_prazos (etapa, tipo, nome, horas, referencia, 
  ('rd', 'matricula', 'RD Station', 6, 'depois', 8, 'Aluno registrado no RD Station com a tag do curso (cursos levados ao RD)'),
  ('mov_moodle', 'movimentacao', 'Acesso no Moodle retirado', 48, 'depois', 5, 'No cancelamento, o aluno sai do curso no Moodle')
 on conflict (etapa) do nothing;
+
+-- 22/12/2026 09:10 · etapas bot/rd leem a fila cora_canais_sync (fluxo de canais); movimentação ganhou mov_bot e mov_rd.
+-- Aplicado no banco pelas migrações cora_andamento_canais e cora_andamento_canais_prioridade (replace sobre pg_get_functiondef).
+insert into public.cora_andamento_prazos (etapa, tipo, nome, horas, referencia, ordem, explicacao) values
+ ('mov_bot', 'movimentacao', 'Etiqueta no BotConversa', 1, 'depois', 6, 'No cancelamento ou trancamento, a etiqueta de ganho vira perdido (fluxo de canais)'),
+ ('mov_rd', 'movimentacao', 'RD Station', 1, 'depois', 7, 'No cancelamento ou trancamento, o aluno ganha a tag ex_<tag do curso> no RD (fluxo de canais)')
+on conflict (etapa) do nothing;
+update public.cora_andamento_prazos set horas = 1 where etapa in ('bot', 'rd');
+update public.cora_andamento_prazos set ordem = 8 where etapa = 'mov_sophia';
