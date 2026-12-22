@@ -1,0 +1,21 @@
+/* Formulários públicos do Cora Wainer (página formulario/, prévia em Configurações e perguntas extras do cadastro da Clínica) */
+.fw-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fw-c{grid-column:1/-1;border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600;color:var(--texto)}
+.fw-c.meia{grid-column:span 1}
+.fw-c legend{padding:0;margin-bottom:5px;font:inherit;color:inherit;letter-spacing:0;text-transform:none}
+.fw-c small{font-weight:400;font-size:13px;color:var(--texto-suave)}
+.fw-c .fw-opc{font-weight:400;color:var(--texto-suave)}
+.fw-sec{grid-column:1/-1;font-weight:700;font-size:17px;margin:14px 0 0;color:var(--texto)}
+.fw-sec:first-child{margin-top:0}
+.fw-sec small{display:block;font-weight:400;font-size:14px;color:var(--texto-suave);margin-top:2px}
+.fw-c input:not([type=radio]):not([type=checkbox]),.fw-c select,.fw-c textarea{font:inherit;font-size:16px;font-weight:400;color:var(--texto);background:var(--superficie);border:1px solid var(--linha);border-radius:10px;padding:11px 12px;width:100%;min-height:46px;box-sizing:border-box}
+.fw-c textarea{min-height:110px;resize:vertical}
+.fw-c :is(input,select,textarea):focus-visible{outline:2px solid var(--marca);outline-offset:1px}
+.fw-c [aria-invalid=true]{border-color:var(--critico)!important}
+.fw-ops{display:flex;flex-wrap:wrap;gap:8px}
+.fw-ops label{display:flex;flex-direction:row;align-items:center;gap:9px;border:1px solid var(--linha);border-radius:10px;padding:10px 13px;min-height:44px;box-sizing:border-box;font-weight:500;cursor:pointer;color:var(--texto)}
+.fw-ops input{accent-color:var(--marca);width:17px;height:17px;margin:0;flex:none}
+.fw-ops label:has(input:checked){border-color:var(--marca);background:var(--marca-suave)}
+.fw-erro{color:var(--critico-texto);font-size:13px;font-weight:600}
+.fw-c[hidden],.fw-erro[hidden]{display:none!important}
+@media (max-width:560px){.fw-c.meia{grid-column:1/-1}.fw-g{gap:12px}}

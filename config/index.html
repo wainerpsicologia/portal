@@ -157,6 +157,7 @@ label.chk input{width:18px;height:18px;margin:0;flex:none}
 .tree-dica{margin:2px 0 6px;color:var(--muted);font-size:13px;line-height:1.45}
 .tree-h{font-weight:800;font-size:13px;letter-spacing:.02em;color:var(--muted);margin:2px 0 6px}
 </style>
+<link rel="stylesheet" href="../formulario/formulario.css?v=202612212330">
 <link rel="stylesheet" href="../cores.css?v=202612212355">
 <link rel="stylesheet" href="../movel.css?v=202612171130">
 </head>
@@ -173,14 +174,16 @@ label.chk input{width:18px;height:18px;margin:0;flex:none}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
 <script src="../portal.js?v=202612222330"></script>
+<script src="../formulario/campos.js?v=202612212330"></script>
+<script src="formularios.js?v=202612212330"></script>
 <script src="emails.js?v=202612211630"></script>
-<script src="docs.js?v=202612230030"></script>
+<script src="docs.js?v=202612212340"></script>
 <script>
 (function(){
 "use strict";
 const P = window.Portal, sb = P.sb, esc = P.esc;
 const $ = id => document.getElementById(id);
-const st = {aba: location.hash === "#grupos" ? "grupos" : location.hash === "#chats" ? "chats" : location.hash === "#emails" ? "emails" : location.hash === "#silencio" ? "silencio" : location.hash === "#avisos" ? "avisos" : location.hash === "#supervisores" ? "supervisores" : location.hash.startsWith("#docs") ? "docs" : "usuarios", exclusoes: null, docQ: "", q: "", fSetor: "", fStatus: "", fGrupo: "", usuarios: [], grupos: [], logins: {}, eu: null};
+const st = {aba: location.hash === "#grupos" ? "grupos" : location.hash === "#chats" ? "chats" : location.hash === "#emails" ? "emails" : location.hash === "#formularios" ? "formularios" : location.hash === "#silencio" ? "silencio" : location.hash === "#avisos" ? "avisos" : location.hash === "#supervisores" ? "supervisores" : location.hash.startsWith("#docs") ? "docs" : "usuarios", exclusoes: null, docQ: "", q: "", fSetor: "", fStatus: "", fGrupo: "", usuarios: [], grupos: [], logins: {}, eu: null};
 
 function toast(t){ const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => el.hidden = true, 2600); }
 function fmtData(iso){ if(!iso) return "Nunca entrou"; const d = new Date(iso); return d.toLocaleDateString("pt-BR") + " " + d.toLocaleTimeString("pt-BR", {hour:"2-digit", minute:"2-digit"}); }
@@ -257,21 +260,22 @@ const grupoNome = id => (st.grupos.find(g => g.id === id) || {}).nome || "Sem gr
 
 /* ---------- telas ---------- */
 function menu(){
-  const o = {admin: true, sub: [["usuarios","Usuários"],["supervisores","Supervisores"],["grupos","Grupos e permissões"],["avisos","Quem recebe cada aviso"],["emails","E-mails automáticos"],["chats","Conversas excluídas"],["silencio","Silêncio e plantão"],["docs","Documentação técnica"]].map(([k, n]) => ({nome: n, href: "#" + k, atual: st.aba === k}))};
+  const o = {admin: true, sub: [["usuarios","Usuários"],["supervisores","Supervisores"],["grupos","Grupos e permissões"],["avisos","Quem recebe cada aviso"],["emails","E-mails automáticos"],["formularios","Formulários"],["chats","Conversas excluídas"],["silencio","Silêncio e plantão"],["docs","Documentação técnica"]].map(([k, n]) => ({nome: n, href: "#" + k, atual: st.aba === k}))};
   if(!document.body.classList.contains("com-shell")) P.shell(Object.assign({base: "../", eu: st.eu}, o)); else P.shellAtualizar(o);
 }
-window.addEventListener("hashchange", () => { const h = location.hash; const a = h === "#grupos" ? "grupos" : h === "#avisos" ? "avisos" : h === "#chats" ? "chats" : h === "#emails" ? "emails" : h === "#silencio" ? "silencio" : h === "#supervisores" ? "supervisores" : h.startsWith("#docs") ? "docs" : h === "#usuarios" || h === "" || h === "#" ? "usuarios" : st.aba; if(a !== st.aba){ st.aba = a; render(); } });
+window.addEventListener("hashchange", () => { const h = location.hash; const a = h === "#grupos" ? "grupos" : h === "#avisos" ? "avisos" : h === "#chats" ? "chats" : h === "#emails" ? "emails" : h === "#formularios" ? "formularios" : h === "#silencio" ? "silencio" : h === "#supervisores" ? "supervisores" : h.startsWith("#docs") ? "docs" : h === "#usuarios" || h === "" || h === "#" ? "usuarios" : st.aba; if(a !== st.aba){ if(st.aba === "formularios" && window.Formularios){ if(!Formularios.podeSair()){ history.replaceState(null, "", "#formularios"); return; } Formularios.limpar(); } st.aba = a; render(); } });
 function render(){
   menu();
   const m = $("main");
   let h = '<nav class="crumbs"><a href="../">Início</a><span>›</span><span>Configurações gerais</span></nav>'
-    + ({usuarios: '<h1>Usuários</h1><p>Quem entra no CORA Wainer, de que setor é e o que pode ver.</p>', supervisores: '<h1>Supervisores</h1><p>O responsável de cada setor. É ele quem registra e vê os feedbacks das pessoas do setor na Minha área.</p>', grupos: '<h1>Grupos e permissões</h1><p>Cada grupo define o que as pessoas dele veem. Toque num grupo para editar.</p>', avisos: '<h1>Quem recebe cada aviso</h1><p>Avisos automáticos do sistema que vão para pessoas específicas. Marque os grupos (quem entrar no grupo depois passa a receber) e as pessoas.</p>', emails: '<h1>E-mails automáticos</h1><p>E-mails que o CORA Wainer manda sozinho para o time: escolha o que dispara cada um, quem recebe e o texto.</p>', chats: '<h1>Conversas excluídas</h1><p>Registro das conversas apagadas do chat.</p>', silencio: '<h1>Silêncio e plantão</h1><p>Fora do expediente o CORA Wainer guarda as notificações e os e-mails automáticos da equipe e entrega tudo de uma vez quando o expediente começa.</p>', docs: '<h1>Documentação técnica</h1><p>Como o CORA Wainer funciona, para quem for mexer no código.</p>'})[st.aba]
+    + ({usuarios: '<h1>Usuários</h1><p>Quem entra no CORA Wainer, de que setor é e o que pode ver.</p>', supervisores: '<h1>Supervisores</h1><p>O responsável de cada setor. É ele quem registra e vê os feedbacks das pessoas do setor na Minha área.</p>', grupos: '<h1>Grupos e permissões</h1><p>Cada grupo define o que as pessoas dele veem. Toque num grupo para editar.</p>', avisos: '<h1>Quem recebe cada aviso</h1><p>Avisos automáticos do sistema que vão para pessoas específicas. Marque os grupos (quem entrar no grupo depois passa a receber) e as pessoas.</p>', emails: '<h1>E-mails automáticos</h1><p>E-mails que o CORA Wainer manda sozinho para o time: escolha o que dispara cada um, quem recebe e o texto.</p>', formularios: '<h1>Formulários</h1><p>Crie formulários para enviar aos clientes e ligue cada campo ao cadastro que ele atualiza.</p>', chats: '<h1>Conversas excluídas</h1><p>Registro das conversas apagadas do chat.</p>', silencio: '<h1>Silêncio e plantão</h1><p>Fora do expediente o CORA Wainer guarda as notificações e os e-mails automáticos da equipe e entrega tudo de uma vez quando o expediente começa.</p>', docs: '<h1>Documentação técnica</h1><p>Como o CORA Wainer funciona, para quem for mexer no código.</p>'})[st.aba]
     + '<div class="bar"><div class="seg" role="group" aria-label="Seção">'
     + '<button type="button" data-aba="usuarios" aria-pressed="'+(st.aba==="usuarios")+'">Usuários ('+st.usuarios.length+')</button>'
     + '<button type="button" data-aba="supervisores" aria-pressed="'+(st.aba==="supervisores")+'">Supervisores</button>'
     + '<button type="button" data-aba="grupos" aria-pressed="'+(st.aba==="grupos")+'">Grupos ('+st.grupos.length+')</button>'
     + '<button type="button" data-aba="avisos" aria-pressed="'+(st.aba==="avisos")+'">Avisos</button>'
     + '<button type="button" data-aba="emails" aria-pressed="'+(st.aba==="emails")+'">E-mails automáticos</button>'
+    + '<button type="button" data-aba="formularios" aria-pressed="'+(st.aba==="formularios")+'">Formulários</button>'
     + '<button type="button" data-aba="chats" aria-pressed="'+(st.aba==="chats")+'">Conversas excluídas</button>'
     + '<button type="button" data-aba="silencio" aria-pressed="'+(st.aba==="silencio")+'">Silêncio e plantão</button>'
     + '<button type="button" data-aba="docs" aria-pressed="'+(st.aba==="docs")+'">Documentação técnica</button></div><span class="sp"></span>';
@@ -312,6 +316,8 @@ function render(){
     if(st.logins == null) h += '<p class="hint" style="margin-top:10px">Não consegui consultar os logins agora; criar usuário e trocar senha podem falhar. Recarregue a página.</p>';
   } else if(st.aba === "emails"){
     h += '</div><div id="em-box"></div>';
+  } else if(st.aba === "formularios"){
+    h += '</div><div id="fo-box"></div>';
   } else if(st.aba === "chats"){
     h += '</div><p class="hint">Quando alguém exclui uma conversa do chat, as mensagens e os arquivos saem do banco. Fica só este registro: o que era, quem participava, quem excluiu e quando.</p>';
     if(st.exclusoes === null){ h += '<p class="em">Carregando…</p>'; P.sb.from("chat_exclusoes").select("*").order("excluida_em", {ascending: false}).limit(500).then(r => { st.exclusoes = r.data || []; if(st.aba === "chats") render(); }); }
@@ -396,6 +402,7 @@ function render(){
   }
   m.innerHTML = h;
   if(st.aba === "emails" && window.EmailsAuto) EmailsAuto.montar($("em-box"));
+  if(st.aba === "formularios" && window.Formularios) Formularios.montar($("fo-box"));
   m.querySelectorAll("[data-sup-sel]").forEach(sel => sel.onchange = async () => {
     const em = sel.value; if(!em) return; sel.disabled = true;
     const {error} = await sb.from("portal_supervisores").insert({setor: sel.dataset.supSel, email: em});
@@ -690,7 +697,7 @@ document.addEventListener("click", async e => {
   const fs = e.target.closest("[data-fstatus]"); if(fs){ st.fStatus = st.fStatus === fs.dataset.fstatus ? "" : fs.dataset.fstatus; render(); return; }
   if(!e.target.closest(".umais")) document.querySelectorAll(".umais[open]").forEach(d => d.removeAttribute("open"));
   const b = e.target.closest("[data-aba],[data-a]"); if(!b || b.closest("dialog")) return;
-  if(b.dataset.aba){ st.aba = b.dataset.aba; history.replaceState(null, "", st.aba === "grupos" ? "#grupos" : st.aba === "docs" ? "#docs" : st.aba === "chats" ? "#chats" : st.aba === "emails" ? "#emails" : st.aba === "silencio" ? "#silencio" : st.aba === "avisos" ? "#avisos" : st.aba === "supervisores" ? "#supervisores" : "#"); render(); return; }
+  if(b.dataset.aba){ st.aba = b.dataset.aba; history.replaceState(null, "", st.aba === "grupos" ? "#grupos" : st.aba === "docs" ? "#docs" : st.aba === "chats" ? "#chats" : st.aba === "emails" ? "#emails" : st.aba === "formularios" ? "#formularios" : st.aba === "silencio" ? "#silencio" : st.aba === "avisos" ? "#avisos" : st.aba === "supervisores" ? "#supervisores" : "#"); render(); return; }
   const a = b.dataset.a, em = b.dataset.e, gid = b.dataset.g;
   if(a === "exportar-doc"){ dlgExportar(); return; }
   if(a === "limpar-filtros"){ st.q = ""; st.fSetor = ""; st.fGrupo = ""; st.fStatus = ""; render(); return; }

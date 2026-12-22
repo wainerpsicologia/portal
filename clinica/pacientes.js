@@ -61,13 +61,15 @@ const doEnvio = d => ({nome: d.nome, cpf: d.cpf, nascimento: d.nascimento, whats
 const igual = (a, b) => { const da = String(a == null ? "" : a).replace(/\D/g, ""), db = String(b == null ? "" : b).replace(/\D/g, "");
   if(da.length >= 8 && da.length === String(a).replace(/[\s.()\/-]/g, "").length) return da.replace(/^0+/, "") === db.replace(/^0+/, ""); // CPF, telefone, CEP: só os números
   return CL.norm(a).trim() === CL.norm(b).trim(); };
+// perguntas extras criadas em Configurações › Formulários
+const extrasEnvio = d => { const x = Object.entries((d || {}).extras || {}); return x.length ? '<ul class="pac-dif">' + x.map(([k, v]) => '<li><small>' + esc(k) + '</small><b>' + esc(v) + '</b></li>').join("") + '</ul>' : ''; };
 function avisoEnvio(x, p){
   const e = doEnvio(x.dados || {}), quando = CL.fd(x.recebido_em) + " às " + String(x.recebido_em).slice(11, 16);
-  if(x.situacao === "cadastrado") return '<div class="pac-envio">' + CL.ic("enviado") + '<div><b>Cadastrado pelo formulário em ' + esc(quando) + '.</b><span>Confira os dados abaixo e salve: o envio sai da lista de conferência.</span></div>'
+  if(x.situacao === "cadastrado") return '<div class="pac-envio">' + CL.ic("enviado") + '<div><b>Cadastrado pelo formulário em ' + esc(quando) + '.</b><span>Confira os dados abaixo e salve: o envio sai da lista de conferência.</span>' + extrasEnvio(x.dados) + '</div>'
     + (CL.pode.editarPaciente ? '<button type="button" class="btn small" data-form-ok="' + x.id + '">Conferido</button>' : '') + '</div>';
   const dif = CAMPOS_ENVIO.filter(([k]) => e[k] && !igual(e[k], p[k]));
   return '<div class="pac-envio">' + CL.ic("enviado") + '<div><b>Esta pessoa mandou dados pelo formulário em ' + esc(quando) + '.</b><span>' + (dif.length ? 'Nada foi trocado no cadastro. ' + dif.length + ' campo(s) vieram diferentes:' : 'Os dados enviados são iguais aos do cadastro.') + '</span>'
-    + (dif.length ? '<ul class="pac-dif">' + dif.map(([k, n]) => '<li><small>' + esc(n) + '</small><s>' + esc(p[k] || "vazio") + '</s> → <b>' + esc(e[k]) + '</b></li>').join("") + '</ul>' : '') + '</div>'
+    + (dif.length ? '<ul class="pac-dif">' + dif.map(([k, n]) => '<li><small>' + esc(n) + '</small><s>' + esc(p[k] || "vazio") + '</s> → <b>' + esc(e[k]) + '</b></li>').join("") + '</ul>' : '') + extrasEnvio(x.dados) + '</div>'
     + '<div class="acoes-l">' + (dif.length && CL.pode.editarPaciente ? '<button type="button" class="btn small primary" data-envio-usar>Usar os dados enviados</button>' : '') + (CL.pode.editarPaciente ? '<button type="button" class="btn small" data-form-ok="' + x.id + '">Conferido</button>' : '') + '</div></div>';
 }
 function verForm(id){

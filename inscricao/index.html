@@ -17,6 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../cores.css?v=202612212355">
+<link rel="stylesheet" href="../formulario/formulario.css?v=202612212330">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 "Mona Sans","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -71,8 +72,8 @@
 <body>
 <header class="topo"><div class="in">
   <div class="marca"><img src="../favicon.svg" alt="">Wainer Psicologia</div>
-  <h1>Ficha de inscrição</h1>
-  <p>Queremos que você saiba como tratamos seus dados pessoais na Wainer: coletamos os dados abaixo para manter o registro histórico de atendimentos pelo prazo previsto na legislação vigente, de 5 anos.</p>
+  <h1 id="tit">Ficha de inscrição</h1>
+  <p id="intro">Queremos que você saiba como tratamos seus dados pessoais na Wainer: coletamos os dados abaixo para manter o registro histórico de atendimentos pelo prazo previsto na legislação vigente, de 5 anos.</p>
 </div></header>
 
 <main>
@@ -145,6 +146,8 @@
     </div>
   </fieldset>
 
+  <div id="extras" style="margin-bottom:26px" hidden></div>
+
   <fieldset>
     <legend>Autorizações</legend>
     <label class="aceite"><input type="checkbox" name="aceite_dados" required><span><b>Termo de aceite do tratamento de dados.</b> Estou ciente da Política de Privacidade e autorizo o uso dos meus dados pessoais para fins de cadastro, contratação de serviços e comunicações institucionais da Wainer Psicologia, conforme a <a href="https://www.wainerpsicologia.com.br/poltica-de-privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
@@ -160,13 +163,14 @@
 <div class="feito" id="feito" hidden>
   <div class="ic">✓</div>
   <h2>Ficha recebida</h2>
-  <p>Obrigado! A equipe da Wainer já tem os seus dados e segue com a sua inscrição.</p>
+  <p id="final">Obrigado! A equipe da Wainer já tem os seus dados e segue com a sua inscrição.</p>
 </div>
 <p class="rod">Wainer Psicologia</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="ficha.js?v=202612212230"></script>
+<script src="../formulario/campos.js?v=202612212330"></script>
+<script src="ficha.js?v=202612212330"></script>
 </body>
 </html>

@@ -94,6 +94,15 @@ f.cep.addEventListener("input", async () => {
   }catch(e){} // Correios fora do ar: a pessoa preenche à mão e a ficha chega com aviso para conferir
 });
 
+/* ---------- textos, pausa e perguntas extras (Configurações gerais › Formulários) ---------- */
+let extras = null;
+(async () => { try{
+  const {data: F} = await cliente().rpc("form_publico", {p_slug: "ficha-de-inscricao"}); if(!F) return;
+  if(F.estado !== "ok"){ f.hidden = true; $("feito").innerHTML = "<h2>Ficha em pausa</h2><p>Esta ficha não está recebendo inscrições agora. Fale com a nossa equipe.</p>"; $("feito").hidden = false; return; }
+  [["tit", F.titulo], ["intro", F.intro], ["final", F.mensagem_final]].forEach(([i, t]) => { if(t) $(i).textContent = t; });
+  if((F.campos || []).length){ $("extras").hidden = false; extras = FormCampos.montar($("extras"), F.campos, "ex"); }
+}catch(e){} })(); // sem resposta do banco, a ficha segue com os textos da página
+
 /* ---------- conferência ---------- */
 function limpar(){ f.querySelectorAll("[aria-invalid]").forEach(i => i.removeAttribute("aria-invalid")); erro.hidden = true; }
 function falha(campo, msg){ erro.textContent = msg; erro.hidden = false;
@@ -135,6 +144,7 @@ function conferir2(){
   if(!fora() && !v("bairro")) return falha(f.bairro, "Informe o bairro.");
   if(!v("cidade")) return falha(f.cidade, "Informe a cidade.");
   if(!fora() && !/^[A-Za-z]{2}$/.test(v("uf"))) return falha(f.uf, "Informe a UF (ex.: RS).");
+  if(extras && !extras.conferir()) return falha(null, "Confira os campos marcados.");
   if(!f.aceite_dados.checked) return falha(f.aceite_dados, "Marque o termo de aceite do tratamento de dados para enviar.");
   return true;
 }
@@ -156,6 +166,7 @@ f.addEventListener("submit", async ev => {
     especifique: t === "outros" ? v("especifique") : "", estado_conselho: pedeUf() ? v("estado_conselho") : "",
     fora_brasil: fora(), cep_conferido: !fora() && cepLido === so(v("cep")),
     aceite_dados: f.aceite_dados.checked, aceite_email: f.aceite_email.checked, aceite_whatsapp: f.aceite_whatsapp.checked});
+  if(extras) d.extras = extras.lerRotulos();
   btn.disabled = true; btn.textContent = "Enviando…";
   let error; try{ ({error} = await cliente().rpc("inscricao_enviar", {d})); }catch(e){ error = e; }
   btn.disabled = false; btn.textContent = "Enviar inscrição";

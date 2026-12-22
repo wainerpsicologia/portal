@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../cores.css?v=202612212355">
+<link rel="stylesheet" href="../../formulario/formulario.css?v=202612212330">
 <style>
   *{box-sizing:border-box}
   body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 "Mona Sans","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -61,8 +62,8 @@
 <body>
 <header class="topo"><div class="in">
   <div class="marca"><img src="../../favicon.svg" alt="">Clínica Wainer</div>
-  <h1>Cadastro de paciente</h1>
-  <p>Preencha seus dados para a gente organizar seu atendimento e emitir sua nota fiscal. Leva uns 3 minutos.</p>
+  <h1 id="tit">Cadastro de paciente</h1>
+  <p id="intro">Preencha seus dados para a gente organizar seu atendimento e emitir sua nota fiscal. Leva uns 3 minutos.</p>
 </div></header>
 
 <main>
@@ -115,6 +116,8 @@
     </div>
   </fieldset>
 
+  <div id="extras" style="margin-bottom:26px" hidden></div>
+
   <div class="hp" aria-hidden="true"><label>Site<input name="site" tabindex="-1" autocomplete="off"></label></div>
 
   <label class="aceite"><input type="checkbox" name="aceite" required>
@@ -127,13 +130,14 @@
 <div class="feito" id="feito" hidden>
   <div class="ic">✓</div>
   <h2>Cadastro recebido</h2>
-  <p>Obrigado! A recepção da Clínica Wainer já tem os seus dados.</p>
+  <p id="final">Obrigado! A recepção da Clínica Wainer já tem os seus dados.</p>
 </div>
 <p class="rod">Clínica Wainer · Porto Alegre</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../../config.js?v=202612171130"></script>
+<script src="../../formulario/campos.js?v=202612212330"></script>
 <script>
 (function(){
 "use strict";
@@ -181,6 +185,16 @@ f.cep.addEventListener("input", async () => {
   }catch(e){}
 });
 
+// Configurações › Formulários: textos, pausa e perguntas extras deste cadastro
+let extras = null;
+(async () => { try{
+  const {data: F} = await cliente().rpc("form_publico", {p_slug: "clinica-cadastro"}); if(!F) return;
+  const t = (id, v) => { if(v) document.getElementById(id).textContent = v; };
+  if(F.estado !== "ok"){ f.hidden = true; const x = document.getElementById("feito"); x.innerHTML = "<h2>Cadastro em pausa</h2><p>Este formulário não está recebendo cadastros agora. Fale com a recepção da Clínica Wainer.</p>"; x.hidden = false; return; }
+  t("tit", F.titulo); t("intro", F.intro); t("final", F.mensagem_final);
+  if((F.campos || []).length){ const x = document.getElementById("extras"); x.hidden = false; extras = FormCampos.montar(x, F.campos, "ex"); }
+}catch(e){} })();
+
 function falha(campo, msg){ erro.textContent = msg; erro.hidden = false; if(campo){ campo.setAttribute("aria-invalid", "true"); campo.focus(); } return false; }
 function conferir(){
   f.querySelectorAll("[aria-invalid]").forEach(i => i.removeAttribute("aria-invalid")); erro.hidden = true;
@@ -197,6 +211,7 @@ function conferir(){
   if(!/^[A-Za-z]{2}$/.test(f.uf.value.trim())) return falha(f.uf, "Informe a UF (ex.: RS).");
   if(outra && f.nf_nome.value.trim().split(/\s+/).length < 2) return falha(f.nf_nome, "Informe o nome completo de quem recebe a nota.");
   if(outra && !cpfOk(f.nf_cpf.value)) return falha(f.nf_cpf, "Confira o CPF de quem recebe a nota.");
+  if(extras && !extras.conferir()) return falha(null, "Confira os campos marcados.");
   if(!f.aceite.checked) return falha(f.aceite, "Marque a autorização de uso dos dados para enviar.");
   return true;
 }
@@ -210,6 +225,7 @@ f.addEventListener("submit", async ev => {
     cep: so(v("cep")), rua: v("rua"), numero: v("numero"), complemento: v("complemento"), bairro: v("bairro"), cidade: v("cidade"), uf: v("uf").toUpperCase(),
     nf_outra: outra, nf_nome: outra ? v("nf_nome") : "", nf_cpf: outra ? so(v("nf_cpf")) : "", nf_email: outra ? v("nf_email") : "",
     aceite: f.aceite.checked, site: v("site")};
+  if(extras) d.extras = extras.lerRotulos();
   btn.disabled = true; btn.textContent = "Enviando…";
   let error; try{ ({error} = await cliente().rpc("clin_formulario_cadastro", {d})); }catch(e){ error = e; }
   btn.disabled = false; btn.textContent = "Enviar cadastro";
