@@ -288,7 +288,7 @@ TELAS["bot-painel"] = async m => {
   const k = st.botPer || "30", [ini, fim] = botPeriodo(k);
   const {data: r, error} = await sb.rpc("atd_painel", {p_setor: BOT_SETOR, p_ini: ini, p_fim: fim});
   if(error) throw error;
-  const dias = r.por_dia || [], media = dias.length ? r.total / dias.length : 0, pico = dias.reduce((a, d) => d.n > a.n ? d : a, {n: 0});
+  const dias = (r.por_dia || []).map(d => ({dia: String(d.dia).slice(0, 10), n: d.n})), media = dias.length ? r.total / dias.length : 0, pico = dias.reduce((a, d) => d.n > a.n ? d : a, {n: 0});
   const DS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
   m.innerHTML += '<div class="bar">' + BOT_PER.map(([v, n]) => '<button type="button" class="chip" data-bot-per="' + v + '" aria-pressed="' + (k === v) + '">' + n + '</button>').join("") + '<span class="hint">' + esc(botDia(ini)) + ' a ' + esc(botDia(fim)) + '</span></div>'
     + kpis([{n: "Atendimentos abertos no bot", v: r.total, d: botDelta(r.total, r.anterior).replace(/^ /, '') + ' contra o período anterior (' + num(r.anterior) + ')'},
