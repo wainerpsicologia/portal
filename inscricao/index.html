@@ -91,7 +91,7 @@
       <label class="c3"><b>Data de nascimento</b><input name="nascimento" inputmode="numeric" autocomplete="bday" placeholder="DD/MM/AAAA" data-mask="data" required></label>
       <label class="c3" id="l-cpf"><b>CPF</b><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" data-mask="cpf"></label>
       <label class="marca-op"><input type="checkbox" name="sem_cpf"><span>Sou estrangeiro(a) e não tenho CPF</span></label>
-      <label class="c3"><b id="rg-t">RG</b><input name="rg" autocomplete="off" maxlength="14" data-mask="rg" required></label>
+      <label class="c3" id="l-rg" hidden><b>Passaporte, RNE ou outro documento</b><input name="rg" autocomplete="off" maxlength="20" data-mask="rg"></label>
       <label class="c3"><b>Gênero</b><select name="genero" required><option value="">Selecione</option><option>Feminino</option><option>Masculino</option><option>Não-Binário</option><option>Outros</option></select></label>
       <span class="grupo" id="ec-t">Estado civil</span>
       <div class="op min" id="op-ec" role="radiogroup" aria-labelledby="ec-t">
@@ -109,7 +109,6 @@
     <div class="g">
       <label><b>E-mail</b><input name="email" type="email" autocomplete="email" maxlength="120" placeholder="nome@gmail.com" required><small>Dê preferência a uma conta Gmail. Estamos com instabilidade com contas Hotmail, Outlook e Live.</small></label>
       <label class="c3"><b>Telefone celular</b><input name="celular" type="tel" inputmode="tel" autocomplete="tel" value="+55 " data-mask="cel" required><small id="cel-dica">Com DDI e DDD. Número de outro país: troque o +55 pelo código dele.</small></label>
-      <label class="c3"><b>Telefone fixo (opcional)</b><input name="telefone_fixo" type="tel" inputmode="tel" autocomplete="off" placeholder="(51) 3333-3333" data-mask="fixo"></label>
       <label><b>Vamos interagir virtualmente? :) Qual o seu @Instagram? (opcional)</b><input name="instagram" autocomplete="off" maxlength="60" placeholder="@seuperfil" data-mask="insta"></label>
     </div>
   </fieldset>
@@ -172,6 +171,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
 <script src="../formulario/campos.js?v=202612212330"></script>
-<script src="ficha.js?v=202612212350"></script>
+<script src="ficha.js?v=202612220930"></script>
 </body>
 </html>

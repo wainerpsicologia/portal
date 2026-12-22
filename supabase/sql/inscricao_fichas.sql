@@ -70,7 +70,7 @@ begin
   if v_cpf is not null and not cpf_valido(v_cpf) then raise exception 'CPF inválido. Confira os números.'; end if;
   if j->>'estado_civil' not in ('Solteiro(a)','Casado(a)','Divorciado(a)','União estável','Viúvo(a)') then raise exception 'Escolha o estado civil.'; end if;
   if j->>'genero' not in ('Feminino','Masculino','Não-Binário','Outros') then raise exception 'Escolha o gênero.'; end if;
-  if j->>'rg' = '' then raise exception 'Informe o documento de identidade.'; end if;
+  if not v_sem_cpf then j := j || '{"rg":""}'; elsif j->>'rg' = '' then raise exception 'Informe o passaporte, RNE ou outro documento.'; end if; -- documento só para estrangeiro sem CPF
   if j->>'email' !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Confira o e-mail.'; end if;
   if v_cel like '55%' then
     if length(v_cel) not in (12,13) then raise exception 'Confira o celular com DDD.'; end if;

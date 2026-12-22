@@ -20,8 +20,7 @@ const MASK = {
   cpf: v => so(v).slice(0, 11).replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2"),
   cep: v => so(v).slice(0, 8).replace(/(\d{5})(\d)/, "$1-$2"),
   crp: v => so(v).slice(0, 8).replace(/(\d{2})(\d)/, "$1/$2"),
-  rg: v => v.toUpperCase().replace(/[^0-9A-Z.\-\/ ]/g, "").slice(0, 14),
-  fixo: v => tel(so(v)),
+  rg: v => v.toUpperCase().replace(/[^0-9A-Z.\-\/ ]/g, "").slice(0, 20),
   cel: v => { let d = so(v); if(!d) return v.trim() ? "+" : "";
     if(!v.trim().startsWith("+") && !d.startsWith("55")) d = "55" + d;           // digitou só o DDD
     else if(!v.trim().startsWith("+") && (d.length === 10 || d.length === 11)) d = "55" + d; // DDD 55
@@ -65,7 +64,7 @@ f.formacao.addEventListener("change", formacao); f.sem_crp.addEventListener("cha
 /* ---------- estrangeiro sem CPF: some o CPF; o endereço continua no Brasil (faturamento) ---------- */
 f.sem_cpf.addEventListener("change", () => {
   const x = f.sem_cpf.checked; $("l-cpf").hidden = x; if(x) f.cpf.value = "";
-  $("rg-t").textContent = x ? "Passaporte, RNE ou outro documento" : "RG"; limpar();
+  $("l-rg").hidden = !x; if(!x) f.rg.value = ""; limpar();
 });
 f.celular.addEventListener("input", () => { const c = so(f.celular.value);
   $("cel-dica").textContent = c.length > 7 && !c.startsWith("55") ? "Número de outro país. Se for do Brasil, comece com +55 e o DDD." : "Com DDI e DDD. Número de outro país: troque o +55 pelo código dele."; });
@@ -111,13 +110,12 @@ function conferir1(){
   const n = dataIso(v("nascimento")); if(!n || n < "1900") return falha(f.nascimento, "Confira a data de nascimento.");
   if(idade(n) < 18) return falha(f.nascimento, "A inscrição é para maiores de 18 anos. Confira a data de nascimento.");
   if(!f.sem_cpf.checked && !cpfOk(v("cpf"))) return falha(f.cpf, "Confira o CPF.");
-  if(!v("rg")) return falha(f.rg, "Informe o documento de identidade.");
+  if(f.sem_cpf.checked && !v("rg")) return falha(f.rg, "Informe o passaporte, RNE ou outro documento.");
   if(!v("genero")) return falha(f.genero, "Escolha o gênero.");
   if(!v("estado_civil")) return falha($("op-ec"), "Escolha o estado civil.");
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("email"))) return falha(f.email, "Confira o e-mail.");
   const c = so(v("celular"));
   if(c.startsWith("55") ? c.length < 12 : c.length < 8) return falha(f.celular, "Confira o celular, com DDI e DDD.");
-  if(so(v("telefone_fixo")) && so(v("telefone_fixo")).length < 10) return falha(f.telefone_fixo, "Confira o telefone fixo, com DDD.");
   if(!v("escolaridade")) return falha(f.escolaridade, "Escolha o nível de escolaridade.");
   if(!v("formacao")) return falha(f.formacao, "Escolha a formação.");
   const t = tipo();
@@ -153,7 +151,7 @@ f.addEventListener("submit", async ev => {
   const d = {};
   for(const n of ["primeiro_nome","sobrenome","nome_social","rg","genero","estado_civil","email","instagram","escolaridade","formacao","rua","numero","complemento","bairro","cidade","uf","cep","atendimento_especial","site"]) d[n] = v(n);
   const t = tipo();
-  Object.assign(d, {nascimento: dataIso(v("nascimento")), cpf: so(v("cpf")), sem_cpf: f.sem_cpf.checked, celular: so(v("celular")), telefone_fixo: so(v("telefone_fixo")),
+  Object.assign(d, {nascimento: dataIso(v("nascimento")), cpf: so(v("cpf")), sem_cpf: f.sem_cpf.checked, celular: so(v("celular")),
     crp: t === "crp" && !f.sem_crp.checked ? v("crp") : "", sem_crp: t === "crp" && f.sem_crp.checked, crm: t === "crm" ? v("crm") : "",
     instituicao: t === "estudante" ? v("instituicao") : "", previsao_graduacao: t === "estudante" ? v("previsao_graduacao") : "",
     especifique: t === "outros" ? v("especifique") : "", estado_conselho: pedeUf() ? v("estado_conselho") : "",
