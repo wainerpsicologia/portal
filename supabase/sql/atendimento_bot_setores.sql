@@ -115,3 +115,19 @@ do $$ declare d text; begin
   d := replace(d, 'public.portal_tem(''educacional.bot'')', 'public.atd_pode(p_setor)');
   execute d;
 end $$;
+
+-- 22/12 18:00 — mensagem de atendimento fechado (padrão do setor + própria do período)
+alter table public.atd_setores add column if not exists msg_fechado text;
+alter table public.atd_fechamentos add column if not exists mensagem text;
+create or replace function public.atd_msg_fechado(p_setor text, p_em timestamptz default now()) returns text
+language sql stable set search_path to 'public' as $$
+  with t as (select (p_em at time zone 'America/Sao_Paulo') l)
+  select coalesce(
+    (select nullif(trim(f.mensagem),'') from public.atd_fechamentos f, t where f.setor = p_setor
+       and t.l >= f.data + coalesce(f.hora_inicio, '00:00')
+       and t.l < case when f.hora_fim is null then f.data_fim + 1 else f.data_fim + f.hora_fim end
+       and nullif(trim(f.mensagem),'') is not null
+     order by f.data desc limit 1),
+    (select nullif(trim(s.msg_fechado),'') from public.atd_setores s where s.setor = p_setor), '')
+$$;
+-- atd_escolher: acao 'horario' e 'plantao' devolvem também 'mensagem' = atd_msg_fechado(setor)

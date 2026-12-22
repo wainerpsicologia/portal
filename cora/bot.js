@@ -34,9 +34,10 @@ async function botDados(forcar){
     q("atd_escalas", x => x.eq("setor", BOT_SETOR).gte("data_fim", iso(new Date(Date.now() - 30 * 864e5))).order("data_inicio")),
     q("atd_horarios", x => x.eq("setor", BOT_SETOR).order("dia_semana")),
     q("atd_fechamentos", x => x.eq("setor", BOT_SETOR).gte("data_fim", iso(new Date(Date.now() - 60 * 864e5))).order("data")),
+    q("atd_setores", x => x.eq("setor", BOT_SETOR)),
     BOT_EDU ? sb.rpc("atd_plantonista", {p_setor: BOT_SETOR}) : Promise.resolve({data: []})]);
-  r.slice(0, 6).forEach(x => { if(x.error) throw x.error; });
-  D.bot = {at: r[0].data || [], mo: r[1].data || [], au: r[2].data || [], es: r[3].data || [], ho: r[4].data || [], fe: r[5].data || [], pl: (r[6].data || [])[0] || null};
+  r.slice(0, 7).forEach(x => { if(x.error) throw x.error; });
+  D.bot = {at: r[0].data || [], mo: r[1].data || [], au: r[2].data || [], es: r[3].data || [], ho: r[4].data || [], fe: r[5].data || [], se: (r[6].data || [])[0] || {}, pl: (r[7].data || [])[0] || null};
   return D.bot;
 }
 const botPes = (b, id) => b.at.find(a => a.id === id);
@@ -163,6 +164,9 @@ TELAS["bot-horario"] = async m => {
       return '<b>' + BOT_DSEM[d] + '</b><label class="chk"><input type="checkbox" data-bh-dia="' + d + '"' + (h ? " checked" : "") + botDis() + '> aberto</label>'
         + '<input type="time" data-bh-ini="' + d + '" value="' + esc(h ? botH(h.inicio) : "08:00") + '"' + botDis() + '><input type="time" data-bh-fim="' + d + '" value="' + esc(h ? botH(h.fim) : "17:00") + '"' + botDis() + '>'; }).join("")
     + '</div>' + (botPode() ? '<div class="bar" style="margin-top:12px"><button class="btn primary" type="button" data-bh-salvar="1">Salvar horário</button></div>' : '') + '</div>';
+  m.innerHTML += '<div class="bt-sec"><div><h2>Mensagem de atendimento fechado</h2><p>O bot manda esta mensagem quando o atendimento está fechado. Num período sem atendimento que tenha mensagem própria (ex.: recesso), vale a mensagem do período.</p></div></div>'
+    + '<div class="bt-painel"><textarea id="bhMsg" rows="8" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink)"' + botDis() + '>' + esc(b.se.msg_fechado || "") + '</textarea>'
+    + (botPode() ? '<div class="bar" style="margin-top:10px"><button class="btn primary" type="button" data-bh-msg="1">Salvar mensagem</button></div>' : '') + '</div>';
   /* calendário de fechamentos */
   const base = st.botMes ? new Date(st.botMes + "-01T12:00") : new Date(); base.setDate(1);
   const ano = base.getFullYear(), mes = base.getMonth(), ult = new Date(ano, mes + 1, 0).getDate();
@@ -184,10 +188,11 @@ TELAS["bot-horario"] = async m => {
     + (botPode() ? '<h3 style="margin:18px 0 4px;font-size:15px">Fechar o atendimento por um período</h3><p class="hint" style="margin:0 0 8px">Ex.: fecha dia 23/12 às 15h e reabre dia 26/12 às 9h. Nesse período o bot avisa que o atendimento está fechado.</p>'
       + '<div class="bt-form"><label>Fecha no dia<input type="date" id="bfDia" value="' + hj + '"></label><label>às<input type="time" id="bfHi" value="12:00"></label>'
       + '<label>Reabre no dia<input type="date" id="bfDiaF" value="' + hj + '"></label><label>às<input type="time" id="bfHf" value="17:00"></label>'
-      + '<label>Motivo<input id="bfMot" placeholder="ex.: confraternização"></label><button class="btn primary" type="button" data-bh-fechar="1">Fechar o atendimento</button></div>' : '')
+      + '<label>Motivo<input id="bfMot" placeholder="ex.: confraternização"></label><button class="btn primary" type="button" data-bh-fechar="1">Fechar o atendimento</button></div>'
+      + '<label style="display:block;margin-top:10px;font-weight:700;font-size:13px">Mensagem do bot neste período (opcional; vazio = mensagem de atendimento fechado)<textarea id="bfMsg" rows="5" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;margin-top:4px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink)" placeholder="ex.: Estamos em recesso. Atendemos dias 28 e 29/12, das 9h às 15h."></textarea></label>' : '')
     + '</div>';
   const prox = b.fe.filter(f => (f.data_fim || f.data) >= hj);
-  if(prox.length) m.innerHTML += '<h3 style="margin:16px 0 6px;font-size:15px">Períodos sem atendimento marcados</h3><div class="bt-lista">' + prox.map(f => '<div class="bt-item"><div class="tx"><b>' + esc(botFeTxt(f)) + '</b><small>' + esc(f.motivo || "Sem atendimento") + '</small></div>' + (botPode() ? '<button class="btn" type="button" data-bh-del="' + f.id + '">Reabrir</button>' : '') + '</div>').join("") + '</div>';
+  if(prox.length) m.innerHTML += '<h3 style="margin:16px 0 6px;font-size:15px">Períodos sem atendimento marcados</h3><div class="bt-lista">' + prox.map(f => '<div class="bt-item"><div class="tx"><b>' + esc(botFeTxt(f)) + '</b><small>' + esc(f.motivo || "Sem atendimento") + (f.mensagem ? ' · com mensagem própria' : '') + '</small></div>' + (botPode() ? '<button class="btn" type="button" data-bh-del="' + f.id + '">Reabrir</button>' : '') + '</div>').join("") + '</div>';
 };
 
 /* ================= Tela: Plantões ================= */
@@ -226,7 +231,7 @@ async function botGravar(fn, depois){
   catch(err){ alert("Não consegui salvar: " + (err.message || err)); }
 }
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-bot-on],[data-bot-off],[data-bot-mo],[data-bot-mo-novo],[data-bot-esc-nova],[data-bot-esc-del],[data-bot-aus-nova],[data-bot-aus-salvar],[data-bot-aus-canc],[data-bot-aus-ed],[data-bot-aus-canced],[data-bh-salvar],[data-bh-cal],[data-bh-mes],[data-bh-fechar],[data-bh-del]");
+  const t = e.target.closest("[data-bot-on],[data-bot-off],[data-bot-mo],[data-bot-mo-novo],[data-bot-esc-nova],[data-bot-esc-del],[data-bot-aus-nova],[data-bot-aus-salvar],[data-bot-aus-canc],[data-bot-aus-ed],[data-bot-aus-canced],[data-bh-salvar],[data-bh-cal],[data-bh-mes],[data-bh-fechar],[data-bh-del],[data-bh-msg]");
   if(!t || t.disabled) return;
   const ds = t.dataset, quem = botQuemSou(), v = id => ($(id) || {}).value || "";
   if(ds.botOn || ds.botOff){ const id = Number(ds.botOn || ds.botOff), on = !!ds.botOn; const a = botPes(D.bot, id); if(a && a.online === on) return; botGravar(() => sb.rpc("atd_online", {p_id: id, p_online: on})); }
@@ -269,7 +274,8 @@ document.addEventListener("click", async e => {
   else if(ds.bhFechar){ const dia = v("bfDia"), diaF = v("bfDiaF") || dia, hi = v("bfHi"), hf = v("bfHf");
     if(!dia || !diaF) return alert("Escolha o dia em que fecha e o dia em que reabre.");
     if((diaF + "T" + (hf || "24:00")) <= (dia + "T" + (hi || "00:00"))) return alert("A reabertura precisa ser depois do fechamento.");
-    botGravar(() => sb.from("atd_fechamentos").insert({setor: BOT_SETOR, data: dia, data_fim: diaF, hora_inicio: hi || null, hora_fim: hf || null, motivo: v("bfMot") || null, criado_por: quem})); }
+    botGravar(() => sb.from("atd_fechamentos").insert({setor: BOT_SETOR, data: dia, data_fim: diaF, hora_inicio: hi || null, hora_fim: hf || null, motivo: v("bfMot") || null, mensagem: v("bfMsg").trim() || null, criado_por: quem})); }
+  else if(ds.bhMsg){ botGravar(() => sb.from("atd_setores").update({msg_fechado: v("bhMsg").trim() || null, atualizado_em: new Date().toISOString()}).eq("setor", BOT_SETOR)); }
   else if(ds.bhDel){ botGravar(() => sb.from("atd_fechamentos").delete().eq("id", Number(ds.bhDel))); }
 });
 document.addEventListener("submit", async e => {
