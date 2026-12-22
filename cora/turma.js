@@ -41,11 +41,11 @@ function tuLinha(meses){ // alunos ativos ao fim de cada mês
   const u = meses[n - 1]; s += '<text x="' + x(n - 1) + '" y="' + (y(u.ativos) - 9) + '" class="tu-val" text-anchor="end">' + u.ativos + '</text>';
   return s + '</svg>';
 }
-function tuParcelas(l){ // previsto × recebido por mês (mesmo eixo), com o vencido em destaque
+function tuParcelas(l, dHoje){ // previsto × recebido por mês (mesmo eixo), com o vencido em destaque
   if(!l || !l.some(m => m.previsto || m.recebido)) return '<div class="vazio">Sem parcelas no período.</div>';
   const i0 = l.findIndex(m => m.previsto || m.recebido); l = l.slice(Math.max(0, i0));
   const W = 900, H = 260, pl = 46, pr = 6, top = 14, bot = 26, n = l.length, mx = Math.max(1, ...l.map(m => Math.max(m.previsto, m.recebido)));
-  const gw = (W - pl - pr) / n, bw = Math.max(3, Math.min(13, gw / 2 - 3)), y = v => top + (H - top - bot) * (1 - v / mx), hoje = TU.d.hoje.slice(0, 7);
+  const gw = (W - pl - pr) / n, bw = Math.max(3, Math.min(13, gw / 2 - 3)), y = v => top + (H - top - bot) * (1 - v / mx), hoje = String(dHoje || (TU.d && TU.d.hoje) || new Date().toISOString()).slice(0, 7);
   let s = '<svg class="tu-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Parcelas previstas e recebidas por mês">'
     + [0, .5, 1].map(f => '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(mx * f) + '" y2="' + y(mx * f) + '" class="tu-grid"/><text x="' + (pl - 4) + '" y="' + (y(mx * f) + 4) + '" class="tu-ax" text-anchor="end">' + tuK(mx * f).replace("R$ ", "") + '</text>').join("");
   l.forEach((m, i) => { const cx = pl + gw * (i + .5), fut = m.mes > hoje;
@@ -82,6 +82,7 @@ async function paginaTurma(m, id){
   if(error) throw error;
   TU.d = D; TU.f = "todos"; TU.q = "";
   const podeCad = await cadPrep("cad-turmas");
+  const idCursoT = ((await tabela("turmas")).find(x => x.IDTurma === id) || {}).IDCurso;
   const T = D.turma, S = D.status || {}, tot = Object.values(S).reduce((a, n) => a + n, 0);
   const at = S["Ativa"] || 0, canc = S["Cancelada"] || 0, tranc = S["Trancada"] || 0, transf = S["Transferida"] || 0, conc = Object.entries(S).filter(([k]) => /conclu/i.test(k)).reduce((a, [, n]) => a + n, 0);
   const E = D.eng || {}, A = E.acesso || {}, F = D.fin, C = D.crono || {}, docs = D.docs || {}, fx = D.faixas || {};
@@ -104,7 +105,7 @@ async function paginaTurma(m, id){
   const sec = (idS, ic, t, sub) => '<h2 class="tu-sec" id="tu-' + idS + '">' + P.icon(ic) + t + (sub ? '<small>' + sub + '</small>' : '') + '</h2>';
   const pc = C.total ? tuPct(C.feitos, C.total) : null;
 
-  let h = '<div class="tu-cab"><div class="tu-tit"><span class="tu-cat">' + esc([T.curso, T.polo].filter(Boolean).join(" · ")) + '</span><h1>' + esc(T.nome) + '</h1>'
+  let h = '<div class="tu-cab"><div class="tu-tit"><span class="tu-cat">' + (idCursoT ? '<a href="#curso/' + encodeURIComponent(idCursoT) + '">' + esc(T.curso) + '</a>' : esc(T.curso || "")) + (T.polo ? ' · ' + esc(T.polo) : '') + '</span><h1>' + esc(T.nome) + '</h1>'
     + '<div class="tu-tags">' + pill(T.situacao) + (T.inicio ? '<span class="pill">' + fds(T.inicio) + ' a ' + fds(T.fim) + '</span>' : '') + (T.categoria ? '<span class="pill">' + esc(T.categoria) + '</span>' : '') + '</div></div>'
     + (T.tempo_pct !== null && T.tempo_pct !== undefined ? '<div class="tu-tempo"><span>Tempo de curso</span><b>' + T.tempo_pct + '%</b><div class="tu-bar"><i style="width:' + T.tempo_pct + '%"></i></div>' + (pc !== null ? '<span>Cronograma</span><b>' + C.feitos + ' de ' + C.total + '</b><div class="tu-bar"><i style="width:' + pc + '%;background:var(--dado-3)"></i></div>' : '') + '</div>' : '') + '</div>'
     + cadAcoes([podeCad && cadBtnEditar("cad-turmas", id, "Editar turma"), '<button class="btn sm" type="button" data-crono-turma="' + esc(id) + '">Cronograma</button>',

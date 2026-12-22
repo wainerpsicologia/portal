@@ -468,10 +468,15 @@ educacional: {
       ["gauge", "Veja o Score e o nível", "No topo da ficha: a nota de 0 a 1000 e o nível da jornada (1 a 6, com estrelas)."],
       ["activity", "Percorra as abas", "Score, Linha do tempo, Matrículas, Financeiro, Engajamento, Documentos e Dados pessoais."],
       ["clock", "Recalcule se precisar", "O score é recalculado toda madrugada; \"Recalcular agora\" atualiza na hora."]]},
+    {t: "Ver tudo sobre um curso", ic: "chart", passos: [
+      ["grid", "Abra Educacional › Turmas e cursos › Cursos", "Toque no curso: abre a página completa dele (o nome do curso na análise da turma também leva para lá)."],
+      ["chart", "Veja os números no topo", "Alunos ativos, matrículas, retenção, turmas, disciplinas, professores, eventos, Moodle, Score Wainer e, para quem tem acesso ao financeiro, contratado, recebido e vencido. Logo abaixo, O que olhar primeiro aponta o que precisa de ação, com Ver alunos."],
+      ["users", "Turmas, agenda e professores", "A tabela das turmas mostra ativas, saídas, cronograma, Moodle e score de cada uma (as encerradas ficam recolhidas). A agenda junta o Calendário educacional e as próximas aulas do cronograma. Professores: aulas dadas, turmas, disciplinas e a próxima aula de cada um."],
+      ["busca", "Alunos do curso", "Filtre por turma e por situação (acesso vencido ou vencendo, sem entrar no Moodle, documentação pendente, score em atenção, sem turma, saíram, concluídos) e toque no aluno para abrir a ficha."]]},
     {t: "Criar ou alterar curso, edição, turma, cronograma e catálogo", ic: "book", passos: [
       ["grid", "Abra Educacional › Turmas e cursos", "Cursos, Edições, Turmas, Cronogramas, Catálogo de disciplinas e Professores ficam no mesmo menu. Não existe mais um menu Cadastros separado."],
       ["plus", "Para criar, use o botão Novo", "Fica ao lado da busca (Novo curso, Nova turma, Nova disciplina, Nova disciplina no catálogo, Nova edição, Incluir professor). Só aparece para quem tem a função Criar e alterar cursos, turmas e cadastros."],
-      ["edit", "Para alterar, abra o item", "Na ficha do curso: Editar curso, as edições com Editar, Nova turma, Nova edição e Nova disciplina no catálogo. Na análise da turma: Editar turma. Em Cronogramas e no Catálogo, clicar na linha já abre a edição."],
+      ["edit", "Para alterar, abra o item", "Na página do curso: Editar curso, as edições com Editar, Nova turma, Nova edição e Nova disciplina no catálogo. Na análise da turma: Editar turma. Em Cronogramas e no Catálogo, clicar na linha já abre a edição."],
       ["user", "Professores", "A ficha do professor mostra as aulas dele nos cronogramas e os projetos no pedagógico. Dados pessoais e de pagamento só para quem tem a função Dados pessoais dos professores."],
       ["alert", "Cursos e turmas não se excluem", "Mude a situação (Histórico, Cancelado). Edições, disciplinas do cronograma e do catálogo podem ser excluídas pelo botão Excluir."]]},
     {t: "Configurar as tarefas do calendário", ic: "config", passos: [

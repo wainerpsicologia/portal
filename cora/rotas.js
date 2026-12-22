@@ -19,6 +19,7 @@ async function render(manterBusca){
   const velho = HASH_VELHO[id]; if(velho){ history.replaceState(null, "", "#" + velho); id = velho; }
   const idAluno = /^aluno\//.test(id) ? id.slice(6) : null; if(idAluno) id = "alunos";
   const idTurma = /^turma\//.test(id) ? id.slice(6) : null; if(idTurma) id = "painel";
+  const idCurso = /^curso\//.test(id) ? decodeURIComponent(id.slice(6)) : null; if(idCurso) id = "cursos";
   const idEv = /^evento\//.test(id) ? id.slice(7) : null; if(idEv) id = "calendario"; // link direto para os detalhes de um evento (ex.: Minha área › Minhas tarefas)
   if(!TELAS[id] || !secaoDe(id)) id = "painel";
   let sec = secaoDe(id);
@@ -29,7 +30,7 @@ async function render(manterBusca){
   if(tela !== atual && !manterBusca){ st.q = ""; st.f = {}; st.filtro = null; filtrosLer(tela); }
   atual = tela; LISTA = []; ABRIR = null;
   const marca = MENU_DE[tela] || tela, itM = itensMenu(sec);
-  const nav = {base: "../", eu: EU, setor: CORA_SETOR, pagina: P.temAlgo(EU.permissoes, sec.pagina) ? sec.pagina : (ITEM_PERM[tela] || sec.pagina), sub: itM.length > 1 ? itM.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === marca && !idAluno && !idTurma})) : []};
+  const nav = {base: "../", eu: EU, setor: CORA_SETOR, pagina: P.temAlgo(EU.permissoes, sec.pagina) ? sec.pagina : (ITEM_PERM[tela] || sec.pagina), sub: itM.length > 1 ? itM.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === marca && !idAluno && !idTurma && !idCurso})) : []};
   if(!render.shell){ // guarda os itens de todas as telas do educacional para o menu mostrar sem abrir cada uma
     const m = {}; SECOES.filter(podeSecao).forEach(s => { const l = itensMenu(s); if(l.length > 1) m[s.pagina] = l.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k})); }); P.menuSubs(m);
   }
@@ -41,6 +42,8 @@ async function render(manterBusca){
   if(CORA_SETOR === "educacional") try{ await Promise.all([tabela("turmas"), tabela("cursos")]); }catch(_){}
   if(idTurma && sec.id === "academica"){ m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#educacional">Educacional</a><span>›</span><a href="#painel">Painel de turmas</a><span>›</span><span>Análise da turma</span></nav>';
     try{ await paginaTurma(m, idTurma); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar a turma: ' + esc(e.message || e) + '</div>'; } return; }
+  if(idCurso && sec.id === "academica"){ m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#educacional">Educacional</a><span>›</span><a href="#cursos">Cursos</a><span>›</span><span>Análise do curso</span></nav>';
+    try{ await paginaCurso(m, idCurso); }catch(e){  m.innerHTML += '<div class="empty">Não consegui carregar o curso: ' + esc(e.message || e) + '</div>'; } return; }
   if(idAluno && sec.id === "alunos"){ m.querySelector(".crumbs span:last-child").outerHTML = '<a href="#alunos">Alunos</a><span>›</span><span>Aluno</span>'; try{ await paginaAluno(m, idAluno); }catch(e){ m.innerHTML += '<div class="empty">Não consegui carregar a ficha: ' + esc(e.message || e) + '</div>'; } return; }
   filtrosSalvar(tela);
   if(filtrosTem()){ const p = m.querySelector("h1 + p"); if(p) p.insertAdjacentHTML("afterend", '<p class="hint filtros-salvos">Filtros mantidos da sua última visita a esta tela. <button type="button" class="lnk" data-limpar-filtros="1" style="border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--marca);cursor:pointer;text-decoration:underline">Limpar filtros</button></p>'); }

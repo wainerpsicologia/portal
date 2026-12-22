@@ -67,28 +67,11 @@ async function fichaTurma(id){
 async function telaCursos(m){
   const pode = await cadPrep("cad-cursos"); const [cursos, turmas] = await Promise.all([tabela("cursos", "NomeCurso"), tabela("turmas")]);
   let l = cursos.filter(c => (!st.f.cat || c.CategoriaCurso === st.f.cat) && (!st.f.sit || c.Situacao === st.f.sit) && busca(c, st.q));
-  LISTA = l; ABRIR = c => fichaCurso(c.IDCurso);
+  LISTA = l; ABRIR = c => { location.hash = "curso/" + encodeURIComponent(c.IDCurso); scrollTo(0, 0); };
   m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar curso" value="' + esc(st.q) + '">' + selecao("cat", "Categoria", unicos(cursos, "CategoriaCurso"), st.f.cat) + selecao("sit", "Situação", unicos(cursos, "Situacao"), st.f.sit) + '<span class="hint">' + l.length + ' cursos</span>' + cadBtnNovo("cad-cursos", pode) + '</div>'
     + tabelaHtml([["Curso", c => '<b>' + esc(c.NomeCurso) + '</b>' + (c.NomeCurto && c.NomeCurto !== c.NomeCurso ? '<div class="hint">' + esc(c.NomeCurto) + '</div>' : '')], ["Categoria", c => esc(c.CategoriaCurso || "")], ["Modelo de acesso", c => esc(c.ModeloAcesso || "")], ["Tempo de acesso", c => esc(c.TempoAcesso || "")], ["Situação", c => pill(c.Situacao)], ["Turmas", c => turmas.filter(t => t.IDCurso === c.IDCurso).length, 1], ["Em andamento", c => turmas.filter(t => t.IDCurso === c.IDCurso && emAndamento(t)).length, 1]], l);
 }
-async function fichaCurso(id){
-  const [cursos, turmas, cat, cal, eds, pode] = await Promise.all([tabela("cursos"), tabela("turmas"), tabela("cora_catalogo_disciplinas"), aba("CALENDARIO_GERAL").catch(() => []), tabela("cora_edicoes").catch(() => []), cadPrep("cad-cursos"), typeof calEdInit === "function" ? calEdInit() : null]);
-  const c = cursos.find(x => x.IDCurso === id) || {IDCurso: id};
-  const ts = turmas.filter(t => t.IDCurso === id).sort((a, b) => (dataBR(b.DataInicio) || 0) - (dataBR(a.DataInicio) || 0));
-  const ds = cat.filter(x => x.IDCurso === id);
-  let extra = '<h2 class="sec">Turmas (' + ts.length + ')</h2>' + (ts.length ? '<div class="chips">' + ts.map(t => '<button class="chip" type="button" data-turma="' + esc(t.IDTurma) + '">' + esc(t.NomeExibicao || t.IDTurma) + ' · ' + esc(t.SituacaoTurma || "") + '</button>').join("") + '</div>' : '<p class="hint">Nenhuma turma.</p>');
-  const edC = eds.filter(x => x.IDCurso === id).sort((a, b) => String(b.IDEdicao).localeCompare(a.IDEdicao));
-  if(edC.length) extra += '<h2 class="sec">Edições (' + edC.length + ')</h2>' + tabelaHtml([["Edição", x => '<b>' + esc(x.NomeEdicao || x.IDEdicao) + '</b>'], ["Situação", x => pill(x.SituacaoEdicao)], ["Turmas", x => String(ts.filter(t => t.IDEdicao === x.IDEdicao).length), 1], ["", x => pode ? cadBtnEditar("cad-edicoes", x.IDEdicao) : ""]], edC);
-  if(ds.length) extra += '<h2 class="sec">Disciplinas no catálogo (' + ds.length + ')</h2>' + tabelaHtml([["Disciplina", x => esc(x.Disciplina)], ["Categoria", x => esc(x.Categoria || "")], ["Edições", x => esc(x.EdicoesObservadas || "")], ["Produção", x => pill(x.SituacaoProducao)]], ds);
-  // agenda do curso (eventos do calendário ligados ao curso ou às turmas dele)
-  const ag = eventosDoCurso(cal, id, ts.map(t => t.IDTurma)), agFut = ag.filter(e => dataBR(e.DataEvento) >= hoje).length;
-  const edita = typeof CALED !== "undefined" && CALED.edita;
-  extra = '<h2 class="sec">Agenda do curso (' + ag.length + (ag.length ? ' · ' + agFut + ' próximos' : '') + ')</h2>'
-    + (edita ? '<div class="ag-acoes"><button class="btn sm" type="button" data-cal-novo="1" data-curso="' + esc(id) + '">Novo evento</button><a class="btn sm" href="#cal-importar" data-imp-curso="' + esc(id) + '">Importar eventos</a></div>' : '')
-    + agendaLista(ag) + extra;
-  extra = cadAcoes([pode && cadBtnEditar("cad-cursos", id, "Editar curso"), pode && '<button class="btn sm" type="button" data-cad-novo="cad-turmas" data-curso="' + esc(id) + '">Nova turma</button>', pode && '<button class="btn sm" type="button" data-cad-novo="cad-edicoes" data-curso="' + esc(id) + '">Nova edição</button>', pode && '<button class="btn sm" type="button" data-cad-novo="cad-catalogo" data-curso="' + esc(id) + '">Nova disciplina no catálogo</button>']) + extra;
-  ficha(c.NomeCurso || id, c.CategoriaCurso || "", [["Nome curto", c.NomeCurto], ["Categoria", c.CategoriaCurso], ["Modelo de acesso", c.ModeloAcesso], ["Tempo de acesso", c.TempoAcesso], ["Tempo para certificação", c.TempoCertificacao], ["Situação", c.Situacao]], extra);
-}
+/* o curso abre a página própria, cora/#curso/<IDCurso> (curso.js) */
 async function telaCatalogo(m){
   const pode = await cadPrep("cad-catalogo"); const cat = await tabela("cora_catalogo_disciplinas");
   let l = cat.filter(x => (!st.f.curso || x.IDCurso === st.f.curso) && (!st.f.cat || x.Categoria === st.f.cat) && (!st.f.tipo || x.TipoProduto === st.f.tipo) && busca(x, st.q));
