@@ -2,7 +2,7 @@
    Permissão educacional.alunos_editar; o banco confere de novo (RLS) e só aceita depois da virada (cora_dono = 'cora').
    Aluno novo: confere duplicados (CPF, e-mail, telefone) pela RPC cora_alunos_parecidos antes de gravar.
    IDs (AS…/MT…), "Ativa" e a data de entrada de hoje vêm do gatilho cora_a_valores quando ficam em branco. */
-const AED = {parecidos: null, aluno: null};
+const AED = {parecidos: null, aluno: null, alvo: null}; // alvo: elemento da página (área Novos); sem alvo, abre na janela
 const aedPode = () => !!EU && P.tem(EU.permissoes, "educacional.alunos_editar");
 const aedSo = s => String(s || "").replace(/\D/g, "");
 function aedCpfValido(c){
@@ -31,7 +31,7 @@ function aedCampo(k, rot, v, o){
   else inp = '<input name="' + k + '" value="' + esc(v) + '"' + (o.tipo ? ' type="' + o.tipo + '"' : '') + req + extra + '>';
   return '<label' + (o.larga ? ' class="cad-larga"' : '') + '><span class="aed-rot">' + esc(rot) + (o.req ? ' <span class="aed-obr" aria-hidden="true">*</span>' : '') + '</span>' + inp + (o.dica ? '<small class="hint">' + o.dica + '</small>' : '') + '</label>';
 }
-function aedAbrir(html){ $("dlg").innerHTML = html; if(!$("dlg").open) $("dlg").showModal(); }
+function aedAbrir(html){ if(AED.alvo){ AED.alvo.innerHTML = html; return; } $("dlg").innerHTML = html; if(!$("dlg").open) $("dlg").showModal(); }
 const aedCab = (titulo, sub) => '<div class="pd-cab"><div><h2>' + esc(titulo) + '</h2>' + (sub ? '<p class="hint" style="margin:0">' + sub + '</p>' : '') + '</div><button class="pd-x" type="button" data-fechar="1" aria-label="Fechar">×</button></div>';
 
 /* ---------- Aluno ---------- */
@@ -45,15 +45,15 @@ function alunoForm(a){
     + sec("Identificação",
         aedCampo("NomeCompleto", "Nome completo", a.NomeCompleto, {req: 1, larga: 1, attrs: ' autocomplete="off"'})
       + '<label class="chk cad-larga"><input type="checkbox" name="AlunoInternacional"' + (intl ? " checked" : "") + '> Aluno internacional (CPF e CEP não obrigatórios)</label>'
-      + aedCampo("CPF", "CPF", aedCpfFmt(a.CPF), {req: !intl, ph: "000.000.000-00", attrs: ' inputmode="numeric" data-aed-cpf="1"'})
+      + aedCampo("CPF", "CPF", aedCpfFmt(a.CPF), {req: !intl, ph: "000.000.000-00", attrs: ' inputmode="numeric" data-aed-cpf="1"', dica: "É por ele que as vendas (Pipedrive/Hotmart) e o financeiro acham o aluno: sem CPF, a venda pode criar outro cadastro."})
       + aedCampo("RG", "RG", a.RG)
       + aedCampo("DataNasc", "Nascimento", a.DataNasc, {data: 1})
       + aedCampo("Sexo", "Sexo", a.Sexo, {sel: AED_SEXO})
       + aedCampo("EstCivil", "Estado civil", a.EstCivil, {sel: AED_EC}))
     + sec("Contato",
-        aedCampo("Email", "E-mail", a.Email, {req: 1, tipo: "email", larga: 1})
+        aedCampo("Email", "E-mail", a.Email, {req: 1, tipo: "email", larga: 1, dica: "Recebe os e-mails do educacional (boas-vindas, documentos, certificado) e costuma ser o login do Moodle."})
       + aedCampo("DDD Telefone", "DDD", a["DDD Telefone"], {ph: "51", attrs: ' inputmode="numeric" maxlength="4"'})
-      + aedCampo("Telefone", "Telefone (WhatsApp)", a.Telefone, {ph: "99999-9999", dica: intl ? "Internacional: número completo com o código do país." : ""})
+      + aedCampo("Telefone", "Telefone (WhatsApp)", a.Telefone, {ph: "99999-9999", dica: intl ? "Internacional: número completo com o código do país." : "WhatsApp usado pelo bot e pelo Relacionamento com o Cliente."})
       + aedCampo("DDD Telefone 2", "DDD 2", a["DDD Telefone 2"], {attrs: ' inputmode="numeric" maxlength="4"'})
       + aedCampo("Telefone 2", "Telefone 2", a["Telefone 2"]))
     + sec("Endereço",
@@ -71,7 +71,7 @@ function alunoForm(a){
       + aedCampo("IDMoodleUsuario", "ID do usuário no Moodle", a.IDMoodleUsuario, {attrs: ' inputmode="numeric"', dica: "Preenchido sozinho pela integração do Moodle; altere só se tiver certeza."}))
     + '<div id="aed-dup" class="aed-dup" hidden></div><p id="aed-erro" class="aed-erro" role="alert" hidden></p>'
     + '<div class="pd-acoes"><button class="btn" type="button" data-fechar="1">Cancelar</button><button class="btn primary" type="submit">' + (novo ? "Cadastrar aluno" : "Salvar") + '</button></div></form></div>');
-  const f = $("aed-aluno"); if(f && novo) f.NomeCompleto.focus();
+  const f = $("aed-aluno"); if(f && novo) f.NomeCompleto.focus({preventScroll: !!AED.alvo});
 }
 function aedErro(msg, f){ const e = $("aed-erro"); if(e){ e.textContent = msg; e.hidden = !msg; } if(f) f.focus(); }
 

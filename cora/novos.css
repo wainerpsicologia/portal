@@ -1,0 +1,78 @@
+/* Educacional › Novos (novos.js) */
+.nv-grupo{margin:0 0 22px}
+.nv-grupo h2{font-size:15px;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.nv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.nv-card{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+.nv-card:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+.nv-card.off{opacity:.6;cursor:not-allowed}
+.nv-card.off:hover{transform:none}
+.nv-ic{flex:0 0 40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--surface-2);color:var(--ink)}
+.nv-ic svg{width:20px;height:20px}
+.nv-ct{display:flex;flex-direction:column;gap:4px}
+.nv-ct b{font-size:15.5px}
+.nv-ct small{color:var(--muted);font-size:13px;line-height:1.4}
+.nv-ct em{font-style:normal;font-size:12px;font-weight:700;color:var(--atencao-texto)}
+.nv-roteiro{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.nv-roteiro h2{font-size:16px;margin:0 0 8px}
+.nv-roteiro ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
+.nv-form{display:flex;flex-direction:column;gap:14px;max-width:920px}
+.nv-passo{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px 18px;max-width:920px;margin:0 0 14px}
+.nv-form .nv-passo{margin:0}
+.nv-passo>header{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
+.nv-passo h2{font-size:16px;margin:2px 0 0}
+.nv-passo header .hint{margin:4px 0 0}
+.nv-n{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-weight:800;font-size:14px}
+.nv-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.nv-grade .larga,.nv-campo.larga,.nv-ops.larga{grid-column:1/-1}
+.nv-campo{display:flex;flex-direction:column;gap:5px;min-width:0}
+.pd-form .nv-campo>label,.nv-campo>label{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;text-align:left;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.nv-campo small.hint{font-weight:500;line-height:1.4}
+.nv-ints{display:inline-flex;flex-wrap:wrap;gap:4px}
+.nv-int{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);cursor:help}
+.nv-ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.nv-op{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line-strong);border-radius:14px;padding:12px;cursor:pointer;background:var(--surface)}
+.nv-op:has(input:checked){border-color:var(--marca);box-shadow:0 0 0 1px var(--marca) inset}
+.nv-op input{margin-top:3px}
+.nv-op span{display:flex;flex-direction:column;gap:3px}
+.nv-op small{color:var(--muted);font-size:12.5px;line-height:1.4}
+.nv-nova-ed{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;border:1px dashed var(--line-strong);border-radius:14px;padding:12px}
+.nv-nova-ed[hidden]{display:none}
+.nv-avancado summary{cursor:pointer;font-weight:700;font-size:13.5px;color:var(--muted)}
+.nv-avancado .nv-grade{margin-top:12px}
+.nv-acoes{max-width:920px;margin:0}
+.nv-busca input{width:100%;font:inherit;border:1px solid var(--line-strong);border-radius:12px;padding:11px 13px;background:var(--surface);color:var(--ink)}
+.nv-res{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.nv-al{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.nv-al:hover{border-color:var(--line-strong)}
+.nv-al span{font-size:12.5px;color:var(--muted)}
+.nv-escolhido{display:flex;align-items:center;gap:8px}
+.nv-escolhido svg{width:18px;height:18px;color:var(--marca)}
+.nv-mats{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.nv-mat{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line-strong);border-radius:14px;padding:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.nv-mat:hover{border-color:var(--marca)}
+.nv-mat:disabled{opacity:.6;cursor:not-allowed}
+.nv-mat span{font-size:13px;color:var(--muted)}
+.nv-mat small{font-size:12px;color:var(--muted)}
+.nv-alvo .aed{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:920px}
+.nv-alvo .nv-passo .aed{border:0;padding:0;background:none}
+.nv-alvo .aed .pd-x{display:none}
+.nv-pronto{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;max-width:920px}
+.nv-ok{display:flex;gap:8px;align-items:flex-start;margin:0 0 14px;font-size:15px}
+.nv-ok svg{flex:0 0 20px;width:20px;height:20px;color:var(--marca)}
+.nv-pronto h2{font-size:16px;margin:0 0 10px}
+.nv-passos{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:10px}
+.nv-passos li{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px}
+.nv-passos li>div{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.nv-passos small{color:var(--muted);font-size:13px;line-height:1.45}
+.nv-passos .btn{margin-top:6px}
+.nv-ck{flex:0 0 22px;height:22px;border-radius:6px;border:2px solid var(--line-strong);display:grid;place-items:center;font-size:13px;font-weight:800}
+.nv-passos li.ok .nv-ck{background:var(--marca);border-color:var(--marca);color:var(--surface)}
+@media (max-width:700px){
+  .nv-passo,.nv-pronto,.nv-alvo .aed{padding:14px 12px;border-radius:14px}
+  .nv-grade,.nv-ops{grid-template-columns:1fr}
+}
+
+.nv-pronto a.btn,.nv-acoes a.btn{color:var(--ink);text-decoration:none}
+.nv-pronto a.btn.primary{color:var(--sobre-marca)}
+.nv-passo .aed .pd-cab{display:none}
+.nv-aviso{max-width:920px}

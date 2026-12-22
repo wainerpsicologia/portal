@@ -1,6 +1,9 @@
 /* ---------- Movimentações de matrícula pelo CORA Wainer ----------
    Cancelamento, trancamento, transferência, retenção e regularização nascem aqui (ficha do aluno › Matrículas ›
-   "Registrar movimentação"). O pedido vai para cora_mov_pedidos (RPC cora_mov_registrar) e o n8n
+   "Registrar movimentação", ou Educacional › Novos › Nova movimentação). O pedido vai para cora_mov_pedidos (RPC cora_mov_registrar).
+   Desde a migração (21/12/2026) o banco aplica na hora (gatilho cora_mov_pedido_aplicar → cora_mov_aplicar_pedido → cora_mov_espelhar
+   grava a linha em movimentacoes → regra cora_mov_aplicar muda a matrícula); o Pipedrive fica com o n8n só se cora_mov_cfg.pipedrive_auto.
+   Antes da migração: o n8n
    "CORA · Movimentações do CORA Wainer → CORA, Pipedrive e financeiro" grava no CORA (planilha/AppSheet), atualiza o
    Pipedrive e, com o CORA gravado, o Supabase cria a tarefa "Atualizar no Sophia" para o financeiro e manda o e-mail.
    Tela de acompanhamento: Alunos › Movimentações pelo CORA Wainer (#mov-pedidos).
@@ -84,11 +87,17 @@ function formMov(id){
       pedido_original: g("pedido_original") || null, solucao: g("solucao") || null, turma_destino: g("turma_destino") || null,
       a_pedido: f.a_pedido ? f.a_pedido.value === "true" : null, valores: {}};
     ["valor_curso", "valor_recebido", "valor_multa", "valor_aberto", "taxa", "valor_mes", "valor_total"].forEach(k => { if(g(k)) p.valores[k] = g(k); });
-    if(t === "Cancelamento" && !confirm("Confirmar o cancelamento de " + (A.a.NomeCompleto || "") + " em " + cursoNome(m.IDCurso) + "? No Pipedrive o negócio será dado como perdido.")) return;
+    if(t === "Cancelamento" && !confirm("Confirmar o cancelamento de " + (A.a.NomeCompleto || "") + " em " + cursoNome(m.IDCurso) + "? A matrícula fica Cancelada na hora.")) return;
     const b = f.querySelector("button[type=submit]"); b.disabled = true; b.textContent = "Registrando…";
     const r = await sb.rpc("cora_mov_registrar", {p});
     if(r.error){ b.disabled = false; b.textContent = "Registrar"; movToast(r.error.message); return; }
-    $("dlg").close(); movToast(t + " registrado. O CORA, o Pipedrive e o financeiro são atualizados em alguns minutos.");
+    // depois da migração (21/12/2026) o banco aplica na hora (cora_mov_aplicar_pedido); o Pipedrive depende de cora_mov_cfg.pipedrive_auto
+    const {data: ped} = await sb.from("cora_mov_pedidos").select("situacao,etapas,erro").eq("id", r.data).maybeSingle();
+    const et = (ped && ped.etapas) || {}, feito = et.cora && et.cora.ok;
+    $("dlg").close();
+    movToast(!feito ? t + " registrado. O CORA, o Pipedrive e o financeiro são atualizados em alguns minutos."
+      : ped.erro ? t + " registrado, mas com aviso: " + ped.erro
+      : t + " aplicado na matrícula." + (et.tarefa && et.tarefa.ok ? " O financeiro recebeu a tarefa do Sophia." : "") + (et.pipedrive && et.pipedrive.ok === false ? " Atualize o negócio no Pipedrive à mão." : " O Pipedrive é atualizado em alguns minutos."));
     ALU.dados = null; render(true);
   });
   campos();

@@ -12,7 +12,7 @@ const CAD = {
       ["Categoria", x => esc(x.CategoriaCurso || "")], ["Modelo de acesso", x => esc(x.ModeloAcesso || "")], ["Turmas", x => cadContar("turmas", "IDCurso", x.IDCurso), 1], ["Situação", x => pill(x.Situacao)]],
     filtros: [["CategoriaCurso", "Categoria"], ["Situacao", "Situação"]],
     campos: [["NomeCurso", "Nome do curso", "t", {req: 1}], ["NomeCurto", "Nome curto", "t"], ["CategoriaCurso", "Categoria", "sug"],
-      ["ModeloAcesso", "Modelo de acesso", "sel", ["Turma", "Individual", "Único"]], ["TempoAcesso", "Tempo de acesso (meses)", "t"], ["TempoCertificacao", "Tempo para certificação (meses)", "t"],
+      ["ModeloAcesso", "Modelo de acesso", "sel", ["Turma", "Individual", "Único"]], ["TempoAcesso", "Prazo de acesso (dias)", "num"], ["TempoCertificacao", "Tempo mínimo para certificar (dias)", "num"],
       ["Situacao", "Situação", "sel", ["Ativo", "Histórico", "Cancelado"]]]},
   "cad-edicoes": {t: "cora_edicoes", k: "IDEdicao", rot: "edição", novo: "Nova edição", id: {rot: "Código da edição (ex.: ECXT5)", maiusc: true}, excluir: true,
     lista: [["Edição", x => '<b>' + esc(x.NomeEdicao || "") + '</b><div class="hint">' + esc(x.IDEdicao) + '</div>'], ["Curso", x => esc(cursoNome(x.IDCurso))], ["Turmas", x => cadContar("turmas", "IDEdicao", x.IDEdicao), 1], ["Situação", x => pill(x.SituacaoEdicao)]],

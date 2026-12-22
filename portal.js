@@ -166,6 +166,7 @@ const SETORES = [
     {id:"educacional.secretaria", abas:[["docs-secretaria","Documentos dos alunos"],["emails","E-mails do educacional"],["zapsign","Contratos (ZapSign)"]], nome:"Secretaria", grupo:"Gestão", href:"cora/#docs-secretaria", icon:"note",
      desc:"Documentação dos alunos, e-mails do educacional e documentos legais do ZapSign."},
     {id:"educacional.calendario_editar", de:"educacional.calendario", nome:"Editar o calendário", oculta:true, desc:"Criar, alterar e excluir eventos do Calendário educacional, distribuir as tarefas da equipe e marcar qualquer tarefa como OK."},
+    {id:"educacional.novos", nome:"Novos", grupo:"Gestão", href:"cora/#novos", icon:"plus", desc:"Criar aluno, matrícula, movimentação, curso e turma em formulários guiados (o que cada um grava depende das permissões de Alunos, Movimentações e Cadastros)."},
     {id:"educacional.cadastros", nome:"Cadastros do Educacional", grupo:"Gestão", href:"cora/#cad-cursos", icon:"book",
      desc:"Cursos, edições, turmas, cronogramas, professores, catálogo de disciplinas e cadastros do Moodle: criar e alterar.",
      abas:[["cad-cursos","Cursos"],["cad-edicoes","Edições"],["cad-turmas","Turmas"],["cad-cronogramas","Cronogramas"],["cad-professores","Professores"],["cad-catalogo","Catálogo de disciplinas"],["cad-moodle","Programas do Moodle"],["cad-docmoodle","Documentação no Moodle"]]},
@@ -1003,6 +1004,6 @@ window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instal
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612222330", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612230010", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();
