@@ -577,3 +577,6 @@ update portal_grupos set permissoes = array(select distinct unnest(permissoes ||
  where nome = 'Moodle · administração';
 update portal_grupos set permissoes = array(select distinct unnest(permissoes || array['educacional.moodle_engajamento']))
  where nome in ('Educacional · equipe', 'Educacional · pedagógico e estúdio');
+
+-- 22/12 23:50: eng_alvo passou a mandar, por aluno, os cursos do piloto em que está inscrito ('cursos') e se precisa reler ('ler').
+-- A versão em vigor está no banco (pg_get_functiondef('eng_alvo()')); a leitura usa local_wainercohort_get_completions (plugin 1.2.0).

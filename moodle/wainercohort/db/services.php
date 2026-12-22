@@ -52,4 +52,11 @@ $functions = [
         'type'         => 'read',
         'capabilities' => 'moodle/course:enrolreview',
     ],
+    'local_wainercohort_get_completions' => [
+        'classname'    => 'local_wainercohort\external\get_completions',
+        'methodname'   => 'execute',
+        'description'  => 'Lista as atividades concluídas pelos alunos de vários cursos numa só consulta.',
+        'type'         => 'read',
+        'capabilities' => 'report/progress:view',
+    ],
 ];
