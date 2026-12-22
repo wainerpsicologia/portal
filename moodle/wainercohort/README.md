@@ -4,12 +4,12 @@ Plugin local do Moodle que acrescenta funções de integração (web service) pa
 (método de inscrição "Sincronização de coorte"). O Moodle padrão não tem essas funções. Usado pelo CORA Wainer
 (Educacional › Moodle) através do n8n.
 
-Compatível com Moodle 4.5, 5.0 e 5.1. Não guarda dados e não muda nada no Moodle por conta própria:
+Compatível com Moodle 4.5 a 5.3 (o Moodle da Wainer está no 5.3.2+ desde 22/12/2026). Não guarda dados e não muda nada no Moodle por conta própria:
 só age quando uma das funções é chamada com um token que tenha permissão.
 
 ## Instalação
 1. Administração do site › Plugins › Instalar plugins › envie o arquivo `local_wainercohort.zip` (tipo: Plugin local).
-   Ou copie a pasta `wainercohort` para `local/` (Moodle 5.1: `public/local/`) e abra Administração do site › Notificações.
+   Ou copie a pasta `wainercohort` para `public/local/` (Moodle 5.1 em diante; no 4.5/5.0 é `local/`) e abra Administração do site › Notificações.
 2. Confirme a atualização do banco quando o Moodle pedir.
 3. Administração do site › Servidor › Serviços web › Serviços externos › no serviço do token do n8n, clique em **Funções** e inclua:
    `local_wainercohort_add_instance`, `local_wainercohort_delete_instance`, `local_wainercohort_set_status`, `local_wainercohort_get_instances`.
@@ -29,5 +29,7 @@ e `moodle/course:enrolreview` (listar). O usuário administrador já tem todas.
 Exemplo: `server.php?wstoken=TOKEN&moodlewsrestformat=json&wsfunction=local_wainercohort_add_instance&courseid=12&cohortid=34`
 
 ## Testado
-21/12/2026 num Moodle 4.5 de teste via REST: colocar, não duplicar, listar (um curso e todos), desativar e reativar
+21/12/2026 (Moodle 4.5) e 22/12/2026 (Moodle 5.3.2+, mesma versão da Wainer), via REST: colocar, não duplicar, listar (um curso e todos), desativar e reativar
 (alunos ficam sem acesso e voltam), criar grupo com o nome da coorte, tirar a coorte (inscrições saem) e erros de id inválido.
+
+O .zip passa na validação do instalador de plugins do Moodle 5.3 (pasta `wainercohort`, componente `local_wainercohort`).
