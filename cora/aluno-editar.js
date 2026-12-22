@@ -150,9 +150,12 @@ function aedCursoMudou(novo){
   $("aed-turma-obr").hidden = !porTurma; f.IDTurma.required = porTurma;
   $("aed-turma-dica").textContent = c.IDCurso ? (porTurma ? "Curso por turma: escolha a turma." : "Curso de acesso " + String(c.ModeloAcesso || "individual").toLowerCase() + ": turma opcional.") : "";
   const dias = parseInt(c.TempoAcesso, 10), dica = $("aed-fim-dica");
-  if(dica) dica.textContent = dias > 1 ? "Este curso dá " + dias + " dias de acesso" + (novo ? " (preenchido a partir da entrada)." : ".") : "";
+  // turma com data de início: o prazo conta do início da turma; sem início (turma única) ou sem turma, conta da entrada
+  const tu = (D.turmas || []).find(x => x.IDTurma === f.IDTurma.value) || {}, ini = String(tu.DataInicio || "").slice(0, 10), deTurma = /^\d{4}-\d{2}-\d{2}$/.test(ini);
+  if(dica) dica.textContent = dias > 1 ? "Este curso dá " + dias + " dias de acesso, contados " + (deTurma ? "do início da turma (" + ini.split("-").reverse().join("/") + ")" : "da entrada") + (novo ? " (preenchido sozinho)." : ".") : "";
   if(novo && !f.DataFimAcesso.dataset.mexeu){ // preenche sozinho pelo prazo do curso (e limpa se o curso não tem prazo)
-    if(dias > 1 && f.DataEntrada.value){ const d = new Date(f.DataEntrada.value + "T12:00"); d.setDate(d.getDate() + dias); f.DataFimAcesso.value = iso(d); } else f.DataFimAcesso.value = ""; }
+    const base = deTurma ? ini : f.DataEntrada.value;
+    if(dias > 1 && base){ const d = new Date(base + "T12:00"); d.setDate(d.getDate() + dias); f.DataFimAcesso.value = iso(d); } else f.DataFimAcesso.value = ""; }
 }
 async function matriculaSalvar(f){
   const novo = !f.dataset.id, idAluno = f.dataset.aluno, bt = f.querySelector('[type="submit"]'), dados = {};
@@ -199,7 +202,7 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   const t = e.target;
   if(t.dataset && t.dataset.aedCurso){ const f = $("aed-mat"); f.IDTurma.innerHTML = aedTurmas(t.value, ""); aedCursoMudou(!f.dataset.id); return; }
-  if(t.name === "DataEntrada" && t.closest("#aed-mat")){ aedCursoMudou(!$("aed-mat").dataset.id); return; }
+  if((t.name === "DataEntrada" || t.name === "IDTurma") && t.closest("#aed-mat")){ aedCursoMudou(!$("aed-mat").dataset.id); return; }
   if(t.name === "DataFimAcesso" && t.closest("#aed-mat")){ t.dataset.mexeu = "1"; return; }
   if(t.name === "AlunoInternacional" && t.closest("#aed-aluno")){ const f = $("aed-aluno"); f.CPF.required = !t.checked; const o = f.CPF.closest("label").querySelector(".aed-obr"); if(o) o.hidden = t.checked; else if(!t.checked) f.CPF.closest("label").querySelector(".aed-rot").insertAdjacentHTML("beforeend", ' <span class="aed-obr" aria-hidden="true">*</span>'); return; }
   if(t.closest("#aed-aluno") && ["CPF", "Email", "Telefone", "DDD Telefone"].includes(t.name)){ const b = $("aed-dup"); if(b && !b.hidden){ b.hidden = true; b.innerHTML = ""; } }

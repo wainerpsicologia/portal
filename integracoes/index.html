@@ -118,6 +118,7 @@ dialog#dlg-mp:has(.gv-t)[open]{animation:gav .18s ease-out}
 @media (prefers-reduced-motion:reduce){dialog#dlg-mp:has(.gv-t)[open]{animation:none}}
 .gv-t{position:sticky;top:-22px;z-index:6;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:var(--surface);margin:-22px -24px 10px;padding:18px 24px 12px;border-bottom:1px solid var(--line)}
 .gv-t>div:first-child{min-width:0;overflow-wrap:anywhere}
+.sv{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px}.sv .seg{margin:6px 0 0}.sv-r{font-weight:700;font-size:13px}.sv .hint{margin:8px 0 0}
 .gv-i{display:flex;gap:6px;flex:none}
 .gv-i button,.gv-i a{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
 .gv-i button:hover,.gv-i a:hover{border-color:currentColor}
@@ -347,7 +348,7 @@ const ROTULO = {IDIntegracao:"ID da integração", "TítuloPipedrive":"Título n
   IDMoodle:"Cursos no Moodle", IDCoortesMoodle:"Coortes no Moodle", DepartamentoOMIE:"Departamento no Omie", ProjetoOMIE:"Projeto no Omie", CodServicoOMIE:"Código do serviço no Omie", IDServicoOMIE:"ID do serviço no Omie", CidadePrestacaoOMIE:"Cidade da prestação (Omie)",
   IDTurmaSophia:"ID da turma no Sophia", TurmaSophia:"Turma no Sophia", SituacaoDeParaSophia:"De-para com o Sophia", IDProdutoHotmart:"ID do produto na Hotmart", NomesAlternativos:"Nomes alternativos", TipoOferta:"Tipo de oferta",
   EtiquetaGanhoBot:"Etiqueta de ganho", EtiquetaPerdidoBot:"Etiqueta de perdido", EtiquetaGanhoTurmaBot:"Etiqueta de ganho da turma", EtiquetaPerdidoTurmaBot:"Etiqueta de perdido da turma",
-  SegmentacaoGanhoRD:"Segmentação de alunos no RD", TagGanhoRD:"Tag de aluno no RD", IDModeloEmailLiberacao:"Modelo do e-mail de liberação", ModeloZapSign:"Modelo no ZapSign", Origem:"Origem da venda", Ativo:"Ativo", TipoOferta:"Tipo de oferta", NomeOficialContrato:"Nome oficial no contrato", CargaHorariaContrato:"Carga horária no contrato"};
+  SegmentacaoGanhoRD:"Segmentação de alunos no RD", TagGanhoRD:"Tag de aluno no RD", IDModeloEmailLiberacao:"Modelo do e-mail de liberação", ModeloZapSign:"Modelo no ZapSign", Origem:"Origem da venda", Ativo:"Ativo", SituacaoVenda:"Situação de venda", TipoOferta:"Tipo de oferta", NomeOficialContrato:"Nome oficial no contrato", CargaHorariaContrato:"Carga horária no contrato"};
 const rot = k => ROTULO[k] || k.replace(/([a-zà-ú])([A-Z])/g, "$1 $2");
 const mp = {visao: "produtos", pesc: "venda", prods: null, linhas: null, erro: null, meta: null, q: "", origem: "", cat: "", agrupar: false, regras: null, ativo: "ativos", falta: "", cols: [], escopo: "vendas", sit: "", auto: "", pr: null};
 const ativa = r => !/^n(ã|a)o$/i.test(String(r.Ativo || "").trim());
@@ -385,9 +386,9 @@ const AUTOS = [
   {id:"cadastro", nome:"Cadastro da linha", curto:"Cadastro", desc:"Origem da venda e Ativo (Sim/Não)."}
 ];
 const NIVEL = {ok:"Pronto", aviso:"Com ressalva", falta:"Vai travar", info:"Informativo", na:"Não se aplica"};
-const SIT = {falta:{t:"Vai travar", c:"falta"}, aviso:{t:"Com ressalvas", c:"aviso"}, ok:{t:"Pronta", c:"ok"}, antigo:{t:"Parece antiga", c:"antigo"}, inativa:{t:"Inativa", c:"inativa"}};
+const SIT = {falta:{t:"Vai travar", c:"falta"}, aviso:{t:"Com ressalvas", c:"aviso"}, ok:{t:"Pronta", c:"ok"}, fora:{t:"Fora de venda", c:"antigo"}, antigo:{t:"Parece antiga", c:"antigo"}, inativa:{t:"Inativa", c:"inativa"}};
 const prDe = r => (mp.pr && mp.pr.get(r.IDIntegracao)) || null;
-function sitDe(r){ const p = prDe(r); if(!ativa(r)) return "inativa"; if(!p) return ""; if(p.antigo) return "antigo"; return p.s; }
+function sitDe(r){ const p = prDe(r); if(!ativa(r)) return "inativa"; if(!p) return ""; if(p.fora) return "fora"; if(p.antigo) return "antigo"; return p.s; }
 const daVenda = r => /pipedrive|hotmart|outros/i.test(r.Origem || "");
 async function lerProntidao(){
   const [a, b, rg] = await Promise.all([sb.rpc("cora_integracoes_prontidao"), sb.rpc("cora_integracoes_vendas_paradas"), sb.from("cora_integracoes_regras_na").select("*").order("id")]);
@@ -437,11 +438,11 @@ function renderMapeamento(){
   const noEscopo = r => mp.escopo === "todas" || (mp.escopo === "sophia" ? !daVenda(r) : daVenda(r));
   const esc0 = mp.linhas.filter(noEscopo);
   const cont = k => esc0.filter(r => sitDe(r) === k).length;
-  const cards = ["falta", "aviso", "ok", "antigo", "inativa"];
+  const cards = ["falta", "aviso", "ok", "fora", "antigo", "inativa"];
   h += '<div class="seg" role="tablist">' + [["vendas", "Linhas de venda"], ["sophia", "Linhas do Sophia"], ["todas", "Todas"]].map(([k, t]) => '<button type="button" class="chip" data-escopo="' + k + '" aria-pressed="' + (mp.escopo === k) + '">' + t + ' <b>' + mp.linhas.filter(r => k === "todas" || (k === "sophia" ? !daVenda(r) : daVenda(r))).length + '</b></button>').join("") + '</div>';
   if(mp.prErro) h += '<div class="empty">Não consegui conferir as automações: ' + esc(mp.prErro) + '</div>';
   else if(!mp.pr) h += '<p class="hint">Conferindo o que cada automação precisa…</p>';
-  else h += '<div class="kpis sit">' + cards.map(k => '<button type="button" class="kpi s-' + SIT[k].c + '" data-sit="' + k + '" aria-pressed="' + (mp.sit === k) + '"><b>' + cont(k) + '</b><span>' + SIT[k].t + '</span><small>' + ({falta:"uma automação para", aviso:"funciona, mas falta algo", ok:"tudo certo", antigo:"curso ou turma encerrados: desativar?", inativa:"Ativo = Não"})[k] + '</small></button>').join("") + '</div>';
+  else h += '<div class="kpis sit">' + cards.map(k => '<button type="button" class="kpi s-' + SIT[k].c + '" data-sit="' + k + '" aria-pressed="' + (mp.sit === k) + '"><b>' + cont(k) + '</b><span>' + SIT[k].t + '</span><small>' + ({falta:"uma automação para", aviso:"funciona, mas falta algo", ok:"tudo certo", fora:"não vende ou sem novas matrículas", antigo:"curso ou turma encerrados: desativar?", inativa:"Ativo = Não"})[k] + '</small></button>').join("") + '</div>';
 
   // o que falta, por automação
   if(mp.pr){
@@ -477,7 +478,7 @@ function renderMapeamento(){
   const lista = esc0.filter(r => (!mp.sit ? sitDe(r) !== "inativa" : sitDe(r) === mp.sit)
     && (!mp.auto || (prDe(r) && (prDe(r).i || []).some(x => x.a === mp.auto && (x.n === "falta" || x.n === "aviso"))))
     && (!mp.origem || r.Origem === mp.origem) && (!mp.cat || catDe(r) === mp.cat) && (!mp.dup || duplicadas().has(r.IDIntegracao)) && (!q || Object.values(r).join(" ").toLowerCase().includes(q)));
-  const ord = {falta:0, aviso:1, ok:2, antigo:3, inativa:4, "":5};
+  const ord = {falta:0, aviso:1, ok:2, fora:3, antigo:4, inativa:5, "":6};
   lista.sort((a, b) => ord[sitDe(a)] - ord[sitDe(b)]);
   h += '<div class="bar"><input type="search" id="q-mp" placeholder="Buscar curso, turma, etiqueta, ID…" value="' + esc(mp.q) + '">'
     + '<select class="sel" id="f-origem"><option value="">Todas as origens</option>' + origens.map(o => '<option' + (o === mp.origem ? ' selected' : '') + '>' + esc(o) + '</option>').join("") + '</select>'
@@ -515,9 +516,9 @@ function checklist(r){
   const ed = podeEditar(), id = r.IDIntegracao;
   return '<div class="grp"><h3>O que as automações encontram nesta linha</h3>'
     + (ed ? '<p class="hint" style="margin:4px 0 0">Use a chave <b>Aplica-se</b> quando uma automação não vale para este produto (ex.: workshop sem contrato). Ela sai da conferência, com o motivo registrado.</p>' : '')
-    + (p.antigo ? '<div class="mp-res"><div class="a">O curso ou a turma desta linha está encerrado no CORA. Se o produto não é mais vendido, desative a linha (Ativo = Não) e ela sai da conferência.</div></div>' : '')
+    + (p.antigo && !p.fora ? '<div class="mp-res"><div class="a">O curso ou a turma desta linha está encerrado no CORA. Se não é mais vendido, marque a situação de venda acima e ela sai da conferência.</div></div>' : '')
     + '<ul class="ck">' + it.map(x => { const a = AUTOS.find(y => y.id === x.a) || {nome: x.a};
-      const na = x.n === "na", pode = ed && x.a !== "cadastro";
+      const na = x.n === "na", pode = ed && x.a !== "cadastro" && !x.fv;
       const chave = pode ? '<button type="button" class="sw" role="switch" aria-checked="' + !na + '" data-na-auto="' + esc(x.a) + '" data-na-id="' + esc(id) + '" title="' + (na ? 'Voltar a conferir esta automação' : 'Marcar que esta automação não se aplica') + '"><span></span>' + (na ? 'Não se aplica' : 'Aplica-se') + '</button>' : '';
       return '<li class="' + x.n + '" data-ck="' + esc(x.a) + '"><i aria-hidden="true">' + ({ok:"✓", aviso:"!", falta:"✕", info:"i", na:"–"})[x.n] + '</i><div class="ck-c"><div class="ck-t"><b>' + esc(a.nome) + '</b> <span class="nv">' + esc(na ? "Não se aplica" : NIVEL[x.n]) + '</span>' + chave + '</div>'
         + (na ? '<p>' + esc(x.m.replace(/^Não se aplica: /, "Motivo: ")) + '</p><small>Marcado por ' + esc(String(x.por || "").split("@")[0] || "—") + (x.em ? ' em ' + new Date(x.em).toLocaleDateString("pt-BR") : '') + '. Sem a marcação: ' + esc(x.orig || "") + '</small>'
@@ -544,9 +545,10 @@ function detalheLinha(id){
   const val = k => { const v = String(r[k] || "").trim(); if(!v) return '<dd class="vz">não preenchido</dd>'; const n = nomesDe(k, v); return '<dd>' + esc(v) + (n ? '<span class="nm">' + esc(n) + '</span>' : '') + '</dd>'; };
   const s0 = sitDe(r);
   const ed = podeEditar(), doPortal = fontePortal();
-  let h = gvTopo(r["TítuloPipedrive"] || r.TurmaSophia || r.IDCurso || r.IDIntegracao, esc(r.IDIntegracao) + ' · origem ' + esc(r.Origem || "—") + ' · ' + (ativa(r) ? "ativa" : "inativa") + (SIT[s0] ? ' · <span class="st s-' + SIT[s0].c + '">' + esc(SIT[s0].t) + '</span>' : ''),
+  const prodL = mp.prodDaLinha && prodDe(mp.prodDaLinha.get(id)), svTurma = !!(prodL && r.IDTurma && !svDe(prodL) && new Set(prodL.linhas.map(x => x.IDTurma || "")).size > 1);
+  let h = gvTopo(r["TítuloPipedrive"] || r.TurmaSophia || r.IDCurso || r.IDIntegracao, esc(r.IDIntegracao) + ' · origem ' + esc(r.Origem || "—") + ' · ' + (ativa(r) ? "ativa" : "inativa") + (SIT[s0] ? ' · <span class="st s-' + SIT[s0].c + '">' + esc(s0 === "fora" ? SV[prDe(r).fora] : SIT[s0].t) + '</span>' : ''),
       (ed ? gvBt("editar", doPortal ? "Editar" : "Abrir no formulário", 'data-mp-editar="' + esc(id) + '"') : '') + (ed && doPortal ? gvBt("liga", ativa(r) ? "Desativar" : "Ativar", 'data-mp-ativo="' + esc(id) + '"') : ''))
-    + linhaDoProduto(id) + checklist(r) + '<h3 style="margin:18px 0 0">Dados da linha</h3>';
+    + linhaDoProduto(id) + (prodL && daVenda(r) && ativa(r) ? (svTurma ? svHtml(prodL, r.IDTurma) : svHtml(prodL, "", "Vale para o produto inteiro, em todos os sistemas.")) : '') + checklist(r) + '<h3 style="margin:18px 0 0">Dados da linha</h3>';
   GRUPOS.forEach(g => { const cs = g.cols.filter(temCol); if(!cs.length) return; cs.forEach(k => usadas.add(k)); const e = estado(g, r);
     h += '<div class="grp"><h3>' + esc(g.nome) + ' <span class="sis"><span class="' + e + '">' + (e === "ok" ? "ligado" : e === "no" ? "faltando" : "não se aplica") + '</span></span></h3><dl class="kv">' + cs.map(k => '<dt>' + esc(rot(k)) + '</dt>' + val(k)).join("") + '</dl></div>'; });
   const outras = mp.cols.filter(k => !usadas.has(k));
@@ -565,18 +567,40 @@ async function lerTudo(tab, cols, ord){
 }
 async function lerProdutos(){
   try{
-    const [ps, its] = await Promise.all([lerTudo("cora_produtos", "id,nome,tipo,cursos,obs", "id"), lerTudo("cora_produto_itens", "id_integracao,id_produto", "id_integracao")]);
+    const [ps, its, vds] = await Promise.all([lerTudo("cora_produtos", "id,nome,tipo,cursos,obs", "id"), lerTudo("cora_produto_itens", "id_integracao,id_produto", "id_integracao"), lerTudo("cora_produto_vendas", "id_produto,turma,situacao,motivo,por,em", "id_produto")]);
     const lin = new Map(mp.linhas.map(r => [r.IDIntegracao, r])), m = new Map(ps.map(p => [p.id, Object.assign(p, {linhas: []})]));
+    vds.forEach(v => { const p = m.get(v.id_produto); if(p) (p.vendas = p.vendas || {})[v.turma] = v; });
     mp.prodDaLinha = new Map();
     its.forEach(i => { const p = m.get(i.id_produto), r = lin.get(i.id_integracao); if(p && r){ p.linhas.push(r); mp.prodDaLinha.set(r.IDIntegracao, p.id); } });
     mp.prods = [...m.values()].filter(p => p.linhas.length).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")); mp.prodErro = null;
   }catch(e){ mp.prods = null; mp.prodErro = e.message; mp.visao = "linhas"; }
 }
 const prodDe = id => (mp.prods || []).find(p => p.id === id);
-const emVenda = r => ativa(r) && daVenda(r) && sitDe(r) !== "antigo";
+const emVenda = r => ativa(r) && daVenda(r) && !["antigo", "fora"].includes(sitDe(r));
+/* situação de venda marcada pela equipe (cora_produto_vendas): do produto inteiro ou de uma turma */
+const SV = {venda: "Em venda", sem_matriculas: "Sem novas matrículas", nao_vende: "Não é mais vendido"};
+const svDe = (p, t) => (p.vendas || {})[t || ""] || null;
+function svHtml(p, t, dica){
+  const v = svDe(p, t), at = v ? v.situacao : "venda", ed = podeEditar() && fontePortal();
+  if(!ed) return v ? '<p class="hint" style="margin:8px 0 0"><b>' + esc(SV[at]) + '</b>' + (v.motivo ? ' · ' + esc(v.motivo) : '') + '</p>' : '';
+  return '<div class="sv" data-sv-p="' + p.id + '" data-sv-t="' + esc(t || "") + '"><span class="sv-r">' + esc(t ? "Situação desta turma" : "Situação de venda") + '</span><div class="seg" role="group" aria-label="' + esc(t ? "Situação desta turma" : "Situação de venda") + '">'
+    + Object.entries(SV).map(([k, n]) => '<button type="button" class="chip" data-sv="' + k + '" aria-pressed="' + (k === at) + '">' + esc(n) + '</button>').join("") + '</div>'
+    + '<p class="hint">' + (v ? esc("Marcado por " + (String(v.por || "").split("@")[0] || "—") + " em " + new Date(v.em).toLocaleDateString("pt-BR") + (v.motivo ? " · " + v.motivo : "") + ". A parte de venda e matrícula saiu da conferência.") : esc(dica || "")) + '</p></div>';
+}
+async function marcarSituacao(b){
+  const cx = b.closest("[data-sv-p]"), pid = cx.dataset.svP, t = cx.dataset.svT, v = b.dataset.sv, linha = $("mp-hist") ? mp.linhaAberta : null;
+  if(b.getAttribute("aria-pressed") === "true") return;
+  cx.querySelectorAll("button").forEach(x => x.disabled = true);
+  const {error} = await sb.rpc("cora_produto_situacao", {p_id: pid, p_turma: t || null, p_situacao: v, p_motivo: null});
+  if(error){ cx.querySelectorAll("button").forEach(x => x.disabled = false); alert(error.message); return; }
+  const rol = $("dlg-mp").querySelector(".dlg").scrollTop;
+  await lerProdutos(); await lerProntidao(); render();
+  if(linha) detalheLinha(linha); else detalheProduto(pid);
+  $("dlg-mp").querySelector(".dlg").scrollTop = rol;
+}
 /* situação do produto = a pior entre os nomes em uso */
 function sitProd(p){ const v = p.linhas.filter(emVenda); if(!v.length) return "hist"; const s = v.map(sitDe); return s.includes("falta") ? "falta" : s.includes("aviso") ? "aviso" : s.includes("ok") ? "ok" : ""; }
-const stProd = s => s === "hist" ? '<span class="st s-inativa">Fora de venda</span>' : '<span class="st s-' + (SIT[s] || {c: ""}).c + '">' + esc((SIT[s] || {t: "Conferindo…"}).t) + '</span>';
+const stProd = (s, p) => s === "hist" ? '<span class="st s-inativa">' + esc(p && svDe(p) ? SV[svDe(p).situacao] : "Fora de venda") + '</span>' : '<span class="st s-' + (SIT[s] || {c: ""}).c + '">' + esc((SIT[s] || {t: "Conferindo…"}).t) + '</span>';
 const TIPO_P = {combo: "Combo", modulo: "Módulo", sem_curso: "Sem curso do CORA"};
 const catProd = p => TIPO_P[p.tipo] || (p.cursos.length ? catDe({IDCurso: p.cursos[0]}) : "") || "Curso";
 /* em qual sistema esta linha dá nome ao produto */
@@ -609,7 +633,7 @@ function renderProdutos(h){
     + '<select class="sel" id="f-pcat" aria-label="Categoria"><option value="">Todas as categorias</option>' + cats.map(([c, n]) => '<option value="' + esc(c) + '"' + (c === mp.pcat ? ' selected' : '') + '>' + esc(c) + ' (' + n + ')</option>').join("") + '</select>'
     + '<span class="hint">' + lista.length + (lista.length === 1 ? ' produto' : ' produtos') + '</span></div><div class="pr-l">'
     + lista.map(p => { const s = sitProd(p), us = p.linhas.filter(ativa).length, tur = new Set(p.linhas.map(r => r.IDTurma).filter(Boolean)).size, ant = p.linhas.length - us;
-      return '<button type="button" class="pr' + (s === "hist" ? ' off' : '') + '" data-pr="' + p.id + '"><span><b>' + esc(p.nome) + '</b><br><span class="hint">' + esc([catProd(p), tur > 1 ? tur + " turmas" : "", us ? us + (us === 1 ? " nome em uso" : " nomes em uso") : "", ant ? ant + (ant === 1 ? " antigo" : " antigos") : ""].filter(Boolean).join(" · ")) + '</span></span>' + chipsProd(p) + stProd(s) + '</button>'; }).join("")
+      return '<button type="button" class="pr' + (s === "hist" ? ' off' : '') + '" data-pr="' + p.id + '"><span><b>' + esc(p.nome) + '</b><br><span class="hint">' + esc([catProd(p), tur > 1 ? tur + " turmas" : "", us ? us + (us === 1 ? " nome em uso" : " nomes em uso") : "", ant ? ant + (ant === 1 ? " antigo" : " antigos") : ""].filter(Boolean).join(" · ")) + '</span></span>' + chipsProd(p) + stProd(s, p) + '</button>'; }).join("")
     + (lista.length ? '' : '<div class="empty">Nenhum produto com esse filtro.</div>') + '</div>';
   $("main").innerHTML = h;
   const qi = $("q-mp"); qi.addEventListener("input", () => { mp.q = qi.value; const pos = qi.selectionStart; render(); const n = $("q-mp"); n.focus(); n.setSelectionRange(pos, pos); });
@@ -638,11 +662,12 @@ function detalheProduto(id){
   const vivas = [], velhas = []; gr.forEach((ls, t) => (ls.some(emVenda) || (!t && ls.some(ativa) && gr.size === 1) ? vivas : velhas).push([t, ls]));
   const maior = g => g[1].map(r => r.IDIntegracao).sort().pop(), ordem = (a, b) => maior(b).localeCompare(maior(a)); vivas.sort(ordem); velhas.sort(ordem);
   const bloco = ([t, ls], aberto) => { const us = ls.filter(ativa), ant = ls.filter(r => !ativa(r)), so = gr.size === 1 && !t;
-    const corpo = (us.length ? nomesHtml(us) : '') + (ant.length ? '<details class="pr-t"' + (us.length ? '' : ' open') + '><summary>Nomes antigos <span class="hint">' + ant.length + ' · guardados para reconhecer vendas antigas</span></summary>' + nomesHtml(ant) + '</details>' : '') + dadosComuns(us.length ? us : ls)
+    const corpo = (gr.size > 1 && t && !svDe(p) && (us.some(daVenda) || svDe(p, t)) ? svHtml(p, t) : '') + (us.length ? nomesHtml(us) : '') + (ant.length ? '<details class="pr-t"' + (us.length ? '' : ' open') + '><summary>Nomes antigos <span class="hint">' + ant.length + ' · guardados para reconhecer vendas antigas</span></summary>' + nomesHtml(ant) + '</details>' : '') + dadosComuns(us.length ? us : ls)
       + (ed && us.some(daVenda) ? '<div class="pr-ac"><button type="button" class="btn" data-pr-comuns="' + esc(t) + '">Editar dados comuns</button><button type="button" class="btn" data-pr-nome="' + esc(t) + '">Adicionar nome ou código</button></div>' : '');
     return so ? corpo : '<details class="pr-t"' + (aberto ? ' open' : '') + '><summary>' + esc(t ? (nomesDe("IDTurma", t) || t) : "Sem turma") + ' <span class="hint">' + esc([...new Set(ls.flatMap(sisDe))].join(", ") + " · " + ls.length + (ls.length === 1 ? " nome" : " nomes")) + '</span></summary>' + corpo + '</details>'; };
-  let h = gvTopo(p.nome, esc(catProd(p)) + ' · ' + stProd(sitProd(p)), podeEditar() ? gvBt("editar", "Editar nome e observação", 'data-pr-renomear="1"') : '')
+  let h = gvTopo(p.nome, esc(catProd(p)) + ' · ' + stProd(sitProd(p), p), podeEditar() ? gvBt("editar", "Editar nome e observação", 'data-pr-renomear="1"') : '')
     + (p.tipo === "combo" ? '<p style="margin:8px 0 0">Cursos do combo: ' + esc(p.cursos.map(c => nomesDe("IDCurso", c) || c).join(" · ")) + '</p>' : '') + (p.obs ? '<p style="margin:8px 0 0">' + esc(p.obs) + '</p>' : '')
+    + (p.linhas.some(r => ativa(r) && daVenda(r)) || svDe(p) ? svHtml(p, "", "Marque quando o curso não é mais vendido ou não aceita novas matrículas: venda, matrícula, prazo, Moodle, e-mail, contrato e Omie deixam de ser cobrados aqui.") : '')
     + '<div class="grp"><h3>' + (gr.size > 1 ? "Turmas e nomes em cada sistema" : "Nomes em cada sistema") + '</h3>' + vivas.map(g => bloco(g, vivas.length < 3)).join("")
     + (velhas.length ? (vivas.length || velhas.length > 3 ? '<details class="pr-t"><summary>' + (gr.size > 1 ? "Turmas e nomes fora de venda" : "Fora de venda") + ' <span class="hint">' + velhas.length + '</span></summary>' + velhas.map(g => bloco(g, false)).join("") + '</details>' : velhas.map(g => bloco(g, true)).join("")) : '') + '</div>'
     + (podeEditar() ? '<div class="pr-ac" style="justify-content:flex-end"><button type="button" class="btn" data-pr-juntar="1">Juntar com outro produto</button></div>' : '');
@@ -701,6 +726,7 @@ function cliqueProduto(e){
   if((x = c("[data-pr-sit]"))){ mp.psit = mp.psit === x.dataset.prSit ? "" : x.dataset.prSit; render(); return true; }
   if((x = c("[data-pr]"))){ detalheProduto(x.dataset.pr); return true; }
   if((x = c("[data-abrir-linha]"))){ detalheLinha(x.dataset.abrirLinha); return true; }
+  if((x = c("[data-sv]"))){ marcarSituacao(x); return true; }
   if((x = c("[data-pr-mover]"))){ const id = x.dataset.prMover; abrirMover([id], "Mover para outro produto", mp.prodDaLinha.get(id)); return true; }
   if(c("[data-pr-juntar]")){ const p = prodDe(mp.prAberto); abrirMover(p.linhas.map(r => r.IDIntegracao), "Juntar " + p.nome + " com…", p.id); return true; }
   if((x = c("[data-mv-ok]"))){ confirmarMover(x); return true; }
