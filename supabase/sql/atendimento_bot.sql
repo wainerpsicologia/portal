@@ -145,3 +145,23 @@ end $$;
 revoke execute on function public.atd_escolher(jsonb) from anon, authenticated, public;
 revoke execute on function public.atd_plantonista(text, timestamptz) from anon, public;
 grant execute on function public.atd_plantonista(text, timestamptz) to authenticated;
+
+-- ===== v2 (22/12/2026 16h): ONLINE/OFFLINE no Cora Wainer, escalas, férias com substituta, horário =====
+-- (não usa mais o campo Status do bot: atd_disponivel = ativo and online and sem ausência)
+alter table atd_atendentes add column if not exists online boolean not null default true,
+  add column if not exists email text, add column if not exists foto text,
+  add column if not exists online_em timestamptz, add column if not exists online_por text;
+alter table atd_ausencias add column if not exists substituto_id int references atd_atendentes(id);
+create table if not exists atd_escalas (id bigserial primary key, setor text not null references atd_setores(setor),
+  data_inicio date not null, data_fim date not null, hora_inicio time, hora_fim time,
+  atendente_id int not null references atd_atendentes(id), motivo_id int references atd_motivos(id),
+  obs text, criado_por text, criado_em timestamptz default now(), check (data_fim >= data_inicio));
+create table if not exists atd_horarios (id serial primary key, setor text not null references atd_setores(setor),
+  dia_semana int not null check (dia_semana between 0 and 6), inicio time not null, fim time not null, check (fim > inicio));
+create table if not exists atd_fechamentos (id bigserial primary key, setor text not null references atd_setores(setor),
+  data date not null, hora_inicio time, hora_fim time, motivo text, criado_por text, criado_em timestamptz default now());
+-- RLS igual às outras atd_* (ler: educacional.bot; gravar: educacional.bot_editar)
+-- Funções: atd_disponivel, atd_resolver(id) (ausência → substituta, até 3 níveis), atd_aberto(setor),
+-- atd_escalado(setor, motivo), atd_escolher (acao horario | plantao | escolher: plantão → escala → responsável → reservas),
+-- atd_online(id, bool) (portal, exige educacional.bot_editar). Definições atuais: select pg_get_functiondef('atd_escolher'::regproc);
+-- As ausências atd_* NÃO mexem mais no campo Status do bot (dist_ausencias_tick só trata dist_ausencias).

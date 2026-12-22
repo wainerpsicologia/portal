@@ -1,157 +1,265 @@
 /* ---------- Bot do atendimento (Educacional) ----------
-   Quem atende cada assunto do menu do bot Central, equipe com ausências agendadas, plantões
-   lidos do Calendário educacional e o registro das escolhas.
-   Tabelas atd_* (SQL em supabase/sql/atendimento_bot.sql). O bot chama o webhook n8n
-   "ATENDIMENTO · Escolher atendente do setor" (I9ILVjIxKtPvmUPf), que usa a RPC atd_escolher.
-   Ausências: atd_ausencias, aplicadas no bot pelo fluxo de ausências (R8FSheMjxdJF7KbM). */
+   Quem atende cada assunto do menu do Educacional no bot Central.
+   Regras (RPC atd_escolher, chamada pelo bot via webhook n8n I9ILVjIxKtPvmUPf), nesta ordem:
+   1) assunto de plantão + plantão agora no Calendário educacional → quem é o Suporte do evento;
+   2) escala do dia (atd_escalas: "no dia X vai para Fulana", todos os assuntos ou um só);
+   3) responsável do assunto; 4) reservas. Em cada passo: se a pessoa está de férias/folga
+   (atd_ausencias) vai para a substituta escolhida; se está OFFLINE (atd_atendentes.online) passa adiante.
+   Horário de atendimento: atd_horarios (semana) + atd_fechamentos (dias/horários sem atendimento).
+   ONLINE/OFFLINE é do Cora Wainer (RPC atd_online); não usa o campo de status do bot.
+   SQL em supabase/sql/atendimento_bot.sql. */
 const BOT_SETOR = "educacional";
-const BOT_AUS_MOT = ["Folga", "Férias", "Recesso", "Afastamento"];
+const BOT_AUS_MOT = ["Férias", "Folga", "Recesso", "Afastamento"];
+const BOT_DSEM = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 const botPode = () => !!EU && P.tem(EU.permissoes, "educacional.bot_editar");
 const botDis = () => botPode() ? "" : " disabled";
 const botQuando = s => { const d = new Date(s); return isNaN(d) ? "—" : d.toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}).replace(",", ""); };
 const botLocal = s => { const d = new Date(s); return iso(d) + "T" + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+const botDia = s => { const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + "/" + m[2] : "—"; };
+const botH = s => String(s || "").slice(0, 5);
+const botAgora = () => { const d = new Date(); return {dia: iso(d), hora: String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"), dow: d.getDay(), t: d.getTime()}; };
 
 async function botDados(forcar){
   if(D.bot && !forcar) return D.bot;
-  const [at, mo, au, stt] = await Promise.all([
-    sb.from("atd_atendentes").select("*").eq("setor", BOT_SETOR).order("nome"),
-    sb.from("atd_motivos").select("*").eq("setor", BOT_SETOR).order("ordem"),
-    sb.from("atd_ausencias").select("*").order("inicio", {ascending: false}).limit(200),
-    sb.from("dist_bot_status").select("campo,valor").eq("origem", "central")]);
-  [at, mo, au].forEach(r => { if(r.error) throw r.error; });
-  const status = {}; (stt.data || []).forEach(s => status[s.campo] = String(s.valor || "").toUpperCase());
-  D.bot = {at: at.data || [], mo: mo.data || [], au: au.data || [], status};
+  const q = (t, f) => f(sb.from(t).select("*"));
+  const r = await Promise.all([
+    q("atd_atendentes", x => x.eq("setor", BOT_SETOR).order("nome")),
+    q("atd_motivos", x => x.eq("setor", BOT_SETOR).order("ordem")),
+    q("atd_ausencias", x => x.order("inicio", {ascending: false}).limit(200)),
+    q("atd_escalas", x => x.eq("setor", BOT_SETOR).gte("data_fim", iso(new Date(Date.now() - 30 * 864e5))).order("data_inicio")),
+    q("atd_horarios", x => x.eq("setor", BOT_SETOR).order("dia_semana")),
+    q("atd_fechamentos", x => x.eq("setor", BOT_SETOR).gte("data", iso(new Date(Date.now() - 60 * 864e5))).order("data")),
+    sb.rpc("atd_plantonista", {p_setor: BOT_SETOR})]);
+  r.slice(0, 6).forEach(x => { if(x.error) throw x.error; });
+  D.bot = {at: r[0].data || [], mo: r[1].data || [], au: r[2].data || [], es: r[3].data || [], ho: r[4].data || [], fe: r[5].data || [], pl: (r[6].data || [])[0] || null};
   return D.bot;
 }
-function botAusAgora(b, id){ const n = Date.now(); return b.au.find(a => a.atendente_id === id && a.status !== "cancelada" && a.status !== "concluida" && new Date(a.inicio).getTime() <= n && new Date(a.fim).getTime() > n); }
-function botSituacao(b, a){
-  if(!a.ativo) return ["Desligada do bot", "r"];
-  const aus = botAusAgora(b, a.id); if(aus) return [(aus.motivo || "Ausente") + " até " + botQuando(aus.fim), "a"];
-  const s = b.status[a.campo_status]; if(s && s !== "ONLINE") return ["OFFLINE no bot", "r"];
-  return ["Disponível", "v"];
+const botPes = (b, id) => b.at.find(a => a.id === id);
+function botAv(a, peq){ const c = "bt-av" + (peq ? " p" : ""); if(!a) return '<span class="' + c + ' vazio"></span>'; return a.foto ? '<img class="' + c + '" src="' + esc(a.foto) + '" alt="">' : '<span class="' + c + '">' + esc(String(a.nome || "?").split(" ").map(x => x[0]).slice(0, 2).join("")) + '</span>'; }
+function botAusAgora(b, id){ const n = Date.now(); return b.au.find(a => a.atendente_id === id && a.status !== "cancelada" && new Date(a.inicio).getTime() <= n && new Date(a.fim).getTime() > n); }
+function botAberto(b){ const g = botAgora();
+  if(b.fe.some(f => f.data === g.dia && (!f.hora_inicio || (g.hora >= botH(f.hora_inicio) && g.hora < (botH(f.hora_fim) || "24:00"))))) return false;
+  return b.ho.some(h => h.dia_semana === g.dow && g.hora >= botH(h.inicio) && g.hora < botH(h.fim)); }
+function botResolver(b, id, nivel){
+  nivel = nivel || 0; if(!id || nivel > 3) return null;
+  const aus = botAusAgora(b, id); if(aus) return aus.substituto_id ? botResolver(b, aus.substituto_id, nivel + 1) : null;
+  const a = botPes(b, id); return a && a.ativo && a.online ? id : null;
 }
-const botNome = (b, id) => (b.at.find(a => a.id === id) || {}).nome || "—";
-function botQuemRecebe(b, m){
-  if(!m.ativo) return '<span class="hint">assunto desligado</span>';
-  const cand = [m.responsavel_id].concat(m.reservas || []).filter(Boolean);
-  for(const id of cand){ const a = b.at.find(x => x.id === id); if(a && botSituacao(b, a)[1] === "v") return '<b>' + esc(a.nome) + '</b>' + (id !== m.responsavel_id ? ' <span class="pill a">reserva</span>' : ''); }
-  return m.se_ninguem === "responsavel" && m.responsavel_id ? esc(botNome(b, m.responsavel_id)) + ' <span class="pill r">fica na fila dela</span>' : '<span class="pill r">ninguém</span>';
+function botEscala(b, motivoId){ const g = botAgora();
+  return b.es.filter(e => g.dia >= e.data_inicio && g.dia <= e.data_fim && (!e.hora_inicio || (g.hora >= botH(e.hora_inicio) && g.hora < (botH(e.hora_fim) || "24:00"))) && (!e.motivo_id || e.motivo_id === motivoId))
+    .sort((x, y) => (y.motivo_id ? 1 : 0) - (x.motivo_id ? 1 : 0) || String(y.criado_em).localeCompare(String(x.criado_em)))[0]; }
+/* espelha a RPC atd_escolher para mostrar quem recebe agora */
+function botQuem(b, m){
+  if(!m.ativo) return {id: null, por: "Assunto desligado: o bot não oferece"};
+  if(m.plantao && b.pl) return {id: b.pl.atendente_id, por: "De plantão agora (" + String(b.pl.evento || "").replace(/\s+/g, " ").slice(0, 40) + ")", tag: ["v", "Plantão"]};
+  const e = botEscala(b, m.id);
+  if(e){ const r = botResolver(b, e.atendente_id); if(r) return {id: r, por: r === e.atendente_id ? "Escala de hoje" : "Escala de hoje · substituta de " + (botPes(b, e.atendente_id) || {}).nome, tag: ["a", "Escala"]}; }
+  const r = botResolver(b, m.responsavel_id);
+  if(r) return {id: r, por: r === m.responsavel_id ? "Responsável" : "Substituta de " + ((botPes(b, m.responsavel_id) || {}).nome || ""), tag: r === m.responsavel_id ? null : ["a", "Substituta"]};
+  for(const x of m.reservas || []){ const rr = botResolver(b, x); if(rr) return {id: rr, por: "Reserva (responsável indisponível)", tag: ["a", "Reserva"]}; }
+  if(m.se_ninguem === "responsavel" && m.responsavel_id) return {id: m.responsavel_id, por: "Ninguém disponível: fica na fila da responsável", tag: ["r", "Na fila"]};
+  return {id: null, por: "Ninguém disponível", tag: ["r", "Ninguém"]};
+}
+function botSitPessoa(b, a){
+  if(!a.ativo) return {cls: "off", txt: "Fora do bot"};
+  const aus = botAusAgora(b, a.id);
+  if(aus) return {cls: "aus", txt: aus.motivo + " até " + botQuando(aus.fim) + (aus.substituto_id ? " · as conversas vão para " + ((botPes(b, aus.substituto_id) || {}).nome || "") : "")};
+  return a.online ? {cls: "", txt: "Recebendo conversas"} : {cls: "off", txt: "OFFLINE: não recebe agora"};
 }
 
-/* ---- Quem atende cada assunto ---- */
+/* ================= Tela: Quem atende ================= */
 TELAS["bot-motivos"] = async m => {
   const b = await botDados(true);
+  const aberto = botAberto(b);
+  m.innerHTML += '<div class="bt-painel bt-status"><span class="bt-dot' + (aberto ? '' : ' r') + '"></span>' + (aberto ? 'Atendimento aberto agora' : 'Atendimento fechado agora: o bot avisa o horário e deixa na fila')
+    + (b.pl ? ' · <span>De plantão: <b>' + esc((botPes(b, b.pl.atendente_id) || {}).nome || b.pl.nome_bot) + '</b> até ' + esc(botH(b.pl.fim)) + '</span>' : '') + '</div>';
+  /* pessoas */
+  m.innerHTML += '<div class="bt-sec"><div><h2>Equipe</h2><p>ONLINE recebe as conversas dos assuntos dela. OFFLINE passa para a substituta ou a reserva.</p></div></div><div class="bt-pessoas">'
+    + b.at.map(a => { const s = botSitPessoa(b, a); const meus = b.mo.filter(x => x.ativo && x.responsavel_id === a.id).length;
+      return '<div class="bt-pessoa ' + s.cls + '"><div class="cab">' + botAv(a) + '<div><b>' + esc(a.nome) + '</b><small>' + meus + ' assunto' + (meus === 1 ? '' : 's') + ' como responsável</small></div></div>'
+        + '<div class="bt-sw" role="group" aria-label="Status de ' + esc(a.nome) + '"><button type="button" class="on" data-bot-on="' + a.id + '" aria-pressed="' + !!a.online + '"' + botDis() + '>ONLINE</button><button type="button" class="of" data-bot-off="' + a.id + '" aria-pressed="' + !a.online + '"' + botDis() + '>OFFLINE</button></div>'
+        + '<div class="nota">' + esc(s.txt) + '</div></div>'; }).join("") + '</div>';
+  /* assuntos */
+  m.innerHTML += '<div class="bt-sec"><div><h2>Assuntos do menu</h2><p>Quem recebe agora cada assunto. Clique no cartão para mudar a responsável e as reservas.</p></div>'
+    + (botPode() ? '<button class="btn" type="button" data-bot-mo-novo="1">Novo assunto</button>' : '') + '</div><div class="bt-assuntos">'
+    + b.mo.map(x => { const q = botQuem(b, x), a = botPes(b, q.id), resp = botPes(b, x.responsavel_id);
+      const res = (x.reservas || []).map(i => (botPes(b, i) || {}).nome).filter(Boolean);
+      return '<button type="button" class="bt-card' + (x.ativo ? '' : ' desl') + '" data-bot-mo="' + x.id + '"><div class="bt-tags">' + (x.plantao ? '<span class="pill">Plantão do calendário</span>' : '') + (q.tag ? '<span class="pill ' + q.tag[0] + '">' + esc(q.tag[1]) + '</span>' : '') + (x.ativo ? '' : '<span class="pill r">Desligado</span>') + '</div>'
+        + '<h3>' + esc(x.nome || x.problema) + '</h3><div class="quem">' + botAv(a) + '<div><b>' + esc(a ? a.nome : "Ninguém") + '</b><small>' + esc(q.por) + '</small></div></div>'
+        + '<div class="det">Responsável: ' + esc(resp ? resp.nome : "—") + (res.length ? ' · Reservas: ' + esc(res.join(", ")) : ' · sem reserva') + '</div></button>'; }).join("") + '</div>';
+};
+function botFormMotivo(b, x){
+  const novo = !x; x = x || {problema: "", ativo: true, plantao: false, reservas: [], se_ninguem: "responsavel"};
   const ops = (sel, vazio) => '<option value="">' + esc(vazio) + '</option>' + b.at.map(a => '<option value="' + a.id + '"' + (a.id === sel ? " selected" : "") + '>' + esc(a.nome) + '</option>').join("");
-  m.innerHTML += '<div class="aviso"><b>Cada assunto tem uma responsável.</b> Se ela estiver OFFLINE ou ausente, a conversa vai para a primeira reserva disponível. Assuntos marcados como Plantão vão para quem está de plantão no Calendário educacional naquele horário.</div>'
-    + '<div class="tblw"><table class="dt"><thead><tr><th>Assunto no bot</th><th>Responsável</th><th>Reserva 1</th><th>Reserva 2</th><th>Se ninguém estiver disponível</th><th>Plantão</th><th>Ligado</th><th>Recebe agora</th></tr></thead><tbody>'
-    + b.mo.map(x => { const r = x.reservas || []; return '<tr data-bot-mo="' + x.id + '"><td><b>' + esc(x.problema) + '</b></td>'
-      + '<td><select class="sel" data-k="responsavel_id"' + botDis() + '>' + ops(x.responsavel_id, "—") + '</select></td>'
-      + '<td><select class="sel" data-k="r1"' + botDis() + '>' + ops(r[0], "sem reserva") + '</select></td>'
-      + '<td><select class="sel" data-k="r2"' + botDis() + '>' + ops(r[1], "sem reserva") + '</select></td>'
-      + '<td><select class="sel" data-k="se_ninguem"' + botDis() + '><option value="responsavel"' + (x.se_ninguem === "responsavel" ? " selected" : "") + '>Fica na fila da responsável</option><option value="nenhum"' + (x.se_ninguem === "nenhum" ? " selected" : "") + '>Ninguém (bot usa o caminho antigo)</option></select></td>'
-      + '<td class="c"><input type="checkbox" data-k="plantao"' + (x.plantao ? " checked" : "") + botDis() + '></td>'
-      + '<td class="c"><input type="checkbox" data-k="ativo"' + (x.ativo ? " checked" : "") + botDis() + '></td>'
-      + '<td>' + botQuemRecebe(b, x) + '</td></tr>'; }).join("")
-    + '</tbody></table></div>'
-    + (botPode() ? '<div class="bar" style="margin-top:12px"><button class="btn primary" type="button" data-bot-salvar-mo="1">Salvar assuntos</button>'
-      + '<input id="botNovoMo" placeholder="Novo assunto (igual ao valor do campo Problema no bot)" style="min-width:320px"><button class="btn" type="button" data-bot-novo-mo="1">Adicionar assunto</button>'
-      + '<span class="hint" id="botMsg"></span></div>' : '<p class="hint">Só leitura: para alterar é preciso a permissão "Editar o bot do atendimento".</p>');
-};
+  const r = x.reservas || [], so = botDis();
+  $("dlg").innerHTML = '<div class="dlg pd-ficha"><div class="pd-cab"><div><h2>' + (novo ? "Novo assunto" : esc(x.nome || x.problema)) + '</h2><p class="hint" style="margin:0">' + (novo ? "Use o texto exato que o bot grava no campo Problema." : "Valor no bot: " + esc(x.problema)) + '</p></div><button class="pd-x" type="button" data-fechar="1" aria-label="Fechar">×</button></div>'
+    + '<form class="pd-form" data-bot-mo-form="' + (x.id || "") + '">'
+    + (novo ? '<label>Assunto (campo Problema no bot)<input name="problema" required maxlength="120"></label>' : '')
+    + '<label>Responsável<select name="responsavel_id"' + so + '>' + ops(x.responsavel_id, "—") + '</select></label>'
+    + '<div class="pd-g2"><label>Reserva 1<select name="r1"' + so + '>' + ops(r[0], "sem reserva") + '</select></label><label>Reserva 2<select name="r2"' + so + '>' + ops(r[1], "sem reserva") + '</select></label></div>'
+    + '<label>Se ninguém estiver disponível<select name="se_ninguem"' + so + '><option value="responsavel"' + (x.se_ninguem === "responsavel" ? " selected" : "") + '>Fica na fila da responsável</option><option value="nenhum"' + (x.se_ninguem === "nenhum" ? " selected" : "") + '>Ninguém</option></select></label>'
+    + '<label class="chk"><input type="checkbox" name="plantao"' + (x.plantao ? " checked" : "") + so + '> Durante um plantão do Calendário educacional, vai para quem está de plantão</label>'
+    + '<label class="chk"><input type="checkbox" name="ativo"' + (x.ativo ? " checked" : "") + so + '> Assunto ligado</label>'
+    + '<div class="pd-acoes"><button class="btn" type="button" data-fechar="1">' + (botPode() ? "Cancelar" : "Fechar") + '</button>' + (botPode() ? '<button class="btn primary" type="submit">Salvar</button>' : '') + '</div></form></div>';
+  if(!$("dlg").open) $("dlg").showModal();
+}
 
-/* ---- Equipe e ausências ---- */
+/* ================= Tela: Escalas e ausências ================= */
 TELAS["bot-equipe"] = async m => {
-  const b = await botDados(true);
-  const amanha = new Date(); amanha.setDate(amanha.getDate() + 1);
-  m.innerHTML += '<div class="aviso"><b>Ausência agendada:</b> na hora marcada a pessoa fica OFFLINE no bot e as conversas dos assuntos dela vão para a reserva; no fim volta ONLINE sozinha (confere a cada 5 minutos). Não registre atestado ou motivo de saúde.</div>'
-    + '<div class="tblw"><table class="dt"><thead><tr><th>Pessoa</th><th>Nome no bot</th><th>Campo no bot</th><th>Situação agora</th><th>Assuntos como responsável</th><th>No bot</th></tr></thead><tbody>'
-    + b.at.map(a => { const s = botSituacao(b, a); const n = b.mo.filter(x => x.responsavel_id === a.id && x.ativo).map(x => x.problema);
-      return '<tr><td><b>' + esc(a.nome) + '</b><div class="hint">' + esc(a.login) + '</div></td><td>' + esc(a.nome_bot) + '</td><td>' + esc(a.campo_status || "—") + ' <span class="hint">' + esc(b.status[a.campo_status] || "") + '</span></td><td><span class="pill ' + s[1] + '">' + esc(s[0]) + '</span></td><td>' + (n.length ? esc(n.join(", ")) : '<span class="hint">nenhum</span>') + '</td>'
-        + '<td>' + (botPode() ? '<button class="btn" type="button" data-bot-ativa="' + a.id + '" data-v="' + (!a.ativo) + '">' + (a.ativo ? "Tirar do bot" : "Voltar ao bot") + '</button>' : (a.ativo ? "Sim" : "Não")) + '</td></tr>'; }).join("")
-    + '</tbody></table></div>';
-  const ed = st.botAusEd ? b.au.find(x => x.id === st.botAusEd && (x.status === "agendada" || x.status === "em_andamento")) : null; if(!ed) st.botAusEd = null;
+  const b = await botDados(true), g = botAgora(), pes = b.at.filter(a => a.ativo);
+  const opP = sel => pes.map(a => '<option value="' + a.id + '"' + (a.id === sel ? " selected" : "") + '>' + esc(a.nome) + '</option>').join("");
+  const amanha = iso(new Date(Date.now() + 864e5));
+  /* escalas */
+  const es = b.es.filter(e => e.data_fim >= g.dia);
+  m.innerHTML += '<div class="bt-sec"><div><h2>Dias em que tudo vai para alguém</h2><p>Ex.: dia 23/12 todos os assuntos vão para a Laura. Vale para todos os assuntos ou para um só, no dia inteiro ou num horário.</p></div></div>'
+    + (botPode() ? '<div class="bt-painel"><div class="bt-form">'
+      + '<label>De<input type="date" id="beIni" value="' + amanha + '"></label><label>Até<input type="date" id="beFim" value="' + amanha + '"></label>'
+      + '<label>Das (opcional)<input type="time" id="beHi"></label><label>Até (opcional)<input type="time" id="beHf"></label>'
+      + '<label>Assuntos<select id="beMo"><option value="">Todos os assuntos</option>' + b.mo.filter(x => x.ativo).map(x => '<option value="' + x.id + '">' + esc(x.nome || x.problema) + '</option>').join("") + '</select></label>'
+      + '<label>Vai para<select id="bePes">' + opP() + '</select></label>'
+      + '<button class="btn primary" type="button" data-bot-esc-nova="1">Marcar</button></div></div>' : '')
+    + (es.length ? '<div class="bt-lista">' + es.map(e => { const a = botPes(b, e.atendente_id), mo = b.mo.find(x => x.id === e.motivo_id), hoje = g.dia >= e.data_inicio && g.dia <= e.data_fim;
+      return '<div class="bt-item">' + botAv(a) + '<div class="tx"><b>' + esc(botDia(e.data_inicio)) + (e.data_fim !== e.data_inicio ? ' a ' + esc(botDia(e.data_fim)) : '') + (e.hora_inicio ? ', das ' + esc(botH(e.hora_inicio)) + ' às ' + esc(botH(e.hora_fim) || "24:00") : ', o dia todo') + '</b><small>' + esc(mo ? (mo.nome || mo.problema) : "Todos os assuntos") + ' → ' + esc(a ? a.nome : "?") + '</small></div>'
+        + (hoje ? '<span class="pill v">valendo hoje</span>' : '') + (botPode() ? '<button class="btn" type="button" data-bot-esc-del="' + e.id + '">Excluir</button>' : '') + '</div>'; }).join("") + '</div>' : '<p class="hint">Nenhuma escala marcada.</p>');
+  /* ausências */
+  const ed = st.botAusEd ? b.au.find(x => x.id === st.botAusEd && x.status !== "cancelada" && new Date(x.fim).getTime() > Date.now()) : null; if(!ed) st.botAusEd = null;
   const comecou = ed && new Date(ed.inicio).getTime() <= Date.now(), trava = comecou ? " disabled" : "";
-  m.innerHTML += '<h2 style="margin-top:22px">Ausências agendadas</h2>' + (botPode() ? (ed ? '<p class="hint">Editando a ausência de <b>' + esc(botNome(b, ed.atendente_id)) + '</b>' + (comecou ? ': já começou, dá para mudar a volta e o tipo.' : '.') + '</p>' : '')
-    + '<div class="bar"><select class="sel" id="baPessoa"' + trava + '>' + b.at.map(a => '<option value="' + a.id + '"' + (ed && ed.atendente_id === a.id ? " selected" : "") + '>' + esc(a.nome) + '</option>').join("") + '</select>'
-    + '<label class="hint">OFFLINE a partir de <input type="datetime-local" id="baIni" value="' + (ed ? botLocal(ed.inicio) : iso(new Date()) + "T18:00") + '"' + trava + '></label>'
-    + '<label class="hint">volta ONLINE em <input type="datetime-local" id="baFim" value="' + (ed ? botLocal(ed.fim) : iso(amanha) + "T08:00") + '"></label>'
-    + '<select class="sel" id="baMot">' + BOT_AUS_MOT.map(x => '<option' + (ed && ed.motivo === x ? " selected" : "") + '>' + x + '</option>').join("") + '</select>'
-    + (ed ? '<button class="btn primary" type="button" data-bot-aus-salvar="' + ed.id + '">Salvar alterações</button><button class="btn" type="button" data-bot-aus-canced="1">Cancelar edição</button>' : '<button class="btn primary" type="button" data-bot-aus-nova="1">Agendar ausência</button>')
-    + '</div>' : '');
-  const n = Date.now(), sit = a => a.status === "cancelada" ? ["Cancelada", ""] : (a.status === "concluida" || new Date(a.fim).getTime() <= n) ? ["Concluída", ""] : new Date(a.inicio).getTime() <= n ? ["Em andamento", "a"] : ["Agendada", "v"];
-  const lista = b.au.filter(a => a.status === "agendada" || a.status === "em_andamento" || new Date(a.fim).getTime() > n - 14 * 864e5);
-  m.innerHTML += lista.length ? '<div class="tblw"><table class="dt"><thead><tr><th>Pessoa</th><th>OFFLINE a partir de</th><th>Volta ONLINE em</th><th>Tipo</th><th>Situação</th><th></th></tr></thead><tbody>'
-    + lista.map(a => { const s = sit(a), ativa = s[0] === "Agendada" || s[0] === "Em andamento";
-      return '<tr><td><b>' + esc(botNome(b, a.atendente_id)) + '</b></td><td>' + botQuando(a.inicio) + '</td><td>' + botQuando(a.fim) + '</td><td>' + esc(a.motivo) + '</td><td><span class="pill ' + s[1] + '">' + s[0] + '</span></td><td>'
-        + (ativa && botPode() ? '<button class="btn" type="button" data-bot-aus-ed="' + a.id + '">Editar</button> <button class="btn" type="button" data-bot-aus-canc="' + a.id + '">' + (s[0] === "Em andamento" ? "Encerrar agora" : "Cancelar") + '</button>' : '') + '</td></tr>'; }).join("")
-    + '</tbody></table></div>' : '<p class="hint">Nenhuma ausência agendada.</p>';
+  m.innerHTML += '<div class="bt-sec"><div><h2>Férias e folgas</h2><p>Durante a ausência a pessoa não recebe nada, e tudo o que seria dela vai para quem você escolher.</p></div></div>'
+    + (botPode() ? '<div class="bt-painel">' + (ed ? '<p class="hint" style="margin:0 0 8px">Editando a ausência de <b>' + esc((botPes(b, ed.atendente_id) || {}).nome || "") + '</b>' + (comecou ? ' (já começou: dá para mudar a volta, o tipo e para quem vai)' : '') + '</p>' : '')
+      + '<div class="bt-form"><label>Quem<select id="baPes"' + trava + '>' + opP(ed && ed.atendente_id) + '</select></label>'
+      + '<label>Tipo<select id="baMot">' + BOT_AUS_MOT.map(x => '<option' + (ed && ed.motivo === x ? " selected" : "") + '>' + x + '</option>').join("") + '</select></label>'
+      + '<label>Sai em<input type="datetime-local" id="baIni" value="' + (ed ? botLocal(ed.inicio) : iso(new Date()) + "T18:00") + '"' + trava + '></label>'
+      + '<label>Volta em<input type="datetime-local" id="baFim" value="' + (ed ? botLocal(ed.fim) : amanha + "T08:00") + '"></label>'
+      + '<label>Tudo dela vai para<select id="baSub"><option value="">Reservas de cada assunto</option>' + opP(ed && ed.substituto_id) + '</select></label>'
+      + (ed ? '<button class="btn primary" type="button" data-bot-aus-salvar="' + ed.id + '">Salvar</button><button class="btn" type="button" data-bot-aus-canced="1">Cancelar edição</button>' : '<button class="btn primary" type="button" data-bot-aus-nova="1">Registrar</button>')
+      + '</div><p class="hint" style="margin:8px 0 0">Não registre atestado nem motivo de saúde.</p></div>' : '');
+  const n = Date.now(), lista = b.au.filter(a => a.status !== "cancelada" && new Date(a.fim).getTime() > n - 14 * 864e5).sort((x, y) => String(x.inicio).localeCompare(String(y.inicio)));
+  m.innerHTML += lista.length ? '<div class="bt-lista">' + lista.map(a => { const p = botPes(b, a.atendente_id), s = botPes(b, a.substituto_id), ini = new Date(a.inicio).getTime(), fim = new Date(a.fim).getTime();
+      const sit = fim <= n ? ["", "Concluída"] : ini <= n ? ["a", "Em andamento"] : ["v", "Agendada"];
+      return '<div class="bt-item">' + botAv(p) + '<div class="tx"><b>' + esc(p ? p.nome : "?") + ' · ' + esc(a.motivo) + '</b><small>' + botQuando(a.inicio) + ' até ' + botQuando(a.fim) + '</small></div>'
+        + '<span class="seta">→</span>' + botAv(s, true) + '<div class="tx" style="flex:0 1 160px"><small>vai para</small><b>' + esc(s ? s.nome : "Reservas") + '</b></div>'
+        + '<span class="pill ' + sit[0] + '">' + sit[1] + '</span>'
+        + (fim > n && botPode() ? '<button class="btn" type="button" data-bot-aus-ed="' + a.id + '">Editar</button><button class="btn" type="button" data-bot-aus-canc="' + a.id + '">' + (ini <= n ? "Encerrar agora" : "Cancelar") + '</button>' : '') + '</div>'; }).join("") + '</div>'
+    : '<p class="hint">Nenhuma férias ou folga registrada.</p>';
 };
 
-/* ---- Plantões (Calendário educacional) ---- */
+/* ================= Tela: Horário de atendimento ================= */
+TELAS["bot-horario"] = async m => {
+  const b = await botDados(true);
+  const porDia = d => b.ho.filter(h => h.dia_semana === d);
+  m.innerHTML += '<div class="bt-sec"><div><h2>Horário da semana</h2><p>Fora desse horário o bot avisa que o atendimento está fechado e deixa a conversa na fila.</p></div></div><div class="bt-painel"><div class="bt-semana">'
+    + [1, 2, 3, 4, 5, 6, 0].map(d => { const h = porDia(d)[0];
+      return '<b>' + BOT_DSEM[d] + '</b><label class="chk"><input type="checkbox" data-bh-dia="' + d + '"' + (h ? " checked" : "") + botDis() + '> aberto</label>'
+        + '<input type="time" data-bh-ini="' + d + '" value="' + esc(h ? botH(h.inicio) : "08:00") + '"' + botDis() + '><input type="time" data-bh-fim="' + d + '" value="' + esc(h ? botH(h.fim) : "17:00") + '"' + botDis() + '>'; }).join("")
+    + '</div>' + (botPode() ? '<div class="bar" style="margin-top:12px"><button class="btn primary" type="button" data-bh-salvar="1">Salvar horário</button></div>' : '') + '</div>';
+  /* calendário de fechamentos */
+  const base = st.botMes ? new Date(st.botMes + "-01T12:00") : new Date(); base.setDate(1);
+  const ano = base.getFullYear(), mes = base.getMonth(), ult = new Date(ano, mes + 1, 0).getDate();
+  const nomeMes = base.toLocaleDateString("pt-BR", {month: "long", year: "numeric"}), hj = iso(new Date());
+  let cal = '<div class="bt-cal">' + ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map(x => '<div class="dsem">' + x + '</div>').join("");
+  for(let i = 0; i < (base.getDay() + 6) % 7; i++) cal += '<div></div>';
+  for(let d = 1; d <= ult; d++){
+    const dt = new Date(ano, mes, d), k = iso(dt), fs = b.fe.filter(f => f.data === k), exp = porDia(dt.getDay())[0];
+    const dia = fs.find(f => !f.hora_inicio), parc = fs.filter(f => f.hora_inicio);
+    const cls = dia ? "fech" : parc.length ? "parc" : exp ? "" : "semexp";
+    const txt = dia ? "fechado" : parc.length ? "fecha " + botH(parc[0].hora_inicio) + "–" + (botH(parc[0].hora_fim) || "24h") : exp ? botH(exp.inicio) + "–" + botH(exp.fim) : "sem expediente";
+    cal += '<button type="button" class="bt-dia ' + cls + (k === hj ? " hoje" : "") + '" data-bh-cal="' + k + '" title="' + esc(fs.map(f => f.motivo).filter(Boolean).join(" · ") || "Clique para fechar o dia inteiro") + '"' + botDis() + '><b>' + d + '</b><small>' + esc(txt) + '</small></button>';
+  }
+  cal += '</div>';
+  m.innerHTML += '<div class="bt-sec"><div><h2>Dias sem atendimento</h2><p>Clique num dia para fechar o dia inteiro (clique de novo para reabrir). Para fechar só um horário, use o formulário abaixo.</p></div>'
+    + '<div class="bar"><button class="btn" type="button" data-bh-mes="-1">‹</button><b style="text-transform:capitalize;min-width:150px;text-align:center">' + esc(nomeMes) + '</b><button class="btn" type="button" data-bh-mes="1">›</button></div></div>'
+    + '<div class="bt-painel">' + cal
+    + (botPode() ? '<div class="bt-form" style="margin-top:14px"><label>Dia<input type="date" id="bfDia" value="' + hj + '"></label><label>Das<input type="time" id="bfHi"></label><label>Até<input type="time" id="bfHf"></label><label>Motivo<input id="bfMot" placeholder="ex.: confraternização"></label><button class="btn" type="button" data-bh-fechar="1">Fechar esse horário</button></div>' : '')
+    + '</div>';
+  const prox = b.fe.filter(f => f.data >= hj);
+  if(prox.length) m.innerHTML += '<div class="bt-lista">' + prox.map(f => '<div class="bt-item"><div class="tx"><b>' + esc(botDia(f.data)) + (f.hora_inicio ? ', das ' + esc(botH(f.hora_inicio)) + ' às ' + esc(botH(f.hora_fim) || "24:00") : ', o dia todo') + '</b><small>' + esc(f.motivo || "Sem atendimento") + '</small></div>' + (botPode() ? '<button class="btn" type="button" data-bh-del="' + f.id + '">Reabrir</button>' : '') + '</div>').join("") + '</div>';
+};
+
+/* ================= Tela: Plantões ================= */
 TELAS["bot-plantao"] = async m => {
   const b = await botDados();
   const {data, error} = await sb.from("cora_calendario").select('"IDEvento","DataEvento","PlantaoInicio","PlantaoFim","Suporte","TituloEvento","TipoEvento","StatusEvento"').neq("PlantaoInicio", "");
   if(error) throw error;
-  const h0 = new Date(); h0.setHours(0, 0, 0, 0); const ate = new Date(h0); ate.setDate(ate.getDate() + 30);
+  const h0 = new Date(); h0.setHours(0, 0, 0, 0); const ate = new Date(h0); ate.setDate(ate.getDate() + 45);
   const l = (data || []).map(x => Object.assign({}, x, {d: dataBR(x.DataEvento)})).filter(x => x.d && x.d >= h0 && x.d <= ate && x.PlantaoFim && !/cancel/i.test(x.StatusEvento || ""))
     .sort((a, c) => a.d - c.d || String(a.PlantaoInicio).localeCompare(String(c.PlantaoInicio)));
   const porLogin = {}; b.at.forEach(a => porLogin[String(a.login).toLowerCase()] = a);
-  const agora = new Date(), hhmm = String(agora.getHours()).padStart(2, "0") + ":" + String(agora.getMinutes()).padStart(2, "0");
-  const ativo = x => x.d.toDateString() === agora.toDateString() && hhmm >= String(x.PlantaoInicio).slice(0, 5) && hhmm < String(x.PlantaoFim).slice(0, 5);
-  const agoraL = l.filter(ativo);
-  m.innerHTML += '<div class="aviso"><b>O plantão vem do Calendário educacional:</b> o campo Suporte do evento e o horário de plantão (início e fim). Nesse horário o bot pergunta se a dúvida é sobre a aula do dia e manda para quem está de plantão. Para mudar, edite o evento no Calendário.</div>'
-    + kpis([{n: "De plantão agora", v: agoraL.length ? (porLogin[String(agoraL[0].Suporte).toLowerCase()] || {}).nome || agoraL[0].Suporte : "Ninguém"}, {n: "Plantões nos próximos 30 dias", v: l.length}])
-    + (l.length ? '<div class="tblw"><table class="dt"><thead><tr><th>Dia</th><th>Plantão</th><th>Quem atende</th><th>Evento</th></tr></thead><tbody>'
-    + l.map(x => { const a = porLogin[String(x.Suporte || "").toLowerCase()];
-      return '<tr' + (ativo(x) ? ' style="font-weight:700"' : '') + '><td>' + esc(fd(x.d)) + '</td><td>' + esc(String(x.PlantaoInicio).slice(0, 5)) + ' às ' + esc(String(x.PlantaoFim).slice(0, 5)) + (ativo(x) ? ' <span class="pill v">agora</span>' : '') + '</td><td>'
-        + (a ? esc(a.nome) : '<span class="pill r">' + esc(x.Suporte || "sem suporte") + ' não está na equipe do bot</span>') + '</td><td><a href="#" data-ev="' + esc(x.IDEvento) + '">' + esc(String(x.TituloEvento || "").replace(/\s+/g, " ")) + '</a> <span class="hint">' + esc(x.TipoEvento || "") + '</span></td></tr>'; }).join("")
-    + '</tbody></table></div>' : '<p class="hint">Nenhum plantão nos próximos 30 dias.</p>');
+  const g = botAgora(), ativo = x => iso(x.d) === g.dia && g.hora >= botH(x.PlantaoInicio) && g.hora < botH(x.PlantaoFim);
+  m.innerHTML += '<div class="aviso"><b>O plantão vem do Calendário educacional:</b> o campo Suporte do evento e o horário de plantão. Nesse horário, os assuntos marcados como Plantão vão para essa pessoa. Para mudar, edite o evento no Calendário.</div>'
+    + (l.length ? '<div class="bt-lista">' + l.map(x => { const a = porLogin[String(x.Suporte || "").toLowerCase()];
+      return '<div class="bt-item">' + botAv(a) + '<div class="tx"><b>' + esc(fd(x.d)) + ' · ' + esc(botH(x.PlantaoInicio)) + ' às ' + esc(botH(x.PlantaoFim)) + '</b><small>' + esc(a ? a.nome : (x.Suporte || "sem suporte") + " (não está na equipe do bot)") + ' · <a href="#" data-ev="' + esc(x.IDEvento) + '">' + esc(String(x.TituloEvento || "").replace(/\s+/g, " ")) + '</a></small></div>' + (ativo(x) ? '<span class="pill v">agora</span>' : '') + '</div>'; }).join("") + '</div>'
+      : '<p class="hint">Nenhum plantão nos próximos 45 dias.</p>');
 };
 
-/* ---- Registro ---- */
-const BOT_REGRA = {responsavel: "Responsável", reserva: "Reserva", plantao: "Plantão", responsavel_indisponivel: "Responsável indisponível (fila dela)", sem_atendente: "Ninguém", sem_plantao: "Sem plantão"};
+/* ================= Tela: Registro ================= */
+const BOT_REGRA = {responsavel: "Responsável", substituta: "Substituta (férias/folga)", reserva: "Reserva", plantao: "Plantão", escala: "Escala do dia", escala_substituta: "Escala · substituta", responsavel_indisponivel: "Fila da responsável", sem_atendente: "Ninguém", sem_plantao: "Sem plantão"};
 TELAS["bot-registro"] = async m => {
-  const {data, error} = await sb.from("atd_decisoes").select("*").eq("setor", BOT_SETOR).order("criado_em", {ascending: false}).limit(300);
+  const b = await botDados();
+  const {data, error} = await sb.from("atd_decisoes").select("*").eq("setor", BOT_SETOR).eq("acao", "escolher").order("criado_em", {ascending: false}).limit(300);
   if(error) throw error;
-  const l = (data || []).filter(x => x.acao === "escolher");
-  const por = contar(l, x => x.nome_bot || "Ninguém");
+  const l = data || [], por = contar(l, x => x.nome_bot || "Ninguém");
   m.innerHTML += kpis([{n: "Conversas registradas", v: l.length}].concat(por.slice(0, 5).map(([k, v]) => ({n: k, v}))))
-    + (l.length ? tabelaHtml([["Quando", x => botQuando(x.criado_em)], ["Assunto", x => esc(x.problema || "")], ["Foi para", x => '<b>' + esc(x.nome_bot || "—") + '</b>'], ["Regra", x => esc(BOT_REGRA[x.regra] || x.regra || "")], ["Contato", x => '<span class="hint">' + esc(String(x.telefone || "").slice(-4) ? "final " + String(x.telefone).slice(-4) : "—") + '</span>']], l)
+    + (l.length ? '<div class="bt-lista">' + l.map(x => { const a = botPes(b, x.atendente_id);
+      return '<div class="bt-item">' + botAv(a, true) + '<div class="tx"><b>' + esc(x.problema || "—") + '</b><small>' + botQuando(x.criado_em) + ' · ' + esc(BOT_REGRA[x.regra] || x.regra || "") + (x.telefone ? ' · final ' + esc(String(x.telefone).slice(-4)) : '') + '</small></div><b>' + esc(a ? a.nome : (x.nome_bot || "Ninguém")) + '</b></div>'; }).join("") + '</div>'
       : '<p class="hint">Ainda não há conversas registradas: o registro começa quando o bot passar a consultar esta configuração.</p>');
 };
 
-/* ---- ações ---- */
-async function botGravar(fn, msg){
-  try{ const {error} = await fn(); if(error) throw error; delete D.bot; await render(true); const el = $("botMsg"); if(el && msg) el.textContent = msg; }
+/* ================= ações ================= */
+const botQuemSou = () => (EU && (EU.email || EU.nome)) || "portal";
+async function botGravar(fn, depois){
+  try{ const r = await fn(); if(r && r.error) throw r.error; delete D.bot; if(depois) depois(); await render(true); }
   catch(err){ alert("Não consegui salvar: " + (err.message || err)); }
 }
 document.addEventListener("click", async e => {
-  if(!e.target.closest("[data-bot-salvar-mo],[data-bot-novo-mo],[data-bot-ativa],[data-bot-aus-nova],[data-bot-aus-salvar],[data-bot-aus-canc],[data-bot-aus-ed],[data-bot-aus-canced]")) return;
-  const quem = (EU && (EU.email || EU.nome)) || "portal";
-  const t = e.target.closest("button");
-  if(t.dataset.botSalvarMo){
-    const linhas = [...document.querySelectorAll("[data-bot-mo]")].map(tr => { const g = k => tr.querySelector('[data-k="' + k + '"]');
-      const r = [g("r1").value, g("r2").value].filter(Boolean).map(Number);
-      return {id: Number(tr.dataset.botMo), responsavel_id: g("responsavel_id").value ? Number(g("responsavel_id").value) : null, reservas: r, se_ninguem: g("se_ninguem").value, plantao: g("plantao").checked, ativo: g("ativo").checked, atualizado_em: new Date().toISOString(), atualizado_por: quem}; });
-    t.disabled = true;
-    botGravar(async () => { for(const x of linhas){ const {id, ...d} = x; const r = await sb.from("atd_motivos").update(d).eq("id", id); if(r.error) return r; } return {}; }, "Assuntos salvos. Valem para a próxima conversa.");
-  } else if(t.dataset.botNovoMo){
-    const p = ($("botNovoMo").value || "").trim(); if(!p) return alert("Escreva o assunto exatamente como o bot grava no campo Problema.");
-    botGravar(() => sb.from("atd_motivos").insert({setor: BOT_SETOR, problema: p, nome: p, ordem: 50, atualizado_por: quem}), "Assunto adicionado.");
-  } else if(t.dataset.botAtiva){
-    botGravar(() => sb.from("atd_atendentes").update({ativo: t.dataset.v === "true", atualizado_em: new Date().toISOString(), atualizado_por: quem}).eq("id", Number(t.dataset.botAtiva)));
-  } else if(t.dataset.botAusNova || t.dataset.botAusSalvar){
-    const ini = $("baIni").value, fim = $("baFim").value, mot = $("baMot").value;
-    if(!fim || !ini) return alert("Preencha o início e a volta.");
-    if(new Date(fim) <= new Date(ini)) return alert("A volta precisa ser depois do início.");
-    if(t.dataset.botAusNova) botGravar(() => sb.from("atd_ausencias").insert({atendente_id: Number($("baPessoa").value), inicio: new Date(ini).toISOString(), fim: new Date(fim).toISOString(), motivo: mot, criado_por: quem}));
-    else { const id = Number(t.dataset.botAusSalvar), x = (D.bot.au || []).find(a => a.id === id), d = {fim: new Date(fim).toISOString(), motivo: mot};
-      if(x && new Date(x.inicio).getTime() > Date.now()){ d.inicio = new Date(ini).toISOString(); d.atendente_id = Number($("baPessoa").value); }
-      st.botAusEd = null; botGravar(() => sb.from("atd_ausencias").update(d).eq("id", id)); }
-  } else if(t.dataset.botAusEd){ st.botAusEd = Number(t.dataset.botAusEd); render(true); }
-  else if(t.dataset.botAusCanced){ st.botAusEd = null; render(true); }
-  else if(t.dataset.botAusCanc){
-    const id = Number(t.dataset.botAusCanc), x = (D.bot.au || []).find(a => a.id === id); if(!x) return;
-    const comecou = new Date(x.inicio).getTime() <= Date.now();
-    botGravar(() => sb.from("atd_ausencias").update(comecou ? {fim: new Date().toISOString()} : {status: "cancelada", cancelada_em: new Date().toISOString()}).eq("id", id));
+  const t = e.target.closest("[data-bot-on],[data-bot-off],[data-bot-mo],[data-bot-mo-novo],[data-bot-esc-nova],[data-bot-esc-del],[data-bot-aus-nova],[data-bot-aus-salvar],[data-bot-aus-canc],[data-bot-aus-ed],[data-bot-aus-canced],[data-bh-salvar],[data-bh-cal],[data-bh-mes],[data-bh-fechar],[data-bh-del]");
+  if(!t || t.disabled) return;
+  const ds = t.dataset, quem = botQuemSou(), v = id => ($(id) || {}).value || "";
+  if(ds.botOn || ds.botOff){ const id = Number(ds.botOn || ds.botOff), on = !!ds.botOn; const a = botPes(D.bot, id); if(a && a.online === on) return; botGravar(() => sb.rpc("atd_online", {p_id: id, p_online: on})); }
+  else if(ds.botMo){ botFormMotivo(D.bot, D.bot.mo.find(x => x.id === Number(ds.botMo))); }
+  else if(ds.botMoNovo){ botFormMotivo(D.bot, null); }
+  else if(ds.botEscNova){
+    const ini = v("beIni"), fim = v("beFim") || ini; if(!ini) return alert("Escolha o dia.");
+    if(fim < ini) return alert("O fim precisa ser depois do início.");
+    const hi = v("beHi"), hf = v("beHf"); if((hi && !hf) || (hf && !hi)) return alert("Preencha os dois horários, ou deixe os dois em branco para o dia todo.");
+    botGravar(() => sb.from("atd_escalas").insert({setor: BOT_SETOR, data_inicio: ini, data_fim: fim, hora_inicio: hi || null, hora_fim: hf || null, atendente_id: Number(v("bePes")), motivo_id: v("beMo") ? Number(v("beMo")) : null, criado_por: quem}));
   }
+  else if(ds.botEscDel){ if(confirm("Excluir esta escala?")) botGravar(() => sb.from("atd_escalas").delete().eq("id", Number(ds.botEscDel))); }
+  else if(ds.botAusNova || ds.botAusSalvar){
+    const ini = v("baIni"), fim = v("baFim"), sub = v("baSub") ? Number(v("baSub")) : null;
+    if(!ini || !fim) return alert("Preencha a saída e a volta.");
+    if(new Date(fim) <= new Date(ini)) return alert("A volta precisa ser depois da saída.");
+    if(ds.botAusNova){ const p = Number(v("baPes")); if(sub === p) return alert("Escolha outra pessoa para receber.");
+      botGravar(() => sb.from("atd_ausencias").insert({atendente_id: p, motivo: v("baMot"), inicio: new Date(ini).toISOString(), fim: new Date(fim).toISOString(), substituto_id: sub, criado_por: quem})); }
+    else { const id = Number(ds.botAusSalvar), x = D.bot.au.find(a => a.id === id), d = {fim: new Date(fim).toISOString(), motivo: v("baMot"), substituto_id: sub};
+      if(x && new Date(x.inicio).getTime() > Date.now()){ d.inicio = new Date(ini).toISOString(); d.atendente_id = Number(v("baPes")); }
+      if(sub && sub === (d.atendente_id || (x && x.atendente_id))) return alert("Escolha outra pessoa para receber.");
+      botGravar(() => sb.from("atd_ausencias").update(d).eq("id", id), () => { st.botAusEd = null; }); }
+  }
+  else if(ds.botAusEd){ st.botAusEd = Number(ds.botAusEd); render(true); }
+  else if(ds.botAusCanced){ st.botAusEd = null; render(true); }
+  else if(ds.botAusCanc){ const id = Number(ds.botAusCanc), x = D.bot.au.find(a => a.id === id); if(!x) return;
+    const comecou = new Date(x.inicio).getTime() <= Date.now();
+    botGravar(() => sb.from("atd_ausencias").update(comecou ? {fim: new Date().toISOString()} : {status: "cancelada", cancelada_em: new Date().toISOString()}).eq("id", id)); }
+  else if(ds.bhSalvar){
+    const linhas = []; for(const d of [0, 1, 2, 3, 4, 5, 6]){ const c = document.querySelector('[data-bh-dia="' + d + '"]'); if(!c || !c.checked) continue;
+      const i = document.querySelector('[data-bh-ini="' + d + '"]').value, f = document.querySelector('[data-bh-fim="' + d + '"]').value;
+      if(!i || !f || f <= i) return alert(BOT_DSEM[d] + ": o fim precisa ser depois do início."); linhas.push({setor: BOT_SETOR, dia_semana: d, inicio: i, fim: f}); }
+    botGravar(async () => { const r = await sb.from("atd_horarios").delete().eq("setor", BOT_SETOR); if(r.error) return r; return linhas.length ? sb.from("atd_horarios").insert(linhas) : {}; });
+  }
+  else if(ds.bhMes){ const b = st.botMes ? new Date(st.botMes + "-01T12:00") : new Date(); b.setDate(1); b.setMonth(b.getMonth() + Number(ds.bhMes)); st.botMes = b.getFullYear() + "-" + String(b.getMonth() + 1).padStart(2, "0"); render(true); }
+  else if(ds.bhCal){ const k = ds.bhCal, f = D.bot.fe.find(x => x.data === k && !x.hora_inicio);
+    if(f) botGravar(() => sb.from("atd_fechamentos").delete().eq("id", f.id));
+    else { const mot = prompt("Fechar o atendimento o dia " + botDia(k) + " inteiro. Motivo (opcional):", "Feriado"); if(mot === null) return;
+      botGravar(() => sb.from("atd_fechamentos").insert({setor: BOT_SETOR, data: k, motivo: mot || null, criado_por: quem})); } }
+  else if(ds.bhFechar){ const dia = v("bfDia"), hi = v("bfHi"), hf = v("bfHf"); if(!dia || !hi || !hf || hf <= hi) return alert("Escolha o dia e um horário de início e fim.");
+    botGravar(() => sb.from("atd_fechamentos").insert({setor: BOT_SETOR, data: dia, hora_inicio: hi, hora_fim: hf, motivo: v("bfMot") || null, criado_por: quem})); }
+  else if(ds.bhDel){ botGravar(() => sb.from("atd_fechamentos").delete().eq("id", Number(ds.bhDel))); }
+});
+document.addEventListener("submit", async e => {
+  const f = e.target.closest("[data-bot-mo-form]"); if(!f) return;
+  e.preventDefault();
+  const fd2 = new FormData(f), id = f.dataset.botMoForm, r = [fd2.get("r1"), fd2.get("r2")].filter(Boolean).map(Number);
+  const d = {responsavel_id: fd2.get("responsavel_id") ? Number(fd2.get("responsavel_id")) : null, reservas: r, se_ninguem: fd2.get("se_ninguem"), plantao: !!fd2.get("plantao"), ativo: !!fd2.get("ativo"), atualizado_em: new Date().toISOString(), atualizado_por: botQuemSou()};
+  if(!id){ const p = String(fd2.get("problema") || "").trim(); if(!p) return alert("Escreva o assunto."); Object.assign(d, {setor: BOT_SETOR, problema: p, nome: p, ordem: 50}); }
+  botGravar(() => id ? sb.from("atd_motivos").update(d).eq("id", Number(id)) : sb.from("atd_motivos").insert(d), () => $("dlg").close());
 });
