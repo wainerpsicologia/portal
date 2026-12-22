@@ -24,6 +24,39 @@ const nvRodape = rot => '<p id="nv-erro" class="aed-erro" role="alert" hidden></
 const nvCodigo = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 const nvMsg = e => { const m = String((e && e.message) || e); if(/row-level security|permission denied/i.test(m)) return "sem permissão para gravar aqui."; if(/duplicate key/i.test(m)) return "esse código já existe."; return m.replace(/^VINCULO: /, ""); };
 
+/* ---------- código do curso gerado pelo padrão do CORA ----------
+   Extensão: EXT + próximo número. Pós P, Formação F, Especialização E, Aperfeiçoamento AP, Supervisão GSUP, Grupo de Estudos GES
+   + siglas dos temas (TCC, TE, CXT, NEURO, ON, PRES…; temas longos juntos viram iniciais). Workshop: WORK-palavra.
+   Outros (eventos, assinaturas): nome junto até 10 letras ou iniciais. Repetido ganha 2, 3… Confere 158 de 160 códigos de 21/12/2026. */
+const NV_COD_PREF = [[/^p[oó]s/i, "P"], [/^forma/i, "F"], [/^especiali/i, "E"], [/^aperfei/i, "AP"], [/^supervis/i, "GSUP"], [/^grupo de estudo/i, "GES"]];
+const NV_COD_TIRA = /^(pos[ -]?graduacao|formacao|especializacao|aperfeicoamento|grupo de supervisao|grupo de estudos?|curso de extensao|curso)( em| de| na| no)?\s+/;
+const NV_COD_TERMOS = [["terapias? cognitivo comportamenta(l|is)", "TCC"], ["terapia do esquema", "TE"], ["terapias? comportamenta(l|is) contextua(l|is)", "CXT"], ["contextua(l|is)", "CXT"],
+  ["terapia focada na compaixao", "TFC"], ["terapia baseada em processos", "TBP"], ["pratica baseada em evidencias", "PBE"], ["raciocinio clinico", "RC"], ["relacao terapeutica", "RT"],
+  ["supervisao( clinica)?", "SUP"], ["psicopatologia", "PSICOPATO"], ["neurociencias?", "NEURO"], ["trauma", "TRAUMA"], ["infancia e adolescencia", "INF"], ["continuada", "CON"],
+  ["competencias", "COMP"], ["online|on line|ead", "ON"], ["presencial", "PRES"], ["dbt", "DBT"], ["act", "ACT"], ["tcc", "TCC"], ["te", "TE"]];
+const NV_COD_PALAVRAS_FORA = new Set("em de da do das dos e para na no nas nos a o as os com sobre por ao à".split(" "));
+function nvGerarCodigo(categoria, nome, existentes){
+  const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const usados = new Set((existentes || []).map(x => String(x).toUpperCase()));
+  const unico = base => { if(!base) return ""; base = base.slice(0, 14); if(!usados.has(base)) return base; for(let i = 2; i < 100; i++) if(!usados.has(base + i)) return base + i; return base; };
+  if(/extens/i.test(categoria || "")){ const n = Math.max(0, ...[...usados].map(c => (c.match(/^EXT(\d+)$/) || [])[1]).filter(Boolean).map(Number)); return "EXT" + String(n + 1).padStart(3, "0"); }
+  const pref0 = (NV_COD_PREF.find(([re]) => re.test(categoria || "")) || [null, ""])[1];
+  let t = norm(pref0 ? nome : String(nome || "").split(/\s[-–|]\s/)[0]); if(!t) return ""; // sem prefixo (eventos, assinaturas): só o nome antes do " - " 
+  const pref = (NV_COD_PREF.find(([re]) => re.test(categoria || "")) || [null, ""])[1];
+  if(pref) t = t.replace(NV_COD_TIRA, "");
+  if(pref){ // procura os temas conhecidos, na ordem em que aparecem
+    const achados = []; let resto = " " + t + " ";
+    NV_COD_TERMOS.forEach(([re, sig]) => { const m = new RegExp("\\s(" + re + ")\\s").exec(resto); if(m){ achados.push([m.index, sig]); resto = resto.slice(0, m.index) + " " + "#".repeat(m[0].length - 2) + " " + resto.slice(m.index + m[0].length); } });
+    if(achados.length){ const sigs = achados.sort((a, b) => a[0] - b[0]).map(x => x[1]), junto = sigs.join("");
+      return unico(pref + (junto.length > 8 && sigs.length > 1 ? sigs.map(x => x.length <= 3 ? x : x[0]).join("") : junto)); } // temas longos juntos viram iniciais (FPRC)
+  }
+  const pal = t.split(" ").filter(w => w && !NV_COD_PALAVRAS_FORA.has(w));
+  if(/workshop/i.test(categoria || "") && pal[0] && /^workshops?$/.test(pal[0]) && pal[1]){ const w = pal[1].toUpperCase(); return unico("WORK-" + (w.length <= 10 ? w : w.slice(0, 5))); } // WORK-SOLIDARIO, WORK-INTER
+  const junto = pal.join("").toUpperCase();
+  const base = pal.length === 1 ? junto.slice(0, 10) : (junto.length <= 10 ? junto : pal.map(w => w[0]).join("").toUpperCase());
+  return unico(pref + base);
+}
+
 /* ---------- visão geral ---------- */
 TELAS.novos = async m => {
   const card = (href, ic, tit, txt, perm, permNome, extra) => { const ok = !perm || nvTem(perm);
@@ -56,7 +89,7 @@ TELAS["novo-curso"] = async m => {
         nvCampo({k: "NomeCurso", rot: "Nome oficial do curso", req: 1, larga: 1, inp: nvInp("NomeCurso", "", ' maxlength="200" autocomplete="off"'), ajuda: "Como aparece no certificado, no contrato e nos relatórios. Ex.: Pós-Graduação em Terapia Cognitivo-Comportamental.", int: ["email", "cert"]})
       + nvCampo({k: "NomeCurto", rot: "Nome curto", req: 1, inp: nvInp("NomeCurto", "", ' maxlength="60"'), ajuda: "Para listas, cartões e o menu. Ex.: Pós em TCC."})
       + nvCampo({k: "CategoriaCurso", rot: "Categoria", req: 1, inp: nvSel("CategoriaCurso", cats), ajuda: "Define as regras do curso: Extensão sem turma vira acesso individual; Pós e Formação são por turma.", int: ["vendas"]})
-      + nvCampo({k: "IDCurso", rot: "Código do curso", req: 1, inp: nvInp("IDCurso", "", ' maxlength="20" style="text-transform:uppercase" autocomplete="off" data-nv-cod="1"'), ajuda: "Curto e único, só letras e números (ex.: PTCC, EXT125). <b>Não muda depois:</b> é a chave que liga vendas, matrículas, Moodle e relatórios. <span id=\"nv-cod-dica\"></span>", int: ["vendas", "moodle", "sophia"]}))
+      + nvCampo({k: "IDCurso", rot: "Código do curso", req: 1, inp: nvInp("IDCurso", "", ' maxlength="20" style="text-transform:uppercase" autocomplete="off" readonly data-nv-cod="1" placeholder="Gerado ao preencher nome e categoria"'), ajuda: "<b>Gerado sozinho</b> pelo padrão do CORA: Pós = P, Formação = F, Especialização = E + sigla do tema (ex.: PTCC, FTEON, ETCCINF); Extensão = EXT + próximo número. <b>Não muda depois:</b> é a chave que liga vendas, matrículas, Moodle e relatórios. <button type=\"button\" class=\"lk\" data-nv-cod-alterar=\"1\">Alterar o código</button><span id=\"nv-cod-aviso\" class=\"nv-cod-aviso\" hidden></span>", int: ["vendas", "moodle", "sophia"]}))
     + nvSecao(2, "Como o aluno acessa", "Escolha o modelo. Ele decide se a venda precisa de turma e como se calcula o fim do acesso.",
         '<div class="nv-ops larga">' + modelo("Turma", "Por turma", "Os alunos entram numa turma com início e fim (Pós, Formação, Especialização, eventos). A venda precisa dizer a turma.")
         + modelo("Individual", "Individual", "Cada aluno tem o seu prazo, contado da compra (Extensão, cursos gravados). Não usa turma.")
@@ -75,9 +108,10 @@ function nvModeloMudou(){
 }
 function nvSugerirCodigo(){
   const f = $("nv-curso"); if(!f || f.IDCurso.dataset.mexeu) return;
-  const cat = f.CategoriaCurso.value, dica = $("nv-cod-dica");
-  if(/extens/i.test(cat)){ const n = Math.max(0, ...(D.cursos || []).map(c => (String(c.IDCurso).match(/^EXT(\d+)$/) || [])[1]).filter(Boolean).map(Number)); f.IDCurso.value = "EXT" + String(n + 1).padStart(3, "0"); if(dica) dica.textContent = "Sugestão: próximo número de Extensão."; }
-  else if(dica) dica.textContent = "";
+  f.IDCurso.value = nvGerarCodigo(f.CategoriaCurso.value, f.NomeCurso.value, (D.cursos || []).map(c => c.IDCurso));
+  // o código padrão já existe? quase sempre é o mesmo curso cadastrado de novo
+  const base = /extens/i.test(f.CategoriaCurso.value) ? "" : nvGerarCodigo(f.CategoriaCurso.value, f.NomeCurso.value, []), ja = base && (D.cursos || []).find(c => String(c.IDCurso).toUpperCase() === base);
+  const av = $("nv-cod-aviso"); if(av){ av.hidden = !ja; av.textContent = ja ? "Já existe o curso " + base + " (" + (ja.NomeCurso || ja.NomeCurto || "") + "). Confira se não é o mesmo antes de criar outro." : ""; }
 }
 async function nvSalvarCurso(f){
   const d = {}; for(const el of f.elements){ if(!el.name || (el.type === "radio" && !el.checked)) continue; d[el.name] = String(el.value || "").trim() || null; }
@@ -85,7 +119,7 @@ async function nvSalvarCurso(f){
   if(!d.NomeCurto) d.NomeCurto = d.NomeCurso.length <= 60 ? d.NomeCurso : null;
   if(!d.NomeCurto) return nvErro("Informe um nome curto (até 60 letras).", f.NomeCurto);
   if(!d.CategoriaCurso) return nvErro("Escolha a categoria.", f.CategoriaCurso);
-  d.IDCurso = nvCodigo(d.IDCurso); if(!d.IDCurso || d.IDCurso.length < 2) return nvErro("Informe o código do curso (letras e números).", f.IDCurso);
+  d.IDCurso = String(d.IDCurso || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9-]/g, ""); if(!d.IDCurso || d.IDCurso.length < 2) return nvErro("Informe o código do curso (letras e números).", f.IDCurso);
   if((D.cursos || []).some(c => String(c.IDCurso).toUpperCase() === d.IDCurso)) return nvErro("Já existe um curso com o código " + d.IDCurso + ".", f.IDCurso);
   if(d.ModeloAcesso !== "Turma" && !(+d.TempoAcesso >= 1)) return nvErro("Neste modelo o prazo de acesso (em dias) é obrigatório.", f.TempoAcesso);
   const bt = f.querySelector('[type="submit"]'); bt.disabled = true; bt.textContent = "Criando…";
@@ -237,7 +271,10 @@ document.addEventListener("input", e => {
     box.innerHTML = NV.lista.length ? NV.lista.map((a, i) => '<button type="button" class="nv-al" data-nv-al="' + i + '"><b>' + esc(a.NomeCompleto || a.nome || a.IDAluno) + '</b><span>' + esc([a.CPF ? "CPF " + a.CPF : "", a.Email || a.email].filter(Boolean).join(" · ")) + '</span></button>').join("") : '<div class="empty">Nenhum aluno encontrado.</div>';
   }, 300); return; }
   const f = e.target.closest("#nv-turma"); if(f){ if(e.target.name === "NomeExibicao") e.target.dataset.mexeu = "1"; else if(e.target.name === "IDTurma") e.target.dataset.mexeu = "1"; else if(["NomeTurma", "Polo", "NovaEdCod"].includes(e.target.name)) nvSugerirTurma(); return; }
-  if(e.target.closest("#nv-curso") && e.target.name === "IDCurso") e.target.dataset.mexeu = "1";
+  if(e.target.closest("#nv-curso")){ if(e.target.name === "IDCurso") e.target.dataset.mexeu = "1"; else if(e.target.name === "NomeCurso") nvSugerirCodigo(); return; }
+  // Cadastros › Cursos (cadastros.js): o mesmo código gerado, enquanto a pessoa não mexer no campo
+  const cf = e.target.closest('[data-cad-salvar="cad-cursos"]');
+  if(cf && cf.__id && !cf.dataset.id){ if(e.target.name === "__id") e.target.dataset.mexeu = "1"; else if((e.target.name === "NomeCurso" || e.target.name === "CategoriaCurso") && !cf.__id.dataset.mexeu) cf.__id.value = nvGerarCodigo(cf.CategoriaCurso.value, cf.NomeCurso.value, (D.cursos || []).map(c => c.IDCurso)); }
 });
 document.addEventListener("change", e => {
   if(e.target.closest("#nv-curso")){ if(e.target.name === "ModeloAcesso") nvModeloMudou(); if(e.target.name === "CategoriaCurso") nvSugerirCodigo(); return; }
@@ -250,6 +287,7 @@ document.addEventListener("click", e => {
     const q = $("nv-q"); if(q) q.closest(".nv-busca").hidden = true; if(NV.depois) NV.depois(a); return; }
   if(e.target.closest("[data-nv-trocar]")){ render(true); return; }
   const mv = e.target.closest("[data-nv-mov]"); if(mv && !mv.disabled){ formMov(mv.dataset.nvMov); return; }
+  if(e.target.closest("[data-nv-cod-alterar]")){ const f = $("nv-curso"); if(f){ f.IDCurso.readOnly = false; f.IDCurso.dataset.mexeu = "1"; f.IDCurso.focus(); f.IDCurso.select(); } return; }
   const pc = e.target.closest("[data-nv-pref-curso]"); if(pc){ NV.pref.curso = pc.dataset.nvPrefCurso; return; }
   if(e.target.closest(".nv-alvo [data-fechar]")){ location.hash = "novos"; }
 });

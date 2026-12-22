@@ -76,3 +76,4 @@
 .nv-pronto a.btn.primary{color:var(--sobre-marca)}
 .nv-passo .aed .pd-cab{display:none}
 .nv-aviso{max-width:920px}
+.nv-cod-aviso{display:block;margin-top:4px;color:var(--atencao-texto);font-weight:700}
