@@ -201,7 +201,7 @@ begin
   loop
     if x.para like '%@%' then
       insert into portal_notificacoes(para, de, titulo, texto, link)
-      values (x.para, null, 'Deu certo? ' || left(x.titulo, 90),
+      values (x.para, 'CORA Wainer', 'Deu certo? ' || left(x.titulo, 90),
               'Estava programado para ' || to_char(x.data, 'DD/MM') || coalesce(' às ' || nullif(x.hora, ''), '') || '. Confirme se o '
                 || case x.tipo when 'rede' then 'post foi publicado' when 'email' then 'e-mail foi enviado' else 'disparo foi enviado' end || ' ou marque que não aconteceu.',
               'marketing/calendario/#c/' || x.id);

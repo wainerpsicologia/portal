@@ -243,7 +243,7 @@ function nvEscolherAluno(m, titulo, ajuda, depois){
 }
 TELAS["nova-matricula"] = async m => {
   if(!nvTem("educacional.alunos_editar")) return void (m.innerHTML += nvSemPerm("educacional.alunos_editar", "Editar alunos e matrículas"));
-  m.innerHTML += '<div class="aviso nv-aviso"><span><b>Matrícula de venda é criada sozinha</b> pela central (Pipedrive/Hotmart), junto com o acesso ao Moodle e o contrato. Criar aqui <b>não</b> libera o Moodle nem cria contrato: use para cortesias, correções e casos especiais, e libere o acesso em Educacional › Moodle.</span></div>';
+  m.innerHTML += '<div class="aviso nv-aviso"><span><b>Matrícula de venda é criada sozinha</b> pela central (Pipedrive/Hotmart), junto com o acesso ao Moodle e o contrato. Criar aqui <b>já cria o contrato financeiro</b>, mas <b>não</b> libera o Moodle: use para cortesias, correções e casos especiais, e libere o acesso em Educacional › Moodle.</span></div>';
   nvEscolherAluno(m, "Qual aluno", 'Busque e escolha. Ainda não está cadastrado? <a href="#novo-aluno">Cadastre o aluno primeiro</a>.', async a => {
     const alvo = $("nv-alvo"); alvo.innerHTML = '<section class="nv-passo"><header><span class="nv-n">2</span><div><h2>A matrícula de ' + esc(a.NomeCompleto || a.IDAluno) + '</h2></div></header><div id="nv-mat"></div></section>';
     if(typeof ALU !== "undefined") ALU.dados = {a, mats: []};
