@@ -66,29 +66,41 @@ async function telaMatriculasMes(m){
 }
 
 async function telaMovimentacoes(m){
-  // movimentações registradas pelo Cora Wainer têm etapas (cora_mov_pedidos.id_mov_cora = IDMovimentacao)
-  const peds = await sb.from("cora_mov_pedidos").select("*").not("id_mov_cora", "is", null).then(r => r.data || [], () => []);
-  if(typeof mvExtras === "function"){ await mvExtras(peds); peds.forEach(p => { if(!MOVP.find(y => y.id === p.id)) MOVP.push(p); }); }
-  const pedDe = x => peds.find(p => p.id_mov_cora === x.IDMovimentacao);
+  // Duas origens: registradas pelo Cora Wainer (cora_mov_pedidos, 5 etapas) e do CORA antigo (movimentacoes, etapas conferidas pelos dados)
+  const peds = await sb.from("cora_mov_pedidos").select("*").order("criado_em", {ascending: false}).limit(500).then(r => r.data || [], () => []);
+  await mvExtras(peds); peds.forEach(p => { if(!MOVP.find(y => y.id === p.id)) MOVP.push(p); });
+  const doCora = new Set(peds.map(p => p.id_mov_cora).filter(Boolean));
   const l = (await todas("movimentacoes", '*', x => x.order("DataSolicitacao", {ascending: false}), "movs")).filter(x => !foraWP(x["ID Curso"] || ((D.turmas || []).find(t => t.IDTurma === x.IDTurma) || {}).IDCurso));
+  // situação atual de cada matrícula (para conferir se a matrícula foi atualizada)
+  if(!D.movMatSt){ D.movMatSt = {}; const ids = [...new Set(l.map(x => x.Matricula).filter(Boolean))];
+    for(let i = 0; i < ids.length; i += 200){ const {data} = await sb.from("matriculas").select("IDMatrícula,StatusMatricula").in("IDMatrícula", ids.slice(i, i + 200)); (data || []).forEach(r => D.movMatSt[r["IDMatrícula"]] = r.StatusMatricula); } }
+  const MS = D.movMatSt;
+  // itens: pedidos do Cora Wainer + movimentações antigas que não vieram de um pedido
+  const itens = peds.filter(p => !foraWP(p.id_curso)).map(p => ({o: "novo", p, d: String(p.data_evento || p.criado_em || "").slice(0, 10), tipo: p.tipo, r: movResumo(p), txt: [p.nome_aluno, p.tipo, p.motivo, cursoNome(p.id_curso), turmaNome(p.id_turma)].join(" ")}))
+    .concat(l.filter(x => !doCora.has(x.IDMovimentacao)).map(x => ({o: "antigo", x, d: x.DataSolicitacao || "", tipo: x.TipoMovimentacao, sit: x.StatusSolicitacao, motivo: x.Motivo, r: mvRes(mvCoraEtapas(x, MS[x.Matricula])), txt: [x.NomeCompleto, x.TipoMovimentacao, x.Motivo, x.Responsavel, cursoNome(x["ID Curso"]), turmaNome(x.IDTurma)].join(" ")})))
+    .sort((a, b) => String(b.d).localeCompare(String(a.d)));
   const ini = iso(inicioMes(hoje)), d12 = iso(inicioMes(hoje, -11));
-  const doMes = l.filter(x => (x.DataSolicitacao || "") >= ini);
-  const abertas = l.filter(x => /solicit|tratativa|aberto|pendente/i.test(x.StatusSolicitacao || ""));
-  const efet = l.filter(x => (x.DataSolicitacao || "") >= d12 && /efetivad/i.test(x.StatusSolicitacao || "")).length;
-  const ret = l.filter(x => (x.DataSolicitacao || "") >= d12 && /retid/i.test(x.StatusSolicitacao || "")).length;
-  const tipoMes = t => doMes.filter(x => x.TipoMovimentacao === t).length;
-  let lista = l.filter(x => (!st.f.tipo || x.TipoMovimentacao === st.f.tipo) && (!st.f.status || x.StatusSolicitacao === st.f.status) && (!st.f.motivo || x.Motivo === st.f.motivo)
-    && (st.filtro === null || st.filtro === undefined || (st.filtro === "abertas" ? abertas.includes(x) : st.filtro === "mes" ? doMes.includes(x) : x.TipoMovimentacao === st.filtro && doMes.includes(x))) && busca(x, st.q));
-  LISTA = lista; ABRIR = x => pedDe(x) ? fichaMov(pedDe(x).id) : ficha(x.NomeCompleto || "Movimentação", (x.TipoMovimentacao || "") + " · " + fds(x.DataSolicitacao), camposCora(x), '<div style="margin-top:14px"><button class="btn" type="button" data-aluno="' + esc(x.IDAluno) + '">Abrir ficha do aluno</button></div>');
-  // série dos últimos 12 meses
-  const meses = []; for(let i = 11; i >= 0; i--){ const d = inicioMes(hoje, -i); const k = iso(d).slice(0, 7); meses.push([d.toLocaleDateString("pt-BR", {month: "short"}).replace(".", ""), l.filter(x => (x.DataSolicitacao || "").startsWith(k) && x.TipoMovimentacao === "Cancelamento").length, l.filter(x => (x.DataSolicitacao || "").startsWith(k) && x.TipoMovimentacao === "Trancamento").length]); }
+  const doMes = itens.filter(i => i.d >= ini), tipoMes = t => doMes.filter(i => i.tipo === t).length;
+  const acao = itens.filter(i => /er|at/.test(i.r.g)), andam = itens.filter(i => i.r.g === "pe");
+  const efet = l.filter(x => (x.DataSolicitacao || "") >= d12 && /efetivad/i.test(x.StatusSolicitacao || "")).length, ret = l.filter(x => (x.DataSolicitacao || "") >= d12 && /retid/i.test(x.StatusSolicitacao || "")).length;
+  const f = st.filtro;
+  const lista = itens.filter(i => (!st.f.tipo || i.tipo === st.f.tipo) && (!st.f.origem || (st.f.origem === "Cora Wainer") === (i.o === "novo")) && (!st.f.motivo || (i.o === "novo" ? i.p.motivo : i.motivo) === st.f.motivo)
+    && (f === null || f === undefined || (f === "acao" ? acao.includes(i) : f === "andamento" ? andam.includes(i) : f === "mes" ? doMes.includes(i) : i.tipo === f && doMes.includes(i)))
+    && (!st.q || i.txt.toLowerCase().includes(String(st.q).toLowerCase())));
+  LISTA = lista.map(i => i.x); ABRIR = x => x && fichaMovCora(x, MS[x.Matricula]);
+  const meses = []; for(let i = 11; i >= 0; i--){ const d = inicioMes(hoje, -i); const k = iso(d).slice(0, 7); meses.push([d.toLocaleDateString("pt-BR", {month: "short"}).replace(".", ""), itens.filter(x => x.d.startsWith(k) && x.tipo === "Cancelamento").length, itens.filter(x => x.d.startsWith(k) && x.tipo === "Trancamento").length]); }
   const mx = Math.max(1, ...meses.map(x => x[1] + x[2]));
-  m.innerHTML += kpis([{n: "Solicitações no mês", v: doMes.length, filtro: "mes"}, {n: "Cancelamentos no mês", v: tipoMes("Cancelamento"), filtro: "Cancelamento", tom: "mau"}, {n: "Trancamentos no mês", v: tipoMes("Trancamento"), filtro: "Trancamento", tom: "atencao"}, {n: "Em aberto", v: abertas.length, filtro: "abertas", tom: abertas.length ? "atencao" : ""}, {n: "Retenção (12 meses)", v: (efet + ret ? Math.round(ret / (efet + ret) * 100) : 0) + "%", d: ret + " retidos de " + (efet + ret)}])
+  const ver = Math.max(40, +(st.f.mostrar || 40));
+  m.innerHTML += '<p class="hint" style="margin-top:-6px">Cada movimentação mostra as etapas e se foram feitas. As registradas pelo Cora Wainer têm 5 etapas (registro, matrícula, Pipedrive, tarefa do financeiro e Sophia); as do CORA antigo mostram solicitação, decisão e se a matrícula ficou com a situação certa. Toque numa para ver o detalhe.</p>'
+    + kpis([{n: "Pedem ação", v: acao.length, filtro: "acao", tom: acao.length ? "mau" : "", d: "erro, atraso ou matrícula sem atualizar"}, {n: "Em andamento", v: andam.length, filtro: "andamento", tom: andam.length ? "atencao" : ""}, {n: "Solicitações no mês", v: doMes.length, filtro: "mes"}, {n: "Cancelamentos no mês", v: tipoMes("Cancelamento"), filtro: "Cancelamento", tom: "mau"}, {n: "Trancamentos no mês", v: tipoMes("Trancamento"), filtro: "Trancamento", tom: "atencao"}, {n: "Retenção (12 meses)", v: (efet + ret ? Math.round(ret / (efet + ret) * 100) : 0) + "%", d: ret + " retidos de " + (efet + ret)}])
     + '<div class="dois"><div class="painel"><h3>Últimos 12 meses</h3><div class="colunas">' + meses.map(([r, c, t]) => '<div class="cl" title="' + r + ': ' + c + ' cancelamentos, ' + t + ' trancamentos"><div class="pilha"><i class="t" style="height:' + (t / mx * 100) + '%"></i><i class="c" style="height:' + (c / mx * 100) + '%"></i></div><span>' + r + '</span></div>').join("") + '</div><div class="leg"><span><i style="background:var(--rose)"></i>Cancelamentos</span><span><i style="background:var(--amber)"></i>Trancamentos</span></div></div>'
-    + barras("Motivos (12 meses)", contar(l.filter(x => (x.DataSolicitacao || "") >= d12), x => x.Motivo), 8) + '</div>'
-    + '<div class="bar"><input type="search" id="q" placeholder="Buscar aluno, turma, motivo" value="' + esc(st.q) + '">' + selecao("tipo", "Tipo", unicos(l, "TipoMovimentacao"), st.f.tipo) + selecao("status", "Situação", unicos(l, "StatusSolicitacao"), st.f.status) + selecao("motivo", "Motivo", unicos(l, "Motivo"), st.f.motivo) + wpChk() + '<span class="hint">' + lista.length + ' movimentações</span></div>'
-    + tabelaHtml([["Data", x => fds(x.DataSolicitacao)], ["Aluno", x => '<b>' + esc(x.NomeCompleto || x.IDAluno || "") + '</b>'], ["Curso / turma", x => esc(cursoTurma(x.IDTurma, x.IDCurso) || "")], ["Tipo", x => esc(x.TipoMovimentacao || "")], ["Situação", x => pill(x.StatusSolicitacao)], ["Motivo", x => esc(x.Motivo || "")], ["Responsável", x => esc(x.Responsavel || "")], ["Etapas", x => { const p = pedDe(x); if(!p || typeof movResumo !== "function") return '<span class="hint" title="Registrada no CORA antigo: as etapas não eram acompanhadas">—</span>'; const r = movResumo(p); return '<span class="pill ' + MV_GERAL[r.g][1] + '">' + r.feitas + '/' + r.total + ' · ' + MV_GERAL[r.g][0] + '</span>'; }]], lista);
+    + barras("Motivos (12 meses)", contar(itens.filter(i => i.d >= d12), i => i.o === "novo" ? i.p.motivo : i.motivo), 8) + '</div>'
+    + '<div class="bar"><input type="search" id="q" placeholder="Buscar aluno, turma, motivo" value="' + esc(st.q) + '">' + selecao("tipo", "Tipo", unicos(itens, "tipo"), st.f.tipo) + selecao("origem", "Origem", ["Cora Wainer", "CORA antigo"], st.f.origem) + selecao("motivo", "Motivo", unicos(l, "Motivo"), st.f.motivo) + wpChk() + '<span class="hint">' + lista.length + ' movimentaç' + (lista.length === 1 ? 'ão' : 'ões') + '</span></div>'
+    + (lista.length ? '<div class="mv-lista">' + lista.slice(0, ver).map((i, k) => i.o === "novo" ? movCartao(i.p) : movCartaoCora(i.x, k, MS[i.x.Matricula])).join("") + '</div>'
+      + (lista.length > ver ? '<div style="text-align:center;margin:14px 0"><button type="button" class="btn" data-mv-mais="' + (ver + 60) + '">Mostrar mais (' + (lista.length - ver) + ')</button></div>' : '') : '<div class="empty">Nenhuma movimentação neste filtro.</div>');
 }
+document.addEventListener("click", e => { const b = e.target.closest("[data-mv-mais]"); if(b){ st.f.mostrar = b.dataset.mvMais; render(); return; }
+  const c = e.target.closest(".mv-card[data-mvi]"); if(c && !e.target.closest("a[href]") && ABRIR){ ABRIR(LISTA[+c.dataset.mvi]); } });
 
 async function telaStatus(m, status, campoData, titulo){
   const l = (await todas("matriculas", 'IDMatrícula,IDAluno,IDCurso,IDTurma,DataEntrada,DataCancelamento,DataTrancamento,MotivoCancelamento,Observacoes', x => x.eq("StatusMatricula", status), "st-" + status)).filter(x => !foraWP(x.IDCurso));

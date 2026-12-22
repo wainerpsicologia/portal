@@ -110,7 +110,7 @@ function formMov(id){
    Marcações à mão: cora_andamento_marcas (RPC cora_andamento_marcar, permissão educacional.novos).
    Prazos: cora_andamento_prazos (padrão abaixo quando a pessoa não pode ler a tabela). */
 const MV_PRAZO = {mov_cora: 1, mov_tarefa: 24, mov_pipedrive: 24, mov_sophia: 120};
-const MV_ST = {ok: ["Feita", "✓"], pe: ["Pendente", "•"], at: ["Atrasada", "!"], er: ["Com erro", "!"], na: ["Não se aplica", "–"]};
+const MV_ST = {ok: ["Feita", "✓"], pe: ["Pendente", "•"], at: ["Atrasada", "!"], er: ["Com erro", "!"], na: ["Não se aplica", "–"], sr: ["Sem registro", "?"]};
 const MV_GERAL = {er: ["Com erro", "r"], at: ["Atrasada", "a"], pe: ["Em andamento", "c"], ok: ["Tudo feito", "v"]};
 const MVX = {marcas: {}, prazos: null, tarefas: {}};
 const PD_MOV = "https://wainerpsicologiacognitiva.pipedrive.com/deal/";
@@ -156,13 +156,14 @@ function movEtapas(x){
     x.sophia_por === "não se aplica" ? {k: "mov_sophia", n: "Sophia atualizado", st: "na", msg: "não se aplica"}
       : p("mov_sophia", "Sophia atualizado", x.sophia_ok ? "ok" : "pe", {em: x.sophia_em, msg: x.sophia_ok ? "por " + mvNome(x.sophia_por) : "com o financeiro", d: "O financeiro lança a movimentação no Sophia e marca a tarefa como feita."})];
 }
-function movResumo(x){
-  const e = movEtapas(x), cont = e.filter(s => s.st !== "na"), feitas = cont.filter(s => s.st === "ok").length;
-  const g = e.some(s => s.st === "er") || x.situacao === "Erro" ? "er" : e.some(s => s.st === "at") ? "at" : feitas === cont.length ? "ok" : "pe";
+function movResumo(x){ return mvRes(movEtapas(x), x.situacao === "Erro"); }
+function mvRes(e, erro){
+  const cont = e.filter(s => s.st !== "na" && s.st !== "sr"), feitas = cont.filter(s => s.st === "ok").length;
+  const g = e.some(s => s.st === "er") || erro ? "er" : e.some(s => s.st === "at") ? "at" : feitas === cont.length ? "ok" : "pe";
   const prob = cont.filter(s => s.st === "er" || s.st === "at");
   return {e, feitas, total: cont.length, g, falta: prob.length ? prob : cont.filter(s => s.st !== "ok")};
 }
-const mvTrilha = (e, mini) => '<ol class="mv-trilha' + (mini ? ' mini' : '') + '">' + e.map(s => '<li class="' + s.st + '" title="' + esc(s.n + ": " + MV_ST[s.st][0] + (s.msg ? " · " + s.msg : "")) + '"><i>' + MV_ST[s.st][1] + '</i><span>' + esc(s.n) + '</span>' + (mini ? '' : '<small>' + esc(s.st === "ok" ? (s.mao ? "à mão" : mvDH(s.em).slice(0, 8) || "feita") : s.st === "na" ? (s.msg || "—") : s.msg && s.msg.length < 30 ? s.msg : MV_ST[s.st][0]) + '</small>') + '</li>').join("") + '</ol>';
+const mvTrilha = (e, mini) => '<ol class="mv-trilha' + (mini ? ' mini' : '') + '">' + e.map(s => '<li class="' + s.st + '" title="' + esc(s.n + ": " + MV_ST[s.st][0] + (s.msg ? " · " + s.msg : "")) + '"><i>' + MV_ST[s.st][1] + '</i><span>' + esc(s.n) + '</span>' + (mini ? '' : '<small>' + esc(s.st === "ok" ? (s.mao ? "à mão" : (String(s.em || "").length === 10 ? fds(s.em).slice(0, 6) + fds(s.em).slice(8) : mvDH(s.em).slice(0, 8)) || "feita") : s.st === "na" ? (s.msg || "—") : s.msg && s.msg.length < 30 ? s.msg : MV_ST[s.st][0]) + '</small>') + '</li>').join("") + '</ol>';
 const mvBarra = r => '<div class="mv-prog ' + r.g + '"><i style="width:' + Math.round(r.feitas / Math.max(1, r.total) * 100) + '%"></i></div>';
 /* cartão de uma movimentação (lista e ficha do aluno) */
 function movCartao(x, semAluno){
@@ -174,6 +175,45 @@ function movCartao(x, semAluno){
     + '<div class="mv-st"><span class="pill ' + g[1] + '">' + g[0] + '</span><small>' + r.feitas + ' de ' + r.total + ' etapas</small></div></div>'
     + mvBarra(r) + mvTrilha(r.e)
     + (r.falta.length ? '<p class="mv-falta">' + (/er|at/.test(r.g) ? "Resolver: " : "Falta: ") + esc(r.falta.map(s => s.n.toLowerCase()).join(", ")) + '</p>' : '') + '</article>';
+}
+
+/* ---------- movimentações do CORA antigo (tabela movimentacoes, sem pedido no Cora Wainer) ----------
+   Etapas que dá para conferir pelos dados: Solicitada → Decisão (Efetivado / Retido / Regularizado) → Matrícula atualizada
+   (a situação da matrícula hoje bate com a decisão). Sem registro de Pipedrive nem Sophia nessas. */
+const mvDataDecisao = x => x.DataCancelamento_C || x.DataTrancamento || x.DataRetencao || x["DataTransferência"] || x.DataRegularizacao_TR || null;
+function mvCoraEtapas(x, mst){
+  const st = x.StatusSolicitacao || "", fech = /efetiv|retid|regulariz/i.test(st), dias = x.DataSolicitacao ? (Date.now() - new Date(x.DataSolicitacao + "T12:00:00")) / 864e5 : 0;
+  // só a decisão que muda a matrícula é conferida; movimentações posteriores (ex.: trancou e depois cancelou) podem mudar a situação de novo
+  const efet = /efetiv/i.test(st), esperado = efet && x.TipoMovimentacao === "Cancelamento" ? [/cancel|transf/i, "Cancelada"] : efet && x.TipoMovimentacao === "Transferência" ? [/transf|cancel/i, "Transferida"] : [/./, ""];
+  return [
+    {k: "c_sol", n: "Solicitada", st: "ok", em: x.DataSolicitacao, msg: x.Responsavel ? "por " + x.Responsavel : "", d: ""},
+    {k: "c_dec", n: "Decisão", st: fech ? "ok" : dias > 7 ? "at" : "pe", em: fech ? mvDataDecisao(x) : null, msg: fech ? st : (st || "aguardando") + (dias > 7 ? " há " + Math.round(dias) + " dias" : ""), d: "Efetivar, reter ou regularizar a solicitação."},
+    !fech ? {k: "c_mat", n: "Matrícula atualizada", st: "pe", msg: "depois da decisão"}
+      : !mst ? {k: "c_mat", n: "Matrícula atualizada", st: "sr", msg: "matrícula não encontrada"}
+      : esperado[0].test(mst) ? {k: "c_mat", n: "Matrícula atualizada", st: "ok", msg: "matrícula hoje: " + mst}
+      : {k: "c_mat", n: "Matrícula atualizada", st: "at", msg: "matrícula está " + mst + (esperado[1] ? " (esperado " + esperado[1] + ")" : ""), d: "A situação da matrícula não bate com a decisão. Corrija em Editar matrícula ou registre a movimentação de novo."}];
+}
+function movCartaoCora(x, i, mst){
+  const e = mvCoraEtapas(x, mst), r = mvRes(e), g = MV_GERAL[r.g], t = MOV_TIPOS[x.TipoMovimentacao] || {};
+  return '<article class="mv-card ' + r.g + '" data-mvi="' + i + '" tabindex="0" role="button">'
+    + '<div class="mv-top"><span class="mv-ic t-' + esc(String(x.TipoMovimentacao || "").normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase()) + '">' + (t.ic || "•") + '</span><div class="mv-tit">'
+    + '<b>' + esc(x.NomeCompleto || x.IDAluno || "") + '</b><span class="mv-tipo">' + esc(x.TipoMovimentacao || "") + (x.Motivo ? ' · ' + esc(x.Motivo) : '') + '</span>'
+    + '<small>' + esc(cursoTurma(x.IDTurma, x["ID Curso"]) || "") + ' · ' + esc(fds(x.DataSolicitacao)) + '</small></div>'
+    + '<div class="mv-st">' + pill(x.StatusSolicitacao) + '<span class="pill ' + g[1] + '">' + (r.g === "ok" ? "✓ concluída" : g[0]) + '</span></div></div>'
+    + mvBarra(r) + mvTrilha(e) + '<p class="mv-orig">Registrada no CORA antigo</p></article>';
+}
+function fichaMovCora(x, mst){
+  const e = mvCoraEtapas(x, mst), r = mvRes(e), g = MV_GERAL[r.g], t = MOV_TIPOS[x.TipoMovimentacao] || {};
+  let h = '<div class="dlg mv-dlg"><header class="mv-hd"><span class="mv-ic grande t-' + esc(String(x.TipoMovimentacao || "").normalize("NFD").replace(/[^a-zA-Z]/g, "").toLowerCase()) + '">' + (t.ic || "•") + '</span><div><span class="md-rot">' + esc(x.TipoMovimentacao || "") + ' · ' + esc(x.StatusSolicitacao || "") + '</span>'
+    + '<h2>' + esc(x.NomeCompleto || x.IDAluno || "") + '</h2><p class="hint">' + esc(cursoTurma(x.IDTurma, x["ID Curso"]) || "") + (x.NovaTurma_TF ? ' → <b>' + esc(cursoTurma(x.NovaTurma_TF, x.NovoCurso_TF)) + '</b>' : '') + ' · ' + esc(fds(x.DataSolicitacao)) + '</p></div></header>'
+    + '<div class="mv-res ' + r.g + '"><span class="pill ' + g[1] + '">' + g[0] + '</span><b>' + r.feitas + ' de ' + r.total + ' etapas feitas</b>' + mvBarra(r) + '</div>'
+    + '<ol class="mv-check">' + e.map((s, i) => '<li class="' + s.st + '"><span class="mv-b">' + (s.st === "ok" ? "✓" : s.st === "sr" ? "?" : s.st === "pe" ? i + 1 : "!") + '</span><div class="mv-c"><div class="mv-c-t"><b>' + esc(s.n) + '</b><span class="mv-sit">' + MV_ST[s.st][0] + '</span></div><p>' + esc(s.msg || "") + (s.em ? ' <span class="hint">· ' + esc(fds(s.em)) + '</span>' : '') + '</p>' + (s.d && s.st !== "ok" ? '<small>' + esc(s.d) + '</small>' : '') + '</div></li>').join("") + '</ol>'
+    + '<p class="hint">Registrada no CORA antigo: Pipedrive, tarefa do financeiro e Sophia não eram acompanhados por aqui.</p>';
+  const vals = [["Valor do curso", x.ValorCurso_C], ["Recebido", x.ValorRecebido_C], ["Multa", x.ValorMulta_C], ["Em aberto", x.ValorAberto_C], ["Mensal negociado", x.ValorMesNegociacao_RT], ["Total a entrar", x.ValorTotalEntrar_RT], ["Taxa", x.Taxa_TR]].filter(([, v]) => v !== null && v !== undefined && v !== "" && Number(v));
+  const dados = [["Motivo", x.Motivo], ["Detalhamento", x.Detalhamento], ["Solução", x.Solucao_RT], ["Observações da retenção", x.ObservacoesRetencao], ["Observações da transferência", x["Observações_TF"]], ["Responsável", x.Responsavel], ["Matrícula", x.Matricula], ["Situação da matrícula hoje", mst], ["Código", x.IDMovimentacao]].filter(([, v]) => v);
+  h += '<h3 class="mv-h3">Dados da movimentação</h3>' + (vals.length ? '<div class="mv-val">' + vals.map(([k, v]) => '<span><small>' + esc(k) + '</small><b>' + moeda(v) + '</b></span>').join("") + '</div>' : '') + '<dl class="kv2">' + dados.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>'
+    + '<div class="mv-pe"><a class="btn" href="#aluno/' + encodeURIComponent(x.IDAluno || "") + (x.Matricula ? '/m/' + encodeURIComponent(x.Matricula) : '') + '">Abrir a matrícula do aluno</a><button class="btn primary" type="button" data-fechar="1">Fechar</button></div></div>';
+  $("dlg").innerHTML = h; if(!$("dlg").open) $("dlg").showModal();
 }
 
 /* ---------- tela de acompanhamento ---------- */
@@ -262,4 +302,4 @@ document.addEventListener("click", e => {
   const rp = e.target.closest("[data-movrep]"); if(rp){ movAcao("cora_mov_reprocessar", {p_id: +rp.dataset.movrep}, "Enviada de novo para a fila."); return; }
   const dl = e.target.closest("[data-movdel]"); if(dl){ if(!confirm("Desistir desta movimentação? Nada foi gravado no CORA ainda.")) return; movAcao("cora_mov_cancelar_pedido", {p_id: +dl.dataset.movdel}, "Movimentação descartada."); return; }
 }, true);
-document.addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".mv-card[data-movped]")){ e.preventDefault(); fichaMov(+e.target.dataset.movped); } });
+document.addEventListener("keydown", e => { if((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".mv-card[data-movped]")){ e.preventDefault(); fichaMov(+e.target.dataset.movped); } else if((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".mv-card[data-mvi]")){ e.preventDefault(); e.target.click(); } });

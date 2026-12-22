@@ -392,7 +392,7 @@ educacional: {
       ["gauge", "Configuração geral", "Dias fora da fila depois do contato e os pontos de cada nível, que ordenam a lista."],
       ["alert", "Ainda pensando?", "Escreva no campo Em discussão do critério ou crie uma ideia em Ideias e pontos para pensar. Toda mudança fica no histórico, com quem mudou."]]},
     {t: "Acompanhar se a movimentação foi concluída", ic: "check", passos: [
-      ["activity", "Abra Alunos › Registradas no CORA Wainer", "Cada movimentação aparece num cartão com as 5 etapas: registrada, matrícula atualizada, Pipedrive, tarefa do financeiro e Sophia atualizado. Verde é feita, azul é pendente, amarelo é atrasada, vermelho é erro e tracejado é não se aplica."],
+      ["activity", "Abra Alunos › Movimentações ou Registradas no CORA Wainer", "Em Movimentações aparecem todas, inclusive as do CORA antigo (solicitada, decisão e matrícula atualizada). Cada movimentação feita pelo Cora Wainer aparece num cartão com as 5 etapas: registrada, matrícula atualizada, Pipedrive, tarefa do financeiro e Sophia atualizado. Verde é feita, azul é pendente, amarelo é atrasada, vermelho é erro e tracejado é não se aplica."],
       ["seta", "Toque no cartão", "O detalhe mostra cada etapa com data, prazo e o que falta. Ali dá para abrir os negócios no Pipedrive, ver quem do financeiro tem a tarefa do Sophia e marcar como feita uma etapa resolvida fora do sistema."],
       ["alert", "Comece pelos que pedem ação", "O número Pedem ação filtra as movimentações com erro ou etapa atrasada."]]},
     {t: "Ver tudo o que acontece numa matrícula", ic: "educacional", passos: [

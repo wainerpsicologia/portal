@@ -525,3 +525,8 @@ dialog:has(.aed){width:min(820px,96vw)}
   .mv-hd .mv-ic.grande{width:42px;height:42px;font-size:19px}
   .mv-pe{justify-content:stretch} .mv-pe > *{flex:1 1 auto;text-align:center;justify-content:center}
 }
+.mv-trilha li.sr i,.mv-check li.sr .mv-b{border-style:dotted;color:var(--muted)}
+.mv-check li.sr .mv-c{background:transparent;border-style:dotted}
+.mv-st .pill + .pill{margin-top:2px}
+.mv-orig{margin:0;font-size:11.5px;color:var(--muted);font-weight:600}
+.mv-trilha:has(li:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
