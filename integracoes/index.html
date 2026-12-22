@@ -631,9 +631,10 @@ function renderProdutos(h){
   if(mp.pmd === undefined) mp.pmd = !podeEditar() && podeMoodle() ? "sem" : "";
   const temMd = p => p.linhas.filter(r => ativa(r) && daVenda(r)).some(r => String(r.IDMoodle || "").trim() || String(r.IDCoortesMoodle || "").trim());
   const lista = base.filter(p => (!mp.pcat || catProd(p) === mp.pcat) && (!mp.psit || mp.pesc === "hist" || sitProd(p) === mp.psit) && (!mp.pmd || (mp.pmd === "sem") !== temMd(p)) && palavras.every(w => textoProd(p).includes(w)));
+  { const semMd = base.filter(p => !temMd(p)).length, comMd = base.length - semMd;
+    h += '<div class="seg" role="group" aria-label="Moodle" style="margin-top:8px"><span class="hint" style="align-self:center;margin-right:4px">Moodle:</span>' + [["", "Todos", base.length], ["sem", "Falta o Moodle", semMd], ["com", "Já tem Moodle", comMd]].map(([k, t, n]) => '<button type="button" class="chip" data-pr-md="' + k + '" aria-pressed="' + (mp.pmd === k) + '">' + t + ' <b>' + n + '</b></button>').join("") + '</div>'; }
   h += '<div class="bar"><input type="search" id="q-mp" placeholder="Buscar por qualquer nome, código ou turma, de qualquer sistema…" value="' + esc(mp.q) + '">'
     + '<select class="sel" id="f-pcat" aria-label="Categoria"><option value="">Todas as categorias</option>' + cats.map(([c, n]) => '<option value="' + esc(c) + '"' + (c === mp.pcat ? ' selected' : '') + '>' + esc(c) + ' (' + n + ')</option>').join("") + '</select>'
-    + '<select class="sel" id="f-pmd" aria-label="Moodle"><option value="">Com e sem Moodle</option><option value="sem"' + (mp.pmd === "sem" ? ' selected' : '') + '>Falta o Moodle</option><option value="com"' + (mp.pmd === "com" ? ' selected' : '') + '>Já tem Moodle</option></select>'
     + '<span class="hint">' + lista.length + (lista.length === 1 ? ' produto' : ' produtos') + '</span></div><div class="pr-l">'
     + lista.map(p => { const s = sitProd(p), us = p.linhas.filter(ativa).length, tur = new Set(p.linhas.map(r => r.IDTurma).filter(Boolean)).size, ant = p.linhas.length - us;
       return '<button type="button" class="pr' + (s === "hist" ? ' off' : '') + '" data-pr="' + p.id + '"><span><b>' + esc(p.nome) + '</b><br><span class="hint">' + esc([catProd(p), tur > 1 ? tur + " turmas" : "", us ? us + (us === 1 ? " nome em uso" : " nomes em uso") : "", ant ? ant + (ant === 1 ? " antigo" : " antigos") : ""].filter(Boolean).join(" · ")) + '</span></span>' + chipsProd(p) + stProd(s, p) + '</button>'; }).join("")
@@ -641,7 +642,6 @@ function renderProdutos(h){
   $("main").innerHTML = h;
   const qi = $("q-mp"); qi.addEventListener("input", () => { mp.q = qi.value; const pos = qi.selectionStart; render(); const n = $("q-mp"); n.focus(); n.setSelectionRange(pos, pos); });
   $("f-pcat").onchange = e => { mp.pcat = e.target.value; render(); };
-  $("f-pmd").onchange = e => { mp.pmd = e.target.value; render(); };
   if(!mp.listas && !mp.listasPedidas){ mp.listasPedidas = true; carregarListas().then(() => render()); }
 }
 /* dados que valem para o produto (ou a turma) inteiro, e não para um nome só */
@@ -729,6 +729,7 @@ async function salvarComuns(){
 function cliqueProduto(e){
   const c = s => e.target.closest(s); let x;
   if((x = c("[data-mp-visao]"))){ mp.visao = x.dataset.mpVisao; render(); return true; }
+  if((x = c("[data-pr-md]"))){ mp.pmd = x.dataset.prMd; render(); return true; }
   if((x = c("[data-pr-esc]"))){ mp.pesc = x.dataset.prEsc; mp.psit = ""; render(); return true; }
   if((x = c("[data-pr-sit]"))){ mp.psit = mp.psit === x.dataset.prSit ? "" : x.dataset.prSit; render(); return true; }
   if((x = c("[data-pr]"))){ detalheProduto(x.dataset.pr); return true; }
