@@ -158,7 +158,7 @@ const TELAS = {
     ["administrativo.notas", "Notas e materiais", "Lance a nota item a item e divida cada item entre serviços, setores e áreas."]],
   integracoes: [
     ["integracoes.mapa", "Mapa de integrações", "Os sistemas ligados ao n8n, os fluxos e os erros e pendências das automações."],
-    ["integracoes.mapeamento", "Mapeamento do CORA", "Como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie e demais sistemas."],
+    ["integracoes.mapeamento", "Mapeamento do CORA", "Cada produto uma vez só, com os nomes e códigos dele no Pipedrive, Hotmart, Sophia, Moodle, Omie e demais sistemas."],
     ["integracoes.projetos", "Projetos", "Projetos da Wainer com fases, tarefas, prazos e responsáveis."]]
 };
 

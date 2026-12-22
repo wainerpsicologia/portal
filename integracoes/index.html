@@ -133,6 +133,17 @@ dialog h2{font-size:20px;margin:0 0 2px}
 .panel.alerta{border-color:var(--critico);background:var(--critico-suave)}
 .panel.alerta h2{color:var(--critico-texto)}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.pr-l{display:grid;gap:8px}
+.pr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:6px 16px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;cursor:pointer}
+.pr:hover{border-color:var(--accent)}.pr.off{opacity:.7}
+.pr b{font-size:15px;overflow-wrap:anywhere}.pr .st{justify-self:end}
+.pr-n{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.pr-n button{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:10px;align-items:start;width:100%;text-align:left;font:inherit;font-size:14px;color:inherit;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer}
+.pr-n button:hover{border-color:var(--accent)}.pr-n .n{font-weight:700;overflow-wrap:anywhere}
+.pr-t{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-top:10px}
+.pr-t>summary{cursor:pointer;font-weight:700}.pr-t[open]>summary{margin-bottom:6px}
+.pr-ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media (max-width:700px){.pr{grid-template-columns:minmax(0,1fr) auto}.pr .sis{grid-column:1/-1}.pr-n button{grid-template-columns:minmax(0,1fr) auto}.pr-n button .sis{grid-column:1/-1}}
 .seg .chip b{margin-left:4px}
 .mp-grp td{background:var(--surface-2);padding-top:12px}
 .mp-regras{margin:8px 0;padding-left:18px;line-height:1.8}
@@ -197,8 +208,8 @@ dialog.mp-ed{width:min(860px,96vw)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612230400"></script>
-<script src="dados.js?v=202612230910"></script>
+<script src="../portal.js?v=202612231100"></script>
+<script src="dados.js?v=202612231100"></script>
 <script src="projetos.js?v=202612211235"></script>
 <script src="chamados-rel.js?v=202612181400"></script>
 <script>
@@ -323,7 +334,7 @@ const ROTULO = {IDIntegracao:"ID da integração", "TítuloPipedrive":"Título n
   EtiquetaGanhoBot:"Etiqueta de ganho", EtiquetaPerdidoBot:"Etiqueta de perdido", EtiquetaGanhoTurmaBot:"Etiqueta de ganho da turma", EtiquetaPerdidoTurmaBot:"Etiqueta de perdido da turma",
   SegmentacaoGanhoRD:"Segmentação de alunos no RD", TagGanhoRD:"Tag de aluno no RD", IDModeloEmailLiberacao:"Modelo do e-mail de liberação", ModeloZapSign:"Modelo no ZapSign", Origem:"Origem da venda", Ativo:"Ativo", TipoOferta:"Tipo de oferta", NomeOficialContrato:"Nome oficial no contrato", CargaHorariaContrato:"Carga horária no contrato"};
 const rot = k => ROTULO[k] || k.replace(/([a-zà-ú])([A-Z])/g, "$1 $2");
-const mp = {linhas: null, erro: null, meta: null, q: "", origem: "", cat: "", agrupar: false, regras: null, ativo: "ativos", falta: "", cols: [], escopo: "vendas", sit: "", auto: "", pr: null};
+const mp = {visao: "produtos", pesc: "venda", prods: null, linhas: null, erro: null, meta: null, q: "", origem: "", cat: "", agrupar: false, regras: null, ativo: "ativos", falta: "", cols: [], escopo: "vendas", sit: "", auto: "", pr: null};
 const ativa = r => !/^n(ã|a)o$/i.test(String(r.Ativo || "").trim());
 const temCol = k => mp.cols.includes(k);
 function estado(g, r){ if(!temCol(g.chave)) return "na"; if(g.so && !g.so(r)) return "na"; return String(r[g.chave] || "").trim() ? "ok" : "no"; }
@@ -341,6 +352,7 @@ async function lerMapeamento(){
     sb.from("cora_integracoes_cfg").select("fonte,mudado_por,mudado_em").maybeSingle()]);
   mp.linhas = out; mp.meta = meta; mp.cfg = cfg || {fonte: "planilha"}; mp.erro = null;
   const cs = new Set(); out.forEach(r => Object.keys(r).forEach(k => cs.add(k))); mp.cols = [...cs];
+  await lerProdutos();
   render();
   lerProntidao();
 }
@@ -385,10 +397,11 @@ const STATUS_ERRO = {PENDENCIA_PRAZO_CURSO:"Sem prazo de acesso", PENDENCIA_PRAZ
 function renderMapeamento(){
   const doPortal = fontePortal(), dt = x => new Date(x).toLocaleString("pt-BR", {day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit"});
   let h = abas() + '<div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap"><div style="flex:1;min-width:260px"><h1>Mapeamento das integrações</h1><p>'
-    + 'Cada linha liga um produto vendido (Pipedrive, Hotmart, site ou Sophia) ao curso e à turma do CORA e aos outros sistemas. A situação de cada linha mostra se as automações conseguem rodar com o que está preenchido.'
+    + (mp.visao === "produtos" ? 'Cada produto aparece uma vez só, com os nomes e códigos dele em todos os sistemas, as turmas e os dados que as automações usam.'
+      : 'Cada linha é um nome de um produto em um sistema (Pipedrive, Hotmart, site ou Sophia). É daqui que as automações leem. A situação mostra se elas conseguem rodar com o que está preenchido.')
     + (doPortal ? '' : ' Espelho da aba INTEGRAÇÕES, atualizado a cada 5 minutos' + (mp.meta ? ' (última mudança em ' + dt(mp.meta.atualizado_em) + ')' : '') + '.') + '</p></div>'
     + '<div style="display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap"><button class="chip" type="button" data-recarregar="1">Atualizar</button>'
-    + (podeEditar() ? '<button class="btn' + (doPortal ? ' primary' : '') + '" type="button" data-mp-novo="1">Nova linha</button>' : '')
+    + (podeEditar() ? '<button class="btn' + (doPortal ? ' primary' : '') + '" type="button" data-mp-novo="1">' + (mp.visao === "produtos" ? 'Novo produto' : 'Nova linha') + '</button>' : '')
     + (doPortal ? '' : '<a class="btn primary" href="' + PLANILHA + '" target="_blank" rel="noopener" style="text-decoration:none">Editar na planilha</a>') + '</div></div>';
   if(mp.cfg && podeEditar()) h += doPortal
     ? '<div class="mp-aviso portal"><b>Fonte: Cora Wainer</b><span>A planilha não manda mais neste mapeamento' + (mp.cfg.mudado_em ? ' (desde ' + dt(mp.cfg.mudado_em) + ')' : '') + '. Toda alteração fica no histórico da linha.</span></div>'
@@ -396,6 +409,7 @@ function renderMapeamento(){
   if(mp.erro){ $("main").innerHTML = h + '<div class="empty">Não consegui ler o mapeamento: ' + esc(mp.erro) + '</div>'; return; }
   if(!mp.linhas){ $("main").innerHTML = h + '<p class="hint">Carregando…</p>'; return; }
   if(!mp.linhas.length){ $("main").innerHTML = h + '<div class="empty">O mapeamento ainda está vazio.</div>'; return; }
+  h += '<div class="seg" role="tablist" aria-label="Como ver">' + [["produtos", "Por produto"], ["linhas", "Linha a linha (avançado)"]].map(([k, t]) => '<button type="button" class="chip" data-mp-visao="' + k + '" aria-pressed="' + (mp.visao === k) + '">' + t + '</button>').join("") + '</div>';
 
   // vendas paradas agora
   const par = mp.paradas || [];
@@ -403,6 +417,7 @@ function renderMapeamento(){
     + par.map(x => '<li><div><b>' + esc(x.titulo || "Sem título") + '</b><span class="hint"> · ' + esc(STATUS_ERRO[x.status] || x.status) + ' · ' + x.n + (x.n > 1 ? ' tentativas' : ' tentativa') + ' · última em ' + dt(x.ultimo) + '</span></div>'
       + '<div class="acts">' + (x.linhas || []).map(id => '<button class="chip" type="button" data-abrir="' + esc(id) + '">' + esc(id) + '</button>').join("") + (x.link ? '<a class="chip" href="' + esc(x.link) + '" target="_blank" rel="noopener">Negócio</a>' : '') + '</div></li>').join("") + '</ul></section>';
 
+  if(mp.visao === "produtos" && mp.prods){ renderProdutos(h); return; }
   // escopo e contagens
   const noEscopo = r => mp.escopo === "todas" || (mp.escopo === "sophia" ? !daVenda(r) : daVenda(r));
   const esc0 = mp.linhas.filter(noEscopo);
@@ -509,7 +524,7 @@ function detalheLinha(id){
   const usadas = new Set(["IDIntegracao", "Origem", "Ativo"]);
   const val = k => { const v = String(r[k] || "").trim(); if(!v) return '<dd class="vz">não preenchido</dd>'; const n = nomesDe(k, v); return '<dd>' + esc(v) + (n ? '<span class="nm">' + esc(n) + '</span>' : '') + '</dd>'; };
   const s0 = sitDe(r);
-  let h = '<h2>' + esc(r["TítuloPipedrive"] || r.TurmaSophia || r.IDCurso || r.IDIntegracao) + '</h2><p class="hint" style="margin:0">' + esc(r.IDIntegracao) + ' · origem ' + esc(r.Origem || "—") + ' · ' + (ativa(r) ? "ativa" : "inativa") + (SIT[s0] ? ' · <span class="st s-' + SIT[s0].c + '">' + esc(SIT[s0].t) + '</span>' : '') + '</p>' + checklist(r) + '<h3 style="margin:18px 0 0">Dados da linha</h3>';
+  let h = '<h2>' + esc(r["TítuloPipedrive"] || r.TurmaSophia || r.IDCurso || r.IDIntegracao) + '</h2><p class="hint" style="margin:0">' + esc(r.IDIntegracao) + ' · origem ' + esc(r.Origem || "—") + ' · ' + (ativa(r) ? "ativa" : "inativa") + (SIT[s0] ? ' · <span class="st s-' + SIT[s0].c + '">' + esc(SIT[s0].t) + '</span>' : '') + '</p>' + linhaDoProduto(id) + checklist(r) + '<h3 style="margin:18px 0 0">Dados da linha</h3>';
   GRUPOS.forEach(g => { const cs = g.cols.filter(temCol); if(!cs.length) return; cs.forEach(k => usadas.add(k)); const e = estado(g, r);
     h += '<div class="grp"><h3>' + esc(g.nome) + ' <span class="sis"><span class="' + e + '">' + (e === "ok" ? "ligado" : e === "no" ? "faltando" : "não se aplica") + '</span></span></h3><dl class="kv">' + cs.map(k => '<dt>' + esc(rot(k)) + '</dt>' + val(k)).join("") + '</dl></div>'; });
   const outras = mp.cols.filter(k => !usadas.has(k));
@@ -524,6 +539,160 @@ function detalheLinha(id){
   $("dlg-mp").innerHTML = '<div class="dlg">' + h + '</div>'; $("dlg-mp").showModal();
   lerHistorico(id);
   if(!mp.listas) carregarListas().then(() => { if($("dlg-mp").open && $("mp-hist")) { const hi = $("mp-hist").innerHTML; detalheLinha(id); $("mp-hist").innerHTML = hi; } });
+}
+
+/* ---------- visão por produto: um cadastro por curso, combo ou módulo (cora_produtos + cora_produto_itens) ---------- */
+async function lerTudo(tab, cols, ord){
+  let out = [], de = 0;
+  for(;;){ const {data, error} = await sb.from(tab).select(cols).order(ord).range(de, de + 999); if(error) throw error; out = out.concat(data); if(data.length < 1000) return out; de += 1000; }
+}
+async function lerProdutos(){
+  try{
+    const [ps, its] = await Promise.all([lerTudo("cora_produtos", "id,nome,tipo,cursos,obs", "id"), lerTudo("cora_produto_itens", "id_integracao,id_produto", "id_integracao")]);
+    const lin = new Map(mp.linhas.map(r => [r.IDIntegracao, r])), m = new Map(ps.map(p => [p.id, Object.assign(p, {linhas: []})]));
+    mp.prodDaLinha = new Map();
+    its.forEach(i => { const p = m.get(i.id_produto), r = lin.get(i.id_integracao); if(p && r){ p.linhas.push(r); mp.prodDaLinha.set(r.IDIntegracao, p.id); } });
+    mp.prods = [...m.values()].filter(p => p.linhas.length).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")); mp.prodErro = null;
+  }catch(e){ mp.prods = null; mp.prodErro = e.message; mp.visao = "linhas"; }
+}
+const prodDe = id => (mp.prods || []).find(p => p.id === id);
+const emVenda = r => ativa(r) && daVenda(r) && sitDe(r) !== "antigo";
+/* situação do produto = a pior entre os nomes em uso */
+function sitProd(p){ const v = p.linhas.filter(emVenda); if(!v.length) return "hist"; const s = v.map(sitDe); return s.includes("falta") ? "falta" : s.includes("aviso") ? "aviso" : s.includes("ok") ? "ok" : ""; }
+const stProd = s => s === "hist" ? '<span class="st s-inativa">Fora de venda</span>' : '<span class="st s-' + (SIT[s] || {c: ""}).c + '">' + esc((SIT[s] || {t: "Conferindo…"}).t) + '</span>';
+const TIPO_P = {combo: "Combo", modulo: "Módulo", sem_curso: "Sem curso do CORA"};
+const catProd = p => TIPO_P[p.tipo] || (p.cursos.length ? catDe({IDCurso: p.cursos[0]}) : "") || "Curso";
+/* em qual sistema esta linha dá nome ao produto */
+const sisDe = r => { const o = r.Origem || "", l = []; if(/pipedrive/i.test(o)) l.push("Pipedrive"); if(/hotmart/i.test(o)) l.push("Hotmart"); if(/outros/i.test(o)) l.push("Site e outros"); if(/sophia/i.test(o)) l.push("Sophia"); return l; };
+const nomeLinha = r => r["TítuloPipedrive"] || r.TurmaSophia || r.IDIntegracao;
+function chipsProd(p){
+  const us = p.linhas.filter(ativa), n = {}, soma = (k, q) => { if(q) n[k] = (n[k] || 0) + q; };
+  us.forEach(r => sisDe(r).filter(s => s !== "Sophia").forEach(s => soma(s, 1)));
+  soma("Sophia", new Set(us.flatMap(r => partes(r.IDTurmaSophia))).size);
+  const tem = (...ks) => us.some(r => ks.some(k => String(r[k] || "").trim()));
+  if(tem("IDMoodle", "IDCoortesMoodle")) n.Moodle = 0; if(tem("IDServicoOMIE")) n.Omie = 0; if(tem("EtiquetaGanhoBot")) n.BotConversa = 0; if(tem("TagGanhoRD")) n["RD Station"] = 0; if(tem("IDModeloEmailLiberacao")) n["E-mail"] = 0;
+  return '<div class="sis">' + Object.entries(n).map(([k, q]) => '<span class="ok">' + esc(k) + (q > 1 ? ' ' + q : '') + '</span>').join("") + '</div>';
+}
+function textoProd(p){
+  if(p._txt && p._idx === !!mp.idx) return p._txt;
+  p._idx = !!mp.idx;
+  return p._txt = (p.nome + " " + p.id + " " + p.linhas.map(r => Object.values(r).join(" ") + " " + nomesDe("IDCurso", r.IDCurso) + " " + nomesDe("IDTurma", r.IDTurma)).join(" ")).toLowerCase();
+}
+function renderProdutos(h){
+  const PE = {venda: p => sitProd(p) !== "hist", hist: p => sitProd(p) === "hist", todos: () => true};
+  const base = mp.prods.filter(PE[mp.pesc]), q = mp.q.toLowerCase().trim();
+  h += '<div class="seg" role="tablist" aria-label="Quais produtos">' + [["venda", "Em venda"], ["hist", "Fora de venda e antigos"], ["todos", "Todos"]].map(([k, t]) => '<button type="button" class="chip" data-pr-esc="' + k + '" aria-pressed="' + (mp.pesc === k) + '">' + t + ' <b>' + mp.prods.filter(PE[k]).length + '</b></button>').join("") + '</div>';
+  if(!mp.pr && !mp.prErro) h += '<p class="hint">Conferindo o que cada automação precisa…</p>';
+  if(mp.pr && mp.pesc !== "hist") h += '<div class="kpis sit">' + ["falta", "aviso", "ok"].map(k => '<button type="button" class="kpi s-' + SIT[k].c + '" data-pr-sit="' + k + '" aria-pressed="' + (mp.psit === k) + '"><b>' + base.filter(p => sitProd(p) === k).length + '</b><span>' + SIT[k].t + '</span><small>' + ({falta: "algum nome do produto para uma automação", aviso: "funciona, mas falta algo", ok: "tudo certo"})[k] + '</small></button>').join("") + '</div>';
+  const cats = Object.entries(base.reduce((o, p) => { const c = catProd(p); o[c] = (o[c] || 0) + 1; return o; }, {})).sort((a, b) => a[0].localeCompare(b[0]));
+  if(mp.pcat && !cats.some(c => c[0] === mp.pcat)) mp.pcat = "";
+  const palavras = q.split(/\s+/).filter(Boolean);
+  const lista = base.filter(p => (!mp.pcat || catProd(p) === mp.pcat) && (!mp.psit || mp.pesc === "hist" || sitProd(p) === mp.psit) && palavras.every(w => textoProd(p).includes(w)));
+  h += '<div class="bar"><input type="search" id="q-mp" placeholder="Buscar por qualquer nome, código ou turma, de qualquer sistema…" value="' + esc(mp.q) + '">'
+    + '<select class="sel" id="f-pcat" aria-label="Categoria"><option value="">Todas as categorias</option>' + cats.map(([c, n]) => '<option value="' + esc(c) + '"' + (c === mp.pcat ? ' selected' : '') + '>' + esc(c) + ' (' + n + ')</option>').join("") + '</select>'
+    + '<span class="hint">' + lista.length + (lista.length === 1 ? ' produto' : ' produtos') + '</span></div><div class="pr-l">'
+    + lista.map(p => { const s = sitProd(p), us = p.linhas.filter(ativa).length, tur = new Set(p.linhas.map(r => r.IDTurma).filter(Boolean)).size, ant = p.linhas.length - us;
+      return '<button type="button" class="pr' + (s === "hist" ? ' off' : '') + '" data-pr="' + p.id + '"><span><b>' + esc(p.nome) + '</b><br><span class="hint">' + esc([catProd(p), tur > 1 ? tur + " turmas" : "", us ? us + (us === 1 ? " nome em uso" : " nomes em uso") : "", ant ? ant + (ant === 1 ? " antigo" : " antigos") : ""].filter(Boolean).join(" · ")) + '</span></span>' + chipsProd(p) + stProd(s) + '</button>'; }).join("")
+    + (lista.length ? '' : '<div class="empty">Nenhum produto com esse filtro.</div>') + '</div>';
+  $("main").innerHTML = h;
+  const qi = $("q-mp"); qi.addEventListener("input", () => { mp.q = qi.value; const pos = qi.selectionStart; render(); const n = $("q-mp"); n.focus(); n.setSelectionRange(pos, pos); });
+  $("f-pcat").onchange = e => { mp.pcat = e.target.value; render(); };
+  if(!mp.listas && !mp.listasPedidas){ mp.listasPedidas = true; carregarListas().then(() => render()); }
+}
+/* dados que valem para o produto (ou a turma) inteiro, e não para um nome só */
+const COMUNS = [["Acesso", ["PrazoAcessoValor"]], ["Moodle", ["IDMoodle", "IDCoortesMoodle"]], ["E-mail e contrato", ["IDModeloEmailLiberacao", "ModeloZapSign", "NomeOficialContrato", "CargaHorariaContrato"]],
+  ["Omie", ["DepartamentoOMIE", "ProjetoOMIE", "CodServicoOMIE", "IDServicoOMIE", "CidadePrestacaoOMIE"]], ["BotConversa", ["EtiquetaGanhoBot", "EtiquetaPerdidoBot", "EtiquetaGanhoTurmaBot", "EtiquetaPerdidoTurmaBot"]], ["RD Station", ["SegmentacaoGanhoRD", "TagGanhoRD"]]];
+const mostraV = (k, v) => { const n = nomesDe(k, v); return esc(k === "PrazoAcessoValor" ? v + " dias" : n || v) + (n && k !== "PrazoAcessoValor" ? ' <span class="hint">' + esc(v) + '</span>' : ''); };
+function dadosComuns(ls){
+  return '<dl class="kv" style="margin-top:8px">' + COMUNS.flatMap(([, ks]) => ks).map(k => { const m = new Map(); ls.forEach(r => { const v = String(r[k] || "").trim(); if(v) (m.get(v) || m.set(v, []).get(v)).push(r); }); if(!m.size) return "";
+    return '<dt>' + esc(rot(k)) + '</dt><dd>' + [...m].map(([v, rs]) => mostraV(k, v) + (m.size > 1 ? ' <span class="hint">(' + esc(rs.map(r => sisDe(r).join("/") + " " + r.IDIntegracao).join(", ")) + ')</span>' : '')).join("<br>") + '</dd>'; }).join("") + '</dl>';
+}
+function nomesHtml(ls){
+  return '<ul class="pr-n">' + ls.map(r => { const cod = [r.IDPipedrive && "produto " + r.IDPipedrive, r.IDProdutoHotmart && "Hotmart " + r.IDProdutoHotmart, r.IDTurmaSophia && "turma Sophia " + r.IDTurmaSophia].filter(Boolean).join(" · "), s = sitDe(r);
+    const alt = String(r.NomesAlternativos || "").split("|").map(x => x.trim()).filter(Boolean), sop = r.TurmaSophia && r.TurmaSophia !== nomeLinha(r) ? "no Sophia: " + r.TurmaSophia : "";
+    return '<li><button type="button" data-abrir-linha="' + esc(r.IDIntegracao) + '"><span class="sis">' + sisDe(r).map(x => '<span class="' + (ativa(r) ? "ok" : "na") + '">' + esc(x) + '</span>').join("") + '</span><span><span class="n">' + esc(nomeLinha(r)) + '</span>'
+      + (alt.length ? '<br><span class="hint">também: ' + esc(alt.join(" · ")) + '</span>' : '') + (sop ? '<br><span class="hint">' + esc(sop) + '</span>' : '') + (cod ? '<br><span class="hint">' + esc(cod) + '</span>' : '') + '</span>'
+      + (daVenda(r) && SIT[s] ? '<span class="st s-' + SIT[s].c + '">' + esc(SIT[s].t) + '</span>' : '<span></span>') + '</button></li>'; }).join("") + '</ul>';
+}
+function detalheProduto(id){
+  const p = prodDe(id); if(!p) return; mp.prAberto = id;
+  const ed = podeEditar() && fontePortal(), gr = new Map();
+  p.linhas.forEach(r => { const t = r.IDTurma || ""; (gr.get(t) || gr.set(t, []).get(t)).push(r); });
+  const vivas = [], velhas = []; gr.forEach((ls, t) => (ls.some(emVenda) || (!t && ls.some(ativa) && gr.size === 1) ? vivas : velhas).push([t, ls]));
+  const maior = g => g[1].map(r => r.IDIntegracao).sort().pop(), ordem = (a, b) => maior(b).localeCompare(maior(a)); vivas.sort(ordem); velhas.sort(ordem);
+  const bloco = ([t, ls], aberto) => { const us = ls.filter(ativa), ant = ls.filter(r => !ativa(r)), so = gr.size === 1 && !t;
+    const corpo = (us.length ? nomesHtml(us) : '') + (ant.length ? '<details class="pr-t"' + (us.length ? '' : ' open') + '><summary>Nomes antigos <span class="hint">' + ant.length + ' · guardados para reconhecer vendas antigas</span></summary>' + nomesHtml(ant) + '</details>' : '') + dadosComuns(us.length ? us : ls)
+      + (ed && us.some(daVenda) ? '<div class="pr-ac"><button type="button" class="btn" data-pr-comuns="' + esc(t) + '">Editar dados comuns</button><button type="button" class="btn" data-pr-nome="' + esc(t) + '">Adicionar nome ou código</button></div>' : '');
+    return so ? corpo : '<details class="pr-t"' + (aberto ? ' open' : '') + '><summary>' + esc(t ? (nomesDe("IDTurma", t) || t) : "Sem turma") + ' <span class="hint">' + esc([...new Set(ls.flatMap(sisDe))].join(", ") + " · " + ls.length + (ls.length === 1 ? " nome" : " nomes")) + '</span></summary>' + corpo + '</details>'; };
+  let h = '<h2>' + esc(p.nome) + '</h2><p class="hint" style="margin:0">' + esc(catProd(p)) + ' · ' + stProd(sitProd(p)) + '</p>'
+    + (p.tipo === "combo" ? '<p style="margin:8px 0 0">Cursos do combo: ' + esc(p.cursos.map(c => nomesDe("IDCurso", c) || c).join(" · ")) + '</p>' : '') + (p.obs ? '<p style="margin:8px 0 0">' + esc(p.obs) + '</p>' : '')
+    + '<div class="grp"><h3>' + (gr.size > 1 ? "Turmas e nomes em cada sistema" : "Nomes em cada sistema") + '</h3>' + vivas.map(g => bloco(g, vivas.length < 3)).join("")
+    + (velhas.length ? (vivas.length || velhas.length > 3 ? '<details class="pr-t"><summary>' + (gr.size > 1 ? "Turmas e nomes fora de venda" : "Fora de venda") + ' <span class="hint">' + velhas.length + '</span></summary>' + velhas.map(g => bloco(g, false)).join("") + '</details>' : velhas.map(g => bloco(g, true)).join("")) : '') + '</div>'
+    + '<div class="pr-ac" style="justify-content:flex-end">' + (podeEditar() ? '<button type="button" class="btn" data-pr-renomear="1">Renomear</button><button type="button" class="btn" data-pr-juntar="1">Juntar com outro produto</button>' : '') + '<button class="btn primary" type="button" data-fechar="1">Fechar</button></div>';
+  $("dlg-mp").innerHTML = '<div class="dlg">' + h + '</div>'; if(!$("dlg-mp").open) $("dlg-mp").showModal(); $("dlg-mp").querySelector(".dlg").scrollTop = 0;
+  if(!mp.listas) carregarListas().then(() => { if($("dlg-mp").open && mp.prAberto === id && $("dlg-mp").querySelector("[data-pr-renomear],.pr-n")) detalheProduto(id); });
+}
+function linhaDoProduto(id){
+  const p = mp.prodDaLinha && prodDe(mp.prodDaLinha.get(id)); if(!p) return "";
+  return '<div class="pr-ac"><button type="button" class="chip" data-pr="' + p.id + '">‹ ' + esc(p.nome) + '</button>' + (podeEditar() ? '<button type="button" class="chip" data-pr-mover="' + esc(id) + '">Mover para outro produto</button>' : '') + '</div>';
+}
+/* juntar produtos ou mover um nome */
+function abrirMover(ids, titulo, daqui){
+  mp.mv = {ids, daqui}; $("dlg-mp").close(); const dlg = $("dlg-ed");
+  dlg.innerHTML = '<div class="dlg"><h2>' + esc(titulo) + '</h2><p class="hint">Muda só a organização da tela. As automações continuam lendo os mesmos nomes e códigos.</p><label class="pj-f larg"><span>Produto de destino</span><select id="mv-prod"><option value="">Escolha…</option>' + (ids.length === 1 ? '<option value="novo">+ Produto novo</option>' : '')
+    + mp.prods.filter(p => p.id !== daqui).map(p => '<option value="' + p.id + '">' + esc(p.nome + " (" + catProd(p) + ")") + '</option>').join("") + '</select></label><label class="pj-f larg" id="mv-novo" hidden><span>Nome do produto novo</span><input maxlength="160"></label>'
+    + '<div class="pr-ac" style="justify-content:flex-end"><button type="button" class="btn" data-ed-fechar="1">Cancelar</button><button type="button" class="btn primary" data-mv-ok="1">Confirmar</button></div></div>';
+  dlg.showModal(); $("mv-prod").onchange = e => { $("mv-novo").hidden = e.target.value !== "novo"; };
+}
+async function confirmarMover(bt){
+  const v = $("mv-prod").value; if(!v){ alert("Escolha o produto de destino."); return; }
+  bt.disabled = true; const {data, error} = await sb.rpc("cora_produto_mover", {p_ids: mp.mv.ids, p_produto: v === "novo" ? null : v, p_nome: v === "novo" ? $("mv-novo").querySelector("input").value : null});
+  if(error){ bt.disabled = false; alert(error.message); return; }
+  $("dlg-ed").close(); await lerProdutos(); render(); detalheProduto(data.produto);
+}
+/* dados comuns: grava só os campos mexidos, nos nomes marcados */
+async function abrirComuns(pid, turma){
+  await carregarListas(); if(!mp.listas){ alert("Não consegui ler as listas do CORA: " + (mp.listasErro || "tente de novo.")); return; }
+  const p = prodDe(pid), ls = p.linhas.filter(r => ativa(r) && daVenda(r) && (r.IDTurma || "") === turma); $("dlg-mp").close();
+  const ini = {}; COMUNS.flatMap(x => x[1]).forEach(k => { const vs = new Set(ls.map(r => String(r[k] || "").trim()).filter(Boolean)); ini[k] = vs.size === 1 ? [...vs][0] : ""; if(vs.size > 1) ini["_v" + k] = 1; });
+  mp.cm = {pid, ini}; const dlg = $("dlg-ed");
+  const campo = k => { const dica = ini["_v" + k] ? ' <small class="hint">· hoje varia entre os nomes; preencher troca em todos os marcados</small>' : '';
+    if(k === "IDModeloEmailLiberacao") return '<label class="pj-f larg"><span>' + esc(rot(k)) + dica + '</span><select name="' + k + '"><option value="">Nenhum</option>' + (ini[k] && !(mp.listas.emails || []).some(o => o.id === ini[k]) ? '<option selected value="' + esc(ini[k]) + '">' + esc(ini[k]) + '</option>' : '') + (mp.listas.emails || []).map(o => '<option value="' + esc(o.id) + '"' + (o.id === ini[k] ? ' selected' : '') + '>' + esc(o.id + " · " + o.nome + (o.ativo === false ? " (desativado)" : "")) + '</option>').join("") + '</select></label>';
+    if(LISTA_DE[k]) return '<div class="pj-f larg"><span>' + esc(rot(k)) + dica + '</span>' + multi(k, ini[k]) + '</div>';
+    return '<label class="pj-f"><span>' + esc(k === "PrazoAcessoValor" ? "Prazo de acesso (dias)" : rot(k)) + dica + '</span><input name="' + k + '" value="' + esc(ini[k]) + '"' + (/^Etiqueta(Ganho|Perdido)Bot$/.test(k) ? ' maxlength="20"' : k === "PrazoAcessoValor" ? ' inputmode="numeric"' : '') + '></label>'; };
+  dlg.innerHTML = '<div class="dlg"><h2>Dados comuns</h2><p class="hint" style="margin:0">' + esc(p.nome + (turma ? " · " + (nomesDe("IDTurma", turma) || turma) : "")) + '. Só os campos que você mudar são gravados.</p><form id="f-cm" autocomplete="off">'
+    + '<div class="grp"><h3>Aplicar em</h3><div class="mp-chks" style="flex-direction:column;align-items:flex-start">' + ls.map(r => '<label class="pj-chk"><input type="checkbox" name="_l" value="' + esc(r.IDIntegracao) + '"' + (/hotmart/i.test(r.Origem) && !/pipedrive/i.test(r.Origem) ? '' : ' checked') + '> ' + esc(sisDe(r).join("/") + " · " + nomeLinha(r)) + '</label>').join("") + '</div>' + (ls.some(r => /hotmart/i.test(r.Origem)) ? '<p class="hint">A Hotmart começa desmarcada porque o prazo e o acesso dela costumam ser diferentes.</p>' : '') + '</div>'
+    + COMUNS.map(([t, ks]) => '<div class="grp"><h3>' + esc(t) + '</h3><div class="pj-fg">' + ks.map(campo).join("") + '</div></div>').join("")
+    + '<div class="grp"><label class="pj-f larg"><span>Motivo da alteração</span><input name="_motivo" placeholder="Opcional: aparece no histórico"></label></div><div class="mp-res" id="mp-res"></div><div class="pr-ac" style="justify-content:flex-end"><button type="button" class="btn" data-ed-fechar="1">Cancelar</button><button type="submit" class="btn primary">Salvar em todos os marcados</button></div></form></div>';
+  dlg.showModal(); $("f-cm").addEventListener("submit", ev => { ev.preventDefault(); salvarComuns(); });
+}
+async function salvarComuns(){
+  const f = $("f-cm"), d = {}, ids = [...f.querySelectorAll('[name="_l"]:checked')].map(i => i.value), {ini, pid} = mp.cm;
+  f.querySelectorAll(".mp-ms input").forEach(i => { if(i.value.trim()) addMs(i); });
+  COMUNS.flatMap(x => x[1]).forEach(k => { const i = f.querySelector('[name="' + k + '"]'), v = i ? i.value.trim() : [...f.querySelectorAll('[data-ms="' + k + '"] .mp-tag')].map(t => t.dataset.v).join(", "); if(v !== (i ? ini[k] : partes(ini[k]).join(", "))) d[k] = v; });
+  if("PrazoAcessoValor" in d) d.PrazoAcessoUnidade = d.PrazoAcessoValor ? "dias" : "";
+  if(!ids.length || !Object.keys(d).length){ mostrarRes({erros: [ids.length ? "Nada foi alterado." : "Marque pelo menos um nome."]}); return; }
+  const bt = f.querySelector("[type=submit]"); bt.disabled = true;
+  const {error} = await sb.rpc("cora_produto_aplicar", {p_ids: ids, p_campos: d, p_motivo: f.querySelector('[name="_motivo"]').value || null}); bt.disabled = false;
+  if(error){ mostrarRes({erros: [error.message]}); return; }
+  $("dlg-ed").close(); await lerMapeamento(); detalheProduto(pid);
+}
+function cliqueProduto(e){
+  const c = s => e.target.closest(s); let x;
+  if((x = c("[data-mp-visao]"))){ mp.visao = x.dataset.mpVisao; render(); return true; }
+  if((x = c("[data-pr-esc]"))){ mp.pesc = x.dataset.prEsc; mp.psit = ""; render(); return true; }
+  if((x = c("[data-pr-sit]"))){ mp.psit = mp.psit === x.dataset.prSit ? "" : x.dataset.prSit; render(); return true; }
+  if((x = c("[data-pr]"))){ detalheProduto(x.dataset.pr); return true; }
+  if((x = c("[data-abrir-linha]"))){ detalheLinha(x.dataset.abrirLinha); return true; }
+  if((x = c("[data-pr-mover]"))){ const id = x.dataset.prMover; abrirMover([id], "Mover para outro produto", mp.prodDaLinha.get(id)); return true; }
+  if(c("[data-pr-juntar]")){ const p = prodDe(mp.prAberto); abrirMover(p.linhas.map(r => r.IDIntegracao), "Juntar " + p.nome + " com…", p.id); return true; }
+  if((x = c("[data-mv-ok]"))){ confirmarMover(x); return true; }
+  if(c("[data-pr-renomear]")){ const p = prodDe(mp.prAberto); $("dlg-mp").close(); $("dlg-ed").innerHTML = '<div class="dlg"><h2>Renomear produto</h2><p class="hint">É o nome que aparece no CORA Wainer. Não muda o nome nos outros sistemas.</p><label class="pj-f larg"><span>Nome</span><input id="rn-n" maxlength="160" value="' + esc(p.nome) + '"></label><label class="pj-f larg"><span>Observação</span><input id="rn-o" maxlength="300" value="' + esc(p.obs || "") + '"></label><div class="pr-ac" style="justify-content:flex-end"><button type="button" class="btn" data-ed-fechar="1">Cancelar</button><button type="button" class="btn primary" data-rn-ok="1">Salvar</button></div></div>'; $("dlg-ed").showModal(); return true; }
+  if((x = c("[data-rn-ok]"))){ x.disabled = true; sb.rpc("cora_produto_salvar", {p_id: mp.prAberto, p_nome: $("rn-n").value, p_obs: $("rn-o").value}).then(async ({error}) => { if(error){ x.disabled = false; alert(error.message); return; } $("dlg-ed").close(); await lerProdutos(); render(); detalheProduto(mp.prAberto); }); return true; }
+  if((x = c("[data-pr-comuns]"))){ abrirComuns(mp.prAberto, x.dataset.prComuns); return true; }
+  if((x = c("[data-pr-nome]"))){ const p = prodDe(mp.prAberto), t = x.dataset.prNome, m = p.linhas.find(r => ativa(r) && daVenda(r) && (r.IDTurma || "") === t) || {}, b = {};
+    ["IDCurso", "IDTurma", "IDEdicao", "TipoOferta"].concat(COMUNS.flatMap(y => y[1])).forEach(k => { if(m[k]) b[k] = m[k]; }); if(m.PrazoAcessoUnidade) b.PrazoAcessoUnidade = m.PrazoAcessoUnidade; abrirEditor("", b, p.id); return true; }
+  return false;
 }
 
 /* ---------- edição do mapeamento ---------- */
@@ -617,12 +786,12 @@ const CAMPOS_TXT = {
   rd: [["SegmentacaoGanhoRD"], ["TagGanhoRD"]]
 };
 const NO_FORM = new Set(["IDIntegracao", "Origem", "Ativo", "TipoOferta", "IDCurso", "IDTurma", "IDEdicao", "PrazoAcessoValor", "PrazoAcessoUnidade", "IDMoodle", "IDCoortesMoodle", "IDModeloEmailLiberacao", "ModeloZapSign", "NomeOficialContrato", "CargaHorariaContrato"].concat(Object.values(CAMPOS_TXT).flat().map(x => x[0])));
-async function abrirEditor(id){
+async function abrirEditor(id, base, produto){
   $("dlg-mp").close();
   const dlg = $("dlg-ed"); dlg.innerHTML = '<div class="dlg"><p class="hint">Carregando listas do CORA…</p></div>'; dlg.showModal();
   await carregarListas();
-  const r = id ? Object.assign({}, (mp.linhas || []).find(x => x.IDIntegracao === id) || {}) : {Ativo: "Sim"};
-  mp.ed = {id: id || "", orig: r};
+  const r = id ? Object.assign({}, (mp.linhas || []).find(x => x.IDIntegracao === id) || {}) : Object.assign({Ativo: "Sim"}, base || {});
+  mp.ed = {id: id || "", orig: r, produto: produto || ""};
   const campo = (rotulo, html, larg, dica) => '<label class="pj-f' + (larg ? ' larg' : '') + '"><span>' + esc(rotulo) + (dica ? ' <small class="hint">· ' + esc(dica) + '</small>' : '') + '</span>' + html + '</label>';
   const txt = (k, larg, dica) => campo(rot(k), '<input name="' + esc(k) + '" value="' + esc(r[k] || "") + '"' + (/^Etiqueta(Ganho|Perdido)Bot$/.test(k) ? ' maxlength="20"' : '') + '>', larg, dica);
   const box = (k, larg, dica) => '<div class="pj-f' + (larg ? ' larg' : '') + '"><span>' + esc(rot(k)) + (dica ? ' <small class="hint">· ' + esc(dica) + '</small>' : '') + '</span>' + multi(k, r[k]) + '</div>';
@@ -631,7 +800,7 @@ async function abrirEditor(id){
   const origens = partes(r.Origem);
   const emails = [["", "Nenhum"]].concat(((mp.listas || {}).emails || []).map(o => [o.id, o.id + " · " + o.nome + (o.ativo === false ? " (desativado)" : "")]));
   const outras = Object.keys(r).filter(k => !NO_FORM.has(k));
-  let h = '<h2>' + (id ? 'Editar ' + esc(r["TítuloPipedrive"] || id) : 'Nova linha do mapeamento') + '</h2><p class="hint" style="margin:0">' + (id ? esc(id) : 'O ID (VI…) é criado ao salvar.')
+  let h = '<h2>' + (id ? 'Editar ' + esc(r["TítuloPipedrive"] || id) : 'Novo nome ou código' + (produto && prodDe(produto) ? ' de ' + esc(prodDe(produto).nome) : '')) + '</h2><p class="hint" style="margin:0">' + (id ? esc(id) : 'O ID (VI…) é criado ao salvar.')
     + (fontePortal() ? '' : ' · <b>Só conferência:</b> salvar fica liberado na virada da fonte para o Cora Wainer.') + '</p>'
     + (mp.listasErro ? '<div class="mp-res"><div class="e">Não consegui ler as listas do CORA: ' + esc(mp.listasErro) + '</div></div>' : '')
     + '<form id="f-mp" autocomplete="off">'
@@ -688,6 +857,7 @@ async function salvarEditor(){
   if(error){ mostrarRes({erros: [error.message]}); return; }
   if(!data.ok){ mostrarRes(data); return; }
   mostrarRes(data, true);
+  if(!mp.ed.id && mp.ed.produto){ const m = await sb.rpc("cora_produto_mover", {p_ids: [data.id], p_produto: mp.ed.produto}); if(m.error) alert("Salvo, mas não consegui ligar ao produto: " + m.error.message); }
   await lerMapeamento();
   setTimeout(() => { $("dlg-ed").close(); detalheLinha(data.id); }, data.avisos && data.avisos.length ? 1600 : 500);
 }
@@ -726,6 +896,7 @@ window.addEventListener("hashchange", render);
 document.addEventListener("click", e => {
   if(abaAtual() === "chamados" && window.ChamadosRel && window.ChamadosRel.clique(e, render)) return;
   if(abaAtual() === "projetos" && window.ProjetosAba && !e.target.closest("[data-fechar]") && window.ProjetosAba.clique(e, render)) return;
+  if(cliqueProduto(e)) return;
   const lin = e.target.closest("tr.lin"); if(lin){ detalheLinha(lin.dataset.id); return; }
   if(e.target.closest("[data-fechar]")){ $("dlg-mp").close(); return; }
   if(e.target.closest("[data-mp-novo]")){ abrirEditor(""); return; }

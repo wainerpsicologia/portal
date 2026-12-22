@@ -680,7 +680,7 @@ integracoes: {
   ],
   paginas: {
     "integracoes.mapa": ["Sistemas e fluxos do n8n (ativos, em preparação, desligados)", "Erros e pendências das automações"],
-    "integracoes.mapeamento": ["Como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails", "Situação de cada linha: vai travar, com ressalvas, pronta, parece antiga ou inativa", "Vendas paradas agora por falta de cadastro, com o negócio e a linha", "O que cada automação precisa (venda, matrícula, prazo, Moodle, e-mail, contrato, Omie, bot, Sophia)", "Histórico de cada linha: o que mudou, quando e quem", "Criar, editar e desativar linhas (com Editar o mapeamento, depois que a planilha deixar de ser a fonte)"],
+    "integracoes.mapeamento": ["Um cadastro por produto (curso, combo ou módulo), com os nomes e códigos dele em todos os sistemas, as turmas e os nomes antigos", "Como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails", "Situação de cada linha: vai travar, com ressalvas, pronta, parece antiga ou inativa", "Vendas paradas agora por falta de cadastro, com o negócio e a linha", "O que cada automação precisa (venda, matrícula, prazo, Moodle, e-mail, contrato, Omie, bot, Sophia)", "Histórico de cada linha: o que mudou, quando e quem", "Criar, editar e desativar linhas (com Editar o mapeamento)"],
     "integracoes.projetos": ["Carteira de projetos: andamento e fases", "Tarefas, prazos, atrasos e carga da equipe"],
     "integracoes.relatorio_chamados": ["Chamados de Sistemas abertos e concluídos no período, em aberto e fora do prazo hoje", "Percentual concluído no prazo e tempo médio até concluir (dias úteis)", "Quebra por tipo, sistema, setor de quem abriu, responsável e prioridade", "Lista dos chamados com planilha (CSV)"]
   },
@@ -691,10 +691,10 @@ integracoes: {
       ["compass", "Ache a origem", "No Mapeamento do CORA, confira se o curso ou a turma está ligado certo."],
       ["check", "Corrija e acompanhe", "Na próxima execução o erro deixa de aparecer."]]},
     {t: "Cadastrar um curso ou turma novo no mapeamento", ic: "edit", passos: [
-      ["grid", "Abra o Mapeamento do CORA", "Integrações › Mapeamento do CORA › Nova linha."],
+      ["grid", "Abra o Mapeamento do CORA", "Integrações › Mapeamento do CORA. Produto que já existe: abra o produto › Adicionar nome ou código. Produto que não existe: Novo produto."],
       ["edit", "Preencha por sistema", "Origem da venda, curso e turma do CORA (digite o nome e escolha), título do produto no Pipedrive, Moodle, Omie, etiquetas do bot, RD e e-mail de liberação. Combo: todos os cursos numa linha só."],
       ["check", "Clique em Conferir", "Vermelho impede salvar; amarelo é aviso (por exemplo, o mesmo título em outra linha ativa)."],
-      ["check", "Salve", "A linha ganha um ID VI… e as automações passam a usá-la. Enquanto a planilha for a fonte, o Salvar fica desligado e o cadastro continua na aba INTEGRAÇÕES."]]},
+      ["check", "Salve", "A linha ganha um ID VI… e as automações passam a usá-la. Ela entra sozinha no produto do curso escolhido."]]},
     {t: "Atualizar uma tarefa de projeto", ic: "grid", passos: [
       ["grid", "Abra Projetos", "Integrações › Projetos."],
       ["edit", "Abra a tarefa", "Mude prazo, responsável ou marque como concluída (precisa de Editar projetos)."]]}
@@ -703,7 +703,9 @@ integracoes: {
     ["Onde ficam os fluxos?", "No n8n da Wainer, em pastas numeradas por processo. O mapa mostra cada fluxo com o nome e a pasta."],
     ["Um curso novo não está indo para o Moodle ou o Pipedrive.", "Confira no Mapeamento do CORA se o curso e a turma têm os códigos de cada sistema preenchidos."],
     ["Quem pode editar projetos?", "Quem tem a permissão Editar projetos."],
-    ["Por que não consigo salvar no Mapeamento?", "Até a virada, a fonte do mapeamento é a aba INTEGRAÇÕES da planilha do CORA: o portal só confere. Depois da virada, salvar exige a permissão Editar o mapeamento."],
+    ["Por que não consigo salvar no Mapeamento?", "Salvar exige a permissão Editar o mapeamento. Desde 22/12/2026 o mapeamento é feito só aqui: o que for mudado na aba INTEGRAÇÕES da planilha não vale mais."],
+    ["O mesmo produto aparece duas vezes no Mapeamento. Como junto?", "Abra um deles › Juntar com outro produto. Para levar um nome só, abra o nome › Mover para outro produto. Isso muda só a organização da tela: as automações continuam lendo os mesmos nomes e códigos."],
+    ["Como mudo o Moodle, o Omie ou o e-mail de um produto de uma vez?", "Abra o produto (e a turma) › Editar dados comuns, marque em quais nomes vale e salve. Só os campos que você mudar são gravados."],
     ["Uma venda não virou matrícula. Onde vejo o motivo?", "Integrações › Mapeamento do CORA: no topo aparecem as vendas paradas por falta de cadastro. Abra a linha: o checklist diz o que falta e onde corrigir (às vezes é no curso do CORA, como o Tempo de acesso)."],
     ["Uma automação não vale para este produto (ex.: workshop sem contrato). Como tiro o aviso?", "Abra a linha e, no checklist, desligue a chave Aplica-se daquela automação e escreva o motivo. Ela sai da conferência e o motivo fica registrado. Para voltar, ligue a chave de novo. Isso só muda a conferência: a automação em si continua rodando."],
     ["O que é uma linha que \"parece antiga\"?", "O curso ou as turmas dela estão encerrados no CORA. Se o produto não é mais vendido, desative a linha (Ativo = Não)."],
