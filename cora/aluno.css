@@ -598,3 +598,10 @@ dialog:has(.aed){width:min(820px,96vw)}
 .ac-i > div{flex:1;min-width:220px;display:flex;flex-direction:column;gap:2px}
 .ac-i small{font-size:12px;color:var(--muted);font-weight:600}
 .pd-acoes .btn svg{width:15px;height:15px}
+/* Nova matrícula: contrato financeiro */
+.aed-fin{border:1px solid var(--line);border-radius:14px;padding:12px 14px 14px;margin:14px 0 4px;background:var(--surface-2, var(--surface))}
+.aed-fin legend{font-weight:800;font-size:14px;padding:0 6px;color:var(--ink)}
+.aed-fin>.hint{margin:0 0 10px}
+.aed-fin-tipo{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+.aed-fin-tipo .chk{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.aed-fin .pd-g2[hidden]{display:none}

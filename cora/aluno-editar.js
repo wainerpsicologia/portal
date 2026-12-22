@@ -134,9 +134,47 @@ async function matriculaForm(idAluno, m){
     + aedCampo("DataEntrada", "Entrada", m.DataEntrada, {data: 1, req: 1})
     + aedCampo("DataFimAcesso", "Fim do acesso", m.DataFimAcesso, {data: 1, dica: '<span id="aed-fim-dica"></span>'})
     + aedCampo("Observacoes", "Observações", m.Observacoes, {area: 1, larga: 1, dica: /^INTEGRACAO_CORA/.test(m.Observacoes || "") ? "Registro técnico da integração: mantenha o texto que começa com INTEGRACAO_CORA." : ""})
-    + '</div><p id="aed-erro" class="aed-erro" role="alert" hidden></p>'
-    + '<div class="pd-acoes"><button class="btn" type="button" data-fechar="1">Cancelar</button><button class="btn primary" type="submit">' + (novo ? "Criar matrícula" : "Salvar") + '</button></div></form></div>');
+    + '</div>' + (novo ? aedFinHtml() : '') + '<p id="aed-erro" class="aed-erro" role="alert" hidden></p>'
+    + '<div class="pd-acoes"><button class="btn" type="button" data-fechar="1">Cancelar</button><button class="btn primary" type="submit">' + (novo ? "Criar matrícula e contrato" : "Salvar") + '</button></div></form></div>');
   aedCursoMudou(novo);
+}
+/* ---------- financeiro: toda matrícula nova nasce com o contrato (contratos_financeiros, CTR-<matrícula>) ---------- */
+const AED_FORMAS = ["Boleto ou Pix (Omie.CASH)", "Cartão recorrente (Asaas)", "Cartão parcelado (Asaas)", "Pix à vista", "Hotmart", "Pagar.me", "Outra"];
+function aedFinHtml(){
+  const hoje = iso(new Date()), d = new Date(); d.setDate(d.getDate() + 7);
+  return '<fieldset class="aed-fin"><legend>Financeiro · contrato</legend><p class="hint">O contrato financeiro é criado junto com a matrícula e aparece em Financeiro › Contratos.</p>'
+    + '<div class="aed-fin-tipo" role="radiogroup" aria-label="Tipo de venda"><label class="chk"><input type="radio" name="fin_tipo" value="paga" checked> Venda paga</label><label class="chk"><input type="radio" name="fin_tipo" value="cortesia"> Cortesia (sem cobrança)</label></div>'
+    + '<div class="pd-g2" id="aed-fin-pago">'
+    + '<label><span class="aed-rot">Valor total (R$) <span class="aed-obr" aria-hidden="true">*</span></span><input name="fin_valor" inputmode="decimal" placeholder="ex.: 850,00"></label>'
+    + '<label><span class="aed-rot">Taxa de matrícula (R$)</span><input name="fin_taxa" inputmode="decimal" placeholder="0,00"><small class="hint">Faz parte do valor total.</small></label>'
+    + '<label><span class="aed-rot">Parcelas <span class="aed-obr" aria-hidden="true">*</span></span><input name="fin_parcelas" type="number" min="1" max="60" value="1"><small class="hint" id="aed-fin-parcela"></small></label>'
+    + '<label><span class="aed-rot">Forma de pagamento <span class="aed-obr" aria-hidden="true">*</span></span><select name="fin_forma"><option value="">Escolha</option>' + AED_FORMAS.map(x => '<option>' + esc(x) + '</option>').join("") + '</select></label>'
+    + '<label><span class="aed-rot">1º vencimento <span class="aed-obr" aria-hidden="true">*</span></span><input type="date" name="fin_vencimento" value="' + iso(d) + '"></label>'
+    + '<label><span class="aed-rot">Data da venda</span><input type="date" name="fin_data_venda" value="' + hoje + '"></label>'
+    + '<label><span class="aed-rot">Negócio no Pipedrive (nº)</span><input name="fin_pipedrive" inputmode="numeric" placeholder="opcional"></label>'
+    + '<label><span class="aed-rot">Consultora</span><input name="fin_consultor" placeholder="opcional"></label>'
+    + '</div><label class="cad-larga"><span class="aed-rot">Observação do contrato</span><textarea name="fin_obs" rows="2" placeholder="Desconto, condição especial, combinado com o aluno…"></textarea></label></fieldset>';
+}
+const aedNum = v => { v = String(v || "").trim().replace(/\s|R\$/g, ""); if(!v) return null; if(/,/.test(v)) v = v.replace(/\./g, "").replace(",", "."); const n = Number(v); return isFinite(n) ? n : NaN; };
+const aedReais = n => n.toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function aedFinMudou(){
+  const f = $("aed-mat"); if(!f || !f.fin_tipo) return;
+  const paga = f.querySelector('[name=fin_tipo]:checked').value === "paga";
+  $("aed-fin-pago").hidden = !paga;
+  const t = aedNum(f.fin_valor.value) || 0, x = aedNum(f.fin_taxa.value) || 0, q = Math.max(parseInt(f.fin_parcelas.value, 10) || 1, 1), d = $("aed-fin-parcela");
+  if(d) d.textContent = t > 0 ? q + "x de R$ " + aedReais(Math.round((t - x) / q * 100) / 100) + (x > 0 ? " + taxa de R$ " + aedReais(x) : "") : "";
+}
+function aedFinColetar(f){
+  const tipo = f.querySelector('[name=fin_tipo]:checked').value;
+  if(tipo === "cortesia") return {tipo, obs: f.fin_obs.value.trim(), data_venda: f.fin_data_venda.value};
+  const valor = aedNum(f.fin_valor.value), taxa = aedNum(f.fin_taxa.value) || 0, parcelas = parseInt(f.fin_parcelas.value, 10);
+  if(!(valor > 0)) return aedErro("Informe o valor total da venda (ou marque Cortesia).", f.fin_valor), null;
+  if(isNaN(taxa) || taxa < 0 || taxa > valor) return aedErro("A taxa de matrícula precisa estar entre zero e o valor total.", f.fin_taxa), null;
+  if(!(parcelas >= 1)) return aedErro("Informe o número de parcelas.", f.fin_parcelas), null;
+  if(!f.fin_forma.value) return aedErro("Escolha a forma de pagamento.", f.fin_forma), null;
+  if(!f.fin_vencimento.value) return aedErro("Informe o vencimento da 1ª parcela.", f.fin_vencimento), null;
+  return {tipo, valor, taxa, parcelas, forma: f.fin_forma.value, vencimento: f.fin_vencimento.value, data_venda: f.fin_data_venda.value,
+    pipedrive: f.fin_pipedrive.value.trim(), consultor: f.fin_consultor.value.trim(), obs: f.fin_obs.value.trim()};
 }
 function aedTurmas(idCurso, v){
   const ts = (D.turmas || []).filter(t => t.IDCurso === idCurso && (!/cancel/i.test(t.SituacaoTurma || "") || t.IDTurma === v))
@@ -159,7 +197,7 @@ function aedCursoMudou(novo){
 }
 async function matriculaSalvar(f){
   const novo = !f.dataset.id, idAluno = f.dataset.aedAluno, bt = f.querySelector('[type="submit"]'), dados = {};
-  for(const el of f.elements){ if(!el.name || el.disabled) continue; dados[el.name] = String(el.value || "").trim() || null; }
+  for(const el of f.elements){ if(!el.name || el.disabled || /^fin_/.test(el.name)) continue; dados[el.name] = String(el.value || "").trim() || null; }
   if(novo && !dados.IDCurso) return aedErro("Escolha o curso.", f.IDCurso);
   if(f.IDTurma.required && !dados.IDTurma) return aedErro("Este curso é por turma: escolha a turma.", f.IDTurma);
   if(!dados.DataEntrada) return aedErro("Informe a data de entrada.", f.DataEntrada);
@@ -176,10 +214,12 @@ async function matriculaSalvar(f){
     dados.IDAluno = idAluno; dados.ResponsavelCadastro = "Cora Wainer · " + ((EU && (EU.nome || EU.email)) || "");
   }
   delete dados.__repetir;
+  const fin = novo ? aedFinColetar(f) : null; if(novo && !fin) return;
   bt.disabled = true; bt.textContent = "Salvando…";
-  const r = novo ? await sb.from("matriculas").insert(dados).select('"IDMatrícula"').single() : await sb.from("matriculas").update(dados).eq("IDMatrícula", f.dataset.id).select('"IDMatrícula"').single();
-  if(r.error){ bt.disabled = false; bt.textContent = novo ? "Criar matrícula" : "Salvar"; return aedErro("Não consegui salvar: " + aedMsg(r.error)); }
-  $("dlg").close();
+  const r = novo ? await sb.rpc("cora_matricula_com_contrato", {p_mat: dados, p_fin: fin}) : await sb.from("matriculas").update(dados).eq("IDMatrícula", f.dataset.id).select('"IDMatrícula"').single();
+  if(r.error){ bt.disabled = false; bt.textContent = novo ? "Criar matrícula e contrato" : "Salvar"; return aedErro("Não consegui salvar: " + aedMsg(r.error)); }
+  if(novo && typeof toastPd === "function") toastPd("Matrícula " + r.data.matricula + " e contrato " + r.data.contrato + " criados.");
+  if($("dlg").open) $("dlg").close();
   if(typeof ALU !== "undefined"){ ALU.dados = null; ALU.aba = "matriculas"; ALU.mat = null; }
   location.hash = "aluno/" + encodeURIComponent(idAluno); render(true);
 }
@@ -202,13 +242,15 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => {
   const t = e.target;
   if(t.dataset && t.dataset.aedCurso){ const f = $("aed-mat"); f.IDTurma.innerHTML = aedTurmas(t.value, ""); aedCursoMudou(!f.dataset.id); return; }
+  if(t.name && /^fin_/.test(t.name) && t.closest("#aed-mat")){ aedFinMudou(); return; }
   if((t.name === "DataEntrada" || t.name === "IDTurma") && t.closest("#aed-mat")){ aedCursoMudou(!$("aed-mat").dataset.id); return; }
   if(t.name === "DataFimAcesso" && t.closest("#aed-mat")){ t.dataset.mexeu = "1"; return; }
   if(t.name === "AlunoInternacional" && t.closest("#aed-aluno")){ const f = $("aed-aluno"); f.CPF.required = !t.checked; const o = f.CPF.closest("label").querySelector(".aed-obr"); if(o) o.hidden = t.checked; else if(!t.checked) f.CPF.closest("label").querySelector(".aed-rot").insertAdjacentHTML("beforeend", ' <span class="aed-obr" aria-hidden="true">*</span>'); return; }
   if(t.closest("#aed-aluno") && ["CPF", "Email", "Telefone", "DDD Telefone"].includes(t.name)){ const b = $("aed-dup"); if(b && !b.hidden){ b.hidden = true; b.innerHTML = ""; } }
 });
 document.addEventListener("input", e => {
-  const t = e.target; if(!(t.dataset && t.dataset.aedCpf)) return;
+  const t = e.target; if(t.name && /^fin_(valor|taxa|parcelas)$/.test(t.name) && t.closest("#aed-mat")){ aedFinMudou(); return; }
+  if(!(t.dataset && t.dataset.aedCpf)) return;
   const f = $("aed-aluno"); if(f && f.AlunoInternacional.checked) return;
   const d = aedSo(t.value).slice(0, 11); let s = d;
   if(d.length > 9) s = d.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, "$1.$2.$3-$4"); else if(d.length > 6) s = d.replace(/(\d{3})(\d{3})(\d{1,3})/, "$1.$2.$3"); else if(d.length > 3) s = d.replace(/(\d{3})(\d{1,3})/, "$1.$2");

@@ -1,0 +1,7 @@
+-- 22/12/2026: Nova matrícula (ficha do aluno e Novos e andamento) cria matrícula + contrato financeiro na mesma transação.
+-- RPC cora_matricula_com_contrato(p_mat jsonb, p_fin jsonb) — permissão educacional.alunos_editar.
+-- p_fin: {tipo: paga|cortesia, valor, taxa, parcelas, forma, vencimento, data_venda, pipedrive, consultor, obs}
+-- Contrato em contratos_financeiros: IDContrato = 'CTR-' || IDMatrícula (mesmo padrão das integrações), OrigemContrato
+-- 'Cora Wainer (matrícula manual)', StatusContrato Em andamento (paga) ou Quitado (cortesia, valor 0), parcelas e
+-- 1º vencimento no HistoricoCompleto. Não gera títulos: as cobranças continuam nascendo nos gateways (Asaas / Omie.CASH).
+-- Definição aplicada pela migração cora_matricula_com_contrato (ver pg_get_functiondef no Supabase).
