@@ -2238,7 +2238,7 @@ function renderDia(accs){acctSel2($('dd-acct'),accs);
     (showZ?it:vis).forEach(x=>{const a=x.a;const r=el('button','bxr'+(dAcct===a.id?' sel':''));r.type='button';r.title=(dAcct===a.id?'Voltar para todas as contas':'Ver só esta conta');
       r.onclick=()=>{dAcct=dAcct===a.id?'all':a.id;dShow=150;render();window.scrollTo({top:0,behavior:'smooth'})};
       r.append(el('span','n',accName(a)),el('b',x.c===null?null:x.c<-0.004?'vneg':x.c>0.004?'vpos':null,x.c===null?'—':money(x.c)));
-      const sub=el('span','sub');if(x.i)sub.appendChild(el('span','i','+'+money(x.i)));if(x.o)sub.appendChild(el('span','o','−'+money(x.o)));
+      const sub=el('span','sub');
       const iv=invAt(a,T);if(Math.abs(iv)>=0.005){const cc=balCC(a,T);sub.appendChild(el('span',null,'C/C '+(cc===null?'—':money(cc))+' + aplicação '+money(iv)))}
       const ci=chqInfo(a,T);if(ci)sub.appendChild(el('span',ci.pct>=0.95?'x':ci.pct>=0.8?'w':null,'Cheque especial livre '+money(ci.free)));
       if(sub.childNodes.length)r.appendChild(sub);card.appendChild(r)});
