@@ -514,7 +514,7 @@ educacional: {
       ["users", "Coloque a coorte no curso", "Na ficha do curso, em Coortes que inscrevem neste curso, escolha a coorte e clique em Colocar no Moodle. Os membros entram no curso como estudantes."]]},
     {t: "Colocar, desativar ou tirar uma coorte de um curso", ic: "users", passos: [
       ["grid", "Abra a ficha do curso ou da coorte", "Educacional › Moodle › Cursos (bloco Coortes que inscrevem neste curso) ou Coortes (aba Cursos). Cada vínculo mostra se está ativo e quantas pessoas entraram por ele."],
-      ["plus", "Colocar", "Filtre, escolha a coorte (ou o curso) e clique em Colocar no Moodle. Em até 1 minuto os membros da coorte estão inscritos, e quem entrar depois na coorte também entra no curso."],
+      ["plus", "Colocar", "Na ficha da coorte, escolha o curso e clique em Colocar o curso na coorte (ou, na ficha do curso, escolha a coorte). É a mesma ligação dos dois lados. Em até 1 minuto os membros da coorte estão inscritos, e quem entrar depois na coorte também entra no curso."],
       ["clock", "Desativar", "Pausa o acesso de quem entrou por essa coorte, sem apagar nada. Ativar devolve o acesso."],
       ["alert", "Tirar", "Apaga as inscrições que a coorte fez no curso (notas e progresso podem se perder). Para só pausar, use Desativar."]]},
     {t: "Acompanhar a produção de uma disciplina", ic: "stairs", passos: [

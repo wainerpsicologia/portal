@@ -8,7 +8,7 @@ const MD_URL = "https://wainerpsicologiaead.com.br";
 const mdPode = () => EU && P.tem(EU.permissoes, "educacional.moodle_editar");
 const TIPO_PED = {criar_curso: "Criar curso", copiar_curso: "Copiar curso", editar_curso: "Alterar curso", criar_coorte: "Criar coorte", editar_coorte: "Alterar coorte",
   incluir_membros: "Incluir na coorte", remover_membros: "Tirar da coorte", sincronizar: "Sincronizar agora",
-  vincular_coorte: "Colocar coorte no curso", desvincular_coorte: "Tirar coorte do curso", status_vinculo: "Ativar ou desativar coorte no curso", estender_acesso: "Estender acesso"};
+  vincular_coorte: "Ligar curso e coorte", desvincular_coorte: "Tirar curso da coorte", status_vinculo: "Ativar ou desativar coorte no curso", estender_acesso: "Estender acesso"};
 const ST_PED = {pendente: ["a", "Na fila"], processando: ["a", "Enviando ao Moodle"], feito: ["v", "Feito"], erro: ["r", "Erro"], cancelado: ["", "Cancelado"]};
 const mdTxt = h => { const d = document.createElement("div"); d.innerHTML = String(h || ""); return (d.textContent || "").replace(/\s+\n/g, "\n").trim(); };
 const mdData = s => s ? new Date(s).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit"}) : "—";
@@ -54,7 +54,7 @@ function mdVincLista(v, modo, alvo){
   }).join("");
   const novos = fila.filter(p => p.tipo === "vincular_coorte").map(p => '<li class="md-vinc"><span>' + esc(modo === "curso" ? ((mdCoorte(p.dados.coorte_id) || {}).nome || "Coorte") : ((mdCurso(p.alvo_id) || {}).nome || "Curso")) + ' <span class="pill a">sendo colocada no Moodle</span></span></li>').join("");
   return (linhas || novos ? '<ul class="md-lista md-vincs">' + linhas + novos + '</ul>'
-    : '<p class="hint">' + (modo === "curso" ? 'Nenhuma coorte inscreve alunos neste curso.' : 'Esta coorte ainda não inscreve alunos em nenhum curso.') + '</p>')
+    : '<p class="hint">' + (modo === "curso" ? 'Nenhuma coorte inscreve alunos neste curso.' : 'Esta coorte ainda não tem nenhum curso.') + '</p>')
     + (pode ? mdVincForm(v, modo, alvo) : '');
 }
 function mdVincForm(v, modo, alvo){
@@ -63,11 +63,11 @@ function mdVincForm(v, modo, alvo){
   const ops = modo === "curso"
     ? MD.coortes.filter(c => !c.excluida && !ja.has(c.id)).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).map(c => '<option value="' + c.id + '">' + esc(c.nome) + ' (' + num(c.qtd_membros) + ' membros)</option>').join("")
     : MD.cursos.filter(c => !c.excluido && !ja.has(c.id)).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).map(c => '<option value="' + c.id + '">' + esc(c.nome) + (c.nome_curto ? ' (' + esc(c.nome_curto) + ')' : '') + (c.visivel ? '' : ' · oculto') + '</option>').join("");
-  return '<form class="pd-form md-vinc-form" data-md-vincular="' + modo + ':' + alvo + '"><label>' + (modo === "curso" ? 'Colocar uma coorte neste curso' : 'Colocar esta coorte em um curso')
+  return '<form class="pd-form md-vinc-form" data-md-vincular="' + modo + ':' + alvo + '"><label>' + (modo === "curso" ? 'Colocar uma coorte neste curso' : 'Colocar um curso nesta coorte')
     + '<input type="search" data-md-vbusca="1" placeholder="' + (modo === "curso" ? 'Filtrar coortes' : 'Filtrar cursos') + '"><select name="alvo" required size="6">' + ops + '</select></label>'
     + '<label class="chk"><input type="checkbox" name="criar_grupo"> Criar no curso um grupo com o nome da coorte</label>'
-    + '<p class="hint" style="margin:0">Os membros da coorte são inscritos no curso como estudantes assim que o Moodle receber o pedido (até 1 minuto). Quem entrar depois na coorte também entra no curso.</p>'
-    + '<div class="pd-acoes"><button class="btn primary" type="submit">Colocar no Moodle</button></div></form>';
+    + '<p class="hint" style="margin:0">' + (modo === "curso" ? 'Todos os membros da coorte escolhida passam a ter este curso' : 'Todos os membros desta coorte passam a ter o curso escolhido') + ' (inscritos como estudantes em até 1 minuto). Quem entrar depois na coorte também ganha o curso.</p>'
+    + '<div class="pd-acoes"><button class="btn primary" type="submit">' + (modo === "curso" ? 'Colocar a coorte no curso' : 'Colocar o curso na coorte') + '</button></div></form>';
 }
 
 /* faixa de estado: última leitura, erros do Moodle, pedidos na fila e botões */
@@ -383,8 +383,8 @@ document.addEventListener("submit", async e => {
   if(f.matches("[data-md-vincular]")){
     e.preventDefault(); const [modo, alvo] = f.dataset.mdVincular.split(":"), outro = +f.alvo.value; if(!outro) return toastPd("Escolha " + (modo === "curso" ? "a coorte." : "o curso."));
     const cid = modo === "curso" ? +alvo : outro, coid = modo === "curso" ? outro : +alvo, cu = mdCurso(cid), co = mdCoorte(coid);
-    if(!confirm("Colocar a coorte “" + co.nome + "” (" + num(co.qtd_membros) + " membros) no curso “" + cu.nome + "”?\n\nOs membros são inscritos no curso como estudantes.")) return;
-    if(await mdPedir("vincular_coorte", cid, "Colocar " + co.nome + " em " + cu.nome, {coorte_id: coid, criar_grupo: !!f.criar_grupo.checked})){ toastPd("Pedido enviado. O Moodle coloca a coorte e inscreve os membros em até 1 minuto."); mdReabrir(); }
+    if(!confirm((modo === "curso" ? "Colocar a coorte “" + co.nome + "” no curso “" + cu.nome + "”?" : "Colocar o curso “" + cu.nome + "” na coorte “" + co.nome + "”?") + "\n\nOs " + num(co.qtd_membros) + " membros da coorte passam a ter o curso (inscritos como estudantes).")) return;
+    if(await mdPedir("vincular_coorte", cid, modo === "curso" ? "Colocar " + co.nome + " em " + cu.nome : "Colocar " + cu.nome + " na coorte " + co.nome, {coorte_id: coid, criar_grupo: !!f.criar_grupo.checked})){ toastPd("Pedido enviado. Em até 1 minuto os membros da coorte estão no curso."); mdReabrir(); }
     return;
   }
   if(f.matches("[data-md-incluir]")){
