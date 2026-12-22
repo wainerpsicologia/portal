@@ -77,6 +77,7 @@ const TELAS = {
     ["educacional.academico", "Painel Acadêmico", "Turmas de pós, formações e Wainer Play: ativos, movimentações do mês e evolução."],
     ["educacional.cora", "Turmas e cursos", "Painel de turmas, cursos, cronogramas, professores e produção."],
     ["educacional.novos", "Novos", "Tudo o que se cria no Educacional num lugar só: aluno, matrícula, movimentação, curso e turma.", [
+      {pag: "cora/#andamento", sel: "#main .and-kpis, main .and-kpis", tempo: 6000, t: "Andamento das solicitações", d: "Cada matrícula, movimentação, venda parada e turma nova com a **trilha de etapas**: feito, pendente, **atrasado** (passou do prazo), **erro** e sem registro. Clique nos contadores para filtrar e em **Ver o que falta** para ir aonde se resolve."},
       {pag: "cora/#novos", sel: "#main .nv-cards, main .nv-cards", tempo: 6000, t: "O que dá para criar", d: "Cada cartão abre um formulário guiado. Cartão apagado = falta a permissão (aparece qual). Cada campo diz **para que serve** e as etiquetas mostram **quais integrações** dependem dele (Vendas, Moodle, Sophia, Omie)."},
       {pag: "cora/#novos", sel: "#main .nv-roteiro, main .nv-roteiro", opc: 1, tempo: 6000, t: "Lançar curso ou turma nova", d: "A ordem que funciona: curso → turma → Moodle → **produto à venda** (a equipe de Sistemas liga o produto do Pipedrive/Hotmart no Mapeamento) → cronograma e calendário. Ao criar, a tela mostra o que ainda falta."}]],
     ["educacional.alunos", "Alunos", "Busque um aluno e abra a ficha completa: matrículas, score, nível e movimentações.", [

@@ -1,0 +1,162 @@
+/* ---------- Educacional › Novos › Andamento das solicitações ----------
+   Uma linha por solicitação (matrícula, movimentação, venda parada na central, turma nova ou começando),
+   com a trilha de etapas montada pela RPC cora_andamento a partir do que cada integração registra.
+   Situações: ok feito · pe pendente no prazo · at atrasado · er erro · sr sem registro (nenhum fluxo registra essa etapa
+   para essa origem: não dá para confirmar daqui). Etapas feitas fora do sistema: RPC cora_andamento_marcar.
+   Prazos: tabela cora_andamento_prazos (editável com educacional.configuracoes). Permissão da tela: educacional.novos. */
+const AND = {dias: 30, dados: null, tipo: "", sit: "", q: "", abertos: new Set(), mostrar: 60, carregado: 0};
+const AND_TIPO = {matricula: "Matrícula", movimentacao: "Movimentação", venda: "Venda parada", turma: "Turma"};
+const AND_SUB = {venda: "venda", liberacao: "liberação do Moodle", manual: "criada à mão", transferencia: "transferência", parada: "parou na central", nova: "nova", comecando: "começa em breve"};
+const AND_SIT = {er: ["Com erro", "r"], at: ["Atrasada", "a"], pe: ["Em andamento", ""], sr: ["Sem confirmação", "c"], ok: ["Concluída", "v"]};
+const AND_ICO = {ok: "✓", pe: "·", at: "!", er: "!", sr: "?", na: "–"};
+/* onde se resolve cada etapa */
+const AND_IR = {moodle: ["#moodle-coortes", "Abrir Moodle › Coortes"], documentacao: ["#documentacao", "Abrir Documentação"], contrato: ["../financeiro/contratos/", "Abrir Contratos"],
+  central: ["../integracoes/#mapeamento", "Abrir o Mapeamento"], venda_central: ["../integracoes/#mapeamento", "Abrir o Mapeamento"],
+  mov_cora: ["#mov-pedidos", "Abrir pedidos de movimentação"], mov_tarefa: ["#mov-pedidos", "Abrir pedidos de movimentação"], mov_sophia: ["#mov-pedidos", "Abrir pedidos de movimentação"],
+  turma_produto: ["../integracoes/#mapeamento", "Abrir o Mapeamento"], turma_moodle: ["#moodle-coortes", "Abrir Moodle › Coortes"],
+  turma_cronograma: ["#cad-cronogramas", "Abrir Cronogramas"], turma_calendario: ["#cal-importar", "Importar eventos"]};
+const andData = v => { if(!v) return ""; const d = new Date(String(v).length === 10 ? v + "T12:00:00" : v); return isNaN(d) ? "" : d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"}) + (String(v).length > 10 ? " " + d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}) : ""); };
+const andRel = v => { if(!v) return ""; const d = new Date(String(v).length === 10 ? v + "T12:00:00" : v), h = new Date(); const dia = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()); const dias = Math.round((dia(h) - dia(d)) / 864e5); return dias <= 0 ? "hoje" : dias === 1 ? "ontem" : "há " + dias + " dias"; };
+const andPrazo = e => { if(!e.prazo) return ""; const d = new Date(e.prazo), h = (d - Date.now()) / 36e5; if(e.st === "at"){ const a = -h; return a < 48 ? "atrasada " + Math.max(1, Math.round(a)) + " h" : "atrasada " + Math.round(a / 24) + " dias"; } return "prazo " + andData(e.prazo).slice(0, 5); };
+
+async function andCarregar(forcar){
+  if(AND.dados && !forcar && AND.carregado === AND.dias) return;
+  const {data, error} = await sb.rpc("cora_andamento", {p_dias: AND.dias}); if(error) throw error;
+  AND.dados = data; AND.carregado = AND.dias;
+}
+
+TELAS.andamento = async m => {
+  if(!nvTem("educacional.novos")){ m.innerHTML += nvSemPerm("educacional.novos", "Novos"); return; }
+  m.insertAdjacentHTML("beforeend", '<div id="and-raiz"><div class="empty">Juntando o que cada integração registrou…</div></div>');
+  await andCarregar();
+  andDesenhar();
+};
+
+function andFiltrados(){
+  const q = AND.q.trim().toLowerCase();
+  return (AND.dados.itens || []).filter(i => (!AND.tipo || i.tipo === AND.tipo) && (!AND.sit || i.situacao === AND.sit)
+    && (!q || (i.titulo + " " + (i.quem || "") + " " + (i.via || "") + " " + (i.ref || "")).toLowerCase().includes(q)))
+    .sort((a, b) => (AND_ORD[a.situacao] - AND_ORD[b.situacao]) || String(b.quando || "").slice(0, 10).localeCompare(String(a.quando || "").slice(0, 10)) || String(b.quando || "").localeCompare(String(a.quando || "")));
+}
+const AND_ORD = {er: 0, at: 1, pe: 2, sr: 3, ok: 4};
+
+function andDesenhar(){
+  const r = $("and-raiz"); if(!r) return;
+  const todos = (AND.dados.itens || []).filter(i => !AND.tipo || i.tipo === AND.tipo);
+  const n = s => todos.filter(i => i.situacao === s).length;
+  const kpi = (s, txt) => '<button type="button" class="and-k ' + s + (AND.sit === s ? ' sel' : '') + '" data-and-sit="' + s + '" aria-pressed="' + (AND.sit === s) + '"><b>' + n(s) + '</b><span>' + esc(AND_SIT[s][0]) + '</span><small>' + txt + '</small></button>';
+  const seg = (v, t) => '<button type="button" data-and-tipo="' + v + '" aria-pressed="' + (AND.tipo === v) + '">' + esc(t) + ' <i>' + (v ? (AND.dados.itens || []).filter(i => i.tipo === v).length : (AND.dados.itens || []).length) + '</i></button>';
+  const lista = andFiltrados();
+  r.innerHTML = '<div class="and-kpis">'
+      + kpi("er", "uma integração recusou ou deu erro") + kpi("at", "passou do prazo de alguma etapa") + kpi("pe", "etapas pendentes, ainda no prazo")
+      + kpi("sr", "nenhum fluxo registra alguma etapa") + kpi("ok", "todas as etapas feitas") + '</div>'
+    + '<div class="and-bar"><div class="and-seg" role="group" aria-label="Tipo">' + seg("", "Todas") + seg("matricula", "Matrículas") + seg("movimentacao", "Movimentações") + seg("venda", "Vendas paradas") + seg("turma", "Turmas") + '</div>'
+    + '<select id="and-dias" aria-label="Período">' + [7, 15, 30, 60, 90].map(d => '<option value="' + d + '"' + (d === AND.dias ? ' selected' : '') + '>Últimos ' + d + ' dias</option>').join("") + '</select>'
+    + '<input id="and-q" type="search" placeholder="Buscar aluno, curso, turma ou quem registrou" value="' + esc(AND.q) + '">'
+    + '<button type="button" class="btn" data-and-atualizar="1" title="Ler de novo">' + P.icon("activity") + 'Atualizar</button>'
+    + (AND.dados.pode_prazos ? '<button type="button" class="btn" data-and-prazos="1">' + P.icon("clock") + 'Prazos</button>' : '')
+    + '<button type="button" class="btn" data-and-csv="1">' + P.icon("baixar") + 'CSV</button></div>'
+    + (AND.sit || AND.q ? '<p class="hint">' + lista.length + ' de ' + todos.length + ' · <button type="button" class="lnk and-lnk" data-and-limpar="1">mostrar todas</button></p>' : '')
+    + (lista.length ? '<div class="and-lista">' + lista.slice(0, AND.mostrar).map(andItem).join("") + '</div>'
+        + (lista.length > AND.mostrar ? '<p class="and-mais-wrap"><button type="button" class="btn" data-and-mais="1">Mostrar mais ' + Math.min(60, lista.length - AND.mostrar) + ' de ' + (lista.length - AND.mostrar) + '</button></p>' : '')
+      : '<div class="empty">Nada por aqui com esses filtros.</div>')
+    + '<p class="hint and-leg"><span class="and-e ok"><i class="and-b">✓</i></span> feito · <span class="and-e pe"><i class="and-b">·</i></span> pendente, no prazo · <span class="and-e at"><i class="and-b">!</i></span> atrasado · <span class="and-e er"><i class="and-b">!</i></span> erro · <span class="and-e sr"><i class="and-b">?</i></span> sem registro: nenhum fluxo registra essa etapa para essa origem, então não dá para confirmar daqui. Lido em ' + andData(AND.dados.gerado) + '.</p>';
+  const q = $("and-q"); if(q) q.addEventListener("input", () => { clearTimeout(andDesenhar.t); andDesenhar.t = setTimeout(() => { AND.q = q.value; AND.mostrar = 60; const pos = q.selectionStart; andDesenhar(); const q2 = $("and-q"); if(q2){ q2.focus(); try{ q2.setSelectionRange(pos, pos); }catch(_){} } }, 250); });
+  const d = $("and-dias"); if(d) d.addEventListener("change", async () => { AND.dias = +d.value; r.querySelector(".and-lista") && (r.querySelector(".and-lista").style.opacity = .5); try{ await andCarregar(true); }catch(e){ toastPd("Não consegui ler: " + (e.message || e)); } andDesenhar(); });
+}
+
+function andItem(i){
+  const k = i.tipo + ":" + i.ref, aberto = AND.abertos.has(k), sit = AND_SIT[i.situacao] || ["", ""];
+  const sub = [];
+  if(i.tipo === "matricula"){ sub.push("Entrou em " + andData(i.quando).slice(0, 5) + " (" + andRel(i.quando) + ")"); if(i.via) sub.push(i.via.replace(/^Integração /, "")); if(i.quem) sub.push("venda de " + i.quem); if(i.status_matricula && i.status_matricula !== "Ativa") sub.push("matrícula " + i.status_matricula); }
+  else if(i.tipo === "movimentacao"){ sub.push("Registrada em " + andData(i.quando) + (i.quem ? " por " + i.quem : "")); if(i.a_pedido) sub.push("a pedido do aluno"); if(i.situacao_pedido) sub.push("pedido " + String(i.situacao_pedido).toLowerCase()); }
+  else if(i.tipo === "venda"){ sub.push("Desde " + andData(i.quando) + " (" + andRel(i.quando) + ")"); }
+  else if(i.tipo === "turma"){ if(i.inicio) sub.push("começa em " + andData(i.inicio).slice(0, 5)); else sub.push("sem data de início"); }
+  const tit = i.aluno && i.tipo !== "venda" ? '<a href="#aluno/' + encodeURIComponent(i.aluno) + '">' + esc(i.titulo) + '</a>' : i.tipo === "turma" ? '<a href="#turma/' + encodeURIComponent(i.ref) + '">' + esc(i.titulo) + '</a>' : esc(i.titulo);
+  const etapas = i.etapas || [];
+  const falta = etapas.filter(e => e.st !== "ok");
+  return '<article class="and-it ' + i.situacao + '" data-and-k="' + esc(k) + '">'
+    + '<div class="and-top"><span class="and-tipo">' + esc(AND_TIPO[i.tipo] || i.tipo) + (AND_SUB[i.sub] ? ' · ' + esc(AND_SUB[i.sub]) : i.tipo === "movimentacao" && i.sub ? ' · ' + esc(String(i.sub).toLowerCase()) : '') + '</span>'
+    + '<span class="pill ' + sit[1] + ' and-st">' + esc(sit[0]) + '</span>'
+    + '<div class="and-tit"><b>' + tit + '</b><small>' + esc(sub.join(" · ")) + '</small></div></div>'
+    + '<ol class="and-trilha">' + etapas.map(e => '<li class="and-e ' + e.st + '" title="' + esc(e.n + (e.msg ? ": " + e.msg : "")) + '"><i class="and-b" aria-hidden="true">' + (AND_ICO[e.st] || "·") + '</i><span>' + esc(e.n) + '</span><small>'
+        + esc(e.st === "ok" ? (e.mao ? "feito à mão" : (e.k === "matricula" ? andData(e.em).slice(0, 5) : andData(e.em)) || "feito") : e.st === "at" ? andPrazo(e) : e.st === "pe" ? (e.msg && e.msg.length < 28 ? e.msg : andPrazo(e) || "pendente") : e.st === "sr" ? "sem registro" : e.st === "er" ? (e.msg && e.msg.length < 34 ? e.msg : "erro") : (e.msg || "")) + '</small></li>').join("") + '</ol>'
+    + (falta.length || etapas.some(e => e.mao) ? '<button type="button" class="and-mais" data-and-abrir="' + esc(k) + '" aria-expanded="' + aberto + '">' + (aberto ? "Fechar" : falta.length ? "Ver o que falta (" + falta.length + ")" : "Ver detalhes") + ' ›</button>' : '')
+    + (aberto ? andDetalhe(i) : '')
+    + '</article>';
+}
+
+function andDetalhe(i){
+  const pode = AND.dados.pode_marcar && i.tipo !== "venda";
+  const linha = e => {
+    const ir = AND_IR[e.k]; const extra = e.k === "venda_central" && i.link ? '<a class="btn" href="' + esc(i.link) + '" target="_blank" rel="noopener">Abrir no Pipedrive</a>' : '';
+    return '<div class="and-p ' + e.st + '"><div><b>' + esc(e.n) + '</b>' + (e.msg ? ' · ' + esc(e.msg) : '')
+      + (e.st === "at" || e.st === "pe" ? (e.prazo ? ' <span class="and-pz">(' + esc(andPrazo(e)) + ')</span>' : '') : '')
+      + (e.st === "sr" ? '<small>Nenhuma automação registra essa etapa para essa origem. Se já foi feito, marque como feito.</small>' : '') + '</div>'
+      + '<div class="and-acs">' + extra + (ir ? '<a class="btn" href="' + ir[0] + '">' + esc(ir[1]) + '</a>' : '')
+      + (pode && e.k !== "matricula" && e.k !== "mov_registro" && e.k !== "turma" ? '<button type="button" class="btn" data-and-marcar="' + esc(e.k) + '">' + P.icon("check") + 'Marcar como feito</button>' : '') + '</div></div>';
+  };
+  const falta = (i.etapas || []).filter(e => e.st !== "ok"), mao = (i.etapas || []).filter(e => e.mao);
+  return '<div class="and-det">'
+    + (falta.length ? '<h4>O que falta</h4><div class="and-pend">' + falta.map(linha).join("") + '</div>' : '')
+    + (mao.length ? '<h4>Feito à mão</h4><div class="and-pend">' + mao.map(e => '<div class="and-p ok"><div><b>' + esc(e.n) + '</b> · ' + esc(e.msg || "") + ' · ' + esc(andData(e.em)) + '</div>'
+        + (pode ? '<div class="and-acs"><button type="button" class="btn" data-and-desfazer="' + esc(e.k) + '">Desfazer</button></div>' : '') + '</div>').join("") + '</div>' : '')
+    + (i.tipo === "matricula" ? '<p class="hint">Matrícula ' + esc(i.ref) + (i.via ? ' · origem: ' + esc(i.via) : '') + '</p>' : i.tipo === "movimentacao" ? '<p class="hint">Pedido ' + esc(i.ref) + ' · matrícula ' + esc(i.matricula || "") + '</p>' : i.tipo === "venda" ? '<p class="hint">' + esc(i.status_erro || "") + (i.ref ? ' · negócio ' + esc(i.ref) : '') + '</p>' : '')
+    + '</div>';
+}
+
+async function andMarcar(k, etapa, desfazer){
+  const [tipo, ref] = [k.slice(0, k.indexOf(":")), k.slice(k.indexOf(":") + 1)];
+  let obs = null;
+  if(!desfazer){ obs = prompt("Marcar como feito à mão. Quer deixar uma observação? (opcional)", ""); if(obs === null) return; }
+  const {error} = await sb.rpc("cora_andamento_marcar", {p_tipo: tipo, p_ref: ref, p_etapa: etapa, p_obs: obs, p_desfazer: !!desfazer});
+  if(error){ toastPd("Não consegui gravar: " + (error.message || error)); return; }
+  toastPd(desfazer ? "Marcação desfeita." : "Etapa marcada como feita.");
+  AND.abertos.add(k); await andCarregar(true); andDesenhar();
+}
+
+async function andPrazos(){
+  const {data, error} = await sb.from("cora_andamento_prazos").select("*").order("tipo").order("ordem"); if(error){ toastPd(error.message); return; }
+  const grupos = {matricula: "Matrículas", movimentacao: "Movimentações", turma: "Turmas"};
+  const dlg = $("dlg");
+  dlg.innerHTML = '<div class="dlg pd-ficha and-prazos"><div class="pd-cab"><div><h2>Prazos de cada etapa</h2></div><button class="pd-x" type="button" data-fechar="1" aria-label="Fechar">×</button></div>'
+    + '<p class="hint">Depois desse tempo, uma etapa pendente fica <b>atrasada</b>. Matrículas e movimentações contam a partir do dia do pedido; turmas, os dias <b>antes do início</b>. Desligue uma etapa para ela sumir da trilha.</p>'
+    + Object.entries(grupos).map(([t, nome]) => '<h3>' + esc(nome) + '</h3><div class="and-pz-lista">' + data.filter(x => x.tipo === t && x.horas > 0 || x.tipo === t && x.etapa.startsWith("turma_")).map(x => {
+        const dias = x.horas % 24 === 0 && x.horas >= 48;
+        return '<label class="and-pz-l"><span><b>' + esc(x.nome) + '</b><small>' + esc(x.explicacao || "") + '</small></span>'
+          + '<span class="and-pz-in"><input type="number" min="0" step="1" data-pz="' + esc(x.etapa) + '" value="' + (dias ? x.horas / 24 : x.horas) + '"><select data-pz-u="' + esc(x.etapa) + '"><option value="1"' + (dias ? '' : ' selected') + '>horas</option><option value="24"' + (dias ? ' selected' : '') + '>dias</option></select>'
+          + (x.referencia === "antes" ? '<em>antes do início</em>' : '') + '<input type="checkbox" data-pz-on="' + esc(x.etapa) + '"' + (x.ativo ? ' checked' : '') + ' aria-label="Etapa ligada"></span></label>'; }).join("") + '</div>').join("")
+    + '<div class="pd-acoes"><button type="button" class="btn" data-fechar="1">Cancelar</button><button type="button" class="btn primary" data-and-prazos-salvar="1">Salvar prazos</button></div></div>';
+  dlg.showModal();
+}
+async function andPrazosSalvar(){
+  const muda = [...document.querySelectorAll("[data-pz]")].map(inp => { const k = inp.dataset.pz; const u = +document.querySelector('[data-pz-u="' + k + '"]').value;
+    return {etapa: k, horas: Math.max(0, Math.round(+inp.value * u)), ativo: document.querySelector('[data-pz-on="' + k + '"]').checked}; });
+  for(const x of muda){ const {error} = await sb.from("cora_andamento_prazos").update({horas: x.horas, ativo: x.ativo, atualizado_por: (EU && (EU.nome || EU.email)) || null, atualizado_em: new Date().toISOString()}).eq("etapa", x.etapa);
+    if(error){ toastPd("Não consegui salvar: " + error.message); return; } }
+  $("dlg").close(); toastPd("Prazos salvos."); await andCarregar(true); andDesenhar();
+}
+
+function andCsv(){
+  const l = andFiltrados(), cab = ["Tipo", "Origem", "Solicitação", "Quando", "Quem", "Situação", "Etapas pendentes"];
+  const lin = l.map(i => [AND_TIPO[i.tipo] || i.tipo, AND_SUB[i.sub] || i.sub || "", i.titulo, andData(i.quando), i.quem || "", (AND_SIT[i.situacao] || [""])[0],
+    (i.etapas || []).filter(e => e.st !== "ok").map(e => e.n + " (" + ({pe: "pendente", at: "atrasada", er: "erro", sr: "sem registro"}[e.st] || e.st) + (e.msg ? ": " + e.msg : "") + ")").join(" | ")]);
+  const csv = [cab, ...lin].map(r => r.map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], {type: "text/csv;charset=utf-8"})); a.download = "andamento-solicitacoes.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+document.addEventListener("click", e => {
+  if(!$("and-raiz") && !e.target.closest("[data-and-prazos-salvar]")) return;
+  const t = e.target;
+  const s = t.closest("[data-and-sit]"); if(s){ AND.sit = AND.sit === s.dataset.andSit ? "" : s.dataset.andSit; AND.mostrar = 60; andDesenhar(); return; }
+  const tp = t.closest("[data-and-tipo]"); if(tp){ AND.tipo = tp.dataset.andTipo; AND.mostrar = 60; andDesenhar(); return; }
+  if(t.closest("[data-and-limpar]")){ AND.sit = ""; AND.q = ""; andDesenhar(); return; }
+  if(t.closest("[data-and-mais]")){ AND.mostrar += 60; andDesenhar(); return; }
+  if(t.closest("[data-and-csv]")){ andCsv(); return; }
+  if(t.closest("[data-and-prazos]")){ andPrazos(); return; }
+  if(t.closest("[data-and-prazos-salvar]")){ andPrazosSalvar(); return; }
+  if(t.closest("[data-and-atualizar]")){ andCarregar(true).then(andDesenhar).catch(er => toastPd(er.message || er)); return; }
+  const ab = t.closest("[data-and-abrir]"); if(ab){ const k = ab.dataset.andAbrir; AND.abertos.has(k) ? AND.abertos.delete(k) : AND.abertos.add(k); const art = ab.closest(".and-it"), i = (AND.dados.itens || []).find(x => x.tipo + ":" + x.ref === k); if(art && i) art.outerHTML = andItem(i); return; }
+  const mk = t.closest("[data-and-marcar]"); if(mk){ andMarcar(mk.closest(".and-it").dataset.andK, mk.dataset.andMarcar, false); return; }
+  const dz = t.closest("[data-and-desfazer]"); if(dz){ andMarcar(dz.closest(".and-it").dataset.andK, dz.dataset.andDesfazer, true); return; }
+});

@@ -61,7 +61,8 @@ function nvGerarCodigo(categoria, nome, existentes){
 TELAS.novos = async m => {
   const card = (href, ic, tit, txt, perm, permNome, extra) => { const ok = !perm || nvTem(perm);
     return '<a class="nv-card' + (ok ? '' : ' off') + '" href="' + (ok ? href : '#novos') + '"' + (ok ? '' : ' aria-disabled="true" title="Precisa da permissão ' + esc(permNome) + '"') + '><span class="nv-ic">' + P.icon(ic) + '</span><span class="nv-ct"><b>' + esc(tit) + '</b><small>' + txt + '</small>' + (ok ? '' : '<em>Precisa da permissão ' + esc(permNome) + '</em>') + (extra || '') + '</span></a>'; };
-  m.innerHTML += '<div class="nv-grupo"><h2>Alunos</h2><div class="nv-cards">'
+  m.innerHTML += '<a class="nv-andamento" href="#andamento">' + P.icon("activity") + '<span><b>Andamento das solicitações</b><small>Matrículas, movimentações, vendas paradas e turmas novas, etapa por etapa: o que foi feito, o que falta e o que deu erro.</small></span><em>Abrir ›</em></a>'
+    + '<div class="nv-grupo"><h2>Alunos</h2><div class="nv-cards">'
     + card("#novo-aluno", "user", "Novo aluno", "Cadastro da pessoa. O sistema confere se ela já existe (CPF, e-mail e telefone).", "educacional.alunos_editar", "Editar alunos e matrículas")
     + card("#nova-matricula", "educacional", "Nova matrícula", "Colocar um aluno num curso ou turma fora da venda: cortesia, correção, caso especial.", "educacional.alunos_editar", "Editar alunos e matrículas")
     + card("#nova-movimentacao", "edit", "Nova movimentação", "Cancelamento, trancamento, transferência, retenção ou volta do trancamento.", "educacional.movimentar", "Registrar movimentações de matrícula")

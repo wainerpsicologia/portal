@@ -24,7 +24,7 @@ const SECOES = [
   {id: "secretaria", pagina: "educacional.secretaria", nome: "Secretaria", itens: [
     ["docs-secretaria", "Documentos dos alunos"], ["emails", "E-mails do educacional"], ["zapsign", "Contratos (ZapSign)"]]},
   {id: "novos", pagina: "educacional.novos", nome: "Novos", itens: [
-    ["novos", "Visão geral", ""], ["novo-aluno", "Novo aluno", "Alunos"], ["nova-matricula", "Nova matrícula", "Alunos"], ["nova-movimentacao", "Nova movimentação", "Alunos"],
+    ["novos", "Visão geral", ""], ["andamento", "Andamento das solicitações", ""], ["novo-aluno", "Novo aluno", "Alunos"], ["nova-matricula", "Nova matrícula", "Alunos"], ["nova-movimentacao", "Nova movimentação", "Alunos"],
     ["novo-curso", "Novo curso", "Oferta"], ["nova-turma", "Nova turma", "Oferta"], ["novos-pronto", "Pronto", "", 1]]},
   {id: "cadastros", pagina: "educacional.cadastros", nome: "Cadastros do Educacional", itens: [
     ["cad-cursos", "Cursos", "Oferta"], ["cad-edicoes", "Edições", "Oferta"], ["cad-turmas", "Turmas", "Oferta"], ["cad-cronogramas", "Cronogramas", "Oferta"],
