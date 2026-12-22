@@ -274,3 +274,45 @@ document.addEventListener("submit", async e => {
   if(!id){ const p = String(fd2.get("problema") || "").trim(); if(!p) return alert("Escreva o assunto."); Object.assign(d, {setor: BOT_SETOR, problema: p, nome: p, ordem: 50}); }
   botGravar(() => id ? sb.from("atd_motivos").update(d).eq("id", Number(id)) : sb.from("atd_motivos").insert(d), () => $("dlg").close());
 });
+
+/* ================= Tela: Indicadores ================= */
+const BOT_PER = [["7", "7 dias"], ["30", "30 dias"], ["90", "90 dias"], ["mes", "Este mês"], ["mesant", "Mês passado"]];
+function botPeriodo(k){ const h = new Date(); h.setHours(12, 0, 0, 0);
+  if(k === "mes") return [iso(new Date(h.getFullYear(), h.getMonth(), 1)), iso(h)];
+  if(k === "mesant") return [iso(new Date(h.getFullYear(), h.getMonth() - 1, 1)), iso(new Date(h.getFullYear(), h.getMonth(), 0))];
+  const i = new Date(h); i.setDate(i.getDate() - (Number(k) || 30) + 1); return [iso(i), iso(h)]; }
+function botBarras(l, rot, val, extra){ const mx = Math.max(1, ...l.map(val));
+  return '<div class="bt-barras">' + l.map(x => '<div class="bt-barra"><span class="n" title="' + esc(rot(x)) + '">' + esc(rot(x)) + '</span><span class="t"><i style="width:' + Math.max(2, val(x) / mx * 100).toFixed(1) + '%"></i></span><span class="q">' + num(val(x)) + (extra ? extra(x) : '') + '</span></div>').join("") + '</div>'; }
+function botDelta(a, b){ if(!b) return a ? ' <span class="pill v">novo</span>' : ''; const d = Math.round((a - b) / b * 100); return d === 0 ? '' : ' <span class="pill ' + (d > 0 ? 'a' : 'v') + '">' + (d > 0 ? '+' : '') + d + '%</span>'; }
+TELAS["bot-painel"] = async m => {
+  const k = st.botPer || "30", [ini, fim] = botPeriodo(k);
+  const {data: r, error} = await sb.rpc("atd_painel", {p_setor: BOT_SETOR, p_ini: ini, p_fim: fim});
+  if(error) throw error;
+  const dias = r.por_dia || [], media = dias.length ? r.total / dias.length : 0, pico = dias.reduce((a, d) => d.n > a.n ? d : a, {n: 0});
+  const DS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  m.innerHTML += '<div class="bar">' + BOT_PER.map(([v, n]) => '<button type="button" class="chip" data-bot-per="' + v + '" aria-pressed="' + (k === v) + '">' + n + '</button>').join("") + '<span class="hint">' + esc(botDia(ini)) + ' a ' + esc(botDia(fim)) + '</span></div>'
+    + kpis([{n: "Atendimentos abertos no bot", v: r.total, d: botDelta(r.total, r.anterior).replace(/^ /, '') + ' contra o período anterior (' + num(r.anterior) + ')'},
+      {n: "Contatos diferentes", v: r.contatos}, {n: "Média por dia", v: media.toFixed(1).replace(".", ",")},
+      {n: "Dia com mais atendimentos", v: pico.n ? botDia(pico.dia) : "—", d: pico.n ? num(pico.n) + " atendimentos" : ""},
+      {n: "Fora do horário", v: r.com_hora ? Math.round(r.fora_horario / r.com_hora * 100) + "%" : "—", d: num(r.fora_horario) + " chegaram com o atendimento fechado", tom: r.com_hora && r.fora_horario / r.com_hora > .2 ? "mau" : ""},
+      {n: "Voltaram no mesmo dia", v: r.repetidos, d: "contatos que abriram mais de um atendimento no dia"}]);
+  /* por dia */
+  const mx = Math.max(1, ...dias.map(d => d.n));
+  m.innerHTML += '<div class="bt-sec"><div><h2>Atendimentos por dia</h2></div></div><div class="bt-painel"><div class="bt-col">' + dias.map(d => { const dt = new Date(d.dia + "T12:00"), fds = dt.getDay() === 0 || dt.getDay() === 6;
+      return '<div class="c' + (fds ? ' fds' : '') + '" title="' + esc(botDia(d.dia) + ': ' + d.n) + '"><i style="height:' + (d.n / mx * 100).toFixed(1) + '%"></i><small>' + (dias.length <= 31 ? esc(String(dt.getDate())) : '') + '</small></div>'; }).join("") + '</div></div>';
+  /* assuntos e pessoas */
+  const pess = r.por_pessoa || [];
+  m.innerHTML += '<div class="bt-duas"><div><div class="bt-sec"><div><h2>Por assunto</h2><p>Com a variação contra o período anterior.</p></div></div><div class="bt-painel">'
+    + botBarras(r.por_assunto || [], x => x.assunto, x => x.n, x => botDelta(x.n, x.ant)) + '</div></div>'
+    + '<div><div class="bt-sec"><div><h2>Por pessoa</h2><p>Para quem o bot mandou cada conversa.</p></div></div><div class="bt-painel">'
+    + (pess.length ? pess.map(p => '<div class="bt-item" style="margin-bottom:6px">' + botAv({nome: p.nome, foto: p.foto}, true) + '<div class="tx"><b>' + esc(p.nome) + '</b></div><b>' + num(p.n) + '</b></div>').join("")
+      : '<p class="hint" style="margin:0">Começa a contar quando o bot passar a usar esta configuração. Hoje o bot ainda distribui pelos fluxos antigos.</p>') + '</div></div></div>';
+  /* quando */
+  const dow = [1, 2, 3, 4, 5, 6, 0].map(d => ({d, n: ((r.por_dow || []).find(x => x.dow === d) || {}).n || 0}));
+  const hrs = (r.por_hora || []).filter(x => x.n);
+  m.innerHTML += '<div class="bt-duas"><div><div class="bt-sec"><div><h2>Por dia da semana</h2></div></div><div class="bt-painel">' + botBarras(dow, x => DS[x.d], x => x.n) + '</div></div>'
+    + '<div><div class="bt-sec"><div><h2>Por horário de chegada</h2>' + (r.com_hora < r.total ? '<p>Só os atendimentos com horário registrado.</p>' : '') + '</div></div><div class="bt-painel">' + botBarras(hrs, x => String(x.hora).padStart(2, "0") + "h", x => x.n) + '</div></div></div>';
+  m.innerHTML += '<div class="bt-sec"><div><h2>Cursos e turmas que mais procuram</h2><p>Como o aluno escreveu no bot.</p></div></div><div class="bt-painel">' + botBarras(r.por_curso || [], x => x.curso, x => x.n) + '</div>'
+    + '<p class="hint">Fonte: planilha "Relatório de atendimentos Educacional", gravada pelo bot Central e copiada para o Cora Wainer a cada 30 minutos. Histórico desde ' + esc(r.desde ? new Date(r.desde).toLocaleDateString("pt-BR") : "—") + '.</p>';
+};
+document.addEventListener("click", e => { const b = e.target.closest("[data-bot-per]"); if(b){ st.botPer = b.dataset.botPer; render(true); } });

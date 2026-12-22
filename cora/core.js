@@ -33,7 +33,7 @@ const SECOES = [
   {id: "wainerplay", pagina: "educacional.wainerplay", nome: "Wainer Play", itens: [
     ["wp-painel", "Visão geral"], ["wp-saidas", "Cancelamentos e trancamentos"], ["wp-assinantes", "Assinantes"]]},
   {id: "bot", pagina: "educacional.bot", nome: "Bot do atendimento", itens: [
-    ["bot-motivos", "Quem atende", ""], ["bot-equipe", "Escalas, férias e folgas", ""], ["bot-horario", "Horário de atendimento", ""], ["bot-plantao", "Plantões do calendário", ""], ["bot-registro", "Registro do bot", ""]]},
+    ["bot-motivos", "Quem atende", ""], ["bot-painel", "Indicadores", ""], ["bot-equipe", "Escalas, férias e folgas", ""], ["bot-horario", "Horário de atendimento", ""], ["bot-plantao", "Plantões do calendário", ""], ["bot-registro", "Registro do bot", ""]]},
   {id: "ajuda", pagina: "educacional.faq", nome: "Ajuda do CORA", itens: [["ajuda", "Perguntas frequentes"]]}
 ];
 /* telas que pedem uma permissão própria além da página da seção (a seção aparece para quem tem a página OU alguma dessas) */
