@@ -205,14 +205,39 @@ begin
            when o.lb_st = 'Falhou' then 'er'
            when o.lb_st is not null or o.origem = 'manual' or o.moodle_pend then 'pe'
            when o.coortes is not null and coalesce(o.cat, '') in ('Pós-Graduação', 'Especialização', 'Formação', 'Aperfeiçoamento') then 'pe'
-           else 'sr' end mo_st
+           else 'sr' end mo_st0
     from mat_orig o
+  ),
+  mat_dados2 as (   -- conferências pedidas pelo botão Verificar (Moodle e Gmail)
+    select d0.*,
+      case when d0.mo_st0 in ('sr', 'pe') and vm.status = 'feito'
+           then case when vm.ok then 'ok' when not coalesce((vm.resultado->>'achou')::boolean, true) then 'er' else 'pe' end
+           else d0.mo_st0 end mo_st,
+      case when d0.mo_st0 not in ('sr', 'pe') then null
+           when vm.status in ('pendente', 'processando') then 'conferindo no Moodle…'
+           when vm.status = 'feito' then vm.msg || ' (conferido em ' || to_char(vm.feito_em at time zone 'America/Sao_Paulo', 'DD/MM HH24:MI') || ')'
+           when vm.status = 'erro' then 'não deu para conferir no Moodle: ' || coalesce(vm.msg, '') end vm_msg,
+      vm.feito_em vm_em,
+      case when d0.en_st is null and ve.status = 'feito' then case when ve.ok then 'ok' else 'pe' end end ve_st,
+      case when d0.en_st is not null then null
+           when ve.status in ('pendente', 'processando') then 'conferindo no Gmail…'
+           when ve.status = 'feito' then ve.msg || ' (conferido em ' || to_char(ve.feito_em at time zone 'America/Sao_Paulo', 'DD/MM HH24:MI') || ')'
+           when ve.status = 'erro' then 'não deu para conferir no Gmail: ' || coalesce(ve.msg, '') end ve_msg,
+      coalesce((ve.resultado->>'data')::timestamptz, ve.feito_em) ve_em
+    from mat_dados d0
+    left join lateral (select * from cora_andamento_verif x where x.ref = d0.idm and x.etapa = 'moodle' order by x.pedido_em desc limit 1) vm on true
+    left join lateral (select * from cora_andamento_verif x where x.ref = d0.idm and x.etapa = 'email' order by x.pedido_em desc limit 1) ve on true
   ),
   itens_mat as (
     select jsonb_build_object(
       'tipo', 'matricula', 'sub', d.origem, 'ref', d.idm, 'aluno', d.ida,
       'titulo', coalesce(d.nome, d.ida) || ' · ' || d.ncurso || coalesce(' · ' || d.nturma, ''),
       'quando', d.de, 'quem', nullif(d.consultor, ''), 'via', d.via, 'status_matricula', d.stm,
+      'central_diag', case when d.er_msgs is not null then (select cora_venda_diagnostico(x."Status", x."Detalhes", x."TituloNegocio", x."IDAluno", x."IDNegocio", x."Mensagem")
+                                     || jsonb_build_object('neg', x."IDNegocio", 'link', x."LinkNegocio", 'notas', nullif(x."Observacoes", ''))
+                                     from erros_automacoes x where x."IDAluno" = d.ida and coalesce(x."Tratamento", '') = 'PENDENTE'
+                                       and x."Fluxo" ilike 'CORA · Alunos e matrículas%' and x."Status" not like 'PROCESSAMENTO%' and x."Status" not like 'TESTE%'
+                                     order by x."DataHora" desc limit 1) end,
       'etapas', (select jsonb_agg(e) from unnest(array[
          cora_and_passo('central', case when d.er_msgs is not null then 'er' end, null, d.er_msgs, d.base, d.marcas),
          cora_and_passo('matricula', 'ok', d.de::timestamp at time zone 'America/Sao_Paulo', null, d.base, d.marcas),
@@ -221,19 +246,21 @@ begin
                                       when d.origem = 'liberacao' then 'matrícula criada pela liberação do Moodle; o contrato não é ligado sozinho'
                                       else 'a central ainda não criou o contrato' end, d.base, d.marcas),
          cora_and_passo('moodle', d.mo_st,
-                        case when d.mo_st = 'ok' then d.lb_em end,
-                        case when d.mo_st = 'ok' and d.lb_st is null then 'aluno está na coorte do curso'
+                        case when d.mo_st = 'ok' then coalesce(d.lb_em, d.vm_em) end,
+                        case when d.vm_msg is not null then d.vm_msg
+                             when d.mo_st = 'ok' and d.lb_st is null then 'aluno está na coorte do curso'
                              when d.lb_st = 'Falhou' then coalesce(d.lb_msg, 'a liberação falhou')
                              when d.mo_st = 'pe' and d.origem = 'manual' and d.lb_st is null then 'liberar à mão (matrícula criada sem venda)'
                              when d.mo_st = 'pe' and d.lb_st is null and d.moodle_pend then 'a central marcou o Moodle como pendente'
                              when d.mo_st = 'pe' and d.lb_st is null then 'aluno ainda fora da coorte do curso'
                              when d.mo_st = 'pe' then d.lb_st
                              when d.mo_st = 'sr' then 'nenhum fluxo registrou a liberação' end, d.base, d.marcas),
-         cora_and_passo('email', case when d.modelo is null then null when d.en_st = 'Enviado' then 'ok'
+         cora_and_passo('email', case when d.modelo is null then null when d.en_st = 'Enviado' then 'ok' when d.ve_st is not null then d.ve_st
                                       when d.en_st is not null then 'er'
                                       when d.mo_st in ('ok', 'pe') or d.origem = 'manual' then 'pe' else 'sr' end,
-                        case when d.en_st = 'Enviado' then d.en_em end,
-                        case when d.en_st is not null and d.en_st <> 'Enviado' then coalesce(d.en_msg, d.en_st)
+                        case when d.en_st = 'Enviado' then d.en_em when d.ve_st = 'ok' then d.ve_em end,
+                        case when d.en_st is null and d.ve_msg is not null then d.ve_msg
+                             when d.en_st is not null and d.en_st <> 'Enviado' then coalesce(d.en_msg, d.en_st)
                              when d.en_st is null and d.mo_st = 'pe' then 'espera o acesso ao Moodle'
                              when d.en_st is null and d.mo_st = 'ok' then 'acesso liberado, e-mail não registrado'
                              when d.en_st is null then 'nenhum envio registrado' end,
@@ -248,7 +275,7 @@ begin
                         case when d.doc_st is distinct from 'Aprovado' then coalesce(d.doc_st, 'ainda não enviou') end, d.base, d.marcas)
       ]) e where e is not null)
     ) item
-    from mat_dados d
+    from mat_dados2 d
   ),
   itens_mov as (
     select jsonb_build_object(
@@ -288,20 +315,28 @@ begin
     select jsonb_build_object(
       'tipo', 'venda', 'sub', 'parada', 'ref', coalesce(nullif(v.neg, ''), v.titulo), 'aluno', v.ida,
       'titulo', coalesce(nullif(v.titulo, ''), 'Negócio ' || v.neg), 'quando', v.primeiro, 'link', v.link, 'status_erro', v.status,
+      'diag', cora_venda_diagnostico(v.status, v.det, v.titulo, v.ida, v.neg, v.msg),
+      'notas', nullif(v.obs, ''),
+      'reprocesso', (select jsonb_build_object('status', r.status, 'em', coalesce(r.feito_em, r.pedido_em), 'erro', r.erro)
+                     from cora_reprocessar r where r.id_negocio = v.neg order by r.pedido_em desc limit 1),
       'etapas', jsonb_build_array(
          jsonb_build_object('k', 'venda', 'n', 'Venda', 'st', 'ok', 'em', v.primeiro),
          jsonb_build_object('k', 'venda_central', 'n', 'Aluno e matrícula', 'st', 'er', 'msg', v.msg, 'em', v.ultimo))
     ) item
     from (
-      select e."IDNegocio" neg, max(e."TituloNegocio") titulo, max(e."IDAluno") ida, min(e."DataHora") primeiro, max(e."DataHora") ultimo,
+      select e."IDNegocio" neg, max(e."TituloNegocio") titulo, max(nullif(e."IDAluno", '')) ida, min(e."DataHora") primeiro, max(e."DataHora") ultimo,
              (array_agg(e."LinkNegocio" order by e."DataHora" desc))[1] link,
              (array_agg(e."Status" order by e."DataHora" desc))[1] status,
+             (array_agg(e."Detalhes" order by e."DataHora" desc))[1] det,
+             (array_agg(e."Observacoes" order by e."DataHora" desc))[1] obs,
              (array_agg(coalesce(nullif(e."Mensagem", ''), e."Status") order by e."DataHora" desc))[1] msg
       from erros_automacoes e
       where coalesce(e."Tratamento", '') = 'PENDENTE' and e."DataHora" >= v_desde
         and e."Status" not like 'PROCESSAMENTO%' and e."Status" not like 'TESTE%'
         and e."Fluxo" ilike 'CORA · Alunos e matrículas%'
         and not exists (select 1 from mats m where m.ida = e."IDAluno")
+        and not exists (select 1 from erros_automacoes z where coalesce(e."IDNegocio", '') <> '' and z."IDNegocio" = e."IDNegocio"
+                          and z."Status" like 'PROCESSAMENTO_CONCLUIDO%' and z."DataHora" > e."DataHora")
       group by e."IDNegocio", case when coalesce(e."IDNegocio", '') = '' then e."IDErro" end
     ) v
   ),

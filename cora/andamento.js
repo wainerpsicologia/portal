@@ -29,7 +29,7 @@ TELAS.andamento = async m => {
   if(!nvTem("educacional.novos")){ m.innerHTML += nvSemPerm("educacional.novos", "Novos"); return; }
   m.insertAdjacentHTML("beforeend", '<div id="and-raiz"><div class="empty">Juntando o que cada integração registrou…</div></div>');
   await andCarregar();
-  andDesenhar();
+  andDesenhar(); andAcompanhar();
 };
 
 function andFiltrados(){
@@ -54,6 +54,7 @@ function andDesenhar(){
     + '<select id="and-dias" aria-label="Período">' + [7, 15, 30, 60, 90].map(d => '<option value="' + d + '"' + (d === AND.dias ? ' selected' : '') + '>Últimos ' + d + ' dias</option>').join("") + '</select>'
     + '<input id="and-q" type="search" placeholder="Buscar aluno, curso, turma ou quem registrou" value="' + esc(AND.q) + '">'
     + '<button type="button" class="btn" data-and-atualizar="1" title="Ler de novo">' + P.icon("activity") + 'Atualizar</button>'
+    + (AND.dados.pode_marcar ? '<button type="button" class="btn" data-and-verif-todos="1" title="Confere no Moodle e no Gmail do Educacional as matrículas com acesso ou e-mail sem confirmação">' + P.icon("busca") + 'Verificar sem confirmação</button>' : '')
     + (AND.dados.pode_prazos ? '<button type="button" class="btn" data-and-prazos="1">' + P.icon("clock") + 'Prazos</button>' : '')
     + '<button type="button" class="btn" data-and-csv="1">' + P.icon("baixar") + 'CSV</button></div>'
     + (AND.sit || AND.q ? '<p class="hint">' + lista.length + ' de ' + todos.length + ' · <button type="button" class="lnk and-lnk" data-and-limpar="1">mostrar todas</button></p>' : '')
@@ -80,29 +81,91 @@ function andItem(i){
     + '<span class="pill ' + sit[1] + ' and-st">' + esc(sit[0]) + '</span>'
     + '<div class="and-tit"><b>' + tit + '</b><small>' + esc(sub.join(" · ")) + '</small></div></div>'
     + '<ol class="and-trilha">' + etapas.map(e => '<li class="and-e ' + e.st + '" title="' + esc(e.n + (e.msg ? ": " + e.msg : "")) + '"><i class="and-b" aria-hidden="true">' + (AND_ICO[e.st] || "·") + '</i><span>' + esc(e.n) + '</span><small>'
-        + esc(e.st === "ok" ? (e.mao ? "feito à mão" : (e.k === "matricula" ? andData(e.em).slice(0, 5) : andData(e.em)) || "feito") : e.st === "at" ? andPrazo(e) : e.st === "pe" ? (e.msg && e.msg.length < 28 ? e.msg : andPrazo(e) || "pendente") : e.st === "sr" ? "sem registro" : e.st === "er" ? (e.msg && e.msg.length < 34 ? e.msg : "erro") : (e.msg || "")) + '</small></li>').join("") + '</ol>'
+        + esc(e.st === "ok" ? (e.mao ? "feito à mão" : (e.k === "matricula" ? andData(e.em).slice(0, 5) : andData(e.em)) || "feito") : e.st === "at" ? andPrazo(e) : e.st === "pe" ? (e.msg && e.msg.length < 28 ? e.msg : andPrazo(e) || "pendente") : e.st === "sr" ? (/conferindo/.test(e.msg || "") ? "conferindo…" : "sem registro") : e.st === "er" ? (e.msg && e.msg.length < 34 ? e.msg : "erro") : (e.msg || "")) + '</small></li>').join("") + '</ol>'
     + (falta.length || etapas.some(e => e.mao) ? '<button type="button" class="and-mais" data-and-abrir="' + esc(k) + '" aria-expanded="' + aberto + '">' + (aberto ? "Fechar" : falta.length ? "Ver o que falta (" + falta.length + ")" : "Ver detalhes") + ' ›</button>' : '')
     + (aberto ? andDetalhe(i) : '')
     + '</article>';
 }
 
+/* Diagnóstico de um erro da central: o que aconteceu, o que fazer, onde, e as matrículas que já existem */
+function andDiag(dg, i, central){
+  if(!dg) return "";
+  const neg = central ? dg.neg : (i.tipo === "venda" ? i.ref : null), link = central ? dg.link : i.link;
+  const rp = i.reprocesso, emFila = rp && (rp.status === "pendente" || rp.status === "processando");
+  const itens = (dg.itens || []).map(x => '<li class="' + (x.pede_acao ? "and-dg-ac" : "") + '"><b>' + esc(x.curso || "") + (x.turma ? ' · ' + esc(x.turma) : '') + '</b> — ' + esc(x.situacao || "")
+    + (x.aluno ? ' <a href="#aluno/' + encodeURIComponent(x.aluno) + '">abrir</a>' : '')
+    + (x.existentes && x.existentes.length ? '<div class="and-dg-ex">Matrículas que o aluno já tem neste curso: ' + x.existentes.map(m => '<span><b>' + esc(m.turma || "") + '</b> · ' + esc(m.status || "") + (m.entrada ? ' · desde ' + esc(andData(m.entrada).slice(0, 5)) : '') + (m.fim ? ' · acesso até ' + esc(andData(m.fim).slice(0, 5)) : '') + '</span>').join("") + '</div>' : '')
+    + '</li>').join("");
+  return '<div class="and-dg"><p><b>O que aconteceu:</b> ' + esc(dg.o_que || "") + '</p>'
+    + (itens ? '<ul>' + itens + '</ul>' : '')
+    + '<p><b>Como resolver:</b> ' + esc(dg.como || "") + '</p>'
+    + (central && dg.notas || (!central && i.notas) ? '<p class="and-dg-notas"><b>Anotações:</b> ' + esc(central ? dg.notas : i.notas) + '</p>' : '')
+    + (rp ? '<p class="hint">Reprocessamento ' + (emFila ? 'na fila (roda em até 2 minutos)' : rp.status === "feito" ? 'enviado em ' + esc(andData(rp.em)) + ' — se o erro continuar aqui, a central ainda acha o mesmo problema' : 'com erro: ' + esc(rp.erro || "")) + '</p>' : '')
+    + '<div class="and-acs">'
+    + (dg.acoes || []).map(a => '<a class="btn" href="' + esc(a.href) + '">' + esc(a.t) + '</a>').join("")
+    + (link ? '<a class="btn" href="' + esc(link) + '" target="_blank" rel="noopener">Abrir no Pipedrive</a>' : '')
+    + (AND.dados.pode_marcar && dg.pode_reprocessar && neg ? '<button type="button" class="btn" data-and-reproc="' + esc(neg) + '"' + (emFila ? ' disabled' : '') + '>' + P.icon("activity") + 'Reprocessar a venda</button>' : '')
+    + (AND.dados.pode_marcar && neg ? '<button type="button" class="btn" data-and-resolver="' + esc(neg) + '">' + P.icon("check") + 'Marcar como resolvido</button>' : '')
+    + '</div></div>';
+}
+
 function andDetalhe(i){
   const pode = AND.dados.pode_marcar && i.tipo !== "venda";
+  const verificavel = e => i.tipo === "matricula" && (e.k === "moodle" || e.k === "email") && ["sr", "pe", "at"].includes(e.st);
   const linha = e => {
-    const ir = AND_IR[e.k]; const extra = e.k === "venda_central" && i.link ? '<a class="btn" href="' + esc(i.link) + '" target="_blank" rel="noopener">Abrir no Pipedrive</a>' : '';
+    if(e.k === "venda_central") return '<div class="and-p er"><div><b>' + esc(e.n) + '</b></div></div>' + andDiag(i.diag, i, false);
+    if(e.k === "central") return '<div class="and-p er"><div><b>Central de vendas</b></div></div>' + andDiag(i.central_diag, i, true);
+    const ir = AND_IR[e.k];
+    const conferindo = /conferindo/.test(e.msg || "");
     return '<div class="and-p ' + e.st + '"><div><b>' + esc(e.n) + '</b>' + (e.msg ? ' · ' + esc(e.msg) : '')
       + (e.st === "at" || e.st === "pe" ? (e.prazo ? ' <span class="and-pz">(' + esc(andPrazo(e)) + ')</span>' : '') : '')
-      + (e.st === "sr" ? '<small>Nenhuma automação registra essa etapa para essa origem. Se já foi feito, marque como feito.</small>' : '') + '</div>'
-      + '<div class="and-acs">' + extra + (ir ? '<a class="btn" href="' + ir[0] + '">' + esc(ir[1]) + '</a>' : '')
+      + (e.st === "sr" && !conferindo ? '<small>Nenhuma automação registra essa etapa para essa origem. Clique em Verificar para o Cora Wainer conferir ' + (e.k === "moodle" ? 'no Moodle' : e.k === "email" ? 'no Gmail do Educacional' : '') + ', ou marque como feito.</small>' : '') + '</div>'
+      + '<div class="and-acs">'
+      + (pode && verificavel(e) ? '<button type="button" class="btn" data-and-verif="' + esc(e.k) + '"' + (conferindo ? ' disabled' : '') + '>' + P.icon("busca") + (conferindo ? 'Conferindo…' : 'Verificar') + '</button>' : '')
+      + (ir ? '<a class="btn" href="' + ir[0] + '">' + esc(ir[1]) + '</a>' : '')
       + (pode && e.k !== "matricula" && e.k !== "mov_registro" && e.k !== "turma" ? '<button type="button" class="btn" data-and-marcar="' + esc(e.k) + '">' + P.icon("check") + 'Marcar como feito</button>' : '') + '</div></div>';
   };
   const falta = (i.etapas || []).filter(e => e.st !== "ok"), mao = (i.etapas || []).filter(e => e.mao);
+  const conferidos = (i.etapas || []).filter(e => e.st === "ok" && !e.mao && /conferido em/.test(e.msg || ""));
   return '<div class="and-det">'
     + (falta.length ? '<h4>O que falta</h4><div class="and-pend">' + falta.map(linha).join("") + '</div>' : '')
+    + (conferidos.length ? '<h4>Conferido</h4><div class="and-pend">' + conferidos.map(e => '<div class="and-p ok"><div><b>' + esc(e.n) + '</b> · ' + esc(e.msg || "") + '</div></div>').join("") + '</div>' : '')
     + (mao.length ? '<h4>Feito à mão</h4><div class="and-pend">' + mao.map(e => '<div class="and-p ok"><div><b>' + esc(e.n) + '</b> · ' + esc(e.msg || "") + ' · ' + esc(andData(e.em)) + '</div>'
         + (pode ? '<div class="and-acs"><button type="button" class="btn" data-and-desfazer="' + esc(e.k) + '">Desfazer</button></div>' : '') + '</div>').join("") + '</div>' : '')
-    + (i.tipo === "matricula" ? '<p class="hint">Matrícula ' + esc(i.ref) + (i.via ? ' · origem: ' + esc(i.via) : '') + '</p>' : i.tipo === "movimentacao" ? '<p class="hint">Pedido ' + esc(i.ref) + ' · matrícula ' + esc(i.matricula || "") + '</p>' : i.tipo === "venda" ? '<p class="hint">' + esc(i.status_erro || "") + (i.ref ? ' · negócio ' + esc(i.ref) : '') + '</p>' : '')
+    + (i.tipo === "matricula" ? '<p class="hint">Matrícula ' + esc(i.ref) + (i.via ? ' · origem: ' + esc(i.via) : '') + '</p>' : i.tipo === "movimentacao" ? '<p class="hint">Pedido ' + esc(i.ref) + ' · matrícula ' + esc(i.matricula || "") + '</p>' : i.tipo === "venda" ? '<p class="hint">Código do erro: ' + esc(i.status_erro || "") + (i.ref ? ' · negócio ' + esc(i.ref) : '') + '</p>' : '')
     + '</div>';
+}
+
+/* Verificar no Moodle/Gmail: uma matrícula (botão da etapa) ou todas sem confirmação (barra) */
+async function andVerificar(refs){
+  const {data, error} = await sb.rpc("cora_andamento_verificar", {p_refs: refs, p_dias: AND.dias});
+  if(error){ toastPd("Não consegui pedir a conferência: " + (error.message || error)); return; }
+  const n = (data.moodle || 0) + (data.email || 0);
+  toastPd(n ? "Conferência pedida (" + (data.moodle ? data.moodle + " no Moodle" : "") + (data.moodle && data.email ? " e " : "") + (data.email ? data.email + " no Gmail" : "") + "). O resultado aparece aqui em até 2 minutos." : "Nada novo para conferir (o que foi conferido há menos de 10 minutos não repete).");
+  await andCarregar(true); andDesenhar(); andAcompanhar();
+}
+/* enquanto houver "conferindo…", relê a cada 30 s (no máximo 6 vezes) */
+function andAcompanhar(){
+  clearTimeout(andAcompanhar.t); andAcompanhar.n = (andAcompanhar.n || 0) + 1;
+  const tem = (AND.dados.itens || []).some(i => (i.etapas || []).some(e => /conferindo/.test(e.msg || "")));
+  if(!tem || andAcompanhar.n > 6 || !$("and-raiz")){ andAcompanhar.n = 0; return; }
+  andAcompanhar.t = setTimeout(async () => { try{ await andCarregar(true); andDesenhar(); }catch(_){} andAcompanhar(); }, 30000);
+}
+async function andReprocessar(neg){
+  if(!confirm("Pedir para a central ler de novo o negócio " + neg + "?\n\nA central confere o que já existe e não duplica. Faça isso depois de corrigir o que o diagnóstico pediu.")) return;
+  const {error} = await sb.rpc("cora_venda_reprocessar", {p_neg: neg});
+  if(error){ toastPd(error.message || String(error)); return; }
+  toastPd("Na fila: a central reprocessa em até 2 minutos.");
+  await andCarregar(true); andDesenhar();
+}
+async function andResolver(neg){
+  const obs = prompt("Marcar como resolvido. Conte em uma frase o que foi feito (fica anotado no erro):", "");
+  if(obs === null) return;
+  if(!obs.trim()){ toastPd("Conte em uma frase o que foi feito."); return; }
+  const {error} = await sb.rpc("cora_venda_resolver", {p_neg: neg, p_obs: obs});
+  if(error){ toastPd(error.message || String(error)); return; }
+  toastPd("Marcado como resolvido.");
+  await andCarregar(true); andDesenhar();
 }
 
 async function andMarcar(k, etapa, desfazer){
@@ -157,6 +220,12 @@ document.addEventListener("click", e => {
   if(t.closest("[data-and-prazos-salvar]")){ andPrazosSalvar(); return; }
   if(t.closest("[data-and-atualizar]")){ andCarregar(true).then(andDesenhar).catch(er => toastPd(er.message || er)); return; }
   const ab = t.closest("[data-and-abrir]"); if(ab){ const k = ab.dataset.andAbrir; AND.abertos.has(k) ? AND.abertos.delete(k) : AND.abertos.add(k); const art = ab.closest(".and-it"), i = (AND.dados.itens || []).find(x => x.tipo + ":" + x.ref === k); if(art && i) art.outerHTML = andItem(i); return; }
+  const vf = t.closest("[data-and-verif]"); if(vf){ vf.disabled = true; andVerificar([vf.closest(".and-it").dataset.andK.split(":").slice(1).join(":")]); return; }
+  if(t.closest("[data-and-verif-todos]")){ const n = (AND.dados.itens || []).filter(i => i.tipo === "matricula" && (i.etapas || []).some(e => (e.k === "moodle" || e.k === "email") && ["sr", "pe", "at"].includes(e.st))).length;
+    if(!n){ toastPd("Nenhuma matrícula com Moodle ou e-mail para conferir no período."); return; }
+    if(confirm("Conferir no Moodle e no Gmail do Educacional " + n + " matrícula(s) com acesso ou e-mail sem confirmação (até 400 por vez)? Só lê, não muda nada.")) andVerificar(null); return; }
+  const rpb = t.closest("[data-and-reproc]"); if(rpb){ andReprocessar(rpb.dataset.andReproc); return; }
+  const rsb = t.closest("[data-and-resolver]"); if(rsb){ andResolver(rsb.dataset.andResolver); return; }
   const mk = t.closest("[data-and-marcar]"); if(mk){ andMarcar(mk.closest(".and-it").dataset.andK, mk.dataset.andMarcar, false); return; }
   const dz = t.closest("[data-and-desfazer]"); if(dz){ andMarcar(dz.closest(".and-it").dataset.andK, dz.dataset.andDesfazer, true); return; }
 });
