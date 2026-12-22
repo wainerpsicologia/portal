@@ -10,7 +10,7 @@ window.MAPA_INTEGRACOES = {
     {id:"pipedrive", nome:"Pipedrive", tipo:"CRM", desc:"Funil Novo, Vendas Site, projetos do educacional e conferência de dados antes do ganho."},
     {id:"botconversa", nome:"BotConversa", tipo:"WhatsApp", desc:"Dois robôs: Central NOVA (atendimento) e Disparos API."},
     {id:"rd", nome:"RD Station Marketing", tipo:"Automação de marketing", desc:"Base de leads, segmentações, nutrição e conversões de LPs."},
-    {id:"hotmart", nome:"Hotmart", tipo:"Vendas", desc:"Wainer Play, Formação em TCC, Raciocínio Clínico, Psicopatologia, extensões e combos."},
+    {id:"hotmart", nome:"Hotmart", tipo:"Vendas", desc:"Vende hoje só Wainer Play, Formação em TCC e Formação em Raciocínio Clínico. Os outros produtos (extensões, combos, Psicopatologia, Wainer Plus) saíram de venda e ficam guardados para reconhecer compras antigas."},
     {id:"woo", nome:"Site (WooCommerce)", tipo:"Vendas", desc:"Loja do wainerpsicologia.com.br: cursos de extensão, combos e eventos."},
     {id:"jotform", nome:"Jotform", tipo:"Formulários", desc:"Fichas de inscrição que viram dados no Pipedrive."},
     {id:"asaas", nome:"Asaas (Wainer e Psicorp)", tipo:"Cobrança", desc:"Cobranças e assinaturas no cartão; eventos atualizam os títulos do CORA."},
