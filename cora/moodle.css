@@ -120,3 +120,15 @@ dialog .md-coorte{min-width:min(720px,92vw)}
   .mp-kb{grid-template-columns:repeat(5,82vw);scroll-snap-type:x mandatory}
   .mp-kc{scroll-snap-align:start}
 }
+
+/* vínculos coorte → curso (ficha do curso e da coorte) */
+.md-vincs li.md-vinc{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.md-vincs li.md-vinc > span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.md-vincs li.md-vinc.off > span:first-child{opacity:.75}
+.md-vinc-b{display:flex;gap:6px;flex-shrink:0}
+.md-vinc-b .btn{padding:4px 10px;font-size:.85em}
+.btn.md-perigo{color:var(--critico-texto);border-color:var(--critico)}
+.btn.md-perigo:hover{background:var(--critico-suave)}
+.md-vinc-form{margin-top:10px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--surface)}
+.md-vinc-form select[size]{width:100%;margin-top:6px;min-height:8em}
+.md-vinc-form input[type=search]{margin-top:6px}

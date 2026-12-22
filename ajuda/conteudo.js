@@ -510,7 +510,12 @@ educacional: {
       ["grid", "Abra Educacional › Moodle › Cursos", "Clique em Novo curso (ou, na ficha de um curso pronto, em Copiar como curso novo)."],
       ["edit", "Preencha", "Nome completo, nome curto (não pode repetir), categoria, datas e se fica visível. Copiar traz as aulas e atividades, sem os alunos."],
       ["clock", "Espere a confirmação", "Criar leva até 1 minuto; copiar pode levar alguns minutos. O aviso chega no sino com o link do curso."],
-      ["users", "Vincule a coorte no Moodle", "Na ficha do curso, Vincular coorte no Moodle abre a tela certa (o Moodle não deixa fazer isso por integração)."]]},
+      ["users", "Coloque a coorte no curso", "Na ficha do curso, em Coortes que inscrevem neste curso, escolha a coorte e clique em Colocar no Moodle. Os membros entram no curso como estudantes."]]},
+    {t: "Colocar, desativar ou tirar uma coorte de um curso", ic: "users", passos: [
+      ["grid", "Abra a ficha do curso ou da coorte", "Educacional › Moodle › Cursos (bloco Coortes que inscrevem neste curso) ou Coortes (aba Cursos). Cada vínculo mostra se está ativo e quantas pessoas entraram por ele."],
+      ["plus", "Colocar", "Filtre, escolha a coorte (ou o curso) e clique em Colocar no Moodle. Em até 1 minuto os membros da coorte estão inscritos, e quem entrar depois na coorte também entra no curso."],
+      ["clock", "Desativar", "Pausa o acesso de quem entrou por essa coorte, sem apagar nada. Ativar devolve o acesso."],
+      ["alert", "Tirar", "Apaga as inscrições que a coorte fez no curso (notas e progresso podem se perder). Para só pausar, use Desativar."]]},
     {t: "Acompanhar a produção de uma disciplina", ic: "stairs", passos: [
       ["stairs", "Abra Pedagógico › Projetos", "Use os filtros de tipo, curso e situação ou busque pelo professor."],
       ["note", "Abra o projeto", "A ficha mostra as etapas, as gravações, os dados e o histórico."],
