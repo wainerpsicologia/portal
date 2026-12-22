@@ -57,6 +57,7 @@ window.MAPA_INTEGRACOES = {
     {id:"fin", nome:"Financeiro e cobrança", itens:[
       {nome:"FINANCEIRO · Entrada de eventos Asaas e Pagar.me (fila)", de:["asaas","pagarme"], para:["supabase"], quando:"Webhook", status:"ativo", desc:"Cada evento de cobrança entra numa fila para não se perder."},
       {nome:"FINANCEIRO · Processar fila de títulos", de:["supabase"], para:["cora"], quando:"Agendado", status:"ativo", desc:"Atualiza títulos e contratos do CORA, criando os que faltam."},
+      {nome:"FINANCEIRO · Conferir pendências resolvidas no Sophia", de:["sophia"], para:["cora"], quando:"De hora em hora", status:"ativo", desc:"Casos marcados como Resolvido em Pendências da migração: consulta se o Sophia ainda emite o boleto, para o Cora Wainer confirmar a baixa."},
       {nome:"FINANCEIRO · Estornos e chargebacks", de:["asaas","pagarme"], para:["cora"], quando:"Webhook", status:"ativo", desc:"Título passa a Estornado ou Chargeback, com registro em log."},
       {nome:"FINANCEIRO · Escopo do financeiro no app CORA", de:["cora"], para:["cora"], quando:"Diário", status:"ativo", desc:"Mantém o recorte que o app mostra para o financeiro."},
       {nome:"CAIXA · Omie → Caixa Wainer", de:["omie"], para:["n8n"], quando:"Agendado", status:"ativo", desc:"Saldos, contas a pagar e fechamento do mês para o painel do Caixa."},

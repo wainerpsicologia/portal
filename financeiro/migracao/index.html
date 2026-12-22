@@ -37,6 +37,10 @@
 .btn:hover{border-color:var(--accent)}.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}.btn.sm{padding:4px 10px;font-size:12.5px}
 .sit{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:800;white-space:nowrap}
 .sit.ea{background:var(--amber-soft);color:var(--amber)}.sit.re{background:var(--teal-soft);color:var(--teal)}.sit.nm{background:var(--sunken);color:var(--muted)}
+.conf{margin-top:4px;font-size:12px;line-height:1.35;max-width:280px;color:var(--muted)}
+.conf b{font-weight:800}.conf.ok b{color:var(--teal)}.conf.ab b{color:var(--rose,#a8473a)}.conf.ag b{color:var(--amber)}
+.btn.ok{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}.btn:disabled{opacity:.55;cursor:default}
+dialog.mk label.chk{display:flex;gap:8px;align-items:flex-start;font-weight:600}dialog.mk label.chk input{width:auto;margin-top:3px}
 td small{display:block;color:var(--muted);font-size:12px}
 td .acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .mais{display:flex;justify-content:center;gap:10px;align-items:center;margin:12px 0 30px;font-size:13px;color:var(--muted);font-weight:600}
@@ -59,7 +63,9 @@ dialog.mk .pe{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 <script>
 /* Financeiro › Pendências da migração CORA → Omie.
    Lista ao vivo (RPCs mig_pendencias_resumo / mig_pendencias_lista, supabase/sql/migracao_omie_pendencias.sql) tudo o que impede
-   ou distorce a carga no Omie, por tipo. Cada caso pode ser marcado (Em análise / Resolvido / Não migra) com nota; contrato sem curso
+   ou distorce a carga no Omie, por tipo. Cada caso tem o botão Resolvido (mig_pendencia_marcar); de hora em hora mig_conferencia_aplicar
+   confere no sistema e confirma, devolve para Em análise ou diz por que ainda não dá para confirmar (migracao_omie_pendencias_v3.sql).
+   Outra situação / nota no botão Nota; contrato sem curso
    ganha o curso e a turma aqui mesmo (mig_definir_curso); título sem contrato abre a ficha que liga ao contrato (contrato.js).
    Endereço: #<tipo> abre direto um tipo. */
 (async () => {
@@ -94,7 +100,7 @@ const TIPOS = [
   ['turma_sem_omie', 'Turma sem serviço do Omie', 'Impacto financeiro', 'Contratos com parcelas a vencer cuja turma não tem serviço do Omie na aba INTEGRAÇÕES. <b>O que fazer:</b> preencher CodServicoOMIE/IDServicoOMIE da turma.', 'Sistemas', true],
   ['titulo_sem_aluno', 'Título sem aluno (pagador sem cadastro)', 'Impede a migração', 'Títulos desde 2025 (Sophia, Asaas, Pagar.me, Hotmart) que não estão ligados a nenhum aluno: o Omie não tem cliente para lançar. O detalhe traz o nome/CPF do pagador quando o gateway informou. <b>O que fazer:</b> achar o aluno (ou criar o cadastro) e ligar o título; se for teste ou venda que não existe, marcar "Não migra". <b>Some sozinho</b> quando o título ganha aluno.', 'Financeiro', true],
   ['cob_ja_paga', 'Cobrança de parcela já paga', 'Cobrança indevida nos gateways', 'A parcela já foi paga (ou baixada) e ainda tem cobrança em aberto em algum gateway: no Sophia (boleto Santander) ou no Asaas. O detalhe diz onde está cobrando e onde foi pago. <b>O que fazer:</b> baixar/cancelar no gateway que ainda cobra. <b>Some sozinho</b> quando o CORA receber do gateway que a cobrança foi baixada (Asaas pelo webhook; Sophia na próxima conferência).', 'Financeiro', true],
-  ['cob_sophia_aberto', 'Pago no gateway e em aberto no Sophia', 'Cobrança indevida nos gateways', 'O pagamento entrou (Asaas, Pagar.me, extrato) e o CORA já está como recebido, mas no Sophia o título segue em aberto: o boleto do Santander pode ser emitido de novo. <b>O que fazer:</b> baixar o título no Sophia e marcar como Resolvido aqui.', 'Financeiro', true],
+  ['cob_sophia_aberto', 'Pago no gateway e em aberto no Sophia', 'Cobrança indevida nos gateways', 'O pagamento entrou (Asaas, Pagar.me, extrato) e o CORA já está como recebido, mas no Sophia o título segue em aberto: o boleto do Santander pode ser emitido de novo. <b>O que fazer:</b> baixar o título no Sophia e clicar em Resolvido. <b>Conferência:</b> quando o Sophia para de emitir o boleto e o CORA não tem saldo em aberto, o caso é confirmado; se o Sophia não informa a baixa, fica aguardando a próxima exportação.', 'Financeiro', true],
   ['cob_dobro', 'Cobrança em dobro', 'Cobrança indevida nos gateways', 'A mesma parcela está em aberto em duas cobranças (Sophia e Asaas, ou duas no Asaas). <b>O que fazer:</b> manter uma e baixar a outra no gateway. <b>Some sozinho</b> quando a cobrança listada deixa de estar em aberto.', 'Financeiro', true],
   ['cob_encerrado', 'Cobrança de contrato quitado ou cancelado', 'Cobrança indevida nos gateways', 'Cobrança em aberto (quase sempre no Asaas) de um contrato que já está quitado ou cancelado. <b>O que fazer:</b> cancelar no gateway ou, se o contrato não acabou, corrigir o status dele. <b>Some sozinho</b> quando a cobrança deixa de estar em aberto.', 'Financeiro', true],
   ['cob_saida', 'Saiu ou trancou e segue cobrado', 'Cobrança indevida nos gateways', 'Títulos em aberto que vencem depois do cancelamento, da transferência ou do trancamento da matrícula (multas e taxas de rescisão ficam de fora). Calculado ao vivo. <b>O que fazer:</b> baixar no gateway, salvo acordo/multa; no trancamento, suspender se a regra parar a cobrança.', 'Financeiro', true],
@@ -106,12 +112,12 @@ const TIPOS = [
 ];
 const T = Object.fromEntries(TIPOS.map(t => [t[0], t]));
 const F = {tipo: (location.hash.slice(1) in T) ? location.hash.slice(1) : 'contrato_sem_curso', busca: '', situacao: 'Em análise', pag: 0, curso: ''};
-let R = null;
+let R = null, PED = 0;
 
 main.innerHTML = `
 <nav class="crumbs"><a href="../../">Início</a><span>›</span><a href="../../#financeiro">Financeiro</a><span>›</span><span>Pendências da migração</span></nav>
 <h1>Pendências da migração para o Omie</h1>
-<p class="nota">Tudo o que impede ou distorce a carga do CORA no Omie: o que está errado no CORA e o que os gateways (Sophia, Asaas, Pagar.me, Hotmart) mostram diferente. Quando um caso é corrigido no CORA ou o gateway devolve a baixa, ele sai daqui sozinho; o que se resolve fora (no Sophia, no Omie, com o aluno) é marcado como resolvido. Escolha um produto para ver só os casos dele.</p>
+<p class="nota">Tudo o que impede ou distorce a carga do CORA no Omie: o que está errado no CORA e o que os gateways (Sophia, Asaas, Pagar.me, Hotmart) mostram diferente. Quando um caso é corrigido no CORA ou o gateway devolve a baixa, ele sai daqui sozinho; o que se resolve fora (no Sophia, no Omie, com o aluno) é marcado em <b>Resolvido</b>. De hora em hora a automação confere os marcados: confirma os que estão certos e devolve para análise os que ainda aparecem com problema. Escolha um produto para ver só os casos dele.</p>
 <div class="filtros"><label for="prod" style="font-weight:700;font-size:13px">Produto</label><select id="prod"><option value="">Todos os produtos</option></select><span class="sync" id="foto"></span></div>
 <div id="cards"></div>
 <section class="det" id="det"></section>`;
@@ -119,7 +125,9 @@ main.innerHTML = `
 async function resumo(){
   const {data, error} = await sb.rpc('mig_pendencias_resumo', {p_curso: F.curso});
   if(error){ $('cards').innerHTML = '<p class="vazio">Não consegui ler as pendências: ' + esc(error.message) + '</p>'; return; }
-  R = data;
+  R = data; pintaResumo();
+}
+function pintaResumo(){
   const ps = $('prod'), atual = F.curso;
   ps.innerHTML = '<option value="">Todos os produtos</option>' + (R.cursos || []).map(c => `<option value="${esc(c.curso)}">${esc(c.nome)} (${num(c.abertos)})</option>`).join('');
   if(atual && !(R.cursos || []).some(c => c.curso === atual)) ps.insertAdjacentHTML('beforeend', `<option value="${esc(atual)}">${esc(atual)} (0)</option>`);
@@ -152,10 +160,15 @@ function detalhe(){ detalheCasca(); lista(); }
 
 $('prod') && ($('prod').onchange = () => { F.curso = $('prod').value; F.pag = 0; resumo(); lista(); });
 async function lista(){
-  const t = T[F.tipo], podeEd = R && R.pode_editar;
+  const pedido = ++PED;
   $('tb').innerHTML = '<tr><td colspan="4">Carregando…</td></tr>';
   const {data, error} = await sb.rpc('mig_pendencias_lista', {p_tipo: F.tipo, p_busca: F.busca, p_situacao: F.situacao, p_limite: POR, p_offset: F.pag * POR, p_curso: F.curso});
+  if(pedido !== PED) return;
   if(error){ $('tb').innerHTML = '<tr><td colspan="4">Não consegui ler: ' + esc(error.message) + '</td></tr>'; return; }
+  pintaLista(data);
+}
+function pintaLista(data){
+  const t = T[F.tipo], podeEd = R && R.pode_editar;
   $('tot').innerHTML = '<b>' + num(data.n) + '</b> casos' + (t[5] && Number(data.v) ? ' · ' + brl(data.v) : '') + (F.busca ? ' com essa busca' : '');
   const sitc = s => s === 'Resolvido' ? 're' : s === 'Não migra' ? 'nm' : 'ea';
   $('tb').innerHTML = (data.linhas || []).map(l => {
@@ -165,12 +178,17 @@ async function lista(){
     if(F.tipo === 'titulo_sem_contrato') ac.push(`<button class="btn sm ${podeEd ? 'pri' : ''}" type="button" data-fc-titulo="${esc(l.chave)}">${podeEd ? 'Ligar ao contrato' : 'Ver título'}</button>`);
     else if(l.titulo) ac.push(`<button class="btn sm" type="button" data-fc-titulo="${esc(l.titulo)}">Ver título</button>`);
     if(F.tipo === 'contrato_sem_curso' && podeEd) ac.push(`<button class="btn sm pri" type="button" data-curso="${esc(l.chave)}">Definir curso</button>`);
-    if(podeEd) ac.push(`<button class="btn sm" type="button" data-mk="${esc(l.chave)}">Marcar</button>`);
+    if(podeEd && l.situacao === 'Em análise') ac.push(`<button class="btn sm ok" type="button" data-ok="${esc(l.chave)}">✓ Resolvido</button>`);
+    if(podeEd && l.situacao !== 'Em análise' && !l.saiu) ac.push(`<button class="btn sm" type="button" data-volta="${esc(l.chave)}">Voltar para análise</button>`);
+    if(podeEd && !l.saiu) ac.push(`<button class="btn sm" type="button" data-mk="${esc(l.chave)}">Nota ou outra situação</button>`);
     return `<tr><td>${aluno}<small>${esc([l.cpf, l.curso, l.turma].filter(Boolean).join(' · '))}</small></td>
       <td>${esc(l.detalhe || '')}<small>${esc(l.chave)}${l.sugestao ? ' · ' + (F.tipo.startsWith('cob_') || F.tipo.startsWith('mat_') || F.tipo === 'recebido_sem_comprovante' ? 'o que fazer: ' : 'sugestão: ') + esc(l.sugestao) : ''}</small><div class="acoes">${ac.join('')}</div></td>
       <td class="n hm">${l.valor != null ? brl(l.valor) : '—'}</td>
-      <td><span class="sit ${sitc(l.situacao)}">${esc(l.situacao)}</span>${l.nota ? '<small>' + esc(l.nota) + '</small>' : ''}${l.autor ? '<small>' + esc(l.autor.split('@')[0]) + '</small>' : ''}</td></tr>`;
+      <td><span class="sit ${sitc(l.situacao)}">${esc(l.situacao)}</span>${l.nota ? '<small>' + esc(l.nota) + '</small>' : ''}${l.autor ? '<small>' + esc(l.autor.split('@')[0]) + (l.quando ? ' · ' + dh(l.quando) : '') + '</small>' : ''}${conf(l)}</td></tr>`;
   }).join('') || '<tr><td colspan="4" class="vazio">' + (F.situacao === 'Em análise' && !F.busca ? 'Nada pendente aqui. 🎉' : 'Nenhum caso com esses filtros.') + '</td></tr>';
+  const linha = c => (data.linhas || []).find(x => x.chave === c);
+  $('tb').querySelectorAll('[data-ok]').forEach(b => b.onclick = () => gravar(b, linha(b.dataset.ok), 'Resolvido', data));
+  $('tb').querySelectorAll('[data-volta]').forEach(b => b.onclick = () => gravar(b, linha(b.dataset.volta), 'Em análise', data));
   $('tb').querySelectorAll('[data-mk]').forEach(b => b.onclick = () => marcar(b.dataset.mk, (data.linhas || []).find(x => x.chave === b.dataset.mk)));
   $('tb').querySelectorAll('[data-curso]').forEach(b => b.onclick = () => definirCurso(b.dataset.curso, (data.linhas || []).find(x => x.chave === b.dataset.curso)));
   const tot = Math.ceil((data.n || 0) / POR);
@@ -178,16 +196,43 @@ async function lista(){
   $('mais').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { F.pag = +b.dataset.p; lista(); $('det').scrollIntoView({behavior: 'smooth'}); });
 }
 
+const dh = d => new Date(d).toLocaleString('pt-BR', {day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'});
+/* resultado da conferência automática do que foi marcado como Resolvido */
+function conf(l){
+  const m = l.conferencia_msg ? '<br>' + esc(l.conferencia_msg) : '', em = l.conferencia_em ? ' · ' + dh(l.conferencia_em) : '';
+  if(l.situacao === 'Em análise') return l.conferencia === 'aberto' ? `<div class="conf ab"><b>Voltou para análise</b>${em}${m}</div>` : '';
+  if(l.situacao !== 'Resolvido') return '';
+  if(l.conferencia === 'ok') return `<div class="conf ok"><b>Conferido no sistema</b>${em}${m}</div>`;
+  if(l.conferencia === 'justificado') return '<div class="conf"><b>Aceito com justificativa</b></div>';
+  if(l.conferencia === 'sem_fonte') return `<div class="conf"><b>Sem conferência automática</b>${m}</div>`;
+  return `<div class="conf ag"><b>Aguardando conferência</b>${l.conferencia ? em : ''}${m || '<br>A automação confere de hora em hora.'}</div>`;
+}
+const dadosDe = l => l ? {id_aluno: l.id_aluno, id_contrato: l.id_contrato, valor: l.valor, detalhe: l.detalhe, curso: l.cod_curso} : null;
+/* atualiza só a linha e o cartão (a leitura completa leva alguns segundos); a linha fica visível para poder desfazer */
+async function gravar(b, l, situacao, data){
+  b.disabled = true; const tipo = F.tipo, pedido = PED;
+  const {error} = await sb.rpc('mig_pendencia_marcar', {p_tipo: F.tipo, p_chave: l.chave, p_situacao: situacao, p_nota: l.nota || '', p_dados: dadosDe(l)});
+  if(error){ b.disabled = false; alert('Não consegui salvar: ' + error.message); return; }
+  const x = R && R.tipos && R.tipos[tipo], era = l.situacao;
+  if(x && (era === 'Em análise') !== (situacao === 'Em análise')) x.abertos += situacao === 'Em análise' ? 1 : -1;
+  Object.assign(l, {situacao, autor: (EU && EU.email) || l.autor, quando: new Date().toISOString(), conferencia: null, conferencia_msg: null, conferencia_em: null});
+  pintaResumo(); if(pedido === PED) pintaLista(data);
+}
+
 function marcar(chave, l){
   const d = $('dlg');
   d.innerHTML = `<form method="dialog"><h3>Marcar caso</h3><p>${esc((l && l.nome) || chave)} · ${esc(T[F.tipo][1])}</p>
     <label for="mk-s">Situação</label><select id="mk-s"><option>Em análise</option><option>Resolvido</option><option>Não migra</option></select>
     <label for="mk-n">Nota (o que foi feito ou por quê)</label><textarea id="mk-n" rows="3"></textarea>
+    <label class="chk" id="mk-al"><input type="checkbox" id="mk-a"><span>Está certo assim (acordo ou exceção): não conferir de novo. Explique na nota.</span></label>
     <div class="pe"><button class="btn" value="x" type="submit">Cancelar</button><button class="btn pri" id="mk-ok" type="button">Salvar</button></div></form>`;
   $('mk-s').value = (l && l.situacao) || 'Em análise'; $('mk-n').value = (l && l.nota) || '';
+  $('mk-a').checked = !!l && l.conferencia === 'justificado';
+  const mostra = () => { $('mk-al').style.display = $('mk-s').value === 'Resolvido' ? '' : 'none'; }; $('mk-s').onchange = mostra; mostra();
   $('mk-ok').onclick = async () => {
     $('mk-ok').disabled = true;
-    const {error} = await sb.rpc('mig_pendencia_marcar', {p_tipo: F.tipo, p_chave: chave, p_situacao: $('mk-s').value, p_nota: $('mk-n').value});
+    const {error} = await sb.rpc('mig_pendencia_marcar', {p_tipo: F.tipo, p_chave: chave, p_situacao: $('mk-s').value, p_nota: $('mk-n').value,
+      p_aceitar: $('mk-s').value === 'Resolvido' && $('mk-a').checked, p_dados: dadosDe(l)});
     if(error){ $('mk-ok').disabled = false; alert('Não consegui salvar: ' + error.message); return; }
     d.close(); resumo(); lista();
   };
@@ -223,7 +268,7 @@ async function baixar(){
   const todas = []; let off = 0, n = 1;
   while(off < n){ const {data, error} = await sb.rpc('mig_pendencias_lista', {p_tipo: F.tipo, p_busca: F.busca, p_situacao: F.situacao, p_limite: 200, p_offset: off, p_curso: F.curso});
     if(error){ alert(error.message); break; } n = data.n; todas.push(...(data.linhas || [])); off += 200; }
-  const col = ['chave','id_aluno','nome','cpf','email','id_contrato','curso','turma','valor','detalhe','sugestao','situacao','nota'];
+  const col = ['chave','id_aluno','nome','cpf','email','id_contrato','curso','turma','valor','detalhe','sugestao','situacao','nota','conferencia','conferencia_msg'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const csv = '\ufeff' + col.join(';') + '\n' + todas.map(l => col.map(c => q(c === 'valor' && l[c] != null ? String(l[c]).replace('.', ',') : l[c])).join(';')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
