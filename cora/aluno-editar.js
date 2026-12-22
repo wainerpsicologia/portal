@@ -126,7 +126,7 @@ async function matriculaForm(idAluno, m){
   const cursos = (D.cursos || []).filter(c => novo ? !/cancel|hist/i.test(c.Situacao || "") : true).slice().sort((a, b) => String(a.NomeCurso || "").localeCompare(String(b.NomeCurso || ""), "pt-BR"));
   const nome = (typeof ALU !== "undefined" && ALU.dados && ALU.dados.a && ALU.dados.a.NomeCompleto) || nomeAluno(idAluno);
   aedAbrir('<div class="dlg pd-ficha aed">' + aedCab(novo ? "Nova matrícula" : "Editar matrícula", esc(nome) + (novo ? "" : " · " + esc(m["IDMatrícula"])))
-    + '<form class="pd-form" id="aed-mat" data-aluno="' + esc(idAluno) + '" data-id="' + esc(novo ? "" : m["IDMatrícula"]) + '" novalidate><div class="pd-g2">'
+    + '<form class="pd-form" id="aed-mat" data-aed-aluno="' + esc(idAluno) + '" data-id="' + esc(novo ? "" : m["IDMatrícula"]) + '" novalidate><div class="pd-g2">'
     + '<label class="cad-larga"><span class="aed-rot">Curso <span class="aed-obr" aria-hidden="true">*</span></span><select name="IDCurso" required data-aed-curso="1"' + (novo ? "" : " disabled") + '><option value="">Escolha o curso</option>' + cursos.map(c => '<option value="' + esc(c.IDCurso) + '"' + (c.IDCurso === m.IDCurso ? " selected" : "") + '>' + esc(c.NomeCurso || c.IDCurso) + '</option>').join("") + '</select>' + (novo ? "" : '<small class="hint">Para trocar de curso, use a transferência (movimentação).</small>') + '</label>'
     + '<label class="cad-larga"><span class="aed-rot">Turma <span class="aed-obr" id="aed-turma-obr" aria-hidden="true" hidden>*</span></span><select name="IDTurma" id="aed-turma">' + aedTurmas(m.IDCurso, m.IDTurma) + '</select><small class="hint" id="aed-turma-dica"></small></label>'
     + (novo ? aedCampo("StatusMatricula", "Situação", m.StatusMatricula, {sel: ["Ativa", "Concluída"]}) : '<label>Situação<input value="' + esc(m.StatusMatricula || "") + '" disabled><small class="hint">Muda pelas movimentações (cancelar, trancar, transferir).</small></label>')
@@ -158,7 +158,7 @@ function aedCursoMudou(novo){
     if(dias > 1 && base){ const d = new Date(base + "T12:00"); d.setDate(d.getDate() + dias); f.DataFimAcesso.value = iso(d); } else f.DataFimAcesso.value = ""; }
 }
 async function matriculaSalvar(f){
-  const novo = !f.dataset.id, idAluno = f.dataset.aluno, bt = f.querySelector('[type="submit"]'), dados = {};
+  const novo = !f.dataset.id, idAluno = f.dataset.aedAluno, bt = f.querySelector('[type="submit"]'), dados = {};
   for(const el of f.elements){ if(!el.name || el.disabled) continue; dados[el.name] = String(el.value || "").trim() || null; }
   if(novo && !dados.IDCurso) return aedErro("Escolha o curso.", f.IDCurso);
   if(f.IDTurma.required && !dados.IDTurma) return aedErro("Este curso é por turma: escolha a turma.", f.IDTurma);
