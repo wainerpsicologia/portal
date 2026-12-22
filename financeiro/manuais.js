@@ -156,7 +156,7 @@ window.MANUAIS_FIN = [
        "O seletor **Todas as contas** permite olhar uma conta só.",
        "O resumo mostra o **saldo atual** (conforme o último extrato), as entradas, as saídas e o saldo inicial do dia ou do período.",
        "**Saldo nos últimos 30 dias**: linha do total. O botão **Por empresa** mostra uma linha para cada empresa.",
-       "**Saldo por empresa**: um quadro por empresa com o saldo somado, as entradas e as saídas, e as contas dela da maior para a menor. Contas zeradas e sem movimento ficam recolhidas. Clique numa conta para ver só ela (clique de novo para voltar). Quando há aplicação automática, aparece a divisão entre conta corrente e aplicação.",
+       "**Saldo por empresa**: um quadro por empresa com o saldo somado, as entradas e as saídas, e as contas dela da maior para a menor, cada uma só com o saldo (e o cheque especial livre, quando há limite). Para ver as entradas e saídas de uma conta, clique nela. Contas zeradas e sem movimento ficam recolhidas. Clique de novo na conta para voltar a ver todas. Quando há aplicação automática, aparece a divisão entre conta corrente e aplicação.",
        "**Cheque especial disponível**: aparece em cada conta com limite cadastrado e no quadro do saldo atual (soma de todas). É o limite menos o que está em uso: com a conta negativa, o disponível diminui; quando o saldo volta a ficar positivo, o limite volta inteiro. O valor fica **amarelo** quando sobra pouco e **vermelho** quando está quase acabando. O limite de cada conta é informado em Configurações.",
        "Os saldos aparecem em **verde** quando positivos e em **vermelho** quando negativos.",
        "**Maiores recebimentos** e **Maiores pagamentos**: clique em um nome para filtrar a lista de lançamentos.",
