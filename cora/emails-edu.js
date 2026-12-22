@@ -45,7 +45,7 @@ TELAS["email-modelos"] = async m => {
           + '<span class="em-card-top"><b>' + esc(x.nome) + '</b>' + chave + (x.tem_texto ? '' : '<span class="em-tag mau">Sem texto</span>') + '</span>'
           + '<span class="em-assunto">' + esc(x.assunto || "") + '</span>'
           + '<span class="em-chips">' + (cs.length ? cs.slice(0, 3).map(c => '<span class="em-chip">' + esc(emCurso(c)) + '</span>').join("") + (cs.length > 3 ? '<span class="em-chip mais">+' + (cs.length - 3) + ' curso' + (cs.length - 3 > 1 ? 's' : '') + '</span>' : '') : '<span class="em-chip vazio">Sem curso vinculado</span>') + '</span>'
-          + '<span class="em-rodape"><span>' + P.icon("mail") + num(x.envios_30d) + ' em 30 dias</span>' + (x.anexos ? '<span>📎 ' + x.anexos + ' anexo' + (x.anexos > 1 ? 's' : '') + '</span>' : '') + '<span class="hint">' + esc(x.id) + '</span></span>'
+          + '<span class="em-rodape"><span>' + P.icon("mail") + num(x.envios_30d) + ' em 30 dias</span>' + (x.anexos ? '<span>📎 ' + x.anexos + ' anexo' + (x.anexos > 1 ? 's' : '') + '</span>' : '') + (emPode() ? '<button type="button" class="lnk em-dup" data-em-duplicar="' + esc(x.id) + '" title="Criar uma cópia deste e-mail para usar o mesmo layout">⧉ Duplicar</button>' : '') + '<span class="hint">' + esc(x.id) + '</span></span>'
           + '</div>';
       }).join("") + '</div></section>';
   }).join("");
@@ -65,7 +65,8 @@ function emEditor(m){
   const e = EM.edit, pode = emPode(), so = pode ? "" : " disabled", tipo = emTipo(e.finalidade) || {};
   m.querySelector("h1").textContent = EM.novo ? "Novo e-mail" : e.nome_modelo;
   const p = m.querySelector("h1 + p"); if(p) p.textContent = EM.novo ? "Escreva o texto, escolha o tipo e salve. Depois vincule os cursos e, se precisar, anexe arquivos." : (e.id_modelo + " · última alteração " + emData(e.atualizado_em) + (e.atualizado_por ? " por " + e.atualizado_por : ""));
-  m.innerHTML += '<div class="em-voltar"><button class="btn" type="button" data-em-voltar="1">← Todos os e-mails</button></div>'
+  m.innerHTML += '<div class="em-voltar"><button class="btn" type="button" data-em-voltar="1">← Todos os e-mails</button>'
+    + (pode && !EM.novo ? '<button class="btn" type="button" data-em-duplicar="' + esc(e.id_modelo) + '" title="Cria uma cópia desativada, sem cursos vinculados, para usar o mesmo layout em outro e-mail">⧉ Duplicar este e-mail</button>' : '') + '</div>'
     + '<div class="em-ed">'
     + '<div class="em-col">'
     + '<section class="em-box"><h2>Identificação</h2><div class="em-g2">'
@@ -84,8 +85,11 @@ function emEditor(m){
       + '<span class="em-sep"></span><button type="button" data-em-cmd="removeFormat" title="Limpar formatação">Limpar</button>'
       + '<span class="em-sep"></span><select data-em-campo="1" aria-label="Inserir campo do aluno"><option value="">+ Inserir campo do aluno</option>' + EM_CAMPOS.map(([k, n]) => '<option value="' + k + '">' + esc(n) + (EM_DICA[k] ? " (" + EM_DICA[k] + ")" : "") + '</option>').join("") + '</select>'
       + '</div>' : '')
-    + '<div id="em-corpo" class="em-corpo"' + (pode ? ' contenteditable="true"' : '') + ' aria-label="Texto do e-mail">' + emLimpar(e.corpo_html || "<p><br></p>") + '</div>'
-    + '<p class="hint">Os campos entre chaves, como <code>{{primeiro_nome}}</code>, viram os dados de cada aluno no envio. Colar de outro lugar mantém só negrito, itálico, sublinhado, links e listas.</p></section>'
+    + (e.layout ? '<p class="hint">Clique num texto (cabeçalho ou bloco) e use a barra para formatar ou inserir um campo do aluno.</p></section>' + emLayoutHtml(e.layout, pode)
+      : '<div id="em-corpo" class="em-corpo"' + (pode ? ' contenteditable="true"' : '') + ' aria-label="Texto do e-mail">' + emLimpar(e.corpo_html || "<p><br></p>") + '</div>'
+      + '<p class="hint">Os campos entre chaves, como <code>{{primeiro_nome}}</code>, viram os dados de cada aluno no envio. Colar de outro lugar mantém só negrito, itálico, sublinhado, links e listas.</p>'
+      + (pode ? '<div class="em-design-cta"><div><b>Design novo</b><span class="hint">Cabeçalho com o nome do aluno, quadro de acesso com botão, itens com ícone e contatos. O texto atual vira o primeiro bloco.</span></div><button class="btn" type="button" data-em-design="1">Usar o design novo</button></div>' : '')
+      + '</section>')
     + '<section class="em-box"><h2>Anotações internas</h2><textarea id="em-obs" rows="3" placeholder="Para a equipe: quando usar este e-mail, o que muda por turma…"' + so + '>' + esc(e.observacoes || "") + '</textarea></section>'
     + '</div>'
     + '<div class="em-col">'
@@ -153,6 +157,78 @@ function emHistoricoHtml(){
     + '</section>';
 }
 
+/* ---------- design em blocos (modelos_email.layout) ---------- */
+const EM_BLOCOS = {
+  texto: {nome: "Texto", campos: [["html", "Texto", "rico"]]},
+  secao: {nome: "Título de seção", campos: [["titulo", "Título (sai em letras maiúsculas)", "linha"]]},
+  acesso: {nome: "Quadro de acesso", campos: [["titulo", "Título", "linha"], ["usuario", "Usuário", "linha"], ["senha", "Senha", "linha"], ["link", "Link do botão", "link"], ["botao", "Texto do botão", "linha"], ["obs", "Observação", "rico"]]},
+  item: {nome: "Item com ícone", campos: [["icone", "Ícone (emoji)", "icone"], ["titulo", "Título", "linha"], ["html", "Texto", "rico"], ["link", "Link de um botão (opcional)", "link"], ["botao", "Texto do botão", "linha"]]},
+  destaque: {nome: "Destaque", campos: [["icone", "Ícone (emoji)", "icone"], ["html", "Texto", "rico"]]},
+  codigo: {nome: "Código em destaque", campos: [["titulo", "Título", "linha"], ["valor", "Código", "linha"], ["obs", "Observação", "rico"]]},
+  botao: {nome: "Botão", campos: [["texto", "Texto do botão", "linha"], ["link", "Link", "link"], ["estilo", "Estilo", "estilo"]]},
+  contatos: {nome: "Contatos", campos: [["itens", "", "itens"]]},
+  despedida: {nome: "Despedida", campos: [["html", "Texto", "rico"]]}
+};
+const emBlocoNovo = tp => ({
+  texto: {tipo: "texto", html: "<p><br></p>"}, secao: {tipo: "secao", titulo: "Novo título"},
+  acesso: {tipo: "acesso", titulo: "Seu acesso ao Portal EAD Wainer", usuario: "{{email}}", senha: "123456", link: "https://wainerpsicologiaead.com.br/", botao: "Entrar no Portal EAD →", obs: "<p>Já tem cadastro? Use a sua senha atual.</p>"},
+  item: {tipo: "item", icone: "📌", titulo: "Título do item", html: "<p><br></p>"}, destaque: {tipo: "destaque", icone: "⚠️", html: "<p><br></p>"},
+  codigo: {tipo: "codigo", titulo: "Seu código", valor: "{{codigo_laboratorio}}", obs: ""}, botao: {tipo: "botao", texto: "Abrir", link: "https://", estilo: "cheio"},
+  contatos: {tipo: "contatos", itens: [{titulo: "Acadêmico", texto: "educacional@wainerpsicologia.com.br\nWhatsApp 55 51 9590-6685"}, {titulo: "Financeiro", texto: "financeiro@wainerpsicologia.com.br\nWhatsApp 55 51 9590-6685"}]},
+  despedida: {tipo: "despedida", html: "<p>Um abraço carinhoso,</p><p><b>Equipe Educacional Wainer</b></p>"}
+}[tp] || {tipo: "texto", html: "<p><br></p>"});
+const emAddSel = at => '<label class="em-add-bl"><select data-em-add="' + at + '" aria-label="Adicionar bloco"><option value="">+ Adicionar bloco aqui</option>' + Object.entries(EM_BLOCOS).map(([k, b]) => '<option value="' + k + '">' + esc(b.nome) + '</option>').join("") + '</select></label>';
+function emCampoBloco(b, [k, rot, kind], pode){
+  const so = pode ? "" : " disabled", v = b[k] == null ? "" : b[k];
+  if(kind === "rico") return '<div class="em-campo"><span>' + esc(rot) + '</span><div class="em-rico" data-k="' + k + '"' + (pode ? ' contenteditable="true"' : '') + ' aria-label="' + esc(rot) + '">' + emLimpar(v || "<p><br></p>") + '</div></div>';
+  if(kind === "estilo") return '<label class="em-campo">' + esc(rot) + '<select class="sel" data-k="' + k + '"' + so + '><option value="cheio"' + (v !== "contorno" ? " selected" : "") + '>Verde cheio</option><option value="contorno"' + (v === "contorno" ? " selected" : "") + '>Só contorno</option></select></label>';
+  if(kind === "itens") return '<div class="em-contatos">' + (b.itens || []).map((c, j) => '<div class="em-contato" data-j="' + j + '"><input data-c="titulo" value="' + esc(c.titulo || "") + '" placeholder="Título (ex.: Acadêmico)"' + so + '><textarea data-c="texto" rows="2" placeholder="E-mail, WhatsApp…"' + so + '>' + esc(c.texto || "") + '</textarea>'
+      + (pode ? '<button type="button" class="lnk" data-em-bl="menos-contato" data-k="' + j + '">Tirar</button>' : '') + '</div>').join("") + (pode ? '<button type="button" class="lnk" data-em-bl="mais-contato">+ Contato</button>' : '') + '</div>';
+  return '<label class="em-campo' + (kind === "icone" ? ' curto' : '') + '">' + esc(rot) + '<input data-k="' + k + '" value="' + esc(v) + '"' + (kind === "link" ? ' type="url" placeholder="https://"' : '') + (kind === "icone" ? ' maxlength="8"' : '') + so + '></label>';
+}
+function emBlocoHtml(b, i, n, pode){
+  const d = EM_BLOCOS[b.tipo] || EM_BLOCOS.texto;
+  return '<div class="em-bl" data-i="' + i + '" data-tipo="' + esc(b.tipo) + '"><div class="em-bl-cab"><b>' + esc(d.nome) + '</b>'
+    + (pode ? '<span class="em-bl-acoes"><button type="button" data-em-bl="sobe" title="Subir"' + (i ? '' : ' disabled') + '>↑</button><button type="button" data-em-bl="desce" title="Descer"' + (i < n - 1 ? '' : ' disabled') + '>↓</button><button type="button" data-em-bl="copia" title="Duplicar bloco">⧉</button><button type="button" data-em-bl="tira" title="Tirar bloco">×</button></span>' : '')
+    + '</div><div class="em-bl-campos">' + d.campos.map(c => emCampoBloco(b, c, pode)).join("") + '</div></div>';
+}
+function emBlocosHtml(L, pode){
+  const bl = L.blocos || [];
+  return bl.map((b, i) => (pode ? emAddSel(i) : '') + emBlocoHtml(b, i, bl.length, pode)).join("") + (pode ? emAddSel(bl.length) : '');
+}
+function emLayoutHtml(L, pode){
+  const c = L.cab || {}, so = pode ? "" : " disabled";
+  return '<section class="em-box em-cab-l"><h2>Cabeçalho</h2>'
+    + '<div class="em-g2"><label>Rótulo (acima do título)<input data-cab="rotulo" value="' + esc(c.rotulo || "") + '" placeholder="ex.: Pós-Graduação · Boas-vindas"' + so + '></label>'
+    + '<label>Título<input data-cab="titulo" value="' + esc(c.titulo || "") + '" placeholder="ex.: Boas-vindas, {{primeiro_nome}}!"' + so + '></label></div>'
+    + '<label>Linha abaixo do título<input data-cab="sub" value="' + esc(c.sub || "") + '" placeholder="ex.: {{curso_turma}}"' + so + '></label>'
+    + '<p class="hint">Use <code>{{curso_turma}}</code> (curso com a turma) ou o nome do curso seguido de <code>{{turma_sep}}</code>. A turma só aparece em Pós-Graduação, Especialização e Formação em Terapia do Esquema, e não aparece quando é "Única".</p>'
+    + '<label>Resumo na caixa de entrada<input data-cab="preheader" value="' + esc(c.preheader || "") + '" placeholder="Aparece ao lado do assunto no Gmail"' + so + '></label></section>'
+    + '<section class="em-box"><h2>Blocos do e-mail</h2><p class="hint">Na ordem em que aparecem. Use ↑ ↓ para mudar a ordem e ⧉ para repetir um bloco.</p><div id="em-blocos">' + emBlocosHtml(L, pode) + '</div></section>';
+}
+function emRedesenharBlocos(){ const w = $("em-blocos"); if(w) w.innerHTML = emBlocosHtml(EM.edit.layout, emPode()); }
+function emLerLayout(){
+  const L = EM.edit.layout || {cab: {}, blocos: []}, cab = Object.assign({}, L.cab);
+  document.querySelectorAll(".em-cab-l [data-cab]").forEach(x => cab[x.dataset.cab] = x.value.trim());
+  const els = [...document.querySelectorAll("#em-blocos .em-bl")];
+  if(!els.length && document.getElementById("em-blocos") === null) return {cab, blocos: L.blocos || []};
+  const blocos = els.map(el => {
+    const b = {tipo: el.dataset.tipo};
+    el.querySelectorAll("[data-k]").forEach(x => { if(x.matches(".em-rico")) b[x.dataset.k] = emLimpar(x.innerHTML); else if(x.matches("input, select, textarea")) b[x.dataset.k] = x.value.trim(); });
+    if(b.tipo === "contatos") b.itens = [...el.querySelectorAll(".em-contato")].map(c => ({titulo: c.querySelector("[data-c=titulo]").value.trim(), texto: c.querySelector("[data-c=texto]").value.trim()}));
+    return b;
+  });
+  return {cab, blocos};
+}
+const emTextoDoLayout = L => (L.blocos || []).map(b => b.html || b.obs || (b.titulo ? "<p>" + esc(b.titulo) + "</p>" : "")).filter(Boolean).join("") || "<p>(e-mail com design em blocos)</p>";
+async function emDuplicar(id){
+  if(EM.sujo && !confirm("Duplicar a versão salva? As alterações não salvas deste e-mail não vão para a cópia.")) return;
+  const {data, error} = await sb.rpc("email_modelo_duplicar", {p_id_modelo: id});
+  if(error) return toastPd(error.message);
+  EM.sujo = false; toastPd("Cópia criada (" + data + "), desativada e sem cursos vinculados. Ajuste e ative quando estiver pronta.");
+  await emCarregar(true); await emAbrir(data);
+}
+
 /* ---------- texto: só formatação simples e segura ---------- */
 function emLimpar(html){
   const doc = new DOMParser().parseFromString('<div>' + String(html || "") + '</div>', "text/html"), raiz = doc.body.firstChild;
@@ -181,12 +257,14 @@ function emLimpar(html){
 }
 
 function emColetar(){
+  const layout = EM.edit.layout ? emLerLayout() : null;
+  const corpo = layout ? (EM.edit.corpo_html && EM.edit.corpo_html.replace(/<[^>]+>/g, "").trim() ? EM.edit.corpo_html : emTextoDoLayout(layout)) : emLimpar($("em-corpo").innerHTML);
   return {id: EM.novo ? null : EM.edit.id_modelo, nome: $("em-nome").value.trim(), tipo: $("em-tipo").value, assunto: $("em-assunto").value.trim(),
-    corpo_html: emLimpar($("em-corpo").innerHTML), nome_remetente: $("em-remetente").value.trim(), ativo: $("em-ativo").checked, observacoes: $("em-obs").value.trim()};
+    corpo_html: corpo, layout, nome_remetente: $("em-remetente").value.trim(), ativo: $("em-ativo").checked, observacoes: $("em-obs").value.trim()};
 }
 async function emPrevia(){
-  const c = $("em-corpo"); if(!c) return;
-  const {data, error} = await sb.rpc("email_edu_previa", {p_id_modelo: EM.edit.id_modelo || null, p_assunto: $("em-assunto").value, p_corpo: emLimpar(c.innerHTML)});
+  const c = $("em-corpo"); if(!c && !EM.edit.layout) return;
+  const {data, error} = await sb.rpc("email_edu_previa", {p_id_modelo: EM.edit.id_modelo || null, p_assunto: $("em-assunto").value, p_corpo: c ? emLimpar(c.innerHTML) : "", p_layout: EM.edit.layout ? emLerLayout() : null});
   if(error){ $("em-prev").textContent = "Não consegui montar a prévia: " + error.message; return; }
   $("em-prev-assunto").textContent = data.assunto || "(sem assunto)";
   $("em-prev").innerHTML = data.html;
@@ -197,7 +275,7 @@ async function emSalvar(){
   const p = emColetar();
   if(!p.nome) return toastPd("Dê um nome ao e-mail.");
   if(!p.assunto) return toastPd("Preencha o assunto.");
-  if(!p.corpo_html.replace(/<[^>]+>/g, "").trim()) return toastPd("Escreva o texto do e-mail.");
+  if(p.layout ? !p.layout.blocos.length : !p.corpo_html.replace(/<[^>]+>/g, "").trim()) return toastPd(p.layout ? "Adicione pelo menos um bloco ao e-mail." : "Escreva o texto do e-mail.");
   const b = document.querySelector("[data-em-salvar]"); if(b){ b.disabled = true; b.textContent = "Salvando…"; }
   const {data, error} = await sb.rpc("email_modelo_salvar", {p});
   if(b){ b.disabled = false; b.textContent = "Salvar e-mail"; }
@@ -225,7 +303,7 @@ async function emRecarregarEdicao(){
   const sujo = EM.sujo, rascunho = sujo ? emColetar() : null, cursoSel = EM.cursoSel, linhas = EM.linhas;
   const {data, error} = await sb.rpc("email_modelo", {p_id: EM.edit.id_modelo}); if(error) return toastPd(error.message);
   EM.edit = data; await emCarregar(true);
-  if(rascunho){ Object.assign(EM.edit, {nome_modelo: rascunho.nome, finalidade: rascunho.tipo, assunto: rascunho.assunto, corpo_html: rascunho.corpo_html, nome_remetente: rascunho.nome_remetente, ativo: rascunho.ativo, observacoes: rascunho.observacoes}); }
+  if(rascunho){ Object.assign(EM.edit, {nome_modelo: rascunho.nome, finalidade: rascunho.tipo, assunto: rascunho.assunto, corpo_html: rascunho.corpo_html, layout: rascunho.layout, nome_remetente: rascunho.nome_remetente, ativo: rascunho.ativo, observacoes: rascunho.observacoes}); }
   EM.cursoSel = cursoSel; EM.linhas = linhas; render(true); EM.sujo = sujo;
   if(cursoSel){ await emCarregarLinhas(cursoSel); }
 }
@@ -253,9 +331,23 @@ document.addEventListener("click", async ev => {
   const at = t.closest("[data-em-ativar]"); if(at){ ev.stopPropagation(); await emAtivar(at); return; }
   const ab = t.closest("[data-em-abrir]"); if(ab){ await emAbrir(ab.dataset.emAbrir); return; }
   if(t.closest("[data-em-voltar]")){ emVoltar(); return; }
+  const dup = t.closest("[data-em-duplicar]"); if(dup){ ev.stopPropagation(); await emDuplicar(dup.dataset.emDuplicar); return; }
+  if(t.closest("[data-em-design]")){ const c = $("em-corpo"); EM.edit.corpo_html = emLimpar(c.innerHTML);
+    EM.edit.layout = {cab: {rotulo: "Educacional", titulo: "Olá, {{primeiro_nome}}!", sub: "{{curso_turma}}", preheader: ""}, blocos: [{tipo: "texto", html: EM.edit.corpo_html}]};
+    EM.edit.finalidade = $("em-tipo").value; EM.edit.nome_modelo = $("em-nome").value; EM.edit.assunto = $("em-assunto").value; EM.edit.nome_remetente = $("em-remetente").value; EM.edit.ativo = $("em-ativo").checked; EM.edit.observacoes = $("em-obs").value;
+    render(true); EM.sujo = true; const s = $("em-estado"); if(s) s.textContent = "Design novo aplicado: confira e salve."; return; }
+  const ba = t.closest("[data-em-bl]"); if(ba){ const L = emLerLayout(), i = +ba.closest(".em-bl").dataset.i, a = ba.dataset.emBl;
+    if(a === "sobe" && i > 0) [L.blocos[i - 1], L.blocos[i]] = [L.blocos[i], L.blocos[i - 1]];
+    else if(a === "desce" && i < L.blocos.length - 1) [L.blocos[i + 1], L.blocos[i]] = [L.blocos[i], L.blocos[i + 1]];
+    else if(a === "copia") L.blocos.splice(i + 1, 0, JSON.parse(JSON.stringify(L.blocos[i])));
+    else if(a === "tira"){ if(!confirm("Tirar este bloco do e-mail?")) return; L.blocos.splice(i, 1); }
+    else if(a === "mais-contato") (L.blocos[i].itens = L.blocos[i].itens || []).push({titulo: "", texto: ""});
+    else if(a === "menos-contato") (L.blocos[i].itens || []).splice(+ba.dataset.k, 1);
+    EM.edit.layout = L; emRedesenharBlocos(); emSujo(); return; }
   if(t.closest("[data-em-salvar]")){ emSalvar(); return; }
   if(t.closest("[data-em-previa]")){ emPrevia(); return; }
-  const cmd = t.closest("[data-em-cmd]"); if(cmd){ ev.preventDefault(); const c = cmd.dataset.emCmd; $("em-corpo").focus();
+  const cmd = t.closest("[data-em-cmd]"); if(cmd){ ev.preventDefault(); const c = cmd.dataset.emCmd; const alvo = $("em-corpo") || (EM.foco && EM.foco.isConnected && EM.foco.matches(".em-rico") ? EM.foco : null);
+    if(!alvo){ toastPd("Clique antes num texto de bloco para formatar."); return; } alvo.focus();
     if(c === "link"){ const u = prompt("Endereço do link (https://… ou mailto:…)", "https://"); if(!u || !/^(https?:\/\/|mailto:)/i.test(u.trim())) return; document.execCommand("createLink", false, u.trim()); }
     else document.execCommand(c, false, null);
     emSujo(); return; }
@@ -282,18 +374,25 @@ document.addEventListener("click", async ev => {
   if(t.closest("[data-emt-novo]")){ emTipoForm({}); return; }
   const te = t.closest("[data-emt-editar]"); if(te){ emTipoForm(EM.dados.tipos.find(x => x.id === te.dataset.emtEditar) || {}); return; }
 });
-document.addEventListener("input", ev => { if(ev.target.closest("#em-corpo, #em-nome, #em-assunto, #em-remetente, #em-obs")) emSujo(); });
+document.addEventListener("input", ev => { if(ev.target.closest("#em-corpo, #em-nome, #em-assunto, #em-remetente, #em-obs, .em-bl, .em-cab-l")) emSujo(); });
+document.addEventListener("focusin", ev => { const f = ev.target.closest && ev.target.closest(".em-rico, .em-bl input, .em-bl textarea, .em-cab-l input, #em-assunto"); if(f) EM.foco = f; });
 document.addEventListener("change", async ev => {
   const t = ev.target;
   if(t.id === "em-tipo"){ emSujo(); const q = $("em-quando"); if(q) q.textContent = (emTipo(t.value) || {}).quando_sai || ""; return; }
   if(t.id === "em-ativo"){ emSujo(); return; }
-  if(t.matches("[data-em-campo]")){ const k = t.value; t.value = ""; if(!k) return; const c = $("em-corpo"); c.focus(); document.execCommand("insertText", false, "{{" + k + "}}"); emSujo(); return; }
+  if(t.matches("[data-em-campo]")){ const k = t.value; t.value = ""; if(!k) return; const txt = "{{" + k + "}}";
+    const c = $("em-corpo") || (EM.foco && EM.foco.isConnected ? EM.foco : null); if(!c){ toastPd("Clique antes no texto onde o campo deve entrar."); return; }
+    if(c.matches("input, textarea")){ const a = c.selectionStart ?? c.value.length, z = c.selectionEnd ?? a; c.value = c.value.slice(0, a) + txt + c.value.slice(z); c.focus(); c.selectionStart = c.selectionEnd = a + txt.length; }
+    else { c.focus(); document.execCommand("insertText", false, txt); }
+    emSujo(); return; }
+  if(t.matches("[data-em-add]")){ const tp = t.value; t.value = ""; if(!tp) return; const L = emLerLayout(), at = +t.dataset.emAdd; L.blocos.splice(at, 0, emBlocoNovo(tp)); EM.edit.layout = L; emRedesenharBlocos(); emSujo(); return; }
+  if(t.closest(".em-bl, .em-cab-l")){ emSujo(); return; }
   if(t.id === "em-arquivo"){ if(t.files.length) await emSubir([...t.files]); return; }
   if(t.id === "em-curso-add"){ await emCarregarLinhas(t.value); return; }
   if(t.id === "em-curso-vinc"){ if(!t.value) return; const {error} = await sb.rpc("email_vincular", {p_id_modelo: EM.edit.id_modelo, p_curso: t.value, p_ligar: true}); if(error) return toastPd(error.message); toastPd("Curso vinculado."); await emRecarregarEdicao(); return; }
 });
 document.addEventListener("paste", ev => {
-  const c = ev.target.closest && ev.target.closest("#em-corpo"); if(!c) return;
+  const c = ev.target.closest && ev.target.closest("#em-corpo, .em-rico"); if(!c) return;
   ev.preventDefault();
   const html = ev.clipboardData.getData("text/html"), txt = ev.clipboardData.getData("text/plain");
   const limpo = html ? emLimpar(html) : esc(txt).split(/\r?\n/).map(l => "<p>" + (l || "<br>") + "</p>").join("");

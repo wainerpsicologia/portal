@@ -87,3 +87,28 @@
 /* a prévia já vem com a moldura do e-mail (fundo, cabeçalho Wainer Psicologia e rodapé): sem moldura extra da tela */
 .em-prev{padding:0;border:0;background:transparent;border-radius:16px}
 .em-prev a{color:inherit}
+/* design em blocos */
+.em-voltar{display:flex;gap:8px;flex-wrap:wrap}
+.em-dup{font-size:12px;margin-left:auto}
+.em-design-cta{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:12px}
+.em-design-cta>div{display:flex;flex-direction:column;gap:2px;flex:1;min-width:200px}
+.em-bl{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:4px 0}
+.em-bl-cab{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.em-bl-acoes{margin-left:auto;display:flex;gap:4px}
+.em-bl-acoes button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;width:30px;height:28px;cursor:pointer;font:inherit}
+.em-bl-acoes button:hover:not([disabled]){border-color:var(--marca);color:var(--marca)}
+.em-bl-acoes button[disabled]{opacity:.35;cursor:default}
+.em-bl-campos{padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.em-bl-campos .em-campo{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.em-bl-campos .em-campo:has(.em-rico),.em-bl[data-tipo=contatos] .em-bl-campos>*{grid-column:1/-1}
+.em-bl-campos .em-campo.curto{max-width:140px}
+.em-bl-campos input,.em-bl-campos textarea,.em-cab-l input{font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.em-rico{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);line-height:1.5}
+.em-rico:focus,.em-bl-campos input:focus,.em-bl-campos textarea:focus{outline:2px solid var(--marca);outline-offset:1px}
+.em-rico p{margin:0 0 6px}
+.em-contatos{display:flex;flex-direction:column;gap:8px}
+.em-contato{display:grid;grid-template-columns:minmax(120px,180px) 1fr auto;gap:8px;align-items:start}
+.em-add-bl{display:block;margin:2px 0}
+.em-add-bl select{font:inherit;font-size:12px;color:var(--muted);background:transparent;border:1px dashed var(--line);border-radius:8px;padding:4px 8px;cursor:pointer;width:100%}
+.em-add-bl select:hover,.em-add-bl select:focus{border-color:var(--marca);color:var(--marca)}
+@media (max-width:640px){.em-contato{grid-template-columns:1fr}}
