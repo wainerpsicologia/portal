@@ -19,7 +19,7 @@ function panoramaHtml(p){
 
 async function telaBuscaAluno(m){
   try{ m.innerHTML += panoramaHtml(await panoramaAlunos()); }catch(_){}
-  m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Nome, CPF, e-mail, telefone ou ID do aluno" value="' + esc(st.q) + '" autofocus></div>';
+  m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Nome, CPF, e-mail, telefone ou ID do aluno" value="' + esc(st.q) + '" autofocus>' + (typeof aedBotaoNovoAluno === "function" ? aedBotaoNovoAluno() : '') + '</div>';
   const vazio = (st.q || "").trim().length < 2;
   if(vazio){
     // sem busca: os 20 alunos com matrícula mais recente

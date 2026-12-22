@@ -363,7 +363,7 @@ educacional: {
   paginas: {
     "educacional.academico": ["Ativos por turma de Pós, Formação e Wainer Play", "Movimentações e saídas do mês", "Evolução mês a mês e relatórios"],
     "educacional.cora": ["Painel de turmas com score médio da turma", "Análise completa de cada turma: educacional, financeiro e movimentações", "Cursos, catálogo, cronogramas, professores e produção"],
-    "educacional.alunos": ["Busca de alunos e ficha completa (score, nível, matrículas, financeiro, engajamento)", "Panorama da base por nível da jornada", "Matrículas do mês, movimentações, trancados e cancelados", "Registrar cancelamento, trancamento, transferência, retenção e regularização (vai para o CORA, o Pipedrive e o financeiro)"],
+    "educacional.alunos": ["Busca de alunos e ficha completa (score, nível, matrículas, financeiro, engajamento)", "Novo aluno (com conferência de duplicados por CPF, e-mail e telefone), Editar dados e Nova matrícula, para quem tem a permissão Editar alunos e matrículas", "Panorama da base por nível da jornada", "Matrículas do mês, movimentações, trancados e cancelados", "Registrar cancelamento, trancamento, transferência, retenção e regularização (vai para o CORA, o Pipedrive e o financeiro)"],
     "educacional.pedagogico": ["Projetos pedagógicos de Pós, Formação, Extensão e Wainer Play, com etapas, prazos e histórico", "Kanban da produção com Concluir etapa", "Agenda de gravações do estúdio (semana, mês e lista), com choque de horário e Reagendar", "Gravações sincronizadas com o Google Agenda do estúdio"],
     "educacional.moodle": ["Espelho de todos os cursos e coortes do Moodle, com os membros de cada coorte", "Criar curso em branco ou copiando outro, e alterar curso", "Criar e alterar coortes, incluir pessoas por e-mail e tirar pessoas", "Pedidos ao Moodle com a situação de cada um e aviso no sino"],
     "educacional.calendario": ["Aulas, lives, avaliações e práticas por dia", "Suporte e plantão de cada evento", "Checklist de preparo e conflitos de agenda", "Clique num evento para ver os detalhes: resumo, Zoom, preparo e tarefas da equipe", "Quem edita o calendário: Novo evento, Editar evento, Excluir e Distribuir tarefas (do evento ou do mês escolhido na lateral)", "Marcar tarefa OK atualiza o preparo do evento, e o contrário também; o responsável também marca pela Minha área", "Importar eventos: cole as linhas da planilha ou envie o arquivo; a tela confere curso, turma, tipo e duplicados antes de gravar, e dá para desfazer o lote", "Todo evento precisa de curso; a agenda completa aparece na ficha do curso e na análise da turma"],
@@ -392,6 +392,17 @@ educacional: {
       ["busca", "Abra a ficha do aluno", "Educacional › Alunos, busque o aluno e vá na aba Matrículas."],
       ["seta", "Toque em Ver detalhes da matrícula", "No cartão da matrícula. Abre uma página só dela: dados, compra e contrato, parcelas, renegociações, Moodle (engajamento, cursos e liberações), documentação, movimentações, documentos, e-mails e a linha do tempo."],
       ["grid", "Troque de matrícula", "No topo, os atalhos de Outras matrículas levam direto para as outras; Todas as matrículas volta para os cartões."]]},
+    {t: "Cadastrar um aluno novo", ic: "user", passos: [
+      ["busca", "Busque antes", "Educacional › Alunos: procure pelo nome, CPF, e-mail ou telefone. Se o aluno já existe, abra a ficha e use Editar dados."],
+      ["plus", "Toque em Novo aluno", "Ao lado da busca (só aparece para quem tem a permissão Editar alunos e matrículas)."],
+      ["edit", "Preencha", "Nome completo, CPF e e-mail são obrigatórios. Aluno de fora do Brasil: marque Aluno internacional (CPF e CEP deixam de ser obrigatórios; telefone com o código do país)."],
+      ["alert", "Se aparecer \"aluno parecido\"", "O sistema achou outro aluno com o mesmo CPF, e-mail ou telefone. Abra o cadastro dele em vez de criar outro. Se for mesmo outra pessoa (ex.: telefone da família), marque Conferi: é outra pessoa."],
+      ["check", "Cadastrar aluno", "O código do aluno é gerado sozinho e a ficha abre. A planilha antiga recebe a cópia em até 5 minutos."]]},
+    {t: "Criar ou corrigir uma matrícula", ic: "educacional", passos: [
+      ["busca", "Abra a ficha do aluno", "Educacional › Alunos, busque o aluno."],
+      ["plus", "Nova matrícula", "No topo da ficha. Escolha o curso; em curso por turma, a turma é obrigatória. Entrada vem com hoje e, se o curso tem prazo de acesso, o fim do acesso é preenchido sozinho."],
+      ["alert", "Já tem matrícula no curso?", "O sistema avisa. Só crie outra se for de fato outra (nova turma, combo)."],
+      ["edit", "Corrigir", "No cartão da matrícula, Editar matrícula: turma, datas, tipo de acesso e observações. A situação muda pelas movimentações (cancelar, trancar, transferir)."]]},
     {t: "Cancelar, trancar, transferir, reter ou regularizar uma matrícula", ic: "edit", passos: [
       ["busca", "Abra a ficha do aluno", "Educacional › Alunos, busque o aluno e vá na aba Matrículas."],
       ["edit", "Registrar movimentação", "No cartão da matrícula certa, toque em Registrar movimentação e escolha o tipo. Transferência que veio de um pedido de cancelamento ou trancamento: marque \"Veio de uma retenção?\"."],

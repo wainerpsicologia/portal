@@ -87,7 +87,7 @@ function abaTempo(A){
 
 function abaMatriculas(A){
   if(ALU.mat && A === ALU.dados) return detalheMatricula(A, ALU.mat);
-  if(!A.mats.length) return '<div class="empty">Nenhuma matrícula no CORA.</div>';
+  if(!A.mats.length) return '<div class="empty">Nenhuma matrícula no CORA.' + (typeof aedPode === "function" && aedPode() ? ' Use <b>Nova matrícula</b> no topo da ficha.' : '') + '</div>';
   return resumoMatriculas(A) + '<div class="mcards">' + A.mats.map(m => {
     const id = idMat(m), c = A.contr.find(x => x["IDMatrícula"] === id) || A.contr.find(x => x.IDTurma === m.IDTurma && x.IDCurso === m.IDCurso);
     const e = A.eng.find(x => x["IDMatrícula"] === id) || A.eng.find(x => x.IDTurma === m.IDTurma);
@@ -105,7 +105,8 @@ function abaMatriculas(A){
     const ver = '<a class="btn primary" href="#aluno/' + encodeURIComponent((A.a && A.a.IDAluno) || ALU.id || "") + '/m/' + encodeURIComponent(id) + '">Ver detalhes da matrícula</a>';
     let mb = typeof movBloco === "function" ? movBloco(m, A.movped) : "";
     const ab = '<div class="pd-acoes" style="margin:0">';
-    if(id) mb = mb.includes(ab) ? mb.replace(ab, ab + ver) : mb + '<div class="pd-acoes mc-acoes">' + ver + '</div>';
+    const ed = typeof aedBotaoEditarMat === "function" ? aedBotaoEditarMat(m) : "";
+    if(id) mb = mb.includes(ab) ? mb.replace(ab, ab + ver + ed) : mb + '<div class="pd-acoes mc-acoes">' + ver + ed + '</div>';
     h += mb;
     return h + '</article>';
   }).join("") + '</div>';
@@ -246,7 +247,7 @@ function abaDados(A){
   const a = A.a, tel = (d, n) => [d ? "(" + d + ")" : "", n].filter(Boolean).join(" ");
   const end = [[a["Endereço"], a["Número"]].filter(Boolean).join(", "), a.Complemento, a.Bairro, [a.Cidade, a.Estado].filter(Boolean).join(" / "), a.CEP, a["País"]].filter(Boolean).join(" · ");
   const kv = [["Nome", a.NomeCompleto], ["Aluno internacional", alunoInternacional(a) ? "Sim (CPF e CEP não obrigatórios)" : ""], ["CPF", fCPF(a.CPF) || (alunoInternacional(a) ? "Não se aplica" : "")], ["RG", a.RG], ["Nascimento", a.DataNasc ? fds(a.DataNasc) + (idade(a.DataNasc) ? " (" + idade(a.DataNasc) + ")" : "") : ""], ["Sexo", a.Sexo], ["Estado civil", a.EstCivil], ["E-mail", a.Email], ["Telefone", tel(a["DDD Telefone"], a.Telefone)], ["Telefone 2", tel(a["DDD Telefone 2"], a["Telefone 2"])], ["Endereço", end], ["Código no CORA", a.IDAluno], ["Cadastro atualizado", a.updated_at ? fds(String(a.updated_at).slice(0, 10)) : ""]];
-  return '<dl class="kv2 solto">' + kv.filter(([, v]) => v && String(v).trim()).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>' + qualidadeCadastro(A);
+  return (typeof aedPode === "function" && aedPode() ? '<div class="aed-acoes"><button class="btn" type="button" data-aed-editar-aluno="1">' + P.icon("edit") + 'Editar dados pessoais</button></div>' : '') + '<dl class="kv2 solto">' + kv.filter(([, v]) => v && String(v).trim()).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>' + qualidadeCadastro(A);
 }
 
 const ABAS_ALU = [["score", "Score", "gauge"], ["tempo", "Linha do tempo", "soon"], ["matriculas", "Matrículas", "educacional"], ["financeiro", "Financeiro", "wallet"], ["moodle", "Engajamento", "activity"], ["comunicacao", "Documentos e e-mails", "mail"], ["dados", "Dados pessoais", "user"]];
@@ -279,7 +280,7 @@ async function paginaAluno(m, id){
   const wa = intl ? fone : (fone.length >= 10 && fone.length <= 11 ? "55" + fone : fone);
   const chips = [intl ? "🌎 Aluno internacional" : "", desde ? "Aluno desde " + mesAno(desde) : "", A.mats.length ? ativas + " de " + A.mats.length + " matrícula" + (A.mats.length > 1 ? "s" : "") + " ativa" + (ativas === 1 ? "" : "s") : "Sem matrículas", podeT("fin") && A.contr.length ? (venc > 0 ? "<b class='mau-t'>" + moeda(venc) + " vencido</b>" : "Financeiro em dia") : "", ultimo ? "Moodle: " + fd(ultimo) : ""].filter(Boolean);
   $("alu").innerHTML = '<section class="alu-topo"><span class="alu-av">' + esc(P.iniciais({nome})) + '</span><div class="alu-id"><div class="alu-ch">' + chips.map(c => '<span>' + c + '</span>').join("") + '</div>'
-    + '<div class="alu-ct">' + (a.CPF ? '<span>CPF ' + esc(fCPF(a.CPF)) + '</span>' : '') + (a.Email ? '<a href="mailto:' + esc(a.Email) + '">' + esc(a.Email) + '</a>' : '') + (fone.length >= (intl ? 8 : 10) ? '<a href="https://wa.me/' + wa + '" target="_blank" rel="noopener">WhatsApp ' + esc(intl ? (a.Telefone || "") : "(" + (a["DDD Telefone"] || "") + ") " + (a.Telefone || "")) + '</a>' : '') + (a.Cidade ? '<span>' + esc([a.Cidade, a.Estado].filter(Boolean).join(" / ")) + '</span>' : '') + '</div></div>' + selosAluno(A) + '</section>'
+    + '<div class="alu-ct">' + (a.CPF ? '<span>CPF ' + esc(fCPF(a.CPF)) + '</span>' : '') + (a.Email ? '<a href="mailto:' + esc(a.Email) + '">' + esc(a.Email) + '</a>' : '') + (fone.length >= (intl ? 8 : 10) ? '<a href="https://wa.me/' + wa + '" target="_blank" rel="noopener">WhatsApp ' + esc(intl ? (a.Telefone || "") : "(" + (a["DDD Telefone"] || "") + ") " + (a.Telefone || "")) + '</a>' : '') + (a.Cidade ? '<span>' + esc([a.Cidade, a.Estado].filter(Boolean).join(" / ")) + '</span>' : '') + '</div></div>' + selosAluno(A) + (typeof aedBotoesFicha === "function" ? aedBotoesFicha(A) : '') + '</section>'
     + '<nav class="alu-abas" aria-label="Seções da ficha">' + ABAS_ALU.map(([k, n, ic]) => '<button type="button" class="alu-aba" data-alu-aba="' + k + '" aria-pressed="' + (ALU.aba === k) + '">' + P.icon(ic) + n + '</button>').join("") + '</nav><div id="alu-corpo"></div>';
   pintarAluno();
   if(matPedida){ const c = $("alu-corpo"); if(c) c.scrollIntoView({block: "start"}); }

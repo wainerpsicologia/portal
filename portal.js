@@ -143,6 +143,7 @@ const SETORES = [
      desc:"Painel de turmas, cursos, catálogo, cronogramas, agenda do time e professores."},
     {id:"educacional.alunos", abas:[["alunos","Buscar aluno"],["jornada","Níveis da jornada"],["matriculas-mes","Matrículas do mês"],["movimentacoes","Movimentações"],["mov-pedidos","Registradas no CORA Wainer"],["trancados","Trancados"],["cancelados","Cancelados"]], nome:"Alunos", grupo:"Gestão", href:"cora/#alunos", icon:"user",
      desc:"Busca de alunos com a ficha completa, matrículas do mês, movimentações, trancados e cancelados."},
+    {id:"educacional.alunos_editar", de:"educacional.alunos", nome:"Editar alunos e matrículas", oculta:true, desc:"Cadastrar aluno novo (com conferência de duplicados), editar dados pessoais e criar ou editar matrículas no Cora Wainer."},
     {id:"educacional.movimentar", de:"educacional.alunos", nome:"Registrar movimentações de matrícula", oculta:true, desc:"Cancelar, trancar, transferir, registrar retenção e regularizar matrículas pela ficha do aluno (atualiza o CORA e o Pipedrive e manda para o financeiro atualizar o Sophia)."},
     {id:"educacional.pedagogico", abas:[["ped-projetos","Projetos"],["ped-producao","Produção (kanban)"],["ped-gravacoes","Agenda de gravações"]], nome:"Pedagógico", grupo:"Gestão", href:"cora/#ped-projetos", icon:"stairs",
      desc:"Projetos pedagógicos (da orientação ao lançamento), kanban da produção e a agenda de gravações do estúdio, ligada ao Google Agenda."},

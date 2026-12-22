@@ -265,3 +265,22 @@ button.lk{display:block;margin-top:2px;border:0;background:none;padding:0;font:i
 .mov-c:hover{border-color:var(--accent)}
 .mov-c small{color:var(--muted)}
 @media (max-width:640px){.mov-tipos{grid-template-columns:1fr 1fr}.mov-tipo{padding:8px 10px}}
+
+/* Editar aluno e matrícula (aluno-editar.js) */
+.aed-acoes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.alu-topo .aed-acoes{margin:0 0 0 auto;align-self:flex-start;flex-direction:column;align-items:stretch}
+dialog:has(.aed){width:min(820px,96vw)}
+.aed-rot{display:block}
+.aed-dup a{color:inherit;font-weight:700;text-decoration:underline}
+.aed-sec{border:1px solid var(--line);border-radius:14px;padding:10px 14px 14px;margin:0;min-width:0}
+.aed-sec legend{padding:0 6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.aed .cad-larga{grid-column:1/-1}
+.aed .chk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-weight:600}
+.aed-obr{color:var(--critico-texto)}
+.aed small.hint{font-weight:500}
+.aed-dup{border:1px solid var(--atencao);background:var(--atencao-suave);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--ink)}
+.aed-dup ul{margin:6px 0;padding-left:18px}
+.aed-dup li{margin:3px 0}
+.aed-dup .chk{margin-top:6px}
+.aed-erro{margin:0;color:var(--critico-texto);font-weight:700;font-size:13.5px}
+@media (max-width:700px){ .alu-topo .aed-acoes{margin:8px 0 0;flex-direction:row;width:100%} }
