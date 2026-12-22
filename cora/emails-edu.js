@@ -6,8 +6,12 @@
    Envio: subfluxo n8n "E-MAILS · Sub · Enviar modelo do educacional"; teste pela fila email_fila. */
 const EM = {dados: null, edit: null, novo: false, sujo: false, linhas: null, cursoSel: ""};
 const EM_CAMPOS = [["primeiro_nome", "Primeiro nome"], ["nome", "Nome completo"], ["curso", "Nome do curso"], ["curso_maiusculo", "CURSO EM MAIÚSCULAS"],
-  ["turma", "Turma"], ["email", "E-mail do aluno"], ["data_hoje", "Data de hoje"], ["codigo_laboratorio", "Código do Laboratório"]];
+  ["turma", "Turma"], ["email", "E-mail do aluno"], ["data_hoje", "Data de hoje"], ["codigo_laboratorio", "Código do Laboratório"],
+  ["percentual", "% do curso concluído"], ["modulo_atual", "Módulo em que está"], ["proxima_atividade", "Próxima atividade"], ["dias_sem_acesso", "Dias sem acessar"],
+  ["aula_titulo", "Encontro: título"], ["aula_data", "Encontro: data"], ["aula_hora", "Encontro: hora"], ["link_aula", "Encontro: link"], ["link_gravacao", "Encontro: link da gravação"], ["link_continuar", "Link para continuar"]];
 const EM_DICA = {turma: "só nos envios pelo Cora Wainer (Andamento)", codigo_laboratorio: "só no e-mail do Laboratório"};
+["percentual", "modulo_atual", "proxima_atividade", "dias_sem_acesso", "link_continuar"].forEach(k => { EM_DICA[k] = "só nos e-mails de Engajamento"; });
+["aula_titulo", "aula_data", "aula_hora", "link_aula", "link_gravacao"].forEach(k => { EM_DICA[k] = "só nos e-mails de Engajamento sobre encontros"; });
 
 async function emCarregar(forcar){
   if(EM.dados && !forcar) return EM.dados;
@@ -15,7 +19,8 @@ async function emCarregar(forcar){
   if(error) throw error;
   EM.dados = data; return data;
 }
-const emPode = () => !!(EM.dados && EM.dados.pode_editar);
+const emPode = () => !!(EM.dados && (EM.dados.pode_editar
+  || (EM.edit && EM.edit.finalidade === "Engajamento" && typeof EU !== "undefined" && EU && P.tem(EU.permissoes, "educacional.moodle_engajamento"))));
 const emCurso = id => { const c = ((EM.dados || {}).cursos || []).find(x => x.id === id); return c ? c.nome : id; };
 const emTipo = nome => ((EM.dados || {}).tipos || []).find(t => t.nome === nome);
 const emData = s => s ? new Date(s).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"}) : "—";
@@ -60,7 +65,8 @@ async function emAbrir(id){
   if(location.hash !== "#email-modelos") location.hash = "email-modelos"; else render(true);
   scrollTo(0, 0);
 }
-function emVoltar(){ if(EM.sujo && !confirm("Sair sem salvar as alterações deste e-mail?")) return; EM.edit = null; EM.sujo = false; render(true); }
+function emVoltar(){ if(EM.sujo && !confirm("Sair sem salvar as alterações deste e-mail?")) return; EM.edit = null; EM.sujo = false;
+  if(EM.volta){ const v = EM.volta; EM.volta = null; location.hash = v; return; } render(true); }
 
 function emEditor(m){
   const e = EM.edit, pode = emPode(), so = pode ? "" : " disabled", tipo = emTipo(e.finalidade) || {};
@@ -236,7 +242,10 @@ const EM_BLOCOS = {
   codigo: {nome: "Código em destaque", campos: [["titulo", "Título", "linha"], ["valor", "Código", "linha"], ["obs", "Observação", "rico"]]},
   botao: {nome: "Botão", campos: [["texto", "Texto do botão", "linha"], ["link", "Link", "link"], ["estilo", "Estilo", "estilo"]]},
   contatos: {nome: "Contatos", campos: [["itens", "", "itens"]]},
-  despedida: {nome: "Despedida", campos: [["html", "Texto", "rico"]]}
+  despedida: {nome: "Despedida", campos: [["html", "Texto", "rico"]]},
+  progresso: {nome: "Progresso do aluno (Engajamento)", campos: [["titulo", "Título", "linha"], ["html", "Texto abaixo (opcional)", "rico"]]},
+  proximas: {nome: "Próximos passos no curso (Engajamento)", campos: [["titulo", "Título", "linha"], ["botao", "Texto do botão para continuar", "linha"], ["max", "Quantas atividades mostrar (1 a 3)", "linha"]]},
+  aulas: {nome: "Próximos encontros ao vivo (Engajamento)", campos: [["titulo", "Título", "linha"], ["html", "Texto abaixo (opcional)", "rico"]]}
 };
 const emBlocoNovo = tp => ({
   texto: {tipo: "texto", html: "<p><br></p>"}, secao: {tipo: "secao", titulo: "Novo título"},
@@ -244,7 +253,9 @@ const emBlocoNovo = tp => ({
   item: {tipo: "item", icone: "📌", titulo: "Título do item", html: "<p><br></p>"}, destaque: {tipo: "destaque", icone: "⚠️", html: "<p><br></p>"},
   codigo: {tipo: "codigo", titulo: "Seu código", valor: "{{codigo_laboratorio}}", obs: ""}, botao: {tipo: "botao", texto: "Abrir", link: "https://", estilo: "cheio"},
   contatos: {tipo: "contatos", itens: [{titulo: "Acadêmico", texto: "educacional@wainerpsicologia.com.br\nWhatsApp 55 51 9590-6685"}, {titulo: "Financeiro", texto: "financeiro@wainerpsicologia.com.br\nWhatsApp 55 51 9590-6685"}]},
-  despedida: {tipo: "despedida", html: "<p>Um abraço carinhoso,</p><p><b>Equipe Educacional Wainer</b></p>"}
+  despedida: {tipo: "despedida", html: "<p>Um abraço carinhoso,</p><p><b>Equipe Educacional Wainer</b></p>"},
+  progresso: {tipo: "progresso", titulo: "Seu progresso", html: ""}, proximas: {tipo: "proximas", titulo: "Seus próximos passos", botao: "Continuar meus estudos →", max: "3"},
+  aulas: {tipo: "aulas", titulo: "Próximos encontros ao vivo", html: ""}
 }[tp] || {tipo: "texto", html: "<p><br></p>"});
 const emAddSel = at => '<label class="em-add-bl"><select data-em-add="' + at + '" aria-label="Adicionar bloco"><option value="">+ Adicionar bloco aqui</option>' + Object.entries(EM_BLOCOS).map(([k, b]) => '<option value="' + k + '">' + esc(b.nome) + '</option>').join("") + '</select></label>';
 function emCampoBloco(b, [k, rot, kind], pode){

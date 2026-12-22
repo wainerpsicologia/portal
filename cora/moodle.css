@@ -142,3 +142,30 @@ small.mp-cc{border-left-color:var(--critico);color:var(--critico-texto)}
 .mp-vc > summary{cursor:pointer;padding:2px 0}
 .mp-vc[open] > summary{margin-bottom:8px}
 .mp-chips .mp-coorte{flex:1 1 100%}
+
+/* Moodle › Engajamento dos alunos */
+.eng-abas{margin:14px 0 10px}
+.eng-barra{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0 14px}
+.eng-grupo{margin:0 0 18px}
+.eng-grupo > header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.eng-grupo h3{margin:0;font-size:1.05rem}
+.eng-gbt{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.eng-regras{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-bottom:12px}
+.eng-regra{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.eng-regra.off{opacity:.7}
+.eng-regra header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.eng-regra h3{margin:0;font-size:1rem}
+.eng-regra p.hint{margin:0}
+.eng-ps{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.eng-ps label,.eng-mod label{display:flex;flex-direction:column;gap:4px;font-size:.85em}
+.eng-chk{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;font-size:.9em;cursor:pointer}
+.eng-chk input{margin:0}
+.eng-mod{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.eng-mod label{flex:1 1 200px}
+.eng-regra footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto}
+.eng-cfg{max-width:720px}
+.eng-prev{max-width:720px;width:100%}
+.eng-frame{width:100%;height:70vh;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.eng-bar{display:inline-block;width:70px;height:6px;border-radius:3px;background:var(--line);vertical-align:middle;overflow:hidden}
+.eng-bar i{display:block;height:100%;background:var(--dado-4)}
+.eng-alerta{color:var(--atencao-texto);font-weight:600}
