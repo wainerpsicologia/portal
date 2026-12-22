@@ -47,7 +47,8 @@
 .bt-dia.semexp{background:var(--surface-2)}
 .bt-dia.hoje{outline:2px solid var(--accent)}
 .bt-dia:disabled{cursor:default}
-.bt-semana{display:grid;grid-template-columns:110px 80px 1fr 1fr;gap:8px 10px;align-items:center;max-width:520px}
+.bt-semana .chk{flex-direction:row;white-space:nowrap}
+.bt-semana{display:grid;grid-template-columns:110px 90px 1fr 1fr;gap:8px 10px;align-items:center;max-width:520px}
 .bt-semana input[type=time]{font:inherit;padding:5px 8px;border:1px solid var(--line-strong);border-radius:8px;background:var(--bg);color:var(--ink)}
 .bt-status{display:flex;gap:10px;align-items:center;font-weight:700}
 .bt-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);display:inline-block}

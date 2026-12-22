@@ -155,7 +155,7 @@ TELAS["bot-horario"] = async m => {
   /* calendário de fechamentos */
   const base = st.botMes ? new Date(st.botMes + "-01T12:00") : new Date(); base.setDate(1);
   const ano = base.getFullYear(), mes = base.getMonth(), ult = new Date(ano, mes + 1, 0).getDate();
-  const nomeMes = base.toLocaleDateString("pt-BR", {month: "long", year: "numeric"}), hj = iso(new Date());
+  const nomeMes = (n => n.charAt(0).toUpperCase() + n.slice(1))(base.toLocaleDateString("pt-BR", {month: "long", year: "numeric"})), hj = iso(new Date());
   let cal = '<div class="bt-cal">' + ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map(x => '<div class="dsem">' + x + '</div>').join("");
   for(let i = 0; i < (base.getDay() + 6) % 7; i++) cal += '<div></div>';
   for(let d = 1; d <= ult; d++){
@@ -167,7 +167,7 @@ TELAS["bot-horario"] = async m => {
   }
   cal += '</div>';
   m.innerHTML += '<div class="bt-sec"><div><h2>Dias sem atendimento</h2><p>Clique num dia para fechar o dia inteiro (clique de novo para reabrir). Para fechar só um horário, use o formulário abaixo.</p></div>'
-    + '<div class="bar"><button class="btn" type="button" data-bh-mes="-1">‹</button><b style="text-transform:capitalize;min-width:150px;text-align:center">' + esc(nomeMes) + '</b><button class="btn" type="button" data-bh-mes="1">›</button></div></div>'
+    + '<div class="bar"><button class="btn" type="button" data-bh-mes="-1">‹</button><b style="min-width:150px;text-align:center">' + esc(nomeMes) + '</b><button class="btn" type="button" data-bh-mes="1">›</button></div></div>'
     + '<div class="bt-painel">' + cal
     + (botPode() ? '<div class="bt-form" style="margin-top:14px"><label>Dia<input type="date" id="bfDia" value="' + hj + '"></label><label>Das<input type="time" id="bfHi"></label><label>Até<input type="time" id="bfHf"></label><label>Motivo<input id="bfMot" placeholder="ex.: confraternização"></label><button class="btn" type="button" data-bh-fechar="1">Fechar esse horário</button></div>' : '')
     + '</div>';
