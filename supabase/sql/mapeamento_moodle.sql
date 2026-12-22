@@ -1,0 +1,7 @@
+-- Mapeamento × Moodle (22/12/2026) — aplicado pela migração "mapeamento_moodle_permissao".
+-- 1) cora_integracao_validar e cora_integracoes_listas: cursos/coortes do Moodle vêm do espelho vivo (moodle_cursos/moodle_coortes),
+--    com as abas antigas CURSOS_MOODLE/COORTES_MOODLE de reserva; a lista também abre para integracoes.mapeamento_moodle.
+--    (feito por replace no texto das funções; ver a migração no Supabase)
+-- 2) cora_produto_moodle(p_ids, p_campos, p_motivo): grava só IDMoodle e IDCoortesMoodle em nomes do mesmo produto,
+--    com permissão integracoes.mapeamento_editar ou integracoes.mapeamento_moodle; confere os ids no espelho; registra em cora_integracoes_hist.
+-- 3) Grupo "moodle" (Moodle · administração): educacional.moodle, educacional.moodle_editar, integracoes.mapeamento, integracoes.mapeamento_moodle.

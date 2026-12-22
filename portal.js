@@ -300,6 +300,7 @@ const SETORES = [
     {id:"integracoes.mapeamento", nome:"Mapeamento do CORA", href:"integracoes/#mapeamento", icon:"grid",
      desc:"Cada produto com os nomes, turmas e códigos dele no Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails."},
     {id:"integracoes.mapeamento_editar", de:"integracoes.mapeamento", nome:"Editar o mapeamento", oculta:true, desc:"Criar, alterar, desativar e reativar linhas do mapeamento das integrações (vale depois que a fonte passa da planilha para o Cora Wainer)."},
+    {id:"integracoes.mapeamento_moodle", de:"integracoes.mapeamento", nome:"Preencher o Moodle no mapeamento", oculta:true, desc:"Para quem cuida do Moodle: em cada produto do mapeamento, preencher só os cursos (salas) e as coortes do Moodle, sem mexer no resto."},
     {id:"integracoes.projetos", nome:"Projetos", href:"integracoes/#projetos", icon:"chart",
      desc:"Carteira de projetos da Wainer: andamento, fases, tarefas, prazos, atrasos e carga da equipe."},
     {id:"integracoes.projetos_editar", de:"integracoes.projetos", nome:"Editar projetos", oculta:true, desc:"Criar e alterar projetos, fases, tarefas e pessoas, e marcar tarefas como concluídas."},

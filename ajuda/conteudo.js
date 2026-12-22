@@ -735,6 +735,11 @@ integracoes: {
       ["edit", "Preencha por sistema", "Origem da venda, curso e turma do CORA (digite o nome e escolha), título do produto no Pipedrive, Moodle, Omie, etiquetas do bot, RD e e-mail de liberação. Combo: todos os cursos numa linha só."],
       ["check", "Clique em Conferir", "Vermelho impede salvar; amarelo é aviso (por exemplo, o mesmo título em outra linha ativa)."],
       ["check", "Salve", "A linha ganha um ID VI… e as automações passam a usá-la. Ela entra sozinha no produto do curso escolhido."]]},
+    {t: "Preencher o Moodle de cada produto (quem cuida do Moodle)", ic: "grid", passos: [
+      ["grid", "Abra o Mapeamento do CORA", "Integrações › Mapeamento do CORA. Para quem só preenche o Moodle, a lista já abre no filtro Falta o Moodle."],
+      ["compass", "Abra o produto", "Clique no produto. Se ele tiver turmas, abra a turma em venda."],
+      ["edit", "Editar cursos e coortes do Moodle", "Digite o nome e escolha: a sala (curso do Moodle) para extensão individual; as coortes para combo, pós, formação e evento. Marque em quais nomes do produto vale."],
+      ["check", "Salve", "Na próxima venda, o aluno já entra no Moodle sozinho. Cada mudança fica no histórico da linha, com quem fez."]]},
     {t: "Atualizar uma tarefa de projeto", ic: "grid", passos: [
       ["grid", "Abra Projetos", "Integrações › Projetos."],
       ["edit", "Abra a tarefa", "Mude prazo, responsável ou marque como concluída (precisa de Editar projetos)."]]}
@@ -743,6 +748,7 @@ integracoes: {
     ["Onde ficam os fluxos?", "No n8n da Wainer, em pastas numeradas por processo. O mapa mostra cada fluxo com o nome e a pasta."],
     ["Um curso novo não está indo para o Moodle ou o Pipedrive.", "Confira no Mapeamento do CORA se o curso e a turma têm os códigos de cada sistema preenchidos."],
     ["Quem pode editar projetos?", "Quem tem a permissão Editar projetos."],
+    ["Quem cuida do Moodle pode mexer no resto do mapeamento?", "Não. Com a permissão Preencher o Moodle no mapeamento (grupo Moodle · administração), a pessoa vê todo o mapeamento, mas só grava cursos e coortes do Moodle."],
     ["Por que não consigo salvar no Mapeamento?", "Salvar exige a permissão Editar o mapeamento. Desde 22/12/2026 o mapeamento é feito só aqui: o que for mudado na aba INTEGRAÇÕES da planilha não vale mais."],
     ["O mesmo produto aparece duas vezes no Mapeamento. Como junto?", "Abra um deles › Juntar com outro produto. Para levar um nome só, abra o nome › Mover para outro produto. Isso muda só a organização da tela: as automações continuam lendo os mesmos nomes e códigos."],
     ["Como mudo o Moodle, o Omie ou o e-mail de um produto de uma vez?", "Abra o produto (e a turma) › Editar dados comuns, marque em quais nomes vale e salve. Só os campos que você mudar são gravados."],

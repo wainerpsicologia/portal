@@ -224,7 +224,7 @@ dialog.mp-ed{width:min(860px,96vw)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612231500"></script>
+<script src="../portal.js?v=202612231610"></script>
 <script src="dados.js?v=202612231530"></script>
 <script src="projetos.js?v=202612211235"></script>
 <script src="chamados-rel.js?v=202612181400"></script>
@@ -628,9 +628,12 @@ function renderProdutos(h){
   const cats = Object.entries(base.reduce((o, p) => { const c = catProd(p); o[c] = (o[c] || 0) + 1; return o; }, {})).sort((a, b) => a[0].localeCompare(b[0]));
   if(mp.pcat && !cats.some(c => c[0] === mp.pcat)) mp.pcat = "";
   const palavras = q.split(/\s+/).filter(Boolean);
-  const lista = base.filter(p => (!mp.pcat || catProd(p) === mp.pcat) && (!mp.psit || mp.pesc === "hist" || sitProd(p) === mp.psit) && palavras.every(w => textoProd(p).includes(w)));
+  if(mp.pmd === undefined) mp.pmd = !podeEditar() && podeMoodle() ? "sem" : "";
+  const temMd = p => p.linhas.filter(r => ativa(r) && daVenda(r)).some(r => String(r.IDMoodle || "").trim() || String(r.IDCoortesMoodle || "").trim());
+  const lista = base.filter(p => (!mp.pcat || catProd(p) === mp.pcat) && (!mp.psit || mp.pesc === "hist" || sitProd(p) === mp.psit) && (!mp.pmd || (mp.pmd === "sem") !== temMd(p)) && palavras.every(w => textoProd(p).includes(w)));
   h += '<div class="bar"><input type="search" id="q-mp" placeholder="Buscar por qualquer nome, código ou turma, de qualquer sistema…" value="' + esc(mp.q) + '">'
     + '<select class="sel" id="f-pcat" aria-label="Categoria"><option value="">Todas as categorias</option>' + cats.map(([c, n]) => '<option value="' + esc(c) + '"' + (c === mp.pcat ? ' selected' : '') + '>' + esc(c) + ' (' + n + ')</option>').join("") + '</select>'
+    + '<select class="sel" id="f-pmd" aria-label="Moodle"><option value="">Com e sem Moodle</option><option value="sem"' + (mp.pmd === "sem" ? ' selected' : '') + '>Falta o Moodle</option><option value="com"' + (mp.pmd === "com" ? ' selected' : '') + '>Já tem Moodle</option></select>'
     + '<span class="hint">' + lista.length + (lista.length === 1 ? ' produto' : ' produtos') + '</span></div><div class="pr-l">'
     + lista.map(p => { const s = sitProd(p), us = p.linhas.filter(ativa).length, tur = new Set(p.linhas.map(r => r.IDTurma).filter(Boolean)).size, ant = p.linhas.length - us;
       return '<button type="button" class="pr' + (s === "hist" ? ' off' : '') + '" data-pr="' + p.id + '"><span><b>' + esc(p.nome) + '</b><br><span class="hint">' + esc([catProd(p), tur > 1 ? tur + " turmas" : "", us ? us + (us === 1 ? " nome em uso" : " nomes em uso") : "", ant ? ant + (ant === 1 ? " antigo" : " antigos") : ""].filter(Boolean).join(" · ")) + '</span></span>' + chipsProd(p) + stProd(s, p) + '</button>'; }).join("")
@@ -638,6 +641,7 @@ function renderProdutos(h){
   $("main").innerHTML = h;
   const qi = $("q-mp"); qi.addEventListener("input", () => { mp.q = qi.value; const pos = qi.selectionStart; render(); const n = $("q-mp"); n.focus(); n.setSelectionRange(pos, pos); });
   $("f-pcat").onchange = e => { mp.pcat = e.target.value; render(); };
+  $("f-pmd").onchange = e => { mp.pmd = e.target.value; render(); };
   if(!mp.listas && !mp.listasPedidas){ mp.listasPedidas = true; carregarListas().then(() => render()); }
 }
 /* dados que valem para o produto (ou a turma) inteiro, e não para um nome só */
@@ -663,7 +667,8 @@ function detalheProduto(id){
   const maior = g => g[1].map(r => r.IDIntegracao).sort().pop(), ordem = (a, b) => maior(b).localeCompare(maior(a)); vivas.sort(ordem); velhas.sort(ordem);
   const bloco = ([t, ls], aberto) => { const us = ls.filter(ativa), ant = ls.filter(r => !ativa(r)), so = gr.size === 1 && !t;
     const corpo = (gr.size > 1 && t && !svDe(p) && (us.some(daVenda) || svDe(p, t)) ? svHtml(p, t) : '') + (us.length ? nomesHtml(us) : '') + (ant.length ? '<details class="pr-t"' + (us.length ? '' : ' open') + '><summary>Nomes antigos <span class="hint">' + ant.length + ' · guardados para reconhecer vendas antigas</span></summary>' + nomesHtml(ant) + '</details>' : '') + dadosComuns(us.length ? us : ls)
-      + (ed && us.some(daVenda) ? '<div class="pr-ac"><button type="button" class="btn" data-pr-comuns="' + esc(t) + '">Editar dados comuns</button><button type="button" class="btn" data-pr-nome="' + esc(t) + '">Adicionar nome ou código</button></div>' : '');
+      + (ed && us.some(daVenda) ? '<div class="pr-ac"><button type="button" class="btn" data-pr-comuns="' + esc(t) + '">Editar dados comuns</button><button type="button" class="btn" data-pr-nome="' + esc(t) + '">Adicionar nome ou código</button></div>'
+        : !ed && podeMoodle() && fontePortal() && us.some(daVenda) ? '<div class="pr-ac"><button type="button" class="btn primary" data-pr-moodle="' + esc(t) + '">Editar cursos e coortes do Moodle</button></div>' : '');
     return so ? corpo : '<details class="pr-t"' + (aberto ? ' open' : '') + '><summary>' + esc(t ? (nomesDe("IDTurma", t) || t) : "Sem turma") + ' <span class="hint">' + esc([...new Set(ls.flatMap(sisDe))].join(", ") + " · " + ls.length + (ls.length === 1 ? " nome" : " nomes")) + '</span></summary>' + corpo + '</details>'; };
   let h = gvTopo(p.nome, esc(catProd(p)) + ' · ' + stProd(sitProd(p), p), podeEditar() ? gvBt("editar", "Editar nome e observação", 'data-pr-renomear="1"') : '')
     + (p.tipo === "combo" ? '<p style="margin:8px 0 0">Cursos do combo: ' + esc(p.cursos.map(c => nomesDe("IDCurso", c) || c).join(" · ")) + '</p>' : '') + (p.obs ? '<p style="margin:8px 0 0">' + esc(p.obs) + '</p>' : '')
@@ -693,29 +698,31 @@ async function confirmarMover(bt){
   $("dlg-ed").close(); await lerProdutos(); render(); detalheProduto(data.produto);
 }
 /* dados comuns: grava só os campos mexidos, nos nomes marcados */
-async function abrirComuns(pid, turma){
+async function abrirComuns(pid, turma, soMoodle){
   await carregarListas(); if(!mp.listas){ alert("Não consegui ler as listas do CORA: " + (mp.listasErro || "tente de novo.")); return; }
   const p = prodDe(pid), ls = p.linhas.filter(r => ativa(r) && daVenda(r) && (r.IDTurma || "") === turma); $("dlg-mp").close();
   const ini = {}; COMUNS.flatMap(x => x[1]).forEach(k => { const vs = new Set(ls.map(r => String(r[k] || "").trim()).filter(Boolean)); ini[k] = vs.size === 1 ? [...vs][0] : ""; if(vs.size > 1) ini["_v" + k] = 1; });
-  mp.cm = {pid, ini}; const dlg = $("dlg-ed");
+  const grupos = soMoodle ? COMUNS.filter(g => g[0] === "Moodle") : COMUNS;
+  mp.cm = {pid, ini, grupos, soMoodle: !!soMoodle}; const dlg = $("dlg-ed");
   const campo = k => { const dica = ini["_v" + k] ? ' <small class="hint">· hoje varia entre os nomes; preencher troca em todos os marcados</small>' : '';
     if(k === "IDModeloEmailLiberacao") return '<label class="pj-f larg"><span>' + esc(rot(k)) + dica + '</span><select name="' + k + '"><option value="">Nenhum</option>' + (ini[k] && !(mp.listas.emails || []).some(o => o.id === ini[k]) ? '<option selected value="' + esc(ini[k]) + '">' + esc(ini[k]) + '</option>' : '') + (mp.listas.emails || []).map(o => '<option value="' + esc(o.id) + '"' + (o.id === ini[k] ? ' selected' : '') + '>' + esc(o.id + " · " + o.nome + (o.ativo === false ? " (desativado)" : "")) + '</option>').join("") + '</select></label>';
     if(LISTA_DE[k]) return '<div class="pj-f larg"><span>' + esc(rot(k)) + dica + '</span>' + multi(k, ini[k]) + '</div>';
     return '<label class="pj-f"><span>' + esc(k === "PrazoAcessoValor" ? "Prazo de acesso (dias)" : rot(k)) + dica + '</span><input name="' + k + '" value="' + esc(ini[k]) + '"' + (/^Etiqueta(Ganho|Perdido)Bot$/.test(k) ? ' maxlength="20"' : k === "PrazoAcessoValor" ? ' inputmode="numeric"' : '') + '></label>'; };
-  dlg.innerHTML = '<div class="dlg"><h2>Dados comuns</h2><p class="hint" style="margin:0">' + esc(p.nome + (turma ? " · " + (nomesDe("IDTurma", turma) || turma) : "")) + '. Só os campos que você mudar são gravados.</p><form id="f-cm" autocomplete="off">'
+  dlg.innerHTML = '<div class="dlg"><h2>' + (soMoodle ? 'Cursos e coortes do Moodle' : 'Dados comuns') + '</h2><p class="hint" style="margin:0">' + esc(p.nome + (turma ? " · " + (nomesDe("IDTurma", turma) || turma) : "")) + '. Só os campos que você mudar são gravados.'
+    + (soMoodle ? ' Coloque a <b>sala</b> (curso do Moodle) para extensões individuais e as <b>coortes</b> para combos, pós e formações: quem compra este produto entra nelas.' : '') + '</p><form id="f-cm" autocomplete="off">'
     + '<div class="grp"><h3>Aplicar em</h3><div class="mp-chks" style="flex-direction:column;align-items:flex-start">' + ls.map(r => '<label class="pj-chk"><input type="checkbox" name="_l" value="' + esc(r.IDIntegracao) + '"' + (/hotmart/i.test(r.Origem) && !/pipedrive/i.test(r.Origem) ? '' : ' checked') + '> ' + esc(sisDe(r).join("/") + " · " + nomeLinha(r)) + '</label>').join("") + '</div>' + (ls.some(r => /hotmart/i.test(r.Origem)) ? '<p class="hint">A Hotmart começa desmarcada porque o prazo e o acesso dela costumam ser diferentes.</p>' : '') + '</div>'
-    + COMUNS.map(([t, ks]) => '<div class="grp"><h3>' + esc(t) + '</h3><div class="pj-fg">' + ks.map(campo).join("") + '</div></div>').join("")
+    + grupos.map(([t, ks]) => '<div class="grp"><h3>' + esc(t) + '</h3><div class="pj-fg">' + ks.map(campo).join("") + '</div></div>').join("")
     + '<div class="grp"><label class="pj-f larg"><span>Motivo da alteração</span><input name="_motivo" placeholder="Opcional: aparece no histórico"></label></div><div class="mp-res" id="mp-res"></div><div class="pr-ac" style="justify-content:flex-end"><button type="button" class="btn" data-ed-fechar="1">Cancelar</button><button type="submit" class="btn primary">Salvar em todos os marcados</button></div></form></div>';
   dlg.showModal(); $("f-cm").addEventListener("submit", ev => { ev.preventDefault(); salvarComuns(); });
 }
 async function salvarComuns(){
-  const f = $("f-cm"), d = {}, ids = [...f.querySelectorAll('[name="_l"]:checked')].map(i => i.value), {ini, pid} = mp.cm;
+  const f = $("f-cm"), d = {}, ids = [...f.querySelectorAll('[name="_l"]:checked')].map(i => i.value), {ini, pid, grupos, soMoodle} = mp.cm;
   f.querySelectorAll(".mp-ms input").forEach(i => { if(i.value.trim()) addMs(i); });
-  COMUNS.flatMap(x => x[1]).forEach(k => { const i = f.querySelector('[name="' + k + '"]'), v = i ? i.value.trim() : [...f.querySelectorAll('[data-ms="' + k + '"] .mp-tag')].map(t => t.dataset.v).join(", "); if(v !== (i ? ini[k] : partes(ini[k]).join(", "))) d[k] = v; });
+  grupos.flatMap(x => x[1]).forEach(k => { const i = f.querySelector('[name="' + k + '"]'), v = i ? i.value.trim() : [...f.querySelectorAll('[data-ms="' + k + '"] .mp-tag')].map(t => t.dataset.v).join(", "); if(v !== (i ? ini[k] : partes(ini[k]).join(", "))) d[k] = v; });
   if("PrazoAcessoValor" in d) d.PrazoAcessoUnidade = d.PrazoAcessoValor ? "dias" : "";
   if(!ids.length || !Object.keys(d).length){ mostrarRes({erros: [ids.length ? "Nada foi alterado." : "Marque pelo menos um nome."]}); return; }
   const bt = f.querySelector("[type=submit]"); bt.disabled = true;
-  const {error} = await sb.rpc("cora_produto_aplicar", {p_ids: ids, p_campos: d, p_motivo: f.querySelector('[name="_motivo"]').value || null}); bt.disabled = false;
+  const {error} = await sb.rpc(soMoodle ? "cora_produto_moodle" : "cora_produto_aplicar", {p_ids: ids, p_campos: d, p_motivo: f.querySelector('[name="_motivo"]').value || null}); bt.disabled = false;
   if(error){ mostrarRes({erros: [error.message]}); return; }
   $("dlg-ed").close(); await lerMapeamento(); detalheProduto(pid);
 }
@@ -733,6 +740,7 @@ function cliqueProduto(e){
   if(c("[data-pr-renomear]")){ const p = prodDe(mp.prAberto); $("dlg-mp").close(); $("dlg-ed").innerHTML = '<div class="dlg"><h2>Renomear produto</h2><p class="hint">É o nome que aparece no CORA Wainer. Não muda o nome nos outros sistemas.</p><label class="pj-f larg"><span>Nome</span><input id="rn-n" maxlength="160" value="' + esc(p.nome) + '"></label><label class="pj-f larg"><span>Observação</span><input id="rn-o" maxlength="300" value="' + esc(p.obs || "") + '"></label><div class="pr-ac" style="justify-content:flex-end"><button type="button" class="btn" data-ed-fechar="1">Cancelar</button><button type="button" class="btn primary" data-rn-ok="1">Salvar</button></div></div>'; $("dlg-ed").showModal(); return true; }
   if((x = c("[data-rn-ok]"))){ x.disabled = true; sb.rpc("cora_produto_salvar", {p_id: mp.prAberto, p_nome: $("rn-n").value, p_obs: $("rn-o").value}).then(async ({error}) => { if(error){ x.disabled = false; alert(error.message); return; } $("dlg-ed").close(); await lerProdutos(); render(); detalheProduto(mp.prAberto); }); return true; }
   if((x = c("[data-pr-comuns]"))){ abrirComuns(mp.prAberto, x.dataset.prComuns); return true; }
+  if((x = c("[data-pr-moodle]"))){ abrirComuns(mp.prAberto, x.dataset.prMoodle, true); return true; }
   if((x = c("[data-pr-nome]"))){ const p = prodDe(mp.prAberto), t = x.dataset.prNome, m = p.linhas.find(r => ativa(r) && daVenda(r) && (r.IDTurma || "") === t) || {}, b = {};
     ["IDCurso", "IDTurma", "IDEdicao", "TipoOferta"].concat(COMUNS.flatMap(y => y[1])).forEach(k => { if(m[k]) b[k] = m[k]; }); if(m.PrazoAcessoUnidade) b.PrazoAcessoUnidade = m.PrazoAcessoUnidade; abrirEditor("", b, p.id); return true; }
   return false;
@@ -740,6 +748,8 @@ function cliqueProduto(e){
 
 /* ---------- edição do mapeamento ---------- */
 const podeEditar = () => !!(EU && P.tem(EU.permissoes, "integracoes.mapeamento_editar"));
+// quem cuida do Moodle: preenche só Cursos no Moodle e Coortes no Moodle (RPC cora_produto_moodle)
+const podeMoodle = () => podeEditar() || !!(EU && P.tem(EU.permissoes, "integracoes.mapeamento_moodle"));
 const fontePortal = () => !!(mp.cfg && mp.cfg.fonte === "portal");
 const ORIGENS = ["Pipedrive", "Hotmart", "Sophia", "Outros"];
 const LISTA_DE = {IDCurso: "cursos", IDTurma: "turmas", IDMoodle: "moodle", IDCoortesMoodle: "coortes", IDModeloEmailLiberacao: "emails", ModeloZapSign: "zapsign"};
