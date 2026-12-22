@@ -234,7 +234,7 @@ begin
       'titulo', coalesce(d.nome, d.ida) || ' · ' || d.ncurso || coalesce(' · ' || d.nturma, ''),
       'quando', d.de, 'quem', nullif(d.consultor, ''), 'via', d.via, 'status_matricula', d.stm,
       'central_diag', case when d.er_msgs is not null then (select cora_venda_diagnostico(x."Status", x."Detalhes", x."TituloNegocio", x."IDAluno", x."IDNegocio", x."Mensagem")
-                                     || jsonb_build_object('neg', x."IDNegocio", 'link', x."LinkNegocio", 'notas', nullif(x."Observacoes", ''))
+                                     || jsonb_build_object('status', x."Status", 'neg', x."IDNegocio", 'link', x."LinkNegocio", 'notas', nullif(x."Observacoes", ''))
                                      from erros_automacoes x where x."IDAluno" = d.ida and coalesce(x."Tratamento", '') = 'PENDENTE'
                                        and x."Fluxo" ilike 'CORA · Alunos e matrículas%' and x."Status" not like 'PROCESSAMENTO%' and x."Status" not like 'TESTE%'
                                      order by x."DataHora" desc limit 1) end,
