@@ -131,3 +131,11 @@ language sql stable set search_path to 'public' as $$
     (select nullif(trim(s.msg_fechado),'') from public.atd_setores s where s.setor = p_setor), '')
 $$;
 -- atd_escolher: acao 'horario' e 'plantao' devolvem também 'mensagem' = atd_msg_fechado(setor)
+
+-- 22/12 18:10 — Indicadores agrupam o assunto pelo nome do assunto (com apelidos): "Boleto", "Não recebi boleto"... → "Boletos"
+create or replace function public.atd_assunto_nome(p_setor text, p_txt text) returns text
+language sql stable set search_path to 'public' as $$
+  select coalesce((select coalesce(m.nome, m.problema) from public.atd_motivos m where m.setor = p_setor
+      and (lower(m.problema) = lower(trim(p_txt)) or lower(trim(p_txt)) = any (select lower(x) from unnest(m.apelidos) x)) limit 1), nullif(trim(p_txt),''))
+$$;
+-- atd_painel: por_assunto usa atd_assunto_nome(p_setor, assunto)
