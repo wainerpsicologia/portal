@@ -286,14 +286,15 @@ async function mvMoodle(idAluno, idMat, tipo, status){
   const {data: M, error} = await sb.rpc("aluno_moodle", {p_id: String(idAluno)});
   if(!el()) return;
   if(error || !M){ el().innerHTML = ''; return; }
-  const cs = M.cursos || [], d = cs.filter(c => (c.mats || []).includes(idMat)), falt = (M.faltando || []).filter(f => f.mat === idMat);
+  const cs = M.cursos || [], d = cs.filter(c => (c.mats || []).includes(idMat) && c.situacao !== "removida"), falt = (M.faltando || []).filter(f => f.mat === idMat);
   const saiu = /cancel|transf/i.test(String(status || ""));
-  const lin = c => '<li><a href="https://wainerpsicologiaead.com.br/course/view.php?id=' + c.id + '" target="_blank" rel="noopener">' + esc(c.nome) + '</a><small>' + (c.ultimo_acesso ? 'último acesso ' + fds(String(c.ultimo_acesso).slice(0, 10)) : 'nunca acessou') + (c.progresso != null ? ' · ' + Math.round(+c.progresso) + '%' : '') + '</small></li>';
+  const lin = c => '<li><a href="https://wainerpsicologiaead.com.br/course/view.php?id=' + c.id + '" target="_blank" rel="noopener">' + esc(c.nome) + '</a><small>' + (c.situacao === "suspensa" ? 'suspenso ou expirado · ' : 'acesso ativo · ') + (c.ultimo_acesso ? 'último acesso ' + fds(String(c.ultimo_acesso).slice(0, 10)) : 'nunca acessou') + (c.progresso != null ? ' · ' + Math.round(+c.progresso) + '%' : '') + '</small></li>';
   let h = '<h3 class="mv-h3">Moodle</h3>';
-  if(!(M.usuarios || []).length) h += '<p class="hint">Não achei o aluno no Moodle.</p>';
+  if(!(M.usuarios || []).length && !cs.length) h += '<p class="hint">Não achei o aluno no Moodle.</p>';
   else {
-    h += '<div class="mv-mdl' + (saiu && d.length ? ' alerta' : '') + '"><b>' + (d.length ? d.length + (d.length > 1 ? ' cursos' : ' curso') + ' desta matrícula' : 'Nenhum curso desta matrícula') + '</b>'
-      + (saiu ? '<span>' + (d.length ? 'o aluno ainda está inscrito; retire o acesso se a regra pedir' : 'o aluno já não está nos cursos desta matrícula') + '</span>' : '') + '</div>'
+    const at = d.filter(c => c.situacao !== "suspensa");
+    h += '<div class="mv-mdl' + (saiu && at.length ? ' alerta' : '') + '"><b>' + (d.length ? at.length + ' com acesso ativo' + (d.length > at.length ? ' · ' + (d.length - at.length) + ' suspenso(s) ou expirado(s)' : '') : 'Nenhum curso desta matrícula') + '</b>'
+      + (saiu ? '<span>' + (at.length ? 'o aluno ainda tem acesso; retire se a regra pedir' : 'o aluno já não tem acesso ativo aos cursos desta matrícula') + '</span>' : '') + '</div>'
       + (d.length ? '<ul class="mv-mdl-l">' + d.map(lin).join("") + '</ul>' : '')
       + (falt.length && !saiu ? '<p class="hint">Falta inscrição em: ' + falt.map(f => esc(f.nome)).join(", ") + '</p>' : '')
       + '<p class="hint">' + cs.length + (cs.length === 1 ? ' curso' : ' cursos') + ' no Moodle no total. <a href="#aluno/' + encodeURIComponent(idAluno) + (idMat ? '/m/' + encodeURIComponent(idMat) : '') + '">Ver todos na ficha da matrícula › Estudos</a></p>';

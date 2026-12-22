@@ -1,10 +1,38 @@
 create table if not exists public.moodle_inscricoes(
   curso_id integer not null, usuario_id integer not null, papeis text, ultimo_acesso timestamptz, sincronizado_em timestamptz default now(),
   primary key (curso_id, usuario_id));
+alter table public.moodle_inscricoes add column if not exists situacao text not null default 'ativa';
+alter table public.moodle_inscricoes add column if not exists primeiro_visto timestamptz default now();
+alter table public.moodle_inscricoes add column if not exists removido_em timestamptz;
+alter table public.moodle_inscricoes add column if not exists suspensa_em timestamptz;
 create index if not exists moodle_inscricoes_usuario on public.moodle_inscricoes(usuario_id);
 alter table public.moodle_inscricoes enable row level security;
 drop policy if exists moodle_inscricoes_ver on public.moodle_inscricoes;
 create policy moodle_inscricoes_ver on public.moodle_inscricoes for select to authenticated using ((select portal_tem('educacional.moodle')));
+-- grava as inscrições guardando o histórico: quem sai do curso fica 'removida' (removido_em); inscrição suspensa/expirada fica 'suspensa' (suspensa_em)
+create or replace function public.moodle_inscricoes_gravar(p jsonb)
+returns int language plpgsql security definer set search_path = public as $$
+declare n int := 0;
+begin
+  create temp table _i on commit drop as
+    select distinct on ((x->>0)::int, (x->>1)::int) (x->>0)::int curso_id, (x->>1)::int usuario_id, nullif(x->>2,'') papeis, nullif(x->>3,'')::timestamptz ultimo_acesso,
+           case when jsonb_array_length(x) > 4 and (x->>4) = 'false' then 'suspensa' else 'ativa' end situacao
+      from jsonb_array_elements(p->'inscricoes') x;
+  update moodle_inscricoes m set situacao = 'removida', removido_em = now(), sincronizado_em = now()
+   where m.situacao <> 'removida' and not exists (select 1 from _i where _i.curso_id = m.curso_id and _i.usuario_id = m.usuario_id);
+  insert into moodle_inscricoes(curso_id, usuario_id, papeis, ultimo_acesso, situacao, primeiro_visto, removido_em, sincronizado_em)
+    select curso_id, usuario_id, papeis, ultimo_acesso, situacao, now(), null, now() from _i
+  on conflict (curso_id, usuario_id) do update set papeis = excluded.papeis, ultimo_acesso = coalesce(excluded.ultimo_acesso, moodle_inscricoes.ultimo_acesso),
+    situacao = excluded.situacao, removido_em = null,
+    suspensa_em = case when excluded.situacao = 'suspensa' and moodle_inscricoes.situacao <> 'suspensa' then now() when excluded.situacao = 'suspensa' then moodle_inscricoes.suspensa_em end,
+    sincronizado_em = now();
+  select count(*) into n from _i;
+  insert into moodle_sync(parte, ok, itens, erro, rodou_em) values ('inscricoes', true, n, null, now())
+    on conflict (parte) do update set ok = true, itens = excluded.itens, erro = null, rodou_em = now();
+  return n;
+end $$;
+revoke execute on function public.moodle_inscricoes_gravar(jsonb) from anon, authenticated, public;
+
 CREATE OR REPLACE FUNCTION public.moodle_espelho_gravar(p jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -81,18 +109,9 @@ begin
         on conflict (parte) do update set ok = true, itens = excluded.itens, erro = null, rodou_em = now();
     end if;
   end if;
-  -- inscrições (quem está em cada curso, por qualquer método: coorte, manual, autoinscrição)
+  -- inscrições: histórico em moodle_inscricoes_gravar
   if jsonb_typeof(p->'inscricoes') = 'array' and (p->>'inscricoes_ok')::boolean is true then
-    create temp table _i on commit drop as
-      select distinct on ((x->>0)::int, (x->>1)::int) (x->>0)::int curso_id, (x->>1)::int usuario_id, nullif(x->>2,'') papeis, nullif(x->>3,'')::timestamptz ultimo_acesso
-        from jsonb_array_elements(p->'inscricoes') x;
-    delete from moodle_inscricoes m where not exists (select 1 from _i where _i.curso_id = m.curso_id and _i.usuario_id = m.usuario_id);
-    insert into moodle_inscricoes(curso_id, usuario_id, papeis, ultimo_acesso, sincronizado_em)
-      select curso_id, usuario_id, papeis, ultimo_acesso, now() from _i
-    on conflict (curso_id, usuario_id) do update set papeis = excluded.papeis, ultimo_acesso = excluded.ultimo_acesso, sincronizado_em = now();
-    select count(*) into n_ins from _i;
-    insert into moodle_sync(parte, ok, itens, erro, rodou_em) values ('inscricoes', true, n_ins, null, now())
-      on conflict (parte) do update set ok = true, itens = excluded.itens, erro = null, rodou_em = now();
+    n_ins := moodle_inscricoes_gravar(p);
   end if;
   for k in select jsonb_object_keys(coalesce(p->'erros', '{}')) loop
     insert into moodle_sync(parte, ok, itens, erro, rodou_em) values (k, false, null, left(p->'erros'->>k, 500), now())

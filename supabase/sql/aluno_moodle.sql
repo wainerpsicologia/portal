@@ -37,14 +37,14 @@ begin
     'coortes', coalesce((select jsonb_agg(distinct jsonb_build_object('id', c.id, 'nome', c.nome)) from moodle_coorte_membros cm join moodle_coortes c on c.id = cm.coorte_id where cm.usuario_id = any(coalesce(v_us, '{}'))), '[]'),
     'cursos', coalesce((select jsonb_agg(jsonb_build_object(
         'id', i.curso_id, 'nome', coalesce(c.nome, 'Curso ' || i.curso_id), 'categoria', cat.caminho, 'visivel', c.visivel, 'excluido', c.excluido,
-        'papeis', i.papeis, 'ultimo_acesso', i.ultimo_acesso,
+        'papeis', i.papeis, 'ultimo_acesso', i.ultimo_acesso, 'situacao', i.situacao, 'visto_em', i.primeiro_visto, 'removido_em', i.removido_em, 'suspensa_em', i.suspensa_em,
         'progresso', (select max(e."PercentualConclusao"::text::numeric) from engajamento_moodle_cursos e where e."IDAluno" = p_id and e."IDMoodleCurso"::text = i.curso_id::text and e."PercentualConclusao"::text ~ '^[\d.]+$'),
         'mats', (select coalesce(jsonb_agg(distinct mp.mat), '[]') from mapa mp where mp.curso = i.curso_id)
-      ) order by i.ultimo_acesso desc nulls last, c.nome) from ins i left join moodle_cursos c on c.id = i.curso_id left join moodle_categorias cat on cat.id = c.categoria_id), '[]'),
+      ) order by (i.situacao = 'removida'), i.ultimo_acesso desc nulls last, c.nome) from ins i left join moodle_cursos c on c.id = i.curso_id left join moodle_categorias cat on cat.id = c.categoria_id), '[]'),
     -- cursos que o mapeamento diz que as matrículas deveriam ter e o aluno não está inscrito
     'faltando', coalesce((select jsonb_agg(jsonb_build_object('mat', mp.mat, 'id', mp.curso, 'nome', coalesce(c.nome, 'Curso ' || mp.curso)))
         from mapa mp left join moodle_cursos c on c.id = mp.curso
-       where not exists (select 1 from ins where ins.curso_id = mp.curso) and coalesce(c.excluido, false) = false), '[]')
+       where not exists (select 1 from ins where ins.curso_id = mp.curso and ins.situacao <> 'removida') and coalesce(c.excluido, false) = false), '[]')
   ) into r;
   return r;
 end $$;
