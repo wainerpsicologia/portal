@@ -74,3 +74,13 @@
 /* ícones dentro de botões do editor de e-mails (sem isso o svg ocupa a largura toda) */
 .em-wrap .btn svg,#main .btn svg,#dlg .btn svg{width:16px;height:16px;flex:none}
 [data-em-teste]{align-self:flex-start;display:inline-flex;align-items:center;gap:8px}
+/* chave Ativado / Desativado no cartão do e-mail */
+.em-switch{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:3px 10px 3px 4px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.em-switch i{position:relative;width:28px;height:16px;border-radius:999px;background:var(--line-strong);transition:background .15s}
+.em-switch i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--surface);transition:transform .15s}
+.em-switch.on{color:var(--marca);border-color:var(--marca)}
+.em-switch.on i{background:var(--marca)}
+.em-switch.on i::after{transform:translateX(12px)}
+.em-switch:hover{border-color:var(--marca)}
+.em-switch:focus-visible,.em-card:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
+.em-card-top .em-switch{margin-left:auto}

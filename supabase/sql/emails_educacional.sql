@@ -451,3 +451,17 @@ grant select on public.modelos_email_fluxos to service_role;
 -- (negrito, itálico, sublinhado e links; espaços entre parágrafos mantidos). Vínculos de informação:
 -- MOD007 (Solicitação de documentos) → PTCC, PCXT, PNEURO, PTBP, PTRAUMA; MOD008 (Laboratório) → PTCC.
 -- Fluxos trocados para o subfluxo L3fhFuxOtTzZXazg: D10YqiAYpG6pjKSv, DHj7nNp6jyDQg8BI, 9NAunEI1icYm49id; fila: lNAhfEBxdAVpfmWJ.
+
+-- 22/12/2026 16:00: ativar/desativar no cartão; teste passa _teste para o subfluxo aceitar modelo desativado
+create or replace function public.email_modelo_ativar(p_id_modelo text, p_ativo boolean)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare v_quem text := coalesce(auth.jwt()->>'email', 'portal');
+begin
+  if not portal_tem('educacional.emails_editar') then raise exception 'Sem permissão para ativar ou desativar e-mails.'; end if;
+  update modelos_email set ativo = p_ativo, atualizado_por = v_quem, atualizado_em = now() where id_modelo = p_id_modelo;
+  if not found then raise exception 'E-mail % não encontrado.', p_id_modelo; end if;
+  return p_ativo;
+end $$;
+revoke execute on function public.email_modelo_ativar(text, boolean) from anon, public;
+grant execute on function public.email_modelo_ativar(text, boolean) to authenticated;
+-- email_edu_testar: campos ganhou "_teste": true (ver migração email_modelo_ativar)

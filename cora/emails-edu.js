@@ -28,10 +28,10 @@ TELAS["email-modelos"] = async m => {
   const l = d.modelos.filter(x => (!st.f.tipo || x.tipo === st.f.tipo) && (!st.f.curso || (x.cursos || []).includes(st.f.curso))
     && (!st.f.sit || (st.f.sit === "ativos" ? x.ativo : !x.ativo)) && busca({n: x.nome, a: x.assunto, i: x.id, c: (x.cursos || []).map(emCurso).join(" ")}, st.q));
   const cursosUsados = [...new Set(d.modelos.flatMap(x => x.cursos || []))].sort((a, b) => emCurso(a).localeCompare(emCurso(b), "pt-BR"));
-  const sel = (id, rot, ops, atual) => '<select data-f="' + id + '" aria-label="' + rot + '"><option value="">' + rot + ': todos</option>' + ops.map(([v, n]) => '<option value="' + esc(v) + '"' + (v === atual ? " selected" : "") + '>' + esc(n) + '</option>').join("") + '</select>';
+  const sel = (id, rot, ops, atual) => '<select class="sel" data-f="' + id + '" aria-label="' + rot + '"><option value="">' + rot + ': todos</option>' + ops.map(([v, n]) => '<option value="' + esc(v) + '"' + (v === atual ? " selected" : "") + '>' + esc(n) + '</option>').join("") + '</select>';
   m.innerHTML += '<div class="em-topo"><div class="bar" style="margin:0;flex:1"><input type="search" id="q" placeholder="Buscar e-mail, assunto ou curso" value="' + esc(st.q) + '">'
     + sel("tipo", "Tipo", d.tipos.map(t => [t.nome, t.nome]), st.f.tipo) + sel("curso", "Curso", cursosUsados.map(c => [c, emCurso(c)]), st.f.curso)
-    + sel("sit", "Situação", [["ativos", "Ativos"], ["inativos", "Inativos"]], st.f.sit) + '</div>'
+    + sel("sit", "Situação", [["ativos", "Ativados"], ["inativos", "Desativados"]], st.f.sit) + '</div>'
     + (emPode() ? '<button class="btn primary" type="button" data-em-novo="1">' + P.icon("plus") + 'Novo e-mail</button>' : '') + '</div>';
   if(!l.length){ m.innerHTML += '<div class="vazio-grande"><b>Nenhum e-mail encontrado</b><span>Mude os filtros' + (emPode() ? ' ou crie um e-mail novo' : '') + '.</span></div>'; return; }
   m.innerHTML += d.tipos.filter(t => l.some(x => x.tipo === t.nome)).concat(l.some(x => !emTipo(x.tipo)) ? [{nome: "", quando_sai: ""}] : []).map(t => {
@@ -39,12 +39,14 @@ TELAS["email-modelos"] = async m => {
     return '<section class="em-grupo"><header><h2>' + esc(t.nome || "Sem tipo") + ' <span class="em-n">' + its.length + '</span></h2>' + (t.quando_sai ? '<p class="hint">' + esc(t.quando_sai) + '</p>' : '') + '</header>'
       + '<div class="em-cards">' + its.map(x => {
         const cs = x.cursos || [];
-        return '<button type="button" class="em-card' + (x.ativo ? '' : ' off') + '" data-em-abrir="' + esc(x.id) + '">'
-          + '<span class="em-card-top"><b>' + esc(x.nome) + '</b>' + (x.ativo ? '' : '<span class="em-tag">Inativo</span>') + (x.tem_texto ? '' : '<span class="em-tag mau">Sem texto</span>') + '</span>'
+        const chave = emPode() ? '<button type="button" class="em-switch' + (x.ativo ? ' on' : '') + '" role="switch" aria-checked="' + !!x.ativo + '" data-em-ativar="' + esc(x.id) + '" title="' + (x.ativo ? 'Ativado: sai nos envios. Clique para desativar.' : 'Desativado: não sai em nenhum envio automático. Clique para ativar.') + '"><i></i>' + (x.ativo ? 'Ativado' : 'Desativado') + '</button>'
+          : (x.ativo ? '' : '<span class="em-tag">Desativado</span>');
+        return '<div class="em-card' + (x.ativo ? '' : ' off') + '" role="button" tabindex="0" data-em-abrir="' + esc(x.id) + '">'
+          + '<span class="em-card-top"><b>' + esc(x.nome) + '</b>' + chave + (x.tem_texto ? '' : '<span class="em-tag mau">Sem texto</span>') + '</span>'
           + '<span class="em-assunto">' + esc(x.assunto || "") + '</span>'
           + '<span class="em-chips">' + (cs.length ? cs.slice(0, 3).map(c => '<span class="em-chip">' + esc(emCurso(c)) + '</span>').join("") + (cs.length > 3 ? '<span class="em-chip mais">+' + (cs.length - 3) + ' curso' + (cs.length - 3 > 1 ? 's' : '') + '</span>' : '') : '<span class="em-chip vazio">Sem curso vinculado</span>') + '</span>'
           + '<span class="em-rodape"><span>' + P.icon("mail") + num(x.envios_30d) + ' em 30 dias</span>' + (x.anexos ? '<span>📎 ' + x.anexos + ' anexo' + (x.anexos > 1 ? 's' : '') + '</span>' : '') + '<span class="hint">' + esc(x.id) + '</span></span>'
-          + '</button>';
+          + '</div>';
       }).join("") + '</div></section>';
   }).join("");
 };
@@ -70,7 +72,7 @@ function emEditor(m){
     + '<label>Nome do e-mail<input id="em-nome" maxlength="120" value="' + esc(e.nome_modelo || "") + '" placeholder="ex.: Boas-vindas – Pós em TCC"' + so + '></label>'
     + '<label>Tipo de e-mail<select id="em-tipo"' + so + '>' + EM.dados.tipos.map(t => '<option' + (t.nome === e.finalidade ? " selected" : "") + '>' + esc(t.nome) + '</option>').join("") + '</select></label></div>'
     + '<p class="hint em-quando" id="em-quando">' + esc(tipo.quando_sai || "") + '</p>'
-    + '<label class="em-chk"><input type="checkbox" id="em-ativo"' + (e.ativo ? " checked" : "") + so + '> Ativo (pode ser enviado)</label></section>'
+    + '<label class="em-chk"><input type="checkbox" id="em-ativo"' + (e.ativo ? " checked" : "") + so + '> Ativado (sai nos envios; desativado não sai em nenhum envio automático, só no teste)</label></section>'
     + '<section class="em-box"><h2>Mensagem</h2>'
     + '<label>Assunto<input id="em-assunto" maxlength="200" value="' + esc(e.assunto || "") + '"' + so + '></label>'
     + '<div class="em-g2"><label>Nome de quem envia<input id="em-remetente" maxlength="80" value="' + esc(e.nome_remetente || "Educacional Wainer Psicologia") + '"' + so + '></label>'
@@ -233,9 +235,22 @@ async function emCarregarLinhas(c){
   const box = $("em-curso-add"); if(box){ const add = box.closest(".em-add"); const ant = add.querySelector(".em-linhas, .em-add > p.hint:last-child"); if(ant) ant.remove(); if(EM.linhas) add.insertAdjacentHTML("beforeend", emLinhasHtml()); }
 }
 
+/* ativar ou desativar direto no cartão: desativado não sai em nenhum envio automático (o teste continua funcionando) */
+async function emAtivar(b){
+  const id = b.dataset.emAtivar, novo = b.getAttribute("aria-checked") !== "true";
+  const x = ((EM.dados || {}).modelos || []).find(y => y.id === id) || {};
+  if(!novo && (x.cursos || []).length && !confirm("Desativar \"" + (x.nome || id) + "\"?\n\nEle está ligado a " + x.cursos.length + " curso(s) e deixa de sair para os alunos até ser ativado de novo.")) return;
+  b.disabled = true;
+  const {error} = await sb.rpc("email_modelo_ativar", {p_id_modelo: id, p_ativo: novo});
+  b.disabled = false;
+  if(error) return alert("Não consegui mudar: " + error.message);
+  x.ativo = novo; toastPd(novo ? "E-mail ativado: volta a sair nos envios." : "E-mail desativado: não sai mais nos envios automáticos."); render(true);
+}
+document.addEventListener("keydown", ev => { if((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".em-card[data-em-abrir]")){ ev.preventDefault(); emAbrir(ev.target.dataset.emAbrir); } });
 document.addEventListener("click", async ev => {
   const t = ev.target;
   if(t.closest("[data-em-novo]")){ await emAbrir(null); return; }
+  const at = t.closest("[data-em-ativar]"); if(at){ ev.stopPropagation(); await emAtivar(at); return; }
   const ab = t.closest("[data-em-abrir]"); if(ab){ await emAbrir(ab.dataset.emAbrir); return; }
   if(t.closest("[data-em-voltar]")){ emVoltar(); return; }
   if(t.closest("[data-em-salvar]")){ emSalvar(); return; }
