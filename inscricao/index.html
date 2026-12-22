@@ -64,6 +64,7 @@
   .grupo{grid-column:span 6;font-size:14px;font-weight:600;margin-bottom:-6px}
   .marca-op{grid-column:span 6;flex-direction:row;align-items:center;gap:10px;font-weight:500}
   .marca-op input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--marca)}
+  p.aviso{margin:0}
   .aceite{margin-bottom:14px} .aceite input{flex:none} .aceite b{color:var(--texto)} .aceite a{color:var(--marca)}
   .passos{display:flex;gap:8px;margin:0 0 22px} .passos span{flex:1;font-size:13px;font-weight:600;color:var(--texto-suave);border-top:4px solid var(--linha);padding-top:7px} .passos .on{color:var(--marca);border-color:var(--marca)}
   .botoes{display:flex;gap:10px} .botoes button.sec{background:transparent;color:var(--marca);border:1px solid var(--linha);width:auto;flex:none}
@@ -87,10 +88,10 @@
       <label class="c3"><b>Primeiro nome</b><input name="primeiro_nome" autocomplete="given-name" maxlength="60" required><small>Conforme documento</small></label>
       <label class="c3"><b>Sobrenome completo</b><input name="sobrenome" autocomplete="family-name" maxlength="120" required><small>Conforme documento</small></label>
       <label><b>Possui nome social?</b> <input name="nome_social" autocomplete="off" maxlength="120" placeholder="Opcional"></label>
-      <label class="marca-op"><input type="checkbox" name="fora_brasil"><span>Moro fora do Brasil</span></label>
       <label class="c3"><b>Data de nascimento</b><input name="nascimento" inputmode="numeric" autocomplete="bday" placeholder="DD/MM/AAAA" data-mask="data" required></label>
-      <label class="c3"><b>CPF</b><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" data-mask="cpf"><small id="cpf-dica" hidden>Se você tiver</small></label>
-      <label class="c3"><b>RG</b><input name="rg" autocomplete="off" maxlength="14" data-mask="rg" required></label>
+      <label class="c3" id="l-cpf"><b>CPF</b><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" data-mask="cpf"></label>
+      <label class="marca-op"><input type="checkbox" name="sem_cpf"><span>Sou estrangeiro(a) e não tenho CPF</span></label>
+      <label class="c3"><b id="rg-t">RG</b><input name="rg" autocomplete="off" maxlength="14" data-mask="rg" required></label>
       <label class="c3"><b>Gênero</b><select name="genero" required><option value="">Selecione</option><option>Feminino</option><option>Masculino</option><option>Não-Binário</option><option>Outros</option></select></label>
       <span class="grupo" id="ec-t">Estado civil</span>
       <div class="op min" id="op-ec" role="radiogroup" aria-labelledby="ec-t">
@@ -107,7 +108,7 @@
     <legend>Contato</legend>
     <div class="g">
       <label><b>E-mail</b><input name="email" type="email" autocomplete="email" maxlength="120" placeholder="nome@gmail.com" required><small>Dê preferência a uma conta Gmail. Estamos com instabilidade com contas Hotmail, Outlook e Live.</small></label>
-      <label class="c3"><b>Telefone celular</b><input name="celular" type="tel" inputmode="tel" autocomplete="tel" value="+55 " data-mask="cel" required><small>Com DDI e DDD. Fora do Brasil, troque o +55 pelo código do país.</small></label>
+      <label class="c3"><b>Telefone celular</b><input name="celular" type="tel" inputmode="tel" autocomplete="tel" value="+55 " data-mask="cel" required><small id="cel-dica">Com DDI e DDD. Número de outro país: troque o +55 pelo código dele.</small></label>
       <label class="c3"><b>Telefone fixo (opcional)</b><input name="telefone_fixo" type="tel" inputmode="tel" autocomplete="off" placeholder="(51) 3333-3333" data-mask="fixo"></label>
       <label><b>Vamos interagir virtualmente? :) Qual o seu @Instagram? (opcional)</b><input name="instagram" autocomplete="off" maxlength="60" placeholder="@seuperfil" data-mask="insta"></label>
     </div>
@@ -134,14 +135,14 @@
   <fieldset>
     <legend>Endereço</legend>
     <div class="g">
-      <label id="l-pais" hidden><b>País</b><input name="pais" autocomplete="country-name" maxlength="60"></label>
-      <label class="c2"><b id="cep-t">CEP</b><input name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" data-mask="cep" required></label>
+      <p class="aviso">Informe um endereço no Brasil. Ele é usado no faturamento.</p>
+      <label class="c2"><b>CEP</b><input name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" data-mask="cep" required></label>
       <label class="c4"><b>Rua</b><input name="rua" autocomplete="address-line1" maxlength="120" required></label>
       <label class="c2"><b>Número</b><input name="numero" autocomplete="off" maxlength="20" required></label>
       <label class="c4"><b>Complemento (opcional)</b><input name="complemento" autocomplete="address-line2" maxlength="80" placeholder="Apto, bloco, sala"></label>
       <label class="c3"><b>Bairro</b><input name="bairro" autocomplete="off" maxlength="80"></label>
       <label class="cid"><b>Cidade</b><input name="cidade" autocomplete="address-level2" maxlength="80" required></label>
-      <label class="uf"><b id="est-t">UF</b><input name="uf" autocomplete="address-level1" maxlength="2"></label>
+      <label class="uf"><b>UF</b><input name="uf" autocomplete="address-level1" maxlength="2"></label>
       <label><b>Necessita de algum atendimento especial para sua locomoção nas dependências da escola, caso seu curso seja presencial? (opcional)</b><textarea name="atendimento_especial" maxlength="800"></textarea></label>
     </div>
   </fieldset>
@@ -171,6 +172,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
 <script src="../formulario/campos.js?v=202612212330"></script>
-<script src="ficha.js?v=202612212330"></script>
+<script src="ficha.js?v=202612212350"></script>
 </body>
 </html>

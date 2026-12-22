@@ -42,12 +42,12 @@ create or replace function public.inscricao_enviar(d jsonb) returns json
 language plpgsql security definer set search_path to 'public' as $$
 declare
   j jsonb := '{}'::jsonb; k text;
-  lim jsonb := '{"primeiro_nome":60,"sobrenome":120,"estado_civil":30,"genero":30,"rg":20,"email":120,"escolaridade":40,"formacao":60,"crp":12,"crm":20,"instituicao":150,"especifique":100,"previsao_graduacao":10,"estado_conselho":2,"rua":120,"numero":20,"complemento":80,"bairro":80,"cidade":80,"uf":40,"pais":60,"nome_social":120,"instagram":60,"atendimento_especial":800}'::jsonb;
+  lim jsonb := '{"primeiro_nome":60,"sobrenome":120,"estado_civil":30,"genero":30,"rg":20,"email":120,"escolaridade":40,"formacao":60,"crp":12,"crm":20,"instituicao":150,"especifique":100,"previsao_graduacao":10,"estado_conselho":2,"rua":120,"numero":20,"complemento":80,"bairro":80,"cidade":80,"uf":2,"nome_social":120,"instagram":60,"atendimento_especial":800}'::jsonb;
   v_cpf text := nullif(regexp_replace(coalesce(d->>'cpf',''),'\D','','g'),'');
   v_cel text := regexp_replace(coalesce(d->>'celular',''),'\D','','g');
   v_fixo text := regexp_replace(coalesce(d->>'telefone_fixo',''),'\D','','g');
   v_cep text := trim(coalesce(d->>'cep',''));
-  v_fora boolean := coalesce((d->>'fora_brasil')::boolean, false);
+  v_sem_cpf boolean := coalesce((d->>'sem_cpf')::boolean, false); -- estrangeiro que não tem CPF
   v_sem_crp boolean := coalesce((d->>'sem_crp')::boolean, false);
   v_nasc date; f text; v_id bigint;
 begin
@@ -66,13 +66,13 @@ begin
   begin v_nasc := (d->>'nascimento')::date; exception when others then v_nasc := null; end;
   if v_nasc is null or v_nasc < date '1900-01-01' then raise exception 'Confira a data de nascimento.'; end if;
   if v_nasc > (current_date - interval '18 years')::date then raise exception 'A inscrição é para maiores de 18 anos.'; end if;
-  if v_cpf is null and not v_fora then raise exception 'Informe o CPF.'; end if;
+  if v_sem_cpf then v_cpf := null; elsif v_cpf is null then raise exception 'Informe o CPF.'; end if;
   if v_cpf is not null and not cpf_valido(v_cpf) then raise exception 'CPF inválido. Confira os números.'; end if;
   if j->>'estado_civil' not in ('Solteiro(a)','Casado(a)','Divorciado(a)','União estável','Viúvo(a)') then raise exception 'Escolha o estado civil.'; end if;
   if j->>'genero' not in ('Feminino','Masculino','Não-Binário','Outros') then raise exception 'Escolha o gênero.'; end if;
-  if j->>'rg' = '' then raise exception 'Informe o RG.'; end if;
+  if j->>'rg' = '' then raise exception 'Informe o documento de identidade.'; end if;
   if j->>'email' !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Confira o e-mail.'; end if;
-  if v_cel like '55%' and not v_fora then
+  if v_cel like '55%' then
     if length(v_cel) not in (12,13) then raise exception 'Confira o celular com DDD.'; end if;
   elsif length(v_cel) not between 8 and 15 then raise exception 'Confira o celular com o código do país.'; end if;
   if v_fixo <> '' and length(v_fixo) not between 8 and 15 then raise exception 'Confira o telefone fixo com DDD.'; end if;
@@ -103,21 +103,17 @@ begin
     raise exception 'Escolha o estado do CRM, CRP ou instituição de ensino.'; end if;
 
   if j->>'rua' = '' or j->>'numero' = '' or j->>'cidade' = '' then raise exception 'Preencha o endereço completo.'; end if;
-  if v_fora then
-    if j->>'pais' = '' then raise exception 'Informe o país.'; end if;
-    v_cep := left(v_cep, 15);
-  else
-    v_cep := regexp_replace(v_cep,'\D','','g');
-    if length(v_cep) <> 8 then raise exception 'Confira o CEP.'; end if;
-    v_cep := substr(v_cep,1,5) || '-' || substr(v_cep,6);
-    if j->>'bairro' = '' then raise exception 'Informe o bairro.'; end if;
-    if upper(j->>'uf') !~ '^[A-Z]{2}$' then raise exception 'Informe o estado (UF).'; end if;
-    j := j || jsonb_build_object('uf', upper(j->>'uf'), 'pais', 'Brasil');
-  end if;
+  -- o endereço é sempre no Brasil, porque é o de faturamento
+  v_cep := regexp_replace(v_cep,'\D','','g');
+  if length(v_cep) <> 8 then raise exception 'Confira o CEP.'; end if;
+  v_cep := substr(v_cep,1,5) || '-' || substr(v_cep,6);
+  if j->>'bairro' = '' then raise exception 'Informe o bairro.'; end if;
+  if upper(j->>'uf') !~ '^[A-Z]{2}$' then raise exception 'Informe o estado (UF).'; end if;
+  j := j || jsonb_build_object('uf', upper(j->>'uf'), 'pais', 'Brasil');
   if coalesce((d->>'aceite_dados')::boolean, false) is not true then raise exception 'Marque o termo de aceite do tratamento de dados.'; end if;
 
   j := j || jsonb_build_object('cpf', coalesce(v_cpf,''), 'nascimento', v_nasc, 'celular', '+' || v_cel, 'telefone_fixo', v_fixo, 'cep', v_cep,
-    'cep_conferido', coalesce((d->>'cep_conferido')::boolean, false), 'fora_brasil', v_fora, 'sem_crp', v_sem_crp, 'aceite_dados', true,
+    'cep_conferido', coalesce((d->>'cep_conferido')::boolean, false), 'sem_cpf', v_sem_cpf, 'sem_crp', v_sem_crp, 'aceite_dados', true,
     'aceite_email', coalesce((d->>'aceite_email')::boolean, false), 'aceite_whatsapp', coalesce((d->>'aceite_whatsapp')::boolean, false));
 
   -- clique duplo: a mesma ficha em 10 minutos conta uma vez só
