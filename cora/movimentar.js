@@ -211,9 +211,11 @@ function fichaMovCora(x, mst){
     + '<p class="hint">Registrada no CORA antigo: Pipedrive, tarefa do financeiro e Sophia não eram acompanhados por aqui.</p>';
   const vals = [["Valor do curso", x.ValorCurso_C], ["Recebido", x.ValorRecebido_C], ["Multa", x.ValorMulta_C], ["Em aberto", x.ValorAberto_C], ["Mensal negociado", x.ValorMesNegociacao_RT], ["Total a entrar", x.ValorTotalEntrar_RT], ["Taxa", x.Taxa_TR]].filter(([, v]) => v !== null && v !== undefined && v !== "" && Number(v));
   const dados = [["Motivo", x.Motivo], ["Detalhamento", x.Detalhamento], ["Solução", x.Solucao_RT], ["Observações da retenção", x.ObservacoesRetencao], ["Observações da transferência", x["Observações_TF"]], ["Responsável", x.Responsavel], ["Matrícula", x.Matricula], ["Situação da matrícula hoje", mst], ["Código", x.IDMovimentacao]].filter(([, v]) => v);
+  h += '<div id="mv-mdl"><p class="hint">Carregando os cursos do Moodle…</p></div>';
   h += '<h3 class="mv-h3">Dados da movimentação</h3>' + (vals.length ? '<div class="mv-val">' + vals.map(([k, v]) => '<span><small>' + esc(k) + '</small><b>' + moeda(v) + '</b></span>').join("") + '</div>' : '') + '<dl class="kv2">' + dados.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>'
     + '<div class="mv-pe"><a class="btn" href="#aluno/' + encodeURIComponent(x.IDAluno || "") + (x.Matricula ? '/m/' + encodeURIComponent(x.Matricula) : '') + '">Abrir a matrícula do aluno</a><button class="btn primary" type="button" data-fechar="1">Fechar</button></div></div>';
   $("dlg").innerHTML = h; if(!$("dlg").open) $("dlg").showModal();
+  mvMoodle(x.IDAluno, x.Matricula, /efetiv/i.test(x.StatusSolicitacao || "") ? x.TipoMovimentacao : "", mst);
 }
 
 /* ---------- tela de acompanhamento ---------- */
@@ -268,13 +270,37 @@ async function fichaMov(id){
   }
   const val = Object.entries(v).filter(([, y]) => y !== null && y !== "").map(([k, y]) => '<span><small>' + esc({valor_curso: "Valor do curso", valor_recebido: "Recebido", valor_multa: "Multa", valor_aberto: "Em aberto", taxa: "Taxa", valor_mes: "Mensal negociado", valor_total: "Total a entrar"}[k] || k) + '</small><b>' + moeda(y) + '</b></span>').join("");
   const dados = [["Motivo", x.motivo], ["Solução", x.solucao], ["Acesso", x.a_pedido === true ? "A pedido do aluno (acesso retirado)" : x.a_pedido === false ? "Inadimplência (mantém o acesso)" : ""], ["Observações", x.detalhamento], ["Registrado por", mvNome(x.criado_por) + " em " + mvDH(x.criado_em)], ["Matrícula", x.id_matricula], ["Matrícula nova", x.id_mat_nova], ["Código no CORA", x.id_mov_cora], ["Pedido nº", String(x.id)]].filter(([, y]) => y);
+  h += '<div id="mv-mdl"><p class="hint">Carregando os cursos do Moodle…</p></div>';
   h += '<h3 class="mv-h3">Dados da movimentação</h3>' + (val ? '<div class="mv-val">' + val + '</div>' : '') + '<dl class="kv2">' + dados.map(([k, y]) => '<dt>' + esc(k) + '</dt><dd>' + esc(y) + '</dd>').join("") + '</dl>';
   h += '<div class="mv-pe"><a class="btn" href="#aluno/' + encodeURIComponent(x.id_aluno) + (x.id_matricula ? '/m/' + encodeURIComponent(x.id_matricula) : '') + '">Abrir a matrícula do aluno</a>'
     + (movPode() && /fila|negócio|Erro/.test(x.situacao) && !(x.etapas && x.etapas.cora && x.etapas.cora.ok) ? '<button class="btn" type="button" data-movdel="' + x.id + '">Desistir desta movimentação</button>' : '')
     + '<button class="btn primary" type="button" data-fechar="1">Fechar</button></div></div>';
   $("dlg").innerHTML = h;
   if(!$("dlg").open) $("dlg").showModal();
+  mvMoodle(x.id_aluno, x.tipo === "Transferência" && x.id_mat_nova ? x.id_matricula : x.id_matricula, x.tipo, x.etapas && x.etapas.cora && x.etapas.cora.ok ? x.tipo : "");
 }
+
+/* cursos do Moodle ligados à matrícula da movimentação (RPC aluno_moodle) — preenche #mv-mdl depois de abrir o detalhe */
+async function mvMoodle(idAluno, idMat, tipo, status){
+  const el = () => document.getElementById("mv-mdl"); if(!el() || !idAluno) return;
+  const {data: M, error} = await sb.rpc("aluno_moodle", {p_id: String(idAluno)});
+  if(!el()) return;
+  if(error || !M){ el().innerHTML = ''; return; }
+  const cs = M.cursos || [], d = cs.filter(c => (c.mats || []).includes(idMat)), falt = (M.faltando || []).filter(f => f.mat === idMat);
+  const saiu = /cancel|transf/i.test(String(status || ""));
+  const lin = c => '<li><a href="https://wainerpsicologiaead.com.br/course/view.php?id=' + c.id + '" target="_blank" rel="noopener">' + esc(c.nome) + '</a><small>' + (c.ultimo_acesso ? 'último acesso ' + fds(String(c.ultimo_acesso).slice(0, 10)) : 'nunca acessou') + (c.progresso != null ? ' · ' + Math.round(+c.progresso) + '%' : '') + '</small></li>';
+  let h = '<h3 class="mv-h3">Moodle</h3>';
+  if(!(M.usuarios || []).length) h += '<p class="hint">Não achei o aluno no Moodle.</p>';
+  else {
+    h += '<div class="mv-mdl' + (saiu && d.length ? ' alerta' : '') + '"><b>' + (d.length ? d.length + (d.length > 1 ? ' cursos' : ' curso') + ' desta matrícula' : 'Nenhum curso desta matrícula') + '</b>'
+      + (saiu ? '<span>' + (d.length ? 'o aluno ainda está inscrito; retire o acesso se a regra pedir' : 'o aluno já não está nos cursos desta matrícula') + '</span>' : '') + '</div>'
+      + (d.length ? '<ul class="mv-mdl-l">' + d.map(lin).join("") + '</ul>' : '')
+      + (falt.length && !saiu ? '<p class="hint">Falta inscrição em: ' + falt.map(f => esc(f.nome)).join(", ") + '</p>' : '')
+      + '<p class="hint">' + cs.length + (cs.length === 1 ? ' curso' : ' cursos') + ' no Moodle no total. <a href="#aluno/' + encodeURIComponent(idAluno) + (idMat ? '/m/' + encodeURIComponent(idMat) : '') + '">Ver todos na ficha da matrícula › Estudos</a></p>';
+  }
+  el().innerHTML = h;
+}
+
 async function movMarcar(id, etapa, desfazer){
   let obs = null;
   if(!desfazer){ obs = prompt("Marcar \"" + (etapa === "mov_sophia" ? "Sophia atualizado" : "Pipedrive") + "\" como feita. Quer deixar uma observação? (opcional)", ""); if(obs === null) return; }

@@ -530,3 +530,43 @@ dialog:has(.aed){width:min(820px,96vw)}
 .mv-st .pill + .pill{margin-top:2px}
 .mv-orig{margin:0;font-size:11.5px;color:var(--muted);font-weight:600}
 .mv-trilha:has(li:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+/* ---------- Todos os cursos no Moodle (ficha da matrícula e movimentações) ---------- */
+.mdl-top{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.mdl-u{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+.mdl-u svg{width:16px;height:16px;color:var(--muted)}
+.mdl-u small{color:var(--muted);font-weight:600;font-size:12px}
+.mdl-u.susp{border-color:var(--critico);background:var(--critico-suave)}
+.mdl-coortes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mdl-g{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px}
+.mdl-g h3{margin:2px 2px 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:flex;align-items:center;gap:6px}
+.mdl-g h3 span{background:var(--superficie-2);border-radius:999px;padding:1px 8px;font-size:11.5px;color:var(--texto)}
+.mdl-g > .hint{margin:-4px 2px 8px}
+.mdl-g.alerta{border-color:var(--critico);background:var(--critico-suave)}
+.mdl-g.alerta > .hint{color:var(--critico-texto);font-weight:700}
+.mdl-g.falta{border-color:var(--atencao);background:var(--atencao-suave)}
+.mdl-c{display:grid;grid-template-columns:minmax(0,1fr) 110px 40px 92px;gap:10px;align-items:center;padding:8px 4px;border-top:1px solid var(--line)}
+.mdl-g h3 + .mdl-c,.mdl-g .hint + .mdl-c{border-top:0}
+.mdl-n{min-width:0;display:flex;flex-direction:column;gap:1px}
+.mdl-n a{color:inherit;text-decoration:none} .mdl-n a:hover b{text-decoration:underline}
+.mdl-n b{font-size:13.5px;line-height:1.3}
+.mdl-n small{font-size:11.5px;color:var(--muted);font-weight:600}
+.mdl-n small.mdl-mat{color:var(--cat-vivo)}
+.mdl-bar{display:block;height:8px;border-radius:5px;background:var(--superficie-2);overflow:hidden}
+.mdl-bar em{display:block;height:100%;background:var(--grey)} .mdl-bar em.ok{background:var(--ok)} .mdl-bar em.at{background:var(--atencao)}
+.mdl-p{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;font-size:13px}
+.mdl-a{text-align:right;font-size:12px;font-weight:700;color:var(--muted)}
+.mdl-a.longe{color:var(--atencao-texto)} .mdl-a.nunca{color:var(--critico-texto)}
+.mdl-falta .mdl-c{grid-template-columns:1fr}
+.mdl-g.falta .mdl-c{grid-template-columns:1fr}
+@media (max-width:760px){
+  .mdl-c{grid-template-columns:minmax(0,1fr) 40px;row-gap:4px}
+  .mdl-bar{grid-column:1/-1;grid-row:2}
+  .mdl-a{grid-column:1/-1;text-align:left}
+}
+.mv-mdl{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;background:var(--superficie-2);border-radius:12px;padding:9px 12px;font-size:13.5px}
+.mv-mdl span{font-size:12.5px;color:var(--muted);font-weight:600}
+.mv-mdl.alerta{background:var(--critico-suave);color:var(--critico-texto)} .mv-mdl.alerta span{color:var(--critico-texto)}
+.mv-mdl-l{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.mv-mdl-l li{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.mv-mdl-l a{color:inherit;font-weight:700;text-decoration:none;font-size:13px}
+.mv-mdl-l small{font-size:11.5px;color:var(--muted);font-weight:600}

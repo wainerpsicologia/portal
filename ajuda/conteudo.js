@@ -402,6 +402,7 @@ educacional: {
     {t: "Ver tudo o que acontece numa matrícula", ic: "educacional", passos: [
       ["busca", "Abra a ficha do aluno", "Educacional › Alunos, busque o aluno e vá na aba Matrículas."],
       ["seta", "Toque em Ver detalhes da matrícula", "No cartão da matrícula. Abre uma página só dela: dados, negócio no Pipedrive (Ganho, Perdido ou Em aberto, com link), compra e contrato, parcelas, renegociações, Moodle (engajamento, cursos e liberações), documentação, movimentações, documentos, e-mails e a linha do tempo."],
+      ["activity", "Veja todos os cursos do aluno no Moodle", "Na aba Estudos, Todos os cursos no Moodle mostra o usuário, as coortes e cada curso em que o aluno está inscrito: os desta matrícula, os que ainda estão sem inscrição, os de outras matrículas e os sem matrícula no CORA (cortesias, documentação). Atualiza a cada 3 horas."],
       ["check", "Leia a jornada e os avisos", "No topo, os 6 passos (venda, contrato, acesso, estudos, documentação, conclusão) ficam verdes quando estão ok, amarelos quando pedem atenção e vermelhos quando há problema. O quadro Pede atenção diz o que fazer, e ver leva à aba certa (Resumo, Financeiro, Estudos ou Histórico)."],
       ["grid", "Troque de matrícula", "No topo, os atalhos de Outras matrículas levam direto para as outras; Todas as matrículas volta para os cartões."]]},
     {t: "Conferir se uma solicitação foi até o fim", ic: "activity", passos: [
