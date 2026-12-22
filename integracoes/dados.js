@@ -26,6 +26,7 @@ window.MAPA_INTEGRACOES = {
   processos: [
     {id:"leads", nome:"Entrada de leads e comercial", itens:[
       {nome:"LEADS · BotConversa → Pipedrive", de:["botconversa"], para:["pipedrive"], quando:"Webhook (Central e Disparos)", status:"ativo", desc:"Cria ou atualiza pessoa e negócio por produto, mescla por telefone, reabre perdido e registra na planilha Entrada de bots.", wf:"UUVk68qPMLGVJCOa"},
+      {nome:"LEADS · Ficha de inscrição do Cora Wainer → Pipedrive", de:["portal"], para:["pipedrive","supabase"], quando:"Na hora do envio (e fila a cada 15 min)", status:"ativo", desc:"Ficha pública inscricao/: grava no Supabase, acha a pessoa por CPF, e-mail ou celular e preenche todos os campos e a anotação. Substitui a ficha do Jotform.", wf:"19Rm4fV2HABYbQQE"},
       {nome:"LEADS · Jotform → Pipedrive (fichas)", de:["jotform"], para:["pipedrive"], quando:"Webhook", status:"ativo", desc:"Substitui a Pluga; leva endereço completo com CEP."},
       {nome:"LEADS · Site WooCommerce → Pipedrive", de:["woo"], para:["pipedrive"], quando:"Webhook do pedido", status:"ativo", desc:"Vendas do site entram em VENDAS SITE; não aceita aluno novo sem CEP."},
       {nome:"LEADS · Formulário WhatsApp EAD → Pipedrive", de:["botconversa"], para:["pipedrive"], quando:"Resposta do flow", status:"ativo", desc:"Respostas do flow do WhatsApp atualizam a pessoa e o negócio aberto."},

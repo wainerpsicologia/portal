@@ -53,6 +53,7 @@ const TELAS = {
   comercial: [
     ["comercial.consultoras", "Painel das consultoras", "Suas vendas do mês: quanto falta da meta, previsão da comissão, o que aguarda conferência, pagamento ou contrato, acesso dos alunos e prazo de posse. Só você vê o seu."],
     ["comercial.processo", "Manual e mapa da venda", "O treinamento do processo de vendas: o mapa do Funil Novo, como fica cada produto, o que preencher, formas de pagamento, cortesia, o projeto depois do ganho e a entrada no CORA."],
+    ["comercial.fichas", "Fichas de inscrição", "O link da ficha para enviar ao aluno e todas as fichas recebidas. Cada uma vai sozinha para a pessoa no Pipedrive; as que precisam de atenção ficam marcadas."],
     ["comercial.painel", "Painel de vendas", "O painel de vendas do mês, para acompanhar o resultado do dia a dia."],
     ["comercial.vendas", "Vendas do mês", "O acompanhamento da equipe: resumo do mês, vendas da semana, evolução, origem das vendas e a lista de todas as vendas."],
     ["comercial.bot_leads", "Leads", "Para a gestão comercial e o Marketing: o painel do dia, cada lead que o bot distribuiu e as campanhas exclusivas."],

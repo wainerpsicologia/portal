@@ -15,6 +15,7 @@ comercial: {
   ],
   paginas: {
     "comercial.processo": ["Mapa clicável do Funil Novo: o que você faz e o que a automação faz em cada coluna", "Como fica cada produto (Pós, Formação em TE, Formação em TCC, EAD, Extensão, Wainer Play, workshops)", "O que preencher antes do link, formas de pagamento e cortesia", "O projeto do Pipedrive depois do ganho e a entrada no CORA", "O que fazer quando algo dá errado"],
+    "comercial.fichas": ["Link da ficha de inscrição, com botão de copiar", "Todas as fichas recebidas, com busca por nome, CPF, e-mail ou celular", "Situação de cada ficha no Pipedrive e botão para enviar de novo quando algo falhou"],
     "comercial.vendas": ["Resumo do mês com o total da equipe, por produto e do site", "Vendas da semana, com comparação com a semana anterior", "Evolução semana a semana", "Origem das vendas por canal, forma de pagamento e origem", "Lista de todas as vendas para conferir"],
     "comercial.leads": ["Fila das consultoras e de quem é a vez", "Quem atende cada produto (Pós, Wainer Play, Extensão, FTCC)", "Prazo de posse do lead, folgas e regras", "Registro de todas as entradas de leads"]
   },
@@ -89,7 +90,8 @@ comercial: {
      "A **origem** do bot vira a opção certa do campo Origem do Lead; o texto bruto fica em \"Origem dentro do Bot\" (nos disparos, com o nome da campanha).",
      "Na anotação do negócio vem o **link que abre a conversa** do cliente no BotConversa (Central ou Disparos).",
      "**Formulários da Meta:** a automação espera 30 minutos. Se a pessoa não chamou no WhatsApp nesse tempo, distribui pela fila da Meta e cria o negócio com origem Meta.",
-     "**Fichas do Jotform** atualizam a pessoa (nome completo, CPF, nascimento, telefones e endereço conferido pelo CEP)."
+     "**Ficha de inscrição do Cora Wainer** (cora.wainerpsicologia.com.br/inscricao): atualiza a pessoa pelo CPF, e-mail ou celular, ou cria uma nova. Preenche todos os campos (documentos, contatos, formação, CRP/CRM, instituição, endereço com CEP e cabeçalho do contrato) e deixa a ficha inteira numa anotação da pessoa.",
+     "**Fichas do Jotform**: continuam entrando enquanto o link antigo estiver no ar."
     ]},
     {h: "Posse do lead"},
     {ul: [

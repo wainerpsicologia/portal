@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Ficha de inscrição · Wainer Psicologia</title>
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
+<meta name="theme-color" content="#073f3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CORA Wainer">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="../favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../cores.css?v=202612212355">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 "Mona Sans","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .topo{background:var(--origem);color:#fff;padding:28px 20px 72px}
+  .topo .in{max-width:680px;margin:0 auto}
+  .marca{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em;font-size:14px;text-transform:uppercase;opacity:.9}
+  .marca img{width:28px;height:28px}
+  h1{font-family:"Noto Serif",Georgia,serif;font-weight:400;font-size:clamp(28px,5vw,38px);line-height:1.15;margin:22px 0 8px}
+  .topo p{margin:0;opacity:.85;max-width:520px}
+  main{max-width:680px;margin:-48px auto 40px;padding:0 14px}
+  form,.feito{background:var(--superficie);border:1px solid var(--linha);border-radius:18px;padding:26px 22px;box-shadow:0 8px 30px rgba(7,63,62,.08)}
+  fieldset{border:0;margin:0 0 26px;padding:0}
+  legend{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--marca);margin-bottom:12px;padding:0}
+  .g{display:grid;grid-template-columns:repeat(6,1fr);gap:12px 14px}
+  label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600;grid-column:span 6}
+  label.c3{grid-column:span 3} label.c2{grid-column:span 2} label.c4{grid-column:span 4}
+  label.cid{grid-column:span 2} label.uf{grid-column:span 1}
+  @media (max-width:560px){ label.c3,label.c2,label.c4{grid-column:span 6} label.cid{grid-column:span 4} label.uf{grid-column:span 2} }
+  label small{font-weight:400;font-size:13px;color:var(--texto-suave)}
+  input,select,textarea{font:inherit;font-weight:400;color:var(--texto);background:var(--superficie);border:1px solid var(--linha);border-radius:10px;padding:11px 12px;width:100%;min-height:46px}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--marca);outline-offset:1px;border-color:var(--marca)}
+  textarea{min-height:92px;resize:vertical}
+  .op[aria-invalid=true] label{border-color:var(--critico)}
+  input[readonly]{background:var(--superficie-2);color:var(--texto-suave)}
+  [aria-invalid=true]{border-color:var(--critico)}
+  .op{display:flex;gap:10px;flex-wrap:wrap;grid-column:span 6}
+  .op label{flex:1 1 200px;flex-direction:row;align-items:center;gap:10px;border:1px solid var(--linha);border-radius:10px;padding:12px;font-weight:500;cursor:pointer;grid-column:auto}
+  .op input{width:auto;min-height:0;accent-color:var(--marca)}
+  .op label:has(input:checked){border-color:var(--marca);background:var(--marca-suave)}
+  .aviso{grid-column:span 6;background:var(--atencao-suave);color:var(--atencao-texto);border-radius:10px;padding:10px 12px;font-size:14px}
+  .aceite{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:14px;color:var(--texto-suave)}
+  .aceite input{width:20px;min-height:20px;margin-top:2px;accent-color:var(--marca)}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  button{font:inherit;font-weight:700;background:var(--marca);color:var(--sobre-marca);border:0;border-radius:12px;padding:14px 22px;min-height:50px;width:100%;cursor:pointer;margin-top:6px}
+  button:disabled{opacity:.6;cursor:progress}
+  .erro{margin-top:12px;background:var(--critico-suave);color:var(--critico-texto);border-radius:10px;padding:10px 12px;font-size:14px}
+  .feito{text-align:center;padding:40px 24px}
+  .feito h2{font-family:"Noto Serif",Georgia,serif;font-weight:400;font-size:28px;margin:12px 0 6px}
+  .feito .ic{width:56px;height:56px;border-radius:50%;background:var(--ok-suave);color:var(--ok);display:inline-grid;place-items:center;font-size:28px}
+  .rod{text-align:center;color:var(--texto-suave);font-size:13px;margin-top:18px}
+  [hidden]{display:none!important}
+  label b{font-weight:600} .ob{color:var(--critico-texto)}
+  .op.min label{flex:1 1 130px}
+  .grupo{grid-column:span 6;font-size:14px;font-weight:600;margin-bottom:-6px}
+  .marca-op{grid-column:span 6;flex-direction:row;align-items:center;gap:10px;font-weight:500}
+  .marca-op input{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--marca)}
+  .aceite{margin-bottom:14px} .aceite input{flex:none} .aceite b{color:var(--texto)} .aceite a{color:var(--marca)}
+  .passos{display:flex;gap:8px;margin:0 0 22px} .passos span{flex:1;font-size:13px;font-weight:600;color:var(--texto-suave);border-top:4px solid var(--linha);padding-top:7px} .passos .on{color:var(--marca);border-color:var(--marca)}
+  .botoes{display:flex;gap:10px} .botoes button.sec{background:transparent;color:var(--marca);border:1px solid var(--linha);width:auto;flex:none}
+</style>
+</head>
+<body>
+<header class="topo"><div class="in">
+  <div class="marca"><img src="../favicon.svg" alt="">Wainer Psicologia</div>
+  <h1>Ficha de inscrição</h1>
+  <p>Queremos que você saiba como tratamos seus dados pessoais na Wainer: coletamos os dados abaixo para manter o registro histórico de atendimentos pelo prazo previsto na legislação vigente, de 5 anos.</p>
+</div></header>
+
+<main>
+<form id="f" novalidate>
+  <div class="passos" aria-hidden="true"><span class="on" id="ps1">1. Seus dados</span><span id="ps2">2. Endereço e autorizações</span></div>
+
+  <div id="passo1">
+  <fieldset>
+    <legend>Dados pessoais</legend>
+    <div class="g">
+      <label class="c3"><b>Primeiro nome</b><input name="primeiro_nome" autocomplete="given-name" maxlength="60" required><small>Conforme documento</small></label>
+      <label class="c3"><b>Sobrenome completo</b><input name="sobrenome" autocomplete="family-name" maxlength="120" required><small>Conforme documento</small></label>
+      <label><b>Possui nome social?</b> <input name="nome_social" autocomplete="off" maxlength="120" placeholder="Opcional"></label>
+      <label class="marca-op"><input type="checkbox" name="fora_brasil"><span>Moro fora do Brasil</span></label>
+      <label class="c3"><b>Data de nascimento</b><input name="nascimento" inputmode="numeric" autocomplete="bday" placeholder="DD/MM/AAAA" data-mask="data" required></label>
+      <label class="c3"><b>CPF</b><input name="cpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" data-mask="cpf"><small id="cpf-dica" hidden>Se você tiver</small></label>
+      <label class="c3"><b>RG</b><input name="rg" autocomplete="off" maxlength="14" data-mask="rg" required></label>
+      <label class="c3"><b>Gênero</b><select name="genero" required><option value="">Selecione</option><option>Feminino</option><option>Masculino</option><option>Não-Binário</option><option>Outros</option></select></label>
+      <span class="grupo" id="ec-t">Estado civil</span>
+      <div class="op min" id="op-ec" role="radiogroup" aria-labelledby="ec-t">
+        <label><input type="radio" name="estado_civil" value="Solteiro(a)">Solteiro(a)</label>
+        <label><input type="radio" name="estado_civil" value="Casado(a)">Casado(a)</label>
+        <label><input type="radio" name="estado_civil" value="Divorciado(a)">Divorciado(a)</label>
+        <label><input type="radio" name="estado_civil" value="União estável">União estável</label>
+        <label><input type="radio" name="estado_civil" value="Viúvo(a)">Viúvo(a)</label>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Contato</legend>
+    <div class="g">
+      <label><b>E-mail</b><input name="email" type="email" autocomplete="email" maxlength="120" placeholder="nome@gmail.com" required><small>Dê preferência a uma conta Gmail. Estamos com instabilidade com contas Hotmail, Outlook e Live.</small></label>
+      <label class="c3"><b>Telefone celular</b><input name="celular" type="tel" inputmode="tel" autocomplete="tel" value="+55 " data-mask="cel" required><small>Com DDI e DDD. Fora do Brasil, troque o +55 pelo código do país.</small></label>
+      <label class="c3"><b>Telefone fixo (opcional)</b><input name="telefone_fixo" type="tel" inputmode="tel" autocomplete="off" placeholder="(51) 3333-3333" data-mask="fixo"></label>
+      <label><b>Vamos interagir virtualmente? :) Qual o seu @Instagram? (opcional)</b><input name="instagram" autocomplete="off" maxlength="60" placeholder="@seuperfil" data-mask="insta"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Formação</legend>
+    <div class="g">
+      <label class="c3"><b>Nível de escolaridade</b><select name="escolaridade" required><option value="">Selecione</option><option>Ensino Superior Incompleto</option><option>Ensino Superior Completo</option><option>Pós-Graduação</option><option>Mestrado</option><option>Doutorado</option><option>Outros</option></select></label>
+      <label class="c3"><b>Formação</b><select name="formacao" required><option value="">Selecione</option><option>Psicólogo(a)</option><option>Psicólogo(a) Clínica</option><option>Estudante de Graduação de Psicologia</option><option>Psiquiatria</option><option>Estudante de Graduação de Psiquiatria</option><option>Residente de Psiquiatria</option><option>Nutrição</option><option>Fisioterapia</option><option>Outros</option></select></label>
+      <label class="marca-op" data-se="crp" hidden><input type="checkbox" name="sem_crp"><span>Ainda não recebi o meu CRP</span></label>
+      <label class="c3" data-se="crp" id="l-crp" hidden><b>CRP</b><input name="crp" inputmode="numeric" autocomplete="off" placeholder="00/000000" data-mask="crp"></label>
+      <label class="c3" data-se="crm" hidden><b>CRM</b><input name="crm" autocomplete="off" maxlength="20"></label>
+      <label data-se="estudante" hidden><b>Instituição de ensino</b><input name="instituicao" autocomplete="off" maxlength="150"></label>
+      <label class="c3" data-se="estudante" hidden><b>Previsão de graduação</b><select name="previsao_graduacao"><option value="">Selecione</option></select></label>
+      <label data-se="outros" hidden><b>Especifique a formação</b><input name="especifique" autocomplete="off" maxlength="100"></label>
+      <label class="c3" id="l-uf" hidden><b id="uf-t">Estado do CRP</b><select name="estado_conselho"><option value="">Selecione</option></select></label>
+    </div>
+  </fieldset>
+  <button type="button" id="proximo">Próximo</button>
+  </div>
+
+  <div id="passo2" hidden>
+  <fieldset>
+    <legend>Endereço</legend>
+    <div class="g">
+      <label id="l-pais" hidden><b>País</b><input name="pais" autocomplete="country-name" maxlength="60"></label>
+      <label class="c2"><b id="cep-t">CEP</b><input name="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" data-mask="cep" required></label>
+      <label class="c4"><b>Rua</b><input name="rua" autocomplete="address-line1" maxlength="120" required></label>
+      <label class="c2"><b>Número</b><input name="numero" autocomplete="off" maxlength="20" required></label>
+      <label class="c4"><b>Complemento (opcional)</b><input name="complemento" autocomplete="address-line2" maxlength="80" placeholder="Apto, bloco, sala"></label>
+      <label class="c3"><b>Bairro</b><input name="bairro" autocomplete="off" maxlength="80"></label>
+      <label class="cid"><b>Cidade</b><input name="cidade" autocomplete="address-level2" maxlength="80" required></label>
+      <label class="uf"><b id="est-t">UF</b><input name="uf" autocomplete="address-level1" maxlength="2"></label>
+      <label><b>Necessita de algum atendimento especial para sua locomoção nas dependências da escola, caso seu curso seja presencial? (opcional)</b><textarea name="atendimento_especial" maxlength="800"></textarea></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Autorizações</legend>
+    <label class="aceite"><input type="checkbox" name="aceite_dados" required><span><b>Termo de aceite do tratamento de dados.</b> Estou ciente da Política de Privacidade e autorizo o uso dos meus dados pessoais para fins de cadastro, contratação de serviços e comunicações institucionais da Wainer Psicologia, conforme a <a href="https://www.wainerpsicologia.com.br/poltica-de-privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+    <label class="aceite"><input type="checkbox" name="aceite_email"><span><b>Comunicação por e-mail (opcional).</b> Desejo receber conteúdos, novidades e ofertas da Wainer Psicologia por e-mail, conforme a <a href="https://www.wainerpsicologia.com.br/poltica-de-privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+    <label class="aceite"><input type="checkbox" name="aceite_whatsapp"><span><b>Comunicação por WhatsApp (opcional).</b> Desejo receber conteúdos, novidades e ofertas da Wainer Psicologia por WhatsApp, conforme a <a href="https://www.wainerpsicologia.com.br/poltica-de-privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
+  </fieldset>
+  <div class="hp" aria-hidden="true"><label>Site<input name="site" tabindex="-1" autocomplete="off"></label></div>
+  <div class="botoes"><button type="button" class="sec" id="voltar">Voltar</button><button id="enviar" type="submit">Enviar inscrição</button></div>
+  </div>
+  <div class="erro" id="erro" role="alert" hidden></div>
+</form>
+
+<div class="feito" id="feito" hidden>
+  <div class="ic">✓</div>
+  <h2>Ficha recebida</h2>
+  <p>Obrigado! A equipe da Wainer já tem os seus dados e segue com a sua inscrição.</p>
+</div>
+<p class="rod">Wainer Psicologia</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js?v=202612171130"></script>
+<script src="ficha.js?v=202612212230"></script>
+</body>
+</html>
