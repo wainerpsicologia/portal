@@ -492,7 +492,7 @@ educacional: {
       ["check", "Confira os membros", "A aba Membros mostra todos; para tirar alguém, marque e clique em Tirar selecionados."]]},
     {t: "Conferir o Moodle de cada produto (Produtos × Moodle)", ic: "check", passos: [
       ["grid", "Abra Educacional › Moodle › Produtos × Moodle", "Um cartão por produto em venda (e por turma), com as coortes e os cursos do Moodle ligados a ele."],
-      ["alert", "Comece pelos filtros", "Falta definir a forma, Sem Moodle e Com problema mostram o que precisa de ajuste primeiro."],
+      ["alert", "Comece pelos filtros", "Falta definir a forma, Sem Moodle e Com problema mostram o que precisa de ajuste primeiro. Os botões de categoria (Extensão, Pós-Graduação, Combo…) separam por tipo de curso, e dá para ver em Cards, Lista ou Kanban (uma coluna por situação)."],
       ["edit", "Definir ou Editar", "Marque se o aluno novo entra por coorte ou por curso (sala) e escolha as coortes ou os cursos. Salvar grava direto no Mapeamento do CORA."],
       ["check", "Está certo", "Se o que aparece já está correto, clique em Está certo. Se alguém mudar depois, o cartão avisa que mudou desde a conferência."]]},
     {t: "Criar um curso novo no Moodle", ic: "grid", passos: [

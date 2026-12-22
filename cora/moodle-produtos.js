@@ -4,7 +4,7 @@
    Lê: RPC moodle_produtos_listar (linhas em venda do Mapeamento + moodle_produto_acesso).
    Grava: RPC moodle_produto_salvar → grava IDMoodle/IDCoortesMoodle direto nas linhas do Mapeamento (cora_integracoes, com histórico).
    Usa os helpers e o espelho de moodle.js (MD, mdCarregar, mdCurso, mdCoorte, mdBarraSync). */
-const MP = {lista: null, f: "", tipo: "", ed: null};
+const MP = {lista: null, f: "", cat: "", ed: null, vis: (() => { try{ return localStorage.getItem("mp-vis") || "cards"; }catch(_){ return "cards"; } })()};
 const mpPode = () => EU && (P.tem(EU.permissoes, "educacional.moodle_editar") || P.tem(EU.permissoes, "integracoes.mapeamento_moodle") || P.tem(EU.permissoes, "integracoes.mapeamento_editar"));
 const mpIds = arr => [...new Set((arr || []).flatMap(v => String(v || "").split(/\s*[,;]\s*/)).map(x => x.trim()).filter(Boolean))];
 const mpValor = (forma, ids) => forma ? forma + ":" + ids.slice().sort().join(",") : "";
@@ -36,6 +36,11 @@ function mpProblemas(g){
   return p;
 }
 const mpGrave = g => mpProblemas(g).some(x => x[0] === "r");
+// coluna do kanban / situação na lista (a mais urgente primeiro)
+const COLS_MP = [["sem", "Sem Moodle", "r"], ["problema", "Com problema", "r"], ["definir", "Forma a definir", "a"], ["conferir", "Falta conferir", "a"], ["ok", "Conferido", "v"]];
+const mpCol = g => !g.cursos.length && !g.coortes.length ? "sem" : mpGrave(g) ? "problema" : !g.forma ? "definir" : !g.conf ? "conferir" : "ok";
+const mpForma = g => g.forma === "coorte" ? '<span class="mp-forma c">Entra por coorte</span>' : g.forma === "curso" ? '<span class="mp-forma s">Entra por curso (sala)</span>' : '<span class="mp-forma n">Forma a definir</span>';
+const mpNomeCurso = id => (mdCurso(id) || {}).nome || "Curso " + id, mpNomeCoorte = id => (mdCoorte(id) || {}).nome || "Coorte " + id;
 const FILTROS_MP = {
   "": ["Todos", () => true],
   definir: ["Falta definir a forma", g => !g.forma],
@@ -62,35 +67,65 @@ TELAS["moodle-produtos"] = async m => {
   m.innerHTML += mdBarraSync()
     + '<div class="mp-intro">Cada produto em venda do Mapeamento do CORA, com a forma de entrada no Moodle. O que for salvo aqui atualiza o Mapeamento na hora: na próxima venda, o aluno entra no Moodle pelo que estiver marcado.'
     + (mpPode() ? '' : ' Seu grupo só confere; para alterar, é preciso a permissão "Criar e alterar no Moodle".') + '</div>';
-  const tipos = [...new Set(MP.lista.map(g => g.tipo || "curso"))].sort();
-  const base = MP.lista.filter(g => !MP.tipo || (g.tipo || "curso") === MP.tipo);
+  const cats = Object.entries(MP.lista.reduce((o, g) => { const c = g.categoria || "Sem categoria"; o[c] = (o[c] || 0) + 1; return o; }, {})).sort((a, b) => a[0].localeCompare(b[0], "pt-BR"));
+  if(MP.cat && !cats.some(c => c[0] === MP.cat)) MP.cat = "";
+  const base = MP.lista.filter(g => !MP.cat || (g.categoria || "Sem categoria") === MP.cat);
   const l = base.filter(g => FILTROS_MP[MP.f][1](g) && (!st.q || norm([g.nome, g.turma_nome, g.turma, (g.cursos_cora || []).join(" "), g.linhas.map(x => x.nome).join(" "),
     g.cursos.map(id => (mdCurso(id) || {}).nome || id).join(" "), g.coortes.map(id => (mdCoorte(id) || {}).nome || id).join(" ")].join(" ")).includes(norm(st.q))));
   m.innerHTML += '<div class="mp-kpis">' + Object.entries(FILTROS_MP).map(([k, [t, fn]]) => '<button type="button" class="mp-k mp-k-' + (k || "todos") + '" data-mp-f="' + k + '" aria-pressed="' + (MP.f === k) + '"><b>' + base.filter(fn).length + '</b><span>' + esc(t) + '</span></button>').join("") + '</div>'
     + '<div class="bar"><input type="search" id="q" placeholder="Buscar produto, turma, curso ou coorte do Moodle" value="' + esc(st.q) + '">'
-    + '<select class="sel" data-mp-tipo="1"><option value="">Todos os tipos</option>' + tipos.map(t => '<option value="' + esc(t) + '"' + (MP.tipo === t ? ' selected' : '') + '>' + esc({combo: "Combos", modulo: "Módulos", sem_curso: "Sem curso do CORA", curso: "Cursos"}[t] || t) + '</option>').join("") + '</select>'
-    + '<span class="hint">' + l.length + (l.length === 1 ? ' produto' : ' produtos') + '</span></div>';
+    + '<span class="hint">' + l.length + (l.length === 1 ? ' produto' : ' produtos') + '</span>'
+    + '<div class="mp-vis" role="group" aria-label="Visualização">' + [["cards", "Cards"], ["lista", "Lista"], ["kanban", "Kanban"]].map(([k, t]) => '<button type="button" class="chip" data-mp-vis="' + k + '" aria-pressed="' + (MP.vis === k) + '">' + t + '</button>').join("") + '</div></div>'
+    + '<div class="mp-cats" role="group" aria-label="Categoria"><button type="button" class="chip" data-mp-cat="" aria-pressed="' + (!MP.cat) + '">Todas <b>' + MP.lista.length + '</b></button>'
+    + cats.map(([c, n]) => '<button type="button" class="chip" data-mp-cat="' + esc(c) + '" aria-pressed="' + (MP.cat === c) + '">' + esc(c) + ' <b>' + n + '</b></button>').join("") + '</div>';
   if(!l.length){ m.innerHTML += '<div class="empty">Nenhum produto com esse filtro.</div>'; return; }
-  m.innerHTML += '<div class="mp-lista">' + l.map(mpCartao).join("") + '</div>';
+  m.innerHTML += MP.vis === "lista" ? mpLista(l) : MP.vis === "kanban" ? mpKanban(l) : '<div class="mp-lista">' + l.map(mpCartao).join("") + '</div>';
 };
 
 function mpCartao(g){
   const k = g.produto + "|" + g.turma, pr = mpProblemas(g);
-  const forma = g.forma === "coorte" ? '<span class="mp-forma c">Entra por coorte</span>' : g.forma === "curso" ? '<span class="mp-forma s">Entra por curso (sala)</span>' : '<span class="mp-forma n">Forma a definir</span>';
+  const forma = mpForma(g);
   const est = g.conf ? '<span class="pill v">Conferido</span>' : g.mudou ? '<span class="pill a">Mudou depois da conferência</span>' : '<span class="pill">Não conferido</span>';
   const vazio = t => '<span class="mp-vazio">' + t + '</span>';
   return '<article class="mp-card' + (pr.some(x => x[0] === "r") ? ' r' : pr.length ? ' a' : g.conf ? ' v' : '') + '">'
-    + '<header><div><h3>' + esc(g.nome) + '</h3><p class="hint">' + esc([{combo: "Combo", modulo: "Módulo", sem_curso: "Sem curso do CORA"}[g.tipo] || "Curso", g.turma ? "Turma " + (g.turma_nome || g.turma) : "", g.tipo === "combo" ? (g.cursos_cora || []).join(" · ") : ""].filter(Boolean).join(" · ")) + '</p></div>'
+    + '<header><div><h3>' + esc(g.nome) + '</h3><p class="hint">' + esc([g.categoria || "Sem categoria", g.turma ? "Turma " + (g.turma_nome || g.turma) : "", g.tipo === "combo" ? (g.cursos_cora || []).join(" · ") : ""].filter(Boolean).join(" · ")) + '</p></div>'
     + '<div class="mp-est">' + forma + est + '</div></header>'
     + '<div class="mp-cols"><div><h4>Coortes</h4><div class="mp-chips">' + (g.coortes.length ? g.coortes.map(mpChipCoorte).join("") : vazio("nenhuma")) + '</div></div>'
     + '<div><h4>Cursos (salas)</h4><div class="mp-chips">' + (g.cursos.length ? g.cursos.map(mpChipCurso).join("") : vazio("nenhum")) + '</div></div></div>'
     + (pr.length ? '<ul class="mp-prob">' + pr.map(([t, x]) => '<li class="' + t + '">' + esc(x) + '</li>').join("") + '</ul>' : '')
     + '<footer><small class="hint">' + esc(g.linhas.length + (g.linhas.length === 1 ? " nome no Mapeamento: " : " nomes no Mapeamento: ") + g.linhas.map(x => x.nome).join(" · "))
     + (g.conferido_em ? ' · conferido por ' + esc((g.conferido_por || "").split("@")[0]) + ' em ' + esc(mdData(g.conferido_em)) : '') + '</small>'
-    + (mpPode() ? '<span class="mp-bts">' + (g.forma && !g.conf && !mpGrave(g) && !g.div && !(g.cursos.length && g.coortes.length) ? '<button type="button" class="btn" data-mp-conf="' + esc(k) + '">Está certo</button>' : '') + '<button type="button" class="btn primary" data-mp-ed="' + esc(k) + '">' + (g.forma ? 'Editar' : 'Definir') + '</button></span>' : '')
+    + (mpPode() ? '<span class="mp-bts">' + (mpPodeConf(g) ? '<button type="button" class="btn" data-mp-conf="' + esc(k) + '">Está certo</button>' : '') + '<button type="button" class="btn primary" data-mp-ed="' + esc(k) + '">' + (g.forma ? 'Editar' : 'Definir') + '</button></span>' : '')
     + '</footer></article>';
 }
 const mpGrupo = k => MP.lista.find(g => g.produto + "|" + g.turma === k);
+const mpPodeConf = g => g.forma && !g.conf && !mpGrave(g) && !g.div && !(g.cursos.length && g.coortes.length);
+const mpSit = g => { const c = COLS_MP.find(x => x[0] === mpCol(g)); return '<span class="pill ' + c[2] + '">' + esc(c[1]) + '</span>'; };
+
+/* ---------- lista ---------- */
+function mpLista(l){
+  return '<div class="tblw mp-tbl"><table class="dt"><thead><tr><th>Produto</th><th>Categoria</th><th>Entra por</th><th>Coortes</th><th>Cursos (salas)</th><th>Situação</th>' + (mpPode() ? '<th></th>' : '') + '</tr></thead><tbody>'
+    + l.map(g => { const k = g.produto + "|" + g.turma, pr = mpProblemas(g);
+      return '<tr><td><b>' + esc(g.nome) + '</b>' + (g.turma ? '<br><small class="hint">Turma ' + esc(g.turma_nome || g.turma) + '</small>' : '') + '</td>'
+        + '<td>' + esc(g.categoria || "Sem categoria") + '</td><td>' + mpForma(g) + '</td>'
+        + '<td>' + (g.coortes.length ? g.coortes.map(id => '<button type="button" class="lnk mp-lnk" data-md-coorte="' + esc(id) + '">' + esc(mpNomeCoorte(id)) + '</button>').join("<br>") : '<span class="hint">—</span>') + '</td>'
+        + '<td>' + (g.cursos.length ? g.cursos.map(id => esc(mpNomeCurso(id)) + ((mdCurso(id) || {}).visivel === false ? ' <span class="pill a">oculto</span>' : '')).join("<br>") : '<span class="hint">—</span>') + '</td>'
+        + '<td>' + mpSit(g) + (pr.length ? '<br><small class="hint" title="' + esc(pr.map(x => x[1]).join("\n")) + '">' + esc(pr[0][1]) + (pr.length > 1 ? ' (+' + (pr.length - 1) + ')' : '') + '</small>' : '') + '</td>'
+        + (mpPode() ? '<td class="mp-acs">' + (mpPodeConf(g) ? '<button type="button" class="btn" data-mp-conf="' + esc(k) + '">Está certo</button>' : '') + '<button type="button" class="btn primary" data-mp-ed="' + esc(k) + '">' + (g.forma ? 'Editar' : 'Definir') + '</button></td>' : '') + '</tr>'; }).join("")
+    + '</tbody></table></div>';
+}
+/* ---------- kanban: uma coluna por situação ---------- */
+function mpKanban(l){
+  return '<div class="mp-kb">' + COLS_MP.map(([c, t, tom]) => { const it = l.filter(g => mpCol(g) === c);
+    return '<section class="mp-kc ' + tom + '"><h3>' + esc(t) + ' <b>' + it.length + '</b></h3><div class="mp-kl">'
+      + (it.length ? it.map(g => { const k = g.produto + "|" + g.turma, pr = mpProblemas(g);
+        return '<div class="mp-kcard"' + (mpPode() ? ' role="button" tabindex="0" data-mp-ed="' + esc(k) + '"' : '') + '><b>' + esc(g.nome) + '</b>'
+          + '<small class="hint">' + esc([g.categoria, g.turma ? "Turma " + (g.turma_nome || g.turma) : ""].filter(Boolean).join(" · ")) + '</small>' + mpForma(g)
+          + '<span class="mp-kv">' + (g.coortes.length ? esc(g.coortes.map(mpNomeCoorte).join(" · ")) : g.cursos.length ? esc(g.cursos.map(mpNomeCurso).join(" · ")) : '<i>sem Moodle</i>') + '</span>'
+          + (pr.length && c !== "ok" ? '<small class="mp-kp">' + esc(pr[0][1]) + '</small>' : '')
+          + (mpPode() && mpPodeConf(g) ? '<button type="button" class="chip" data-mp-conf="' + esc(k) + '">Está certo</button>' : '') + '</div>'; }).join("") : '<p class="hint">Nada aqui.</p>')
+      + '</div></section>'; }).join("") + '</div>';
+}
 
 /* ---------- edição ---------- */
 function mpEditar(k){
@@ -141,14 +176,15 @@ async function mpConferir(k){
 document.addEventListener("click", e => {
   const t = e.target; let x;
   if((x = t.closest("[data-mp-f]"))){ MP.f = x.dataset.mpF; render(true); return; }
+  if((x = t.closest("[data-mp-cat]"))){ MP.cat = x.dataset.mpCat; render(true); return; }
+  if((x = t.closest("[data-mp-vis]"))){ MP.vis = x.dataset.mpVis; try{ localStorage.setItem("mp-vis", MP.vis); }catch(_){} render(true); return; }
+  if((x = t.closest("[data-mp-conf]"))){ e.stopPropagation(); x.disabled = true; mpConferir(x.dataset.mpConf); return; }
   if((x = t.closest("[data-mp-ed]"))){ mpEditar(x.dataset.mpEd); return; }
-  if((x = t.closest("[data-mp-conf]"))){ x.disabled = true; mpConferir(x.dataset.mpConf); return; }
   if((x = t.closest("[data-mp-poe]")) && MP.ed){ (MP.ed.forma === "coorte" ? MP.ed.coortes : MP.ed.cursos).push(x.dataset.mpPoe); mpPintarEsc(); return; }
   if((x = t.closest("[data-mp-tira]")) && MP.ed){ const a = MP.ed.forma === "coorte" ? MP.ed.coortes : MP.ed.cursos, i = a.indexOf(x.dataset.mpTira); if(i >= 0) a.splice(i, 1); mpPintarEsc(); return; }
 });
 document.addEventListener("change", e => {
   const t = e.target;
-  if(t.closest("[data-mp-tipo]")){ MP.tipo = t.value; render(true); return; }
   if(t.name === "forma" && t.closest("#mp-form") && MP.ed){ MP.ed.forma = t.value; MP.ed.q = ""; mpPintarEsc(); }
 });
 document.addEventListener("input", e => {
@@ -156,4 +192,5 @@ document.addEventListener("input", e => {
   MP.ed.q = q.value; clearTimeout(mpPintarEsc.t);
   mpPintarEsc.t = setTimeout(() => { mpPintarEsc(); const n = document.querySelector("[data-mp-q]"); if(n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 150);
 });
+document.addEventListener("keydown", e => { const x = e.target.closest && e.target.closest(".mp-kcard[data-mp-ed]"); if(x && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); mpEditar(x.dataset.mpEd); } });
 document.addEventListener("submit", e => { if(e.target.id === "mp-form"){ e.preventDefault(); mpSalvar(e.target); } });
