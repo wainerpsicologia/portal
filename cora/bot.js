@@ -55,7 +55,7 @@ function botQuem(b, m){
   const e = botEscala(b, m.id);
   if(e){ const r = botResolver(b, e.atendente_id); if(r) return {id: r, por: r === e.atendente_id ? "Escala de hoje" : "Escala de hoje · substituta de " + (botPes(b, e.atendente_id) || {}).nome, tag: ["a", "Escala"]}; }
   const r = botResolver(b, m.responsavel_id);
-  if(r) return {id: r, por: r === m.responsavel_id ? "Responsável" : "Substituta de " + ((botPes(b, m.responsavel_id) || {}).nome || ""), tag: r === m.responsavel_id ? null : ["a", "Substituta"]};
+  if(r) return {id: r, por: (m.plantao ? "Sem plantão agora · " : "") + (r === m.responsavel_id ? "Responsável" : "Substituta de " + ((botPes(b, m.responsavel_id) || {}).nome || "")), tag: r === m.responsavel_id ? null : ["a", "Substituta"]};
   for(const x of m.reservas || []){ const rr = botResolver(b, x); if(rr) return {id: rr, por: "Reserva (responsável indisponível)", tag: ["a", "Reserva"]}; }
   if(m.se_ninguem === "responsavel" && m.responsavel_id) return {id: m.responsavel_id, por: "Ninguém disponível: fica na fila da responsável", tag: ["r", "Na fila"]};
   return {id: null, por: "Ninguém disponível", tag: ["r", "Ninguém"]};
@@ -84,7 +84,7 @@ TELAS["bot-motivos"] = async m => {
     + (botPode() ? '<button class="btn" type="button" data-bot-mo-novo="1">Novo assunto</button>' : '') + '</div><div class="bt-assuntos">'
     + b.mo.map(x => { const q = botQuem(b, x), a = botPes(b, q.id), resp = botPes(b, x.responsavel_id);
       const res = (x.reservas || []).map(i => (botPes(b, i) || {}).nome).filter(Boolean);
-      return '<button type="button" class="bt-card' + (x.ativo ? '' : ' desl') + '" data-bot-mo="' + x.id + '"><div class="bt-tags">' + (x.plantao ? '<span class="pill">Plantão do calendário</span>' : '') + (q.tag ? '<span class="pill ' + q.tag[0] + '">' + esc(q.tag[1]) + '</span>' : '') + (x.ativo ? '' : '<span class="pill r">Desligado</span>') + '</div>'
+      return '<button type="button" class="bt-card' + (x.ativo ? '' : ' desl') + '" data-bot-mo="' + x.id + '"><div class="bt-tags">' + (x.plantao ? '<span class="pill" title="Durante um plantão do Calendário educacional vai para quem está de plantão; fora do plantão vai para a responsável">Segue o plantão do calendário</span>' : '') + (q.tag ? '<span class="pill ' + q.tag[0] + '">' + esc(q.tag[1]) + '</span>' : '') + (x.ativo ? '' : '<span class="pill r">Desligado</span>') + '</div>'
         + '<h3>' + esc(x.nome || x.problema) + '</h3><div class="quem">' + botAv(a) + '<div><b>' + esc(a ? a.nome : "Ninguém") + '</b><small>' + esc(q.por) + '</small></div></div>'
         + '<div class="det">Responsável: ' + esc(resp ? resp.nome : "—") + (res.length ? ' · Reservas: ' + esc(res.join(", ")) : ' · sem reserva') + '</div></button>'; }).join("") + '</div>';
 };
