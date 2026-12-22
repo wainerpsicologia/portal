@@ -5,36 +5,41 @@ const $ = id => document.getElementById(id);
 /* Seções do CORA: cada uma é uma página do setor Educacional no CORA Wainer */
 const SECOES = [
   {id: "academica", pagina: "educacional.cora", nome: "Turmas e cursos", itens: [
-    ["painel", "Painel de turmas", "Turmas"], ["turmas", "Turmas", "Turmas"], ["cronogramas", "Cronogramas", "Turmas"], ["professores", "Professores", "Turmas"],
-    ["cursos", "Cursos", "Cursos"], ["catalogo", "Catálogo de disciplinas", "Cursos"]]},
-  {id: "pedagogico", pagina: "educacional.pedagogico", nome: "Pedagógico", itens: [
-    ["ped-projetos", "Projetos"], ["ped-producao", "Produção (kanban)"], ["ped-gravacoes", "Agenda de gravações"]]},
-  {id: "moodle", pagina: "educacional.moodle", nome: "Moodle", itens: [
-    ["moodle-cursos", "Cursos"], ["moodle-coortes", "Coortes"], ["moodle-pedidos", "Pedidos ao Moodle"]]},
-  {id: "calendario", pagina: "educacional.calendario", nome: "Calendário", itens: [
-    ["calendario", "Por dia"], ["agenda", "Agenda"], ["cal-importar", "Importar eventos"]]},
+    ["painel", "Painel de turmas", "Turmas"], ["turmas", "Turmas", "Turmas"], ["cronogramas", "Cronogramas", "Turmas"],
+    ["cursos", "Cursos", "Cursos"], ["cad-edicoes", "Edições", "Cursos"], ["catalogo", "Catálogo de disciplinas", "Cursos"], ["professores", "Professores", "Pessoas"],
+    ["cad-cursos", "Cursos", "", 1], ["cad-turmas", "Turmas", "", 1], ["cad-cronogramas", "Cronogramas", "", 1], ["cad-catalogo", "Catálogo de disciplinas", "", 1], ["cad-professores", "Dados pessoais dos professores", "", 1]]},
   {id: "alunos", pagina: "educacional.alunos", nome: "Alunos", itens: [
-    ["alunos", "Buscar aluno", ""], ["jornada", "Níveis da jornada", ""], ["matriculas-mes", "Matrículas do mês", "Entradas e saídas"], ["movimentacoes", "Movimentações", "Entradas e saídas"], ["mov-pedidos", "Registradas no CORA Wainer", "Entradas e saídas"], ["trancados", "Trancados", "Entradas e saídas"], ["cancelados", "Cancelados", "Entradas e saídas"]]},
+    ["alunos", "Buscar aluno", ""], ["jornada", "Níveis da jornada", ""], ["matriculas-mes", "Matrículas do mês", "Entradas e saídas"], ["movimentacoes", "Movimentações", "Entradas e saídas"], ["trancados", "Trancados", "Entradas e saídas"], ["cancelados", "Cancelados", "Entradas e saídas"],
+    ["mov-pedidos", "Movimentações registradas no CORA Wainer", "", 1]]},
+  {id: "novos", pagina: "educacional.novos", nome: "Novos e andamento", itens: [
+    ["novos", "Visão geral", ""], ["andamento", "Andamento das solicitações", ""], ["novo-aluno", "Novo aluno", "Criar"], ["nova-matricula", "Nova matrícula", "Criar"], ["nova-movimentacao", "Nova movimentação", "Criar"],
+    ["novo-curso", "Novo curso", "Criar"], ["nova-turma", "Nova turma", "Criar"], ["novos-pronto", "Pronto", "", 1]]},
+  {id: "calendario", pagina: "educacional.calendario", nome: "Calendário educacional", itens: [
+    ["calendario", "Por dia", ""], ["agenda", "Agenda", ""], ["cal-importar", "Importar eventos", ""],
+    ["conf-tipos", "Tipos de evento", "Configurações"], ["conf-regras", "Regras de tarefas", "Configurações"], ["conf-lembretes", "Lembretes", "Configurações"], ["conf-equipe", "Equipe", "Configurações"]]},
   {id: "relacionamento", pagina: "educacional.relacionamento", nome: "Relacionamento com o Cliente", itens: [
     ["relacionamento", "Quem chamar"], ["rel-contatos", "Contatos realizados"], ["rel-painel", "Painel de indicadores"], ["rel-criterios", "Como definimos quem chamar"]]},
   {id: "acompanhamento", pagina: "educacional.acompanhamento", nome: "Engajamento e certificação", itens: [
-    ["engajamento", "Engajamento no Moodle"], ["certificacao", "Certificação"], ["documentacao", "Documentação"]]},
+    ["engajamento", "Engajamento no Moodle"], ["certificacao", "Certificação"], ["documentacao", "Documentação", "", 1]]},
+  {id: "secretaria", pagina: "educacional.secretaria", nome: "Secretaria", itens: [
+    ["docs-secretaria", "Documentos dos alunos", ""], ["zapsign", "Contratos (ZapSign)", ""],
+    ["email-modelos", "Modelos de e-mail", "E-mails"], ["email-tipos", "Tipos de e-mail", "E-mails"], ["emails", "E-mails enviados", "E-mails"],
+    ["laboratorio", "Códigos do Laboratório", "Laboratório Wainer"]]},
+  {id: "moodle", pagina: "educacional.moodle", nome: "Moodle", itens: [
+    ["moodle-cursos", "Cursos", ""], ["moodle-coortes", "Coortes", ""], ["moodle-pedidos", "Pedidos ao Moodle", ""],
+    ["cad-moodle", "Programas do Moodle", "Configurações das turmas"], ["cad-docmoodle", "Documentação no Moodle", "Configurações das turmas"]]},
+  {id: "pedagogico", pagina: "educacional.pedagogico", nome: "Pedagógico", itens: [
+    ["ped-projetos", "Projetos"], ["ped-producao", "Produção (kanban)"], ["ped-gravacoes", "Agenda de gravações"]]},
   {id: "wainerplay", pagina: "educacional.wainerplay", nome: "Wainer Play", itens: [
     ["wp-painel", "Visão geral"], ["wp-saidas", "Cancelamentos e trancamentos"], ["wp-assinantes", "Assinantes"]]},
-  {id: "secretaria", pagina: "educacional.secretaria", nome: "Secretaria", itens: [
-    ["docs-secretaria", "Documentos dos alunos"], ["emails", "E-mails enviados"], ["zapsign", "Contratos (ZapSign)"]]},
-  {id: "novos", pagina: "educacional.novos", nome: "Novos", itens: [
-    ["novos", "Visão geral", ""], ["andamento", "Andamento das solicitações", ""], ["novo-aluno", "Novo aluno", "Alunos"], ["nova-matricula", "Nova matrícula", "Alunos"], ["nova-movimentacao", "Nova movimentação", "Alunos"],
-    ["novo-curso", "Novo curso", "Oferta"], ["nova-turma", "Nova turma", "Oferta"], ["novos-pronto", "Pronto", "", 1]]},
-  {id: "cadastros", pagina: "educacional.cadastros", nome: "Cadastros do Educacional", itens: [
-    ["cad-cursos", "Cursos", "Oferta"], ["cad-edicoes", "Edições", "Oferta"], ["cad-turmas", "Turmas", "Oferta"], ["cad-cronogramas", "Cronogramas", "Oferta"],
-    ["cad-professores", "Professores", "Pessoas"], ["cad-catalogo", "Catálogo de disciplinas", "Pedagógico"], ["cad-moodle", "Programas do Moodle", "Moodle"], ["cad-docmoodle", "Documentação no Moodle", "Moodle"]]},
-  {id: "configuracoes", pagina: "educacional.configuracoes", nome: "Configurações do Educacional", itens: [
-    ["conf-tipos", "Tipos de evento"], ["conf-regras", "Regras de tarefas"], ["conf-lembretes", "Lembretes"], ["conf-equipe", "Equipe"]]},
-  {id: "emails", pagina: "educacional.emails", nome: "E-mails do educacional", itens: [["email-modelos", "Modelos de e-mail"], ["email-tipos", "Tipos de e-mail"]]},
-  {id: "laboratorio", pagina: "educacional.laboratorio", nome: "Códigos do Laboratório", itens: [["laboratorio", "Códigos do Laboratório"]]},
   {id: "ajuda", pagina: "educacional.faq", nome: "Ajuda do CORA", itens: [["ajuda", "Perguntas frequentes"]]}
 ];
+/* telas que pedem uma permissão própria além da página da seção (a seção aparece para quem tem a página OU alguma dessas) */
+const ITEM_PERM = {"conf-tipos": "educacional.configuracoes", "conf-regras": "educacional.configuracoes", "conf-lembretes": "educacional.configuracoes", "conf-equipe": "educacional.configuracoes",
+  "email-modelos": "educacional.emails", "email-tipos": "educacional.emails", "laboratorio": "educacional.laboratorio", "cad-professores": "educacional.professores"};
+/* hashes antigos (menus antes da reorganização de 22/12/2026) → tela nova */
+const HASH_VELHO = {moodle: "moodle-cursos", pedagogico: "ped-projetos", producao: "ped-producao", kanban: "ped-producao", gravacoes: "ped-gravacoes",
+  "cad-cursos": "cursos", "cad-turmas": "turmas", "cad-cronogramas": "cronogramas", "cad-catalogo": "catalogo", documentacao: "docs-secretaria"};
 const TELAS = {};
 /* Wainer Play (curso WPLAY, assinatura pela Hotmart) tem área própria; nas outras telas de saídas ele fica de fora, com a opção de incluir */
 const WP_ID = "WPLAY";

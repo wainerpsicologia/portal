@@ -91,7 +91,7 @@ function cadTela(id){ return async m => {
   else if(c.lista[0]) l.sort((a, b) => String(a[c.campos[0][0]] || "").localeCompare(String(b[c.campos[0][0]] || ""), "pt-BR"));
   LISTA = l; ABRIR = x => cadForm(id, x);
   const turmasOp = c.porTurma ? (D.turmas || []).filter(t => l0.some(x => x.IDTurma === t.IDTurma)).sort((a, b) => /andamento/i.test(b.SituacaoTurma || "") - /andamento/i.test(a.SituacaoTurma || "") || String(cursoTurma(a.IDTurma, a.IDCurso)).localeCompare(cursoTurma(b.IDTurma, b.IDCurso), "pt-BR")) : [];
-  const avisoDono = CADX.dono[c.t] !== "cora" ? '<div class="aviso">Ainda se altera pelo AppSheet. Aqui é só consulta até a virada.</div>' : (!pode ? '<div class="aviso">Só consulta: para alterar, peça a permissão <b>Cadastros do Educacional</b>.</div>' : '');
+  const avisoDono = CADX.dono[c.t] !== "cora" ? '<div class="aviso">Ainda se altera pelo AppSheet. Aqui é só consulta até a virada.</div>' : (!pode ? '<div class="aviso">Só consulta: para alterar, peça a permissão <b>Criar e alterar cursos, turmas e cadastros</b>.</div>' : '');
   m.innerHTML += avisoDono + (c.aviso ? '<p class="hint" style="margin-top:0">' + esc(c.aviso) + '</p>' : '')
     + '<div class="bar"><input type="search" id="q" placeholder="Buscar" value="' + esc(st.q) + '">'
     + (c.porTurma ? '<select class="sel" data-cad-turma="1" style="max-width:420px">' + turmasOp.map(t => '<option value="' + esc(t.IDTurma) + '"' + (t.IDTurma === st.cadTurma ? ' selected' : '') + '>' + esc(cursoTurma(t.IDTurma, t.IDCurso) + (/andamento/i.test(t.SituacaoTurma || "") ? "" : " · " + (t.SituacaoTurma || ""))) + '</option>').join("") + '</select>' : '')
@@ -101,6 +101,12 @@ function cadTela(id){ return async m => {
     + tabelaHtml(c.lista, l);
 }; }
 Object.keys(CAD).forEach(id => TELAS[id] = cadTela(id));
+/* Botões Novo/Editar usados dentro das telas de cada área (Turmas, Cursos, Cronogramas, Catálogo, Professores, Moodle):
+   o cadastro fica na própria tela em vez de num menu separado. Só aparecem para quem pode alterar. */
+async function cadPrep(id){ const c = CAD[id]; if(c.perm && !(EU && P.tem(EU.permissoes, c.perm))) return false; try{ await cadCarregar(c); }catch(_){ return false; } return cadPode(c); }
+const cadBtnNovo = (id, pode, rot) => pode ? '<button class="btn primary" type="button" data-cad-novo="' + id + '" style="margin-left:auto">' + esc(rot || CAD[id].novo) + '</button>' : '';
+const cadBtnEditar = (id, chave, rot) => '<button class="btn sm" type="button" data-cad-editar="' + id + '" data-id="' + esc(chave) + '">' + esc(rot || "Editar") + '</button>';
+const cadAcoes = l => { const h = l.filter(Boolean).join(""); return h ? '<div class="ficha-acoes" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px">' + h + '</div>' : ''; };
 
 function cadForm(id, x, extra){
   const c = CAD[id], novo = !x, pode = cadPode(c), dis = pode ? "" : " disabled"; x = x || Object.assign({}, extra || {});
@@ -148,7 +154,10 @@ document.addEventListener("input", ev => {
 });
 document.addEventListener("click", async ev => {
   const pe = ev.target.closest("[data-cad-pessoa]"); if(pe){ const f = pe.closest("form"); f.__id.value = pe.dataset.cadPessoa; $("cad-busca-pessoa").value = pe.querySelector("b").textContent; $("cad-pessoas").innerHTML = '<span class="hint">✓ ' + esc(pe.dataset.cadPessoa) + '</span>'; return; }
-  const nv = ev.target.closest("[data-cad-novo]"); if(nv){ const c = CAD[nv.dataset.cadNovo]; cadForm(nv.dataset.cadNovo, null, c.porTurma && st.cadTurma ? {IDTurma: st.cadTurma, Ordem: String(cadProxOrdem(st.cadTurma))} : null); return; }
+  const nv = ev.target.closest("[data-cad-novo]"); if(nv){ const id = nv.dataset.cadNovo, c = CAD[id]; await cadCarregar(c); const tu = st.cadTurma || st.turma; if($("dlg").open) $("dlg").close();
+    cadForm(id, null, c.porTurma && tu ? {IDTurma: tu, Ordem: String(cadProxOrdem(tu))} : (nv.dataset.curso ? {IDCurso: nv.dataset.curso} : null)); return; }
+  const ed = ev.target.closest("[data-cad-editar]"); if(ed){ const id = ed.dataset.cadEditar, c = CAD[id]; await cadCarregar(c); const x = (D[c.t] || []).find(y => String(y[c.k]) === ed.dataset.id);
+    if($("dlg").open) $("dlg").close(); if(!x) return alert("Não encontrei este cadastro."); cadForm(id, x); return; }
   const ex = ev.target.closest("[data-cad-excluir]"); if(!ex) return;
   const c = CAD[ex.dataset.cadExcluir]; if(!confirm("Excluir este registro? Não dá para desfazer.")) return;
   const {error} = await sb.from(c.t).delete().eq(c.k, ex.dataset.id); if(error) return alert("Não consegui excluir: " + error.message);

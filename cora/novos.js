@@ -67,8 +67,8 @@ TELAS.novos = async m => {
     + card("#nova-matricula", "educacional", "Nova matrícula", "Colocar um aluno num curso ou turma fora da venda: cortesia, correção, caso especial.", "educacional.alunos_editar", "Editar alunos e matrículas")
     + card("#nova-movimentacao", "edit", "Nova movimentação", "Cancelamento, trancamento, transferência, retenção ou volta do trancamento.", "educacional.movimentar", "Registrar movimentações de matrícula")
     + '</div></div><div class="nv-grupo"><h2>Oferta (cursos e turmas)</h2><div class="nv-cards">'
-    + card("#novo-curso", "book", "Novo curso", "Um curso que ainda não existe no CORA: pós, formação, extensão, evento.", "educacional.cadastros", "Cadastros do Educacional")
-    + card("#nova-turma", "users", "Nova turma", "Uma turma nova de um curso que já existe (com a edição, se for o caso).", "educacional.cadastros", "Cadastros do Educacional")
+    + card("#novo-curso", "book", "Novo curso", "Um curso que ainda não existe no CORA: pós, formação, extensão, evento.", "educacional.cadastros", "Criar e alterar cursos, turmas e cadastros")
+    + card("#nova-turma", "users", "Nova turma", "Uma turma nova de um curso que já existe (com a edição, se for o caso).", "educacional.cadastros", "Criar e alterar cursos, turmas e cadastros")
     + card("#cal-importar", "cal", "Eventos no calendário", "Aulas, lives e práticas da turma: um a um no Calendário ou importando a planilha.", "educacional.calendario_editar", "Editar o calendário")
     + '</div></div>'
     + '<section class="nv-roteiro"><h2 class="tit-ic">' + P.icon("compass") + 'Lançar um curso ou turma nova: a ordem que funciona</h2><ol>'
@@ -81,7 +81,7 @@ TELAS.novos = async m => {
 
 /* ---------- novo curso ---------- */
 TELAS["novo-curso"] = async m => {
-  if(!nvTem("educacional.cadastros")) return void (m.innerHTML += nvSemPerm("educacional.cadastros", "Cadastros do Educacional"));
+  if(!nvTem("educacional.cadastros")) return void (m.innerHTML += nvSemPerm("educacional.cadastros", "Criar e alterar cursos, turmas e cadastros"));
   await tabela("cursos");
   const cats = [...new Set((D.cursos || []).map(c => c.CategoriaCurso).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const modelo = (v, t, d) => '<label class="nv-op"><input type="radio" name="ModeloAcesso" value="' + v + '"' + (v === "Turma" ? " checked" : "") + '><span><b>' + t + '</b><small>' + d + '</small></span></label>';
@@ -132,7 +132,7 @@ async function nvSalvarCurso(f){
 
 /* ---------- nova turma ---------- */
 TELAS["nova-turma"] = async m => {
-  if(!nvTem("educacional.cadastros")) return void (m.innerHTML += nvSemPerm("educacional.cadastros", "Cadastros do Educacional"));
+  if(!nvTem("educacional.cadastros")) return void (m.innerHTML += nvSemPerm("educacional.cadastros", "Criar e alterar cursos, turmas e cadastros"));
   await Promise.all([tabela("cursos"), tabela("turmas")]);
   if(!D.cora_edicoes){ const {data} = await sb.from("cora_edicoes").select("*"); D.cora_edicoes = data || []; }
   const cursos = (D.cursos || []).filter(c => !/cancel/i.test(c.Situacao || "")).sort((a, b) => String(a.NomeCurso).localeCompare(String(b.NomeCurso), "pt-BR"));

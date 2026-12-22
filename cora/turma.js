@@ -81,6 +81,7 @@ async function paginaTurma(m, id){
   const {data: D, error} = await sb.rpc("cora_turma_analise", {p_turma: id});
   if(error) throw error;
   TU.d = D; TU.f = "todos"; TU.q = "";
+  const podeCad = await cadPrep("cad-turmas");
   const T = D.turma, S = D.status || {}, tot = Object.values(S).reduce((a, n) => a + n, 0);
   const at = S["Ativa"] || 0, canc = S["Cancelada"] || 0, tranc = S["Trancada"] || 0, transf = S["Transferida"] || 0, conc = Object.entries(S).filter(([k]) => /conclu/i.test(k)).reduce((a, [, n]) => a + n, 0);
   const E = D.eng || {}, A = E.acesso || {}, F = D.fin, C = D.crono || {}, docs = D.docs || {}, fx = D.faixas || {};
@@ -106,6 +107,8 @@ async function paginaTurma(m, id){
   let h = '<div class="tu-cab"><div class="tu-tit"><span class="tu-cat">' + esc([T.curso, T.polo].filter(Boolean).join(" · ")) + '</span><h1>' + esc(T.nome) + '</h1>'
     + '<div class="tu-tags">' + pill(T.situacao) + (T.inicio ? '<span class="pill">' + fds(T.inicio) + ' a ' + fds(T.fim) + '</span>' : '') + (T.categoria ? '<span class="pill">' + esc(T.categoria) + '</span>' : '') + '</div></div>'
     + (T.tempo_pct !== null && T.tempo_pct !== undefined ? '<div class="tu-tempo"><span>Tempo de curso</span><b>' + T.tempo_pct + '%</b><div class="tu-bar"><i style="width:' + T.tempo_pct + '%"></i></div>' + (pc !== null ? '<span>Cronograma</span><b>' + C.feitos + ' de ' + C.total + '</b><div class="tu-bar"><i style="width:' + pc + '%;background:var(--dado-3)"></i></div>' : '') + '</div>' : '') + '</div>'
+    + cadAcoes([podeCad && cadBtnEditar("cad-turmas", id, "Editar turma"), '<button class="btn sm" type="button" data-crono-turma="' + esc(id) + '">Cronograma</button>',
+        P.tem(EU.permissoes, "educacional.academico") && '<a class="btn sm" href="../academico/#turma-' + encodeURIComponent(id) + '">Evolução no Painel Acadêmico ↗</a>'])
     + '<nav class="tu-nav">' + [["geral", "Visão geral"], ["edu", "Educacional"], F ? ["fin", "Financeiro"] : null, ["mov", "Movimentações"], ["alunos", "Alunos"]].filter(Boolean).map(([k, n]) => '<a href="#tu-' + k + '" data-tu-ir="' + k + '">' + n + '</a>').join("") + '</nav>';
 
   // visão geral
@@ -194,3 +197,6 @@ document.addEventListener("click", e => {
   const ir = e.target.closest("[data-tu-ir]"); if(ir){ e.preventDefault(); const s = $("tu-" + ir.dataset.tuIr); if(s) s.scrollIntoView({behavior: "smooth", block: "start"}); return; }
 });
 document.addEventListener("input", e => { if(e.target.id !== "tu-q") return; TU.q = e.target.value; clearTimeout(TU.t); TU.t = setTimeout(() => { const pos = e.target.selectionStart; pintarAlunosTurma(); const i = $("tu-q"); if(i){ i.focus(); i.setSelectionRange(pos, pos); } }, 200); });
+
+/* da análise da turma para o cronograma dela (Turmas e cursos › Cronogramas) */
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-crono-turma]"); if(!b) return; st.turma = b.dataset.cronoTurma; location.hash = "cronogramas"; scrollTo(0, 0); });

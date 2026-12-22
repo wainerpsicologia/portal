@@ -43,12 +43,12 @@ async function telaPainel(m){
   m.innerHTML += h;
 }
 async function telaTurmas(m){
-  const turmas = await tabela("turmas"); await tabela("cursos"); const r = await resumo();
+  const pode = await cadPrep("cad-turmas"); const turmas = await tabela("turmas"); await tabela("cursos"); const r = await resumo();
   const sit = st.f.sit === undefined ? "Em andamento" : st.f.sit;
   let l = turmas.filter(t => (!sit || (t.SituacaoTurma || "") === sit) && (!st.f.curso || t.IDCurso === st.f.curso) && (!st.f.polo || t.Polo === st.f.polo) && busca(t, st.q));
   l.sort((a, b) => (dataBR(b.DataInicio) || 0) - (dataBR(a.DataInicio) || 0));
   LISTA = l; ABRIR = t => { location.hash = "turma/" + encodeURIComponent(t.IDTurma); scrollTo(0, 0); };
-  m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar turma, curso, professor" value="' + esc(st.q) + '">' + selecao("sit", "Situação", unicos(turmas.filter(t => (!st.f.curso || t.IDCurso === st.f.curso) && (!st.f.polo || t.Polo === st.f.polo)), "SituacaoTurma"), sit) + selecao("curso", "Curso", unicos(turmas.filter(t => (!sit || (t.SituacaoTurma || "") === sit) && (!st.f.polo || t.Polo === st.f.polo)), "IDCurso"), st.f.curso) + selecao("polo", "Polo", unicos(turmas.filter(t => (!sit || (t.SituacaoTurma || "") === sit) && (!st.f.curso || t.IDCurso === st.f.curso)), "Polo"), st.f.polo) + '<span class="hint">' + l.length + ' turmas</span></div>'
+  m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar turma, curso, professor" value="' + esc(st.q) + '">' + selecao("sit", "Situação", unicos(turmas.filter(t => (!st.f.curso || t.IDCurso === st.f.curso) && (!st.f.polo || t.Polo === st.f.polo)), "SituacaoTurma"), sit) + selecao("curso", "Curso", unicos(turmas.filter(t => (!sit || (t.SituacaoTurma || "") === sit) && (!st.f.polo || t.Polo === st.f.polo)), "IDCurso"), st.f.curso) + selecao("polo", "Polo", unicos(turmas.filter(t => (!sit || (t.SituacaoTurma || "") === sit) && (!st.f.curso || t.IDCurso === st.f.curso)), "Polo"), st.f.polo) + '<span class="hint">' + l.length + ' turmas</span>' + cadBtnNovo("cad-turmas", pode) + '</div>'
     + tabelaHtml([["Turma", t => '<b>' + esc(t.NomeExibicao || t.NomeTurma || t.IDTurma) + '</b>'], ["Curso", t => esc(cursoNome(t.IDCurso))], ["Polo", t => esc(t.Polo || "—")], ["Situação", t => pill(t.SituacaoTurma)], ["Início", t => fds(t.DataInicio)], ["Fim", t => fds(t.DataFim)], ["Ativos", t => ativos(r, t.IDTurma), 1]], l);
 }
 async function fichaTurma(id){
@@ -65,18 +65,20 @@ async function fichaTurma(id){
   ficha(t.NomeExibicao || t.NomeTurma || id, cursoNome(t.IDCurso), [["Situação", t.SituacaoTurma], ["Curso", cursoNome(t.IDCurso)], ["Edição", e && e.NomeEdicao], ["Polo", t.Polo], ["Início", fds(t.DataInicio)], ["Fim", fds(t.DataFim)], ["Professores", t.Professores], ["CNPJ", t.CNPJ], ["Total de matrículas (edição)", e && e.H_TotalMatriculas]], extra);
 }
 async function telaCursos(m){
-  const [cursos, turmas] = await Promise.all([tabela("cursos", "NomeCurso"), tabela("turmas")]);
+  const pode = await cadPrep("cad-cursos"); const [cursos, turmas] = await Promise.all([tabela("cursos", "NomeCurso"), tabela("turmas")]);
   let l = cursos.filter(c => (!st.f.cat || c.CategoriaCurso === st.f.cat) && (!st.f.sit || c.Situacao === st.f.sit) && busca(c, st.q));
   LISTA = l; ABRIR = c => fichaCurso(c.IDCurso);
-  m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar curso" value="' + esc(st.q) + '">' + selecao("cat", "Categoria", unicos(cursos, "CategoriaCurso"), st.f.cat) + selecao("sit", "Situação", unicos(cursos, "Situacao"), st.f.sit) + '<span class="hint">' + l.length + ' cursos</span></div>'
+  m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar curso" value="' + esc(st.q) + '">' + selecao("cat", "Categoria", unicos(cursos, "CategoriaCurso"), st.f.cat) + selecao("sit", "Situação", unicos(cursos, "Situacao"), st.f.sit) + '<span class="hint">' + l.length + ' cursos</span>' + cadBtnNovo("cad-cursos", pode) + '</div>'
     + tabelaHtml([["Curso", c => '<b>' + esc(c.NomeCurso) + '</b>' + (c.NomeCurto && c.NomeCurto !== c.NomeCurso ? '<div class="hint">' + esc(c.NomeCurto) + '</div>' : '')], ["Categoria", c => esc(c.CategoriaCurso || "")], ["Modelo de acesso", c => esc(c.ModeloAcesso || "")], ["Tempo de acesso", c => esc(c.TempoAcesso || "")], ["Situação", c => pill(c.Situacao)], ["Turmas", c => turmas.filter(t => t.IDCurso === c.IDCurso).length, 1], ["Em andamento", c => turmas.filter(t => t.IDCurso === c.IDCurso && emAndamento(t)).length, 1]], l);
 }
 async function fichaCurso(id){
-  const [cursos, turmas, cat, cal] = await Promise.all([tabela("cursos"), tabela("turmas"), aba("CATALOGO_DISCIPLINAS"), aba("CALENDARIO_GERAL").catch(() => []), typeof calEdInit === "function" ? calEdInit() : null]);
+  const [cursos, turmas, cat, cal, eds, pode] = await Promise.all([tabela("cursos"), tabela("turmas"), tabela("cora_catalogo_disciplinas"), aba("CALENDARIO_GERAL").catch(() => []), tabela("cora_edicoes").catch(() => []), cadPrep("cad-cursos"), typeof calEdInit === "function" ? calEdInit() : null]);
   const c = cursos.find(x => x.IDCurso === id) || {IDCurso: id};
   const ts = turmas.filter(t => t.IDCurso === id).sort((a, b) => (dataBR(b.DataInicio) || 0) - (dataBR(a.DataInicio) || 0));
   const ds = cat.filter(x => x.IDCurso === id);
   let extra = '<h2 class="sec">Turmas (' + ts.length + ')</h2>' + (ts.length ? '<div class="chips">' + ts.map(t => '<button class="chip" type="button" data-turma="' + esc(t.IDTurma) + '">' + esc(t.NomeExibicao || t.IDTurma) + ' · ' + esc(t.SituacaoTurma || "") + '</button>').join("") + '</div>' : '<p class="hint">Nenhuma turma.</p>');
+  const edC = eds.filter(x => x.IDCurso === id).sort((a, b) => String(b.IDEdicao).localeCompare(a.IDEdicao));
+  if(edC.length) extra += '<h2 class="sec">Edições (' + edC.length + ')</h2>' + tabelaHtml([["Edição", x => '<b>' + esc(x.NomeEdicao || x.IDEdicao) + '</b>'], ["Situação", x => pill(x.SituacaoEdicao)], ["Turmas", x => String(ts.filter(t => t.IDEdicao === x.IDEdicao).length), 1], ["", x => pode ? cadBtnEditar("cad-edicoes", x.IDEdicao) : ""]], edC);
   if(ds.length) extra += '<h2 class="sec">Disciplinas no catálogo (' + ds.length + ')</h2>' + tabelaHtml([["Disciplina", x => esc(x.Disciplina)], ["Categoria", x => esc(x.Categoria || "")], ["Edições", x => esc(x.EdicoesObservadas || "")], ["Produção", x => pill(x.SituacaoProducao)]], ds);
   // agenda do curso (eventos do calendário ligados ao curso ou às turmas dele)
   const ag = eventosDoCurso(cal, id, ts.map(t => t.IDTurma)), agFut = ag.filter(e => dataBR(e.DataEvento) >= hoje).length;
@@ -84,24 +86,26 @@ async function fichaCurso(id){
   extra = '<h2 class="sec">Agenda do curso (' + ag.length + (ag.length ? ' · ' + agFut + ' próximos' : '') + ')</h2>'
     + (edita ? '<div class="ag-acoes"><button class="btn sm" type="button" data-cal-novo="1" data-curso="' + esc(id) + '">Novo evento</button><a class="btn sm" href="#cal-importar" data-imp-curso="' + esc(id) + '">Importar eventos</a></div>' : '')
     + agendaLista(ag) + extra;
+  extra = cadAcoes([pode && cadBtnEditar("cad-cursos", id, "Editar curso"), pode && '<button class="btn sm" type="button" data-cad-novo="cad-turmas" data-curso="' + esc(id) + '">Nova turma</button>', pode && '<button class="btn sm" type="button" data-cad-novo="cad-edicoes" data-curso="' + esc(id) + '">Nova edição</button>', pode && '<button class="btn sm" type="button" data-cad-novo="cad-catalogo" data-curso="' + esc(id) + '">Nova disciplina no catálogo</button>']) + extra;
   ficha(c.NomeCurso || id, c.CategoriaCurso || "", [["Nome curto", c.NomeCurto], ["Categoria", c.CategoriaCurso], ["Modelo de acesso", c.ModeloAcesso], ["Tempo de acesso", c.TempoAcesso], ["Tempo para certificação", c.TempoCertificacao], ["Situação", c.Situacao]], extra);
 }
 async function telaCatalogo(m){
-  const cat = await aba("CATALOGO_DISCIPLINAS");
+  const pode = await cadPrep("cad-catalogo"); const cat = await tabela("cora_catalogo_disciplinas");
   let l = cat.filter(x => (!st.f.curso || x.IDCurso === st.f.curso) && (!st.f.cat || x.Categoria === st.f.cat) && (!st.f.tipo || x.TipoProduto === st.f.tipo) && busca(x, st.q));
-  LISTA = l; ABRIR = x => ficha(x.Disciplina, cursoNome(x.IDCurso), camposCora(x));
-  m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar disciplina" value="' + esc(st.q) + '">' + selecao("curso", "Curso", unicos(cat, "IDCurso"), st.f.curso) + selecao("cat", "Categoria", unicos(cat, "Categoria"), st.f.cat) + selecao("tipo", "Produto", unicos(cat, "TipoProduto"), st.f.tipo) + '<span class="hint">' + l.length + ' disciplinas</span></div>'
+  l.sort((a, b) => String(a.Disciplina || "").localeCompare(String(b.Disciplina || ""), "pt-BR"));
+  LISTA = l; ABRIR = x => { if(pode) return cadForm("cad-catalogo", (D.cora_catalogo_disciplinas || []).find(y => y.IDDisciplinaBase === x.IDDisciplinaBase) || x); ficha(x.Disciplina, cursoNome(x.IDCurso), camposCora(x)); };
+  m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar disciplina" value="' + esc(st.q) + '">' + selecao("curso", "Curso", unicos(cat, "IDCurso"), st.f.curso) + selecao("cat", "Categoria", unicos(cat, "Categoria"), st.f.cat) + selecao("tipo", "Produto", unicos(cat, "TipoProduto"), st.f.tipo) + '<span class="hint">' + l.length + ' disciplinas</span>' + cadBtnNovo("cad-catalogo", pode) + '</div>'
     + tabelaHtml([["Disciplina", x => '<b>' + esc(x.Disciplina) + '</b>'], ["Curso", x => esc(cursoNome(x.IDCurso))], ["Categoria", x => esc(x.Categoria || "")], ["Abrangência", x => esc(x.AbrangenciaObservada || "")], ["Edições", x => esc(x.EdicoesObservadas || "")], ["Produção", x => pill(x.SituacaoProducao)]], l);
 }
 async function telaCronogramas(m){
-  const [turmas, crono] = await Promise.all([tabela("turmas"), tabela("cronogramas")]);
+  const pode = await cadPrep("cad-cronogramas"); const [turmas, crono] = await Promise.all([tabela("turmas"), tabela("cronogramas")]);
   const comCrono = [...new Set(crono.map(c => c.IDTurma))];
   const opts = turmas.filter(t => comCrono.includes(t.IDTurma)).sort((a, b) => (emAndamento(b) - emAndamento(a)) || String(a.NomeExibicao).localeCompare(String(b.NomeExibicao)));
   if(!st.turma || !comCrono.includes(st.turma)) st.turma = (opts[0] || {}).IDTurma;
   const cr = crono.filter(c => c.IDTurma === st.turma && busca(c, st.q)).sort((a, b) => (dataBR(a.DataEvento) || 0) - (dataBR(b.DataEvento) || 0) || (+a.Ordem || 0) - (+b.Ordem || 0));
-  LISTA = cr; ABRIR = c => ficha(c.NomeDisciplina || "Aula", cursoTurma(c.IDTurma, c.IDCurso) + " · " + fds(c.DataEvento), camposCora(c));
+  LISTA = cr; ABRIR = c => pode ? cadForm("cad-cronogramas", c) : ficha(c.NomeDisciplina || "Aula", cursoTurma(c.IDTurma, c.IDCurso) + " · " + fds(c.DataEvento), camposCora(c));
   const feitos = cr.filter(c => { const d = dataBR(c.DataEvento); return d && d < hoje; }).length;
-  m.innerHTML += '<div class="bar"><select class="sel" data-turma-sel="1" style="max-width:420px">' + opts.map(t => '<option value="' + esc(t.IDTurma) + '"' + (t.IDTurma === st.turma ? " selected" : "") + '>' + esc(cursoTurma(t.IDTurma, t.IDCurso) + (emAndamento(t) ? "" : " (" + (t.SituacaoTurma || "") + ")")) + '</option>').join("") + '</select><input type="search" id="q" placeholder="Buscar disciplina ou professor" value="' + esc(st.q) + '"><span class="hint">' + feitos + ' de ' + cr.length + ' já realizadas</span></div>'
+  m.innerHTML += '<div class="bar"><select class="sel" data-turma-sel="1" style="max-width:420px">' + opts.map(t => '<option value="' + esc(t.IDTurma) + '"' + (t.IDTurma === st.turma ? " selected" : "") + '>' + esc(cursoTurma(t.IDTurma, t.IDCurso) + (emAndamento(t) ? "" : " (" + (t.SituacaoTurma || "") + ")")) + '</option>').join("") + '</select><input type="search" id="q" placeholder="Buscar disciplina ou professor" value="' + esc(st.q) + '"><span class="hint">' + feitos + ' de ' + cr.length + ' já realizadas</span>' + cadBtnNovo("cad-cronogramas", pode, "Nova disciplina") + '</div>'
     + tabelaHtml([["#", c => esc(c.Ordem || "")], ["Data", c => fds(c.DataEvento)], ["Horário", c => esc([c.HoraInicio, c.HoraFim].filter(Boolean).join(" – "))], ["Disciplina", c => '<b>' + esc(c.NomeDisciplina || "") + '</b>'], ["Tipo", c => esc(c.TipoAula || c.TipoConteudo || "")], ["Modalidade", c => esc(c.Modalidade || "")], ["Professores", c => esc(c.Professores || "")]], cr, c => { const d = dataBR(c.DataEvento); return d && d < hoje ? "passado" : ""; });
 }
 /* Calendário › Agenda: visões Dia / Semana / Mês (como o calendário do marketing), semana começando no domingo,
@@ -174,16 +178,21 @@ document.addEventListener("click", e => {
 document.addEventListener("change", e => { if(e.target.id !== "cv-mes" || !e.target.value) return; const [a, mm] = e.target.value.split("-").map(Number); st.cref = new Date(a, mm - 1, 1); if(st.cv === "dia") st.cv = "mes"; render(true); });
 /* fichaEvento (detalhes do evento) fica em calendario.js */
 async function telaProfessores(m){
-  const [prof, {data: cont}] = await Promise.all([aba("PROFESSORES"), sb.rpc("cora_professores")]);
+  const [{data: cont}, pode, crono] = await Promise.all([sb.rpc("cora_professores"), cadPrep("cad-professores"), tabela("cronogramas").catch(() => [])]);
+  const prof = (cont || []).map(x => ({IDAluno: x.id_aluno, AtivoProfessor: x.ativo, ProfissaoTitulacao: x.titulacao, Naturalidade: x.naturalidade, DataCadastroProfessor: x.cadastro}));
+  const podeNovo = pode;
   const {data: pedL} = await sb.from("ped_projetos").select("titulo,curso_id,professores,situacao,lancamento").not("professores", "is", null);
   const ped = pedL || [];
   const C = {}; (cont || []).forEach(x => C[x.id_aluno] = x);
   let l = prof.map(p => Object.assign({}, p, C[p.IDAluno] || {})).filter(p => (!st.f.ativo || (st.f.ativo === "Ativos" ? /verdadeiro|true|sim/i.test(p.AtivoProfessor) : !/verdadeiro|true|sim/i.test(p.AtivoProfessor))) && busca(p, st.q));
   l.sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
   LISTA = l; ABRIR = p => { const ds = ped.filter(x => p.nome && norm(x.professores).includes(norm(p.nome).split(" ")[0]) && norm(x.professores).includes(norm(p.nome).split(" ").slice(-1)[0]));
-    ficha(p.nome || "Professor", "Professor", [["E-mail", p.email], ["Telefone", p.telefone], ["Cidade", p.cidade], ["Naturalidade", p.Naturalidade], ["Titulação", p.ProfissaoTitulacao], ["Ativo", /verdadeiro|true|sim/i.test(p.AtivoProfessor) ? "Sim" : "Não"], ["Cadastro", p.DataCadastroProfessor], ["Observações", p.ObservacoesProfessor]],
-      ds.length ? '<h2 class="sec">Disciplinas no pedagógico (' + ds.length + ')</h2>' + tabelaHtml([["Disciplina", x => esc(x.titulo || "")], ["Curso", x => esc(cursoNome(x.curso_id) || "")], ["Situação", x => pill(x.situacao)], ["Lançamento", x => esc(x.lancamento ? x.lancamento.split("-").reverse().join("/") : "")]], ds) : ""); };
-  m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar professor" value="' + esc(st.q) + '">' + selecao("ativo", "Situação", ["Ativos", "Inativos"], st.f.ativo) + '<span class="hint">' + l.length + ' professores</span></div>'
+    ficha(p.nome || "Professor", "Professor", [["E-mail", p.email], ["Telefone", p.telefone], ["Cidade", p.cidade], ["Naturalidade", p.Naturalidade], ["Titulação", p.ProfissaoTitulacao], ["Ativo", /verdadeiro|true|sim/i.test(p.AtivoProfessor) ? "Sim" : "Não"], ["Cadastro", p.DataCadastroProfessor]],
+      cadAcoes([p.IDAluno && '<a class="btn sm" href="#aluno/' + encodeURIComponent(p.IDAluno) + '" data-fechar="1">Ficha da pessoa</a>', pode && cadBtnEditar("cad-professores", p.IDAluno, "Dados pessoais e de pagamento")])
+      + (pn => { const cs = pn ? crono.filter(c => norm(c.Professores).includes(pn.split(" ")[0]) && norm(c.Professores).includes(pn.split(" ").slice(-1)[0])) : [];
+        return cs.length ? '<h2 class="sec">Aulas nos cronogramas (' + cs.length + ')</h2>' + tabelaHtml([["Data", c => fds(c.DataEvento)], ["Disciplina", c => esc(c.NomeDisciplina || "")], ["Turma", c => '<button class="lnk" type="button" data-turma="' + esc(c.IDTurma) + '">' + esc(cursoTurma(c.IDTurma, c.IDCurso)) + '</button>']], cs.sort((a, b) => (dataBR(b.DataEvento) || 0) - (dataBR(a.DataEvento) || 0)).slice(0, 40)) : ""; })(norm(p.nome || ""))
+      + (ds.length ? '<h2 class="sec">Disciplinas no pedagógico (' + ds.length + ')</h2>' + tabelaHtml([["Disciplina", x => esc(x.titulo || "")], ["Curso", x => esc(cursoNome(x.curso_id) || "")], ["Situação", x => pill(x.situacao)], ["Lançamento", x => esc(x.lancamento ? x.lancamento.split("-").reverse().join("/") : "")]], ds) : "")); };
+  m.innerHTML += '<div class="bar"><input type="search" id="q" placeholder="Buscar professor" value="' + esc(st.q) + '">' + selecao("ativo", "Situação", ["Ativos", "Inativos"], st.f.ativo) + '<span class="hint">' + l.length + ' professores</span>' + cadBtnNovo("cad-professores", podeNovo) + '</div>'
     + tabelaHtml([["Professor", p => '<b>' + esc(p.nome || "(sem nome no cadastro)") + '</b><div class="hint">ID ' + esc(p.IDAluno) + '</div>'], ["E-mail", p => esc(p.email || "")], ["Telefone", p => esc(p.telefone || "")], ["Titulação", p => esc(p.ProfissaoTitulacao || "")], ["Ativo", p => /verdadeiro|true|sim/i.test(p.AtivoProfessor) ? pill("Ativo") : pill("Inativo")]], l);
 }
 const NOME_DISC = "Nome Disciplina/Atividade", STATUS_DISC = "StatusDisciplina/Atividade";

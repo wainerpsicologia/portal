@@ -233,7 +233,7 @@ async function fichaEvento(e){
   const temRegras = edita && (CALED.tipos || []).some(t => norm(t.TipoEvento) === norm(e.TipoEvento) && String(t.RegrasPermitidas || "").trim());
   const tarefasSec = (tf.length || temRegras) ? '<section class="evf-sec"><h3>Tarefas da equipe <span>' + (tf.length ? tfFeitas + ' de ' + tf.length + ' concluídas' : 'nenhuma distribuída') + '</span>'
     + (edita ? '<button type="button" class="btn sm" data-cal-dist="' + esc(e.IDEvento) + '" title="Cria as tarefas que faltam, pelas regras do tipo de evento">Distribuir tarefas</button>' : '') + '</h3>'
-    + (tf.length ? '<ul class="evf-tarefas">' + tf.map(linhaTarefa).join("") + '</ul>' : '<p class="hint" style="margin:0">As tarefas saem das regras em Educacional › Configurações.</p>') + '</section>' : '';
+    + (tf.length ? '<ul class="evf-tarefas">' + tf.map(linhaTarefa).join("") + '</ul>' : '<p class="hint" style="margin:0">As tarefas saem das regras em Calendário educacional › Configurações.</p>') + '</section>' : '';
 
   const infoTxt = info2.length ? '<section class="evf-sec"><h3>Informações</h3>' + info2.map(([k, v]) => '<div class="evf-txt"><b>' + esc(k) + '</b><p>' + esc(String(v).trim()) + '</p></div>').join("") + '</section>' : '';
   const logSec = logi.length ? '<section class="evf-sec"><h3>Logística</h3><dl class="evf-grid">' + logi.map(([k, v]) => cel(k, limpa(v))).join("") + '</dl></section>' : '';
