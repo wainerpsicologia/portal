@@ -121,11 +121,13 @@ begin
   if not (select portal_tem('educacional.novos')) then raise exception 'Sem permissão para o andamento das solicitações.'; end if;
 
   with
+  rd_cursos as (select distinct id_curso from rd_sync_cora_alunos where atualizado_em > now() - interval '30 days'),
   integ as (   -- o que o Mapeamento diz de cada curso
     select c.idc,
            bool_or(coalesce(i.dados->>'IDMoodle', '') <> '' or coalesce(i.dados->>'IDCoortesMoodle', '') <> '') moodle,
            max(nullif(i.dados->>'IDModeloEmailLiberacao', '')) modelo,
-           array_agg(distinct co::integer) filter (where co ~ '^\d+$') coortes
+           array_agg(distinct co::integer) filter (where co ~ '^\d+$') coortes,
+           max(nullif(i.dados->>'EtiquetaGanhoBot', '')) bot_tag
     from cora_integracoes i
     cross join lateral unnest(array_remove(regexp_split_to_array(btrim(coalesce(i.dados->>'IDCurso', '')), '\s*[,;]\s*'), '')) c(idc)
     left join lateral unnest(regexp_split_to_array(btrim(coalesce(i.dados->>'IDCoortesMoodle', '')), '\s*[,;]\s*')) co on true
@@ -150,7 +152,8 @@ begin
     select m.*,
       case when m.ic is not null then coalesce(m.ic->>'moodle', '') <> '' or coalesce(m.ic->>'coortes', '') <> '' else ig.moodle end moodle,
       coalesce((select nullif(ii.dados->>'IDModeloEmailLiberacao', '') from cora_integracoes ii where ii.id = m.ic->>'integracao' limit 1), ig.modelo) modelo,
-      coalesce((select array_agg(x::integer) from regexp_split_to_table(coalesce(m.ic->>'coortes', ''), '\s*[,;]\s*') x where x ~ '^\d+$'), ig.coortes) coortes
+      coalesce((select array_agg(x::integer) from regexp_split_to_table(coalesce(m.ic->>'coortes', ''), '\s*[,;]\s*') x where x ~ '^\d+$'), ig.coortes) coortes,
+      ig.bot_tag
     from mats m
     left join integ ig on ig.idc = m.idc
   ),
@@ -228,6 +231,18 @@ begin
     left join lateral (select * from cora_andamento_verif x where x.ref = d0.idm and x.etapa = 'moodle' order by x.pedido_em desc limit 1) vm on true
     left join lateral (select * from cora_andamento_verif x where x.ref = d0.idm and x.etapa = 'email' order by x.pedido_em desc limit 1) ve on true
   ),
+  mat_dados3 as (   -- BotConversa e RD Station
+    select d2.*,
+      rd.resultado rd_res, rd.tag_rd rd_tag, rd.detalhe rd_det, rd.atualizado_em rd_em,
+      (d2.idc in (select id_curso from rd_cursos)) rd_escopo,
+      bp.status bp_st, bp.updated_at bp_em,
+      vb.status vb_status, vb.ok vb_ok, vb.msg vb_msg, vb.feito_em vb_em, vb.resultado vb_res
+    from mat_dados2 d2
+    left join lateral (select * from rd_sync_cora_alunos r where r.id_aluno = d2.ida and r.id_curso = d2.idc order by r.atualizado_em desc limit 1) rd on true
+    left join lateral (select b.status, b.updated_at from bot_etiquetas_plano b where d2.bot_tag is not null and b."IDAluno" = d2.ida and b.status like '%aplicado'
+                         and b.updated_at >= d2.de and coalesce(b.adicionar, '') ilike '%' || d2.bot_tag || '%' order by b.updated_at desc limit 1) bp on true
+    left join lateral (select * from cora_andamento_verif x where x.ref = d2.idm and x.etapa = 'bot' order by x.pedido_em desc limit 1) vb on true
+  ),
   itens_mat as (
     select jsonb_build_object(
       'tipo', 'matricula', 'sub', d.origem, 'ref', d.idm, 'aluno', d.ida,
@@ -240,6 +255,8 @@ begin
                                      order by x."DataHora" desc limit 1) end,
       'etapas', (select jsonb_agg(e) from unnest(array[
          cora_and_passo('central', case when d.er_msgs is not null then 'er' end, null, d.er_msgs, d.base, d.marcas),
+         cora_and_passo('aluno', case when d.nome is not null then 'ok' else 'er' end, null,
+                        case when d.nome is null then 'aluno não encontrado no cadastro do CORA' else 'cadastro ' || d.ida end, d.base, d.marcas),
          cora_and_passo('matricula', 'ok', d.de::timestamp at time zone 'America/Sao_Paulo', null, d.base, d.marcas),
          cora_and_passo('contrato', case when d.idct is not null then 'ok' when d.origem in ('manual', 'transferencia', 'liberacao') then null else 'pe' end,
                         d.ct_em, case when d.idct is not null then null
@@ -265,6 +282,22 @@ begin
                              when d.en_st is null and d.mo_st = 'ok' then 'acesso liberado, e-mail não registrado'
                              when d.en_st is null then 'nenhum envio registrado' end,
                         d.base, d.marcas),
+         cora_and_passo('bot', case when d.bot_tag is null then null
+                                    when d.vb_status = 'feito' then case when d.vb_ok then 'ok' when coalesce((d.vb_res->>'achou')::boolean, true) then 'pe' else 'er' end
+                                    when d.bp_st is not null then 'ok' else 'sr' end,
+                        coalesce(case when d.vb_status = 'feito' and d.vb_ok then d.vb_em end, d.bp_em),
+                        case when d.vb_status in ('pendente', 'processando') then 'conferindo no BotConversa…'
+                             when d.vb_status = 'feito' then d.vb_msg || ' (conferido em ' || to_char(d.vb_em at time zone 'America/Sao_Paulo', 'DD/MM HH24:MI') || ')'
+                             when d.vb_status = 'erro' then 'não deu para conferir no BotConversa: ' || coalesce(d.vb_msg, '')
+                             when d.bp_st is not null then 'etiqueta ' || d.bot_tag
+                             else 'etiqueta ' || d.bot_tag || ': nenhum fluxo aplica sozinho hoje' end, d.base, d.marcas),
+         cora_and_passo('rd', case when not d.rd_escopo then null
+                                   when d.rd_res is null and d.stm not in ('Ativa', 'Concluída') then null
+                                   when d.rd_res = 'enviado' then 'ok' when d.rd_res is not null then 'er' else 'pe' end,
+                        d.rd_em, case when d.rd_res = 'enviado' then 'tag ' || coalesce(d.rd_tag, '')
+                                      when d.rd_res = 'sem_email' then 'aluno sem e-mail: não foi para o RD'
+                                      when d.rd_res is not null then coalesce(left(d.rd_det::text, 200), d.rd_res)
+                                      else 'ainda não foi para o RD (o fluxo roda a cada 2 horas)' end, d.base, d.marcas),
          cora_and_passo('assinatura', case when d.zap_doc is null then null when d.zap_em is not null then 'ok' else 'pe' end,
                         d.zap_em, case when d.zap_em is null then 'enviado, falta o aluno assinar' end, d.base, d.marcas),
          cora_and_passo('documentacao', case when coalesce(d.cat, '') not in ('Pós-Graduação', 'Especialização') then null
@@ -275,7 +308,7 @@ begin
                         case when d.doc_st is distinct from 'Aprovado' then coalesce(d.doc_st, 'ainda não enviou') end, d.base, d.marcas)
       ]) e where e is not null)
     ) item
-    from mat_dados2 d
+    from mat_dados3 d
   ),
   itens_mov as (
     select jsonb_build_object(
@@ -300,6 +333,15 @@ begin
                         case when (p.etapas->'pipedrive'->>'ok')::boolean then coalesce((p.etapas->'pipedrive'->>'em')::timestamptz, p.criado_em) end,
                         case when coalesce(p.etapas->'pipedrive'->>'msg', '') ilike '%desligada%' then 'atualizar o negócio à mão'
                              else p.etapas->'pipedrive'->>'msg' end, p.criado_em, mk.marcas),
+         cora_and_passo('mov_moodle', case when p.tipo <> 'Cancelamento' then null
+                                           when vmm.status = 'feito' then case when coalesce(vmm.ok, false) then 'pe' else 'ok' end
+                                           else 'sr' end,
+                        case when vmm.status = 'feito' and not coalesce(vmm.ok, false) then vmm.feito_em end,
+                        case when vmm.status in ('pendente', 'processando') then 'conferindo no Moodle…'
+                             when vmm.status = 'feito' and coalesce(vmm.ok, false) then 'o aluno ainda está no curso do Moodle: retire o acesso (conferido em ' || to_char(vmm.feito_em at time zone 'America/Sao_Paulo', 'DD/MM HH24:MI') || ')'
+                             when vmm.status = 'feito' then 'sem acesso ao curso no Moodle (conferido em ' || to_char(vmm.feito_em at time zone 'America/Sao_Paulo', 'DD/MM HH24:MI') || ')'
+                             when vmm.status = 'erro' then 'não deu para conferir no Moodle: ' || coalesce(vmm.msg, '')
+                             else 'retirar o acesso no Moodle e clicar em Verificar' end, p.criado_em, mk.marcas),
          cora_and_passo('mov_sophia', case when coalesce(p.sophia_ok, false) then 'ok' else 'pe' end,
                         p.sophia_em, case when coalesce(p.sophia_ok, false) then 'por ' || p.sophia_por end, p.criado_em, mk.marcas)
       ]) e where e is not null)
@@ -309,6 +351,7 @@ begin
     left join turmas t on t."IDTurma" = p.id_turma
     cross join lateral (select coalesce(jsonb_object_agg(x.etapa, jsonb_build_object('por', x.por, 'em', x.em, 'obs', x.obs)), '{}'::jsonb) marcas
                         from cora_andamento_marcas x where x.tipo = 'movimentacao' and x.ref = p.id::text) mk
+    left join lateral (select * from cora_andamento_verif v where v.ref = 'mov:' || p.id and v.etapa = 'moodle_saida' order by v.pedido_em desc limit 1) vmm on true
     where p.criado_em >= v_desde and coalesce(p.situacao, '') not in ('Cancelado', 'Cancelada')
   ),
   itens_venda as (
@@ -423,3 +466,16 @@ begin
 end $$;
 revoke execute on function public.cora_andamento_marcar(text, text, text, text, boolean) from public, anon;
 grant execute on function public.cora_andamento_marcar(text, text, text, text, boolean) to authenticated;
+
+
+-- 22/12/2026 · etapas novas: Aluno no CORA, Etiqueta no BotConversa, RD Station (matrícula) e Acesso no Moodle retirado (cancelamento);
+-- Documentação desligada nos prazos (o Andamento confere só integrações e automações).
+create index if not exists bot_etiquetas_plano_aluno_idx on public.bot_etiquetas_plano ("IDAluno");
+create index if not exists rd_sync_cora_alunos_aluno_idx on public.rd_sync_cora_alunos (id_aluno, id_curso);
+update public.cora_andamento_prazos set ativo = false where etapa = 'documentacao';
+insert into public.cora_andamento_prazos (etapa, tipo, nome, horas, referencia, ordem, explicacao) values
+ ('aluno', 'matricula', 'Aluno no CORA', 0, 'depois', 2, 'Cadastro do aluno no Cora Wainer'),
+ ('bot', 'matricula', 'Etiqueta no BotConversa', 48, 'depois', 7, 'Etiqueta de ganho do curso no BotConversa Disparos (Mapeamento: Etiqueta de ganho do bot)'),
+ ('rd', 'matricula', 'RD Station', 6, 'depois', 8, 'Aluno registrado no RD Station com a tag do curso (cursos levados ao RD)'),
+ ('mov_moodle', 'movimentacao', 'Acesso no Moodle retirado', 48, 'depois', 5, 'No cancelamento, o aluno sai do curso no Moodle')
+on conflict (etapa) do nothing;

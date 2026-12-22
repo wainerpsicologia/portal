@@ -255,3 +255,23 @@ begin
     'pode_reprocessar', coalesce(p_neg, '') ~ '^\d+$');
 end $$;
 revoke execute on function public.cora_venda_diagnostico(text, text, text, text, text, text) from public, anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- 22/12/2026 · Verificar também a etiqueta no BotConversa (etapa 'bot') e, no cancelamento,
+-- se o aluno saiu do curso no Moodle (etapa 'moodle_saida', ref 'mov:<id do pedido>').
+-- O fluxo 0iV7Vd0f3MUCdiE1 consulta o BotConversa Disparos pelo celular (tenta também sem o 9)
+-- e o Moodle (a mesma conferência de inscrição; para 'moodle_saida' estar inscrito = pendente).
+-- Versões em vigor no banco: migrações cora_andamento_etapas_bot_rd e cora_andamento_verificar_v2.
+-- ---------------------------------------------------------------------
+alter table public.cora_andamento_verif drop constraint if exists cora_andamento_verif_etapa_check;
+alter table public.cora_andamento_verif add constraint cora_andamento_verif_etapa_check check (etapa in ('moodle', 'email', 'bot', 'moodle_saida'));
+
+create or replace function public.cora_tel_bot(p_ddd text, p_tel text)
+returns text language sql immutable set search_path = public as $$
+  select case when t = '' then null when t ~ '^55\d{10,11}$' then t when length(t) between 10 and 11 then '55' || t else null end
+  from (select regexp_replace(coalesce(p_ddd, '') || coalesce(p_tel, ''), '\D', '', 'g') t) x
+$$;
+revoke execute on function public.cora_tel_bot(text, text) from public, anon, authenticated;
+-- cora_andamento_verif_pegar: p_etapa 'moodle' também pega 'moodle_saida'.
+-- cora_andamento_verificar(p_refs, p_dias): matrícula → moodle, email, bot; movimentação → mov_moodle (vira moodle_saida);
+-- dados: e-mails, telefones (cora_tel_bot), etiqueta de ganho do curso (Mapeamento), cursos do Moodle, desde quando procurar.

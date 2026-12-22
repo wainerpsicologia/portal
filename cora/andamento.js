@@ -14,6 +14,7 @@ const AND_IR = {moodle: ["#moodle-coortes", "Abrir Moodle › Coortes"], documen
   central: ["../integracoes/#mapeamento", "Abrir o Mapeamento"], venda_central: ["../integracoes/#mapeamento", "Abrir o Mapeamento"],
   mov_cora: ["#mov-pedidos", "Abrir pedidos de movimentação"], mov_tarefa: ["#mov-pedidos", "Abrir pedidos de movimentação"], mov_sophia: ["#mov-pedidos", "Abrir pedidos de movimentação"],
   turma_produto: ["../integracoes/#mapeamento", "Abrir o Mapeamento"], turma_moodle: ["#moodle-coortes", "Abrir Moodle › Coortes"],
+  mov_moodle: ["#moodle-coortes", "Abrir Moodle › Coortes"], bot: ["../integracoes/#mapeamento", "Etiqueta no Mapeamento"],
   turma_cronograma: ["#cad-cronogramas", "Abrir Cronogramas"], turma_calendario: ["#cal-importar", "Importar eventos"]};
 const andData = v => { if(!v) return ""; const d = new Date(String(v).length === 10 ? v + "T12:00:00" : v); return isNaN(d) ? "" : d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"}) + (String(v).length > 10 ? " " + d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}) : ""); };
 const andRel = v => { if(!v) return ""; const d = new Date(String(v).length === 10 ? v + "T12:00:00" : v), h = new Date(); const dia = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()); const dias = Math.round((dia(h) - dia(d)) / 864e5); return dias <= 0 ? "hoje" : dias === 1 ? "ontem" : "há " + dias + " dias"; };
@@ -90,7 +91,7 @@ function andDesenhar(){
     + andSelProb(todos)
     + '<input id="and-q" type="search" placeholder="Buscar aluno, curso, turma ou quem registrou" value="' + esc(AND.q) + '">'
     + '<button type="button" class="btn" data-and-atualizar="1" title="Ler de novo">' + P.icon("activity") + 'Atualizar</button>'
-    + (AND.dados.pode_marcar ? '<button type="button" class="btn" data-and-verif-todos="1" title="Confere no Moodle e no Gmail do Educacional as matrículas com acesso ou e-mail sem confirmação">' + P.icon("busca") + 'Verificar sem confirmação</button>' : '')
+    + (AND.dados.pode_marcar ? '<button type="button" class="btn" data-and-verif-todos="1" title="Confere no Moodle, no Gmail do Educacional e no BotConversa as etapas sem confirmação">' + P.icon("busca") + 'Verificar sem confirmação</button>' : '')
     + (AND.dados.pode_prazos ? '<button type="button" class="btn" data-and-prazos="1">' + P.icon("clock") + 'Prazos</button>' : '')
     + '<button type="button" class="btn" data-and-csv="1">' + P.icon("baixar") + 'CSV</button></div>'
     + (AND.sit || AND.q || AND.prob ? '<p class="hint">' + lista.length + ' de ' + todos.length + ' · <button type="button" class="lnk and-lnk" data-and-limpar="1">mostrar todas</button></p>' : '')
@@ -149,7 +150,7 @@ function andDiag(dg, i, central){
 
 function andDetalhe(i){
   const pode = AND.dados.pode_marcar && i.tipo !== "venda";
-  const verificavel = e => i.tipo === "matricula" && (e.k === "moodle" || e.k === "email") && ["sr", "pe", "at"].includes(e.st);
+  const verificavel = e => ((i.tipo === "matricula" && ["moodle", "email", "bot"].includes(e.k)) || (i.tipo === "movimentacao" && e.k === "mov_moodle")) && ["sr", "pe", "at"].includes(e.st);
   const linha = e => {
     if(e.k === "venda_central") return '<div class="and-p er"><div><b>' + esc(e.n) + '</b></div></div>' + andDiag(i.diag, i, false);
     if(e.k === "central") return '<div class="and-p er"><div><b>Central de vendas</b></div></div>' + andDiag(i.central_diag, i, true);
@@ -157,7 +158,7 @@ function andDetalhe(i){
     const conferindo = /conferindo/.test(e.msg || "");
     return '<div class="and-p ' + e.st + '"><div><b>' + esc(e.n) + '</b>' + (e.msg ? ' · ' + esc(e.msg) : '')
       + (e.st === "at" || e.st === "pe" ? (e.prazo ? ' <span class="and-pz">(' + esc(andPrazo(e)) + ')</span>' : '') : '')
-      + (e.st === "sr" && !conferindo ? '<small>Nenhuma automação registra essa etapa para essa origem. Clique em Verificar para o Cora Wainer conferir ' + (e.k === "moodle" ? 'no Moodle' : e.k === "email" ? 'no Gmail do Educacional' : '') + ', ou marque como feito.</small>' : '') + '</div>'
+      + (e.st === "sr" && !conferindo ? '<small>Nenhuma automação registra essa etapa para essa origem. Clique em Verificar para o Cora Wainer conferir ' + ({moodle: "no Moodle", mov_moodle: "no Moodle", email: "no Gmail do Educacional", bot: "no BotConversa Disparos"}[e.k] || "") + ', ou marque como feito.</small>' : '') + '</div>'
       + '<div class="and-acs">'
       + (pode && verificavel(e) ? '<button type="button" class="btn" data-and-verif="' + esc(e.k) + '"' + (conferindo ? ' disabled' : '') + '>' + P.icon("busca") + (conferindo ? 'Conferindo…' : 'Verificar') + '</button>' : '')
       + (ir ? '<a class="btn" href="' + ir[0] + '">' + esc(ir[1]) + '</a>' : '')
@@ -178,8 +179,8 @@ function andDetalhe(i){
 async function andVerificar(refs){
   const {data, error} = await sb.rpc("cora_andamento_verificar", {p_refs: refs, p_dias: AND.dias});
   if(error){ toastPd("Não consegui pedir a conferência: " + (error.message || error)); return; }
-  const n = (data.moodle || 0) + (data.email || 0);
-  toastPd(n ? "Conferência pedida (" + (data.moodle ? data.moodle + " no Moodle" : "") + (data.moodle && data.email ? " e " : "") + (data.email ? data.email + " no Gmail" : "") + "). O resultado aparece aqui em até 2 minutos." : "Nada novo para conferir (o que foi conferido há menos de 10 minutos não repete).");
+  const partesN = [data.moodle ? data.moodle + " no Moodle" : "", data.email ? data.email + " no Gmail" : "", data.bot ? data.bot + " no BotConversa" : ""].filter(Boolean);
+  toastPd(partesN.length ? "Conferência pedida (" + partesN.join(", ") + "). O resultado aparece aqui em até 2 minutos." : "Nada novo para conferir (o que foi conferido há menos de 10 minutos não repete).");
   await andCarregar(true); andDesenhar(); andAcompanhar();
 }
 /* enquanto houver "conferindo…", relê a cada 30 s (no máximo 6 vezes) */
@@ -259,9 +260,10 @@ document.addEventListener("click", e => {
   if(t.closest("[data-and-atualizar]")){ andCarregar(true).then(andDesenhar).catch(er => toastPd(er.message || er)); return; }
   const ab = t.closest("[data-and-abrir]"); if(ab){ const k = ab.dataset.andAbrir; AND.abertos.has(k) ? AND.abertos.delete(k) : AND.abertos.add(k); const art = ab.closest(".and-it"), i = (AND.dados.itens || []).find(x => x.tipo + ":" + x.ref === k); if(art && i) art.outerHTML = andItem(i); return; }
   const vf = t.closest("[data-and-verif]"); if(vf){ vf.disabled = true; andVerificar([vf.closest(".and-it").dataset.andK.split(":").slice(1).join(":")]); return; }
-  if(t.closest("[data-and-verif-todos]")){ const n = (AND.dados.itens || []).filter(i => i.tipo === "matricula" && (i.etapas || []).some(e => (e.k === "moodle" || e.k === "email") && ["sr", "pe", "at"].includes(e.st))).length;
+  if(t.closest("[data-and-verif-todos]")){ const n = (AND.dados.itens || []).filter(i => i.tipo === "matricula" && (i.etapas || []).some(e => ["moodle", "email", "bot"].includes(e.k) && ["sr", "pe", "at"].includes(e.st))).length
+      + (AND.dados.itens || []).filter(i => i.tipo === "movimentacao" && (i.etapas || []).some(e => e.k === "mov_moodle" && ["sr", "pe", "at"].includes(e.st))).length;
     if(!n){ toastPd("Nenhuma matrícula com Moodle ou e-mail para conferir no período."); return; }
-    if(confirm("Conferir no Moodle e no Gmail do Educacional " + n + " matrícula(s) com acesso ou e-mail sem confirmação (até 400 por vez)? Só lê, não muda nada.")) andVerificar(null); return; }
+    if(confirm("Conferir no Moodle, no Gmail do Educacional e no BotConversa " + n + " solicitação(ões) com etapa sem confirmação (até 600 etapas por vez)? Só lê, não muda nada.")) andVerificar(null); return; }
   const rpb = t.closest("[data-and-reproc]"); if(rpb){ andReprocessar(rpb.dataset.andReproc); return; }
   const rsb = t.closest("[data-and-resolver]"); if(rsb){ andResolver(rsb.dataset.andResolver); return; }
   const mk = t.closest("[data-and-marcar]"); if(mk){ andMarcar(mk.closest(".and-it").dataset.andK, mk.dataset.andMarcar, false); return; }
