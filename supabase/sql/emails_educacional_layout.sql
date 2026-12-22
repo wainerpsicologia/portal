@@ -263,3 +263,6 @@ begin
 end $do$;
 
 -- 22/12/2026 14:00: os 14 modelos receberam layout (o texto anterior foi para modelos_email_versoes).
+
+-- 22/12/2026 14:35: link_modelo_doc era obrigatório sem valor padrão; Duplicar e Novo e-mail falhavam.
+alter table public.modelos_email alter column link_modelo_doc set default '';

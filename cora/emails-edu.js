@@ -222,11 +222,15 @@ function emLerLayout(){
 }
 const emTextoDoLayout = L => (L.blocos || []).map(b => b.html || b.obs || (b.titulo ? "<p>" + esc(b.titulo) + "</p>" : "")).filter(Boolean).join("") || "<p>(e-mail com design em blocos)</p>";
 async function emDuplicar(id){
+  if(emDuplicar.ocupado) return;
   if(EM.sujo && !confirm("Duplicar a versão salva? As alterações não salvas deste e-mail não vão para a cópia.")) return;
+  emDuplicar.ocupado = true; toastPd("Criando a cópia…");
   const {data, error} = await sb.rpc("email_modelo_duplicar", {p_id_modelo: id});
-  if(error) return toastPd(error.message);
-  EM.sujo = false; toastPd("Cópia criada (" + data + "), desativada e sem cursos vinculados. Ajuste e ative quando estiver pronta.");
-  await emCarregar(true); await emAbrir(data);
+  emDuplicar.ocupado = false;
+  if(error) return toastPd("Não consegui duplicar: " + error.message);
+  EM.sujo = false; await emCarregar(true); await emAbrir(data);
+  toastPd("Você está na cópia (" + data + "): desativada e sem cursos vinculados. Ajuste o nome e o texto, salve, vincule os cursos e ative.");
+  const n = $("em-nome"); if(n){ n.focus(); n.select(); }
 }
 
 /* ---------- texto: só formatação simples e segura ---------- */
@@ -328,10 +332,10 @@ document.addEventListener("keydown", ev => { if((ev.key === "Enter" || ev.key ==
 document.addEventListener("click", async ev => {
   const t = ev.target;
   if(t.closest("[data-em-novo]")){ await emAbrir(null); return; }
+  const dup = t.closest("[data-em-duplicar]"); if(dup){ ev.stopPropagation(); await emDuplicar(dup.dataset.emDuplicar); return; }
   const at = t.closest("[data-em-ativar]"); if(at){ ev.stopPropagation(); await emAtivar(at); return; }
   const ab = t.closest("[data-em-abrir]"); if(ab){ await emAbrir(ab.dataset.emAbrir); return; }
   if(t.closest("[data-em-voltar]")){ emVoltar(); return; }
-  const dup = t.closest("[data-em-duplicar]"); if(dup){ ev.stopPropagation(); await emDuplicar(dup.dataset.emDuplicar); return; }
   if(t.closest("[data-em-design]")){ const c = $("em-corpo"); EM.edit.corpo_html = emLimpar(c.innerHTML);
     EM.edit.layout = {cab: {rotulo: "Educacional", titulo: "Olá, {{primeiro_nome}}!", sub: "{{curso_turma}}", preheader: ""}, blocos: [{tipo: "texto", html: EM.edit.corpo_html}]};
     EM.edit.finalidade = $("em-tipo").value; EM.edit.nome_modelo = $("em-nome").value; EM.edit.assunto = $("em-assunto").value; EM.edit.nome_remetente = $("em-remetente").value; EM.edit.ativo = $("em-ativo").checked; EM.edit.observacoes = $("em-obs").value;
