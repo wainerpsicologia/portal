@@ -45,8 +45,10 @@ function botResolver(b, id, nivel){
   const aus = botAusAgora(b, id); if(aus) return aus.substituto_id ? botResolver(b, aus.substituto_id, nivel + 1) : null;
   const a = botPes(b, id); return a && a.ativo && a.online ? id : null;
 }
-function botEscala(b, motivoId){ const g = botAgora();
-  return b.es.filter(e => g.dia >= e.data_inicio && g.dia <= e.data_fim && (!e.hora_inicio || (g.hora >= botH(e.hora_inicio) && g.hora < (botH(e.hora_fim) || "24:00"))) && (!e.motivo_id || e.motivo_id === motivoId))
+const botEsIni = e => e.data_inicio + "T" + (botH(e.hora_inicio) || "00:00");
+const botEsFim = e => e.data_fim + "T" + (botH(e.hora_fim) || "24:00");
+function botEscala(b, motivoId){ const g = botAgora(), k = g.dia + "T" + g.hora;
+  return b.es.filter(e => k >= botEsIni(e) && k < botEsFim(e) && (!e.motivo_id || e.motivo_id === motivoId))
     .sort((x, y) => (y.motivo_id ? 1 : 0) - (x.motivo_id ? 1 : 0) || String(y.criado_em).localeCompare(String(x.criado_em)))[0]; }
 /* espelha a RPC atd_escolher para mostrar quem recebe agora */
 function botQuem(b, m){
@@ -110,17 +112,17 @@ TELAS["bot-equipe"] = async m => {
   const opP = sel => pes.map(a => '<option value="' + a.id + '"' + (a.id === sel ? " selected" : "") + '>' + esc(a.nome) + '</option>').join("");
   const amanha = iso(new Date(Date.now() + 864e5));
   /* escalas */
-  const es = b.es.filter(e => e.data_fim >= g.dia);
-  m.innerHTML += '<div class="bt-sec"><div><h2>Dias em que tudo vai para alguém</h2><p>Ex.: dia 23/12 todos os assuntos vão para a Laura. Vale para todos os assuntos ou para um só, no dia inteiro ou num horário.</p></div></div>'
+  const es = b.es.filter(e => botEsFim(e) > g.dia + 'T' + g.hora);
+  m.innerHTML += '<div class="bt-sec"><div><h2>Dias em que tudo vai para alguém</h2><p>Ex.: dia 23/12 todos os assuntos vão para a Laura. Escolha quando começa e quando termina (dia e horário). Vale para todos os assuntos ou para um só.</p></div></div>'
     + (botPode() ? '<div class="bt-painel"><div class="bt-form">'
-      + '<label>De<input type="date" id="beIni" value="' + amanha + '"></label><label>Até<input type="date" id="beFim" value="' + amanha + '"></label>'
-      + '<label>Das (opcional)<input type="time" id="beHi"></label><label>Até (opcional)<input type="time" id="beHf"></label>'
+      + '<label>Começa no dia<input type="date" id="beIni" value="' + amanha + '"></label><label>às (vazio = início do dia)<input type="time" id="beHi"></label>'
+      + '<label>Termina no dia<input type="date" id="beFim" value="' + amanha + '"></label><label>às (vazio = fim do dia)<input type="time" id="beHf"></label>'
       + '<label>Assuntos<select id="beMo"><option value="">Todos os assuntos</option>' + b.mo.filter(x => x.ativo).map(x => '<option value="' + x.id + '">' + esc(x.nome || x.problema) + '</option>').join("") + '</select></label>'
       + '<label>Vai para<select id="bePes">' + opP() + '</select></label>'
       + '<button class="btn primary" type="button" data-bot-esc-nova="1">Marcar</button></div></div>' : '')
-    + (es.length ? '<div class="bt-lista">' + es.map(e => { const a = botPes(b, e.atendente_id), mo = b.mo.find(x => x.id === e.motivo_id), hoje = g.dia >= e.data_inicio && g.dia <= e.data_fim;
-      return '<div class="bt-item">' + botAv(a) + '<div class="tx"><b>' + esc(botDia(e.data_inicio)) + (e.data_fim !== e.data_inicio ? ' a ' + esc(botDia(e.data_fim)) : '') + (e.hora_inicio ? ', das ' + esc(botH(e.hora_inicio)) + ' às ' + esc(botH(e.hora_fim) || "24:00") : ', o dia todo') + '</b><small>' + esc(mo ? (mo.nome || mo.problema) : "Todos os assuntos") + ' → ' + esc(a ? a.nome : "?") + '</small></div>'
-        + (hoje ? '<span class="pill v">valendo hoje</span>' : '') + (botPode() ? '<button class="btn" type="button" data-bot-esc-del="' + e.id + '">Excluir</button>' : '') + '</div>'; }).join("") + '</div>' : '<p class="hint">Nenhuma escala marcada.</p>');
+    + (es.length ? '<div class="bt-lista">' + es.map(e => { const a = botPes(b, e.atendente_id), mo = b.mo.find(x => x.id === e.motivo_id), hoje = (g.dia + 'T' + g.hora) >= botEsIni(e) && (g.dia + 'T' + g.hora) < botEsFim(e);
+      return '<div class="bt-item">' + botAv(a) + '<div class="tx"><b>' + (e.data_inicio === e.data_fim && !e.hora_inicio && !e.hora_fim ? esc(botDia(e.data_inicio)) + ', o dia todo' : esc(botDia(e.data_inicio)) + ' às ' + esc(botH(e.hora_inicio) || "00:00") + ' até ' + esc(botDia(e.data_fim)) + ' às ' + esc(botH(e.hora_fim) || "24:00")) + '</b><small>' + esc(mo ? (mo.nome || mo.problema) : "Todos os assuntos") + ' → ' + esc(a ? a.nome : "?") + '</small></div>'
+        + (hoje ? '<span class="pill v">valendo agora</span>' : '') + (botPode() ? '<button class="btn" type="button" data-bot-esc-del="' + e.id + '">Excluir</button>' : '') + '</div>'; }).join("") + '</div>' : '<p class="hint">Nenhuma escala marcada.</p>');
   /* ausências */
   const ed = st.botAusEd ? b.au.find(x => x.id === st.botAusEd && x.status !== "cancelada" && new Date(x.fim).getTime() > Date.now()) : null; if(!ed) st.botAusEd = null;
   const comecou = ed && new Date(ed.inicio).getTime() <= Date.now(), trava = comecou ? " disabled" : "";
@@ -220,7 +222,7 @@ document.addEventListener("click", async e => {
   else if(ds.botEscNova){
     const ini = v("beIni"), fim = v("beFim") || ini; if(!ini) return alert("Escolha o dia.");
     if(fim < ini) return alert("O fim precisa ser depois do início.");
-    const hi = v("beHi"), hf = v("beHf"); if((hi && !hf) || (hf && !hi)) return alert("Preencha os dois horários, ou deixe os dois em branco para o dia todo.");
+    const hi = v("beHi"), hf = v("beHf"); if((fim + "T" + (hf || "24:00")) <= (ini + "T" + (hi || "00:00"))) return alert("O fim precisa ser depois do começo.");
     botGravar(() => sb.from("atd_escalas").insert({setor: BOT_SETOR, data_inicio: ini, data_fim: fim, hora_inicio: hi || null, hora_fim: hf || null, atendente_id: Number(v("bePes")), motivo_id: v("beMo") ? Number(v("beMo")) : null, criado_por: quem}));
   }
   else if(ds.botEscDel){ if(confirm("Excluir esta escala?")) botGravar(() => sb.from("atd_escalas").delete().eq("id", Number(ds.botEscDel))); }
