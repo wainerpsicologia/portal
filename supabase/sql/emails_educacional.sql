@@ -465,3 +465,24 @@ end $$;
 revoke execute on function public.email_modelo_ativar(text, boolean) from anon, public;
 grant execute on function public.email_modelo_ativar(text, boolean) to authenticated;
 -- email_edu_testar: campos ganhou "_teste": true (ver migração email_modelo_ativar)
+
+-- 22/12/2026 12:00: e-mails do educacional com a mesma moldura dos e-mails do Cora Wainer para a equipe
+-- (cabeçalho verde com o logo, rótulo EDUCACIONAL, rodapé "Equipe Educacional da Wainer Psicologia"), sem citar o Cora Wainer.
+create or replace function public.email_html_final(p_corpo text)
+returns text language sql immutable set search_path = public as $$
+  select '<div style="background:#f3efe6;padding:28px 12px;font-family:Arial,Helvetica,sans-serif">'
+    || '<div style="max-width:600px;margin:0 auto;background:#fffdf8;border-radius:16px;overflow:hidden;border:1px solid #e6e0d4">'
+    || '<div style="background:#0b4a45;background:linear-gradient(135deg,#073f3e,#21776a);padding:22px 28px">'
+    || '<img src="https://cora.wainerpsicologia.com.br/email/logo-wainer.png" width="230" height="49" alt="Wainer Psicologia" style="display:block;border:0;outline:none;width:230px;height:49px">'
+    || '<div style="color:#b8e68f;font-size:12px;font-weight:bold;letter-spacing:2px;margin-top:12px">EDUCACIONAL</div></div>'
+    || '<div style="padding:28px;color:#073f3e;font-size:15px;line-height:1.6">'
+    || replace(replace(replace(replace(replace(coalesce(p_corpo, ''),
+         '<p>', '<p style="margin:0">'),
+         '<ul>', '<ul style="margin:0 0 0 22px;padding:0">'),
+         '<ol>', '<ol style="margin:0 0 0 22px;padding:0">'),
+         '<h3>', '<h3 style="margin:8px 0 4px;font-size:17px;color:#073f3e">'),
+         '<a href=', '<a style="color:#21776a;font-weight:bold" href=')
+    || '</div><div style="padding:16px 28px;border-top:1px solid #eee4d4;color:#6b7f7c;font-size:12px;line-height:1.5">'
+    || 'Equipe Educacional da <b>Wainer Psicologia</b>. Dúvidas? É só responder este e-mail.<br>'
+    || '<a href="https://wainerpsicologia.com.br/" style="color:#21776a">wainerpsicologia.com.br</a></div></div></div>'
+$$;

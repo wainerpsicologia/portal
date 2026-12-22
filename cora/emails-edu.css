@@ -84,3 +84,6 @@
 .em-switch:hover{border-color:var(--marca)}
 .em-switch:focus-visible,.em-card:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
 .em-card-top .em-switch{margin-left:auto}
+/* a prévia já vem com a moldura do e-mail (fundo, cabeçalho Wainer Psicologia e rodapé): sem moldura extra da tela */
+.em-prev{padding:0;border:0;background:transparent;border-radius:16px}
+.em-prev a{color:inherit}
