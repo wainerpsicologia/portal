@@ -110,6 +110,21 @@ dialog{border:1px solid var(--line);border-radius:22px;padding:0;background:var(
 dialog::backdrop{background:rgba(4,20,30,.45)}
 dialog .dlg{padding:22px 24px;overflow:auto;max-height:88vh}
 dialog h2{font-size:20px;margin:0 0 2px}
+/* painel lateral à direita, com os ícones sempre visíveis no topo */
+dialog#dlg-mp:has(.gv-t),dialog#dlg-ed{position:fixed;inset:0 0 0 auto;margin:0;height:100vh;height:100dvh;max-height:none;width:min(720px,100vw);max-width:100vw;border:0;border-left:1px solid var(--line);border-radius:22px 0 0 22px;overflow:hidden;box-shadow:-24px 0 60px -30px rgba(0,0,0,.45)}
+dialog#dlg-mp:has(.gv-t) .dlg,dialog#dlg-ed .dlg{height:100%;max-height:none;box-sizing:border-box;padding:22px 24px 28px}
+dialog#dlg-mp:has(.gv-t)[open]{animation:gav .18s ease-out}
+@keyframes gav{from{transform:translateX(32px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){dialog#dlg-mp:has(.gv-t)[open]{animation:none}}
+.gv-t{position:sticky;top:-22px;z-index:6;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;background:var(--surface);margin:-22px -24px 10px;padding:18px 24px 12px;border-bottom:1px solid var(--line)}
+.gv-t>div:first-child{min-width:0;overflow-wrap:anywhere}
+.gv-i{display:flex;gap:6px;flex:none}
+.gv-i button,.gv-i a{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.gv-i button:hover,.gv-i a:hover{border-color:currentColor}
+.gv-i button:focus-visible,.gv-i a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.gv-i button:disabled{opacity:.5;cursor:default}
+.gv-i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:640px){dialog#dlg-mp:has(.gv-t),dialog#dlg-ed{width:100vw;border-radius:0;border-left:0}dialog#dlg-mp:has(.gv-t) .dlg,dialog#dlg-ed .dlg{padding:18px 16px 26px}.gv-t{top:-18px;margin:-18px -16px 10px;padding:14px 16px 10px}}
 .grp{margin-top:16px}
 .grp h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 6px;display:flex;gap:8px;align-items:center}
 .kv{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 14px;font-size:14px}
@@ -319,8 +334,8 @@ const PLANILHA = "https://docs.google.com/spreadsheets/d/1o0w4Gg5t8zJQM7oVum1Ol4
 const GRUPOS = [
   {id:"cora", nome:"CORA", chave:"IDCurso", cols:["IDCurso","IDTurma","IDEdicao","PrazoAcessoValor","PrazoAcessoUnidade"]},
   {id:"pipedrive", nome:"Pipedrive", chave:"IDPipedrive", cols:["TítuloPipedrive","IDPipedrive"]},
-  {id:"moodle", nome:"Moodle", chave:"IDMoodle", cols:["IDMoodle","IDCoortesMoodle"]},
-  {id:"sophia", nome:"Sophia", chave:"IDTurmaSophia", cols:["IDTurmaSophia","TurmaSophia","SituacaoDeParaSophia"]},
+  {id:"moodle", nome:"Moodle", chave:"IDMoodle", ou:["IDCoortesMoodle"], cols:["IDMoodle","IDCoortesMoodle"]},
+  {id:"sophia", nome:"Sophia", chave:"IDTurmaSophia", cols:["IDTurmaSophia","TurmaSophia","SituacaoDeParaSophia"], so: r => /sophia/i.test(r.Origem || "") || !!String(r.IDTurmaSophia || "").trim()},
   {id:"omie", nome:"Omie", chave:"CodServicoOMIE", cols:["DepartamentoOMIE","ProjetoOMIE","CodServicoOMIE","IDServicoOMIE","CidadePrestacaoOMIE"]},
   {id:"hotmart", nome:"Hotmart", chave:"IDProdutoHotmart", cols:["IDProdutoHotmart","NomesAlternativos","TipoOferta"], so: r => /hotmart/i.test(r.Origem || "")},
   {id:"bot", nome:"BotConversa", chave:"EtiquetaGanhoBot", cols:["EtiquetaGanhoBot","EtiquetaPerdidoBot","EtiquetaGanhoTurmaBot","EtiquetaPerdidoTurmaBot"]},
@@ -337,7 +352,7 @@ const rot = k => ROTULO[k] || k.replace(/([a-zà-ú])([A-Z])/g, "$1 $2");
 const mp = {visao: "produtos", pesc: "venda", prods: null, linhas: null, erro: null, meta: null, q: "", origem: "", cat: "", agrupar: false, regras: null, ativo: "ativos", falta: "", cols: [], escopo: "vendas", sit: "", auto: "", pr: null};
 const ativa = r => !/^n(ã|a)o$/i.test(String(r.Ativo || "").trim());
 const temCol = k => mp.cols.includes(k);
-function estado(g, r){ if(!temCol(g.chave)) return "na"; if(g.so && !g.so(r)) return "na"; return String(r[g.chave] || "").trim() ? "ok" : "no"; }
+function estado(g, r){ if(!temCol(g.chave)) return "na"; if(g.so && !g.so(r)) return "na"; return [g.chave].concat(g.ou || []).some(k => String(r[k] || "").trim()) ? "ok" : "no"; }
 
 async function lerMapeamento(){
   mp.linhas = null; render();
@@ -519,26 +534,28 @@ async function marcarNaoAplica(id, auto, aplica, motivo){
   render(); detalheLinha(id);
   return true;
 }
+/* topo do painel lateral: título à esquerda e ícones (editar, ativar/desativar, fechar) à direita */
+const GV_SVG = {editar: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', liga: '<path d="M12 3v9"/><path d="M6.4 7.4a8 8 0 1 0 11.2 0"/>', fechar: '<path d="M6 6l12 12M18 6L6 18"/>'};
+const gvBt = (ic, rotulo, attr) => '<button type="button" title="' + esc(rotulo) + '" aria-label="' + esc(rotulo) + '" ' + attr + '><svg viewBox="0 0 24 24" aria-hidden="true">' + GV_SVG[ic] + '</svg></button>';
+const gvTopo = (tit, sub, bts) => '<div class="gv-t"><div><h2>' + esc(tit) + '</h2><p class="hint" style="margin:0">' + sub + '</p></div><div class="gv-i">' + bts + gvBt("fechar", "Fechar", 'data-fechar="1"') + '</div></div>';
 function detalheLinha(id){
   const r = (mp.linhas || []).find(x => x.IDIntegracao === id); if(!r) return;
   const usadas = new Set(["IDIntegracao", "Origem", "Ativo"]);
   const val = k => { const v = String(r[k] || "").trim(); if(!v) return '<dd class="vz">não preenchido</dd>'; const n = nomesDe(k, v); return '<dd>' + esc(v) + (n ? '<span class="nm">' + esc(n) + '</span>' : '') + '</dd>'; };
   const s0 = sitDe(r);
-  let h = '<h2>' + esc(r["TítuloPipedrive"] || r.TurmaSophia || r.IDCurso || r.IDIntegracao) + '</h2><p class="hint" style="margin:0">' + esc(r.IDIntegracao) + ' · origem ' + esc(r.Origem || "—") + ' · ' + (ativa(r) ? "ativa" : "inativa") + (SIT[s0] ? ' · <span class="st s-' + SIT[s0].c + '">' + esc(SIT[s0].t) + '</span>' : '') + '</p>' + linhaDoProduto(id) + checklist(r) + '<h3 style="margin:18px 0 0">Dados da linha</h3>';
+  const ed = podeEditar(), doPortal = fontePortal();
+  let h = gvTopo(r["TítuloPipedrive"] || r.TurmaSophia || r.IDCurso || r.IDIntegracao, esc(r.IDIntegracao) + ' · origem ' + esc(r.Origem || "—") + ' · ' + (ativa(r) ? "ativa" : "inativa") + (SIT[s0] ? ' · <span class="st s-' + SIT[s0].c + '">' + esc(SIT[s0].t) + '</span>' : ''),
+      (ed ? gvBt("editar", doPortal ? "Editar" : "Abrir no formulário", 'data-mp-editar="' + esc(id) + '"') : '') + (ed && doPortal ? gvBt("liga", ativa(r) ? "Desativar" : "Ativar", 'data-mp-ativo="' + esc(id) + '"') : ''))
+    + linhaDoProduto(id) + checklist(r) + '<h3 style="margin:18px 0 0">Dados da linha</h3>';
   GRUPOS.forEach(g => { const cs = g.cols.filter(temCol); if(!cs.length) return; cs.forEach(k => usadas.add(k)); const e = estado(g, r);
     h += '<div class="grp"><h3>' + esc(g.nome) + ' <span class="sis"><span class="' + e + '">' + (e === "ok" ? "ligado" : e === "no" ? "faltando" : "não se aplica") + '</span></span></h3><dl class="kv">' + cs.map(k => '<dt>' + esc(rot(k)) + '</dt>' + val(k)).join("") + '</dl></div>'; });
   const outras = mp.cols.filter(k => !usadas.has(k));
   if(outras.length) h += '<div class="grp"><h3>Outras colunas</h3><dl class="kv">' + outras.map(k => '<dt>' + esc(rot(k)) + '</dt>' + val(k)).join("") + '</dl></div>';
   h += '<div class="grp"><h3>Histórico</h3><div id="mp-hist"><p class="hint">Carregando…</p></div></div>';
-  const ed = podeEditar(), doPortal = fontePortal();
-  h += '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap">'
-    + (ed && doPortal ? '<button class="btn" type="button" data-mp-ativo="' + esc(id) + '">' + (ativa(r) ? 'Desativar' : 'Reativar') + '</button>' : '')
-    + (doPortal ? '' : '<a class="btn" href="' + PLANILHA + '" target="_blank" rel="noopener" style="text-decoration:none">Editar na planilha</a>')
-    + (ed ? '<button class="btn' + (doPortal ? ' primary' : '') + '" type="button" data-mp-editar="' + esc(id) + '">' + (doPortal ? 'Editar' : 'Abrir no formulário') + '</button>' : '')
-    + '<button class="btn' + (ed && doPortal ? '' : ' primary') + '" type="button" data-fechar="1">Fechar</button></div>';
-  $("dlg-mp").innerHTML = '<div class="dlg">' + h + '</div>'; $("dlg-mp").showModal();
+  if(!doPortal) h += '<div class="pr-ac"><a class="btn" href="' + PLANILHA + '" target="_blank" rel="noopener" style="text-decoration:none">Editar na planilha</a></div>';
+  mp.linhaAberta = id; $("dlg-mp").innerHTML = '<div class="dlg">' + h + '</div>'; if(!$("dlg-mp").open) $("dlg-mp").showModal(); $("dlg-mp").querySelector(".dlg").scrollTop = 0;
   lerHistorico(id);
-  if(!mp.listas) carregarListas().then(() => { if($("dlg-mp").open && $("mp-hist")) { const hi = $("mp-hist").innerHTML; detalheLinha(id); $("mp-hist").innerHTML = hi; } });
+  if(!mp.listas) carregarListas().then(() => { if($("dlg-mp").open && $("mp-hist") && mp.linhaAberta === id) { const hi = $("mp-hist").innerHTML; detalheLinha(id); $("mp-hist").innerHTML = hi; } });
 }
 
 /* ---------- visão por produto: um cadastro por curso, combo ou módulo (cora_produtos + cora_produto_itens) ---------- */
@@ -624,13 +641,13 @@ function detalheProduto(id){
     const corpo = (us.length ? nomesHtml(us) : '') + (ant.length ? '<details class="pr-t"' + (us.length ? '' : ' open') + '><summary>Nomes antigos <span class="hint">' + ant.length + ' · guardados para reconhecer vendas antigas</span></summary>' + nomesHtml(ant) + '</details>' : '') + dadosComuns(us.length ? us : ls)
       + (ed && us.some(daVenda) ? '<div class="pr-ac"><button type="button" class="btn" data-pr-comuns="' + esc(t) + '">Editar dados comuns</button><button type="button" class="btn" data-pr-nome="' + esc(t) + '">Adicionar nome ou código</button></div>' : '');
     return so ? corpo : '<details class="pr-t"' + (aberto ? ' open' : '') + '><summary>' + esc(t ? (nomesDe("IDTurma", t) || t) : "Sem turma") + ' <span class="hint">' + esc([...new Set(ls.flatMap(sisDe))].join(", ") + " · " + ls.length + (ls.length === 1 ? " nome" : " nomes")) + '</span></summary>' + corpo + '</details>'; };
-  let h = '<h2>' + esc(p.nome) + '</h2><p class="hint" style="margin:0">' + esc(catProd(p)) + ' · ' + stProd(sitProd(p)) + '</p>'
+  let h = gvTopo(p.nome, esc(catProd(p)) + ' · ' + stProd(sitProd(p)), podeEditar() ? gvBt("editar", "Editar nome e observação", 'data-pr-renomear="1"') : '')
     + (p.tipo === "combo" ? '<p style="margin:8px 0 0">Cursos do combo: ' + esc(p.cursos.map(c => nomesDe("IDCurso", c) || c).join(" · ")) + '</p>' : '') + (p.obs ? '<p style="margin:8px 0 0">' + esc(p.obs) + '</p>' : '')
     + '<div class="grp"><h3>' + (gr.size > 1 ? "Turmas e nomes em cada sistema" : "Nomes em cada sistema") + '</h3>' + vivas.map(g => bloco(g, vivas.length < 3)).join("")
     + (velhas.length ? (vivas.length || velhas.length > 3 ? '<details class="pr-t"><summary>' + (gr.size > 1 ? "Turmas e nomes fora de venda" : "Fora de venda") + ' <span class="hint">' + velhas.length + '</span></summary>' + velhas.map(g => bloco(g, false)).join("") + '</details>' : velhas.map(g => bloco(g, true)).join("")) : '') + '</div>'
-    + '<div class="pr-ac" style="justify-content:flex-end">' + (podeEditar() ? '<button type="button" class="btn" data-pr-renomear="1">Renomear</button><button type="button" class="btn" data-pr-juntar="1">Juntar com outro produto</button>' : '') + '<button class="btn primary" type="button" data-fechar="1">Fechar</button></div>';
+    + (podeEditar() ? '<div class="pr-ac" style="justify-content:flex-end"><button type="button" class="btn" data-pr-juntar="1">Juntar com outro produto</button></div>' : '');
   $("dlg-mp").innerHTML = '<div class="dlg">' + h + '</div>'; if(!$("dlg-mp").open) $("dlg-mp").showModal(); $("dlg-mp").querySelector(".dlg").scrollTop = 0;
-  if(!mp.listas) carregarListas().then(() => { if($("dlg-mp").open && mp.prAberto === id && $("dlg-mp").querySelector("[data-pr-renomear],.pr-n")) detalheProduto(id); });
+  if(!mp.listas) carregarListas().then(() => { if($("dlg-mp").open && mp.prAberto === id && $("dlg-mp").querySelector(".pr-n")) detalheProduto(id); });
 }
 function linhaDoProduto(id){
   const p = mp.prodDaLinha && prodDe(mp.prodDaLinha.get(id)); if(!p) return "";
@@ -894,6 +911,7 @@ function render(){
 window.addEventListener("hashchange", render);
 
 document.addEventListener("click", e => {
+  if(e.target === $("dlg-mp") && $("dlg-mp").querySelector(".gv-t")){ const b = $("dlg-mp").getBoundingClientRect(); if(e.clientX < b.left){ $("dlg-mp").close(); return; } }
   if(abaAtual() === "chamados" && window.ChamadosRel && window.ChamadosRel.clique(e, render)) return;
   if(abaAtual() === "projetos" && window.ProjetosAba && !e.target.closest("[data-fechar]") && window.ProjetosAba.clique(e, render)) return;
   if(cliqueProduto(e)) return;
@@ -901,7 +919,7 @@ document.addEventListener("click", e => {
   if(e.target.closest("[data-fechar]")){ $("dlg-mp").close(); return; }
   if(e.target.closest("[data-mp-novo]")){ abrirEditor(""); return; }
   const me = e.target.closest("[data-mp-editar]"); if(me){ abrirEditor(me.dataset.mpEditar); return; }
-  const ma = e.target.closest("[data-mp-ativo]"); if(ma){ alternarAtivo(ma.dataset.mpAtivo); return; }
+  const ma = e.target.closest("[data-mp-ativo]"); if(ma){ ma.disabled = true; alternarAtivo(ma.dataset.mpAtivo).finally(() => { ma.disabled = false; }); return; }
   if(e.target.closest("[data-ed-fechar]")){ $("dlg-ed").close(); return; }
   if(e.target.closest("[data-ed-conferir]")){ conferirEditor(); return; }
   const mt = e.target.closest("[data-ms-tirar]"); if(mt){ mt.closest(".mp-tag").remove(); return; }
