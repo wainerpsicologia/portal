@@ -393,6 +393,7 @@ educacional: {
     {t: "Ver tudo o que acontece numa matrícula", ic: "educacional", passos: [
       ["busca", "Abra a ficha do aluno", "Educacional › Alunos, busque o aluno e vá na aba Matrículas."],
       ["seta", "Toque em Ver detalhes da matrícula", "No cartão da matrícula. Abre uma página só dela: dados, negócio no Pipedrive (Ganho, Perdido ou Em aberto, com link), compra e contrato, parcelas, renegociações, Moodle (engajamento, cursos e liberações), documentação, movimentações, documentos, e-mails e a linha do tempo."],
+      ["check", "Leia a jornada e os avisos", "No topo, os 6 passos (venda, contrato, acesso, estudos, documentação, conclusão) ficam verdes quando estão ok, amarelos quando pedem atenção e vermelhos quando há problema. O quadro Pede atenção diz o que fazer, e ver leva à aba certa (Resumo, Financeiro, Estudos ou Histórico)."],
       ["grid", "Troque de matrícula", "No topo, os atalhos de Outras matrículas levam direto para as outras; Todas as matrículas volta para os cartões."]]},
     {t: "Cadastrar um aluno novo", ic: "user", passos: [
       ["busca", "Busque antes", "Educacional › Alunos: procure pelo nome, CPF, e-mail ou telefone. Se o aluno já existe, abra a ficha e use Editar dados."],
