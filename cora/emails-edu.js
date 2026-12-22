@@ -32,6 +32,7 @@ TELAS["email-modelos"] = async m => {
   m.innerHTML += '<div class="em-topo"><div class="bar" style="margin:0;flex:1"><input type="search" id="q" placeholder="Buscar e-mail, assunto ou curso" value="' + esc(st.q) + '">'
     + sel("tipo", "Tipo", d.tipos.map(t => [t.nome, t.nome]), st.f.tipo) + sel("curso", "Curso", cursosUsados.map(c => [c, emCurso(c)]), st.f.curso)
     + sel("sit", "Situação", [["ativos", "Ativados"], ["inativos", "Desativados"]], st.f.sit) + '</div>'
+    + '<button class="btn" type="button" data-em-enviar-card="">' + P.icon("mail") + 'Enviar e-mail</button>'
     + (emPode() ? '<button class="btn primary" type="button" data-em-novo="1">' + P.icon("plus") + 'Novo e-mail</button>' : '') + '</div>';
   if(!l.length){ m.innerHTML += '<div class="vazio-grande"><b>Nenhum e-mail encontrado</b><span>Mude os filtros' + (emPode() ? ' ou crie um e-mail novo' : '') + '.</span></div>'; return; }
   m.innerHTML += d.tipos.filter(t => l.some(x => x.tipo === t.nome)).concat(l.some(x => !emTipo(x.tipo)) ? [{nome: "", quando_sai: ""}] : []).map(t => {
@@ -66,7 +67,6 @@ function emEditor(m){
   m.querySelector("h1").textContent = EM.novo ? "Novo e-mail" : e.nome_modelo;
   const p = m.querySelector("h1 + p"); if(p) p.textContent = EM.novo ? "Escreva o texto, escolha o tipo e salve. Depois vincule os cursos e, se precisar, anexe arquivos." : (e.id_modelo + " · última alteração " + emData(e.atualizado_em) + (e.atualizado_por ? " por " + e.atualizado_por : ""));
   m.innerHTML += '<div class="em-voltar"><button class="btn" type="button" data-em-voltar="1">← Todos os e-mails</button>'
-    + (!EM.novo ? '<button class="btn" type="button" data-em-ir-envio="1">✉ Enviar para um aluno</button>' : '')
     + (pode && !EM.novo ? '<button class="btn" type="button" data-em-duplicar="' + esc(e.id_modelo) + '" title="Cria uma cópia desativada, sem cursos vinculados, para usar o mesmo layout em outro e-mail">⧉ Duplicar este e-mail</button>' : '') + '</div>'
     + '<div class="em-ed">'
     + '<div class="em-col">'
@@ -94,7 +94,6 @@ function emEditor(m){
     + '<section class="em-box"><h2>Anotações internas</h2><textarea id="em-obs" rows="3" placeholder="Para a equipe: quando usar este e-mail, o que muda por turma…"' + so + '>' + esc(e.observacoes || "") + '</textarea></section>'
     + '</div>'
     + '<div class="em-col">'
-    + (EM.novo ? '' : emEnviarHtml())
     + '<section class="em-box"><div class="em-box-cab"><h2>Prévia</h2><button class="btn" type="button" data-em-previa="1">Atualizar prévia</button></div>'
     + '<p class="hint">Com um aluno de exemplo (Maria da Silva).</p><div class="em-prev-assunto" id="em-prev-assunto"></div><div class="em-prev" id="em-prev"></div>'
     + (EM.novo ? '' : '<button class="btn" type="button" data-em-teste="1" style="margin-top:10px">' + P.icon("mail") + 'Enviar teste para mim</button>') + '</section>'
@@ -109,19 +108,31 @@ function emEditor(m){
 /* ---------- enviar para um aluno específico ---------- */
 const emUsaLab = e => (String(e.corpo_html || "") + JSON.stringify(e.layout || {}) + String(e.assunto || "")).includes("codigo_laboratorio");
 const emPodeLab = () => !!(typeof EU !== "undefined" && EU && P.tem(EU.permissoes, "educacional.laboratorio"));
+function emEnvioAbrir(id){
+  EM.envio = {modelo: id || ""};
+  $("dlg").innerHTML = '<div class="dlg pd-ficha em-envio-dlg"><div class="pd-cab"><div><h2>Enviar e-mail para um aluno</h2><p class="hint">Escolha o e-mail e o aluno. Sai do educacional@, com os anexos, em até 1 minuto.</p></div><button class="pd-x" type="button" data-fechar="1" aria-label="Fechar">×</button></div><div id="em-envio-corpo">' + emEnviarHtml() + '</div></div>';
+  if(!$("dlg").open) $("dlg").showModal();
+  const f = $(id ? "em-envio-busca" : "em-envio-modelo"); if(f) f.focus();
+}
+function emEnvioModelos(){
+  const tipos = (EM.dados.tipos || []).map(t => t.nome), grupos = {};
+  (EM.dados.modelos || []).filter(m => m.ativo && m.tem_texto).forEach(m => (grupos[m.tipo] = grupos[m.tipo] || []).push(m));
+  return Object.keys(grupos).sort((a, b) => tipos.indexOf(a) - tipos.indexOf(b)).map(g => '<optgroup label="' + esc(g) + '">' + grupos[g].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")).map(m => '<option value="' + esc(m.id) + '"' + (m.id === EM.envio.modelo ? " selected" : "") + '>' + esc(m.nome) + '</option>').join("") + '</optgroup>').join("");
+}
 function emEnviarHtml(){
-  const A = EM.envio || {}, e = EM.edit;
-  if(emUsaLab(e) && !emPodeLab()) return '<section class="em-box em-envio" id="em-envio"><h2>Enviar para um aluno</h2><p class="hint">Este e-mail leva o código do Laboratório e só pode ser enviado por quem cuida dos Códigos do Laboratório.</p></section>';
-  return '<section class="em-box em-envio" id="em-envio"><h2>Enviar para um aluno</h2>'
-    + (e.ativo ? '' : '<p class="hint em-aviso">Este e-mail está desativado: ative para poder enviar.</p>')
-    + '<p class="hint">Manda este e-mail (com os anexos) para um aluno, já com o nome, o curso e a turma dele. Sai do educacional@ em até 1 minuto e fica nos envios recentes.</p>'
+  const A = EM.envio || {}, mod = ((EM.dados || {}).modelos || []).find(m => m.id === A.modelo);
+  const lab = mod && /laborat/i.test(mod.tipo + " " + mod.nome) && !emPodeLab();
+  return '<section class="em-envio" id="em-envio">'
+    + '<label>E-mail<select class="sel" id="em-envio-modelo"><option value="">Escolha o e-mail…</option>' + emEnvioModelos() + '</select></label>'
+    + (mod && !mod.ativo ? '<p class="hint em-aviso">Este e-mail está desativado: ative para poder enviar.</p>' : '')
+    + (lab ? '<p class="hint em-aviso">Este e-mail leva o código do Laboratório e só pode ser enviado por quem cuida dos Códigos do Laboratório.</p>' : '')
     + (A.aluno
       ? '<div class="em-envio-aluno"><div><b>' + esc(A.aluno.nome || "") + '</b><span class="hint">' + esc(A.aluno.email || "sem e-mail") + '</span></div><button type="button" class="lnk" data-em-envio="trocar">Trocar aluno</button></div>'
         + '<label>Matrícula (curso e turma no e-mail)<select class="sel" id="em-envio-mat"><option value="">Sem matrícula</option>' + (A.aluno.matriculas || []).map(m => '<option value="' + esc(m.id) + '"' + (m.id === A.mat ? " selected" : "") + '>' + esc(m.curso + (m.turma ? " · " + m.turma : "") + " (" + (m.status || "?") + ")") + '</option>').join("") + '</select></label>'
         + '<label>Enviar para o e-mail<input id="em-envio-email" type="email" value="' + esc(A.email || "") + '"></label>'
         + '<div class="em-envio-acoes"><button class="btn primary" type="button" data-em-envio="enviar"' + (A.enviando ? " disabled" : "") + '>' + P.icon("mail") + (A.enviando ? "Enviando…" : "Enviar para o aluno") + '</button></div>'
         + (A.msg ? '<p class="em-envio-msg ' + (A.ok ? "ok" : A.erro ? "mau" : "") + '">' + esc(A.msg) + '</p>' : '')
-      : '<label>Buscar aluno<input id="em-envio-busca" placeholder="Nome, e-mail ou CPF" autocomplete="off" value="' + esc(A.q || "") + '"></label><div id="em-envio-res">' + emEnvioRes() + '</div>')
+      : '<label>Aluno<input id="em-envio-busca" placeholder="Busque pelo nome, e-mail ou CPF" autocomplete="off" value="' + esc(A.q || "") + '"></label><div id="em-envio-res">' + emEnvioRes() + '</div>')
     + '</section>';
 }
 function emEnvioRes(){
@@ -131,8 +142,7 @@ function emEnvioRes(){
   if(!A.res.length) return '<p class="hint">Nenhum aluno encontrado.</p>';
   return '<ul class="em-envio-lista">' + A.res.map((a, i) => '<li><button type="button" data-em-envio-escolher="' + i + '"><b>' + esc(a.nome || "") + '</b><span>' + esc(a.email || "sem e-mail") + ' · ' + (a.matriculas || []).length + ' matrícula(s)</span></button></li>').join("") + '</ul>';
 }
-function emIrEnvio(){ const w = $("em-envio"); if(!w) return; w.scrollIntoView({behavior: "smooth", block: "start"}); const b = $("em-envio-busca"); if(b) setTimeout(() => b.focus({preventScroll: true}), 300); }
-function emEnvioRedesenhar(){ const w = document.querySelector(".em-envio"); if(w) w.outerHTML = emEnviarHtml(); }
+function emEnvioRedesenhar(){ const w = $("em-envio-corpo"); if(w) w.innerHTML = emEnviarHtml(); }
 async function emEnvioBuscar(q){
   EM.envio = Object.assign(EM.envio || {}, {q, res: null});
   if(q.trim().length < 3){ const r = $("em-envio-res"); if(r) r.innerHTML = ""; return; }
@@ -144,14 +154,13 @@ async function emEnvioBuscar(q){
   const r = $("em-envio-res"); if(r) r.innerHTML = emEnvioRes();
 }
 async function emEnvioEnviar(){
-  const A = EM.envio, e = EM.edit;
-  if(EM.sujo){ toastPd("Salve o e-mail antes: o envio sai com o texto salvo."); return; }
-  if(!e.ativo){ toastPd("Este e-mail está desativado. Ative e salve antes de enviar."); return; }
+  const A = EM.envio, e = ((EM.dados || {}).modelos || []).find(m => m.id === A.modelo);
+  if(!e){ toastPd("Escolha o e-mail."); const s = $("em-envio-modelo"); if(s) s.focus(); return; }
   A.mat = $("em-envio-mat").value; A.email = $("em-envio-email").value.trim();
   if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(A.email)){ toastPd("Informe um e-mail válido."); return; }
-  if(!confirm("Enviar \"" + e.nome_modelo + "\" para " + A.aluno.nome + " (" + A.email + ")?")) return;
+   if(!confirm("Enviar \"" + e.nome + "\" para " + A.aluno.nome + " (" + A.email + ")?")) return;
   A.enviando = true; A.msg = ""; emEnvioRedesenhar();
-  const {data, error} = await sb.rpc("email_enviar_aluno", {p_id_modelo: e.id_modelo, p_id_aluno: A.aluno.id, p_id_matricula: A.mat || null, p_email: A.email});
+  const {data, error} = await sb.rpc("email_enviar_aluno", {p_id_modelo: e.id, p_id_aluno: A.aluno.id, p_id_matricula: A.mat || null, p_email: A.email});
   if(error){ A.enviando = false; A.erro = true; A.ok = false; A.msg = error.message; emEnvioRedesenhar(); return; }
   A.msg = "Na fila: sai em até 1 minuto…"; A.erro = false; emEnvioRedesenhar();
   for(let i = 0; i < 40; i++){
@@ -392,10 +401,9 @@ document.addEventListener("keydown", ev => { if((ev.key === "Enter" || ev.key ==
 document.addEventListener("click", async ev => {
   const t = ev.target;
   if(t.closest("[data-em-novo]")){ await emAbrir(null); return; }
-  const ev1 = t.closest("[data-em-envio-escolher]"); if(ev1){ const a = EM.envio.res[+ev1.dataset.emEnvioEscolher]; EM.envio = {aluno: a, mat: ((a.matriculas || []).find(m => m.status === "Ativa") || (a.matriculas || [])[0] || {}).id || "", email: String(a.email || "").split(/[;,\s]+/)[0]}; emEnvioRedesenhar(); return; }
-  const ev2 = t.closest("[data-em-envio]"); if(ev2){ if(ev2.dataset.emEnvio === "trocar"){ EM.envio = {}; emEnvioRedesenhar(); const b = $("em-envio-busca"); if(b) b.focus(); } else await emEnvioEnviar(); return; }
-  const ec = t.closest("[data-em-enviar-card]"); if(ec){ ev.stopPropagation(); await emAbrir(ec.dataset.emEnviarCard); setTimeout(emIrEnvio, 150); return; }
-  if(t.closest("[data-em-ir-envio]")){ emIrEnvio(); return; }
+  const ev1 = t.closest("[data-em-envio-escolher]"); if(ev1){ const a = EM.envio.res[+ev1.dataset.emEnvioEscolher]; EM.envio = {modelo: EM.envio.modelo, aluno: a, mat: ((a.matriculas || []).find(m => m.status === "Ativa") || (a.matriculas || [])[0] || {}).id || "", email: String(a.email || "").split(/[;,\s]+/)[0]}; emEnvioRedesenhar(); return; }
+  const ev2 = t.closest("[data-em-envio]"); if(ev2){ if(ev2.dataset.emEnvio === "trocar"){ EM.envio = {modelo: EM.envio.modelo}; emEnvioRedesenhar(); const b = $("em-envio-busca"); if(b) b.focus(); } else await emEnvioEnviar(); return; }
+  const ec = t.closest("[data-em-enviar-card]"); if(ec){ ev.stopPropagation(); emEnvioAbrir(ec.dataset.emEnviarCard || ""); return; }
   const dup = t.closest("[data-em-duplicar]"); if(dup){ ev.stopPropagation(); await emDuplicar(dup.dataset.emDuplicar); return; }
   const at = t.closest("[data-em-ativar]"); if(at){ ev.stopPropagation(); await emAtivar(at); return; }
   const ab = t.closest("[data-em-abrir]"); if(ab){ await emAbrir(ab.dataset.emAbrir); return; }
@@ -447,6 +455,7 @@ document.addEventListener("input", ev => { if(ev.target.id === "em-envio-busca")
 document.addEventListener("focusin", ev => { const f = ev.target.closest && ev.target.closest(".em-rico, .em-bl input, .em-bl textarea, .em-cab-l input, #em-assunto"); if(f) EM.foco = f; });
 document.addEventListener("change", async ev => {
   const t = ev.target;
+  if(t.id === "em-envio-modelo"){ EM.envio.modelo = t.value; if(EM.envio.aluno){ EM.envio.mat = ($("em-envio-mat") || {}).value || EM.envio.mat; EM.envio.email = ($("em-envio-email") || {}).value || EM.envio.email; } EM.envio.msg = ""; emEnvioRedesenhar(); return; }
   if(t.id === "em-tipo"){ emSujo(); const q = $("em-quando"); if(q) q.textContent = (emTipo(t.value) || {}).quando_sai || ""; return; }
   if(t.id === "em-ativo"){ emSujo(); return; }
   if(t.matches("[data-em-campo]")){ const k = t.value; t.value = ""; if(!k) return; const txt = "{{" + k + "}}";

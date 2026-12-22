@@ -114,6 +114,8 @@
 .em-add-bl select:hover,.em-add-bl select:focus{border-color:var(--marca);color:var(--marca)}
 @media (max-width:640px){.em-contato{grid-template-columns:1fr}}
 /* enviar para um aluno */
+.em-envio select,.em-envio select.sel,.em-envio input{width:100%;max-width:none;box-sizing:border-box}
+.em-envio-dlg .em-envio{padding:4px 0 6px}
 .em-envio label{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:13px;font-weight:700;color:var(--muted)}
 .em-envio input{font:inherit;font-size:14px;font-weight:400;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .em-envio-lista{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}

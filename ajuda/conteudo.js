@@ -420,7 +420,7 @@ educacional: {
       ["mail", "Salve e mande um teste para você", "Salvar vale para os próximos envios. Enviar teste para mim manda o e-mail com os anexos para o seu e-mail da Wainer. A versão anterior fica guardada no histórico."],
       ["check", "Ative ou desative", "Cada cartão da lista tem a chave Ativado/Desativado. Desativado não sai em nenhum envio automático (boas-vindas, Andamento, cortesias) até ser ativado de novo; o teste continua funcionando. O filtro Situação mostra só os ativados ou só os desativados."]]},
     {t: "Enviar um e-mail para um aluno específico", ic: "mail", passos: [
-      ["search", "Clique em ✉ Enviar no cartão do e-mail", "Em Secretaria › Modelos de e-mail. Abre o e-mail já no quadro Enviar para um aluno (no alto, à direita): busque pelo nome, e-mail ou CPF e escolha o aluno. Qualquer pessoa com acesso aos e-mails pode enviar."],
+      ["search", "Clique em Enviar e-mail", "No alto de Secretaria › Modelos de e-mail (ou em ✉ Enviar no cartão, que já traz o e-mail escolhido). Na janela, escolha o e-mail e busque o aluno pelo nome, e-mail ou CPF. Qualquer pessoa com acesso aos e-mails pode enviar."],
       ["book", "Escolha a matrícula", "Ela define o curso e a turma que aparecem no e-mail (a turma só aparece em Pós, Especialização e Formação em TE). Confira o e-mail de destino: dá para trocar."],
       ["mail", "Clique em Enviar para o aluno", "Sai do educacional@, com os anexos, em até 1 minuto. A tela mostra quando saiu, e o envio fica em Envios recentes com o seu nome."],
       ["alert", "Quando não dá para enviar", "E-mail desativado ou com alterações não salvas não sai. O e-mail do Laboratório só pode ser enviado por quem cuida dos Códigos do Laboratório, e só se o aluno já tiver código reservado."]]},
