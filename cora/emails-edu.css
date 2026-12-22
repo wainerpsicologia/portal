@@ -90,6 +90,7 @@
 /* design em blocos */
 .em-voltar{display:flex;gap:8px;flex-wrap:wrap}
 .em-dup{font-size:12px;margin-left:auto}
+.em-dup2{font-size:12px}
 .em-design-cta{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border:1px dashed var(--line-strong);border-radius:12px}
 .em-design-cta>div{display:flex;flex-direction:column;gap:2px;flex:1;min-width:200px}
 .em-bl{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:4px 0}

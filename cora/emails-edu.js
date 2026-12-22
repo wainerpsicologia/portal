@@ -45,7 +45,7 @@ TELAS["email-modelos"] = async m => {
           + '<span class="em-card-top"><b>' + esc(x.nome) + '</b>' + chave + (x.tem_texto ? '' : '<span class="em-tag mau">Sem texto</span>') + '</span>'
           + '<span class="em-assunto">' + esc(x.assunto || "") + '</span>'
           + '<span class="em-chips">' + (cs.length ? cs.slice(0, 3).map(c => '<span class="em-chip">' + esc(emCurso(c)) + '</span>').join("") + (cs.length > 3 ? '<span class="em-chip mais">+' + (cs.length - 3) + ' curso' + (cs.length - 3 > 1 ? 's' : '') + '</span>' : '') : '<span class="em-chip vazio">Sem curso vinculado</span>') + '</span>'
-          + '<span class="em-rodape"><span>' + P.icon("mail") + num(x.envios_30d) + ' em 30 dias</span>' + (x.anexos ? '<span>📎 ' + x.anexos + ' anexo' + (x.anexos > 1 ? 's' : '') + '</span>' : '') + (emPode() ? '<button type="button" class="lnk em-dup" data-em-duplicar="' + esc(x.id) + '" title="Criar uma cópia deste e-mail para usar o mesmo layout">⧉ Duplicar</button>' : '') + '<span class="hint">' + esc(x.id) + '</span></span>'
+          + '<span class="em-rodape"><span>' + P.icon("mail") + num(x.envios_30d) + ' em 30 dias</span>' + (x.anexos ? '<span>📎 ' + x.anexos + ' anexo' + (x.anexos > 1 ? 's' : '') + '</span>' : '') + '<button type="button" class="lnk em-dup" data-em-enviar-card="' + esc(x.id) + '" title="Enviar este e-mail para um aluno">✉ Enviar</button>' + (emPode() ? '<button type="button" class="lnk em-dup2" data-em-duplicar="' + esc(x.id) + '" title="Criar uma cópia deste e-mail para usar o mesmo layout">⧉ Duplicar</button>' : '') + '<span class="hint">' + esc(x.id) + '</span></span>'
           + '</div>';
       }).join("") + '</div></section>';
   }).join("");
@@ -66,6 +66,7 @@ function emEditor(m){
   m.querySelector("h1").textContent = EM.novo ? "Novo e-mail" : e.nome_modelo;
   const p = m.querySelector("h1 + p"); if(p) p.textContent = EM.novo ? "Escreva o texto, escolha o tipo e salve. Depois vincule os cursos e, se precisar, anexe arquivos." : (e.id_modelo + " · última alteração " + emData(e.atualizado_em) + (e.atualizado_por ? " por " + e.atualizado_por : ""));
   m.innerHTML += '<div class="em-voltar"><button class="btn" type="button" data-em-voltar="1">← Todos os e-mails</button>'
+    + (!EM.novo ? '<button class="btn" type="button" data-em-ir-envio="1">✉ Enviar para um aluno</button>' : '')
     + (pode && !EM.novo ? '<button class="btn" type="button" data-em-duplicar="' + esc(e.id_modelo) + '" title="Cria uma cópia desativada, sem cursos vinculados, para usar o mesmo layout em outro e-mail">⧉ Duplicar este e-mail</button>' : '') + '</div>'
     + '<div class="em-ed">'
     + '<div class="em-col">'
@@ -93,10 +94,10 @@ function emEditor(m){
     + '<section class="em-box"><h2>Anotações internas</h2><textarea id="em-obs" rows="3" placeholder="Para a equipe: quando usar este e-mail, o que muda por turma…"' + so + '>' + esc(e.observacoes || "") + '</textarea></section>'
     + '</div>'
     + '<div class="em-col">'
+    + (EM.novo ? '' : emEnviarHtml())
     + '<section class="em-box"><div class="em-box-cab"><h2>Prévia</h2><button class="btn" type="button" data-em-previa="1">Atualizar prévia</button></div>'
     + '<p class="hint">Com um aluno de exemplo (Maria da Silva).</p><div class="em-prev-assunto" id="em-prev-assunto"></div><div class="em-prev" id="em-prev"></div>'
     + (EM.novo ? '' : '<button class="btn" type="button" data-em-teste="1" style="margin-top:10px">' + P.icon("mail") + 'Enviar teste para mim</button>') + '</section>'
-    + (pode && !EM.novo ? emEnviarHtml() : '')
     + emAnexosHtml()
     + emVinculosHtml()
     + (EM.novo ? '' : emHistoricoHtml())
@@ -106,9 +107,13 @@ function emEditor(m){
 }
 
 /* ---------- enviar para um aluno específico ---------- */
+const emUsaLab = e => (String(e.corpo_html || "") + JSON.stringify(e.layout || {}) + String(e.assunto || "")).includes("codigo_laboratorio");
+const emPodeLab = () => !!(typeof EU !== "undefined" && EU && P.tem(EU.permissoes, "educacional.laboratorio"));
 function emEnviarHtml(){
-  const A = EM.envio || {};
-  return '<section class="em-box em-envio"><h2>Enviar para um aluno</h2>'
+  const A = EM.envio || {}, e = EM.edit;
+  if(emUsaLab(e) && !emPodeLab()) return '<section class="em-box em-envio" id="em-envio"><h2>Enviar para um aluno</h2><p class="hint">Este e-mail leva o código do Laboratório e só pode ser enviado por quem cuida dos Códigos do Laboratório.</p></section>';
+  return '<section class="em-box em-envio" id="em-envio"><h2>Enviar para um aluno</h2>'
+    + (e.ativo ? '' : '<p class="hint em-aviso">Este e-mail está desativado: ative para poder enviar.</p>')
     + '<p class="hint">Manda este e-mail (com os anexos) para um aluno, já com o nome, o curso e a turma dele. Sai do educacional@ em até 1 minuto e fica nos envios recentes.</p>'
     + (A.aluno
       ? '<div class="em-envio-aluno"><div><b>' + esc(A.aluno.nome || "") + '</b><span class="hint">' + esc(A.aluno.email || "sem e-mail") + '</span></div><button type="button" class="lnk" data-em-envio="trocar">Trocar aluno</button></div>'
@@ -126,6 +131,7 @@ function emEnvioRes(){
   if(!A.res.length) return '<p class="hint">Nenhum aluno encontrado.</p>';
   return '<ul class="em-envio-lista">' + A.res.map((a, i) => '<li><button type="button" data-em-envio-escolher="' + i + '"><b>' + esc(a.nome || "") + '</b><span>' + esc(a.email || "sem e-mail") + ' · ' + (a.matriculas || []).length + ' matrícula(s)</span></button></li>').join("") + '</ul>';
 }
+function emIrEnvio(){ const w = $("em-envio"); if(!w) return; w.scrollIntoView({behavior: "smooth", block: "start"}); const b = $("em-envio-busca"); if(b) setTimeout(() => b.focus({preventScroll: true}), 300); }
 function emEnvioRedesenhar(){ const w = document.querySelector(".em-envio"); if(w) w.outerHTML = emEnviarHtml(); }
 async function emEnvioBuscar(q){
   EM.envio = Object.assign(EM.envio || {}, {q, res: null});
@@ -388,6 +394,8 @@ document.addEventListener("click", async ev => {
   if(t.closest("[data-em-novo]")){ await emAbrir(null); return; }
   const ev1 = t.closest("[data-em-envio-escolher]"); if(ev1){ const a = EM.envio.res[+ev1.dataset.emEnvioEscolher]; EM.envio = {aluno: a, mat: ((a.matriculas || []).find(m => m.status === "Ativa") || (a.matriculas || [])[0] || {}).id || "", email: String(a.email || "").split(/[;,\s]+/)[0]}; emEnvioRedesenhar(); return; }
   const ev2 = t.closest("[data-em-envio]"); if(ev2){ if(ev2.dataset.emEnvio === "trocar"){ EM.envio = {}; emEnvioRedesenhar(); const b = $("em-envio-busca"); if(b) b.focus(); } else await emEnvioEnviar(); return; }
+  const ec = t.closest("[data-em-enviar-card]"); if(ec){ ev.stopPropagation(); await emAbrir(ec.dataset.emEnviarCard); setTimeout(emIrEnvio, 150); return; }
+  if(t.closest("[data-em-ir-envio]")){ emIrEnvio(); return; }
   const dup = t.closest("[data-em-duplicar]"); if(dup){ ev.stopPropagation(); await emDuplicar(dup.dataset.emDuplicar); return; }
   const at = t.closest("[data-em-ativar]"); if(at){ ev.stopPropagation(); await emAtivar(at); return; }
   const ab = t.closest("[data-em-abrir]"); if(ab){ await emAbrir(ab.dataset.emAbrir); return; }
