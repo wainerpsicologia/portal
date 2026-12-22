@@ -319,7 +319,7 @@ const ROTULO = {IDIntegracao:"ID da integração", "TítuloPipedrive":"Título n
   EtiquetaGanhoBot:"Etiqueta de ganho", EtiquetaPerdidoBot:"Etiqueta de perdido", EtiquetaGanhoTurmaBot:"Etiqueta de ganho da turma", EtiquetaPerdidoTurmaBot:"Etiqueta de perdido da turma",
   SegmentacaoGanhoRD:"Segmentação de alunos no RD", TagGanhoRD:"Tag de aluno no RD", IDModeloEmailLiberacao:"Modelo do e-mail de liberação", ModeloZapSign:"Modelo no ZapSign", Origem:"Origem da venda", Ativo:"Ativo", TipoOferta:"Tipo de oferta", NomeOficialContrato:"Nome oficial no contrato", CargaHorariaContrato:"Carga horária no contrato"};
 const rot = k => ROTULO[k] || k.replace(/([a-zà-ú])([A-Z])/g, "$1 $2");
-const mp = {linhas: null, erro: null, meta: null, q: "", origem: "", ativo: "ativos", falta: "", cols: [], escopo: "vendas", sit: "", auto: "", pr: null};
+const mp = {linhas: null, erro: null, meta: null, q: "", origem: "", cat: "", ativo: "ativos", falta: "", cols: [], escopo: "vendas", sit: "", auto: "", pr: null};
 const ativa = r => !/^n(ã|a)o$/i.test(String(r.Ativo || "").trim());
 const temCol = k => mp.cols.includes(k);
 function estado(g, r){ if(!temCol(g.chave)) return "na"; if(g.so && !g.so(r)) return "na"; return String(r[g.chave] || "").trim() ? "ok" : "no"; }
@@ -425,25 +425,30 @@ function renderMapeamento(){
   // filtros e tabela
   const q = mp.q.toLowerCase();
   const origens = [...new Set(mp.linhas.map(r => r.Origem).filter(Boolean))].sort();
+  const ORD_CAT = ["Pós-Graduação", "Especialização", "Formação", "Aperfeiçoamento", "Extensão", "Combo", "Workshop", "Evento", "Supervisão", "Grupo de Estudos", "Assinatura"];
+  const cats = Object.entries(esc0.filter(r => !mp.sit ? sitDe(r) !== "inativa" : sitDe(r) === mp.sit).reduce((o, r) => { const c = catDe(r); if(c) o[c] = (o[c] || 0) + 1; return o; }, {}))
+    .sort((a, b) => ((ORD_CAT.indexOf(a[0]) + 1) || 99) - ((ORD_CAT.indexOf(b[0]) + 1) || 99) || a[0].localeCompare(b[0]));
   const lista = esc0.filter(r => (!mp.sit ? sitDe(r) !== "inativa" : sitDe(r) === mp.sit)
     && (!mp.auto || (prDe(r) && (prDe(r).i || []).some(x => x.a === mp.auto && (x.n === "falta" || x.n === "aviso"))))
-    && (!mp.origem || r.Origem === mp.origem) && (!q || Object.values(r).join(" ").toLowerCase().includes(q)));
+    && (!mp.origem || r.Origem === mp.origem) && (!mp.cat || catDe(r) === mp.cat) && (!q || Object.values(r).join(" ").toLowerCase().includes(q)));
   const ord = {falta:0, aviso:1, ok:2, antigo:3, inativa:4, "":5};
   lista.sort((a, b) => ord[sitDe(a)] - ord[sitDe(b)]);
   h += '<div class="bar"><input type="search" id="q-mp" placeholder="Buscar curso, turma, etiqueta, ID…" value="' + esc(mp.q) + '">'
     + '<select class="sel" id="f-origem"><option value="">Todas as origens</option>' + origens.map(o => '<option' + (o === mp.origem ? ' selected' : '') + '>' + esc(o) + '</option>').join("") + '</select>'
+    + (mp.idx ? '<select class="sel" id="f-cat" aria-label="Categoria do produto"><option value="">Todas as categorias</option>' + cats.map(([c, n]) => '<option value="' + esc(c) + '"' + (c === mp.cat ? ' selected' : '') + '>' + esc(c) + ' (' + n + ')</option>').join("") + '</select>' : '')
     + (mp.sit ? '<button class="chip" type="button" data-sit="" aria-pressed="true">' + esc(SIT[mp.sit].t) + ' ✕</button>' : '')
     + (mp.auto ? '<button class="chip" type="button" data-auto="" aria-pressed="true">' + esc(AUTOS.find(a => a.id === mp.auto).nome) + ' ✕</button>' : '')
     + '<span class="hint">' + lista.length + ' linhas' + (mp.sit ? '' : ' (sem as inativas)') + '</span></div>';
   h += '<div class="tblw"><table class="mp"><thead><tr><th>Situação</th><th>Produto / curso</th><th>Origem</th><th>Automações</th></tr></thead><tbody>'
     + lista.map(r => { const s = sitDe(r), mot = motivoCurto(r);
       return '<tr class="lin' + (s === "inativa" ? ' off' : '') + '" data-id="' + esc(r.IDIntegracao) + '"><td><span class="st s-' + (SIT[s] || {c:""}).c + '">' + esc((SIT[s] || {t:"…"}).t) + '</span>' + (mot && (s === "falta" || s === "aviso") ? '<div class="hint">' + esc(mot) + '</div>' : '') + '</td>'
-        + '<td><b>' + esc(r["TítuloPipedrive"] || r.TurmaSophia || r.IDCurso || "—") + '</b><div class="hint">' + esc(r.IDIntegracao + ' · ' + ([nomesDe("IDCurso", r.IDCurso) || r.IDCurso, nomesDe("IDTurma", r.IDTurma) || r.IDTurma].filter(Boolean).join(" · "))) + '</div></td>'
+        + '<td><b>' + esc(r["TítuloPipedrive"] || r.TurmaSophia || r.IDCurso || "—") + '</b><div class="hint">' + esc(r.IDIntegracao + ' · ' + (catDe(r) ? catDe(r) + ' · ' : '') + ([nomesDe("IDCurso", r.IDCurso) || r.IDCurso, nomesDe("IDTurma", r.IDTurma) || r.IDTurma].filter(Boolean).join(" · "))) + '</div></td>'
         + '<td>' + esc(r.Origem || "—") + '</td><td>' + chipsAuto(r) + '</td></tr>'; }).join("")
     + (lista.length ? '' : '<tr><td colspan="4" class="hint">Nenhuma linha com esse filtro.</td></tr>') + '</tbody></table></div>';
   $("main").innerHTML = h;
   const qi = $("q-mp"); qi.addEventListener("input", () => { mp.q = qi.value; const pos = qi.selectionStart; render(); const n = $("q-mp"); n.focus(); n.setSelectionRange(pos, pos); });
   $("f-origem").onchange = e => { mp.origem = e.target.value; render(); };
+  if($("f-cat")) $("f-cat").onchange = e => { mp.cat = e.target.value; render(); };
   if(!mp.listas && !mp.listasPedidas){ mp.listasPedidas = true; carregarListas().then(() => render()); }
 }
 function checklist(r){
@@ -502,6 +507,14 @@ const fontePortal = () => !!(mp.cfg && mp.cfg.fonte === "portal");
 const ORIGENS = ["Pipedrive", "Hotmart", "Sophia", "Outros"];
 const LISTA_DE = {IDCurso: "cursos", IDTurma: "turmas", IDMoodle: "moodle", IDCoortesMoodle: "coortes", IDModeloEmailLiberacao: "emails", ModeloZapSign: "zapsign"};
 const partes = v => String(v || "").split(/\s*[,;]\s*/).map(x => x.trim()).filter(Boolean);
+/* categoria do produto da linha: Combo (Tipo de oferta ou vários cursos) ou a categoria do curso no CORA (Pós, Formação, Extensão…) */
+function catDe(r){
+  const cs = partes(r.IDCurso);
+  if(/combo/i.test(r.TipoOferta || "") || cs.length > 1) return "Combo";
+  if(!cs.length) return "Sem curso";
+  const o = mp.idx && mp.idx.IDCurso && mp.idx.IDCurso.get(cs[0]);
+  return o ? (o.cat || "Sem categoria") : (mp.idx ? "Curso não encontrado" : "");
+}
 async function carregarListas(){
   if(mp.listas) return mp.listas;
   const {data, error} = await sb.rpc("cora_integracoes_listas");
