@@ -76,6 +76,8 @@ function relCss(){
 .rel-c li{display:flex;gap:8px;align-items:baseline;font-size:13.5px;line-height:1.35}
 .rel-c li i{flex:none;width:9px;height:9px;border-radius:50%;transform:translateY(1px)}
 .rel-c li b{font-weight:800}
+.rel-c li.fin{font-weight:800;color:var(--ink)}
+.rel-c li.fin i{width:11px;height:11px}
 .rel-c .ult{grid-column:1/-1;font-size:12.5px;color:var(--muted);font-weight:600;border-top:1px dashed var(--line);padding-top:7px}
 .rel-c .ult.ret{color:var(--atencao-texto)}
 .rel-ac{display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:150px}
@@ -190,7 +192,7 @@ function relCartao(a){
   const ret = u && u.retorno && u.retorno <= relIso();
   return '<article class="rel-c" style="--k:' + nv[1] + '"><div><div class="nm"><button type="button" data-aluno="' + esc(a.id) + '">' + esc(a.nome || a.id) + '</button><span class="rel-niv">' + nv[0] + '</span></div>'
     + '<div class="cur"><button type="button" class="rel-vermat" data-rel-mats="' + esc(a.id) + '" title="Ver todas as matrículas deste aluno">' + P.icon("educacional") + esc(relMatsRot(a) || (a.cursos || []).map(cursoNome).join(" · ") || "Matrículas") + '</button>' + (a.tel || a.tel2 ? ' · ' + esc(relTelFmt(a.tel || a.tel2)) : '') + (a.email ? ' · ' + esc(a.email) : '') + '</div>'
-    + '<ul>' + a.motivos.map(x => { const c = (REL_MOT[x.tipo] || [0, "var(--dado-outros)"])[1]; return '<li><i style="background:' + c + '"></i><span>' + esc(x.texto || (REL_MOT[x.tipo] || [x.tipo])[0]) + (x.turma && (a.turmas || []).length > 1 ? ' <span class="hint">(' + esc(cursoTurma(x.turma, x.curso)) + ')</span>' : '') + (!st.f.equipe ? '<span class="rel-eqt">' + esc(relEqNome(x.equipe)) + '</span>' : '') + '</span></li>'; }).join("") + '</ul></div>'
+    + '<ul>' + a.motivos.map(x => { const c = (REL_MOT[x.tipo] || [0, "var(--dado-outros)"])[1]; return '<li' + (x.tipo === "financeiro" ? ' class="fin"' : '') + '><i style="background:' + c + '"></i><span>' + esc(x.texto || (REL_MOT[x.tipo] || [x.tipo])[0]) + (x.turma && (a.turmas || []).length > 1 ? ' <span class="hint">(' + esc(cursoTurma(x.turma, x.curso)) + ')</span>' : '') + (!st.f.equipe ? '<span class="rel-eqt">' + esc(relEqNome(x.equipe)) + '</span>' : '') + '</span></li>'; }).join("") + '</ul></div>'
     + '<div class="rel-ac">'
     + '<a class="wa' + (tel ? '' : ' off') + '" href="' + (tel ? 'https://wa.me/' + tel + '?text=' + encodeURIComponent(msg) : '#') + '" target="_blank" rel="noopener">' + P.icon("chat") + 'WhatsApp</a>'
     + '<a class="' + (tel ? '' : 'off') + '" href="' + (tel ? 'tel:+' + tel : '#') + '">' + P.icon("activity") + 'Ligar</a>'
