@@ -134,6 +134,10 @@ dialog h2{font-size:20px;margin:0 0 2px}
 .panel.alerta h2{color:var(--critico-texto)}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .seg .chip b{margin-left:4px}
+.mp-grp td{background:var(--surface-2);padding-top:12px}
+.mp-regras{margin:8px 0;padding-left:18px;line-height:1.8}
+.mp-regra-nova{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.mp-regra-nova input{flex:1;min-width:200px;font:inherit;border:1px solid var(--line-strong);border-radius:10px;padding:7px 10px;background:var(--surface);color:var(--ink)}
 .kpis.sit .kpi{text-align:left;cursor:pointer;font:inherit;color:inherit;border-left-width:5px}
 .kpis.sit .kpi small{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .kpis.sit .kpi[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent-soft);border-color:var(--accent)}
@@ -319,7 +323,7 @@ const ROTULO = {IDIntegracao:"ID da integração", "TítuloPipedrive":"Título n
   EtiquetaGanhoBot:"Etiqueta de ganho", EtiquetaPerdidoBot:"Etiqueta de perdido", EtiquetaGanhoTurmaBot:"Etiqueta de ganho da turma", EtiquetaPerdidoTurmaBot:"Etiqueta de perdido da turma",
   SegmentacaoGanhoRD:"Segmentação de alunos no RD", TagGanhoRD:"Tag de aluno no RD", IDModeloEmailLiberacao:"Modelo do e-mail de liberação", ModeloZapSign:"Modelo no ZapSign", Origem:"Origem da venda", Ativo:"Ativo", TipoOferta:"Tipo de oferta", NomeOficialContrato:"Nome oficial no contrato", CargaHorariaContrato:"Carga horária no contrato"};
 const rot = k => ROTULO[k] || k.replace(/([a-zà-ú])([A-Z])/g, "$1 $2");
-const mp = {linhas: null, erro: null, meta: null, q: "", origem: "", cat: "", ativo: "ativos", falta: "", cols: [], escopo: "vendas", sit: "", auto: "", pr: null};
+const mp = {linhas: null, erro: null, meta: null, q: "", origem: "", cat: "", agrupar: false, regras: null, ativo: "ativos", falta: "", cols: [], escopo: "vendas", sit: "", auto: "", pr: null};
 const ativa = r => !/^n(ã|a)o$/i.test(String(r.Ativo || "").trim());
 const temCol = k => mp.cols.includes(k);
 function estado(g, r){ if(!temCol(g.chave)) return "na"; if(g.so && !g.so(r)) return "na"; return String(r[g.chave] || "").trim() ? "ok" : "no"; }
@@ -359,7 +363,8 @@ const prDe = r => (mp.pr && mp.pr.get(r.IDIntegracao)) || null;
 function sitDe(r){ const p = prDe(r); if(!ativa(r)) return "inativa"; if(!p) return ""; if(p.antigo) return "antigo"; return p.s; }
 const daVenda = r => /pipedrive|hotmart|outros/i.test(r.Origem || "");
 async function lerProntidao(){
-  const [a, b] = await Promise.all([sb.rpc("cora_integracoes_prontidao"), sb.rpc("cora_integracoes_vendas_paradas")]);
+  const [a, b, rg] = await Promise.all([sb.rpc("cora_integracoes_prontidao"), sb.rpc("cora_integracoes_vendas_paradas"), sb.from("cora_integracoes_regras_na").select("*").order("id")]);
+  mp.regras = rg.error ? [] : (rg.data || []);
   if(a.error){ mp.prErro = a.error.message; } else { mp.pr = new Map((a.data || []).map(x => [x.id, x])); mp.prErro = null; }
   mp.paradas = b.error ? null : (b.data || []);
   render();
@@ -422,6 +427,17 @@ function renderMapeamento(){
     + '<div><h3>Turma do Sophia</h3><ul><li>ID da turma no Sophia</li><li>Curso e turma do CORA correspondentes</li></ul></div></div>'
     + '<dl class="kv auto-def">' + AUTOS.map(a => '<dt>' + esc(a.nome) + '</dt><dd>' + esc(a.desc) + '</dd>').join("") + '</dl></details>';
 
+  // regras de "não se aplica" por categoria ou curso
+  if(mp.regras){
+    const NM = Object.fromEntries(AUTOS.map(a => [a.id, a.nome]));
+    h += '<details class="panel guia"' + (mp.regrasAberto ? ' open' : '') + ' id="mp-regras"><summary><b>Regras: o que não se aplica por categoria ou curso</b> <span class="hint">' + mp.regras.length + ' regra(s) · valem para todas as linhas, inclusive as novas</span></summary>'
+      + '<ul class="mp-regras">' + mp.regras.map(r => '<li><b>' + esc(NM[r.automacao] || r.automacao) + '</b> não se aplica ' + (r.id_curso ? 'ao curso <b>' + esc(nomesDe("IDCurso", r.id_curso) || r.id_curso) + '</b>' : 'à categoria <b>' + esc(r.categoria) + '</b>') + ' · ' + esc(r.motivo) + ' <span class="hint">(' + esc(String(r.por || "").split("@")[0]) + ')</span>'
+        + (podeEditar() ? ' <button class="chip" type="button" data-regra-del="' + r.id + '">Remover</button>' : '') + '</li>').join("") + '</ul>'
+      + (podeEditar() ? '<div class="mp-regra-nova"><select class="sel" id="rg-alvo"><option value="">Categoria ou curso…</option><optgroup label="Categoria">' + [...new Set(((mp.listas || {}).cursos || []).map(c => c.cat).filter(Boolean))].sort().map(c => '<option value="cat:' + esc(c) + '">' + esc(c) + '</option>').join("") + '</optgroup><optgroup label="Curso">' + ((mp.listas || {}).cursos || []).map(c => '<option value="cur:' + esc(c.id) + '">' + esc(c.nome) + '</option>').join("") + '</optgroup></select>'
+        + '<select class="sel" id="rg-auto">' + AUTOS.filter(a => a.id !== "cadastro").map(a => '<option value="' + a.id + '">' + esc(a.nome) + '</option>').join("") + '</select>'
+        + '<input id="rg-motivo" placeholder="Por quê? Ex.: workshop não tem contrato" maxlength="200"><button class="btn primary" type="button" data-regra-add="1">Adicionar regra</button></div>' : '')
+      + '</details>';
+  }
   // filtros e tabela
   const q = mp.q.toLowerCase();
   const origens = [...new Set(mp.linhas.map(r => r.Origem).filter(Boolean))].sort();
@@ -430,7 +446,7 @@ function renderMapeamento(){
     .sort((a, b) => ((ORD_CAT.indexOf(a[0]) + 1) || 99) - ((ORD_CAT.indexOf(b[0]) + 1) || 99) || a[0].localeCompare(b[0]));
   const lista = esc0.filter(r => (!mp.sit ? sitDe(r) !== "inativa" : sitDe(r) === mp.sit)
     && (!mp.auto || (prDe(r) && (prDe(r).i || []).some(x => x.a === mp.auto && (x.n === "falta" || x.n === "aviso"))))
-    && (!mp.origem || r.Origem === mp.origem) && (!mp.cat || catDe(r) === mp.cat) && (!q || Object.values(r).join(" ").toLowerCase().includes(q)));
+    && (!mp.origem || r.Origem === mp.origem) && (!mp.cat || catDe(r) === mp.cat) && (!mp.dup || duplicadas().has(r.IDIntegracao)) && (!q || Object.values(r).join(" ").toLowerCase().includes(q)));
   const ord = {falta:0, aviso:1, ok:2, antigo:3, inativa:4, "":5};
   lista.sort((a, b) => ord[sitDe(a)] - ord[sitDe(b)]);
   h += '<div class="bar"><input type="search" id="q-mp" placeholder="Buscar curso, turma, etiqueta, ID…" value="' + esc(mp.q) + '">'
@@ -438,12 +454,21 @@ function renderMapeamento(){
     + (mp.idx ? '<select class="sel" id="f-cat" aria-label="Categoria do produto"><option value="">Todas as categorias</option>' + cats.map(([c, n]) => '<option value="' + esc(c) + '"' + (c === mp.cat ? ' selected' : '') + '>' + esc(c) + ' (' + n + ')</option>').join("") + '</select>' : '')
     + (mp.sit ? '<button class="chip" type="button" data-sit="" aria-pressed="true">' + esc(SIT[mp.sit].t) + ' ✕</button>' : '')
     + (mp.auto ? '<button class="chip" type="button" data-auto="" aria-pressed="true">' + esc(AUTOS.find(a => a.id === mp.auto).nome) + ' ✕</button>' : '')
+    + '<button class="chip" type="button" data-mp-agrupar="1" aria-pressed="' + mp.agrupar + '">Agrupar por curso</button>'
+    + '<button class="chip" type="button" data-mp-dup="1" aria-pressed="' + !!mp.dup + '">Possíveis duplicadas <b>' + duplicadas().size + '</b></button>'
     + '<span class="hint">' + lista.length + ' linhas' + (mp.sit ? '' : ' (sem as inativas)') + '</span></div>';
-  h += '<div class="tblw"><table class="mp"><thead><tr><th>Situação</th><th>Produto / curso</th><th>Origem</th><th>Automações</th></tr></thead><tbody>'
-    + lista.map(r => { const s = sitDe(r), mot = motivoCurto(r);
+  const linhaHtml = r => { const s = sitDe(r), mot = motivoCurto(r), dp = duplicadas().get(r.IDIntegracao);
+
       return '<tr class="lin' + (s === "inativa" ? ' off' : '') + '" data-id="' + esc(r.IDIntegracao) + '"><td><span class="st s-' + (SIT[s] || {c:""}).c + '">' + esc((SIT[s] || {t:"…"}).t) + '</span>' + (mot && (s === "falta" || s === "aviso") ? '<div class="hint">' + esc(mot) + '</div>' : '') + '</td>'
-        + '<td><b>' + esc(r["TítuloPipedrive"] || r.TurmaSophia || r.IDCurso || "—") + '</b><div class="hint">' + esc(r.IDIntegracao + ' · ' + (catDe(r) ? catDe(r) + ' · ' : '') + ([nomesDe("IDCurso", r.IDCurso) || r.IDCurso, nomesDe("IDTurma", r.IDTurma) || r.IDTurma].filter(Boolean).join(" · "))) + '</div></td>'
-        + '<td>' + esc(r.Origem || "—") + '</td><td>' + chipsAuto(r) + '</td></tr>'; }).join("")
+        + '<td><b>' + esc(r["TítuloPipedrive"] || r.TurmaSophia || r.IDCurso || "—") + '</b>' + (dp ? ' <span class="st s-aviso" title="Outra linha ativa com o mesmo curso, turma (ou título) e origem: ' + esc(dp.join(", ")) + '. A venda pode cair em qualquer uma; desative a que não vale mais.">possível duplicada de ' + esc(dp.join(", ")) + '</span>' : '') + '<div class="hint">' + esc(r.IDIntegracao + ' · ' + (catDe(r) ? catDe(r) + ' · ' : '') + ([nomesDe("IDCurso", r.IDCurso) || r.IDCurso, nomesDe("IDTurma", r.IDTurma) || r.IDTurma].filter(Boolean).join(" · "))) + '</div></td>'
+        + '<td>' + esc(r.Origem || "—") + '</td><td>' + chipsAuto(r) + '</td></tr>'; };
+  let corpo;
+  if(mp.agrupar){
+    const gr = new Map(); lista.forEach(r => { const c = partes(r.IDCurso).length > 1 || /combo/i.test(r.TipoOferta || "") ? "Combos" : (partes(r.IDCurso)[0] || "Sem curso"); (gr.get(c) || gr.set(c, []).get(c)).push(r); });
+    corpo = [...gr.entries()].sort((a, b) => b[1].length - a[1].length).map(([c, ls]) => { const mot = ls.length > 1 ? motivosGrupo(mp.linhas.filter(r => (partes(r.IDCurso).length > 1 || /combo/i.test(r.TipoOferta || "") ? "Combos" : (partes(r.IDCurso)[0] || "Sem curso")) === c)) : [];
+      return '<tr class="mp-grp"><td colspan="4"><b>' + esc(c === "Combos" || c === "Sem curso" ? c : (nomesDe("IDCurso", c) || c)) + '</b> <span class="hint">' + (c !== "Combos" && c !== "Sem curso" && catDe(ls[0]) ? esc(catDe(ls[0])) + ' · ' : '') + ls.length + (ls.length > 1 ? ' linhas' : ' linha') + (mot.length ? ' · ' + esc(mot.join(" · ")) : '') + '</span></td></tr>' + ls.map(linhaHtml).join(""); }).join("");
+  } else corpo = lista.map(linhaHtml).join("");
+  h += '<div class="tblw"><table class="mp"><thead><tr><th>Situação</th><th>Produto / curso</th><th>Origem</th><th>Automações</th></tr></thead><tbody>' + corpo
     + (lista.length ? '' : '<tr><td colspan="4" class="hint">Nenhuma linha com esse filtro.</td></tr>') + '</tbody></table></div>';
   $("main").innerHTML = h;
   const qi = $("q-mp"); qi.addEventListener("input", () => { mp.q = qi.value; const pos = qi.selectionStart; render(); const n = $("q-mp"); n.focus(); n.setSelectionRange(pos, pos); });
@@ -508,6 +533,28 @@ const ORIGENS = ["Pipedrive", "Hotmart", "Sophia", "Outros"];
 const LISTA_DE = {IDCurso: "cursos", IDTurma: "turmas", IDMoodle: "moodle", IDCoortesMoodle: "coortes", IDModeloEmailLiberacao: "emails", ModeloZapSign: "zapsign"};
 const partes = v => String(v || "").split(/\s*[,;]\s*/).map(x => x.trim()).filter(Boolean);
 /* categoria do produto da linha: Combo (Tipo de oferta ou vários cursos) ou a categoria do curso no CORA (Pós, Formação, Extensão…) */
+/* possível duplicada: outra linha ativa com o mesmo curso, a mesma origem e a mesma turma (ou, sem turma, o mesmo título) — avulso, não combo */
+function duplicadas(){
+  if(mp._dupN === mp.linhas.length && mp._dup) return mp._dup;
+  const m = new Map(), out = new Map();
+  mp.linhas.filter(r => ativa(r) && daVenda(r) && partes(r.IDCurso).length === 1 && !/combo/i.test(r.TipoOferta || "")).forEach(r => {
+    const k = [r.IDCurso, r.IDTurma || String(r["TítuloPipedrive"] || r.IDProdutoHotmart || "").toLowerCase().replace(/\s+/g, " ").trim(), (r.Origem || "").toLowerCase()].join("|"); (m.get(k) || m.set(k, []).get(k)).push(r); });
+  m.forEach(l => { if(l.length > 1) l.forEach(r => out.set(r.IDIntegracao, l.filter(x => x !== r).map(x => x.IDIntegracao))); });
+  mp._dup = out; mp._dupN = mp.linhas.length; return out;
+}
+/* por que um curso tem várias linhas */
+function motivosGrupo(ls){
+  const ts = new Set(ls.map(r => r.IDTurma).filter(Boolean)), os = new Set(ls.map(r => r.Origem).filter(Boolean)), inat = ls.filter(r => !ativa(r)).length;
+  const dup = ls.filter(r => duplicadas().has(r.IDIntegracao)).length;
+  const tit = new Set(ls.filter(r => ativa(r) && !r.IDTurma).map(r => r.IDPipedrive || r.IDProdutoHotmart).filter(Boolean)).size;
+  const m = [];
+  if(ts.size > 1) m.push(ts.size + " turmas (cada turma é um produto)");
+  if(os.size > 1) m.push("vendido por " + [...os].join(", "));
+  if(tit > 1 && ts.size <= 1) m.push(tit + " produtos diferentes no mesmo curso (módulos, combos ou promoções)");
+  if(inat) m.push(inat + " inativa(s) de produtos antigos");
+  if(dup) m.push(dup + " possível(is) duplicada(s)");
+  return m;
+}
 function catDe(r){
   const cs = partes(r.IDCurso);
   if(/combo/i.test(r.TipoOferta || "") || cs.length > 1) return "Combo";
@@ -689,6 +736,12 @@ document.addEventListener("click", e => {
   const mt = e.target.closest("[data-ms-tirar]"); if(mt){ mt.closest(".mp-tag").remove(); return; }
   const fa = e.target.closest("[data-falta]"); if(fa){ mp.falta = mp.falta === fa.dataset.falta ? "" : fa.dataset.falta; render(); return; }
   if(e.target.closest("[data-recarregar]")){ mp.linhas = null; lerMapeamento(); return; }
+  if(e.target.closest("[data-mp-agrupar]")){ mp.agrupar = !mp.agrupar; render(); return; }
+  if(e.target.closest("[data-mp-dup]")){ mp.dup = !mp.dup; render(); return; }
+  const rd = e.target.closest("[data-regra-del]"); if(rd){ if(confirm("Remover esta regra? As linhas voltam a ser conferidas nessa automação.")) sb.from("cora_integracoes_regras_na").delete().eq("id", +rd.dataset.regraDel).then(({error}) => { if(error) alert(error.message); mp.regrasAberto = true; lerProntidao(); }); return; }
+  if(e.target.closest("[data-regra-add]")){ const alvo = $("rg-alvo").value, mot = $("rg-motivo").value.trim(); if(!alvo || !mot){ alert("Escolha a categoria ou o curso e conte o motivo."); return; }
+    const row = {automacao: $("rg-auto").value, motivo: mot}; if(alvo.startsWith("cat:")) row.categoria = alvo.slice(4); else row.id_curso = alvo.slice(4);
+    sb.from("cora_integracoes_regras_na").insert(row).then(({error}) => { if(error) alert(error.message); mp.regrasAberto = true; lerProntidao(); }); return; }
   const ec = e.target.closest("[data-escopo]"); if(ec){ mp.escopo = ec.dataset.escopo; mp.sit = ""; mp.auto = ""; render(); return; }
   const si = e.target.closest("[data-sit]"); if(si){ mp.sit = mp.sit === si.dataset.sit ? "" : si.dataset.sit; render(); return; }
   const au = e.target.closest("[data-auto]"); if(au){ mp.auto = mp.auto === au.dataset.auto ? "" : au.dataset.auto; render(); return; }

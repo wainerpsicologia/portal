@@ -315,3 +315,20 @@ begin
 end $$;
 revoke execute on function public.cora_integracoes_vendas_paradas() from public, anon;
 grant execute on function public.cora_integracoes_vendas_paradas() to authenticated;
+
+-- ---------------------------------------------------------------------
+-- 22/12/2026 · Regras de "não se aplica" por categoria ou curso (cora_integracoes_regras_na)
+-- Valem para todas as linhas (inclusive as novas). A marcação manual da linha tem prioridade.
+-- Sementes: Extensão → contrato; Wainer Play (WPLAY) → Moodle e contrato.
+-- A função cora_integracao_checar foi alterada no banco (migração cora_integracoes_regras_na):
+-- o bloco final junta cora_integracoes_nao_aplica (linha) e, se não houver, a regra cujo curso
+-- está na linha ou cuja categoria é a de todos os cursos da linha.
+-- ---------------------------------------------------------------------
+create table if not exists public.cora_integracoes_regras_na (
+  id bigint generated always as identity primary key,
+  categoria text, id_curso text, automacao text not null, motivo text not null,
+  por text default portal_meu_email(), em timestamptz not null default now(),
+  check (categoria is not null or id_curso is not null)
+);
+alter table public.cora_integracoes_regras_na enable row level security;
+-- políticas: ver com integracoes.mapeamento; incluir/alterar/apagar com integracoes.mapeamento_editar
