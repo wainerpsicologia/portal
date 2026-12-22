@@ -36,6 +36,9 @@ button.lk{display:block;margin-top:2px;border:0;background:none;padding:0;font:i
 /* detalhe de uma matrícula (#aluno/<id>/m/<matrícula>) */
 .mcard .pd-acoes a.btn,.mdet-mov a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .pd-acoes a.btn.primary{color:var(--accent-ink)}
+.mcard .pd-acoes,.mdet-mov .pd-acoes{gap:8px;margin:2px 0 0}
+.mcard .pd-acoes .btn,.mdet-mov .pd-acoes .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;font-size:13.5px;line-height:1.2}
+.mcard .pd-acoes .btn svg,.mdet-mov .pd-acoes .btn svg{width:16px;height:16px;flex:none}
 .mcard .mc-acoes{margin:0}
 .mdet-volta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
 .mdet-volta > a.lk{font-weight:800;text-decoration:none;color:var(--accent);margin-right:8px}
@@ -60,6 +63,10 @@ button.lk{display:block;margin-top:2px;border:0;background:none;padding:0;font:i
   .mcards{grid-template-columns:1fr}
   #alu-corpo .kpi b{font-size:19px}
   .mcard header{flex-wrap:wrap}
+  .mcard .pd-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mcard .pd-acoes .btn{width:100%;padding:9px 10px;font-size:13px}
+  .mcard .pd-acoes .btn.primary{grid-column:1/-1}
+  .mcard .pd-acoes .btn.primary + .btn:last-child{grid-column:1/-1}
   .mdet-topo{flex-wrap:wrap;padding:12px 14px}
   .mdet-topo h2{font-size:17px}
   .kv2{grid-template-columns:1fr;gap:0}
