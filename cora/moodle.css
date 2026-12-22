@@ -169,3 +169,15 @@ small.mp-cc{border-left-color:var(--critico);color:var(--critico-texto)}
 .eng-bar{display:inline-block;width:70px;height:6px;border-radius:3px;background:var(--line);vertical-align:middle;overflow:hidden}
 .eng-bar i{display:block;height:100%;background:var(--dado-4)}
 .eng-alerta{color:var(--atencao-texto);font-weight:600}
+
+/* Moodle › Inconsistências */
+.inc-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0}
+.inc-tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 12px}
+.inc-tipo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--linha);border-radius:10px;background:var(--superficie);color:inherit;cursor:pointer;font:inherit}
+.inc-tipo b{font-size:1.4rem;color:var(--atencao-texto)}
+.inc-tipo.ok b{color:var(--texto-suave)}
+.inc-tipo span{font-size:.85rem;line-height:1.25}
+.inc-tipo[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:-1px}
+.inc-desc{margin:4px 0 8px}
+.inc-acoes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:180px}
+.inc-corr{margin-top:6px}

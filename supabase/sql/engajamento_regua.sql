@@ -230,11 +230,15 @@ begin
   get diagnostics n = row_count;
   if (p->>'completo')::boolean is true then
     delete from eng_progresso where usuario_id not in (select (x->>'usuario_id')::int from jsonb_array_elements(coalesce(p->'alunos', '[]')) x);
+  elsif jsonb_typeof(p->'todos') = 'array' and jsonb_array_length(p->'todos') > 0 then
+    -- leitura em lotes: o último lote manda a lista completa do piloto
+    delete from eng_progresso where usuario_id not in (select x::int from jsonb_array_elements_text(p->'todos') x);
   end if;
   update eng_progresso g set id_aluno = a."IDAluno"::text
     from alunos a where g.id_aluno is null and coalesce(a."Email", '') <> '' and lower(a."Email") like '%' || g.email || '%';
   insert into eng_progresso_hist (usuario_id, dia, percentual, feitas, ultimo_acesso)
   select usuario_id, hoje, percentual, feitas, ultimo_acesso from eng_progresso
+  where atualizado_em >= now() - interval '10 minutes' or (p->>'planejar')::boolean is true
   on conflict (usuario_id, dia) do update set percentual = excluded.percentual, feitas = excluded.feitas, ultimo_acesso = excluded.ultimo_acesso;
   return jsonb_build_object('alunos', n, 'lista', case when coalesce((p->>'planejar')::boolean, true) then eng_planejar() else null end);
 end $$;
