@@ -21,7 +21,7 @@ async function fichaAluno(id){ if($("dlg").open) $("dlg").close(); location.hash
 
 async function carregarAluno(id){
   const q = (t, c, col, ok) => (ok === false ? Promise.resolve([]) : sb.from(t).select(c || "*").eq(col || "IDAluno", id).then(r => r.data || [], () => []));
-  const [al, mats, movs, eng, engc, docM, contr, tits, quit, reneg, docs, ems, lib, movped, pd, moodle] = await Promise.all([
+  const [al, mats, movs, eng, engc, docM, contr, tits, quit, reneg, docs, ems, lib, movped, pd, moodle, ext] = await Promise.all([
     sb.from("alunos").select("*").eq("IDAluno", id).maybeSingle().then(r => r.data, () => null),
     q("matriculas"), q("movimentacoes"), q("engajamento_moodle"), q("engajamento_moodle_cursos", "*", "IDAluno", podeT("engc")), q("documentacao_moodle"),
     q("contratos_financeiros", "*", "IDAluno", podeT("fin")), q("titulos_financeiros", "*", "IDAluno", podeT("fin")), q("titulos_quitados", "*", "IDAluno", podeT("quit")),
@@ -29,7 +29,8 @@ async function carregarAluno(id){
     podeT("lib") ? sb.from("moodle_liberacoes").select("*").or("id_aluno.eq." + id + ",cora_id_aluno.eq." + id).then(r => r.data || [], () => []) : Promise.resolve([]),
     sb.from("cora_mov_pedidos").select("*").eq("id_aluno", id).order("criado_em", {ascending: false}).then(r => r.data || [], () => []),
     sb.rpc("aluno_negocios_pd", {p_id: id}).then(r => r.error ? null : r.data, () => null),
-    sb.rpc("aluno_moodle", {p_id: id}).then(r => r.error ? null : r.data, () => null)
+    sb.rpc("aluno_moodle", {p_id: id}).then(r => r.error ? null : r.data, () => null),
+    sb.from("cora_acesso_extensoes").select("*").eq("id_aluno", id).order("criado_em", {ascending: false}).then(r => r.data || [], () => [])
   ]);
   const vistos = new Set(); const titulos = [];
   tits.concat(quit).forEach(t => { if(vistos.has(t.IDTitulo)) return; vistos.add(t.IDTitulo); titulos.push(t); });
@@ -38,7 +39,7 @@ async function carregarAluno(id){
   // score e nível: gravados toda madrugada (aluno_indicadores_cache); se o aluno ainda não tem, calcula na hora
   let ind = await sb.from("aluno_indicadores_cache").select("dados,calculado_em").eq("id_aluno", id).maybeSingle().then(r => r.data ? Object.assign(r.data.dados || {}, {calculado_em: r.data.calculado_em}) : null, () => null);
   if(!ind) ind = await sb.rpc("aluno_indicadores", {p_id: id}).then(r => r.error ? null : r.data, () => null);
-  return {a: al || {IDAluno: id}, mats, movs, eng, engc, docM, contr, titulos, reneg, docs, ems, lib, ind, movped, pd, moodle};
+  return {a: al || {IDAluno: id}, mats, movs, eng, engc, docM, contr, titulos, reneg, docs, ems, lib, ind, movped, pd, moodle, ext};
 }
 
 /* eventos da linha do tempo */
@@ -52,6 +53,7 @@ function eventosAluno(A){
     add(m["DataTransferência"], "mov", "academico", "Transferência em " + cursoNome(m.IDCurso), ct(m), "a");
     if(m.DataFimAcesso) add(m.DataFimAcesso, "fim", "academico", (dt(m.DataFimAcesso) > hoje ? "Acesso vai até hoje: " : "Acesso terminou: ") + cursoNome(m.IDCurso), turmaNome(m.IDTurma));
   });
+  (A.ext || []).forEach(x => add(x.criado_em, "fim", "academico", "Acesso estendido: " + cursoNome(x.id_curso), [(x.fim_antes ? fds(x.fim_antes) + " → " : "até ") + fds(x.fim_novo), x.motivo, x.criado_por ? "por " + String(x.criado_por).split("@")[0] : "", x.moodle_status === "feito" ? "Moodle atualizado" : x.moodle_status === "erro" ? "erro no Moodle" : ""].filter(Boolean).join(" · "), x.moodle_status === "erro" ? "a" : "v"));
   A.movs.forEach(v => add(v.DataSolicitacao, "mov", "academico", (v.TipoMovimentacao || "Movimentação") + " solicitado", [v.StatusSolicitacao, v.Motivo, cursoNome(v["ID Curso"])].filter(Boolean).join(" · "), /cancel/i.test(v.TipoMovimentacao) ? "r" : "a"));
   A.contr.forEach(c => {
     add(c.DataVenda || c.DataContrato, "compra", "financeiro", "Comprou " + (c.ItemVendido || cursoNome(c.IDCurso)), [c.ConsultorVenda ? "com " + c.ConsultorVenda : "", c.CanalVenda, c.ValorContratado ? moeda(c.ValorContratado) : "", c.FormaPagamentoVenda || c.MetodoPagamentoPipedrive].filter(Boolean).join(" · "), "v");
@@ -150,13 +152,15 @@ function abaMatriculas(A){
       + '<span class="mlinks">' + (c.LinkContratoAssinado ? '<a href="' + esc(c.LinkContratoAssinado) + '" target="_blank" rel="noopener">Contrato assinado ↗</a>' : '') + '</span></div>';
     h += pdBloco(A, m);
     h += mdlCartao(A, m, e);
+    const ex = (A.ext || []).filter(x => x.id_matricula === id);
+    if(ex.length && typeof AC_ST !== "undefined") h += '<div class="mbloco"><b>Prazo de acesso</b><span>Estendido ' + ex.length + (ex.length > 1 ? ' vezes' : ' vez') + '; última até ' + fds(ex[0].fim_novo) + ' ' + '<span class="pill ' + ((AC_ST[ex[0].moodle_status] || [])[1] || "") + '">' + esc((AC_ST[ex[0].moodle_status] || [ex[0].moodle_status])[0]) + '</span></span></div>';
     if(d) h += '<div class="mbloco"><b>Documentação</b><span>' + pill(d.StatusDoc) + (d.DataEnvio ? ' enviada ' + fds(d.DataEnvio) : '') + (d.Comentario ? ' · ' + esc(d.Comentario) : '') + '</span></div>';
     if(mv.length) h += '<div class="mbloco"><b>Movimentações</b>' + mv.map(x => '<span>' + fds(x.DataSolicitacao) + ' · ' + esc(x.TipoMovimentacao || "") + ' ' + pill(x.StatusSolicitacao) + (x.Motivo ? ' · ' + esc(x.Motivo) : '') + '</span>').join("") + '</div>';
     // botão para abrir tudo desta matrícula (página própria: #aluno/<id>/m/<matrícula>)
     const ver = '<a class="btn primary" href="#aluno/' + encodeURIComponent((A.a && A.a.IDAluno) || ALU.id || "") + '/m/' + encodeURIComponent(id) + '">Ver detalhes da matrícula</a>';
     let mb = typeof movBloco === "function" ? movBloco(m, A.movped) : "";
     const ab = '<div class="pd-acoes" style="margin:0">';
-    const ed = typeof aedBotaoEditarMat === "function" ? aedBotaoEditarMat(m) : "";
+    const ed = (typeof aedBotaoEditarMat === "function" ? aedBotaoEditarMat(m) : "") + (typeof acBotao === "function" ? acBotao(m) : "");
     if(id) mb = mb.includes(ab) ? mb.replace(ab, ab + ver + ed) : mb + '<div class="pd-acoes mc-acoes">' + ver + ed + '</div>';
     h += mb;
     return h + '</article>';
@@ -249,7 +253,7 @@ function detalheMatricula(A, idm){
   h += '<section class="md-hero ' + tomSt + '"><div class="md-hero-t"><span class="md-rot">' + P.icon("educacional") + 'Matrícula ' + esc(idm) + '</span><h2>' + esc(cursoNome(m.IDCurso)) + '</h2>'
     + (m.IDTurma ? '<button type="button" class="lk" data-turma="' + esc(m.IDTurma) + '">' + esc(turmaNome(m.IDTurma)) + '</button>' : '')
     + '<div class="md-chips">' + pill(m.StatusMatricula) + (m.DataEntrada ? '<span>' + P.icon("cal") + 'Entrada ' + esc(fds(m.DataEntrada)) + '</span>' : '') + (m.DataFimAcesso ? '<span>' + P.icon("soon") + 'Acesso até ' + esc(fds(m.DataFimAcesso)) + '</span>' : '') + (m.TipoAcesso ? '<span>' + esc(m.TipoAcesso) + '</span>' : '') + '</div></div>'
-    + '<div class="md-hero-a">' + (typeof movBloco === "function" ? movBloco(m, A.movped) : '') + (typeof aedBotaoEditarMat === "function" ? '<div class="pd-acoes" style="margin:0">' + aedBotaoEditarMat(m) + '</div>' : '') + '</div></section>';
+    + '<div class="md-hero-a">' + (typeof movBloco === "function" ? movBloco(m, A.movped) : '') + (typeof aedBotaoEditarMat === "function" || typeof acBotao === "function" ? '<div class="pd-acoes" style="margin:0">' + (typeof aedBotaoEditarMat === "function" ? aedBotaoEditarMat(m) : '') + (typeof acBotao === "function" ? acBotao(m) : '') + '</div>' : '') + '</div></section>';
   // jornada
   h += '<ol class="md-jor" aria-label="Jornada da matrícula">' + mdJornada(A, D).map((s, i) => '<li class="' + s.tom + '"><span class="md-jor-ic">' + (s.tom === "ok" ? '✓' : P.icon(s.ic)) + '</span><b>' + esc(s.t) + '</b><small>' + esc(s.s) + '</small></li>').join("") + '</ol>';
   // abas
@@ -402,6 +406,7 @@ function mdEstudos(A, D){
   } else h += '<div class="empty">Sem dados de engajamento no Moodle para esta matrícula' + (A.a.IDMoodleUsuario ? '' : ' (o aluno ainda não tem usuário do Moodle vinculado)') + '.</div>';
   if(D.engc.length && !mdlTem(A.moodle)) h += '<h2 class="sec">Por curso do Moodle</h2><div class="md-cursos">' + D.engc.map(c => { const p = Math.round(c.PercentualConclusao || 0), ok = c.CursoConcluido || p >= 100;
     return '<div class="md-curso"><div><b>' + esc(c.NomeCursoMoodle || "") + '</b><small>' + num(c.AtividadesConcluidas) + ' de ' + num(c.AtividadesTotal) + ' atividades' + (c.UltimoAcesso ? ' · último acesso ' + fds(c.UltimoAcesso) : ' · nunca acessou') + '</small></div><i><em class="' + (ok ? "ok" : p > 0 ? "at" : "") + '" style="width:' + Math.min(100, p) + '%"></em></i><span>' + (ok ? '✓' : p + '%') + '</span></div>'; }).join("") + '</div>';
+  if(typeof acLista === "function"){ const al = acLista(A, idMat(D.m)); if(al) h += '<h2 class="sec">Extensões do prazo de acesso</h2>' + al; }
   h += mdlSecao(A, D);
   h += '<h2 class="sec">Documentação</h2>' + (D.dms.length ? '<ol class="md-docs">' + D.dms.slice().sort((a, b) => (Number(b.Tentativa) || 0) - (Number(a.Tentativa) || 0)).map(d => { const tom = /aprovad/i.test(d.StatusDoc || "") ? "ok" : /ajuste|pendente/i.test(d.StatusDoc || "") ? "cr" : "at";
     return '<li class="' + tom + '"><span class="md-jor-ic">' + (tom === "ok" ? '✓' : '!') + '</span><div><b>' + esc(d.StatusDoc || "Enviada") + (d.Tentativa ? ' · ' + esc(d.Tentativa) + 'ª tentativa' : '') + '</b><small>' + [d.DataEnvio ? "enviada " + fds(d.DataEnvio) : "", d.DataAvaliacao ? "avaliada " + fds(d.DataAvaliacao) : ""].filter(Boolean).join(" · ") + '</small>' + (d.Comentario ? '<q>' + esc(d.Comentario) + '</q>' : '') + '</div>' + (d.LinkMoodle ? '<a href="' + esc(d.LinkMoodle) + '" target="_blank" rel="noopener">abrir ↗</a>' : '') + '</li>'; }).join("") + '</ol>' : '<div class="empty">Nenhuma documentação registrada para esta matrícula.</div>');
@@ -410,7 +415,7 @@ function mdEstudos(A, D){
 }
 function mdHist(A, D){
   let h = '';
-  const ev = eventosAluno(Object.assign({}, A, {mats: [D.m], movs: D.mvs, contr: D.cs, titulos: D.ts, reneg: D.rs, docs: D.docs, ems: D.ems, lib: D.libs, docM: D.dms, eng: D.eng ? [D.eng] : []}));
+  const ev = eventosAluno(Object.assign({}, A, {ext: (A.ext || []).filter(x => x.id_matricula === idMat(D.m)), mats: [D.m], movs: D.mvs, contr: D.cs, titulos: D.ts, reneg: D.rs, docs: D.docs, ems: D.ems, lib: D.libs, docM: D.dms, eng: D.eng ? [D.eng] : []}));
   h += '<h2 class="sec">Linha do tempo</h2>' + (ev.length ? '<ol class="tl">' + ev.map(e => '<li class="tl-i ' + e.tom + '"><span class="tl-ic">' + P.icon(ICA[e.tipo] || "chart") + '</span><div><b>' + esc(e.titulo) + '</b>' + (e.det ? '<span>' + esc(e.det) + '</span>' : '') + '</div><time>' + fd(e.d) + '</time></li>').join("") + '</ol>' : '<div class="empty">Nada registrado ainda.</div>');
   if(D.mps.length) h += '<h2 class="sec">Movimentações pelo Cora Wainer</h2><div class="mv-lista">' + D.mps.map(x => typeof movCartao === "function" ? movCartao(x, true) : '').join("") + '</div>';
   if(D.mvs.length) h += '<h2 class="sec">Movimentações registradas no CORA</h2>' + tabelaHtml([["Solicitação", x => fds(x.DataSolicitacao)], ["Tipo", x => esc(x.TipoMovimentacao || "")], ["Situação", x => pill(x.StatusSolicitacao)], ["Motivo", x => esc([x.Motivo, x.Detalhamento].filter(Boolean).join(" · "))], ["Responsável", x => esc(x.Responsavel || "")]], D.mvs);
@@ -436,7 +441,7 @@ function abaFinanceiro(A){
 }
 
 function abaMoodle(A){
-  const a = A.a; let h = mdlAcessos(A) + progressoTurma(A) + '<h2 class="sec">Cadastro do Moodle no CORA</h2><dl class="kv2 solto">' + [["Usuário", a.UsuarioMoodle], ["E-mail no Moodle", a.EmailMoodle], ["ID no Moodle", a.IDMoodleUsuario], ["Sincronização", a.StatusSyncMoodle]].filter(([, v]) => v).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>';
+  const a = A.a; let h = mdlAcessos(A) + (typeof acLista === "function" && acLista(A) ? '<h2 class="sec">Extensões do prazo de acesso</h2>' + acLista(A) : '') + progressoTurma(A) + '<h2 class="sec">Cadastro do Moodle no CORA</h2><dl class="kv2 solto">' + [["Usuário", a.UsuarioMoodle], ["E-mail no Moodle", a.EmailMoodle], ["ID no Moodle", a.IDMoodleUsuario], ["Sincronização", a.StatusSyncMoodle]].filter(([, v]) => v).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>';
   h += '<h2 class="sec">Engajamento por curso e turma</h2>' + (A.eng.length ? tabelaHtml([["Curso / turma", e => esc(cursoTurma(e.IDTurma, e.IDCurso))], ["Situação", e => pill(e.StatusEngajamento)], ["Conclusão", e => e.PercentualConclusao != null ? Math.round(e.PercentualConclusao) + "%" : "—", 1], ["Média da turma", e => e.MediaTurma != null ? Math.round(e.MediaTurma) + "%" : "—", 1], ["Atividades", e => num(e.AtividadesConcluidas) + " / " + num(e.AtividadesTotal), 1], ["Último acesso", e => fds(e.UltimoAcesso)], ["Dias sem acesso", e => esc(e.DiasSemAcesso ?? ""), 1]], A.eng) : '<div class="empty">Sem dados de engajamento.</div>');
   if(A.engc.length) h += '<h2 class="sec">Por curso do Moodle</h2>' + tabelaHtml([["Curso no Moodle", e => esc(e.NomeCursoMoodle || "")], ["Situação", e => pill(e.CursoConcluido ? "Concluído" : e.StatusEngajamento)], ["Conclusão", e => e.PercentualConclusao != null ? Math.round(e.PercentualConclusao) + "%" : "—", 1], ["Último acesso", e => fds(e.UltimoAcesso)]], A.engc);
   h += '<h2 class="sec">Documentação</h2>' + (A.docM.length ? tabelaHtml([["Curso / turma", d => esc(cursoTurma(d.IDTurma, d.IDCurso))], ["Situação", d => pill(d.StatusDoc)], ["Tentativa", d => esc(d.Tentativa ?? ""), 1], ["Envio", d => fds(d.DataEnvio)], ["Avaliação", d => fds(d.DataAvaliacao)], ["Comentário", d => esc(d.Comentario || "")], ["", d => d.LinkMoodle ? '<a href="' + esc(d.LinkMoodle) + '" target="_blank" rel="noopener">abrir ↗</a>' : ""]], A.docM) : '<div class="empty">Nenhuma documentação enviada.</div>');

@@ -38,4 +38,18 @@ $functions = [
         'type'         => 'read',
         'capabilities' => 'moodle/course:enrolreview',
     ],
+    'local_wainercohort_set_user_timeend' => [
+        'classname'    => 'local_wainercohort\external\set_user_timeend',
+        'methodname'   => 'execute',
+        'description'  => 'Muda o fim do acesso de um aluno nos cursos indicados (todas as inscrições dele no curso) e reativa a inscrição.',
+        'type'         => 'write',
+        'capabilities' => 'moodle/course:enrolconfig, enrol/manual:enrol',
+    ],
+    'local_wainercohort_get_user_enrolments' => [
+        'classname'    => 'local_wainercohort\external\get_user_enrolments',
+        'methodname'   => 'execute',
+        'description'  => 'Lista as inscrições de um usuário com situação, início e fim do acesso.',
+        'type'         => 'read',
+        'capabilities' => 'moodle/course:enrolreview',
+    ],
 ];
