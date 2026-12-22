@@ -18,6 +18,8 @@ html:root{
   /* categorias do Calendário educacional (tipo de evento): uma cor por família */
   --cat-vivo:#2b65a3; --cat-vivo-suave:#e2ecf7; --cat-gravada:#6f4a9e; --cat-gravada-suave:#eee6f6; --cat-pratica:#9c4f15; --cat-pratica-suave:#fae6d4;
   --cat-acomp:#a63f70; --cat-acomp-suave:#f7e2ec; --cat-aval:#856100; --cat-aval-suave:#f5ebc6; --cat-recup:#b2352a; --cat-recup-suave:#f8dedb;
+  /* status do Calendário de conteúdo (Marketing): a fazer, em andamento, programado, cancelado, publicado */
+  --st-fazer:#8a918d; --st-andamento:#e6bd12; --st-programado:#e8761a; --st-cancelado:#c9362b; --st-publicado:#3c9a49;
 }
 @media (prefers-color-scheme: dark){
   html:root:not([data-theme="light"]){
@@ -29,6 +31,7 @@ html:root{
     --dado-1:#5fbfab; --dado-2:#f6b968; --dado-3:#cfe3dd; --dado-4:#e8917f; --dado-5:#b5e48c; --dado-outros:#4a5e5b;
     --cat-vivo:#8dbbec; --cat-vivo-suave:#16304a; --cat-gravada:#c8a9ec; --cat-gravada-suave:#2f2442; --cat-pratica:#f2ab6c; --cat-pratica-suave:#3f2a17;
     --cat-acomp:#ee9fc4; --cat-acomp-suave:#3d2030; --cat-aval:#e9c75e; --cat-aval-suave:#3a3015; --cat-recup:#f2917f; --cat-recup-suave:#43211d;
+    --st-fazer:#93a09b; --st-andamento:#f0d043; --st-programado:#f58f3a; --st-cancelado:#ec6557; --st-publicado:#62c46d;
   }
 }
 html:root[data-theme="dark"]{
@@ -40,6 +43,7 @@ html:root[data-theme="dark"]{
   --dado-1:#5fbfab; --dado-2:#f6b968; --dado-3:#cfe3dd; --dado-4:#e8917f; --dado-5:#b5e48c; --dado-outros:#4a5e5b;
   --cat-vivo:#8dbbec; --cat-vivo-suave:#16304a; --cat-gravada:#c8a9ec; --cat-gravada-suave:#2f2442; --cat-pratica:#f2ab6c; --cat-pratica-suave:#3f2a17;
   --cat-acomp:#ee9fc4; --cat-acomp-suave:#3d2030; --cat-aval:#e9c75e; --cat-aval-suave:#3a3015; --cat-recup:#f2917f; --cat-recup-suave:#43211d;
+  --st-fazer:#93a09b; --st-andamento:#f0d043; --st-programado:#f58f3a; --st-cancelado:#ec6557; --st-publicado:#62c46d;
 }
 
 /* variáveis antigas → tokens (todas as páginas, inclusive o Painel de Marketing) */
