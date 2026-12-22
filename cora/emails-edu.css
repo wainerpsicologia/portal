@@ -71,3 +71,6 @@
 @media (max-width:900px){.em-ed{grid-template-columns:1fr}.em-g2{grid-template-columns:1fr}.em-corpo{min-height:240px}}
 .em-chip .em-x{display:inline}
 .em-vinc-resumo{font-size:13px;color:var(--muted);margin:0}
+/* ícones dentro de botões do editor de e-mails (sem isso o svg ocupa a largura toda) */
+.em-wrap .btn svg,#main .btn svg,#dlg .btn svg{width:16px;height:16px;flex:none}
+[data-em-teste]{align-self:flex-start;display:inline-flex;align-items:center;gap:8px}

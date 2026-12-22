@@ -357,11 +357,13 @@ marketing: {
 /* ============================== EDUCACIONAL ============================== */
 educacional: {
   cor: "var(--dado-3)",
-  intro: "Turmas, alunos, calendário, engajamento no Moodle, certificação e secretaria. Os dados vêm do CORA e das integrações.",
+  intro: "Turmas e cursos, alunos, o que se cria e o andamento de cada solicitação, calendário educacional, relacionamento, engajamento, secretaria, Moodle, pedagógico e Wainer Play. Tudo é editado aqui no Cora Wainer: os cadastros e as configurações ficam dentro de cada área, com os botões Novo e Editar.",
   comecar: [
     ["educacional", "Veja as turmas", "Em Turmas e cursos › Painel de turmas, cada cartão mostra ativos, score médio e o próximo evento."],
     ["user", "Ache um aluno", "Em Alunos, busque pelo nome, CPF ou e-mail e abra a ficha completa."],
-    ["cal", "Confira o calendário", "Em Calendário, veja as aulas e lives do dia, com suporte e checklist."]
+    ["cal", "Confira o calendário", "Em Calendário educacional, veja as aulas e lives do dia, com suporte e checklist."],
+    ["plus", "Crie e acompanhe", "Em Novos e andamento, crie aluno, matrícula, movimentação, curso e turma, e confira se cada automação aconteceu."],
+    ["edit", "Altere onde está o dado", "Curso, edição, turma, cronograma, catálogo e professor se alteram na própria tela de Turmas e cursos (botões Novo e Editar). Configurações do calendário ficam no Calendário; e-mails e códigos do Laboratório, na Secretaria; programas e documentação do Moodle, no Moodle."]
   ],
   paginas: {
     "educacional.academico": ["Ativos por turma de Pós, Formação e Wainer Play", "Movimentações e saídas do mês", "Evolução mês a mês e relatórios"],
@@ -394,7 +396,7 @@ educacional: {
       ["gauge", "Configuração geral", "Dias fora da fila depois do contato e os pontos de cada nível, que ordenam a lista."],
       ["alert", "Ainda pensando?", "Escreva no campo Em discussão do critério ou crie uma ideia em Ideias e pontos para pensar. Toda mudança fica no histórico, com quem mudou."]]},
     {t: "Acompanhar se a movimentação foi concluída", ic: "check", passos: [
-      ["activity", "Abra Alunos › Movimentações ou Registradas no CORA Wainer", "Em Movimentações aparecem todas, inclusive as do CORA antigo (solicitada, decisão e matrícula atualizada). Cada movimentação feita pelo Cora Wainer aparece num cartão com as 5 etapas: registrada, matrícula atualizada, Pipedrive, tarefa do financeiro e Sophia atualizado. Verde é feita, azul é pendente, amarelo é atrasada, vermelho é erro e tracejado é não se aplica."],
+      ["activity", "Abra Alunos › Movimentações", "Aparecem todas, com o filtro Origem (Cora Wainer ou CORA antigo), inclusive as do CORA antigo (solicitada, decisão e matrícula atualizada). Cada movimentação feita pelo Cora Wainer aparece num cartão com as 5 etapas: registrada, matrícula atualizada, Pipedrive, tarefa do financeiro e Sophia atualizado. Verde é feita, azul é pendente, amarelo é atrasada, vermelho é erro e tracejado é não se aplica."],
       ["seta", "Toque no cartão", "O detalhe mostra cada etapa com data, prazo e o que falta. Ali dá para abrir os negócios no Pipedrive, ver quem do financeiro tem a tarefa do Sophia e marcar como feita uma etapa resolvida fora do sistema."],
       ["alert", "Comece pelos que pedem ação", "O número Pedem ação filtra as movimentações com erro ou etapa atrasada."]]},
     {t: "Ver tudo o que acontece numa matrícula", ic: "educacional", passos: [
@@ -403,25 +405,25 @@ educacional: {
       ["check", "Leia a jornada e os avisos", "No topo, os 6 passos (venda, contrato, acesso, estudos, documentação, conclusão) ficam verdes quando estão ok, amarelos quando pedem atenção e vermelhos quando há problema. O quadro Pede atenção diz o que fazer, e ver leva à aba certa (Resumo, Financeiro, Estudos ou Histórico)."],
       ["grid", "Troque de matrícula", "No topo, os atalhos de Outras matrículas levam direto para as outras; Todas as matrículas volta para os cartões."]]},
     {t: "Conferir se uma solicitação foi até o fim", ic: "activity", passos: [
-      ["activity", "Abra Educacional › Novos › Andamento das solicitações", "Cada matrícula, movimentação, venda parada na central e turma nova aparece com a trilha de etapas. Verde = feito; laranja com ponto = pendente no prazo; laranja com ! = atrasado; vermelho = erro; tracejado com ? = sem registro (nenhuma automação registra essa etapa para essa origem)."],
+      ["activity", "Abra Educacional › Novos e andamento › Andamento das solicitações", "Cada matrícula, movimentação, venda parada na central e turma nova aparece com a trilha de etapas. Verde = feito; laranja com ponto = pendente no prazo; laranja com ! = atrasado; vermelho = erro; tracejado com ? = sem registro (nenhuma automação registra essa etapa para essa origem)."],
       ["alert", "Comece pelos contadores Com erro e Atrasada", "Clique no contador para filtrar. A lista já vem com erros e atrasos primeiro."],
       ["seta", "Abra Ver o que falta", "Cada etapa pendente diz o motivo e tem o botão para onde se resolve (Moodle, Contratos, Mapeamento, pedidos de movimentação, Pipedrive)."],
       ["busca", "Sem confirmação? Clique em Verificar", "O Cora Wainer confere de verdade no Moodle (o aluno tem cadastro e está no curso? no cancelamento, já saiu?), no Gmail do Educacional (saiu e-mail de acesso ou boas-vindas?) e no BotConversa (o contato tem a etiqueta de ganho do curso?). Em até 2 minutos a etapa fica verde ou mostra o que falta. \"Verificar sem confirmação\" na barra confere todas de uma vez."],
       ["alert", "Venda parada ou erro da central", "Abra Ver o que falta: a tela diz o que aconteceu (ex.: o aluno já tem acesso ativo, curso sem prazo de acesso, título reconhecido por duas linhas do Mapeamento), mostra as matrículas que o aluno já tem e como resolver. Depois de corrigir, use Reprocessar a venda; se resolveu à mão, Marcar como resolvido (conte o que foi feito)."],
       ["check", "Feito fora do sistema? Marque como feito", "Ex.: Pipedrive atualizado à mão, Moodle liberado direto no Moodle, Sophia lançado. Fica registrado quem marcou, com observação; dá para desfazer."],
-      ["clock", "Prazos", "Quem cuida das Configurações do Educacional ajusta em Prazos quanto tempo cada etapa pode levar e desliga etapas que não se aplicam."]]},
+      ["clock", "Prazos", "Quem tem a função Configurações do calendário ajusta, na própria tela de Andamento (Prazos), quanto tempo cada etapa pode levar e desliga etapas que não se aplicam."]]},
     {t: "Editar ou criar um e-mail para os alunos", ic: "note", passos: [
       ["note", "Abra Educacional › Secretaria › Modelos de e-mail", "Os e-mails aparecem agrupados por tipo, com os cursos que recebem cada um. Use os filtros de tipo e curso para achar o que procura."],
       ["check", "Edite o texto e confira a prévia", "Clique no e-mail. Mude assunto e texto como num editor comum; em Inserir campo do aluno entram o primeiro nome, o curso e outros dados que mudam por aluno. A prévia ao lado mostra como fica para uma aluna de exemplo."],
       ["plus", "Anexe arquivos e vincule os cursos", "Em Anexos, suba PDFs ou imagens (até 10 MB): vão em todo envio. Em Cursos e produtos, escolha o curso e marque os produtos que recebem este e-mail de boas-vindas."],
       ["mail", "Salve e mande um teste para você", "Salvar vale para os próximos envios. Enviar teste para mim manda o e-mail com os anexos para o seu e-mail da Wainer. A versão anterior fica guardada no histórico."]]},
     {t: "Lançar um curso ou uma turma nova", ic: "book", passos: [
-      ["plus", "Abra Educacional › Novos", "Novo curso (se ele ainda não existe) e depois Nova turma. Cada campo explica para que serve; as etiquetas mostram quais integrações usam o campo."],
+      ["plus", "Abra Educacional › Novos e andamento", "Novo curso (se ele ainda não existe) e depois Nova turma. Também dá para criar direto em Turmas e cursos › Cursos (Novo curso) e, na ficha do curso, Nova turma e Nova edição. Cada campo explica para que serve; as etiquetas mostram quais integrações usam o campo."],
       ["edit", "Curso: escolha o modelo de acesso", "Por turma (Pós, Formação), Individual (Extensão, gravados) ou Turma única. Em Individual e Turma única, o prazo de acesso em dias é obrigatório: é com ele que a venda calcula o fim do acesso."],
       ["users", "Turma: escolha ou crie a edição", "O código da turma é sugerido pela edição e pelo polo. Só turma Em andamento recebe venda nova."],
       ["check", "Siga a lista de próximos passos", "Coorte e programa no Moodle, produto à venda (peça à equipe de Sistemas pelo chamado, com o código), cronograma e aulas no calendário. Sem o produto à venda, a venda não vira matrícula sozinha."]]},
     {t: "Cadastrar um aluno novo", ic: "user", passos: [
-      ["busca", "Busque antes", "Também em Educacional › Novos › Novo aluno. Em Educacional › Alunos, procure pelo nome, CPF, e-mail ou telefone. Se o aluno já existe, abra a ficha e use Editar dados."],
+      ["busca", "Busque antes", "Também em Educacional › Novos e andamento › Novo aluno. Em Educacional › Alunos, procure pelo nome, CPF, e-mail ou telefone. Se o aluno já existe, abra a ficha e use Editar dados."],
       ["plus", "Toque em Novo aluno", "Ao lado da busca (só aparece para quem tem a permissão Editar alunos e matrículas)."],
       ["edit", "Preencha", "Nome completo, CPF e e-mail são obrigatórios. Aluno de fora do Brasil: marque Aluno internacional (CPF e CEP deixam de ser obrigatórios; telefone com o código do país)."],
       ["alert", "Se aparecer \"aluno parecido\"", "O sistema achou outro aluno com o mesmo CPF, e-mail ou telefone. Abra o cadastro dele em vez de criar outro. Se for mesmo outra pessoa (ex.: telefone da família), marque Conferi: é outra pessoa."],
@@ -435,19 +437,41 @@ educacional: {
       ["busca", "Abra a ficha do aluno", "Educacional › Alunos, busque o aluno e vá na aba Matrículas."],
       ["edit", "Registrar movimentação", "No cartão da matrícula certa, toque em Registrar movimentação e escolha o tipo. Transferência que veio de um pedido de cancelamento ou trancamento: marque \"Veio de uma retenção?\"."],
       ["note", "Preencha data, motivo e valores", "O quadro \"O que acontece ao registrar\" mostra o que muda no CORA, no Pipedrive e no financeiro."],
-      ["clock", "Pronto na hora", "A matrícula muda assim que você registra (na transferência, nasce a matrícula nova na turma de destino). O financeiro recebe a tarefa Atualizar no Sophia. Por enquanto o negócio no Pipedrive é atualizado à mão: o aviso aparece em Registradas no CORA Wainer."],
+      ["clock", "Pronto na hora", "A matrícula muda assim que você registra (na transferência, nasce a matrícula nova na turma de destino). O financeiro recebe a tarefa Atualizar no Sophia. Por enquanto o negócio no Pipedrive é atualizado à mão: o aviso aparece no cartão da movimentação, em Alunos › Movimentações."],
       ["alert", "Se pedir o negócio", "Quando o CORA Wainer não tem certeza de qual é o negócio no Pipedrive, a matrícula mostra \"escolher o negócio\": toque e escolha (ou siga sem Pipedrive)."],
-      ["check", "Acompanhe", "Alunos › Registradas no CORA Wainer mostra cada movimentação, o que já foi feito e se o Sophia já foi atualizado."]]},
+      ["check", "Acompanhe", "Alunos › Movimentações (filtro Origem: Cora Wainer) e Novos e andamento › Andamento das solicitações mostram cada movimentação, o que já foi feito e se o Sophia já foi atualizado."]]},
     {t: "Analisar uma turma", ic: "chart", passos: [
       ["educacional", "Abra o Painel de turmas", "Educacional › Turmas e cursos."],
       ["gauge", "Olhe o cartão", "Ativos, retenção, cronograma e o círculo com o Score Wainer médio da turma."],
-      ["chart", "Toque na turma", "Abre a análise: alertas, gráficos de entradas e saídas, Moodle, documentação, financeiro e alunos."],
+      ["chart", "Toque na turma", "Abre a análise: alertas, gráficos de entradas e saídas, Moodle, documentação, financeiro e alunos. No topo: Editar turma (para quem pode alterar cadastros), Cronograma e Evolução no Painel Acadêmico."],
       ["users", "Use \"Ver alunos\"", "Cada alerta abre a lista de alunos já filtrada: parcela vencida, sem acesso, documentação pendente."]]},
     {t: "Entender a ficha de um aluno", ic: "user", passos: [
       ["busca", "Busque o aluno", "Educacional › Alunos. Sem digitar nada, aparecem os 20 mais recentes."],
       ["gauge", "Veja o Score e o nível", "No topo da ficha: a nota de 0 a 1000 e o nível da jornada (1 a 6, com estrelas)."],
       ["activity", "Percorra as abas", "Score, Linha do tempo, Matrículas, Financeiro, Engajamento, Documentos e Dados pessoais."],
       ["clock", "Recalcule se precisar", "O score é recalculado toda madrugada; \"Recalcular agora\" atualiza na hora."]]},
+    {t: "Criar ou alterar curso, edição, turma, cronograma e catálogo", ic: "book", passos: [
+      ["grid", "Abra Educacional › Turmas e cursos", "Cursos, Edições, Turmas, Cronogramas, Catálogo de disciplinas e Professores ficam no mesmo menu. Não existe mais um menu Cadastros separado."],
+      ["plus", "Para criar, use o botão Novo", "Fica ao lado da busca (Novo curso, Nova turma, Nova disciplina, Nova disciplina no catálogo, Nova edição, Incluir professor). Só aparece para quem tem a função Criar e alterar cursos, turmas e cadastros."],
+      ["edit", "Para alterar, abra o item", "Na ficha do curso: Editar curso, as edições com Editar, Nova turma, Nova edição e Nova disciplina no catálogo. Na análise da turma: Editar turma. Em Cronogramas e no Catálogo, clicar na linha já abre a edição."],
+      ["user", "Professores", "A ficha do professor mostra as aulas dele nos cronogramas e os projetos no pedagógico. Dados pessoais e de pagamento só para quem tem a função Dados pessoais dos professores."],
+      ["alert", "Cursos e turmas não se excluem", "Mude a situação (Histórico, Cancelado). Edições, disciplinas do cronograma e do catálogo podem ser excluídas pelo botão Excluir."]]},
+    {t: "Configurar as tarefas do calendário", ic: "config", passos: [
+      ["cal", "Abra Educacional › Calendário educacional", "No menu, o grupo Configurações tem Tipos de evento, Regras de tarefas, Lembretes e Equipe. Só aparece para quem tem a função Configurações do calendário."],
+      ["note", "Tipos de evento e regras", "Cada tipo de evento diz quais tarefas gera; cada regra diz a tarefa, o responsável, o prazo e o item do preparo que ela marca."],
+      ["users", "Equipe e lembretes", "Equipe define quem recebe as tarefas; Lembretes, com quantos dias de antecedência cada um é avisado."]]},
+    {t: "Cadastrar códigos do Laboratório Wainer", ic: "note", passos: [
+      ["note", "Abra Educacional › Secretaria › Códigos do Laboratório", "Só aparece para quem tem a função Códigos do Laboratório."],
+      ["plus", "Cadastrar código novo", "O código do terceirizado com quantas vagas ele tem. As vagas livres são usadas sozinhas pelo e-mail do Laboratório."],
+      ["alert", "Fique de olho nas vagas livres", "Com menos de 10 vagas livres, o educacional@ recebe aviso por e-mail."]]},
+    {t: "Ligar uma turma às categorias e à documentação do Moodle", ic: "grid", passos: [
+      ["grid", "Abra Educacional › Moodle", "No menu, o grupo Configurações das turmas tem Programas do Moodle e Documentação no Moodle."],
+      ["edit", "Programas do Moodle", "Para cada turma, as categorias do Moodle que são dela: é o que o engajamento usa para saber de qual turma é cada curso."],
+      ["check", "Documentação no Moodle", "Para cada curso de documentação no Moodle, a tarefa de envio (assign) que o fluxo diário lê para saber o status de cada aluno."]]},
+    {t: "Do Painel Acadêmico para as outras telas", ic: "chart", passos: [
+      ["chart", "Abra Educacional › Painel Acadêmico", "Mostra a evolução mês a mês das turmas de pós e formações."],
+      ["user", "Toque no nome do aluno", "Nas movimentações do mês e nas saídas da turma, o nome abre a ficha completa do aluno (para quem tem Alunos)."],
+      ["seta", "Use os atalhos", "Na página da turma: Análise da turma, Andamento das solicitações e Quem chamar. Nas movimentações do mês: Todas as movimentações, Andamento, Trancados e Cancelados. Na análise da turma, o botão Evolução no Painel Acadêmico faz o caminho de volta."]]},
     {t: "Marcar uma gravação no estúdio", ic: "cal", passos: [
       ["stairs", "Abra a Agenda de gravações", "Educacional › Pedagógico › Agenda de gravações."],
       ["edit", "Clique em + Marcar gravação", "Ou em “+ marcar” no dia da semana. Escolha o projeto, a data e o horário (Manhã, Tarde ou Integral)."],
@@ -470,7 +494,7 @@ educacional: {
       ["check", "Marque a etapa concluída", "Clique na etapa para marcar como feita hoje. A etapa Gravação se marca sozinha quando todas as gravações ficam realizadas."],
       ["chat", "Anote os contatos", "Na aba Histórico, registre e-mails, combinados e pendências com o professor."]]},
     {t: "Preparar as aulas da semana", ic: "cal", passos: [
-      ["cal", "Abra o Calendário", "Educacional › Calendário › Agenda (Dia, Semana ou Mês)."],
+      ["cal", "Abra o Calendário educacional", "Educacional › Calendário educacional › Agenda (Dia, Semana ou Mês)."],
       ["users", "Confira suporte e plantão", "Cada evento mostra quem está escalado."],
       ["check", "Siga o checklist", "Marque o preparo de cada aula e veja os conflitos de agenda."]]}
   ],
@@ -482,10 +506,13 @@ educacional: {
     ["O que é \"Já passaram sem confirmar\"?", "Gravações com data passada que ainda estão como Agendada. Marque como Realizada ou Reagende, para a produção andar."],
     ["Como o Score Wainer é calculado?", "Junta quatro pilares: adimplência, engajamento, relacionamento e estabilidade, com pesos que mudam pelo tipo de aluno. A explicação completa está em Diretoria › Score e níveis."],
     ["O que significam os níveis e as estrelas?", "O nível é o produto mais avançado que o aluno comprou (1 cortesia até 6 Formação em TE). As estrelas (★ a ★★★) contam quantos produtos ele tem dentro do nível."],
-    ["Posso alterar dados do aluno pelo CORA Wainer?", "Ainda não. O CORA Wainer é somente leitura: cadastros e alterações continuam sendo feitos no CORA."],
+    ["Onde foram parar Cadastros, Configurações, E-mails do educacional e Códigos do Laboratório?", "Dentro de cada área: cadastros em Turmas e cursos (botões Novo e Editar em cada tela) e em Moodle › Configurações das turmas; Configurações em Calendário educacional › Configurações; E-mails e Códigos do Laboratório na Secretaria. As permissões são as mesmas e os links antigos abrem a tela nova."],
+    ["Onde estão as movimentações registradas no Cora Wainer?", "Em Alunos › Movimentações, junto com as do CORA antigo. Use o filtro Origem para ver só as do Cora Wainer."],
+    ["Onde está a Documentação que ficava em Engajamento e certificação?", "Em Secretaria › Documentos dos alunos (era a mesma tela)."],
+    ["Posso alterar dados do aluno pelo CORA Wainer?", "Sim. Alunos, matrículas, movimentações, cursos, turmas, cronogramas e calendário são editados aqui desde dezembro de 2026; o CORA antigo (planilha e AppSheet) fica só para consulta. Quem pode alterar depende das funções do seu grupo."],
     ["Por que um aluno aparece \"Nunca acessou\" no Moodle?", "O Moodle não registrou nenhum acesso dele ao curso da turma. Pode ser falta de liberação, e-mail errado ou o aluno ainda não começou."],
     ["Quem vê o financeiro da turma e do aluno?", "Só quem tem Financeiro › Títulos, Educacional › Secretaria ou a Diretoria. Os outros veem o educacional sem os valores."],
-    ["De onde vem o calendário?", "Do calendário educacional do CORA Wainer (Educacional › Calendário). O que é criado ou alterado lá aparece na hora."],
+    ["De onde vem o calendário?", "Do calendário educacional do CORA Wainer (Educacional › Calendário educacional). O que é criado ou alterado lá aparece na hora."],
     ["Como passo uma tarefa para alguém da minha equipe?", "Em Minha área › Minhas tarefas, escolha a pessoa no campo \"Para quem\" ao anotar a tarefa (ou em Mais opções). Dá para passar para qualquer pessoa do seu setor. Ela recebe um aviso, e você acompanha em \"Passei para a equipe\"; quando ela concluir, você recebe outro aviso."],
     ["Onde vejo tudo o que tenho para entregar e as minhas reuniões?", "Em Minha área › Minha agenda. Ela junta as suas tarefas, entregas, reuniões do Google Agenda, compromissos, aulas e eventos, por dia, semana ou mês. Dá para filtrar por tipo, origem e situação (o que falta fazer, atrasadas, concluídas), marcar como feita ali mesmo e anotar um compromisso ou uma tarefa. Tracejado é prazo; cheio é o que tem dia e hora marcados. Só você vê a sua agenda. Tarefa sem prazo não aparece no calendário: defina o prazo em Minhas tarefas."],
     ["Onde vejo as tarefas dos eventos que são minhas?", "Em Minha área › Minhas tarefas, junto com as suas outras tarefas (filtro \"Eventos do calendário\"). Clique na tarefa para abrir os detalhes do evento. Para concluir, marque como OK no CORA, como antes."],
