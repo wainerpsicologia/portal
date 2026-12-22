@@ -5,3 +5,9 @@
 -- 2) cora_produto_moodle(p_ids, p_campos, p_motivo): grava só IDMoodle e IDCoortesMoodle em nomes do mesmo produto,
 --    com permissão integracoes.mapeamento_editar ou integracoes.mapeamento_moodle; confere os ids no espelho; registra em cora_integracoes_hist.
 -- 3) Grupo "moodle" (Moodle · administração): educacional.moodle, educacional.moodle_editar, integracoes.mapeamento, integracoes.mapeamento_moodle.
+
+-- 4) Produtos × Moodle (22/12/2026, migração "moodle_produtos_acesso"):
+--    tabela moodle_produto_acesso (id_produto, turma, forma coorte|curso, conferido_por/em/valor, atualizado_por/em; RLS leitura educacional.moodle ou integracoes.mapeamento);
+--    _cora_moodle_aplicar(p_ids, p_campos, p_motivo, p_quem) = rotina comum que grava IDMoodle/IDCoortesMoodle com histórico (sem checar permissão; só para as RPCs);
+--    _moodle_linhas_venda() = linhas em venda (ativa, Pipedrive/Hotmart/outros, curso do CORA ativo, turma não encerrada, sem "não é mais vendido/sem novas matrículas");
+--    moodle_produtos_listar() e moodle_produto_salvar(p_produto, p_turma, p_forma, p_cursos, p_coortes, p_conferir, p_motivo).
