@@ -132,3 +132,13 @@ dialog .md-coorte{min-width:min(720px,92vw)}
 .md-vinc-form{margin-top:10px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:var(--surface)}
 .md-vinc-form select[size]{width:100%;margin-top:6px;min-height:8em}
 .md-vinc-form input[type=search]{margin-top:6px}
+
+/* Produtos × Moodle: cursos que cada coorte libera */
+.mp-coorte{display:flex;flex-direction:column;gap:4px;min-width:0}
+.mp-cc{list-style:none;margin:0 0 2px 10px;padding:0 0 0 10px;border-left:2px solid var(--line);font-size:.82em;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.mp-cc li.off{opacity:.7}
+small.mp-cc{border-left-color:var(--critico);color:var(--critico-texto)}
+.mp-vc{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 8px;background:var(--surface)}
+.mp-vc > summary{cursor:pointer;padding:2px 0}
+.mp-vc[open] > summary{margin-bottom:8px}
+.mp-chips .mp-coorte{flex:1 1 100%}

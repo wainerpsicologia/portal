@@ -59,7 +59,16 @@ function mpChipCoorte(id){
   const c = mdCoorte(id);
   if(!c) return '<span class="mp-chip r"><b>Coorte ' + esc(id) + '</b><small>não encontrada no Moodle</small></span>';
   const cursos = typeof cursosDaCoorte === "function" ? cursosDaCoorte(c.id) : [];
-  return '<button type="button" class="mp-chip' + (c.excluida ? ' r' : '') + '" data-md-coorte="' + c.id + '" title="Ver membros"><b>' + esc(c.nome) + '</b><small>coorte ' + c.id + ' · ' + num(c.qtd_membros) + ' membros' + (cursos.length ? ' · ' + cursos.length + (cursos.length === 1 ? ' curso' : ' cursos') : '') + (c.excluida ? ' · excluída' : '') + '</small></button>';
+  return '<div class="mp-coorte"><button type="button" class="mp-chip' + (c.excluida ? ' r' : '') + '" data-md-coorte="' + c.id + '" title="Ver membros e cursos"><b>' + esc(c.nome) + '</b><small>coorte ' + c.id + ' · ' + num(c.qtd_membros) + ' membros' + (c.excluida ? ' · excluída' : '') + '</small></button>'
+    + mpCursosDaCoorte(c.id) + '</div>';
+}
+// cursos que a coorte libera (Sincronização de coorte no Moodle), para conferir no cartão
+function mpCursosDaCoorte(id){
+  if(typeof temVinc !== "function" || !temVinc()) return '';
+  const v = cursosDaCoorte(+id);
+  if(!v.length) return '<small class="mp-cc r">Esta coorte não libera nenhum curso no Moodle.</small>';
+  return '<ul class="mp-cc">' + v.slice().sort((a, b) => b.ativo - a.ativo).map(x => { const cu = mdCurso(x.curso_id);
+    return '<li' + (x.ativo ? '' : ' class="off"') + '>' + esc(cu ? cu.nome : "Curso " + x.curso_id) + (x.ativo ? '' : ' <span class="pill r">desativada</span>') + (cu && !cu.visivel ? ' <span class="pill">oculto</span>' : '') + '</li>'; }).join("") + '</ul>';
 }
 
 TELAS["moodle-produtos"] = async m => {
@@ -108,7 +117,7 @@ function mpLista(l){
     + l.map(g => { const k = g.produto + "|" + g.turma, pr = mpProblemas(g);
       return '<tr><td><b>' + esc(g.nome) + '</b>' + (g.turma ? '<br><small class="hint">Turma ' + esc(g.turma_nome || g.turma) + '</small>' : '') + '</td>'
         + '<td>' + esc(g.categoria || "Sem categoria") + '</td><td>' + mpForma(g) + '</td>'
-        + '<td>' + (g.coortes.length ? g.coortes.map(id => '<button type="button" class="lnk mp-lnk" data-md-coorte="' + esc(id) + '">' + esc(mpNomeCoorte(id)) + '</button>').join("<br>") : '<span class="hint">—</span>') + '</td>'
+        + '<td>' + (g.coortes.length ? g.coortes.map(id => '<button type="button" class="lnk mp-lnk" data-md-coorte="' + esc(id) + '">' + esc(mpNomeCoorte(id)) + '</button>' + mpCursosDaCoorte(id)).join("") : '<span class="hint">—</span>') + '</td>'
         + '<td>' + (g.cursos.length ? g.cursos.map(id => esc(mpNomeCurso(id)) + ((mdCurso(id) || {}).visivel === false ? ' <span class="pill a">oculto</span>' : '')).join("<br>") : '<span class="hint">—</span>') + '</td>'
         + '<td>' + mpSit(g) + (pr.length ? '<br><small class="hint" title="' + esc(pr.map(x => x[1]).join("\n")) + '">' + esc(pr[0][1]) + (pr.length > 1 ? ' (+' + (pr.length - 1) + ')' : '') + '</small>' : '') + '</td>'
         + (mpPode() ? '<td class="mp-acs">' + (mpPodeConf(g) ? '<button type="button" class="btn" data-mp-conf="' + esc(k) + '">Está certo</button>' : '') + '<button type="button" class="btn primary" data-mp-ed="' + esc(k) + '">' + (g.forma ? 'Editar' : 'Definir') + '</button></td>' : '') + '</tr>'; }).join("")
@@ -139,11 +148,23 @@ function mpEditar(k){
     + '<div id="mp-esc"></div>'
     + '<label class="chk md-chk"><input type="checkbox" name="conf" checked> Conferi e está certo</label>'
     + '<label>Motivo (opcional, vai para o histórico do Mapeamento)<input name="motivo" maxlength="200"></label>'
-    + '<div class="pd-acoes"><button class="btn" type="button" data-fechar="1">Cancelar</button><button class="btn primary" type="submit">Salvar no Mapeamento</button></div></form></div>';
+    + '<div class="pd-acoes"><button class="btn" type="button" data-fechar="1">Cancelar</button><button class="btn primary" type="submit">Salvar no Mapeamento</button></div></form>'
+    + '<div id="mp-vinc"></div></div>';
   if(!$("dlg").open) $("dlg").showModal();
   mpPintarEsc();
 }
+// no editor, por coorte escolhida: os cursos que ela libera no Moodle, com colocar, desativar e tirar (pedidos ao Moodle)
+function mpPintarVinc(){
+  const box = $("mp-vinc"), e = MP.ed; if(!box || !e) return;
+  if(e.forma !== "coorte" || !e.coortes.length || typeof temVinc !== "function" || !temVinc()){ box.innerHTML = ''; return; }
+  const abertos = new Set([...box.querySelectorAll("details[open]")].map(d => d.dataset.id));
+  box.innerHTML = '<h3 class="pd-h3">Cursos que cada coorte libera no Moodle</h3><p class="hint" style="margin-top:0">Confira se a coorte dá acesso aos cursos certos. Se faltar ou sobrar curso, corrija aqui: vai como pedido ao Moodle (até 1 minuto) e não precisa salvar o Mapeamento.</p>'
+    + e.coortes.map(id => { const c = mdCoorte(id); if(!c) return ''; const v = cursosDaCoorte(c.id), pend = mdEmFila(["vincular_coorte"]).filter(p => +p.dados.coorte_id === c.id).length;
+      return '<details class="mp-vc" data-id="' + c.id + '"' + (abertos.has(String(c.id)) || !v.length || e.coortes.length === 1 ? ' open' : '') + '><summary><b>' + esc(c.nome) + '</b> <span class="hint">' + v.length + (v.length === 1 ? ' curso' : ' cursos') + (pend ? ' · ' + pend + ' a caminho' : '') + '</span>' + (v.length ? '' : ' <span class="pill r">nenhum curso</span>') + '</summary>'
+        + (mdPode() ? mdVincLista(v, "coorte", c.id) : (v.length ? '<ul class="mp-cc">' + v.map(x => '<li>' + esc((mdCurso(x.curso_id) || {}).nome || x.curso_id) + '</li>').join("") + '</ul>' : '<p class="hint">Nenhum curso.</p>') + '<p class="hint">Para mudar os cursos da coorte é preciso a permissão "Criar e alterar no Moodle".</p>') + '</details>'; }).join("");
+}
 function mpPintarEsc(){
+  mpPintarVinc();
   const box = $("mp-esc"), e = MP.ed; if(!box || !e) return;
   if(!e.forma){ box.innerHTML = '<p class="hint">Escolha acima como o aluno entra para escolher as coortes ou os cursos.</p>'; return; }
   const ehC = e.forma === "coorte", sel = ehC ? e.coortes : e.cursos;

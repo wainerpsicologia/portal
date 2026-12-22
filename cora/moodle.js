@@ -172,17 +172,17 @@ TELAS["moodle-coortes"] = async m => {
     ["Coorte", c => '<b>' + esc(c.nome) + '</b>' + (c.id_number ? '<br><small class="hint">' + esc(c.id_number) + '</small>' : '') + (mdEmFila(null, c.id).filter(p => /coorte|membros/.test(p.tipo)).length ? ' <span class="pill a">pedido na fila</span>' : '')],
     ["Membros", c => num(c.qtd_membros), 1],
     ["Duração da inscrição", c => c.duracao_dias ? esc(c.duracao_dias + " dias") : '<span class="hint">sem limite</span>'],
-    ...(temVinc() ? [["Cursos em que inscreve", c => { const v = cursosDaCoorte(c.id); return v.length ? v.length + (v.length === 1 ? " curso" : " cursos") : '<span class="hint">—</span>'; }, 1]] : []),
+    ...(temVinc() ? [["Cursos que libera", c => { const v = cursosDaCoorte(c.id).slice().sort((a, b) => b.ativo - a.ativo); return v.length ? v.slice(0, 4).map(x => '<span class="pill' + (x.ativo ? '' : ' r') + '" title="' + (x.ativo ? 'ativa' : 'desativada') + '">' + esc((mdCurso(x.curso_id) || {}).nome || "Curso " + x.curso_id) + '</span>').join(" ") + (v.length > 4 ? ' <span class="hint">+' + (v.length - 4) + '</span>' : '') : '<span class="hint">nenhum</span>'; }]] : []),
     ["Situação", c => c.excluida ? pill("Excluída no Moodle") : c.visivel ? '<span class="pill v">Visível</span>' : '<span class="pill">Oculta</span>']], l) + '</div>';
 };
 
 async function mdFichaCoorte(id, aba){
   const c = mdCoorte(id); if(!c) return;
-  aba = aba || "membros"; MD.sel = new Set(); MD.qm = "";
+  aba = aba || (temVinc() ? "cursos" : "membros"); MD.sel = new Set(); MD.qm = "";
   const v = cursosDaCoorte(c.id), fila = mdEmFila(null, c.id).filter(p => /coorte|membros/.test(p.tipo));
   $("dlg").innerHTML = '<div class="dlg pd-ficha md-coorte" data-id="' + c.id + '"><div class="pd-cab"><div><h2>' + esc(c.nome) + '</h2><p class="hint" style="margin:0">' + (c.id_number ? esc(c.id_number) + ' · ' : '') + num(c.qtd_membros) + ' membros · ' + (c.duracao_dias ? 'inscrição de ' + esc(c.duracao_dias) + ' dias' : 'inscrição sem limite') + (c.visivel ? '' : ' · oculta') + '</p></div><button class="pd-x" type="button" data-fechar="1" aria-label="Fechar">×</button></div>'
     + (fila.length ? '<div class="aviso">Há ' + fila.length + ' pedido(s) desta coorte a caminho do Moodle. A lista muda quando o Moodle confirmar.</div>' : '')
-    + '<div class="pd-abas" role="tablist"><button type="button" data-md-aba="membros" aria-selected="' + (aba === "membros") + '">Membros</button>' + (temVinc() ? '<button type="button" data-md-aba="cursos" aria-selected="' + (aba === "cursos") + '">Cursos (' + v.length + ')</button>' : '') + '' + (mdPode() ? '<button type="button" data-md-aba="incluir" aria-selected="' + (aba === "incluir") + '">Incluir pessoas</button>' : '') + '</div>'
+    + '<div class="pd-abas" role="tablist">' + (temVinc() ? '<button type="button" data-md-aba="cursos" aria-selected="' + (aba === "cursos") + '">Cursos que libera (' + v.length + ')</button>' : '') + '<button type="button" data-md-aba="membros" aria-selected="' + (aba === "membros") + '">Membros (' + num(c.qtd_membros) + ')</button>' + '' + (mdPode() ? '<button type="button" data-md-aba="incluir" aria-selected="' + (aba === "incluir") + '">Incluir pessoas</button>' : '') + '</div>'
     + '<section data-md-painel="membros"' + (aba === "membros" ? '' : ' hidden') + '><p class="hint">Carregando membros…</p></section>'
     + '<section data-md-painel="cursos"' + (aba === "cursos" ? '' : ' hidden') + '>' + (temVinc() && !c.excluida ? mdVincLista(v, "coorte", c.id) : '') + '</section>'
     + (mdPode() ? '<section data-md-painel="incluir"' + (aba === "incluir" ? '' : ' hidden') + '><form class="pd-form" data-md-incluir="' + c.id + '"><label>E-mails das pessoas (um por linha, ou separados por vírgula)<textarea name="emails" rows="6" placeholder="aluna@exemplo.com&#10;aluno@exemplo.com" required></textarea></label><p class="hint" style="margin:0">Só entra quem já tem cadastro no Moodle com esse e-mail. Quem não tiver aparece no resultado do pedido. Até 300 por vez.</p><div class="pd-acoes"><button class="btn primary" type="submit">Incluir na coorte</button></div></form></section>' : '')
@@ -294,6 +294,7 @@ const mdForm = f => Object.fromEntries(new FormData(f).entries());
 // redesenha a ficha aberta (curso ou coorte) depois de um pedido de vínculo
 function mdReabrir(){
   const d = $("dlg"); if(!d.open) return;
+  if($("mp-vinc") && typeof mpPintarVinc === "function"){ mpPintarVinc(); return; }
   const co = d.querySelector(".md-coorte"); if(co){ mdFichaCoorte(+co.dataset.id, "cursos"); return; }
   const f = d.querySelector("[data-md-vincular]"); if(f){ const [modo, alvo] = f.dataset.mdVincular.split(":"); if(modo === "curso") mdFichaCurso(+alvo); }
   else { const b = d.querySelector("[data-md-vstatus]"); if(b) mdFichaCurso(+b.dataset.mdVstatus.split(":")[0]); }
