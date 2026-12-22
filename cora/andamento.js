@@ -162,6 +162,7 @@ function andDetalhe(i){
       + (e.st === "sr" && !conferindo ? '<small>Nenhuma automação registra essa etapa para essa origem. Clique em Verificar para o Cora Wainer conferir ' + ({moodle: "no Moodle", mov_moodle: "no Moodle", email: "no Gmail do Educacional", bot: "no BotConversa Disparos"}[e.k] || "") + ', ou marque como feito.</small>' : '') + '</div>'
       + '<div class="and-acs">'
       + (pode && verificavel(e) ? '<button type="button" class="btn" data-and-verif="' + esc(e.k) + '"' + (conferindo ? ' disabled' : '') + '>' + P.icon("busca") + (conferindo ? 'Conferindo…' : 'Verificar') + '</button>' : '')
+      + (pode && i.tipo === "matricula" && e.k === "email" && !/enviando/.test(e.msg || "") ? '<button type="button" class="btn" data-and-email="1">' + P.icon("mail") + 'Enviar e-mail de boas-vindas</button>' : '')
       + (ir ? '<a class="btn" href="' + ir[0] + '">' + esc(ir[1]) + '</a>' : '')
       + (pode && e.k !== "matricula" && e.k !== "mov_registro" && e.k !== "turma" ? '<button type="button" class="btn" data-and-marcar="' + esc(e.k) + '">' + P.icon("check") + 'Marcar como feito</button>' : '') + '</div></div>';
   };
@@ -184,10 +185,25 @@ async function andVerificar(refs){
   toastPd(partesN.length ? "Conferência pedida (" + partesN.join(", ") + "). O resultado aparece aqui em até 2 minutos." : "Nada novo para conferir (o que foi conferido há menos de 10 minutos não repete).");
   await andCarregar(true); andDesenhar(); andAcompanhar();
 }
+/* E-mail de boas-vindas pelo Andamento: mostra para quem vai, com qual modelo, e pede o envio (fila cora_andamento_envios) */
+async function andEnviarEmail(ref){
+  const {data: d, error} = await sb.rpc("cora_andamento_email_enviar", {p_ref: ref, p_enviar: false});
+  if(error){ toastPd(error.message || String(error)); return; }
+  if(!d.id_modelo){ alert("O curso " + (d.curso || "") + " não tem modelo de e-mail de boas-vindas no Mapeamento de integrações (coluna IDModeloEmailLiberacao). Preencha lá e tente de novo."); return; }
+  if(d.pedido && ["pendente", "processando"].includes(d.pedido.status)){ toastPd("Já há um envio pedido para esta matrícula. Aguarde até 2 minutos."); return; }
+  const aviso = d.ja_enviado ? "\n\nATENÇÃO: já existe um e-mail de boas-vindas enviado para este endereço em " + andData(d.ja_enviado) + ". Enviar de novo?" : "";
+  const para = prompt("Enviar o e-mail de boas-vindas\n\nAluno: " + (d.nome || "") + "\nCurso: " + (d.curso || "") + "\nModelo: " + d.id_modelo + " · " + (d.nome_modelo || "") + "\nAssunto: " + (d.assunto || "") + aviso
+    + "\n\nSai pelo Gmail do Educacional. Confira ou corrija o e-mail do aluno:", d.email || "");
+  if(para === null) return;
+  const r = await sb.rpc("cora_andamento_email_enviar", {p_ref: ref, p_enviar: true, p_email: para.trim()});
+  if(r.error){ toastPd(r.error.message || String(r.error)); return; }
+  toastPd("E-mail na fila: sai pelo Gmail do Educacional em até 2 minutos.");
+  await andCarregar(true); andDesenhar(); andAcompanhar();
+}
 /* enquanto houver "conferindo…", relê a cada 30 s (no máximo 6 vezes) */
 function andAcompanhar(){
   clearTimeout(andAcompanhar.t); andAcompanhar.n = (andAcompanhar.n || 0) + 1;
-  const tem = (AND.dados.itens || []).some(i => (i.etapas || []).some(e => /conferindo/.test(e.msg || "")));
+  const tem = (AND.dados.itens || []).some(i => (i.etapas || []).some(e => /conferindo|enviando/.test(e.msg || "")));
   if(!tem || andAcompanhar.n > 6 || !$("and-raiz")){ andAcompanhar.n = 0; return; }
   andAcompanhar.t = setTimeout(async () => { try{ await andCarregar(true); andDesenhar(); }catch(_){} andAcompanhar(); }, 30000);
 }
@@ -260,6 +276,7 @@ document.addEventListener("click", e => {
   if(t.closest("[data-and-prazos-salvar]")){ andPrazosSalvar(); return; }
   if(t.closest("[data-and-atualizar]")){ andCarregar(true).then(andDesenhar).catch(er => toastPd(er.message || er)); return; }
   const ab = t.closest("[data-and-abrir]"); if(ab){ const k = ab.dataset.andAbrir; AND.abertos.has(k) ? AND.abertos.delete(k) : AND.abertos.add(k); const art = ab.closest(".and-it"), i = (AND.dados.itens || []).find(x => x.tipo + ":" + x.ref === k); if(art && i) art.outerHTML = andItem(i); return; }
+  if(t.closest("[data-and-email]")){ andEnviarEmail(t.closest(".and-it").dataset.andK.split(":").slice(1).join(":")); return; }
   const vf = t.closest("[data-and-verif]"); if(vf){ vf.disabled = true; andVerificar([vf.closest(".and-it").dataset.andK.split(":").slice(1).join(":")]); return; }
   if(t.closest("[data-and-verif-todos]")){ const n = (AND.dados.itens || []).filter(i => i.tipo === "matricula" && (i.etapas || []).some(e => ["moodle", "email", "bot"].includes(e.k) && ["sr", "pe", "at"].includes(e.st))).length
       + (AND.dados.itens || []).filter(i => i.tipo === "movimentacao" && (i.etapas || []).some(e => e.k === "mov_moodle" && ["sr", "pe", "at"].includes(e.st))).length;

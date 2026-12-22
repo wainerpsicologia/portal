@@ -22,7 +22,7 @@ const SECOES = [
   {id: "wainerplay", pagina: "educacional.wainerplay", nome: "Wainer Play", itens: [
     ["wp-painel", "Visão geral"], ["wp-saidas", "Cancelamentos e trancamentos"], ["wp-assinantes", "Assinantes"]]},
   {id: "secretaria", pagina: "educacional.secretaria", nome: "Secretaria", itens: [
-    ["docs-secretaria", "Documentos dos alunos"], ["emails", "E-mails do educacional"], ["zapsign", "Contratos (ZapSign)"]]},
+    ["docs-secretaria", "Documentos dos alunos"], ["emails", "E-mails enviados"], ["zapsign", "Contratos (ZapSign)"]]},
   {id: "novos", pagina: "educacional.novos", nome: "Novos", itens: [
     ["novos", "Visão geral", ""], ["andamento", "Andamento das solicitações", ""], ["novo-aluno", "Novo aluno", "Alunos"], ["nova-matricula", "Nova matrícula", "Alunos"], ["nova-movimentacao", "Nova movimentação", "Alunos"],
     ["novo-curso", "Novo curso", "Oferta"], ["nova-turma", "Nova turma", "Oferta"], ["novos-pronto", "Pronto", "", 1]]},
@@ -31,6 +31,7 @@ const SECOES = [
     ["cad-professores", "Professores", "Pessoas"], ["cad-catalogo", "Catálogo de disciplinas", "Pedagógico"], ["cad-moodle", "Programas do Moodle", "Moodle"], ["cad-docmoodle", "Documentação no Moodle", "Moodle"]]},
   {id: "configuracoes", pagina: "educacional.configuracoes", nome: "Configurações do Educacional", itens: [
     ["conf-tipos", "Tipos de evento"], ["conf-regras", "Regras de tarefas"], ["conf-lembretes", "Lembretes"], ["conf-equipe", "Equipe"]]},
+  {id: "emails", pagina: "educacional.emails", nome: "E-mails do educacional", itens: [["email-modelos", "Modelos de e-mail"], ["email-tipos", "Tipos de e-mail"]]},
   {id: "laboratorio", pagina: "educacional.laboratorio", nome: "Códigos do Laboratório", itens: [["laboratorio", "Códigos do Laboratório"]]},
   {id: "ajuda", pagina: "educacional.faq", nome: "Ajuda do CORA", itens: [["ajuda", "Perguntas frequentes"]]}
 ];
