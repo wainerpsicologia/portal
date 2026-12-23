@@ -1,8 +1,14 @@
 /* ---------- Acompanhamento e certificação ---------- */
 const ORDEM_ENG = ["Nunca acessou", "Em risco", "Atenção", "Ativo", "Reta final", "Concluído", "Sem ID Moodle", "Sem cursos da turma no Moodle"];
 const TOM_ENG = {"Nunca acessou": "mau", "Em risco": "mau", "Atenção": "atencao", "Ativo": "ok", "Reta final": "ok", "Concluído": "ok"};
+/* chamado #38: atividades feitas sobre as já liberadas no Moodle (AtividadesDisponiveis), não sobre o total do curso */
+function engLiberadas(x){
+  const c = Number(x.AtividadesConcluidas || 0), d = Number(x.AtividadesDisponiveis), t = Number(x.AtividadesTotal || 0);
+  if(!(d > 0)) return t ? num(c) + ' de ' + num(t) : '—';
+  return '<span title="' + num(t) + ' atividades no curso todo">' + num(c) + ' de ' + num(d) + ' · <b>' + Math.min(100, Math.round(c / d * 100)) + '%</b></span>';
+}
 async function telaEngajamento(m){
-  const l = await todas("engajamento_moodle", 'IDMatrícula,IDAluno,NomeAluno,IDCurso,IDTurma,PercentualConclusao,AtividadesConcluidas,AtividadesTotal,UltimoAcesso,DiasSemAcesso,StatusEngajamento,MediaTurma,Observacao,DataSync');
+  const l = await todas("engajamento_moodle", 'IDMatrícula,IDAluno,NomeAluno,IDCurso,IDTurma,PercentualConclusao,AtividadesConcluidas,AtividadesDisponiveis,AtividadesTotal,UltimoAcesso,DiasSemAcesso,StatusEngajamento,MediaTurma,Observacao,DataSync');
   await tabela("turmas"); await tabela("cursos");
   const cont = {}; l.forEach(x => cont[x.StatusEngajamento] = (cont[x.StatusEngajamento] || 0) + 1);
   const sts = ORDEM_ENG.filter(s => cont[s]).concat(Object.keys(cont).filter(s => !ORDEM_ENG.includes(s)));
@@ -21,7 +27,7 @@ async function telaEngajamento(m){
     + '<div class="leg">' + sts.map(s => '<span><i style="background:' + cor(s) + '"></i>' + esc(s) + '</span>').join("") + '</div>'
     + '<div class="tblw" style="margin-bottom:18px"><table class="dt"><thead><tr><th>Turma</th><th>Alunos</th><th>Engajamento</th><th>Conclusão média</th><th>Em risco / nunca acessou</th></tr></thead><tbody>' + turmasHtml + '</tbody></table></div>'
     + '<div class="bar"><input type="search" id="q" placeholder="Buscar aluno ou turma" value="' + esc(st.q) + '">' + selecao("curso", "Curso", unicos(l.filter(x => !st.f.turma || x.IDTurma === st.f.turma), "IDCurso"), st.f.curso) + selecao("turma", "Turma", unicos(l.filter(x => !st.f.curso || x.IDCurso === st.f.curso), "IDTurma"), st.f.turma) + '<span class="hint">' + lista.length + ' alunos' + (st.filtro ? ' · ' + esc(st.filtro) : '') + '</span></div>'
-    + tabelaHtml([["Aluno", x => '<b>' + esc(x.NomeAluno || x.IDAluno) + '</b>'], ["Curso / turma", x => esc(cursoTurma(x.IDTurma, x.IDCurso))], ["Situação", x => '<span class="pill ' + ({mau: "r", atencao: "a", ok: "v"}[TOM_ENG[x.StatusEngajamento]] || "") + '">' + esc(x.StatusEngajamento || "—") + '</span>'], ["Conclusão", x => '<div class="mini"><i style="width:' + Math.min(100, Number(x.PercentualConclusao || 0)) + '%"></i></div>' + (x.PercentualConclusao != null ? Math.round(x.PercentualConclusao) + "%" : "—")], ["Média da turma", x => x.MediaTurma != null ? Math.round(x.MediaTurma) + "%" : "—", 1], ["Último acesso", x => fds(x.UltimoAcesso)], ["Dias sem acesso", x => esc(x.DiasSemAcesso ?? "—"), 1]], lista);
+    + tabelaHtml([["Aluno", x => '<b>' + esc(x.NomeAluno || x.IDAluno) + '</b>'], ["Curso / turma", x => esc(cursoTurma(x.IDTurma, x.IDCurso))], ["Situação", x => '<span class="pill ' + ({mau: "r", atencao: "a", ok: "v"}[TOM_ENG[x.StatusEngajamento]] || "") + '">' + esc(x.StatusEngajamento || "—") + '</span>'], ["Liberadas feitas", x => engLiberadas(x)], ["Conclusão do curso", x => '<div class="mini"><i style="width:' + Math.min(100, Number(x.PercentualConclusao || 0)) + '%"></i></div>' + (x.PercentualConclusao != null ? Math.round(x.PercentualConclusao) + "%" : "—")], ["Média da turma", x => x.MediaTurma != null ? Math.round(x.MediaTurma) + "%" : "—", 1], ["Último acesso", x => fds(x.UltimoAcesso)], ["Dias sem acesso", x => esc(x.DiasSemAcesso ?? "—"), 1]], lista);
 }
 
 /* Certificação das pós: data mínima = entrada + 365 dias (regra do CORA), cruzada com documentação e Moodle */
