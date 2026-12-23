@@ -4,7 +4,7 @@
    de cada aluno no Moodle às 6h40). As correções viram pedidos ao Moodle (moodle_pedidos) pela função inc_corrigir.
    Wainer Play, Formação em Raciocínio Clínico e a turma Hotmart da Formação em TCC acontecem na Hotmart e ficam fora (inc_fora_moodle).
    Ver: educacional.moodle. Corrigir: educacional.moodle_editar. */
-const INC = {itens: null, analis: null, corr: null, ped: {}, fora: null, sync: null, tipo: "sem_acesso", q: "", curso: "", sel: new Set(), ver: "abertos"};
+const INC = {itens: null, analis: null, corr: null, ped: {}, fora: null, sync: null, tipo: "sem_acesso", q: "", curso: "", sel: new Set(), ver: "abertos", sub: ""};
 const INC_TIPOS = [
   ["sem_acesso", "Matrícula sem acesso ao Moodle", "Matrícula ativa no CORA e a pessoa não está em nenhum curso do produto no Moodle (ou nem tem usuário)."],
   ["vencido_indevido", "Prazo vencido no Moodle", "A matrícula está ativa no CORA, mas no Moodle a inscrição está suspensa ou com o prazo já vencido."],
@@ -47,10 +47,35 @@ TELAS["moodle-inconsistencias"] = async m => {
   incPintar();
 };
 
+// grupos dentro de cada tipo: [id, rótulo, teste]
+const incSug = x => Array.isArray(x.sugestoes) ? x.sugestoes : [];
+const incSugAcesso = x => incSug(x).find(s => s.tem_acesso);
+const incSugMat = x => incSug(x).find(s => s.tem_matricula);
+function incSubs(tipo){
+  if(tipo === "acesso_indevido") return [
+    ["Cancelada", "Cancelada", x => x.status_cora === "Cancelada"],
+    ["Trancada", "Trancada", x => x.status_cora === "Trancada"],
+    ["Transferida", "Transferida", x => x.status_cora === "Transferida"],
+    ["Concluída", "Concluída com o prazo vencido", x => x.status_cora === "Concluída"],
+    ["Ativa", "Ativa com o prazo vencido", x => x.status_cora === "Ativa"]];
+  if(tipo === "sem_acesso" || tipo === "vencido_indevido") return [
+    ["outro_acesso", "Tem acesso com outro e-mail", x => !!incSugAcesso(x)],
+    ["outro_usuario", "Outro usuário encontrado, sem acesso", x => incSug(x).length && !incSugAcesso(x)],
+    ["nada", "Nenhum outro usuário encontrado", x => !incSug(x).length]];
+  if(tipo === "sem_matricula") return [
+    ["aluno_mat", "É aluno do CORA com matrícula, em outro usuário", x => !!incSugMat(x)],
+    ["aluno_sem", "Achamos o aluno no CORA, sem matrícula deste produto", x => incSug(x).length && !incSugMat(x)],
+    ["nada", "Não encontrado no CORA", x => !incSug(x).length]];
+  return [];
+}
+function incBase(){
+  return INC.itens.filter(x => INC.ver === "analisados" ? !!INC.analis[incChave(x)] : (x.tipo === INC.tipo && !INC.analis[incChave(x)]))
+    .filter(x => !INC.curso || x.id_curso === INC.curso);
+}
 function incLista(){
   const q = norm(INC.q);
-  return INC.itens.filter(x => INC.ver === "analisados" ? !!INC.analis[incChave(x)] : (x.tipo === INC.tipo && !INC.analis[incChave(x)]))
-    .filter(x => !INC.curso || x.id_curso === INC.curso)
+  const sub = INC.ver === "analisados" ? null : incSubs(INC.tipo).find(s => s[0] === INC.sub);
+  return incBase().filter(x => !sub || sub[2](x))
     .filter(x => !q || norm([x.nome, x.email, x.id_aluno, x.id_matricula, x.curso_nome, x.id_curso, x.id_turma].join(" ")).includes(q))
     .sort((a, b) => String(a.curso_nome || a.nome || "").localeCompare(String(b.curso_nome || b.nome || ""), "pt-BR") || String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
 }
@@ -65,14 +90,19 @@ function incCorrHtml(x){
 // ações de cada linha: [rótulo, ação, principal?]
 function incAcoes(x){
   const a = [];
+  const sa = (x.tipo === "sem_acesso" || x.tipo === "vencido_indevido") && incSugAcesso(x);
+  if(sa) a.push(["Ligar ao usuário com acesso (" + sa.email + ")", "ligar_sug:" + sa.usuario_id, 1]);
+  const sm = x.tipo === "sem_matricula" && incSugMat(x);
+  if(sm) a.push(["Ligar ao aluno " + (sm.nome || sm.id_aluno), "ligar_aluno:" + sm.id_aluno, 1]);
   if(x.tipo === "sem_acesso"){
-    if(!x.usuario_id) a.push(["Ligar a um usuário do Moodle", "ligar", 1]);
+    if(sa){}
+    else if(!x.usuario_id) a.push(["Ligar a um usuário do Moodle", "ligar", 1]);
     else if((x.coortes || []).length) (x.coortes || []).forEach((co, i) => a.push(["Incluir na coorte " + incCoorteNome(co), "coorte:" + co, i === 0]));
     else a.push(["Inscrever nos cursos" + (x.fim_cora ? " até " + mdDia(x.fim_cora) : ""), "inscrever", 1]);
-  } else if(x.tipo === "vencido_indevido") a.push(["Liberar " + (x.fim_cora ? "até " + mdDia(x.fim_cora) : "sem data de fim"), "prazo", 1]);
+  } else if(x.tipo === "vencido_indevido") a.push(["Liberar " + (x.fim_cora ? "até " + mdDia(x.fim_cora) : "sem data de fim"), "prazo", !sa]);
   else if(x.tipo === "sem_prazo") a.push(["Colocar o fim em " + mdDia(x.fim_cora), "prazo", 1]);
   else if(x.tipo === "acesso_indevido" || x.tipo === "sem_matricula"){
-    a.push(["Encerrar o acesso", "encerrar", 1]);
+    a.push(["Encerrar o acesso", "encerrar", !sm]);
     if(x.tipo === "acesso_indevido" && (x.coortes || []).length) a.push(["Tirar das coortes do produto", "tirar_coorte", 0]);
   } else if(x.tipo === "sem_mapeamento"){
     a.push(["Mapear em Produtos × Moodle", "mapear", 1]);
@@ -91,6 +121,9 @@ function incPintar(){
     + '<div class="bar"><input type="search" data-inc-q="1" placeholder="Buscar nome, e-mail, matrícula ou curso" value="' + esc(INC.q) + '">'
     + (cursos.length > 1 ? '<select class="sel" data-inc-curso="1"><option value="">Todos os produtos</option>' + cursos.map(([id, nm]) => '<option value="' + esc(id) + '"' + (INC.curso === id ? ' selected' : '') + '>' + esc(nm) + '</option>').join("") + '</select>' : '')
     + '<span class="hint">' + num(l.length) + ' ' + (l.length === 1 ? "item" : "itens") + '</span></div>';
+  const subs = anal ? [] : incSubs(INC.tipo), base = subs.length ? incBase() : [];
+  if(subs.length) h += '<div class="inc-subs">' + [["", "Todos", () => true]].concat(subs).map(s => { const k = base.filter(s[2]).length;
+    return (s[0] && !k) ? '' : '<button type="button" class="chip' + (INC.sub === s[0] ? ' on' : '') + '" data-inc-sub="' + esc(s[0]) + '" aria-pressed="' + (INC.sub === s[0]) + '">' + esc(s[1]) + ' <b>' + num(k) + '</b></button>'; }).join("") + '</div>';
   if(pode && l.length && !anal) h += '<div class="eng-barra"><label class="eng-chk"><input type="checkbox" data-inc-todos="1"' + (n && n === l.length ? ' checked' : '') + '> Marcar todos (' + num(l.length) + ')</label>'
     + (INC.tipo !== "sem_mapeamento" ? '<button class="btn primary" type="button" data-inc-lote="principal"' + (n ? '' : ' disabled') + '>' + esc(incLoteRotulo()) + (n ? ' (' + n + ')' : '') + '</button>' : '')
     + '<button class="btn" type="button" data-inc-lote="analisado"' + (n ? '' : ' disabled') + '>Marcar como analisado' + (n ? ' (' + n + ')' : '') + '</button></div>';
@@ -104,7 +137,7 @@ function incPintar(){
   cols.push(["Produto no CORA", x => x.id_curso ? esc(x.curso_nome || x.id_curso) + (x.id_turma ? '<br><small class="hint">' + esc(incTurma(x)) + '</small>' : '') : '<span class="hint">—</span>']);
   if(porPessoa) cols.push(["No CORA", x => x.status_cora ? esc(x.status_cora) + '<br><small class="hint">' + (x.fim_cora ? "acesso até " + esc(mdDia(x.fim_cora)) : "sem data de fim") + '</small>' : '<span class="hint">—</span>']);
   else cols.push(["Matrículas", x => num(x.qtd), 1]);
-  cols.push(["O que está errado", x => esc(x.detalhe || "") + ((x.cursos || []).length ? '<br><small class="hint">' + x.cursos.slice(0, 4).map(c => esc(incCursoNome(c))).join(" · ") + (x.cursos.length > 4 ? ' e mais ' + (x.cursos.length - 4) : '') + '</small>' : '') + incCorrHtml(x)]);
+  cols.push(["O que está errado", x => esc(x.detalhe || "") + ((x.cursos || []).length ? '<br><small class="hint">' + x.cursos.slice(0, 4).map(c => esc(incCursoNome(c))).join(" · ") + (x.cursos.length > 4 ? ' e mais ' + (x.cursos.length - 4) : '') + '</small>' : '') + incSugHtml(x) + incCorrHtml(x)]);
   cols.push(["", x => { const an = INC.analis[incChave(x)];
     if(an) return '<small class="hint">' + esc(an.motivo) + ' · ' + esc((an.por || "").split("@")[0]) + '</small>' + (pode ? '<br><button class="lnk" type="button" data-inc-acao="reabrir" data-inc-k="' + esc(incChave(x)) + '">Voltar para a lista</button>' : '');
     if(!pode) return '';
@@ -113,15 +146,31 @@ function incPintar(){
   box.innerHTML = h + tabelaHtml(cols, l.slice(0, 500)) + (l.length > 500 ? '<p class="hint">Mostrando 500 de ' + num(l.length) + '. Use a busca ou o filtro de produto.</p>' : '');
 }
 
+function incSugHtml(x){
+  const l = incSug(x); if(!l.length) return '';
+  const moodle = x.tipo !== "sem_matricula";
+  return '<div class="inc-sug"><small><b>' + (moodle ? "Possível outro usuário no Moodle" : "Possível aluno do CORA") + ':</b></small>' + l.slice(0, 3).map(s =>
+    '<div><small>' + esc(s.nome || "") + ' · ' + esc(s.email || "") + ' <span class="hint">(' + esc(s.motivo || "") + ')</span> '
+    + (moodle ? (s.tem_acesso ? '<span class="pill ok">tem acesso aos cursos</span>' : '<span class="pill">sem acesso aos cursos</span>')
+              : (s.matricula ? '<span class="pill ok">matrícula ' + esc(s.matricula) + '</span>' : '<span class="pill">sem matrícula deste produto</span>'))
+    + (mdPode() ? ' <button class="lnk" type="button" data-inc-acao="' + (moodle ? 'ligar_sug:' + s.usuario_id : 'ligar_aluno:' + esc(s.id_aluno)) + '" data-inc-k="' + esc(incChave(x)) + '">Ligar</button>' : '')
+    + (!moodle && s.id_aluno ? ' <a class="lnk" href="#aluno/' + encodeURIComponent(s.id_aluno) + '">Ver aluno</a>' : '')
+    + '</small></div>').join("") + '</div>';
+}
 function incLoteRotulo(){
+  if(INC.sub === "outro_acesso") return "Ligar ao usuário com acesso";
+  if(INC.sub === "aluno_mat") return "Ligar ao aluno do CORA";
   return {sem_acesso: "Liberar o acesso", vencido_indevido: "Liberar como no CORA", sem_prazo: "Colocar o fim como no CORA", acesso_indevido: "Encerrar o acesso", sem_matricula: "Encerrar o acesso"}[INC.tipo] || "Corrigir";
 }
 
 // monta o pedido de correção de um item; ac = ação da linha (ou "principal" no lote)
 function incPedido(x, ac){
   const base = {tipo: x.tipo, chave: x.chave, usuario_id: x.usuario_id};
-  if(ac === "principal") ac = (incAcoes(x).find(a => a[2]) || [])[1];
+  if(ac === "principal"){ const liga = INC.sub === "outro_acesso" || INC.sub === "aluno_mat";
+    ac = (incAcoes(x).find(a => a[2] && (liga ? /^ligar_/.test(a[1]) : !/^ligar_/.test(a[1]))) || [])[1]; }
   if(!ac || ac === "ligar" || ac === "mapear") return null;
+  if(ac.startsWith("ligar_sug:")) return Object.assign(base, {acao: "ligar_usuario", id_aluno: x.id_aluno, usuario_id: +ac.split(":")[1]});
+  if(ac.startsWith("ligar_aluno:")) return Object.assign(base, {acao: "ligar_usuario", id_aluno: ac.slice(12), usuario_id: x.usuario_id});
   if(ac.startsWith("coorte:")) return Object.assign(base, {acao: "coorte", coorte_id: +ac.split(":")[1], email: x.email});
   if(ac === "inscrever") return Object.assign(base, {acao: "prazo", cursos: x.cursos, fim: x.fim_cora, incluir_manual: true});
   if(ac === "prazo") return Object.assign(base, {acao: "prazo", cursos: x.cursos, fim: x.fim_cora});
@@ -149,7 +198,8 @@ async function incLigar(x){
 const incAchar = k => INC.itens.find(x => incChave(x) === k);
 document.addEventListener("click", async e => {
   const t = e.target; let b;
-  if((b = t.closest("[data-inc-tipo]"))){ const v = b.dataset.incTipo; if(v === "analisados") INC.ver = "analisados"; else { INC.ver = "abertos"; INC.tipo = v; } INC.sel.clear(); INC.curso = ""; render(true); return; }
+  if((b = t.closest("[data-inc-sub]"))){ INC.sub = b.dataset.incSub; INC.sel.clear(); incPintar(); return; }
+  if((b = t.closest("[data-inc-tipo]"))){ INC.sub = ""; const v = b.dataset.incTipo; if(v === "analisados") INC.ver = "analisados"; else { INC.ver = "abertos"; INC.tipo = v; } INC.sel.clear(); INC.curso = ""; render(true); return; }
   if((b = t.closest("[data-inc-conferir]"))){ b.disabled = true; b.textContent = "Conferindo…"; const {error} = await sb.rpc("inc_atualizar"); if(error){ b.disabled = false; b.textContent = "Conferir agora"; return toastPd(error.message); }
     MD.cursos = null; render(true); return; }
   if((b = t.closest("[data-inc-lote]"))){
@@ -157,8 +207,8 @@ document.addEventListener("click", async e => {
     if(b.dataset.incLote === "analisado"){ const mo = prompt("Marcar " + l.length + " item(ns) como analisado(s). Motivo (fica registrado):", ""); if(!mo) return;
       return incEnviar(l.map(x => ({acao: "analisado", tipo: x.tipo, chave: x.chave, motivo: mo}))); }
     const ped = l.map(x => incPedido(x, "principal")).filter(Boolean), sem = l.length - ped.length;
-    if(!ped.length) return toastPd("Nenhum dos itens marcados pode ser corrigido em lote (falta usuário do Moodle). Corrija um a um.");
-    if(!confirm(incLoteRotulo() + " de " + ped.length + " item(ns)?" + (sem ? "\n\n" + sem + " item(ns) sem usuário do Moodle ficam de fora." : "") + "\n\nIsso vira pedido ao Moodle e sai em até 1 minuto.")) return;
+    if(!ped.length) return toastPd("Nenhum dos itens marcados pode ser corrigido com esta ação em lote. Use o grupo certo ou corrija um a um.");
+    if(!confirm(incLoteRotulo() + " de " + ped.length + " item(ns)?" + (sem ? "\n\n" + sem + " item(ns) ficam de fora (sem usuário do Moodle ou com outro usuário encontrado: use o grupo certo)." : "") + "\n\nIsso vira pedido ao Moodle e sai em até 1 minuto.")) return;
     return incEnviar(ped);
   }
   if((b = t.closest("[data-inc-acao]"))){
@@ -170,6 +220,12 @@ document.addEventListener("click", async e => {
     if(ac === "fora"){ const mo = prompt("Este produto não usa o Moodle (ex.: acontece na Hotmart). Motivo:", "Acontece na Hotmart"); if(!mo) return;
       return incEnviar([Object.assign(incPedido(x, "fora"), {motivo: mo})], "Produto marcado como fora do Moodle. Clique em Conferir agora para refazer a lista."); }
     const p = incPedido(x, ac); if(!p) return;
+    if(p.acao === "ligar_usuario"){
+      const s = incSug(x).find(s => String(s.usuario_id) === String(p.usuario_id) || String(s.id_aluno) === String(p.id_aluno)) || {};
+      const quem = x.tipo === "sem_matricula" ? "o aluno " + (s.nome || p.id_aluno) + " do CORA ao usuário " + (x.email || x.usuario_id) + " do Moodle" : "o aluno " + (x.nome || x.id_aluno) + " ao usuário " + (s.email || p.usuario_id) + " do Moodle";
+      if(!confirm("Ligar " + quem + "?\n\nO cadastro do aluno passa a apontar para esse usuário (ID e e-mail do Moodle). Não muda nada no Moodle.")) return;
+      return incEnviar([p], "Aluno ligado ao usuário do Moodle. A lista se atualiza na próxima conferência (ou clique em Conferir agora).");
+    }
     const txt = b.textContent.trim();
     if(!confirm(txt + (x.nome ? " — " + x.nome : "") + "?\n\nIsso vira pedido ao Moodle e sai em até 1 minuto.")) return;
     return incEnviar([p]);

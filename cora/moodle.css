@@ -181,3 +181,5 @@ small.mp-cc{border-left-color:var(--critico);color:var(--critico-texto)}
 .inc-desc{margin:4px 0 8px}
 .inc-acoes{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:180px}
 .inc-corr{margin-top:6px}
+.inc-subs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.inc-sug{margin-top:6px;padding:6px 8px;border-left:3px solid var(--linha);background:var(--superficie-2, transparent)}

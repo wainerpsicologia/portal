@@ -517,6 +517,7 @@ educacional: {
       ["alert", "Escolha o tipo", "Cada cartão do topo é um tipo: matrícula sem acesso ao Moodle, prazo vencido no Moodle, acesso infinito, acesso liberado sem matrícula válida, no Moodle sem matrícula e produto sem curso no Mapeamento."],
       ["edit", "Corrija na linha ou em lote", "Os botões fazem a correção: incluir na coorte, inscrever nos cursos, liberar ou colocar o fim igual ao CORA, encerrar o acesso, tirar das coortes, ligar o aluno a um usuário do Moodle ou mapear o produto. Para vários de uma vez, marque e use o botão de cima."],
       ["clock", "Espere até 1 minuto", "A correção vira pedido ao Moodle e a situação aparece na linha (Na fila, Feito ou Erro). O item sai da lista na próxima conferência; para ver na hora, clique em Conferir agora."],
+      ["busca", "Separe por grupo", "Dentro de cada tipo há grupos: o acesso liberado sem matrícula válida vem separado pelo status da matrícula, e a matrícula sem acesso mostra quem tem acesso com outro e-mail. Nesses casos aparece o usuário ou o aluno encontrado (mesmo nome, outro e-mail do cadastro ou e-mail parecido) e o botão Ligar acerta o cadastro do aluno."],
       ["check", "Quando estiver certo assim", "Use Analisado e escreva o motivo: o item vai para Analisados e não volta para a lista, até alguém desfazer."]]},
     {t: "Conferir o Moodle de cada produto (Produtos × Moodle)", ic: "check", passos: [
       ["grid", "Abra Educacional › Moodle › Produtos × Moodle", "Um cartão por produto em venda (e por turma), com as coortes e os cursos do Moodle ligados a ele."],

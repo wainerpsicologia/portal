@@ -320,3 +320,9 @@ grant execute on function inc_corrigir(jsonb) to authenticated;
 
 -- conferência de hora em hora
 select cron.schedule('moodle-inconsistencias', '25 * * * *', 'select public.inc_atualizar()');
+
+-- 23/12/2026: pessoas com acesso em outro e-mail. inc_itens.sugestoes (jsonb) preenchido no fim de inc_atualizar:
+--   sem_acesso / vencido_indevido: usuários do Moodle (moodle_usuarios) com outro e-mail do cadastro do aluno, mesmo nome (sem acento) ou mesmo começo de e-mail; tem_acesso = inscrito ativo em algum curso do produto.
+--   sem_matricula: alunos do CORA com o mesmo e-mail em outro campo, mesmo nome ou mesmo começo de e-mail; tem_matricula/matricula = matrícula do produto.
+-- inc_corrigir › ligar_usuario grava também alunos."EmailMoodle". A versão em vigor está no banco (pg_get_functiondef).
+alter table inc_itens add column if not exists sugestoes jsonb;
