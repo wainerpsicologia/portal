@@ -52,6 +52,7 @@ function alunoForm(a){
       + aedCampo("EstCivil", "Estado civil", a.EstCivil, {sel: AED_EC}))
     + sec("Contato",
         aedCampo("Email", "E-mail", a.Email, {req: 1, tipo: "email", larga: 1, dica: "Recebe os e-mails do educacional (boas-vindas, documentos, certificado) e costuma ser o login do Moodle."})
+      + (novo ? '' : aedCampo("EmailsAlternativos", "E-mails alternativos", a.EmailsAlternativos, {larga: 1, ph: "outro@email.com; mais@email.com", dica: "Outros e-mails da pessoa, separados por ponto e vírgula. Quando o e-mail principal ou o do Moodle mudam, o anterior fica aqui sozinho. As conferências de duplicados leem todos."}))
       + aedCampo("DDD Telefone", "DDD", a["DDD Telefone"], {ph: "51", attrs: ' inputmode="numeric" maxlength="4"'})
       + aedCampo("Telefone", "Telefone (WhatsApp)", a.Telefone, {ph: "99999-9999", dica: intl ? "Internacional: número completo com o código do país." : "WhatsApp usado pelo bot e pelo Relacionamento com o Cliente."})
       + aedCampo("DDD Telefone 2", "DDD 2", a["DDD Telefone 2"], {attrs: ' inputmode="numeric" maxlength="4"'})
@@ -85,6 +86,8 @@ async function alunoSalvar(f){
   else if(!intl) return aedErro("Informe o CPF (ou marque Aluno internacional).", f.CPF);
   if(!dados.Email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.Email)) return aedErro("Informe um e-mail válido.", f.Email);
   dados.Email = dados.Email.toLowerCase(); if(dados.EmailMoodle) dados.EmailMoodle = dados.EmailMoodle.toLowerCase();
+  if(dados.EmailsAlternativos){ const l = dados.EmailsAlternativos.toLowerCase().split(/[;,\s]+/).filter(Boolean); const ruim = l.find(e => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+    if(ruim) return aedErro("E-mail alternativo inválido: " + ruim, f.EmailsAlternativos); dados.EmailsAlternativos = [...new Set(l)].join("; "); }
   if(dados["DDD Telefone"]) dados["DDD Telefone"] = aedSo(dados["DDD Telefone"]);
   if(dados["DDD Telefone 2"]) dados["DDD Telefone 2"] = aedSo(dados["DDD Telefone 2"]);
   if(!intl && dados.CEP){ const c = aedSo(dados.CEP); if(c.length === 8) dados.CEP = c.slice(0, 5) + "-" + c.slice(5); }

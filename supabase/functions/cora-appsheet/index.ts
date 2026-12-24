@@ -120,7 +120,16 @@ async function traduzir(n: No, tab: string, alias: string, ps: unknown[]): Promi
     case "bool": return n.v ? "true" : "false";
     case "col": return colTxt(tab, alias, n.v, cols);
     case "tcol": throw new Erro(400, "Referência Tabela[coluna] só dentro de SELECT ou INDEX.");
-    case "cmp": { const l = await T(n.l), r = await T(n.r); return "(lower(" + l + ") " + (n.op === "=" ? "=" : "<>") + " lower(" + r + "))"; }
+    case "cmp": {
+      const l = await T(n.l), r = await T(n.r);
+      // [Email] = "x" em ALUNOS também acha o aluno pelo e-mail do Moodle e pelos e-mails alternativos (conferência de duplicados dos fluxos)
+      const ehEmail = (x: No) => x.k === "col" && x.v === "Email";
+      if (tab === "alunos" && n.op === "=" && (ehEmail(n.l) || ehEmail(n.r))) {
+        const outro = ehEmail(n.l) ? r : l;
+        return "(public.cora_aluno_emails(" + alias + '."Email", ' + alias + '."EmailMoodle", ' + alias + '."EmailsAlternativos") @> array[lower(btrim(' + outro + "))])";
+      }
+      return "(lower(" + l + ") " + (n.op === "=" ? "=" : "<>") + " lower(" + r + "))";
+    }
     case "fn": {
       const a = n.a;
       switch (n.n) {
