@@ -136,6 +136,7 @@ async function salvar(b){
   const f = S.ed, d = {}; COL.forEach(k => d[k] = f[k] === "" ? null : f[k]); d.nome = String(f.nome || "").trim(); d.slug = f.slug || slugar(f.nome, "-").slice(0, 60); d.vagas = f.vagas ? +f.vagas : null;
   const er = t => { const m = $("cg-msg"); m.textContent = t; m.className = "ruim"; };
   if(!d.nome) return er("Dê um nome ao formulário.");
+  if(d.situacao === "ativo" && !(S.moodle && S.moodle.ok)){ await testarMoodle(); if(!(S.moodle && S.moodle.ok)) return er("O Moodle ainda não está ligado: salve como Rascunho por enquanto."); }
   const at = F(f.id); if(d.situacao === "ativo" && (!at || at.situacao !== "ativo") && !confirm("Ativar? Quem preencher vai receber o curso de verdade: negócio, Moodle, e-mail, matrícula e contrato.")) return;
   b.disabled = true; const q = f.id ? sb.from("cg_formularios").update(d).eq("id", f.id) : sb.from("cg_formularios").insert(d); const {data, error} = await q.select().single(); b.disabled = false;
   if(error) return er(msg(error));
