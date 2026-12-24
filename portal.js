@@ -124,6 +124,9 @@ const SETORES = [
      desc:"Visão geral, leads para o comercial e vendas do marketing."},
     {id:"marketing.calendario", abas:[["calendario","Calendário do mês"],["producao","Produção (kanban)"],["lista","Lista e prazos"]], nome:"Calendário de conteúdo", grupo:"Planejamento", href:"marketing/calendario/#calendario", icon:"cal",
      desc:"Disparos de WhatsApp, posts nas redes e e-mails do mês: data, responsável, entrega do material (2 dias antes), revisão e aprovação."},
+    // restrita: só aparece para quem está em cg_acessos (Supabase); nem "*" nem o setor inteiro liberam
+    {id:"marketing.cursos_gratis", restrita:true, abas:[["formularios","Formulários"],["inscritos","Inscritos"],["como","Como funciona"]], nome:"Cursos gratuitos", grupo:"Planejamento", href:"marketing/cursos-gratis/#formularios", icon:"book",
+     desc:"Formulários que dão um curso cortesia: negócio ganho no Pipedrive, acesso no Moodle, boas-vindas, matrícula, contrato financeiro e respostas no RD Station."},
     {id:"marketing.anuncios", abas:[["meta","Meta Ads"],["saldo","Saldo e alertas"],["google","Google Ads"],["funil","Funil pago"]], nome:"Anúncios", grupo:"Canais", href:"marketing/#meta", icon:"marketing", mktGrupo:"Anúncios",
      desc:"Meta Ads, saldo e alertas, Google Ads e funil pago."},
     {id:"marketing.redes", abas:[["instagram","Instagram"],["site","Vendas do site"],["sites","Sites"]], nome:"Redes e sites", grupo:"Canais", href:"marketing/#instagram", icon:"link", mktGrupo:"Redes e sites",
@@ -330,6 +333,7 @@ const ALIAS = {"comercial.vendas": "diretoria.vendas", "educacional.academico": 
 const IMPLICA = {"comercial.bot_leads": "comercial.leads", "comercial.equipe_bot": "comercial.leads", "financeiro.caixa": "financeiro.caixa_bpo"};
 /* permissões por tela: cada página do menu tem a sua (o id); cada submenu é "pagina#aba"; quem tem a página vê todas as abas.
    Os dados que cada tela precisa (ex.: as telas da gestão comercial leem comercial.leads) são liberados no Supabase (portal_perm_dados). */
+const RESTRITAS = new Set(SETORES.flatMap(s => s.paginas.filter(p => p.restrita).map(p => p.id)));
 const chaveAba = href => { const h = String(href || ""); const i = h.indexOf("#"); return i < 0 ? "" : decodeURIComponent(h.slice(i + 1)); };
 function abasDe(p){ p = typeof p === "string" ? paginaPorId(p) : p; if(!p) return []; if(p.abas) return p.abas; if(p.subs) return p.subs.map(([n, h]) => [chaveAba(h), n]); return []; }
 function temPagina(perms, p){ p = typeof p === "string" ? paginaPorId(p) : p; return !!p && tem(perms, p.id); }
@@ -337,6 +341,7 @@ function temAba(perms, p, aba){ p = typeof p === "string" ? paginaPorId(p) : p; 
 function temAlgo(perms, p){ p = typeof p === "string" ? paginaPorId(p) : p; if(!p) return false; return temPagina(perms, p) || (perms || []).some(x => x.startsWith(p.id + "#")); }
 function tem(perms, key){
   perms = perms || [];
+  if(RESTRITAS.has(key)) return perms.includes(key);
   if(IMPLICA[key] && perms.includes(IMPLICA[key])) return true;
   if(ALIAS[key] && (perms.includes(ALIAS[key]) || perms.includes("diretoria"))) return true;
   if(perms.includes("*") || perms.includes(key)) return true;

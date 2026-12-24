@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Curso gratuito · Wainer</title>
+<link rel="icon" href="../favicon.svg?v=2" type="image/svg+xml">
+<meta name="theme-color" content="#073f3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CORA Wainer">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="../favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../cores.css?v=202612212355">
+<link rel="stylesheet" href="../formulario/formulario.css?v=202612212330">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 "Mona Sans","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .topo{background:var(--origem);color:#fff;padding:26px 20px 70px}
+  .topo > div{max-width:680px;margin:0 auto}
+  .marca{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+  .marca img{width:28px;height:28px}
+  h1{font-family:"Noto Serif",Georgia,serif;font-weight:400;font-size:clamp(27px,5vw,37px);line-height:1.18;margin:20px 0 8px;text-wrap:balance}
+  .topo p{margin:0;opacity:.88;max-width:54ch;white-space:pre-line}
+  main{max-width:680px;margin:-46px auto 40px;padding:0 14px}
+  .cx{background:var(--superficie);border:1px solid var(--linha);border-radius:18px;padding:24px 22px}
+  .aceite{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--texto-suave);margin:22px 0 4px;cursor:pointer}
+  .aceite input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--marca)}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  button{font:inherit;font-weight:700;background:var(--marca);color:var(--sobre-marca);border:0;border-radius:12px;padding:13px 22px;min-height:50px;width:100%;cursor:pointer;margin-top:16px}
+  button:focus-visible{outline:3px solid var(--texto);outline-offset:2px}
+  button:disabled{opacity:.6;cursor:progress}
+  .erro{margin-top:12px;background:var(--critico-suave);color:var(--critico-texto);border-radius:10px;padding:10px 12px;font-size:14px}
+  .fim{text-align:center;padding:40px 24px} .fim h2{font-family:"Noto Serif",Georgia,serif;font-weight:400;font-size:27px;margin:0 0 6px} .fim p{margin:0;white-space:pre-line}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="topo"><div>
+  <div class="marca"><img src="../favicon.svg" alt=""><span id="marca">Wainer</span></div>
+  <h1 id="tit">Carregando…</h1><p id="intro"></p>
+</div></header>
+<main>
+<form id="f" class="cx" novalidate hidden>
+  <div id="campos"></div>
+  <div class="hp" aria-hidden="true"><label>Site<input name="site" tabindex="-1" autocomplete="off"></label></div>
+  <label class="aceite" id="ac" hidden><input type="checkbox" name="aceite"><span id="ac-t"></span></label>
+  <label class="aceite" id="nv" hidden><input type="checkbox" name="novidades"><span id="nv-t"></span></label>
+  <button type="submit" id="enviar">Quero meu curso gratuito</button>
+  <div class="erro" id="erro" role="alert" hidden></div>
+</form>
+<div class="cx fim" id="fim" role="status" hidden><h2 id="fim-t"></h2><p id="fim-p"></p></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../config.js?v=202612171130"></script>
+<script src="../formulario/campos.js?v=202612212330"></script>
+<script>
+(async function(){
+"use strict";
+const $ = i => document.getElementById(i), slug = new URLSearchParams(location.search).get("f");
+const sb = supabase.createClient(PORTAL_CONFIG.supabaseUrl, PORTAL_CONFIG.supabaseKey, {auth: {persistSession: false, autoRefreshToken: false}});
+function fim(t, p, topo){ $("f").hidden = true; $("fim").hidden = false; $("fim-t").textContent = t; $("fim-p").textContent = p || ""; if(topo){ $("tit").textContent = topo; $("intro").textContent = ""; } window.scrollTo({top: 0}); }
+let F = null;
+try{ const r = await sb.rpc("cg_publico", {p_slug: slug}); if(r.error) throw r.error; F = r.data; }
+catch(_){ fim("Não conseguimos abrir a página", "Confira sua internet e recarregue.", "Curso gratuito"); return; }
+if(F.estado !== "ok"){
+  const m = {pausado: ["Inscrições em pausa", "Volte mais tarde ou fale com a nossa equipe."], encerrado: ["Inscrições encerradas", "O prazo deste curso gratuito já terminou."], esgotado: ["Vagas esgotadas", "Todas as vagas deste curso gratuito já foram preenchidas."]}[F.estado] || ["Página não encontrada", "Confira se o link está completo ou fale com a nossa equipe."];
+  fim(m[0], m[1], "Curso gratuito"); return;
+}
+document.title = F.titulo + " · Wainer"; $("tit").textContent = F.titulo; $("marca").textContent = "Wainer Psicologia"; $("intro").textContent = F.intro || "";
+const campos = FormCampos.montar($("campos"), F.campos || []);
+$("ac").hidden = false; $("ac-t").textContent = F.aceite || ""; if(F.novidades){ $("nv").hidden = false; $("nv-t").textContent = F.novidades; }
+const f = $("f"), erro = t => { $("erro").textContent = t || ""; $("erro").hidden = !t; }, rot = $("enviar").textContent; f.hidden = false;
+f.addEventListener("submit", async ev => {
+  ev.preventDefault(); erro("");
+  if(!campos.conferir()){ erro("Confira os campos marcados."); return; }
+  if(!f.aceite.checked){ erro("Marque a autorização de uso dos dados para enviar."); f.aceite.focus(); return; }
+  const b = $("enviar"); b.disabled = true; b.textContent = "Enviando…";
+  let e; try{ ({error: e} = await sb.rpc("cg_inscrever", {p_slug: slug, d: {respostas: campos.ler(), aceite: true, novidades: f.novidades.checked, site: f.site.value}})); }catch(x){ e = x; }
+  b.disabled = false; b.textContent = rot;
+  if(e){ erro(e.code === "P0001" ? e.message : "Não foi possível enviar agora. Suas respostas continuam aqui: tente de novo."); return; }
+  fim("Pronto!", F.mensagem_final || "Inscrição recebida. Em alguns minutos você recebe o acesso por e-mail.");
+});
+})();
+</script>
+</body>
+</html>
