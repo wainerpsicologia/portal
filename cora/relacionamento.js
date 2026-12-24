@@ -147,6 +147,19 @@ function relMsgWa(nomeAluno){
   const al = relPrimeiro(nomeAluno), eu = relPrimeiro(EU && (EU.nome || String(EU.email || "").split(/[.@]/)[0]));
   return "Olá" + (al ? ", " + al : "") + "! Aqui é " + (eu ? eu + " " : "") + "da Wainer Psicologia. Tudo bem?";
 }
+/* quem entrou na fila desde o dia anterior (chamado #36): guarda neste navegador os ids da fila do último dia visto */
+function relEntraram(eq, fila){
+  try{
+    const k = "cora_rel_fila_" + (eq || "todas"), hj = relIso(), ids = fila.map(a => a.id);
+    let o = JSON.parse(localStorage.getItem(k) || "null");
+    if(!o || o.dia !== hj) o = {dia: hj, ref: o ? o.ids : null, refDia: o ? o.dia : null, ids};
+    else o.ids = ids;
+    localStorage.setItem(k, JSON.stringify(o));
+    if(!o.ref) return null;
+    const ref = new Set(o.ref);
+    return {n: ids.filter(id => !ref.has(id)).length, desde: fds(o.refDia)};
+  }catch(_){ return null; }
+}
 const relDias = d => Math.floor((Date.now() - new Date(d).getTime()) / 864e5);
 const relIso = () => iso(hoje);
 async function relDados(forcar){
@@ -169,7 +182,12 @@ async function telaRelacionamento(m){
   const REL_DIAS = relDiasFila(), ativos = new Set(cfg.crit.filter(x => x.ativo && (!eq || (x.equipe || "relacionamento") === eq)).map(x => x.tipo));
   const daEquipe = k => !eq || ((cfg.crit.find(x => x.tipo === k) || {}).equipe || "relacionamento") === eq;
   const f = st.f, filtro = st.filtro;
-  const base = todos.filter(a => f.contatados ? true : relNaFila(a));
+  // o que mostrar (chamado #34): "" = fila de hoje, "tambem" = fila + já contatados, "so" = só quem já foi contatado, "eu" = só quem eu contatei
+  const modo = f.contatados === true ? "tambem" : (f.contatados || ""), me = String(EU.email || "").toLowerCase();
+  const contatei = a => Object.values(a.ultimos || {}).concat(a.ultimo ? [a.ultimo] : []).some(u => u && String(u.por || "").toLowerCase() === me);
+  const fila = todos.filter(relNaFila);
+  const base = modo === "tambem" ? todos : modo === "so" ? todos.filter(a => a.ultimo) : modo === "eu" ? todos.filter(contatei) : fila;
+  const soCont = modo === "so" || modo === "eu";
   const temMot = (a, t) => a.motivos.some(x => x.tipo === t);
   const retornos = todos.filter(a => a.ultimo && a.ultimo.retorno && a.ultimo.retorno <= relIso() && a.ultimo.resultado !== "Pediu para não ser contatado");
   const contatados7 = todos.filter(a => a.ultimo && relDias(a.ultimo.em) < REL_DIAS);
@@ -177,29 +195,33 @@ async function telaRelacionamento(m){
     && (!f.curso || (a.cursos || []).includes(f.curso)) && (!f.turma || (a.turmas || []).includes(f.turma))
     && busca({n: a.nome, e: a.email, t: (a.turmas || []).map(turmaNome).join(" ")}, st.q));
   if(f.ordem === "nome") lista.sort((x, y) => String(x.nome).localeCompare(String(y.nome), "pt-BR"));
+  else if(soCont) lista.sort((x, y) => String((y.ultimo || {}).em || "").localeCompare(String((x.ultimo || {}).em || "")));
+  // contador do topo (chamado #36): quem foi contatado hoje e quem entrou na fila desde o dia anterior
+  const contHoje = todos.filter(a => a.ultimo && new Date(a.ultimo.em).toDateString() === new Date().toDateString()).length;
+  const novos = relEntraram(eq, fila);
   LISTA = lista; ABRIR = a => fichaAluno(a.id);
   const cnt = t => base.filter(a => temMot(a, t)).length;
   const cursos = [...new Set(todos.flatMap(a => a.cursos || []))], turmas = [...new Set(todos.flatMap(a => (f.curso ? a.motivos.filter(x => x.curso === f.curso) : a.motivos).map(x => x.turma)).filter(Boolean))];
   const eqBtn = (k, n) => '<button type="button" data-rel-eq="' + k + '" aria-pressed="' + (eq === k) + '">' + esc(n) + (k ? ' <b>' + num(relDaEquipe(todos0, k).filter(relNaFila).length) + '</b>' : '') + '</button>';
   m.innerHTML += '<div class="rel-eqs" role="group" aria-label="Equipe que chama"><span>Equipe:</span>' + eqBtn("", "Todas") + Object.entries(REL_EQUIPES).map(([k, [n, s]]) => eqBtn(k, n + " · " + s)).join("") + '</div>'
     + kpis([
-      {n: "Para chamar agora", v: base.length, filtro: null, d: contatados7.length ? contatados7.length + " já contatado(s) nos últimos " + REL_DIAS + " dias" : "ninguém contatado nos últimos " + REL_DIAS + " dias"},
+      {n: "Para chamar agora", v: fila.length, filtro: null, d: (novos ? num(novos.n) + " entraram desde " + novos.desde + " · " : "") + num(contHoje) + " contatado(s) hoje · " + num(contatados7.length) + " nos últimos " + REL_DIAS + " dias (saem da fila)"},
       {n: "Urgentes", v: base.filter(a => a.nivel === "urgente").length, filtro: "urgente", tom: "mau"},
       {n: "Retornos para hoje", v: retornos.length, filtro: "retorno", tom: retornos.length ? "atencao" : ""}])
     + '<div class="rel-mots" role="group" aria-label="Motivo">' + Object.entries(REL_MOT).filter(([k]) => daEquipe(k) && (ativos.has(k) || cnt(k))).map(([k, [n, c]]) => '<button type="button" data-filtro="' + k + '" aria-pressed="' + (filtro === k) + '"><i style="background:' + c + '"></i>' + esc(n) + ' <b>' + num(cnt(k)) + '</b></button>').join("") + '</div>'
     + '<div class="rel-bar"><input type="search" id="q" placeholder="Buscar aluno, e-mail ou turma" value="' + esc(st.q) + '">' + selecao("curso", "Curso", cursos, f.curso) + selecao("turma", "Turma", turmas, f.turma)
     + '<select class="sel" data-f="ordem"><option value=""' + (f.ordem ? '' : ' selected') + '>Ordem: prioridade</option><option value="nome"' + (f.ordem === "nome" ? ' selected' : '') + '>Ordem: nome</option></select></div>'
-    + '<div class="rel-bar2"><label class="rel-chk"><input type="checkbox" id="rel-cont"' + (f.contatados ? ' checked' : '') + '> Mostrar também quem já foi contatado</label>'
+    + '<div class="rel-bar2"><select class="sel" id="rel-cont" aria-label="Quem mostrar">' + [["", "Mostrar: fila de hoje"], ["tambem", "Mostrar: fila + quem já foi contatado"], ["so", "Mostrar: só quem já foi contatado"], ["eu", "Mostrar: só quem eu contatei"]].map(([v, n]) => '<option value="' + v + '"' + (modo === v ? ' selected' : '') + '>' + n + '</option>').join("") + '</select>'
     + '<span class="rel-wp">' + P.icon("activity") + 'O Wainer Play fica fora desta lista: renovações em <a href="#wp-assinantes">Wainer Play › Assinantes</a></span>'
     + '<button class="btn sm rel-csv" type="button" id="rel-csv">' + P.icon("baixar") + '<span>Baixar relatório (Excel)</span></button></div>'
-    + '<p class="hint" style="margin:-4px 0 12px">' + num(lista.length) + ' aluno(s) · os mais urgentes primeiro. Quem foi contatado sai da fila por ' + REL_DIAS + ' dias ou até a data de retorno marcada.</p>'
+    + '<p class="hint" style="margin:-4px 0 12px">' + num(lista.length) + ' aluno(s) · ' + (soCont ? 'do contato mais recente para o mais antigo (último contato de cada aluno; a lista completa de contatos fica em <a href="#rel-contatos" style="font-weight:700;color:var(--marca)">Contatos realizados</a>).' : 'os mais urgentes primeiro. Quem foi contatado sai da fila por ' + REL_DIAS + ' dias ou até a data de retorno marcada. O total pode subir de um dia para o outro porque entram alunos novos (Moodle, documentação, parcelas).') + '</p>'
     + (lista.length ? '<div class="rel-lista">' + lista.slice(0, REL.mais).map(relCartao).join("") + '</div>' + (lista.length > REL.mais ? '<div class="rel-mais"><button class="btn" type="button" id="rel-mais">Mostrar mais ' + Math.min(60, lista.length - REL.mais) + ' de ' + num(lista.length - REL.mais) + '</button></div>' : '')
       : '<div class="empty">' + (eq && !ativos.size ? 'Nenhum critério ligado para a equipe ' + esc(relEqNome(eq)) + '. Os critérios desta equipe ficam em <a href="#rel-criterios" style="color:var(--marca);font-weight:700">Como definimos quem chamar</a>.' : 'Ninguém para chamar com esses filtros. 🎉') + '</div>')
     + '<p class="hint" style="margin-top:18px">' + P.icon("note") + ' Os prazos, níveis e pesos que montam esta lista ficam em <a href="#rel-criterios" style="font-weight:700;color:var(--marca)">Como definimos quem chamar</a>' + (P.tem(EU.permissoes, "educacional.relacionamento_criterios") ? ', onde a equipe pode ajustá-los.' : '.') + '</p>';
-  $("rel-cont").onchange = e => { st.f.contatados = e.target.checked; render(true); };
+  $("rel-cont").onchange = e => { st.f.contatados = e.target.value; REL.mais = 60; render(true); };
   relDatasCarregar(lista.slice(0, REL.mais)).catch(() => {});
   const mais = $("rel-mais"); if(mais) mais.onclick = () => { REL.mais += 60; render(true); };
-  $("rel-csv").onclick = e => relExcel(todos.filter(relNaFila), lista, !!(filtro || f.curso || f.turma || f.contatados || st.q), e.currentTarget);
+  $("rel-csv").onclick = e => relExcel(fila, lista, !!(filtro || f.curso || f.turma || f.contatados || st.q), e.currentTarget);
 }
 function relCartao(a){
   const nv = REL_NIVEL[a.nivel] || REL_NIVEL.media, tel = relTel(a.tel || a.tel2), u = a.ultimo;
@@ -319,18 +341,19 @@ async function relExcel(fila, lista, comFiltro, botao){
     const aba = l => { const ws = XLSX.utils.aoa_to_sheet([cab].concat(l.map(linha)), {cellDates: true, dateNF: "dd/mm/yyyy"});
       ws["!cols"] = cab.map((c, i) => ({wch: i === 1 ? 34 : i === 4 ? 30 : i >= 7 && i < 7 + Object.keys(REL_MOT).length ? 36 : 16})); ws["!autofilter"] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: l.length, c: cab.length - 1}})}; return ws; };
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, aba(fila), "Para chamar");
-    if(comFiltro) XLSX.utils.book_append_sheet(wb, aba(lista), "Com os filtros");
     const cont = await relContatosTodos();
     const cabC = ["Data do contato", "Registrado em", "Aluno", "Categoria", "Curso", "Turma", "Matrícula", "Feito por", "Canal", "Motivos do contato", "O que o aluno disse", "Resultado", "Observações", "Próximo contato", "Onde foi registrado"];
     const wc = XLSX.utils.aoa_to_sheet([cabC].concat(cont.map(c => [data(c.data_contato), data(c.em), nomeAluno(c.IDAluno), c.categoria, c.curso ? cursoNome(c.curso) : "", c.turma ? turmaNome(c.turma) : "", c.id_matricula || "",
       String(c.por || "").split("@")[0].replace(/\./g, " "), c.canal || "", relMotivosTxt(c), c.motivo_aluno || "", c.resultado || "", c.observacao || "", data(c.retorno), c.origem === "cora" ? "App CORA antigo" : "CORA Wainer"])), {cellDates: true, dateNF: "dd/mm/yyyy"});
     wc["!cols"] = cabC.map((c, i) => ({wch: i === 2 ? 34 : i === 12 ? 50 : i === 9 ? 36 : 16})); wc["!autofilter"] = {ref: XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: cont.length, c: cabC.length - 1}})};
+    // chamado #46: a aba dos contatos feitos vem primeiro (quem foi contatado sai da aba Para chamar)
     XLSX.utils.book_append_sheet(wb, wc, "Contatos feitos");
+    XLSX.utils.book_append_sheet(wb, aba(fila), "Para chamar");
+    if(comFiltro) XLSX.utils.book_append_sheet(wb, aba(lista), "Com os filtros");
     const resumo = [["Relacionamento com o Cliente · Quem chamar"], ["Gerado em", new Date().toLocaleString("pt-BR")], [], ["Para chamar", fila.length], ["Urgentes", fila.filter(a => a.nivel === "urgente").length]]
       .concat(Object.entries(REL_MOT).map(([k, [n]]) => [n, fila.filter(a => a.motivos.some(x => x.tipo === k)).length]))
-      .concat([[], ["Contatos feitos (todos)", cont.length]]).concat(contar(cont, c => c.categoria).map(([k, v]) => ["  " + (k || "(sem categoria)"), v]))
-      .concat([[], ["A aba Contatos feitos traz todos os contatos já registrados com os alunos (no CORA Wainer e no app CORA), de todos os cursos."], ["A aba Para chamar tem todos que estão na fila hoje: matrículas ativas com algum motivo, sem contato nos últimos " + relDiasFila() + " dias (ou com retorno marcado até hoje). Quem pediu para não ser contatado fica de fora."]]);
+      .concat([[], ["Contatos feitos (todos)", cont.length], ["Contatos feitos nos últimos " + relDiasFila() + " dias", cont.filter(c => relDias(c.em) < relDiasFila()).length]]).concat(contar(cont, c => c.categoria).map(([k, v]) => ["  " + (k || "(sem categoria)"), v]))
+      .concat([[], ["A aba Contatos feitos (a primeira) traz todos os contatos já registrados com os alunos (no CORA Wainer e no app CORA), de todos os cursos, do mais recente para o mais antigo."], ["A aba Para chamar tem só quem está na fila hoje: matrículas ativas com algum motivo, sem contato nos últimos " + relDiasFila() + " dias (ou com retorno marcado até hoje). Quem acabou de ser contatado sai dela e aparece em Contatos feitos. Quem pediu para não ser contatado fica de fora."]]);
     const wr = XLSX.utils.aoa_to_sheet(resumo); wr["!cols"] = [{wch: 32}, {wch: 22}];
     XLSX.utils.book_append_sheet(wb, wr, "Resumo");
     XLSX.writeFile(wb, "Quem chamar " + relIso() + ".xlsx");
