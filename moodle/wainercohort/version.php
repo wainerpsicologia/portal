@@ -10,8 +10,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component    = 'local_wainercohort';
-$plugin->version      = 2026122300;
+$plugin->version      = 2026122400;
 $plugin->requires     = 2024100700; // Moodle 4.5.
 $plugin->maturity     = MATURITY_STABLE;
-$plugin->release      = '1.2.0';
+$plugin->release      = '1.3.0';
 $plugin->dependencies = ['enrol_cohort' => ANY_VERSION];

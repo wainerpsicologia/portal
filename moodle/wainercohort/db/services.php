@@ -59,4 +59,18 @@ $functions = [
         'type'         => 'read',
         'capabilities' => 'report/progress:view',
     ],
+    'local_wainercohort_get_usage' => [
+        'classname'    => 'local_wainercohort\\external\\get_usage',
+        'methodname'   => 'execute',
+        'description'  => 'Uso dos alunos por curso: inscrição, primeiro e último acesso, atividades concluídas e conclusão do curso.',
+        'type'         => 'read',
+        'capabilities' => 'report/progress:view',
+    ],
+    'local_wainercohort_get_activity' => [
+        'classname'    => 'local_wainercohort\\external\\get_activity',
+        'methodname'   => 'execute',
+        'description'  => 'Movimento na plataforma por dia e por hora (horário de Brasília).',
+        'type'         => 'read',
+        'capabilities' => 'report/log:view',
+    ],
 ];

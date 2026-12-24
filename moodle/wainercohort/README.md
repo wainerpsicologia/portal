@@ -13,7 +13,7 @@ só age quando uma das funções é chamada com um token que tenha permissão.
 2. Confirme a atualização do banco quando o Moodle pedir.
 3. Administração do site › Servidor › Serviços web › Serviços externos › no serviço do token do n8n, clique em **Funções** e inclua:
    `local_wainercohort_add_instance`, `local_wainercohort_delete_instance`, `local_wainercohort_set_status`, `local_wainercohort_get_instances`,
-   `local_wainercohort_set_user_timeend` e `local_wainercohort_get_user_enrolments` (versão 1.1.0) e `local_wainercohort_get_completions` (versão 1.2.0).
+   `local_wainercohort_set_user_timeend` e `local_wainercohort_get_user_enrolments` (versão 1.1.0) `local_wainercohort_get_completions` (versão 1.2.0), `local_wainercohort_get_usage` e `local_wainercohort_get_activity` (versão 1.3.0).
 4. O método "Sincronização de coorte" precisa estar ativo em Administração do site › Plugins › Inscrições › Gerenciar plugins de inscrição.
 
 ## Funções
@@ -24,6 +24,8 @@ só age quando uma das funções é chamada com um token que tenha permissão.
 | `local_wainercohort_set_status` | `instanceid`, `enabled` (1/0) | Ativa ou desativa a sincronização (desativada: alunos ficam inscritos, mas sem acesso). |
 | `local_wainercohort_set_user_timeend` | `userid`, `courseids[]`, `timeend` (Unix; 0 = sem fim), `addmanual` (0/1) | Muda o fim do acesso do aluno em todas as inscrições dele nos cursos e reativa a inscrição (estender prazo pelo CORA Wainer). Sem inscrição e `addmanual=1`: inscreve pelo método manual. Avisa `fora_da_coorte` quando a inscrição é por coorte e o aluno saiu dela. |
 | `local_wainercohort_get_completions` | `courseids[]`, `userids[]` (vazio = todos), `since` (Unix), `limitfrom`, `limitnum` | Lista numa só consulta as atividades concluídas dos alunos nos cursos (régua de engajamento do CORA Wainer). Precisa de `report/progress:view`. |
+| `local_wainercohort_get_usage` | `courseids[]` (até 50) | Por aluno e curso: quando foi inscrito, início e fim do acesso, primeiro acesso ao curso (registro de atividades, evento course_viewed), último acesso, atividades concluídas (primeira e última) e conclusão do curso; e quantas atividades com conclusão cada curso tem. Precisa de `report/progress:view`. |
+| `local_wainercohort_get_activity` | `since` (Unix, até 400 dias) | Pessoas diferentes e ações por dia e por hora (horário de Brasília), tirando administradores e o usuário da integração. Precisa de `report/log:view` no sistema. |
 | `local_wainercohort_get_user_enrolments` | `userid`, `courseids[]` (opcional) | Lista as inscrições do usuário: curso, método, coorte, ativa/suspensa, início e fim do acesso. |
 | `local_wainercohort_get_instances` | `courseid` (0 = todos os cursos) | Lista as sincronizações de coorte com coorte, papel, grupo, situação e quantas pessoas cada uma inscreveu. |
 
