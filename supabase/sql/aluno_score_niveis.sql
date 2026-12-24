@@ -224,3 +224,10 @@ grant execute on function public.aluno_indicadores(text) to authenticated;
 
 -- Aluno internacional (16/12/2026): coluna vinda da aba ALUNOS do CORA
 alter table public.alunos add column if not exists "AlunoInternacional" text;
+
+-- 24/12/2026: cortesia é nível 1 em qualquer categoria. Em cora_niveis_calc e cora_niveis, antes do "FTEON/FTEPRES → 6":
+--   when coalesce(c."NomeCurto",'') ilike 'Básico%'
+--     or coalesce(m."Observacoes",'') like '%"origem":"formulario_cortesia"%'
+--     or exists (select 1 from contratos_financeiros k where k."IDMatrícula" = m."IDMatrícula" and coalesce(k."ValorContratado", 0) = 0
+--                and (k."FormaPagamentoVenda" ilike '%cortesia%' or k."CategoriaIngresso" ilike '%cortesia%' or k."OrigemContrato" ilike '%cortesia%')) then 1
+-- (a versão em vigor está no banco: pg_get_functiondef('cora_niveis_calc(text)'))
