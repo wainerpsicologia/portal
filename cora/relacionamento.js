@@ -45,7 +45,20 @@ async function relCfg(forcar){
   return (D.relCfg = cfg);
 }
 const relDiasFila = () => (D.relCfg && D.relCfg.geral.dias_fora_fila) || 7; // contatado sai da fila por N dias (volta na data de retorno)
-const REL = {mais: 60};
+const REL = {mais: 60, dt: {}};
+/* data de entrada (matrícula) das matrículas que colocaram o aluno na fila: carregada só para os cartões que estão na tela (chamado #31) */
+const relMatsFila = a => [...new Set(a.motivos.map(x => x.mat).filter(Boolean))];
+const relDtTxt = a => { const ds = [...new Set(relMatsFila(a).map(id => REL.dt[id]).filter(Boolean))].sort(); return ds.length ? (ds.length > 1 ? "Matrículas em " : "Matrícula em ") + ds.map(fds).join(" · ") : ""; };
+async function relDatasCarregar(lista){
+  const falta = [...new Set(lista.flatMap(relMatsFila))].filter(id => !(id in REL.dt));
+  if(!falta.length) return;
+  falta.forEach(id => REL.dt[id] = "");
+  for(let i = 0; i < falta.length; i += 150){
+    const {data} = await sb.from("matriculas").select('"IDMatrícula","DataEntrada"').in("IDMatrícula", falta.slice(i, i + 150));
+    (data || []).forEach(m => REL.dt[m["IDMatrícula"]] = m.DataEntrada || "");
+  }
+  lista.forEach(a => document.querySelectorAll('[data-rel-dt="' + CSS.escape(a.id) + '"]').forEach(el => { const t = relDtTxt(a); el.textContent = t; el.hidden = !t; }));
+}
 
 function relCss(){
   if(document.getElementById("rel-css")) return;
@@ -72,6 +85,7 @@ function relCss(){
 .rel-c .nm button:hover{text-decoration:underline}
 .rel-niv{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;color:#fff;background:var(--k)}
 .rel-c .cur{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.rel-c .rel-dt{font-size:12px;color:var(--muted);margin-top:2px}
 .rel-c ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 .rel-c li{display:flex;gap:8px;align-items:baseline;font-size:13.5px;line-height:1.35}
 .rel-c li i{flex:none;width:9px;height:9px;border-radius:50%;transform:translateY(1px)}
@@ -183,6 +197,7 @@ async function telaRelacionamento(m){
       : '<div class="empty">' + (eq && !ativos.size ? 'Nenhum critério ligado para a equipe ' + esc(relEqNome(eq)) + '. Os critérios desta equipe ficam em <a href="#rel-criterios" style="color:var(--marca);font-weight:700">Como definimos quem chamar</a>.' : 'Ninguém para chamar com esses filtros. 🎉') + '</div>')
     + '<p class="hint" style="margin-top:18px">' + P.icon("note") + ' Os prazos, níveis e pesos que montam esta lista ficam em <a href="#rel-criterios" style="font-weight:700;color:var(--marca)">Como definimos quem chamar</a>' + (P.tem(EU.permissoes, "educacional.relacionamento_criterios") ? ', onde a equipe pode ajustá-los.' : '.') + '</p>';
   $("rel-cont").onchange = e => { st.f.contatados = e.target.checked; render(true); };
+  relDatasCarregar(lista.slice(0, REL.mais)).catch(() => {});
   const mais = $("rel-mais"); if(mais) mais.onclick = () => { REL.mais += 60; render(true); };
   $("rel-csv").onclick = e => relExcel(todos.filter(relNaFila), lista, !!(filtro || f.curso || f.turma || f.contatados || st.q), e.currentTarget);
 }
@@ -192,6 +207,7 @@ function relCartao(a){
   const ret = u && u.retorno && u.retorno <= relIso();
   return '<article class="rel-c" style="--k:' + nv[1] + '"><div><div class="nm"><button type="button" data-aluno="' + esc(a.id) + '">' + esc(a.nome || a.id) + '</button><span class="rel-niv">' + nv[0] + '</span></div>'
     + '<div class="cur"><button type="button" class="rel-vermat" data-rel-mats="' + esc(a.id) + '" title="Ver todas as matrículas deste aluno">' + P.icon("educacional") + esc(relMatsRot(a) || (a.cursos || []).map(cursoNome).join(" · ") || "Matrículas") + '</button>' + (a.tel || a.tel2 ? ' · ' + esc(relTelFmt(a.tel || a.tel2)) : '') + (a.email ? ' · ' + esc(a.email) : '') + '</div>'
+    + '<div class="rel-dt" data-rel-dt="' + esc(a.id) + '"' + (relDtTxt(a) ? '' : ' hidden') + '>' + esc(relDtTxt(a)) + '</div>'
     + '<ul>' + a.motivos.map(x => { const c = (REL_MOT[x.tipo] || [0, "var(--dado-outros)"])[1]; return '<li' + (x.tipo === "financeiro" ? ' class="fin"' : '') + '><i style="background:' + c + '"></i><span>' + esc(x.texto || (REL_MOT[x.tipo] || [x.tipo])[0]) + (x.turma && (a.turmas || []).length > 1 ? ' <span class="hint">(' + esc(cursoTurma(x.turma, x.curso)) + ')</span>' : '') + (!st.f.equipe ? '<span class="rel-eqt">' + esc(relEqNome(x.equipe)) + '</span>' : '') + '</span></li>'; }).join("") + '</ul></div>'
     + '<div class="rel-ac">'
     + '<a class="wa' + (tel ? '' : ' off') + '" href="' + (tel ? 'https://wa.me/' + tel + '?text=' + encodeURIComponent(msg) : '#') + '" target="_blank" rel="noopener">' + P.icon("chat") + 'WhatsApp</a>'
