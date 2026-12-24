@@ -1,9 +1,6 @@
 -- Marketing › Cursos gratuitos (24/12/2026): formulários públicos que dão um curso cortesia.
 -- Página interna: marketing/cursos-gratis/ · página pública: curso-gratis/?f=<endereço> · fluxo n8n: CURSOS GRATUITOS (webhook curso-gratis-cora).
--- Acesso restrito às pessoas de cg_acessos (nem "*" nem o setor Marketing inteiro liberam). Público (anon) só chama cg_publico e cg_inscrever.
-
-create table if not exists cg_acessos (email text primary key check (email = lower(email)), incluido_em timestamptz not null default now());
-insert into cg_acessos(email) values ('julia.ribeiro@wainerpsicologia.com.br') on conflict do nothing;
+-- Acesso só para o grupo de permissão Sistemas e integrações (id sistemas); nem "*" de outro grupo nem o setor Marketing inteiro liberam. Público (anon) só chama cg_publico e cg_inscrever.
 
 create table if not exists cg_formularios (
   id uuid primary key default gen_random_uuid(),
@@ -39,9 +36,9 @@ create index if not exists cg_insc_fila on cg_inscricoes(proxima_em) where situa
 create table if not exists cg_rd_campos (id text primary key, nome text not null, tipo text, opcoes jsonb not null default '[]', atualizado_em timestamptz not null default now());
 
 create or replace function cg_pode() returns boolean language sql stable security definer set search_path = public as $$
-  select exists(select 1 from cg_acessos a join portal_usuarios u on lower(u.email) = a.email and u.ativo is not false where a.email = portal_meu_email()) $$;
+  select exists(select 1 from portal_usuarios u where lower(u.email) = portal_meu_email() and u.grupo = 'sistemas' and u.ativo is not false) $$;
 
--- a permissão marketing.cursos_gratis só existe para quem está em cg_acessos (marcar no grupo não libera)
+-- a permissão marketing.cursos_gratis só existe para o grupo Sistemas e integrações (marcar em outro grupo não libera)
 create or replace function portal_permissoes_menu() returns text[] language sql stable security definer set search_path to 'public' as $function$
   with base as (
     select coalesce((
@@ -56,9 +53,9 @@ create or replace function portal_permissoes_menu() returns text[] language sql 
   from base;
 $function$;
 
-alter table cg_acessos enable row level security; alter table cg_formularios enable row level security;
+alter table cg_formularios enable row level security;
 alter table cg_inscricoes enable row level security; alter table cg_rd_campos enable row level security;
-revoke all on cg_acessos, cg_formularios, cg_inscricoes, cg_rd_campos from anon, authenticated;
+revoke all on cg_formularios, cg_inscricoes, cg_rd_campos from anon, authenticated;
 grant select on cg_formularios, cg_inscricoes, cg_rd_campos to authenticated;
 grant insert, update on cg_formularios to authenticated;
 drop policy if exists ler on cg_formularios; create policy ler on cg_formularios for select to authenticated using ((select cg_pode()));
@@ -255,9 +252,9 @@ end $$;
 create or replace function cg_avisar(p_id bigint) returns void language plpgsql security definer set search_path = public as $$
 begin
   insert into portal_notificacoes(para, de, titulo, texto, link)
-  select a.email, 'cora@wainerpsicologia.com.br', 'Curso gratuito com pendência', i.nome||' ('||f.nome||'): '||left(coalesce(i.motivo,'veja a inscrição'),200), 'marketing/cursos-gratis/#inscritos'
-  from cg_inscricoes i join cg_formularios f on f.id = i.formulario_id cross join cg_acessos a where i.id = p_id
-    and not exists(select 1 from portal_notificacoes n where n.para = a.email and n.titulo = 'Curso gratuito com pendência' and n.lida_em is null and n.criada_em > now() - interval '1 hour');
+  select lower(a.email), 'cora@wainerpsicologia.com.br', 'Curso gratuito com pendência', i.nome||' ('||f.nome||'): '||left(coalesce(i.motivo,'veja a inscrição'),200), 'marketing/cursos-gratis/#inscritos'
+  from cg_inscricoes i join cg_formularios f on f.id = i.formulario_id join portal_usuarios a on a.grupo = 'sistemas' and a.ativo is not false where i.id = p_id
+    and not exists(select 1 from portal_notificacoes n where n.para = lower(a.email) and n.titulo = 'Curso gratuito com pendência' and n.lida_em is null and n.criada_em > now() - interval '1 hour');
 exception when others then null; end $$;
 
 -- n8n: pega uma inscrição por vez, já com o curso, o aluno encontrado e o que falta fazer

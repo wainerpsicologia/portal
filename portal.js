@@ -124,7 +124,7 @@ const SETORES = [
      desc:"Visão geral, leads para o comercial e vendas do marketing."},
     {id:"marketing.calendario", abas:[["calendario","Calendário do mês"],["producao","Produção (kanban)"],["lista","Lista e prazos"]], nome:"Calendário de conteúdo", grupo:"Planejamento", href:"marketing/calendario/#calendario", icon:"cal",
      desc:"Disparos de WhatsApp, posts nas redes e e-mails do mês: data, responsável, entrega do material (2 dias antes), revisão e aprovação."},
-    // restrita: só aparece para quem está em cg_acessos (Supabase); nem "*" nem o setor inteiro liberam
+    // restrita: só aparece para o grupo Sistemas e integrações (cg_pode no Supabase); nem "*" nem o setor inteiro liberam
     {id:"marketing.cursos_gratis", restrita:true, abas:[["formularios","Formulários"],["inscritos","Inscritos"],["como","Como funciona"]], nome:"Cursos gratuitos", grupo:"Planejamento", href:"marketing/cursos-gratis/#formularios", icon:"book",
      desc:"Formulários que dão um curso cortesia: negócio ganho no Pipedrive, acesso no Moodle, boas-vindas, matrícula, contrato financeiro e respostas no RD Station."},
     {id:"marketing.anuncios", abas:[["meta","Meta Ads"],["saldo","Saldo e alertas"],["google","Google Ads"],["funil","Funil pago"]], nome:"Anúncios", grupo:"Canais", href:"marketing/#meta", icon:"marketing", mktGrupo:"Anúncios",

@@ -1,5 +1,5 @@
 /* Marketing › Cursos gratuitos: formulários públicos que dão um curso cortesia e o acompanhamento de cada inscrição.
-   Acesso restrito a quem está em cg_acessos (permissão marketing.cursos_gratis, página "restrita" no portal.js).
+   Acesso restrito ao grupo Sistemas e integrações (permissão marketing.cursos_gratis, página "restrita" no portal.js).
    Banco: cg_formularios, cg_inscricoes, cg_rd_campos e RPCs cg_* (supabase/sql/cursos_gratis.sql). Página pública: curso-gratis/?f=<endereço>.
    Processamento: n8n "CURSOS GRATUITOS · Inscrição → …" + Edge Function cursos-gratis-moodle. */
 (async function(){
@@ -41,7 +41,7 @@ function pintar(){
 const avisoMoodle = () => !S.moodle || S.moodle.ok ? "" : '<div class="cg-nota warn"><b>O Moodle ainda não está ligado.</b> ' + (S.moodle.erro === "sem_chave" ? "Falta cadastrar a chave no Supabase, no segredo MOODLE_TOKEN." : S.moodle.falta ? "A chave não tem permissão para: " + esc(S.moodle.falta.join(", ")) + "." : "Resposta: " + esc(S.moodle.erro)) + ' As inscrições ficam guardadas, mas o acesso não é liberado até isso ser resolvido.</div>';
 function telaLista(){
   const arq = S.forms.filter(f => f.situacao === "arquivado").length, l = S.forms.filter(f => S.arq || f.situacao !== "arquivado");
-  return '<div class="cg-topo"><h1>Cursos gratuitos</h1><button type="button" class="btn primary" data-a="novo">+ Novo formulário</button><p>Só você vê esta área.</p></div>' + avisoMoodle() + '<div class="cg-lista">'
+  return '<div class="cg-topo"><h1>Cursos gratuitos</h1><button type="button" class="btn primary" data-a="novo">+ Novo formulário</button><p>Só o grupo Sistemas e integrações vê esta área.</p></div>' + avisoMoodle() + '<div class="cg-lista">'
     + (l.map(f => { const r = S.res[f.id] || {}, n = +r.total || 0, c = C(f.id_integracao);
       return '<article class="cg-row"><div><h3>' + esc(f.nome) + ' ' + pill(SIT, f.situacao) + (+r.falhas ? ' <span class="pill r">' + r.falhas + ' com problema</span>' : '') + '</h3><p>' + esc(nomeCurso(c) || (f.id_integracao ? "Curso fora do Mapeamento ativo" : "Curso ainda não escolhido")) + '</p><p>'
         + (n ? n + (n === 1 ? " inscrito" : " inscritos") + (f.vagas ? " de " + f.vagas + " vagas" : "") + " · " + (+r.liberados) + " com acesso" + (+r.andamento ? " · " + r.andamento + " na fila" : "") : "Nenhum inscrito") + (f.encerra_em ? " · até " + dia(f.encerra_em) : "") + '</p></div><div class="cg-acts">'
@@ -192,7 +192,7 @@ const {data: {session}} = await sb.auth.getSession();
 if(!session){ location.replace("../../?volta=" + encodeURIComponent("marketing/cursos-gratis/" + location.hash)); return; }
 try{ S.eu = await P.eu(); }catch(_){}
 const perms = (S.eu && S.eu.ativo && S.eu.permissoes) || [];
-if(!P.tem(perms, PAG)){ P.shell({base: "../../", eu: S.eu, setor: "marketing"}); $("main").innerHTML = "<h1>Sem acesso</h1><p>Esta área está liberada só para a responsável pelos sistemas.</p>"; return; }
+if(!P.tem(perms, PAG)){ P.shell({base: "../../", eu: S.eu, setor: "marketing"}); $("main").innerHTML = "<h1>Sem acesso</h1><p>Esta área está liberada só para o grupo Sistemas e integrações.</p>"; return; }
 pintar(); try{ await carregar(); }catch(e){ S.erro = msg(e); }
 addEventListener("hashchange", rota); await rota(); testarMoodle();
 })();
