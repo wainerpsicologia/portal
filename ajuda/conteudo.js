@@ -763,11 +763,16 @@ integracoes: {
   ],
   paginas: {
     "integracoes.mapa": ["Sistemas e fluxos do n8n (ativos, em preparação, desligados)", "Erros e pendências das automações"],
+    "integracoes.saude": ["CORA Wainer, Supabase, n8n e Moodle testados a cada 5 minutos, com o histórico de quedas", "Uso do Supabase: banco, transferência, arquivos e conexões, comparados com o plano", "Se os dados das automações estão chegando e os erros sem tratar", "Verificações de segurança: permissões, acessos, cópia de segurança e verificação em duas etapas"],
     "integracoes.mapeamento": ["Um cadastro por produto (curso, combo ou módulo), com os nomes e códigos dele em todos os sistemas, as turmas e os nomes antigos", "Como cada curso e turma se liga ao Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails", "Situação de cada linha: vai travar, com ressalvas, pronta, parece antiga ou inativa", "Vendas paradas agora por falta de cadastro, com o negócio e a linha", "O que cada automação precisa (venda, matrícula, prazo, Moodle, e-mail, contrato, Omie, bot, Sophia)", "Situação de venda do produto ou de uma turma: Em venda, Sem novas matrículas ou Não é mais vendido. Fora de venda, a parte de venda e matrícula sai da conferência", "Prazo de acesso: conta do início da turma quando ela tem data de início; nos outros casos, da data da compra", "Histórico de cada linha: o que mudou, quando e quem", "Criar, editar e desativar linhas (com Editar o mapeamento)"],
     "integracoes.projetos": ["Carteira de projetos: andamento e fases", "Tarefas, prazos, atrasos e carga da equipe"],
     "integracoes.relatorio_chamados": ["Chamados de Sistemas abertos e concluídos no período, em aberto e fora do prazo hoje", "Percentual concluído no prazo e tempo médio até concluir (dias úteis)", "Quebra por tipo, sistema, setor de quem abriu, responsável e prioridade", "Lista dos chamados com planilha (CSV)"]
   },
   guias: [
+    {t: "Conferir a saúde dos sistemas", ic: "gauge", passos: [
+      ["gauge", "Abra Saúde dos sistemas", "Integrações › Saúde dos sistemas. A faixa do topo resume tudo: verde, sem alertas; amarelo, acompanhar; vermelho, agir agora."],
+      ["alert", "Toque no alerta", "Cada alerta da faixa leva à parte da tela que explica o problema."],
+      ["edit", "Anote a transferência uma vez por semana", "Em Transferência do mês, copie o número da página de uso do Supabase. O painel calcula se o ciclo fecha dentro da cota."]]},
     {t: "Investigar um erro de automação", ic: "alert", passos: [
       ["link", "Abra o Mapa de integrações", "Integrações › Mapa."],
       ["alert", "Veja o erro", "Qual fluxo, quando e a mensagem do erro."],

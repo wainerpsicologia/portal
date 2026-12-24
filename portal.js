@@ -310,6 +310,8 @@ const SETORES = [
   {id:"integracoes", nome:"Integrações", desc:"Como os sistemas conversam: fluxos do n8n, origens, destinos, erros e pendências.", paginas:[
     {id:"integracoes.mapa", nome:"Mapa de integrações", href:"integracoes/", icon:"integracoes",
      desc:"Sistemas ligados ao n8n, fluxos ativos e em preparação, e os erros e pendências das automações."},
+    {id:"integracoes.saude", nome:"Saúde dos sistemas", href:"integracoes/#saude", icon:"gauge",
+     desc:"Estabilidade do CORA, Supabase, n8n e Moodle, uso do banco de dados, dados das automações e segurança das informações."},
     {id:"integracoes.mapeamento", nome:"Mapeamento do CORA", href:"integracoes/#mapeamento", icon:"grid",
      desc:"Cada produto com os nomes, turmas e códigos dele no Pipedrive, Moodle, Sophia, Omie, Hotmart, bot, RD e e-mails."},
     {id:"integracoes.mapeamento_editar", de:"integracoes.mapeamento", nome:"Editar o mapeamento", oculta:true, desc:"Criar, alterar, desativar e reativar linhas do mapeamento das integrações (vale depois que a fonte passa da planilha para o Cora Wainer)."},
@@ -1029,6 +1031,6 @@ window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instal
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612240000", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612241545", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();
