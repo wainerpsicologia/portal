@@ -867,6 +867,7 @@ dp: {
     "dp.calibracao": ["Nota calibrada e potencial de cada pessoa", "Média por área", "Liberar ou bloquear a devolutiva"],
     "dp.pdi": ["Ações, como fazer, prazo, responsável e situação", "Ponto de partida tirado das respostas abertas"],
     "dp.ciclos": ["Criar, abrir, encerrar e excluir ciclos", "Datas de cada fase", "Incluir e tirar participantes", "Perguntas do ciclo"],
+    "dp.fichas": ["Enviar holerite em PDF para a pessoa assinar", "Aprovar ou recusar pedidos de férias", "Cargo, contrato, salário e linha do tempo", "Informações pessoais preenchidas pela própria pessoa", "Registro de quem abriu e mudou a ficha"],
     "dp.acesso": ["Quem é do Departamento Pessoal", "O que cada pessoa vê"],
     "dp.previa": ["Ver como o colaborador e o líder veem a Minha área, com pessoas fictícias"]
   },
@@ -888,6 +889,8 @@ dp: {
     ["Por que o líder não vê a autoavaliação?", "Ela só aparece depois que o líder envia a avaliação dele, para não influenciar as notas."],
     ["A pessoa vê o potencial?", "Não. O potencial e a 9-Box ficam só com o líder, o DP e a Diretoria."],
     ["Alguém está sem líder no painel.", "O supervisor de cada setor é definido em Configurações gerais › Supervisores. Sem isso, ninguém consegue fazer a avaliação do líder dessa pessoa."],
+    ["Como envio um holerite?", "Em Fichas e holerites, abra a pessoa, escolha o mês e o PDF e clique em Enviar para assinatura. Ela recebe um aviso e assina em Minha área › Meu perfil › Holerites. Depois de assinado, o holerite não pode ser excluído."],
+    ["Quem vê o salário e os holerites?", "A própria pessoa, o Departamento Pessoal e a Diretoria. O supervisor não vê."],
     ["Quem é do Departamento Pessoal?", "Está em Quem acessa. Só a Diretoria inclui ou tira pessoas."]
   ],
   manuais: []

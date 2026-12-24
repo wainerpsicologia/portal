@@ -293,6 +293,8 @@ const SETORES = [
      desc:"Ajuste das notas e do potencial entre áreas e liberação da devolutiva para cada pessoa."},
     {id:"dp.pdi", grupo:"Avaliação de desempenho", nome:"PDI", href:"dp/#pdi", icon:"stairs",
      desc:"Plano de desenvolvimento individual: ações, prazos, responsáveis e andamento."},
+    {id:"dp.fichas", grupo:"Profissionais", nome:"Fichas e holerites", href:"dp/#fichas", icon:"users",
+     desc:"Contrato, linha do tempo, férias e holerites de cada profissional, com assinatura. Só o DP e a Diretoria abrem as fichas."},
     {id:"dp.chamados", grupo:"Atendimento", nome:"Chamados do DP", href:"chamados/?area=dp", icon:"chat",
      desc:"Pedidos da equipe ao Departamento Pessoal (férias, ponto, holerite, benefícios, documentos), com prazo por urgência. Só quem abriu, o DP e a Diretoria veem."},
     {id:"dp.ciclos", grupo:"Configuração", nome:"Ciclos e participantes", href:"dp/#ciclos", icon:"cal",
@@ -605,7 +607,7 @@ function navSetorHtml(o){
   let minhaSub = '';
   if(o.setor === "minha"){ // Minha área: itens da própria pessoa, logo abaixo do link
     const mi = o.minha || {}, item = (k, ic, nome) => '<a href="' + base + 'minha/#' + k + '"' + (o.pagina === "minha." + k ? ' aria-current="page"' : '') + '>' + icon(ic) + esc(nome) + '</a>';
-    minhaSub = '<div class="sub">' + item("tarefas", "check", "Minhas tarefas") + item("agenda", "cal", "Minha agenda") + item("projetos", "grid", "Meus projetos") + item("produtividade", "chart", "Produtividade") + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.feedbacks || mi.avaliacao ? item("avaliacao", "award", "Minha avaliação") : '') + '</div>';
+    minhaSub = '<div class="sub">' + (mi.perfil ? item("perfil", "user", "Meu perfil") : '') + item("tarefas", "check", "Minhas tarefas") + item("agenda", "cal", "Minha agenda") + item("projetos", "grid", "Meus projetos") + item("produtividade", "chart", "Produtividade") + (mi.feedbacks ? item("feedbacks", "chat", "Meus feedbacks") : '') + (mi.feedbacks || mi.avaliacao ? item("avaliacao", "award", "Minha avaliação") : '') + '</div>';
   }
   // Área do supervisor: só para quem está em portal_supervisores (e o perfil de teste dos Sistemas); telas em minha/supervisor.js
   const ehSup = ativo && souSupervisor(o.eu); let supSub = '';

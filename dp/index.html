@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="../paineis.css?v=202612171245">
 <link rel="stylesheet" href="../cores.css?v=202612212355">
 <link rel="stylesheet" href="../movel.css?v=202612171130">
+<link rel="stylesheet" href="../minha/perfil.css?v=202612241445">
 <style>
 .dp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
 .dp-head h1{margin:0}.dp-head p{margin:4px 0 0;color:var(--muted);font-weight:600;font-size:14px;max-width:80ch}
@@ -68,8 +69,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612241430"></script>
+<script src="../portal.js?v=202612241500"></script>
 <script src="../avaliacao.js?v=202612172030"></script>
+<script src="../minha/perfil.js?v=202612241445"></script>
 <script>
 "use strict";
 /* Departamento Pessoal: avaliação de desempenho 180° (painel do ciclo, resultado e 9-Box, calibração, PDI, ciclos e quem acessa).
@@ -78,7 +80,7 @@
    Quem não é do DP (ex.: a administração do CORA Wainer) vê só a DEMONSTRAÇÃO, com pessoas e notas fictícias guardadas no navegador. */
 const P = window.Portal, A = window.AV, sb = P.sb, esc = P.esc, $ = id => document.getElementById(id);
 const D = {eu: null, gestao: false, demo: true, dados: null, sel: "", fl: "", ciclo: null, membros: null, pessoas: null, todos: null};
-const PAGS = {painel: "dp.avaliacao", resultado: "dp.resultado", calibracao: "dp.calibracao", pdi: "dp.pdi", ciclos: "dp.ciclos", acesso: "dp.acesso", previa: "dp.previa"};
+const PAGS = {painel: "dp.avaliacao", resultado: "dp.resultado", calibracao: "dp.calibracao", pdi: "dp.pdi", ciclos: "dp.ciclos", acesso: "dp.acesso", previa: "dp.previa", fichas: "dp.fichas"};
 const num = A.num, dBr = A.dBr;
 const toast = A.aviso;
 async function rpc(n, a){ const {data, error} = await sb.rpc(n, a || {}); if(error) throw error; return data; }
@@ -128,6 +130,7 @@ async function render(){
   P.shellAtualizar({pagina: PAGS[r.pag]});
   window.AV.F.ctl = null; window.AV.F.pdi = null;
   if(r.pag === "previa"){ await telaPrevia(r); return; }
+  if(r.pag === "fichas"){ await window.PerfilPro.telaDp(r.b.toLowerCase()); return; } // minha/perfil.js
   if(!D.dados) await carregar();
   if((r.pag === "resultado" || r.pag === "pdi") && r.b) D.sel = r.b.toLowerCase();
   await ({painel: telaPainel, resultado: telaResultado, calibracao: telaCalibracao, pdi: telaPdi, ciclos: telaCiclos, acesso: telaAcesso})[r.pag]();
