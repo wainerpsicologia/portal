@@ -26,7 +26,7 @@ const SECOES = [
     ["email-modelos", "Modelos de e-mail", "E-mails"], ["email-tipos", "Tipos de e-mail", "E-mails"], ["emails", "E-mails enviados", "E-mails"],
     ["laboratorio", "Códigos do Laboratório", "Laboratório Wainer"]]},
   {id: "moodle", pagina: "educacional.moodle", nome: "Moodle", itens: [
-    ["moodle-produtos", "Produtos × Moodle", ""], ["moodle-engajamento", "Engajamento dos alunos", ""], ["moodle-inconsistencias", "Inconsistências", ""], ["moodle-cursos", "Cursos", ""], ["moodle-coortes", "Coortes", ""], ["moodle-pedidos", "Pedidos ao Moodle", ""],
+    ["moodle-painel", "Painel de números", ""], ["moodle-produtos", "Produtos × Moodle", ""], ["moodle-engajamento", "Engajamento dos alunos", ""], ["moodle-inconsistencias", "Inconsistências", ""], ["moodle-cursos", "Cursos", ""], ["moodle-coortes", "Coortes", ""], ["moodle-pedidos", "Pedidos ao Moodle", ""],
     ["cad-moodle", "Programas do Moodle", "Configurações das turmas"], ["cad-docmoodle", "Documentação no Moodle", "Configurações das turmas"]]},
   {id: "pedagogico", pagina: "educacional.pedagogico", nome: "Pedagógico", itens: [
     ["ped-projetos", "Projetos"], ["ped-producao", "Produção (kanban)"], ["ped-gravacoes", "Agenda de gravações"]]},
