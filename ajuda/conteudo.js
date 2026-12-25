@@ -247,7 +247,7 @@ marketing: {
   ],
   faq: [
     ["De quanto em quanto tempo os números atualizam?", "As integrações do n8n atualizam ao longo do dia. A data da última atualização aparece no topo de cada painel."],
-    ["Por que a entrega é 2 dias antes da publicação?", "É o prazo combinado para o material ficar pronto e passar pela revisão. A entrega aparece no calendário (com ⏱) e em Minha área › Minhas tarefas de quem é responsável; em vermelho quando atrasa."],
+    ["Por que a entrega é 2 dias antes da publicação?", "É o prazo combinado para o material ficar pronto e passar pela revisão. A entrega aparece na visão Dia do calendário (com ⏱), na Produção, na Lista e em Minha área › Minhas tarefas de quem é responsável; em vermelho quando atrasa. A grade do Mês e da Semana mostra só as datas de publicação."],
     ["Recebi um aviso \"Deu certo?\". O que faço?", "É um conteúdo que estava programado e cuja data já passou. Toque no aviso e escolha ✓ Sim, foi publicado ou ✗ Não aconteceu. Se mudou de data, use Reprogramar."],
     ["Onde está o manual completo do Calendário de conteúdo?", "Nesta página, em Manual completo › Calendário de conteúdo."],
     ["O saldo do Meta Ads está baixo. Quem é avisado?", "O painel de Anúncios mostra o alerta de saldo. Quem cuida da conta deve recarregar antes de acabar para as campanhas não pararem."],
@@ -271,7 +271,7 @@ marketing: {
    {id: "telas", t: "As três telas", b: [
     {h: "Calendário (Dia, Semana, Mês)"},
     {ul: ["Use o seletor **Dia / Semana / Mês** abaixo do título e as setas **‹ ›** para andar um dia, uma semana ou um mês. **Hoje** volta para a data atual.", "**Mês**: a grade do mês com os números do mês no topo (programados, publicados, esperando revisão, entregas atrasadas), **Próximos 7 dias** e o **Resumo do mês** por tipo. **Clique em qualquer parte do dia** para abrir a pauta completa dele e adicionar um conteúdo novo com **+ Conteúdo neste dia**.", "**Semana**: de segunda a domingo, cada conteúdo em um cartão inteiro (tipo, horário, título, responsável e status). Clique no dia para abrir a visão do dia.", "**Dia**: o que publica ou envia no dia, as **entregas de material** do dia e, quando é hoje, as entregas atrasadas.", "No celular o calendário abre na **Semana**; no computador, no **Mês**. A última escolha fica guardada no seu aparelho."]},
-    {p: "A **cor do cartão é o status**: **cinza = a fazer**, **amarelo = em andamento** (inclui em revisão e aprovado), **laranja = programado**, **verde = publicado / enviado**, **vermelho = cancelado**. Cartões tracejados com **⏱** são **entregas de material** (viram **⚠** quando atrasam)."},
+    {p: "A **cor do cartão é o status**: **cinza = a fazer**, **amarelo = em andamento** (inclui em revisão e aprovado), **laranja = programado**, **verde = publicado / enviado**, **vermelho = cancelado**. O **Mês** e a **Semana** mostram só as **datas de publicação ou envio**; as **entregas de material** (cartões tracejados com **⏱**, que viram **⚠** quando atrasam) ficam na visão **Dia**, na pauta do dia, na **Produção**, na **Lista** e em **Minhas tarefas**."},
     {p: "Na Semana e no Dia, os cartões ficam separados por **Disparos, Stories, Feed, YouTube, LinkedIn e E-mails**."},
     {h: "Produção (kanban)"},
     {ul: ["Colunas: **A fazer → Em andamento → Em revisão → Aprovado → Programado → Publicado / enviado** (e **Cancelado**, quando houver).", "**Arraste o cartão** para outra coluna para mudar o status.", "O seletor **Hoje / Semana / Mês** filtra pelos **prazos**: a data de **entrega do material**, ou a data de **publicação** quando o material já está pronto (aprovado, programado ou publicado).", "Quando o período inclui hoje, o que está **atrasado** ou **esperando confirmação** sempre aparece, para não sumir do quadro."]},
@@ -315,7 +315,7 @@ marketing: {
    ]},
    {id: "entrega", t: "Entrega do material e Minhas tarefas", b: [
     {p: "A **entrega do material é sempre 2 dias antes** da publicação ou do envio: é o prazo para a peça ficar pronta e passar pela revisão."},
-    {ul: ["Aparece no calendário com **⏱** e na **Minha área › Minhas tarefas** do responsável, com o nome **\"Entrega: <título>\"**.", "Marcar a tarefa como **Feita** em Minhas tarefas deixa o conteúdo como **Aprovado** (se já estava programado ou publicado, continua assim). **Fazendo** deixa **Em andamento**.", "Passou da data e o material não está aprovado: a entrega aparece como **⚠ atrasada** no calendário, na Produção e na Lista."]}
+    {ul: ["Aparece com **⏱** na visão **Dia** do calendário e na **Minha área › Minhas tarefas** do responsável (a grade do Mês e da Semana mostra só a publicação), com o nome **\"Entrega: <título>\"**.", "Marcar a tarefa como **Feita** em Minhas tarefas deixa o conteúdo como **Aprovado** (se já estava programado ou publicado, continua assim). **Fazendo** deixa **Em andamento**.", "Passou da data e o material não está aprovado: a entrega aparece como **⚠ atrasada** no calendário, na Produção e na Lista."]}
    ]},
    {id: "revisao", t: "Revisão: comentar, pedir ajuste e aprovar", b: [
     {p: "Dentro do conteúdo, em **Revisão e comentários**, escreva e escolha:"},

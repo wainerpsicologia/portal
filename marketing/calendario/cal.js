@@ -1,7 +1,8 @@
 /* Marketing › Calendário de conteúdo.
    Veio do calendário de conteúdo do artefato "Wainer · Tarefas e Feedback": disparos de WhatsApp, posts nas redes e e-mails.
    Cada conteúdo tem data de publicação/envio, canal, responsável, status e revisão (comentar, pedir ajuste, aprovar).
-   A entrega do material é sempre 2 dias antes; ela aparece no calendário e em Minha área › Minhas tarefas do responsável.
+   A entrega do material é sempre 2 dias antes; ela aparece na visão Dia, na Produção, na Lista e em Minha área › Minhas tarefas do responsável.
+   Chamado #43: a grade do Mês e da Semana mostra só as datas de publicação/envio (sem os cartões ⏱ de entrega).
    As redes se separam pelo canal em Stories, Feed, YouTube e LinkedIn (GRUPOS); a cor dos cartões é a do status (--st-*).
    Telas (#hash): calendario (mês), producao (kanban por status), lista (por prazo); #c/<id> abre um conteúdo (links dos avisos).
    Banco: mkt_conteudo (RLS marketing.calendario), RPC mkt_conteudo_tarefa (Minhas tarefas). SQL: supabase/sql/marketing_calendario.sql */
@@ -199,7 +200,7 @@ function telaSemana(){
   let cols = "";
   for(let i = 0; i < 7; i++){ const k = somaDias(ini, i), d = pd(k), {pub, ent} = doDia(l, k);
     cols += '<section class="cc-sd' + (k === h ? ' hoje' : '') + '"><header><button type="button" data-irdia="' + k + '"><b>' + DSEM[d.getDay()].slice(0, 3) + '</b><span>' + d.getDate() + '</span></button><em>' + (pub.length ? pub.length + (pub.length > 1 ? ' conteúdos' : ' conteúdo') : '') + '</em>' + (S.pode ? '<button type="button" class="cc-mais2" data-novo="' + k + '" aria-label="Adicionar conteúdo">+</button>' : '') + '</header>'
-      + '<div class="cc-sd-l">' + porGrupo(pub) + porGrupo(ent, true) + (pub.length + ent.length ? '' : '<p class="cc-nada">Nada programado.</p>') + '</div></section>'; }
+      + '<div class="cc-sd-l">' + porGrupo(pub) + (pub.length ? '' : '<p class="cc-nada">Nada programado.</p>') + '</div></section>'; }
   return filtrosHtml(base) + '<div class="cc-semana">' + cols + '</div>' + legenda();
 }
 function telaDia(){
@@ -212,7 +213,7 @@ function telaDia(){
     + (S.pode ? '<div class="cc-dia-novo"><button type="button" class="btn primary" data-novo="' + S.ref + '">+ Conteúdo neste dia</button></div>' : '');
 }
 const LEG = [["planejado", "A fazer"], ["producao", "Em andamento (inclui em revisão e aprovado)"], ["programado", "Programado"], ["enviado", "Publicado / enviado"], ["cancelado", "Cancelado"]];
-const legenda = () => '<div class="cc-leg">' + LEG.map(([k, n]) => '<span><i style="--tc:' + STC[k] + '"></i>' + esc(n) + '</span>').join("") + '<span><i class="ent"></i>⏱ Entrega do material (2 dias antes) · ⚠ atrasada</span></div>';
+const legenda = () => '<div class="cc-leg">' + LEG.map(([k, n]) => '<span><i style="--tc:' + STC[k] + '"></i>' + esc(n) + '</span>').join("") + '<span class="cc-leg-n">⏱ As entregas do material (2 dias antes) ficam na visão Dia, na Produção, na Lista e em Minhas tarefas</span></div>';
 function telaCalendario(){
   if(S.escala === "semana") return telaSemana();
   if(S.escala === "dia") return telaDia();
@@ -224,7 +225,7 @@ function telaCalendario(){
     const d = new Date(ini); d.setDate(ini.getDate() + i); const k = ymd(d);
     if(i >= 35 && d.getMonth() !== mo) break;
     const pub = l.filter(x => x.data === k).sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99")), ent = l.filter(x => ENT(x.data) === k && !feito(x) && !fora(x));
-    const it = [...ent.map(chipEnt), ...pub.map(chipEv)];
+    const it = pub.map(chipEv); // chamado #43: só publicações na grade do mês
     cel += '<div class="dia' + (d.getMonth() !== mo ? ' fora' : '') + (k === h ? ' hoje' : '') + '" data-dia="' + k + '"><button type="button" class="d" data-dia="' + k + '" title="' + (S.pode ? 'Ver a pauta do dia ou adicionar conteúdo' : 'Ver a pauta do dia') + '">' + d.getDate() + '</button>'
       + it.slice(0, 4).join("") + (it.length > 4 ? '<button type="button" class="cc-mais" data-dia="' + k + '">+' + (it.length - 4) + ' mais</button>' : '') + '</div>';
   }
