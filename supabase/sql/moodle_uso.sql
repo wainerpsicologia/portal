@@ -139,15 +139,27 @@ begin
   with
   cur as (
     select c.id, c.nome, coalesce(nullif(btrim(regexp_replace(split_part(cat.caminho, ' › ', 1), '^[^[:alnum:]]+', '')), ''), 'Sem categoria') tipo,
-      coalesce(a.atividades, 0) atividades
+      coalesce(a.atividades, 0) atividades, ab.abertura
     from moodle_cursos c left join moodle_categorias cat on cat.id = c.categoria_id left join moodle_curso_ativ a on a.curso_id = c.id
+    -- abertura do curso/módulo: quando os primeiros alunos (2% mais cedo) entraram; sem nenhum acesso = ainda não abriu
+    left join (select curso_id, percentile_disc(0.02) within group (order by primeiro_acesso) abertura from moodle_uso where primeiro_acesso is not null group by curso_id) ab on ab.curso_id = c.id
     where not coalesce(c.excluido, false)),
+  -- turma de entrada = curso + mês da inscrição. Na pós o aluno é inscrito em todos os módulos de uma vez e cada módulo abre
+  -- depois; o módulo conta como aberto para a pessoa quando 5% dos colegas da mesma entrada já tinham entrado nele.
+  -- Entradas com menos de 10 pessoas usam a abertura do curso. Menos de 5% de acesso = ainda não abriu (fica de fora).
+  grp as (
+    select curso_id, date_trunc('month', inscrito_em) mes, count(*) n,
+      percentile_disc(0.05) within group (order by coalesce(primeiro_acesso, 'infinity'::timestamptz)) abertura
+    from moodle_uso group by 1, 2),
   base_all as (
     select u.*, cur.nome, cur.tipo, cur.atividades tot,
-      greatest(u.inscrito_em, coalesce(u.inicio, u.inscrito_em)) liberado
+      greatest(u.inscrito_em, coalesce(u.inicio, u.inscrito_em),
+        case when g.n >= 10 then coalesce(g.abertura, 'infinity'::timestamptz) else coalesce(cur.abertura, 'infinity'::timestamptz) end) liberado
     from moodle_uso u join cur on cur.id = u.curso_id
-    where u.inscrito_em >= corte),
-  b as (select * from base_all where (p_tipo is null or tipo = p_tipo) and (p_curso is null or curso_id = p_curso)),
+    left join grp g on g.curso_id = u.curso_id and g.mes = date_trunc('month', u.inscrito_em)
+    -- salas de envio de documentação para certificação não são curso
+    where u.inscrito_em >= corte and cur.nome !~* '^\s*envio de documenta'),
+  b as (select * from base_all where liberado <= now() and (p_tipo is null or tipo = p_tipo) and (p_curso is null or curso_id = p_curso)),
   -- dias até o primeiro acesso, contando da liberação (inscrição ou início do acesso)
   pa as (select greatest(0, extract(epoch from (primeiro_acesso - liberado)) / 86400.0) dias from b where primeiro_acesso is not null and primeiro_acesso >= liberado - interval '1 day'),
   pc as (select greatest(0, extract(epoch from (primeira_conclusao - liberado)) / 86400.0) dias from b where primeira_conclusao is not null),
@@ -163,6 +175,7 @@ begin
     'lido_em', (select max(lido_em) from moodle_uso),
     'tipos', (select coalesce(jsonb_agg(jsonb_build_object('tipo', tipo, 'n', n) order by n desc), '[]') from (select tipo, count(*) n from base_all group by tipo) t),
     'inscricoes', (select count(*) from b),
+    'nao_abertos', (select count(*) from base_all where liberado > now() and (p_tipo is null or tipo = p_tipo) and (p_curso is null or curso_id = p_curso)),
     'acessaram', (select count(*) from b where primeiro_acesso is not null or ultimo_acesso is not null),
     'nunca', (select count(*) from b where primeiro_acesso is null and ultimo_acesso is null and liberado <= now()),
     'primeiro_acesso', jsonb_build_object(
@@ -200,7 +213,7 @@ begin
           'nunca', round(100.0 * count(*) filter (where primeiro_acesso is null and ultimo_acesso is null) / count(*), 1),
           'progresso', round(avg(least(1.0, atividades::numeric / nullif(tot, 0))) * 100, 1),
           'mediana_conclusao', round((percentile_cont(0.5) within group (order by extract(epoch from (concluido_em - liberado)) / 86400.0) filter (where concluido_em is not null))::numeric, 1)) x
-        from base_all where (p_curso is null or curso_id = p_curso) group by tipo having count(*) >= 5) t),
+        from base_all where liberado <= now() and (p_curso is null or curso_id = p_curso) group by tipo having count(*) >= 5) t),
     'cursos', (select coalesce(jsonb_agg(x order by (x->>'n')::int desc), '[]') from (
         select jsonb_build_object('id', curso_id, 'nome', nome, 'tipo', tipo, 'n', count(*), 'atividades', max(tot),
           'mediana_acesso', round((percentile_cont(0.5) within group (order by greatest(0, extract(epoch from (primeiro_acesso - liberado)) / 86400.0)) filter (where primeiro_acesso >= liberado - interval '1 day'))::numeric, 1),
