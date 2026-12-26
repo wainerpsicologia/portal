@@ -16,6 +16,8 @@ const REL_CANAIS = ["WhatsApp", "Ligação", "E-mail", "Presencial"];
 const REL_MOTIVO_CONTATO = ["Baixo engajamento", "Muitos dias sem acessar o Moodle", "Nunca acessou o Moodle", "Documentação pendente", "Parcelas em atraso", "Acesso terminando", "Pronto para certificar", "Outro"];
 const REL_MOTIVO_DE = {perigo: "Muitos dias sem acessar o Moodle", abaixo_turma: "Baixo engajamento", sem_retorno: "Outro", nunca_acessou: "Nunca acessou o Moodle", risco: "Muitos dias sem acessar o Moodle", atencao: "Baixo engajamento", doc_ajuste: "Documentação pendente", doc_pendente: "Documentação pendente", financeiro: "Parcelas em atraso", acesso_fim: "Acesso terminando", certificar: "Pronto para certificar"};
 const REL_MOTIVO_ALUNO = ["Não respondeu ao contato", "Falta de tempo / rotina", "Questões de saúde ou pessoais", "Questões financeiras", "Dificuldade com o Moodle ou o acesso", "Dificuldade com o conteúdo", "Outro"];
+// resultado do contato em destaque no histórico (antes ficava discreto na linha de cima; chamado #35)
+const relResHtml = r => r ? '<b class="rel-res">' + esc(r) + '</b>' : '';
 const REL_RES = ["Sem retorno do aluno", "Vai retomar os estudos", "Acesso resolvido", "Vai pedir trancamento ou cancelamento", "Pediu para não ser contatado"];
 /* equipes que chamam: cada critério tem a sua (Como definimos quem chamar); a fila filtra por equipe */
 const REL_EQUIPES = {relacionamento: ["Relacionamento com o Cliente", "Educacional"], documentacao: ["Documentação e certificação", "Educacional"], cobranca: ["Cobrança", "Financeiro"]};
@@ -135,6 +137,7 @@ dialog:has(.rel-mf){width:min(1100px,96vw)}
 .rel-hist{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
 .rel-hist div{background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:13px}
 .rel-hist small{display:block;color:var(--muted);font-weight:700}
+.rel-hist .rel-res{display:block;margin:3px 0 2px;font-weight:800;color:var(--ink)}
 @media (max-width:700px){ .rel-c{grid-template-columns:1fr} .rel-ac{flex-direction:row;flex-wrap:wrap;min-width:0} .rel-ac a,.rel-ac button{flex:1 1 40%} }`;
   document.head.appendChild(s);
 }
@@ -261,7 +264,7 @@ async function relRegistrar(id){
     + '<label>Resultado<select name="resultado"><option value="">—</option>' + op(REL_RES) + '</select></label>'
     + '<label>Observações<textarea name="obs" rows="3" placeholder="Ex.: vai acessar o Moodle hoje à noite; pediu o link da aula gravada"></textarea></label>'
     + '<div class="g2"><label>Próximo contato (opcional)<input type="date" name="retorno" min="' + relIso() + '"></label></div>'
-    + ((hist || []).length ? '<div><b class="hint">Contatos anteriores</b><div class="rel-hist">' + hist.map(h => '<div><small>' + esc(new Date(h.em).toLocaleString("pt-BR", {dateStyle: "short", timeStyle: "short"})) + ' · ' + esc(h.canal || "") + (h.motivo_contato ? ' · ' + esc(h.motivo_contato) : '') + (h.resultado ? ' · ' + esc(h.resultado) : '') + ' · ' + esc(String(h.por).split("@")[0]) + ' ' + sync(h) + '</small>' + esc([h.motivo_aluno, h.observacao].filter(Boolean).join(" · ")) + '</div>').join("") + '</div></div>' : '')
+    + ((hist || []).length ? '<div><b class="hint">Contatos anteriores</b><div class="rel-hist">' + hist.map(h => '<div><small>' + esc(new Date(h.em).toLocaleString("pt-BR", {dateStyle: "short", timeStyle: "short"})) + ' · ' + esc(h.canal || "") + (h.motivo_contato ? ' · ' + esc(h.motivo_contato) : '') + ' · ' + esc(String(h.por).split("@")[0]) + ' ' + sync(h) + '</small>' + relResHtml(h.resultado) + esc([h.motivo_aluno, h.observacao].filter(Boolean).join(" · ")) + '</div>').join("") + '</div></div>' : '')
     + '<div class="hint" id="rel-msg"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" data-fechar="1">Cancelar</button><button class="btn primary" type="submit">Salvar contato</button></div></form>';
   $("dlg").showModal();
   $("rel-f").onsubmit = async e => {
@@ -301,7 +304,7 @@ async function relMatriculas(id){
   h += abaMatriculas(Object.assign({}, A, {mats}));
   if(vc.length) h += '<h3 class="sec2">Parcelas vencidas em aberto (' + vc.length + ')</h3>' + tabelaHtml([["Vencimento", t => fds(t.DataVencimento)], ["Descrição", t => esc(t.Descricao || "") + (t.NumeroParcela && t.TotalParcelas ? '<div class="hint">parcela ' + t.NumeroParcela + '/' + t.TotalParcelas + '</div>' : '')], ["Valor", t => moeda(t.ValorPrevisto), 1], ["Como", t => esc([t.GatewayCobranca, t.FormaPagamento || t.MeioRecebimento].filter(Boolean).join(" · "))]], vc);
   else if(!podeT("fin")) h += '<p class="hint" style="margin-top:12px">Seu acesso não mostra as parcelas do aluno.</p>';
-  h += '<h3 class="sec2">Contatos anteriores</h3>' + (hist.length ? '<div class="rel-hist">' + hist.map(x => '<div><small>' + esc(new Date(x.em).toLocaleString("pt-BR", {dateStyle: "short", timeStyle: "short"})) + ' · ' + esc(x.canal || "") + (x.motivo_contato ? ' · ' + esc(x.motivo_contato) : '') + (x.resultado ? ' · ' + esc(x.resultado) : '') + ' · ' + esc(String(x.por || "").split("@")[0].replace(/\./g, " ")) + (x.id_matricula ? ' · ' + esc(x.id_matricula) : '') + '</small>' + esc([x.motivo_aluno, x.observacao].filter(Boolean).join(" · ")) + '</div>').join("") + '</div>' : '<p class="hint">Nenhum contato registrado ainda.</p>');
+  h += '<h3 class="sec2">Contatos anteriores</h3>' + (hist.length ? '<div class="rel-hist">' + hist.map(x => '<div><small>' + esc(new Date(x.em).toLocaleString("pt-BR", {dateStyle: "short", timeStyle: "short"})) + ' · ' + esc(x.canal || "") + (x.motivo_contato ? ' · ' + esc(x.motivo_contato) : '') + ' · ' + esc(String(x.por || "").split("@")[0].replace(/\./g, " ")) + (x.id_matricula ? ' · ' + esc(x.id_matricula) : '') + '</small>' + relResHtml(x.resultado) + esc([x.motivo_aluno, x.observacao].filter(Boolean).join(" · ")) + '</div>').join("") + '</div>' : '<p class="hint">Nenhum contato registrado ainda.</p>');
   h += '</div>';
   $("dlg").innerHTML = h;
   // destaca as matrículas que colocaram o aluno na fila
