@@ -18,7 +18,8 @@ const REL_MOTIVO_DE = {perigo: "Muitos dias sem acessar o Moodle", abaixo_turma:
 const REL_MOTIVO_ALUNO = ["Não respondeu ao contato", "Falta de tempo / rotina", "Questões de saúde ou pessoais", "Questões financeiras", "Dificuldade com o Moodle ou o acesso", "Dificuldade com o conteúdo", "Outro"];
 // resultado do contato em destaque no histórico (antes ficava discreto na linha de cima; chamado #35)
 const relResHtml = r => r ? '<b class="rel-res">' + esc(r) + '</b>' : '';
-const REL_RES = ["Sem retorno do aluno", "Vai retomar os estudos", "Acesso resolvido", "Vai pedir trancamento ou cancelamento", "Pediu para não ser contatado"];
+// "Acertou os valores em aberto": a pessoa registra que o aluno quitou as parcelas atrasadas (chamado #41)
+const REL_RES = ["Sem retorno do aluno", "Vai retomar os estudos", "Acesso resolvido", "Acertou os valores em aberto", "Vai pedir trancamento ou cancelamento", "Pediu para não ser contatado"];
 /* equipes que chamam: cada critério tem a sua (Como definimos quem chamar); a fila filtra por equipe */
 const REL_EQUIPES = {relacionamento: ["Relacionamento com o Cliente", "Educacional"], documentacao: ["Documentação e certificação", "Educacional"], cobranca: ["Cobrança", "Financeiro"]};
 const relEqNome = k => (REL_EQUIPES[k] || [k || "Relacionamento com o Cliente"])[0];
