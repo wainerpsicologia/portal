@@ -14,7 +14,7 @@ const SECOES = [
   {id: "novos", pagina: "educacional.novos", nome: "Novos", itens: [
     ["novos", "Visão geral", ""], ["novo-aluno", "Novo aluno", "Criar"], ["nova-matricula", "Nova matrícula", "Criar"], ["nova-movimentacao", "Nova movimentação", "Criar"],
     ["novo-curso", "Novo curso", "Criar"], ["nova-turma", "Nova turma", "Criar"], ["novos-pronto", "Pronto", "", 1]]},
-  {id: "solicitacoes", pagina: "educacional.solicitacoes", nome: "Acompanhamento das solicitações", itens: [["andamento", "Acompanhamento das solicitações", ""]]},
+  {id: "solicitacoes", pagina: "educacional.solicitacoes", nome: "Acompanhamento das solicitações", itens: [["solicitacoes", "Acompanhamento das solicitações", ""]]},
   {id: "calendario", pagina: "educacional.calendario", nome: "Calendário educacional", itens: [
     ["calendario", "Por dia", ""], ["agenda", "Agenda", ""], ["cal-importar", "Importar eventos", ""],
     ["conf-tipos", "Tipos de evento", "Configurações"], ["conf-regras", "Regras de tarefas", "Configurações"], ["conf-lembretes", "Lembretes", "Configurações"], ["conf-equipe", "Equipe", "Configurações"]]},

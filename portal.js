@@ -144,7 +144,7 @@ const SETORES = [
   {id:"educacional", nome:"Educacional", desc:"Turmas, alunos e acompanhamento acadêmico.", paginas:[
     {id:"educacional.academico", abas:[["visao-geral","Visão geral"],["movimentacoes","Movimentações do mês"],["turmas","Turmas"],["relatorios","Relatórios"]], nome:"Painel Acadêmico", grupo:"Visão geral", href:"academico/", icon:"chart",
      desc:"Turmas de pós e formações (o Wainer Play tem área própria): ativos, movimentações do mês, evolução mensal e relatórios."},
-    {id:"educacional.solicitacoes", topo:true, nome:"Acompanhamento das solicitações", grupo:"Topo do menu (fora dos setores)", href:"cora/#andamento", icon:"activity",
+    {id:"educacional.solicitacoes", topo:true, nome:"Acompanhamento das solicitações", grupo:"Topo do menu (fora dos setores)", href:"cora/#solicitacoes", icon:"activity",
      desc:"Cada matrícula, movimentação, venda parada e turma nova, etapa por etapa, do comercial ao financeiro e ao educacional: o que foi feito, o que falta e o que atrasou. Quem não tem a ficha completa dos alunos vê só o andamento, sem motivos, observações nem valores."},
     {id:"educacional.cora", abas:[["painel","Painel de turmas"],["turmas","Turmas"],["cronogramas","Cronogramas"],["cursos","Cursos"],["cad-edicoes","Edições"],["catalogo","Catálogo de disciplinas"],["professores","Professores"]], nome:"Turmas e cursos", grupo:"Gestão",  href:"cora/#painel", icon:"grid",
      desc:"Painel de turmas, cursos, edições, catálogo, cronogramas e professores. Quem tem Cadastros cria e altera na própria tela."},
@@ -1036,6 +1036,6 @@ window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instal
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612291235", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612291315", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();

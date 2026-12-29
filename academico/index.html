@@ -279,7 +279,7 @@ dialog.dlg-aluno::backdrop{background:rgba(4,20,30,.45)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="../config.js?v=202612171130"></script>
-<script src="../portal.js?v=202612291235"></script>
+<script src="../portal.js?v=202612291315"></script>
 <script>
 (function(){
 "use strict";
@@ -748,7 +748,7 @@ function vMov(){
   const ft = ui.listTipo || "saidas";
   const list = all.filter(e => ft === "todas" ? true : ft === "saidas" ? isOut(e) : e.tipo === ft).sort((a,b) => (isOut(b)-isOut(a)) || b.d-a.d);
   const solBy = new Map(); sol.forEach(x => solBy.set(x["Matrícula"], x));
-  h += '<div class="atalhos">'+coraLink("movimentacoes", "Todas as movimentações")+coraLink("andamento", "Acompanhamento das solicitações")+coraLink("trancados", "Trancados")+coraLink("cancelados", "Cancelados")+'</div>';
+  h += '<div class="atalhos">'+coraLink("movimentacoes", "Todas as movimentações")+coraLink("trancados", "Trancados")+coraLink("cancelados", "Cancelados")+'</div>';
   h += '<section class="panel mt" id="lista-mes"><h2>Movimentações do mês por aluno</h2><div class="segctl" style="margin:6px 0 12px">'+TF.map(([v,l,n]) => '<button type="button" data-ltipo="'+esc(v)+'" aria-selected="'+(ft===v)+'">'+esc(l)+' <span style="opacity:.7">'+int(n)+'</span></button>').join("")+'</div>';
   h += list.length ? '<div class="tbl-wrap"><table><thead><tr><th>Data</th><th>Tipo</th><th>Aluno</th><th>Turma</th><th>Motivo</th></tr></thead><tbody>'+list.slice(0,400).map(e => { return '<tr><td>'+esc(fmtD(e.d))+'</td><td>'+chipTipo(e.tipo)+'</td><td>'+alunoLink(e.m.IDAluno, (M.aluno && M.aluno.get(String(e.m.IDAluno).trim()) || {}).NomeCompleto || "ID "+e.m.IDAluno)+'<div class="small muted">'+esc(e.m["IDMatrícula"])+'</div></td><td><button type="button" class="link-btn" data-go="turma-'+esc(e.t.IDTurma)+'">'+esc(e.t._nome)+'</button><div class="small muted">'+esc(e.t._curso)+'</div></td><td class="small motivo">'+motivoCell(e)+'</td></tr>'; }).join("")+'</tbody></table></div>'+(list.length>400?'<p class="small muted">Mostrando 400. Gere um relatório para ver todas.</p>':'') : '<div class="empty">Nenhuma movimentação nesse mês.</div>';
   return h + '</section>';
@@ -802,7 +802,7 @@ function vTurma(id){
   const r = M.turmaRowBy.get(id);
   if(!r) return h + '<div class="panel mt"><div class="empty">Esta turma não está entre as turmas acompanhadas (pós e formações em andamento). O Wainer Play fica em Educacional › Wainer Play.</div></div>';
   h += '<div class="head" style="margin-top:10px"><div><h1>'+esc(r["Turma"])+'</h1><p>'+esc(r["Curso"])+' · '+esc(r["Categoria"])+(r["Polo"]?' · '+esc(r["Polo"]):'')+(r["Início"]?' · '+esc(fmtD(r["Início"]))+(r["Fim"]?' a '+esc(fmtD(r["Fim"])):''):'')+'</p></div><div class="filters">'+janelaSel()+'<button class="btn" type="button" data-act="rep-turma" data-id="'+esc(id)+'">Gerar relatório desta turma</button></div></div>'
-    + '<div class="atalhos">'+coraLink("turma/"+id, "Análise da turma, cronograma e calendário")+coraLink("andamento", "Acompanhamento das solicitações")+coraLink("relacionamento", "Quem chamar")+'</div>';
+    + '<div class="atalhos">'+coraLink("turma/"+id, "Análise da turma, cronograma e calendário")+coraLink("relacionamento", "Quem chamar")+'</div>';
   h += errorsFor(KEYS);
   const n = r["Início"] ? Math.min(36, Math.max(3, (today0().getFullYear()-r["Início"].getFullYear())*12 + today0().getMonth()-r["Início"].getMonth() + 1)) : ui.janela;
   const sr = series(r._ms, monthsBack(Math.min(n, ui.janela === 24 ? 36 : Math.max(ui.janela, Math.min(n, 24))))), cur = sr[sr.length-1], prev = sr[sr.length-2];
@@ -1206,7 +1206,7 @@ main.addEventListener("input", e => {
 /* ligações com o resto do Cora Wainer: aluno abre a ficha; atalhos levam às telas do Educacional (só aparecem para quem tem a tela) */
 const permsAcad = () => (window.EU_ACAD && EU_ACAD.permissoes) || [];
 function alunoLink(id, nome){ id = String(id || "").trim(); return id && window.Portal && Portal.tem(permsAcad(), "educacional.alunos") ? '<button type="button" class="link-btn" data-ir-aluno="'+esc(id)+'"><b>'+esc(nome)+'</b></button>' : '<b>'+esc(nome)+'</b>'; }
-const CORA_PERM = {turma: "educacional.cora", andamento: "educacional.solicitacoes", relacionamento: "educacional.relacionamento", movimentacoes: "educacional.alunos", trancados: "educacional.alunos", cancelados: "educacional.alunos"};
+const CORA_PERM = {turma: "educacional.cora", relacionamento: "educacional.relacionamento", movimentacoes: "educacional.alunos", trancados: "educacional.alunos", cancelados: "educacional.alunos"};
 function coraLink(hash, nome){ const k = hash.split("/")[0], pm = CORA_PERM[k]; if(pm && !(window.Portal && Portal.tem(permsAcad(), pm))) return ""; return '<a class="btn sm" href="../cora/#'+hash.split("/").map(encodeURIComponent).join("/")+'">'+esc(nome)+' ↗</a>'; }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ir-aluno]"); if(!b) return; e.preventDefault(); e.stopPropagation(); location.href = "../cora/#aluno/" + encodeURIComponent(b.dataset.irAluno); }, true);
 var ROSTER = [];

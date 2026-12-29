@@ -77,7 +77,7 @@ const TELAS = {
     ["marketing.relatorios", "Relatórios", "Relatório do mês ou de um período, com as observações da equipe."]],
   educacional: [
     ["educacional.academico", "Painel Acadêmico", "Turmas de pós, formações e Wainer Play: ativos, movimentações do mês e evolução.", [
-      {pag: "academico/#movimentacoes", sel: "#main .atalhos, main .atalhos", opc: 1, tempo: 6000, t: "Ligado às outras telas", d: "O **nome do aluno** abre a ficha completa e os atalhos levam a Movimentações, Andamento, Trancados e Cancelados. Na página da turma, há atalhos para a análise da turma e o Quem chamar."}]],
+      {pag: "academico/#movimentacoes", sel: "#main .atalhos, main .atalhos", opc: 1, tempo: 6000, t: "Ligado às outras telas", d: "O **nome do aluno** abre a ficha completa e os atalhos levam a Movimentações, Trancados e Cancelados. Na página da turma, há atalhos para a análise da turma e o Quem chamar."}]],
     ["educacional.cora", "Turmas e cursos", "Painel de turmas, turmas, cursos, edições, cronogramas, catálogo e professores. Quem cria e altera cadastros usa os botões **Novo** e **Editar** na própria tela.", [
       {pag: "cora/#cursos", sel: "#main [data-cad-novo], main [data-cad-novo]", opc: 1, tempo: 4000, t: "Criar e alterar aqui mesmo", d: "Não há mais um menu Cadastros: **Novo** fica ao lado da busca e **Editar** na ficha de cada curso, edição, turma, disciplina do cronograma e do catálogo. Só aparece para quem tem a função de criar e alterar cadastros."},
       {pag: "cora/#cursos", sel: "#main table.dt, main table.dt", opc: 1, tempo: 4000, t: "Tudo sobre o curso", d: "Clique num curso para abrir a página dele: números, turmas, agenda, professores, alunos, matrículas, Moodle, movimentações e financeiro."},

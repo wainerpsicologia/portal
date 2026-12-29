@@ -28,7 +28,7 @@ async function andCarregar(forcar){
   AND.dados = data; AND.carregado = AND.dias;
 }
 
-TELAS.andamento = async m => {
+TELAS.solicitacoes = async m => {
   if(!nvTem("educacional.solicitacoes")){ m.innerHTML += nvSemPerm("educacional.solicitacoes", "Acompanhamento das solicitações"); return; }
   m.insertAdjacentHTML("beforeend", '<div id="and-raiz"><div class="empty">Juntando o que cada integração registrou…</div></div>');
   await andCarregar();

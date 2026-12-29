@@ -494,7 +494,7 @@ educacional: {
     {t: "Do Painel Acadêmico para as outras telas", ic: "chart", passos: [
       ["chart", "Abra Educacional › Painel Acadêmico", "Mostra a evolução mês a mês das turmas de pós e formações."],
       ["user", "Toque no nome do aluno", "Nas movimentações do mês e nas saídas da turma, o nome abre a ficha completa do aluno (para quem tem Alunos)."],
-      ["seta", "Use os atalhos", "Na página da turma: Análise da turma, Acompanhamento das solicitações e Quem chamar. Nas movimentações do mês: Todas as movimentações, Andamento, Trancados e Cancelados. Na análise da turma, o botão Evolução no Painel Acadêmico faz o caminho de volta."]]},
+      ["seta", "Use os atalhos", "Na página da turma: Análise da turma e Quem chamar. Nas movimentações do mês: Todas as movimentações, Trancados e Cancelados. Na análise da turma, o botão Evolução no Painel Acadêmico faz o caminho de volta."]]},
     {t: "Marcar uma gravação no estúdio", ic: "cal", passos: [
       ["stairs", "Abra a Agenda de gravações", "Educacional › Pedagógico › Agenda de gravações."],
       ["edit", "Clique em + Marcar gravação", "Ou em “+ marcar” no dia da semana. Escolha o projeto, a data e o horário (Manhã, Tarde ou Integral)."],
