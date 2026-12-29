@@ -98,6 +98,7 @@
 .and-seg button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
 .and-bar select,.and-bar input[type=search]{font:inherit;font-size:13.5px;border:1px solid var(--line-strong);border-radius:12px;padding:8px 10px;background:var(--surface);color:var(--ink)}
 .and-bar input[type=search]{flex:1;min-width:220px}
+.and-bar .and-curso{max-width:280px}
 .and-lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--marca);cursor:pointer;text-decoration:underline}
 .and-lista{display:flex;flex-direction:column;gap:10px}
 .and-it{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:16px;padding:12px 14px}
@@ -152,6 +153,7 @@
   .and-k{flex:0 0 42%;scroll-snap-align:start;padding:10px 12px}
   .and-k b{font-size:22px} .and-k small{display:none}
   .and-bar input[type=search]{flex:1 1 100%;order:-1}
+  .and-bar .and-curso{flex:1 1 100%;max-width:100%}
   .and-top{grid-template-columns:1fr auto;grid-template-areas:"tipo st" "tit tit"}
   .and-tipo{justify-self:start}
   .and-trilha .and-e{min-width:82px}
