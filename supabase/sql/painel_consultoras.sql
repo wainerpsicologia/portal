@@ -147,6 +147,7 @@ end $$;
 grant execute on function com_painel_consultora(text, text) to authenticated;
 revoke execute on function com_evento(bigint, text, bigint, text, text, boolean) from public, anon, authenticated;
 
+-- ATENÇÃO: com_acesso_mudou foi substituída em 29/12/2026 por acesso_consultoras_aviso.sql (não reaplicar esta versão)
 -- liberação de acesso no Moodle (moodle_liberacoes): avisa a consultora do último negócio ganho da pessoa
 create or replace function com_acesso_mudou() returns trigger language plpgsql security definer set search_path = public as $$
 declare n record;
