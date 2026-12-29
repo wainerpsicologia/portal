@@ -246,19 +246,46 @@ const PIPE = id => "https://wainerpsicologiacognitiva.pipedrive.com/deal/" + id;
 async function carregarMinhas(recarregar){
   const k = MES + "|" + CONS_SEL;
   if(!recarregar && MINHA && MINHA_CHAVE === k) return;
-  const {data, error} = await sb.rpc("com_painel_consultora", {p_mes: MES, p_email: CONS_SEL || null});
+  const dias = Math.min(120, Math.ceil((Date.now() - new Date(MES + "-01T12:00")) / 864e5) + 6);
+  const [{data, error}, A] = await Promise.all([sb.rpc("com_painel_consultora", {p_mes: MES, p_email: CONS_SEL || null}),
+    dias > 0 ? sb.rpc("cora_andamento", {p_dias: dias}).then(x => x.data, () => null) : null]);
   if(error) throw error;
+  // etapas de cada matrícula: a mesma fonte do Acompanhamento das solicitações (cora_andamento). Sem ela, o painel segue com o que tem
+  const and = {}; ((A || {}).itens || []).forEach(i => { if(i.tipo === "matricula") and[i.ref] = i; });
+  ((data || {}).vendas || []).forEach(v => { v.trilhas = (v.matriculas || []).map(m => and[m.id]).filter(Boolean); });
   MINHA = data || {}; MINHA_CHAVE = k;
 }
 const quando = s => { if(!s) return "—"; const d = new Date(s), min = Math.round((Date.now() - d) / 60000); if(min < 60) return "há " + Math.max(1, min) + " min"; if(min < 1440) return "há " + Math.round(min / 60) + " h"; return d.toLocaleDateString("pt-BR", {day: "2-digit", month: "2-digit"}) + " " + d.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"}); };
 const falta = s => { const min = Math.round((new Date(s) - Date.now()) / 60000); if(min <= 0) return "venceu"; if(min < 60) return min + " min"; if(min < 1440) return Math.floor(min / 60) + " h " + (min % 60) + " min"; return Math.floor(min / 1440) + " d " + Math.floor((min % 1440) / 60) + " h"; };
 const pillM = (t, tom) => '<span class="pl ' + (tom || "") + '">' + esc(t) + '</span>';
+/* matrícula da venda (pelo número do negócio; nas da Hotmart, pelo aluno e data) */
+function matriculaSit(v){
+  const ms = v.matriculas || [], dias = (Date.now() - new Date(v.dia + "T12:00")) / 864e5;
+  if(!ms.length) return dias > 2 ? ["mau", "Sem matrícula"] : ["at", "Aguardando"];
+  const at = ms.some(m => m.status === "Ativa"), st = at ? "Ativa" : ms[0].status || "Criada";
+  return [at || st === "Concluída" ? "ok" : "at", ms.length > 1 ? ms.length + " cursos · " + st : st];
+}
+/* acesso no Moodle pela etapa do Acompanhamento das solicitações; em combo, vale o curso mais atrasado */
 function acessoSit(v){
-  const a = v.acesso, m = v.matricula, dias = (Date.now() - new Date(v.dia + "T12:00")) / 864e5;
+  const es = (v.trilhas || []).map(t => (t.etapas || []).find(e => e.k === "moodle")).filter(Boolean), tem = k => es.some(e => e.st === k), a = v.acesso;
+  if(es.length){
+    if(tem("er")) return ["mau", "Precisa de atenção"];
+    if(tem("at")) return ["mau", "Atrasado"];
+    if(tem("pe")) return ["at", "Aguardando liberação"];
+    if(tem("sr")) return ["at", "Sem confirmação"];
+    const em = es.map(e => e.em).filter(Boolean).sort().pop(); return ["ok", "Liberado" + (em ? " em " + fd(em) : "")];
+  }
+  if((v.trilhas || []).length) return ["nada", "Sem Moodle nesta etapa"];
   if(a && a.status === "Falhou") return ["mau", "Liberação falhou"];
-  if(a) return ["ok", "Acesso liberado" + (a.em ? " em " + fd(a.em) : "")];
-  if(m) return ["ok", "Matrícula no CORA" + (m.status && m.status !== "Ativa" ? " · " + m.status : "")];
-  return dias > 2 ? ["mau", "Sem matrícula no CORA"] : ["at", "Aguardando matrícula"];
+  if(a) return ["ok", "Liberado" + (a.em ? " em " + fd(a.em) : "")];
+  return ["at", (v.matriculas || []).length ? "Sem confirmação" : "Aguardando matrícula"];
+}
+const acessoPend = v => ["mau", "at"].includes(acessoSit(v)[0]);
+/* o que ainda falta na matrícula, com a situação de cada etapa */
+function faltaVenda(v){
+  const st = {er: "erro", at: "atrasado", pe: "pendente", sr: "sem confirmação"}, m = new Map(), ord = ["er", "at", "pe", "sr"];
+  (v.trilhas || []).forEach(t => (t.etapas || []).forEach(e => { if(st[e.st] && (!m.has(e.n) || ord.indexOf(e.st) < ord.indexOf(m.get(e.n)))) m.set(e.n, e.st); }));
+  return [...m].map(([n, s]) => n + " (" + st[s] + ")").join(", ");
 }
 const IC_MV = {ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', at: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>', mau: '<path d="M12 7v6"/><path d="M12 16.5v.5"/><circle cx="12" cy="12" r="9"/>', nada: '<path d="M7 12h10"/>'};
 const icMv = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + (IC_MV[k] || IC_MV.nada) + '</svg>';
@@ -329,14 +356,14 @@ function telaMinhas(){
   // 5. vendas do mês (cartões com selos)
   const filtro = st.f.mv || "";
   const sit = v => ({conf: v.conferida, acesso: acessoSit(v)});
-  const lista = vs.filter(v => !filtro || (filtro === "conf" && !v.conferida) || (filtro === "acesso" && acessoSit(v)[0] !== "ok") || (filtro === "contrato" && !(v.contrato && v.contrato.status === "Assinado")));
+  const lista = vs.filter(v => !filtro || (filtro === "conf" && !v.conferida) || (filtro === "acesso" && acessoPend(v)) || (filtro === "contrato" && !(v.contrato && v.contrato.status === "Assinado")));
   const chip = (k, rot, n) => '<button class="chip" type="button" data-mvf="' + k + '" aria-pressed="' + (filtro === k) + '">' + rot + (n !== undefined ? ' <b>' + n + '</b>' : '') + '</button>';
-  h += '<div class="mv-tit"><h2 class="sec">Todas as minhas vendas do mês</h2><div class="mv-chips">' + chip("", "Todas", vs.length) + chip("conf", "Aguardando conferência", pend.length) + chip("acesso", "Acesso pendente", vs.filter(v => acessoSit(v)[0] !== "ok").length) + '</div></div>';
-  h += lista.length ? '<div class="mv-vendas">' + lista.map(v => { const dt = new Date(v.dia + "T12:00"), ac = acessoSit(v);
+  h += '<div class="mv-tit"><h2 class="sec">Todas as minhas vendas do mês</h2><div class="mv-chips">' + chip("", "Todas", vs.length) + chip("conf", "Aguardando conferência", pend.length) + chip("acesso", "Acesso pendente", vs.filter(acessoPend).length) + '</div></div>';
+  h += lista.length ? '<div class="mv-vendas">' + lista.map(v => { const dt = new Date(v.dia + "T12:00"), ac = acessoSit(v), mt = matriculaSit(v), fv = faltaVenda(v);
       return '<div class="mv-venda"><div class="mv-data"><b>' + dt.getDate() + '</b><span>' + dt.toLocaleDateString("pt-BR", {month: "short"}).replace(".", "") + '</span></div>'
         + '<div class="mv-v-tx"><b>' + esc(v.aluno || "") + '</b><small>' + esc(v.grupo || "") + (v.curso && v.curso !== v.grupo ? ' · ' + esc(v.curso) : '') + (v.deal_id ? ' · <a href="' + PIPE(v.deal_id) + '" target="_blank" rel="noopener">Pipedrive ↗</a>' : '') + '</small></div>'
         + '<div class="mv-v-val">' + R$2(v.valor) + '</div>'
-        + '<div class="mv-selos">' + selo(v.conferida ? "ok" : "at", "Conferência", v.conferida ? "Conferida" : "Aguardando") + selo(ac[0], "Acesso", ac[1]) + (v.contrato ? selo(v.contrato.status === "Assinado" ? "ok" : "at", "Contrato", v.contrato.status) : '') + '</div></div>'; }).join("") + '</div>'
+        + '<div class="mv-selos">' + selo(v.conferida ? "ok" : "at", "Conferência", v.conferida ? "Conferida" : "Aguardando") + selo(mt[0], "Matrícula", mt[1]) + selo(ac[0], "Acesso", ac[1]) + (v.contrato ? selo(v.contrato.status === "Assinado" ? "ok" : "at", "Contrato", v.contrato.status) : '') + '</div>' + (fv ? '<p class="mv-v-falta">Falta: ' + esc(fv) + '</p>' : '') + '</div>'; }).join("") + '</div>'
     : '<div class="mv-vazio">Nada aqui. 🙌</div>';
 
   // 6. atualizações (linha do tempo)
@@ -345,7 +372,7 @@ function telaMinhas(){
   const ev = d.eventos || [];
   h += '<h2 class="sec">Atualizações dos meus negócios</h2>' + (ev.length ? '<div class="mv-linha">' + ev.map(e => '<div class="mv-ev" style="--e:' + (COR_EV[e.tipo] || "var(--dado-outros)") + '"><span class="mv-ev-i">' + (ICE[e.tipo] || "•") + '</span><div class="mv-ev-tx"><b>' + esc(e.titulo) + '</b><small>' + esc(e.texto || "") + (e.deal_id ? ' · <a href="' + PIPE(e.deal_id) + '" target="_blank" rel="noopener">abrir no Pipedrive</a>' : '') + '</small></div><span class="mv-ev-q">' + quando(e.em) + '</span></div>').join("") + '</div>'
     : '<div class="mv-vazio">As atualizações aparecem aqui assim que algo mudar nos seus negócios: pagamento confirmado, contrato enviado ou assinado, acesso liberado, negócio ganho ou que passou para você. Elas também chegam no sino do CORA Wainer.</div>');
-  h += '<p class="nota">Meta e vendido: vendas ganhas no Pipedrive (só as conferidas pelo supervisor contam para a meta; transferências de turma não contam). Acesso: liberação no Moodle ou matrícula criada no CORA depois da venda. Prazo de posse: regras do bot (Novos leads 24h, FUP 3 dias, Apresentação 15 dias, Negociação e Fechamento 30 dias, sempre com atividade registrada).</p>';
+  h += '<p class="nota">Meta e vendido: vendas ganhas no Pipedrive (só as conferidas pelo supervisor contam para a meta; transferências de turma não contam). Matrícula e acesso: a matrícula criada por aquela venda e as etapas dela, as mesmas do <a href="../cora/#solicitacoes">Acompanhamento das solicitações</a>. Prazo de posse: regras do bot (Novos leads 24h, FUP 3 dias, Apresentação 15 dias, Negociação e Fechamento 30 dias, sempre com atividade registrada).</p>';
   return '<div class="mv">' + h + '</div>';
 }
 
