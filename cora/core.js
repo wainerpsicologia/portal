@@ -53,6 +53,23 @@ const WP_ID = "WPLAY";
 const foraWP = idCurso => !st.f.wp && idCurso === WP_ID;
 const wpChk = () => '<label class="chk" title="O Wainer Play tem área própria em Educacional › Wainer Play"><input type="checkbox" data-wp="1"' + (st.f.wp ? " checked" : "") + '> Incluir Wainer Play</label>';
 let EU = null;
+/* WhatsApp: número limpo (55 + DDD + celular, com o 9 que falta nos celulares antigos e sem o número repetido colado)
+   e link que no computador abre o WhatsApp Web direto na conversa, sempre na mesma aba (evita "aberto em outra janela"). */
+function waTel(t){
+  let d = String(t || "").replace(/\D/g, "").replace(/^0+/, ""); if(!d) return "";
+  if(d.length >= 20){ const m = d.match(/^(55)?(\d{10,11}?)(55)?\2$/); d = m ? m[2] : (d.startsWith("55") ? d.slice(2, 13) : d.slice(0, 11)); }
+  let n = d.length >= 12 && d.startsWith("55") ? d.slice(2) : d;
+  if(n.length === 10 && /[6-9]/.test(n[2])) n = n.slice(0, 2) + "9" + n.slice(2);
+  if(n.length === 10 || n.length === 11) return "55" + n;
+  return d.length >= 8 ? d : "";
+}
+const waMovel = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && matchMedia("(pointer:coarse)").matches);
+function waLink(tel, msg){
+  const n = waTel(tel); if(!n) return "";
+  return waMovel() ? "https://wa.me/" + n + (msg ? "?text=" + encodeURIComponent(msg) : "") : "https://web.whatsapp.com/send?phone=" + n + (msg ? "&text=" + encodeURIComponent(msg) : "");
+}
+// no computador, aba com nome fixo (sem noopener, senão o navegador abre outra aba a cada clique)
+const WA_ALVO = () => waMovel() ? '_blank" rel="noopener' : "wainer-whatsapp";
 let LISTA = [], ABRIR = null;
 const D = {}; // dados carregados
 const st = {q: "", f: {}, mes: null, turma: null, tipo: null, filtro: null};
