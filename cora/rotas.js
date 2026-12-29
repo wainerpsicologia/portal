@@ -30,14 +30,15 @@ async function render(manterBusca){
   if(tela !== atual && !manterBusca){ st.q = ""; st.f = {}; st.filtro = null; filtrosLer(tela); }
   atual = tela; LISTA = []; ABRIR = null;
   const marca = MENU_DE[tela] || tela, itM = itensMenu(sec);
-  const nav = {base: "../", eu: EU, setor: CORA_SETOR, pagina: P.temAlgo(EU.permissoes, sec.pagina) ? sec.pagina : (ITEM_PERM[tela] || sec.pagina), sub: itM.length > 1 ? itM.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === marca && !idAluno && !idTurma && !idCurso})) : []};
+  const foraSetor = !!(P.SETORES.flatMap(s => s.paginas).find(p => p.id === sec.pagina) || {}).topo; // tela do topo do menu, fora dos setores
+  const nav = {base: "../", eu: EU, setor: foraSetor ? null : CORA_SETOR, pagina: P.temAlgo(EU.permissoes, sec.pagina) ? sec.pagina : (ITEM_PERM[tela] || sec.pagina), sub: itM.length > 1 ? itM.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k, atual: k === marca && !idAluno && !idTurma && !idCurso})) : []};
   if(!render.shell){ // guarda os itens de todas as telas do educacional para o menu mostrar sem abrir cada uma
     const m = {}; SECOES.filter(podeSecao).forEach(s => { const l = itensMenu(s); if(l.length > 1) m[s.pagina] = l.map(([k, n, g]) => ({nome: n, grupo: g, href: "#" + k})); }); P.menuSubs(m);
   }
   if(!render.shell){ P.shell(nav); render.shell = true; } else P.shellAtualizar(nav);
   const nome = sec.itens.find(x => x[0] === tela)[1]; document.title = nome + " · " + sec.nome + " · CORA Wainer";
   const m = $("main");
-  m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#' + CORA_SETOR + '">' + CORA_SETOR_NOME + '</a><span>›</span><span>' + esc(sec.nome) + '</span></nav><h1>' + esc(nome) + '</h1><p>' + esc(DESC[sec.id] || "") + '</p>'
+  m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span>' + (foraSetor ? '' : '<a href="../#' + CORA_SETOR + '">' + CORA_SETOR_NOME + '</a><span>›</span>') + '<span>' + esc(sec.nome) + '</span></nav><h1>' + esc(nome) + '</h1><p>' + esc(DESC[sec.id] || "") + '</p>'
     + (sec.id === "alunos" ? '<div class="aviso"><b>Alunos e matrículas são editados aqui</b>: <b>Novo aluno</b> na busca; <b>Editar dados</b> e <b>Nova matrícula</b> na ficha do aluno.</div>' : '');
   if(CORA_SETOR === "educacional") try{ await Promise.all([tabela("turmas"), tabela("cursos")]); }catch(_){}
   if(idTurma && sec.id === "academica"){ m.innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="../#educacional">Educacional</a><span>›</span><a href="#painel">Painel de turmas</a><span>›</span><span>Análise da turma</span></nav>';

@@ -144,7 +144,7 @@ const SETORES = [
   {id:"educacional", nome:"Educacional", desc:"Turmas, alunos e acompanhamento acadêmico.", paginas:[
     {id:"educacional.academico", abas:[["visao-geral","Visão geral"],["movimentacoes","Movimentações do mês"],["turmas","Turmas"],["relatorios","Relatórios"]], nome:"Painel Acadêmico", grupo:"Visão geral", href:"academico/", icon:"chart",
      desc:"Turmas de pós e formações (o Wainer Play tem área própria): ativos, movimentações do mês, evolução mensal e relatórios."},
-    {id:"educacional.solicitacoes", nome:"Acompanhamento das solicitações", grupo:"Visão geral", href:"cora/#andamento", icon:"activity",
+    {id:"educacional.solicitacoes", topo:true, nome:"Acompanhamento das solicitações", grupo:"Topo do menu (fora dos setores)", href:"cora/#andamento", icon:"activity",
      desc:"Cada matrícula, movimentação, venda parada e turma nova, etapa por etapa, do comercial ao financeiro e ao educacional: o que foi feito, o que falta e o que atrasou. Quem não tem a ficha completa dos alunos vê só o andamento, sem motivos, observações nem valores."},
     {id:"educacional.cora", abas:[["painel","Painel de turmas"],["turmas","Turmas"],["cronogramas","Cronogramas"],["cursos","Cursos"],["cad-edicoes","Edições"],["catalogo","Catálogo de disciplinas"],["professores","Professores"]], nome:"Turmas e cursos", grupo:"Gestão",  href:"cora/#painel", icon:"grid",
      desc:"Painel de turmas, cursos, edições, catálogo, cronogramas e professores. Quem tem Cadastros cria e altera na própria tela."},
@@ -358,10 +358,11 @@ function tem(perms, key){
 }
 /* só aparece o setor que tem alguma página para a pessoa (quem só publica avisos de um setor não ganha um setor vazio no menu) */
 function setoresVisiveis(perms){ return SETORES.filter(s => tem(perms, s.id) && paginasTodas(perms, s).length); }
+/* página com "topo": fica no alto do menu, fora dos setores (a permissão continua listada no setor dela em Configurações) */
 function paginasTodas(perms, setor){
-  const outras = setor.paginas.filter(p => !p.oculta && !p.ajuda && !p.geral && temAlgo(perms, p));
+  const outras = setor.paginas.filter(p => !p.oculta && !p.topo && !p.ajuda && !p.geral && temAlgo(perms, p));
   // "Manual e dúvidas" vem junto com qualquer tela; "Pesquisar e exportar" só para quem tem a permissão dele (ou o setor inteiro)
-  return setor.paginas.filter(p => !p.oculta && (p.ajuda ? outras.some(x => x.href) : p.geral ? temPagina(perms, p) && outras.some(x => x.href) : temAlgo(perms, p)));
+  return setor.paginas.filter(p => !p.oculta && !p.topo && (p.ajuda ? outras.some(x => x.href) : p.geral ? temPagina(perms, p) && outras.some(x => x.href) : temAlgo(perms, p)));
 }
 /* setores com mais de uma visão (Clínica: Psicólogo e Equipe). Quem tem as duas escolhe; a escolha fica guardada neste aparelho. */
 function visoesDe(perms, setor){ if(!setor.visoes) return []; const t = paginasTodas(perms, setor); return setor.visoes.filter(v => t.some(p => p.visao === v[0])); }
@@ -606,7 +607,7 @@ function navSetorHtml(o){
   const base = o.base || "", perms = (o.eu && o.eu.ativo && o.eu.permissoes) || [];
   if(o.pagina && o.sub && o.sub.length && paginaPorId(o.pagina)) o = Object.assign({}, o, {sub: o.sub.filter(x => temAba(perms, o.pagina, chaveAba(x.href)))});
   const subHtml = it => { if(o.subPainel) return '<div class="sub psb-sub" data-sub-painel></div>'; /* Financeiro: o menu do painel (Caixa, Contas a receber) entra aqui */ if(!(o.sub && o.sub.length)) return ''; let g = null; return '<div class="sub">' + o.sub.map(x => { let t = ''; if(x.grupo && x.grupo !== g){ g = x.grupo; t = '<div class="sub-t">' + esc(g) + '</div>'; } return t + '<a href="' + esc(x.href) + '"' + (x.atual ? ' aria-current="page"' : '') + '>' + (x.svg || (x.ic ? icon(x.ic) : '')) + esc(x.nome) + '</a>'; }).join("") + '</div>'; };
-  // Início, Minha área, Meus arquivos e Chamados ficam sempre no topo do menu, em qualquer tela
+  // Início, Minha área, Acompanhamento das solicitações (quem tem a permissão), Meus arquivos e Chamados ficam sempre no topo do menu, em qualquer tela
   const ativo = !!(o.eu && o.eu.ativo);
   let minhaSub = '';
   if(o.setor === "minha"){ // Minha área: itens da própria pessoa, logo abaixo do link
@@ -617,8 +618,9 @@ function navSetorHtml(o){
   const ehSup = ativo && souSupervisor(o.eu); let supSub = '';
   if(ehSup && o.setor === "supervisor") supSub = '<div class="sub">' + SUP_TELAS.map(([k, ic, nome]) => '<a href="' + base + 'minha/#' + k + '"' + (o.pagina === "supervisor." + k ? ' aria-current="page"' : '') + '>' + icon(ic) + esc(nome) + '</a>').join("") + '</div>';
   const supNav = ehSup ? '<a href="' + base + 'minha/#supervisor" data-pt-sup-nav' + (o.setor === "supervisor" ? ' aria-current="page"' : '') + '>' + icon("shield") + 'Área do supervisor</a>' + supSub : '';
+  const topoNav = SETORES.flatMap(s => s.paginas).filter(p => p.topo && temAlgo(perms, p)).map(p => '<a href="' + base + p.href + '" data-pt-topo="' + p.id + '"' + (o.pagina === p.id ? ' aria-current="page"' : '') + '>' + icon(p.icon) + esc(p.nome) + '</a>').join("");
   const fixos = '<a href="' + (base || "./") + '"' + (o.inicioAtual ? ' aria-current="page"' : '') + '>' + icon("home") + 'Início</a>'
-    + (ativo ? '<a href="' + base + 'minha/" data-pt-minha-nav' + (o.setor === "minha" ? ' aria-current="page"' : '') + '>' + icon("user") + 'Minha área</a>' + minhaSub + supNav + '<a href="' + base + 'arquivos/" data-pt-arq-nav' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>'
+    + (ativo ? '<a href="' + base + 'minha/" data-pt-minha-nav' + (o.setor === "minha" ? ' aria-current="page"' : '') + '>' + icon("user") + 'Minha área</a>' + minhaSub + supNav + topoNav + '<a href="' + base + 'arquivos/" data-pt-arq-nav' + (o.pagina === "arquivos" ? ' aria-current="page"' : '') + '>' + icon("pasta") + 'Meus arquivos</a>'
       + '<a href="' + base + 'chamados/"' + (o.pagina === "chamados" ? ' aria-current="page"' : '') + '>' + icon("chat") + 'Chamados</a>' : '');
   if(o.pagina && o.sub && o.sub.length > 1 && !o.admin && !(paginaPorId(o.pagina) || {}).subs) menuSubs({[o.pagina]: o.sub});
   const lista = setoresAccHtml(Object.assign({}, o, {subHtml}));
@@ -865,6 +867,7 @@ function itensFixos(){
   if(eu.ativo) l.push({g: "Páginas", t: "Minha área", sub: "Minhas tarefas, meus projetos, produtividade e feedbacks", kw: "minha area tarefas tarefa kanban projetos projeto produtividade relatorio feedback feedbacks pdi metas 1:1 perfil profissional", ic: "user", href: base + "minha/"});
   if(souSupervisor(eu)) SUP_TELAS.forEach(([k, ic, n], i) => l.push({g: "Páginas", t: i ? n : "Área do supervisor", sub: i ? "Área do supervisor" : "Feedbacks, avaliação, tarefas, produtividade e indicadores da equipe", kw: "supervisor equipe time gestao feedback avaliacao tarefas produtividade indicadores setor", ic, href: base + "minha/#" + k}));
   if(eu.ativo) l.push({g: "Páginas", t: "Meus arquivos", sub: "Documentos, planilhas e apresentações no drive da Wainer", kw: "arquivos drive google docs planilha documento apresentação pasta upload enviar compartilhado", ic: "pasta", href: base + "arquivos/"});
+  SETORES.flatMap(s => s.paginas).filter(p => p.topo && temAlgo(perms, p)).forEach(p => l.push({g: "Páginas", t: p.nome, sub: "Onde está cada pedido, etapa por etapa", kw: p.desc + " andamento status solicitacao pedido projetos", ic: p.icon, href: base + p.href}));
   if(eu.ativo) l.push({g: "Páginas", t: "Chamados", sub: "Pedir ajustes e melhorias nos sistemas", kw: "chamado suporte pedido ajuste melhoria erro bug cora kanban", ic: "chat", href: base + "chamados/"});
   if(tem(perms, "config")) l.push({g: "Páginas", t: CONFIG_PERM.nome, sub: "Administração", kw: CONFIG_PERM.desc + " usuários grupos permissões documentação", ic: "config", href: base + "config/"});
   const esc2 = temaAtual() === "dark";
@@ -1033,6 +1036,6 @@ window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instal
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612291230", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612291235", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();

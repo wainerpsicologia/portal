@@ -1,4 +1,4 @@
-/* ---------- Educacional › Acompanhamento das solicitações ----------
+/* ---------- Acompanhamento das solicitações (topo do menu, fora dos setores) ----------
    Uma linha por solicitação (matrícula, movimentação, venda parada na central, turma nova ou começando),
    com a trilha de etapas montada pela RPC cora_andamento a partir do que cada integração registra.
    Situações: ok feito · pe pendente no prazo · at atrasado · er erro · sr sem registro (nenhum fluxo registra essa etapa
