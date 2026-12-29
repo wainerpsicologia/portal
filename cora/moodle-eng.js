@@ -21,6 +21,7 @@ TELAS["moodle-engajamento"] = async m => {
   const volta = rs.enviados ? Math.round(rs.voltaram_3d / rs.enviados * 100) + "%" : "—";
   m.innerHTML += '<div class="mp-intro">Régua de e-mails para o aluno voltar e seguir no curso: resumo de progresso, quem sumiu e os encontros ao vivo. Piloto: '
     + esc(d.config.nome_curso) + ' (' + (d.coortes || []).map(c => esc(c.nome)).join(", ") + '). O progresso é lido do Moodle todo dia às 7h10 e a lista do dia fica aqui para revisar. <b>Nenhum e-mail sai sem aprovação.</b></div>'
+    + (d.config.envio_pausado ? '<div class="pd-aviso eng-pausa">⏸️ <b>Envio pausado.</b> A lista é montada todo dia para revisão, mas nenhum e-mail sai para os alunos, nem com aprovação. Para liberar, desmarque "Envio pausado" em Limites.</div>' : '')
     + kpis([
       {v: al.total || 0, n: "Alunos no piloto", d: al.lido_em ? "lido em " + mdData(al.lido_em) : "ainda não lido"},
       {v: al.ativos_7d || 0, n: "Entraram nos últimos 7 dias", d: al.total ? Math.round(al.ativos_7d / al.total * 100) + "% do piloto" : ""},
@@ -50,7 +51,7 @@ function engRevisarHtml(){
   const ordem = (ENG.d.regras || []).map(r => r.id).filter(id => grupos[id]);
   const n = ENG.sel.size;
   return '<div class="eng-barra">' + (engPode() ? '<label class="eng-chk"><input type="checkbox" data-eng-todos="1"' + (n && n === l.length ? ' checked' : '') + '> Marcar todos (' + l.length + ')</label>'
-      + '<button class="btn primary" type="button" data-eng-aprovar="sel"' + (n ? '' : ' disabled') + '>Aprovar e enviar ' + (n ? n : '') + '</button>'
+      + '<button class="btn primary" type="button" data-eng-aprovar="sel"' + (n && !ENG.d.config.envio_pausado ? '' : ' disabled') + (ENG.d.config.envio_pausado ? ' title="Envio pausado"' : '') + '>Aprovar e enviar ' + (n ? n : '') + '</button>'
       + '<button class="btn" type="button" data-eng-pular="sel"' + (n ? '' : ' disabled') + '>Pular ' + (n ? n : '') + '</button>' : '<span class="hint">Só quem tem a permissão de engajamento aprova os envios.</span>')
     + '<span class="hint">Cada aluno recebe no máximo ' + ENG.d.config.limite_semana + ' e-mail' + (ENG.d.config.limite_semana > 1 ? 's' : '') + ' por semana. O que não for revisado em ' + ENG.d.config.dias_expira + ' dias sai da lista.</span></div>'
     + ordem.map(id => { const r = engRegra(id), g = grupos[id];
@@ -100,7 +101,8 @@ function engRegrasHtml(){
       + (pode ? '<button class="btn primary" type="submit">Salvar</button>' : '') + '</footer></form>').join("") + '</div>'
     + '<form class="eng-regra eng-cfg" data-eng-cfg="1"><header><h3>⚙️ Limites</h3></header><div class="eng-ps">'
     + '<label>E-mails por aluno por semana, no máximo<input type="number" min="1" max="7" name="limite_semana" value="' + d.config.limite_semana + '"' + so + '></label>'
-    + '<label>Dias para revisar antes de sair da lista<input type="number" min="1" max="7" name="dias_expira" value="' + d.config.dias_expira + '"' + so + '></label></div>'
+    + '<label>Dias para revisar antes de sair da lista<input type="number" min="1" max="7" name="dias_expira" value="' + d.config.dias_expira + '"' + so + '></label>'
+    + '<label class="eng-chk"><input type="checkbox" name="envio_pausado"' + (d.config.envio_pausado ? ' checked' : '') + (so ? ' disabled' : '') + '> Envio pausado (monta a lista, mas não deixa enviar)</label></div>'
     + '<p class="hint">Quando mais de uma regra vale para o mesmo aluno no dia, sai só a de prioridade mais alta. Os e-mails usam o editor da Secretaria (tipo Engajamento), com os blocos Progresso, Próximos passos e Próximos encontros.</p>'
     + '<footer><span></span>' + (pode ? '<span class="eng-gbt"><button class="btn" type="button" data-eng-planejar="1">Montar a lista agora</button><button class="btn primary" type="submit">Salvar</button></span>' : '') + '</footer></form>';
 }
@@ -180,7 +182,7 @@ document.addEventListener("submit", async e => {
   }
   if(f.matches("[data-eng-cfg]")){
     e.preventDefault();
-    const {error} = await sb.rpc("eng_config_salvar", {p: {limite_semana: +f.limite_semana.value, dias_expira: +f.dias_expira.value}});
+    const {error} = await sb.rpc("eng_config_salvar", {p: {limite_semana: +f.limite_semana.value, dias_expira: +f.dias_expira.value, envio_pausado: f.envio_pausado.checked}});
     if(error) return toastPd(error.message); toastPd("Limites salvos."); render(true);
   }
 });

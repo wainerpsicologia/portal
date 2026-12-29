@@ -273,3 +273,5 @@ a.mpn-mini:hover{border-color:var(--accent)}
 .mus-vazio p,.mus-vazio li{font-size:14px;line-height:1.5}
 .mus-linha-w{overflow-x:auto}
 @media (max-width:640px){.mus-linha{min-width:680px}.mus-kpis{grid-template-columns:1fr 1fr}.mus-calor{grid-template-columns:28px repeat(24,minmax(0,1fr));gap:1px}.mus-cmp-l{grid-template-columns:minmax(0,120px) 1fr 40px}}
+.eng-pausa{background:color-mix(in srgb, var(--amber) 14%, var(--surface));border:1px solid color-mix(in srgb, var(--amber) 45%, var(--line));border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:13.5px;color:var(--ink)}
+.eng-chk{display:flex;align-items:center;gap:8px;font-weight:600;grid-column:1/-1}

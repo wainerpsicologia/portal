@@ -580,3 +580,9 @@ update portal_grupos set permissoes = array(select distinct unnest(permissoes ||
 
 -- 22/12 23:50: eng_alvo passou a mandar, por aluno, os cursos do piloto em que está inscrito ('cursos') e se precisa reler ('ler').
 -- A versão em vigor está no banco (pg_get_functiondef('eng_alvo()')); a leitura usa local_wainercohort_get_completions (plugin 1.2.0).
+
+-- 29/12/2026: trava de envio. Com envio_pausado = true, eng_aprovar recusa aprovações (nada vai para email_fila).
+alter table public.eng_config add column if not exists envio_pausado boolean not null default true;
+-- eng_aprovar: no início, depois da checagem de permissão:
+--   if (select envio_pausado from eng_config where id = 1) then raise exception 'O envio da régua de engajamento está pausado...'; end if;
+-- eng_config_salvar: envio_pausado = coalesce((p->>'envio_pausado')::boolean, envio_pausado)
