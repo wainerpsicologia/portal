@@ -104,7 +104,7 @@ function formMov(id){
   $("dlg").showModal();
 }
 
-/* ---------- etapas de cada movimentação (mesma régua do Andamento das solicitações: cora_andamento) ----------
+/* ---------- etapas de cada movimentação (mesma régua do Acompanhamento das solicitações: cora_andamento) ----------
    1 Registrada · 2 Matrícula atualizada · 3 Pipedrive · 4 Tarefa do financeiro · 5 Sophia atualizado.
    Situação de cada etapa: ok feita · pe pendente no prazo · at atrasada · er erro · na não se aplica.
    Marcações à mão: cora_andamento_marcas (RPC cora_andamento_marcar, permissão educacional.novos).

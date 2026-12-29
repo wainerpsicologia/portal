@@ -144,6 +144,8 @@ const SETORES = [
   {id:"educacional", nome:"Educacional", desc:"Turmas, alunos e acompanhamento acadêmico.", paginas:[
     {id:"educacional.academico", abas:[["visao-geral","Visão geral"],["movimentacoes","Movimentações do mês"],["turmas","Turmas"],["relatorios","Relatórios"]], nome:"Painel Acadêmico", grupo:"Visão geral", href:"academico/", icon:"chart",
      desc:"Turmas de pós e formações (o Wainer Play tem área própria): ativos, movimentações do mês, evolução mensal e relatórios."},
+    {id:"educacional.solicitacoes", nome:"Acompanhamento das solicitações", grupo:"Visão geral", href:"cora/#andamento", icon:"activity",
+     desc:"Cada matrícula, movimentação, venda parada e turma nova, etapa por etapa, do comercial ao financeiro e ao educacional: o que foi feito, o que falta e o que atrasou. Quem não tem a ficha completa dos alunos vê só o andamento, sem motivos, observações nem valores."},
     {id:"educacional.cora", abas:[["painel","Painel de turmas"],["turmas","Turmas"],["cronogramas","Cronogramas"],["cursos","Cursos"],["cad-edicoes","Edições"],["catalogo","Catálogo de disciplinas"],["professores","Professores"]], nome:"Turmas e cursos", grupo:"Gestão",  href:"cora/#painel", icon:"grid",
      desc:"Painel de turmas, cursos, edições, catálogo, cronogramas e professores. Quem tem Cadastros cria e altera na própria tela."},
     {id:"educacional.cadastros", de:"educacional.cora", nome:"Criar e alterar cursos, turmas e cadastros", oculta:true, href:"cora/#cursos",
@@ -154,7 +156,7 @@ const SETORES = [
     {id:"educacional.alunos_editar", de:"educacional.alunos", nome:"Editar alunos e matrículas", oculta:true, desc:"Cadastrar aluno novo (com conferência de duplicados), editar dados pessoais e criar ou editar matrículas no Cora Wainer."},
     {id:"educacional.acesso_estender", de:"educacional.alunos", nome:"Estender prazo de acesso", oculta:true, desc:"Estender o fim do acesso de uma matrícula: muda o prazo no Cora Wainer, atualiza o fim da inscrição nos cursos do Moodle e registra na linha do tempo do aluno. Quem edita alunos e matrículas também pode."},
     {id:"educacional.movimentar", de:"educacional.alunos", nome:"Registrar movimentações de matrícula", oculta:true, desc:"Cancelar, trancar, transferir, registrar retenção e regularizar matrículas pela ficha do aluno (atualiza o CORA e o Pipedrive e manda para o financeiro atualizar o Sophia)."},
-    {id:"educacional.novos", nome:"Novos e andamento", grupo:"Gestão", href:"cora/#novos", icon:"plus", desc:"Criar aluno, matrícula, movimentação, curso e turma em formulários guiados (o que cada um grava depende das permissões de Alunos, Movimentações e Cadastros)."},
+    {id:"educacional.novos", nome:"Novos", grupo:"Gestão", href:"cora/#novos", icon:"plus", desc:"Criar aluno, matrícula, movimentação, curso e turma em formulários guiados (o que cada um grava depende das permissões de Alunos, Movimentações e Cadastros)."},
     {id:"educacional.calendario", abas:[["calendario","Por dia"],["agenda","Agenda"],["cal-importar","Importar eventos"]], nome:"Calendário educacional", grupo:"Gestão", href:"cora/#calendario", icon:"cal",
      desc:"Aulas, lives, avaliações e práticas de todas as turmas por dia, com suporte, plantão, checklist de preparo e conflitos de agenda."},
     {id:"educacional.calendario_editar", de:"educacional.calendario", nome:"Editar o calendário", oculta:true, desc:"Criar, alterar e excluir eventos do Calendário educacional, distribuir as tarefas da equipe e marcar qualquer tarefa como OK."},
@@ -334,7 +336,7 @@ const ARQ_PERM = {id:"arquivos.equipe", nome:"Meus arquivos: ver as pastas da eq
 /* páginas da Diretoria abrem os mesmos painéis de outros setores (a mesma regra está em portal_permissoes no Supabase) */
 const ALIAS = {"comercial.vendas": "diretoria.vendas", "educacional.academico": "diretoria.academico"};
 /* páginas do bot que o Marketing também vê; a gestão comercial (comercial.leads) vê todas */
-const IMPLICA = {"comercial.bot_leads": "comercial.leads", "comercial.equipe_bot": "comercial.leads", "financeiro.caixa": "financeiro.caixa_bpo"};
+const IMPLICA = {"educacional.solicitacoes": "educacional.novos", "comercial.bot_leads": "comercial.leads", "comercial.equipe_bot": "comercial.leads", "financeiro.caixa": "financeiro.caixa_bpo"};
 /* permissões por tela: cada página do menu tem a sua (o id); cada submenu é "pagina#aba"; quem tem a página vê todas as abas.
    Os dados que cada tela precisa (ex.: as telas da gestão comercial leem comercial.leads) são liberados no Supabase (portal_perm_dados). */
 const RESTRITAS = new Set(SETORES.flatMap(s => s.paginas.filter(p => p.restrita).map(p => p.id)));
@@ -1031,6 +1033,6 @@ window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instal
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612241545", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612291230", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();

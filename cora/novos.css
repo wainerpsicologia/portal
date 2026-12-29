@@ -156,12 +156,6 @@
   .and-tipo{justify-self:start}
   .and-trilha .and-e{min-width:82px}
 }
-.nv-andamento{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:0 0 20px;color:var(--ink);text-decoration:none}
-.nv-andamento:hover{border-color:var(--line-strong)}
-.nv-andamento>svg{width:22px;height:22px;flex:0 0 auto}
-.nv-andamento span{display:flex;flex-direction:column;gap:2px;flex:1}
-.nv-andamento small{color:var(--muted);font-size:13px}
-.nv-andamento em{font-style:normal;font-weight:700;color:var(--marca);white-space:nowrap}
 /* diagnóstico dos erros da central (Andamento) */
 .and-dg{border:1px solid var(--critico-suave);border-radius:12px;padding:10px 12px;margin:-2px 0 4px;font-size:13.5px;line-height:1.5;background:var(--surface)}
 .and-dg p{margin:0 0 6px}

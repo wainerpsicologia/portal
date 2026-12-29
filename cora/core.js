@@ -11,9 +11,10 @@ const SECOES = [
   {id: "alunos", pagina: "educacional.alunos", nome: "Alunos", itens: [
     ["alunos", "Buscar aluno", ""], ["jornada", "Níveis da jornada", ""], ["matriculas-mes", "Matrículas do mês", "Entradas e saídas"], ["movimentacoes", "Movimentações", "Entradas e saídas"], ["trancados", "Trancados", "Entradas e saídas"], ["cancelados", "Cancelados", "Entradas e saídas"],
     ["mov-pedidos", "Movimentações registradas no CORA Wainer", "", 1]]},
-  {id: "novos", pagina: "educacional.novos", nome: "Novos e andamento", itens: [
-    ["novos", "Visão geral", ""], ["andamento", "Andamento das solicitações", ""], ["novo-aluno", "Novo aluno", "Criar"], ["nova-matricula", "Nova matrícula", "Criar"], ["nova-movimentacao", "Nova movimentação", "Criar"],
+  {id: "novos", pagina: "educacional.novos", nome: "Novos", itens: [
+    ["novos", "Visão geral", ""], ["novo-aluno", "Novo aluno", "Criar"], ["nova-matricula", "Nova matrícula", "Criar"], ["nova-movimentacao", "Nova movimentação", "Criar"],
     ["novo-curso", "Novo curso", "Criar"], ["nova-turma", "Nova turma", "Criar"], ["novos-pronto", "Pronto", "", 1]]},
+  {id: "solicitacoes", pagina: "educacional.solicitacoes", nome: "Acompanhamento das solicitações", itens: [["andamento", "Acompanhamento das solicitações", ""]]},
   {id: "calendario", pagina: "educacional.calendario", nome: "Calendário educacional", itens: [
     ["calendario", "Por dia", ""], ["agenda", "Agenda", ""], ["cal-importar", "Importar eventos", ""],
     ["conf-tipos", "Tipos de evento", "Configurações"], ["conf-regras", "Regras de tarefas", "Configurações"], ["conf-lembretes", "Lembretes", "Configurações"], ["conf-equipe", "Equipe", "Configurações"]]},

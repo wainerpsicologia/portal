@@ -1,9 +1,10 @@
-/* ---------- Educacional › Novos › Andamento das solicitações ----------
+/* ---------- Educacional › Acompanhamento das solicitações ----------
    Uma linha por solicitação (matrícula, movimentação, venda parada na central, turma nova ou começando),
    com a trilha de etapas montada pela RPC cora_andamento a partir do que cada integração registra.
    Situações: ok feito · pe pendente no prazo · at atrasado · er erro · sr sem registro (nenhum fluxo registra essa etapa
    para essa origem: não dá para confirmar daqui). Etapas feitas fora do sistema: RPC cora_andamento_marcar.
-   Prazos: tabela cora_andamento_prazos (editável com educacional.configuracoes). Permissão da tela: educacional.novos. */
+   Prazos: tabela cora_andamento_prazos (editável com educacional.configuracoes). Permissão da tela: educacional.solicitacoes
+   (quem tem educacional.novos também vê). Sem Novos nem a ficha completa dos alunos, a RPC devolve só o andamento (completo = false). */
 const AND = {dias: 30, dados: null, tipo: "", sit: "", prob: "", q: "", abertos: new Set(), mostrar: 60, carregado: 0};
 const AND_TIPO = {matricula: "Matrícula", movimentacao: "Movimentação", venda: "Venda parada", turma: "Turma"};
 const AND_SUB = {venda: "venda", liberacao: "liberação do Moodle", manual: "criada à mão", transferencia: "transferência", parada: "parou na central", nova: "nova", comecando: "começa em breve"};
@@ -28,7 +29,7 @@ async function andCarregar(forcar){
 }
 
 TELAS.andamento = async m => {
-  if(!nvTem("educacional.novos")){ m.innerHTML += nvSemPerm("educacional.novos", "Novos"); return; }
+  if(!nvTem("educacional.solicitacoes")){ m.innerHTML += nvSemPerm("educacional.solicitacoes", "Acompanhamento das solicitações"); return; }
   m.insertAdjacentHTML("beforeend", '<div id="and-raiz"><div class="empty">Juntando o que cada integração registrou…</div></div>');
   await andCarregar();
   andDesenhar(); andAcompanhar();
@@ -112,7 +113,7 @@ function andItem(i){
   else if(i.tipo === "movimentacao"){ sub.push("Registrada em " + andData(i.quando) + (i.quem ? " por " + i.quem : "")); if(i.a_pedido) sub.push("a pedido do aluno"); if(i.situacao_pedido) sub.push("pedido " + String(i.situacao_pedido).toLowerCase()); }
   else if(i.tipo === "venda"){ sub.push("Desde " + andData(i.quando) + " (" + andRel(i.quando) + ")"); }
   else if(i.tipo === "turma"){ if(i.inicio) sub.push("começa em " + andData(i.inicio).slice(0, 5)); else sub.push("sem data de início"); }
-  const tit = i.aluno && i.tipo !== "venda" ? '<a href="#aluno/' + encodeURIComponent(i.aluno) + '">' + esc(i.titulo) + '</a>' : i.tipo === "turma" ? '<a href="#turma/' + encodeURIComponent(i.ref) + '">' + esc(i.titulo) + '</a>' : esc(i.titulo);
+  const tit = i.aluno && i.tipo !== "venda" && P.temAba(EU.permissoes, "educacional.alunos", "alunos") ? '<a href="#aluno/' + encodeURIComponent(i.aluno) + '">' + esc(i.titulo) + '</a>' : i.tipo === "turma" && P.temAlgo(EU.permissoes, "educacional.cora") ? '<a href="#turma/' + encodeURIComponent(i.ref) + '">' + esc(i.titulo) + '</a>' : esc(i.titulo);
   const etapas = i.etapas || [];
   const falta = etapas.filter(e => e.st !== "ok");
   return '<article class="and-it ' + i.situacao + '" data-and-k="' + esc(k) + '">'
@@ -155,11 +156,11 @@ function andDetalhe(i){
   const linha = e => {
     if(e.k === "venda_central") return '<div class="and-p er"><div><b>' + esc(e.n) + '</b></div></div>' + andDiag(i.diag, i, false);
     if(e.k === "central") return '<div class="and-p er"><div><b>Central de vendas</b></div></div>' + andDiag(i.central_diag, i, true);
-    const ir = AND_IR[e.k];
+    const ir = AND.dados.completo === false ? null : AND_IR[e.k];
     const conferindo = /conferindo/.test(e.msg || "");
     return '<div class="and-p ' + e.st + '"><div><b>' + esc(e.n) + '</b>' + (e.msg ? ' · ' + esc(e.msg) : '')
       + (e.st === "at" || e.st === "pe" ? (e.prazo ? ' <span class="and-pz">(' + esc(andPrazo(e)) + ')</span>' : '') : '')
-      + (e.st === "sr" && !conferindo ? '<small>Nenhuma automação registra essa etapa para essa origem. Clique em Verificar para o Cora Wainer conferir ' + ({moodle: "no Moodle", mov_moodle: "no Moodle", email: "no Gmail do Educacional", bot: "no BotConversa Disparos"}[e.k] || "") + ', ou marque como feito.</small>' : '') + '</div>'
+      + (e.st === "sr" && !conferindo && pode ? '<small>Nenhuma automação registra essa etapa para essa origem. Clique em Verificar para o Cora Wainer conferir ' + ({moodle: "no Moodle", mov_moodle: "no Moodle", email: "no Gmail do Educacional", bot: "no BotConversa Disparos"}[e.k] || "") + ', ou marque como feito.</small>' : '') + '</div>'
       + '<div class="and-acs">'
       + (pode && verificavel(e) ? '<button type="button" class="btn" data-and-verif="' + esc(e.k) + '"' + (conferindo ? ' disabled' : '') + '>' + P.icon("busca") + (conferindo ? 'Conferindo…' : 'Verificar') + '</button>' : '')
       + (pode && i.tipo === "matricula" && e.k === "email" && !/enviando/.test(e.msg || "") ? '<button type="button" class="btn" data-and-email="1">' + P.icon("mail") + 'Enviar e-mail de boas-vindas</button>' : '')
@@ -173,7 +174,7 @@ function andDetalhe(i){
     + (conferidos.length ? '<h4>Conferido</h4><div class="and-pend">' + conferidos.map(e => '<div class="and-p ok"><div><b>' + esc(e.n) + '</b> · ' + esc(e.msg || "") + '</div></div>').join("") + '</div>' : '')
     + (mao.length ? '<h4>Feito à mão</h4><div class="and-pend">' + mao.map(e => '<div class="and-p ok"><div><b>' + esc(e.n) + '</b> · ' + esc(e.msg || "") + ' · ' + esc(andData(e.em)) + '</div>'
         + (pode ? '<div class="and-acs"><button type="button" class="btn" data-and-desfazer="' + esc(e.k) + '">Desfazer</button></div>' : '') + '</div>').join("") + '</div>' : '')
-    + (i.tipo === "matricula" ? '<p class="hint">Matrícula ' + esc(i.ref) + (i.via ? ' · origem: ' + esc(i.via) : '') + '</p>' : i.tipo === "movimentacao" ? '<p class="hint">Pedido ' + esc(i.ref) + ' · matrícula ' + esc(i.matricula || "") + '</p>' : i.tipo === "venda" ? '<p class="hint">Código do erro: ' + esc(i.status_erro || "") + (i.ref ? ' · negócio ' + esc(i.ref) : '') + '</p>' : '')
+    + (AND.dados.completo === false ? '' : i.tipo === "matricula" ? '<p class="hint">Matrícula ' + esc(i.ref) + (i.via ? ' · origem: ' + esc(i.via) : '') + '</p>' : i.tipo === "movimentacao" ? '<p class="hint">Pedido ' + esc(i.ref) + ' · matrícula ' + esc(i.matricula || "") + '</p>' : i.tipo === "venda" ? '<p class="hint">Código do erro: ' + esc(i.status_erro || "") + (i.ref ? ' · negócio ' + esc(i.ref) : '') + '</p>' : '')
     + '</div>';
 }
 
@@ -261,7 +262,7 @@ function andCsv(){
   const lin = l.map(i => [AND_TIPO[i.tipo] || i.tipo, AND_SUB[i.sub] || i.sub || "", i.titulo, andData(i.quando), i.quem || "", (AND_SIT[i.situacao] || [""])[0],
     (i.etapas || []).filter(e => e.st !== "ok").map(e => e.n + " (" + ({pe: "pendente", at: "atrasada", er: "erro", sr: "sem registro"}[e.st] || e.st) + (e.msg ? ": " + e.msg : "") + ")").join(" | ")]);
   const csv = [cab, ...lin].map(r => r.map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(";")).join("\r\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], {type: "text/csv;charset=utf-8"})); a.download = "andamento-solicitacoes.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], {type: "text/csv;charset=utf-8"})); a.download = "acompanhamento-solicitacoes.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
 document.addEventListener("click", e => {
