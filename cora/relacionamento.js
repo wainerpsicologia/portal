@@ -48,19 +48,60 @@ async function relCfg(forcar){
   return (D.relCfg = cfg);
 }
 const relDiasFila = () => (D.relCfg && D.relCfg.geral.dias_fora_fila) || 7; // contatado sai da fila por N dias (volta na data de retorno)
-const REL = {mais: 60, dt: {}};
+const REL = {mais: 60, dt: {}, info: {}};
 /* data de entrada (matrícula) das matrículas que colocaram o aluno na fila: carregada só para os cartões que estão na tela (chamado #31) */
 const relMatsFila = a => [...new Set(a.motivos.map(x => x.mat).filter(Boolean))];
 const relDtTxt = a => { const ds = [...new Set(relMatsFila(a).map(id => REL.dt[id]).filter(Boolean))].sort(); return ds.length ? (ds.length > 1 ? "Matrículas em " : "Matrícula em ") + ds.map(fds).join(" · ") : ""; };
 async function relDatasCarregar(lista){
-  const falta = [...new Set(lista.flatMap(relMatsFila))].filter(id => !(id in REL.dt));
+  const falta = [...new Set(lista.flatMap(relMatsFila))].filter(id => !(id in REL.info));
   if(!falta.length) return;
-  falta.forEach(id => REL.dt[id] = "");
-  for(let i = 0; i < falta.length; i += 150){
-    const {data} = await sb.from("matriculas").select('"IDMatrícula","DataEntrada"').in("IDMatrícula", falta.slice(i, i + 150));
-    (data || []).forEach(m => REL.dt[m["IDMatrícula"]] = m.DataEntrada || "");
+  falta.forEach(id => { REL.info[id] = null; REL.dt[id] = ""; });
+  for(let i = 0; i < falta.length; i += 300){
+    const {data, error} = await sb.rpc("rel_cartao_info", {p_mats: falta.slice(i, i + 300)});
+    if(error) throw error;
+    Object.entries(data || {}).forEach(([id, x]) => { REL.info[id] = x; REL.dt[id] = x.entrada || ""; });
   }
-  lista.forEach(a => document.querySelectorAll('[data-rel-dt="' + CSS.escape(a.id) + '"]').forEach(el => { const t = relDtTxt(a); el.textContent = t; el.hidden = !t; }));
+  lista.forEach(a => document.querySelectorAll('[data-rel-info="' + CSS.escape(a.id) + '"]').forEach(el => el.innerHTML = relInfoHtml(a)));
+}
+/* corpo do cartão: linhas com rótulo (curso, data de matrícula, Moodle, progresso, parcelas) + os outros motivos */
+const REL_MOT_MOODLE = ["perigo", "nunca_acessou", "risco", "atencao"];
+function relInfoHtml(a){
+  const mats = relMatsFila(a), x = mats.map(id => REL.info[id]).find(Boolean), carregou = !!x;
+  const lin = (ic, rot, val, cls) => '<div class="rel-l' + (cls ? " " + cls : "") + '">' + (cls === "mau" ? '<i class="rel-pt"></i>' : P.icon(ic)) + '<span><b>' + rot + '</b> ' + val + '</span></div>';
+  const rotCur = relMatsRot(a) || (a.cursos || []).map(cursoNome).join(" · ") || "Matrículas";
+  let h = lin("educacional", "Curso matriculado:", '<button type="button" class="rel-vermat" data-rel-mats="' + esc(a.id) + '" title="Ver todas as matrículas deste aluno">' + esc(rotCur) + '</button>');
+  const outros = a.motivos.filter(m => !carregou || !(REL_MOT_MOODLE.includes(m.tipo) || m.tipo === "financeiro"));
+  if(carregou && mats.length > 1){
+    mats.forEach(id => {
+      const y = REL.info[id]; if(!y) return;
+      const mo = a.motivos.find(m => m.mat === id) || {}, dias = y.dias === null || y.dias === undefined ? null : Number(y.dias), venc = Number(y.vencido || 0);
+      const lib = Number(y.liberadas || y.total || 0), pct = y.pct_lib !== null && y.pct_lib !== undefined ? Math.round(y.pct_lib) : (lib && y.feitas !== null ? Math.round(y.feitas / lib * 100) : null);
+      const mau = (dias === null && !y.ultimo) || dias > 30 || venc > 0;
+      const partes = [y.entrada ? "matrícula em " + fds(y.entrada) + " (há " + num(Math.round((hoje - dataBR(y.entrada)) / 864e5)) + " dias)" : "",
+        !y.ultimo && dias === null ? "nunca acessou o Moodle" : dias > 30 ? "<b>" + num(dias) + " dias sem acessar o Moodle</b>" : dias !== null ? "último acesso há " + num(dias) + " dia(s)" : "",
+        pct !== null ? pct + "% do liberado" : "", venc > 0 ? "<b>" + moeda(venc) + " vencido</b>" : ""].filter(Boolean);
+      h += '<div class="rel-l rel-lm' + (mau ? ' mau-m' : '') + '">' + (mau ? '<i class="rel-pt"></i>' : P.icon("educacional")) + '<span><b>' + esc(cursoTurma(mo.turma, mo.curso)) + ':</b> ' + partes.join(" · ") + '</span></div>';
+    });
+  } else if(carregou){
+    const ents = [...new Set(mats.map(id => REL.info[id] && REL.info[id].entrada).filter(Boolean))].sort();
+    if(ents.length){ const d = Math.round((hoje - dataBR(ents[0])) / 864e5); h += lin("cal", ents.length > 1 ? "Datas de matrícula:" : "Data de matrícula:", ents.map(fds).join(" · ") + (d >= 0 ? ' <span class="rel-mu">(há ' + num(d) + ' dia' + (d === 1 ? '' : 's') + ')</span>' : '')); }
+    const dias = x.dias === null || x.dias === undefined ? null : Number(x.dias);
+    if(!x.ultimo && dias === null) h += lin("activity", "Moodle:", x.moodle ? "nunca acessou" : "sem cadastro no Moodle", x.moodle || REL_MOT_MOODLE.some(t => a.motivos.some(m => m.tipo === t)) ? "mau" : "");
+    else if(dias > 30) h += lin("activity", "Sem acessar o Moodle:", num(dias) + " dias", "mau");
+    else if(dias !== null) h += lin("activity", "Último acesso ao Moodle:", dias === 0 ? "hoje" : "há " + num(dias) + " dia" + (dias === 1 ? "" : "s"));
+    if(x.feitas !== null && x.feitas !== undefined){
+      const lib = Number(x.liberadas || x.total || 0), pct = x.pct_lib !== null && x.pct_lib !== undefined ? Math.round(x.pct_lib) : (lib ? Math.round(x.feitas / lib * 100) : 0);
+      h += lin("chart", "Progresso:", num(x.feitas) + (lib ? " de " + num(lib) + (x.liberadas ? " atividades liberadas" : " atividades") : " atividades feitas") + " (" + pct + "%)")
+        + '<div class="rel-bar-p"><i style="width:' + Math.max(2, Math.min(100, pct)) + '%"></i></div>';
+    }
+    const venc = Number(x.vencido || 0), fin = x.fin || "";
+    h += lin("wallet", "Parcelas:", venc > 0 ? moeda(venc) + " vencido" + (x.parc_venc ? " · " + x.parc_venc + " parcela" + (x.parc_venc > 1 ? "s" : "") + " em atraso" : "")
+      : /^Em dia/.test(fin) ? "em dia" + (Number(x.aberto) > 0 ? ' <span class="rel-mu">(' + moeda(x.aberto) + ' a vencer)</span>' : '')
+      : /^Quitado/.test(fin) ? "quitadas" : fin ? esc(fin.toLowerCase()) : "situação não informada", venc > 0 ? "mau" : "");
+  } else if(relDtTxt(a)) h += lin("cal", "Data de matrícula:", esc(relDtTxt(a).replace(/^Matrículas? em /, "")));
+  const grp = []; outros.forEach(m => { const g = grp.find(z => z.m.texto === m.texto && z.m.tipo === m.tipo); if(g) g.n++; else grp.push({m, n: 1}); });
+  if(grp.length) h += '<ul>' + grp.map(({m, n}) => { const c = (REL_MOT[m.tipo] || [0, "var(--dado-outros)"])[1]; return '<li' + (m.tipo === "financeiro" ? ' class="fin"' : '') + '><i style="background:' + c + '"></i><span>' + esc(m.texto || (REL_MOT[m.tipo] || [m.tipo])[0]) + (n > 1 ? ' <span class="hint">(' + n + ' matrículas)</span>' : m.turma && (a.turmas || []).length > 1 ? ' <span class="hint">(' + esc(cursoTurma(m.turma, m.curso)) + ')</span>' : '') + (!st.f.equipe ? '<span class="rel-eqt">' + esc(relEqNome(m.equipe)) + '</span>' : '') + '</span></li>'; }).join("") + '</ul>';
+  return h;
 }
 
 function relCss(){
@@ -88,7 +129,21 @@ function relCss(){
 .rel-c .nm button:hover{text-decoration:underline}
 .rel-niv{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;color:#fff;background:var(--k)}
 .rel-c .cur{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
-.rel-c .rel-dt{font-size:12px;color:var(--muted);margin-top:2px}
+.rel-c .rel-ct{font-size:13.5px;color:var(--ink);margin-top:3px;overflow-wrap:anywhere}
+.rel-c .rel-sep{color:var(--muted);margin:0 4px}
+.rel-c .rel-info{display:flex;flex-direction:column;gap:5px;margin-top:9px}
+.rel-l{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.4}
+.rel-l>svg{flex:none;width:16px;height:16px;color:var(--marca);margin-top:1px}
+.rel-l b{color:var(--marca);font-weight:800}
+.rel-l .rel-vermat{border:0;background:none;padding:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.rel-l .rel-vermat:hover{text-decoration:underline}
+.rel-l .rel-mu{color:var(--muted)}
+.rel-l.mau,.rel-l.mau b{color:var(--critico-texto);font-weight:800}
+.rel-lm.mau-m span>b:not(:first-child){color:var(--critico-texto)}
+.rel-lm.mau-m>span>b:first-child{color:var(--marca)}
+.rel-pt{flex:none;width:12px;height:12px;border-radius:50%;background:var(--critico);margin:3px 2px 0}
+.rel-bar-p{height:7px;border-radius:99px;background:var(--line);margin:0 0 2px 24px;overflow:hidden;max-width:520px}
+.rel-bar-p i{display:block;height:100%;border-radius:99px;background:var(--marca)}
 .rel-c ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 .rel-c li{display:flex;gap:8px;align-items:baseline;font-size:13.5px;line-height:1.35}
 .rel-c li i{flex:none;width:9px;height:9px;border-radius:50%;transform:translateY(1px)}
@@ -231,10 +286,10 @@ function relCartao(a){
   const nv = REL_NIVEL[a.nivel] || REL_NIVEL.media, tel = relTel(a.tel || a.tel2), u = a.ultimo;
   const msg = relMsgWa(a.nome);
   const ret = u && u.retorno && u.retorno <= relIso();
+  const cont = [a.tel || a.tel2 ? esc(relTelFmt(a.tel || a.tel2)) : "", a.email ? esc(String(a.email).split(/[;,]\s*/).filter(Boolean).join(" · ")) : ""].filter(Boolean).join(' <span class="rel-sep">|</span> ');
   return '<article class="rel-c" style="--k:' + nv[1] + '"><div><div class="nm"><button type="button" data-aluno="' + esc(a.id) + '">' + esc(a.nome || a.id) + '</button><span class="rel-niv">' + nv[0] + '</span></div>'
-    + '<div class="cur"><button type="button" class="rel-vermat" data-rel-mats="' + esc(a.id) + '" title="Ver todas as matrículas deste aluno">' + P.icon("educacional") + esc(relMatsRot(a) || (a.cursos || []).map(cursoNome).join(" · ") || "Matrículas") + '</button>' + (a.tel || a.tel2 ? ' · ' + esc(relTelFmt(a.tel || a.tel2)) : '') + (a.email ? ' · ' + esc(a.email) : '') + '</div>'
-    + '<div class="rel-dt" data-rel-dt="' + esc(a.id) + '"' + (relDtTxt(a) ? '' : ' hidden') + '>' + esc(relDtTxt(a)) + '</div>'
-    + '<ul>' + a.motivos.map(x => { const c = (REL_MOT[x.tipo] || [0, "var(--dado-outros)"])[1]; return '<li' + (x.tipo === "financeiro" ? ' class="fin"' : '') + '><i style="background:' + c + '"></i><span>' + esc(x.texto || (REL_MOT[x.tipo] || [x.tipo])[0]) + (x.turma && (a.turmas || []).length > 1 ? ' <span class="hint">(' + esc(cursoTurma(x.turma, x.curso)) + ')</span>' : '') + (!st.f.equipe ? '<span class="rel-eqt">' + esc(relEqNome(x.equipe)) + '</span>' : '') + '</span></li>'; }).join("") + '</ul></div>'
+    + (cont ? '<div class="rel-ct">' + cont + '</div>' : '')
+    + '<div class="rel-info" data-rel-info="' + esc(a.id) + '">' + relInfoHtml(a) + '</div></div>'
     + '<div class="rel-ac">'
     + '<a class="wa' + (tel ? '' : ' off') + '" href="' + (tel ? 'https://wa.me/' + tel + '?text=' + encodeURIComponent(msg) : '#') + '" target="_blank" rel="noopener">' + P.icon("chat") + 'WhatsApp</a>'
     + '<a class="' + (tel ? '' : 'off') + '" href="' + (tel ? 'tel:+' + tel : '#') + '">' + P.icon("activity") + 'Ligar</a>'
