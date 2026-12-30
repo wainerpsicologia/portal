@@ -21,7 +21,7 @@ async function fichaAluno(id){ if($("dlg").open) $("dlg").close(); location.hash
 
 async function carregarAluno(id){
   const q = (t, c, col, ok) => (ok === false ? Promise.resolve([]) : sb.from(t).select(c || "*").eq(col || "IDAluno", id).then(r => r.data || [], () => []));
-  const [al, mats, movs, eng, engc, docM, contr, tits, quit, reneg, docs, ems, lib, movped, pd, moodle, ext] = await Promise.all([
+  const [al, mats, movs, eng, engc, docM, contr, tits, quit, reneg, docs, ems, lib, movped, pd, moodle, ext, trilhas] = await Promise.all([
     sb.from("alunos").select("*").eq("IDAluno", id).maybeSingle().then(r => r.data, () => null),
     q("matriculas"), q("movimentacoes"), q("engajamento_moodle"), q("engajamento_moodle_cursos", "*", "IDAluno", podeT("engc")), q("documentacao_moodle"),
     q("contratos_financeiros", "*", "IDAluno", podeT("fin")), q("titulos_financeiros", "*", "IDAluno", podeT("fin")), q("titulos_quitados", "*", "IDAluno", podeT("quit")),
@@ -30,7 +30,8 @@ async function carregarAluno(id){
     sb.from("cora_mov_pedidos").select("*").eq("id_aluno", id).order("criado_em", {ascending: false}).then(r => r.data || [], () => []),
     sb.rpc("aluno_negocios_pd", {p_id: id}).then(r => r.error ? null : r.data, () => null),
     sb.rpc("aluno_moodle", {p_id: id}).then(r => r.error ? null : r.data, () => null),
-    sb.from("cora_acesso_extensoes").select("*").eq("id_aluno", id).order("criado_em", {ascending: false}).then(r => r.data || [], () => [])
+    sb.from("cora_acesso_extensoes").select("*").eq("id_aluno", id).order("criado_em", {ascending: false}).then(r => r.data || [], () => []),
+    sb.rpc("cora_andamento_aluno", {p_id: id}).then(r => r.error ? [] : r.data || [], () => [])
   ]);
   const vistos = new Set(); const titulos = [];
   tits.concat(quit).forEach(t => { if(vistos.has(t.IDTitulo)) return; vistos.add(t.IDTitulo); titulos.push(t); });
@@ -39,7 +40,7 @@ async function carregarAluno(id){
   // score e nível: gravados toda madrugada (aluno_indicadores_cache); se o aluno ainda não tem, calcula na hora
   let ind = await sb.from("aluno_indicadores_cache").select("dados,calculado_em").eq("id_aluno", id).maybeSingle().then(r => r.data ? Object.assign(r.data.dados || {}, {calculado_em: r.data.calculado_em}) : null, () => null);
   if(!ind) ind = await sb.rpc("aluno_indicadores", {p_id: id}).then(r => r.error ? null : r.data, () => null);
-  return {a: al || {IDAluno: id}, mats, movs, eng, engc, docM, contr, titulos, reneg, docs, ems, lib, ind, movped, pd, moodle, ext};
+  return {a: al || {IDAluno: id}, mats, movs, eng, engc, docM, contr, titulos, reneg, docs, ems, lib, ind, movped, pd, moodle, ext, trilhas};
 }
 
 /* eventos da linha do tempo */
@@ -414,7 +415,7 @@ function mdEstudos(A, D){
   return h;
 }
 function mdHist(A, D){
-  let h = '';
+  let h = typeof andTrilhaFicha === "function" ? andTrilhaFicha((A.trilhas || []).filter(x => x.matricula === idMat(D.m))) : '';
   const ev = eventosAluno(Object.assign({}, A, {ext: (A.ext || []).filter(x => x.id_matricula === idMat(D.m)), mats: [D.m], movs: D.mvs, contr: D.cs, titulos: D.ts, reneg: D.rs, docs: D.docs, ems: D.ems, lib: D.libs, docM: D.dms, eng: D.eng ? [D.eng] : []}));
   h += '<h2 class="sec">Linha do tempo</h2>' + (ev.length ? '<ol class="tl">' + ev.map(e => '<li class="tl-i ' + e.tom + '"><span class="tl-ic">' + P.icon(ICA[e.tipo] || "chart") + '</span><div><b>' + esc(e.titulo) + '</b>' + (e.det ? '<span>' + esc(e.det) + '</span>' : '') + '</div><time>' + fd(e.d) + '</time></li>').join("") + '</ol>' : '<div class="empty">Nada registrado ainda.</div>');
   if(D.mps.length) h += '<h2 class="sec">Movimentações pelo Cora Wainer</h2><div class="mv-lista">' + D.mps.map(x => typeof movCartao === "function" ? movCartao(x, true) : '').join("") + '</div>';
