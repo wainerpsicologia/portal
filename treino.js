@@ -18,12 +18,13 @@ function passos(setor){
   const s = (o, x) => Object.assign({pag: PAG, antes: tela(setor, o)}, x), lista = {vis: "lista", grupo: "consultora"}, quadro = {vis: "quadro", grupo: ""};
   const abre = (o, k) => Object.assign({}, o, {aberta: k});
   const ini = [
-    s(lista, {sel: '[data-pt-topo="educacional.solicitacoes"]', menu: 1, opc: 1, espera: 450, t: "Onde fica", d: "**Acompanhamento das solicitações** fica no topo do menu, igual para todos os setores. É aqui que se vê o que aconteceu com cada venda depois do ganho, no lugar dos projetos do Pipedrive."}),
+    s(lista, {sel: '[data-pt-topo="educacional.solicitacoes"]', menu: 1, opc: 1, espera: 450, t: "Onde fica", d: "Fica no topo do menu, igual para todos os setores. Substitui os projetos do Pipedrive e reúne **tudo o que é pedido**, não só venda:", lista: ["**Vendas** das consultoras, do site e da Hotmart", "**Cursos gratuitos** e cortesias", "**Movimentações**: cancelamento, trancamento, transferência", "**Turmas** novas ou que vão começar"]}),
     s(lista, {t: "O caminho de uma venda", num: 1, d: "Quase tudo anda sozinho. A equipe só entra quando alguma etapa **para**.", lista: ["**Negócio ganho** no Pipedrive", "**Aluno, matrícula e contrato** criados no Cora", "**Acesso no Moodle** e **e-mail de boas-vindas**", "**Etiqueta** no BotConversa e no RD Station", "Pós e formações: **cliente no Omie**, sozinho, e **cadastro no Sophia**, feito pelo Financeiro"]}),
+    s(lista, {t: "E o que não é venda?", d: "Segue a mesma lógica, com as etapas de cada caso:", lista: ["**Cursos gratuitos**: a matrícula, o acesso no Moodle e o e-mail", "**Movimentações**: a matrícula atualizada, o aviso ao Financeiro, o Moodle e o Sophia", "**Turmas**: o produto à venda, a coorte no Moodle, o cronograma e as aulas no calendário"]}),
     s(lista, {sel: ".and-demo", t: "Alunos de exemplo", d: "Durante o treinamento, os alunos desta tela são **inventados**. Pode clicar no que o tour pedir: nada muda de verdade."}),
     s(lista, {sel: ".and-abas", t: "De onde veio", d: "Cada aba é uma origem: **vendas das consultoras**, **site e Hotmart**, **cursos gratuitos**, **movimentações** e **turmas**. O número vermelho mostra quantas estão com erro ou atrasadas."}),
     s(lista, {sel: ".and-kpis", t: "Como está cada uma", d: "Clique num número para filtrar.", lista: ["**Com erro**: algo foi recusado e precisa de uma pessoa", "**Atrasada**: passou do prazo de alguma etapa", "**Em andamento**: pendente, ainda no prazo", "**Sem confirmação**: o Cora não conseguiu confirmar sozinho"]}),
-    s(lista, {sel: '.and-lista [data-and-k="matricula:EX2"] .and-trilha', t: "A trilha de etapas", d: "Cada bolinha é uma etapa. **✓ verde** é feito, **· laranja** está no prazo, **! laranja** atrasou e **! vermelho** deu erro. A linha mostra até onde a venda chegou."})
+    s(lista, {sel: '.and-lista [data-and-k="matricula:EX2"] .and-trilha', t: "A trilha de etapas", d: "Cada bolinha é uma etapa. **✓ verde** é feito, **· laranja** está no prazo, **! laranja** atrasou e **! vermelho** deu erro. A linha mostra até onde a solicitação chegou."})
   ];
   const irQuadro = s(lista, {sel: '.and-vis [data-and-vis="quadro"]', acao: "Mudar para o quadro", direto: 1, t: "Ver por setor", d: "O **Quadro por setor** mostra as mesmas solicitações em colunas. O cartão fica na coluna de **quem precisa agir**."});
   const DO = {
@@ -31,19 +32,18 @@ function passos(setor){
       s(lista, {sel: "#and-quem", t: "Só as suas vendas", d: "Escolha o seu nome para ver apenas as suas vendas. Você acompanha se o aluno já recebeu o acesso **sem precisar perguntar**."}),
       s(lista, {sel: "#and-q", t: "Aluno perguntou do acesso?", d: "Digite o nome dele aqui e responda na hora: a trilha mostra se o acesso e o e-mail já saíram e quando."}),
       irQuadro,
-      s(quadro, {sel: ".and-quadro", t: "Com quem está", d: "**Educacional**: acesso, e-mails e vendas paradas. **Financeiro**: contrato, Omie e Sophia. Assim você sabe com qual setor falar."}),
-      s(quadro, {sel: ".and-col.educacional .and-cd", t: "Venda parada: aqui você ajuda", d: "**Venda parada** é um ganho que não virou matrícula. Quando o motivo é um dado errado ou faltando no **Pipedrive**, quem corrige é o Comercial."}),
+      s(quadro, {sel: ".and-col.comercial", t: "A sua coluna: vendas paradas", d: "**Venda parada** é um ganho que **não virou matrícula**: o aluno ainda não tem acesso. Quem resolve é o **Comercial**. O ideal é terminar o dia com esta coluna **vazia**."}),
       s(abre(quadro, "venda:900003"), {sel: ".and-fic .and-dg", t: "Leia o motivo", d: "**O que aconteceu** diz o que travou e **Como resolver** diz o que fazer. O botão **Abrir no Pipedrive** leva direto ao negócio."}),
-      s(quadro, {t: "O que corrigir no Pipedrive", d: "Os motivos que dependem do Comercial. Os outros são com o Educacional.", lista: ["**Faltam dados ou CPF inválido**: na pessoa, confira nome completo, e-mail, CPF e endereço com CEP", "**Produto sem cadastro**: confira o título do negócio", "**Valor zero**: preencha o valor ou marque Cortesia na forma de pagamento", "**Negócio repetido**: se é a mesma venda, marque como perdido"]}),
-      s(quadro, {t: "Corrigiu? Avise o Educacional", d: "Depois da correção, o Educacional clica em **Reprocessar a venda** e o caminho continua sozinho. O Comercial **vê tudo**, mas quem marca as etapas é o setor responsável."})
+      s(quadro, {t: "O que corrigir no Pipedrive", d: "Os motivos que você resolve sozinha ou sozinho:", lista: ["**Faltam dados ou CPF inválido**: na pessoa, confira nome completo, e-mail, CPF e endereço com CEP", "**Produto sem cadastro**: confira o título do negócio", "**Valor zero**: preencha o valor ou marque Cortesia na forma de pagamento", "**Negócio repetido**: se é a mesma venda, marque como perdido"]}),
+      s(abre(quadro, "venda:900003"), {sel: ".and-fic .and-dg .and-acs", num: 1, t: "Depois de corrigir", d: "Corrigir no Pipedrive não basta. Volte aqui e:", lista: ["Clique em **Reprocessar a venda**: a central lê de novo em até 2 minutos e não duplica", "Se não era para virar matrícula, use **Marcar como resolvido** e escreva o que foi feito", "Aluno que já teve o curso ou CPF repetido: peça ajuda ao **Educacional**, mas acompanhe até sair da coluna"]}),
+      s(quadro, {sel: ".and-col.educacional", t: "O resto não é com você", d: "**Educacional** cuida de acesso e e-mails. **Financeiro** cuida de contrato, Omie e Sophia. Você vê tudo para saber com quem falar, mas quem marca essas etapas é o setor responsável."})
     ],
     educacional: [
       irQuadro,
-      s(quadro, {sel: ".and-col.educacional", t: "A sua coluna", d: "Tudo o que o Educacional precisa resolver: **acesso no Moodle**, **e-mail de boas-vindas**, **vendas paradas**, movimentações e turmas. Os erros vêm primeiro. O ideal é terminar o dia com ela **vazia**."}),
-      s(quadro, {sel: ".and-col.educacional .and-cd", t: "O cartão", d: "Mostra o aluno ou a venda, o que está parado, **por quê** e há quanto tempo. **Resolver** abre os detalhes."}),
+      s(quadro, {sel: ".and-col.educacional", t: "A sua coluna", d: "Tudo o que o Educacional precisa resolver: **acesso no Moodle**, **e-mail de boas-vindas**, movimentações e turmas. Os erros vêm primeiro. O ideal é terminar o dia com ela **vazia**."}),
+      s(quadro, {sel: ".and-col.educacional .and-cd", t: "O cartão", d: "Mostra o aluno ou a turma, o que está parado, **por quê** e há quanto tempo. **Resolver** abre os detalhes."}),
       s(abre(quadro, "matricula:EX2"), {sel: ".and-fic .and-pend", t: "Acesso ou e-mail parado", d: "O que cada botão faz:", lista: ["**Verificar**: o Cora confere no Moodle ou no Gmail e atualiza em até 2 minutos", "**Enviar e-mail de boas-vindas**: você confere o endereço e ele sai em até 2 minutos", "**Abrir Moodle**: para incluir o aluno na coorte", "**Marcar como feito**: só quando já foi feito por fora"]}),
-      s(abre(quadro, "venda:900003"), {sel: ".and-fic .and-dg", t: "Venda parada", d: "O ganho não virou matrícula. Leia **O que aconteceu** e **Como resolver**. Se faltar dado no Pipedrive, peça a correção à consultora."}),
-      s(abre(quadro, "venda:900003"), {sel: ".and-fic .and-dg .and-acs", num: 1, t: "Como destravar", d: "A ordem certa:", lista: ["Corrija o que o texto pede", "Clique em **Reprocessar a venda**: a central lê de novo em até 2 minutos e não duplica", "Se resolveu à mão, use **Marcar como resolvido** e escreva o que foi feito"]}),
+      s(quadro, {sel: ".and-col.comercial", t: "Venda parada é do Comercial", d: "O ganho que não virou matrícula fica na coluna do **Comercial**, que corrige no Pipedrive e reprocessa. Vocês entram quando pedirem ajuda: **aluno que já teve o curso** (criar ou reativar a matrícula) ou **CPF repetido** no cadastro."}),
       s(quadro, {t: "Parada em dois setores", d: "Se depende também do Financeiro, o cartão aparece nas **duas colunas**. Resolva a sua parte: ele sai da sua coluna e continua na do outro setor até terminar."})
     ],
     financeiro: [
@@ -57,8 +57,8 @@ function passos(setor){
     ]
   };
   const papel = {
-    comercial: ["Dê o ganho com os dados **completos** no Pipedrive", "Acompanhe as suas vendas por aqui", "Venda parada: **corrija no Pipedrive** e avise o Educacional"],
-    educacional: ["Olhe a sua coluna **todos os dias**, erros primeiro", "Acesso e e-mail: **Verificar** antes de fazer à mão", "Venda parada: corrigir e **Reprocessar**"],
+    comercial: ["Dê o ganho com os dados **completos** no Pipedrive", "Acompanhe as suas vendas por aqui", "Venda parada é **sua**: corrija no Pipedrive e clique em **Reprocessar**"],
+    educacional: ["Olhe a sua coluna **todos os dias**, erros primeiro", "Acesso e e-mail: **Verificar** antes de fazer à mão", "Venda parada é do Comercial: ajude quando for **matrícula ou cadastro**"],
     financeiro: ["Matrícula nova de pós ou formação: **cadastre no Sophia** e marque **Cadastrado**", "Omie entra sozinho: só aja se der **erro**", "Olhe a sua coluna **todos os dias**"]
   };
   return ini.concat(DO[setor], [
@@ -106,8 +106,8 @@ const CSS = `
 body:has(.ptr,.ptt-bloq) .av-toast.oferta{visibility:hidden}
 `;
 const FAZ = {
-  comercial: ["**Acompanhe as suas vendas** depois do ganho, sem precisar perguntar se o acesso saiu", "Quando uma venda **parar por falta de dados**, você vê o motivo e corrige no Pipedrive"],
-  educacional: ["**A sua coluna** mostra só o que o Educacional precisa resolver, com o motivo", "Acesso, e-mail e venda parada se corrigem **na própria tela**"],
+  comercial: ["**Acompanhe as suas vendas** depois do ganho, sem precisar perguntar se o acesso saiu", "**Venda parada passa a ser do Comercial**: você vê o motivo, corrige no Pipedrive e manda reprocessar"],
+  educacional: ["**A sua coluna** mostra só o que o Educacional precisa resolver, com o motivo", "Acesso e e-mail se corrigem **na própria tela**. Venda parada passa a ser do Comercial"],
   financeiro: ["A cada matrícula nova de pós ou formação, você **cadastra no Sophia** e marca aqui", "O cliente entra **sozinho no Omie**: só aja quando aparecer erro"]
 };
 let ESC = "";
@@ -117,8 +117,8 @@ function popup(voltou){
   if(!document.getElementById("ptr-css")){ const st = document.createElement("style"); st.id = "ptr-css"; st.textContent = CSS; document.head.appendChild(st); }
   const pv = PEND.previa, setor = pv ? (ESC || "comercial") : PEND.setor, d = document.createElement("div");
   d.className = "ptr"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "ptr-t");
-  d.innerHTML = '<div class="ptr-c"><div class="ptr-h"><small>Treinamento obrigatório · ' + SET[setor] + '</small><h2 id="ptr-t">Mudou o jeito de acompanhar as vendas</h2>'
-    + '<p>Depois do ganho, tudo passa a ser visto no Cora, em Acompanhamento das solicitações. Ele substitui os projetos do Pipedrive.</p></div><div class="ptr-b">'
+  d.innerHTML = '<div class="ptr-c"><div class="ptr-h"><small>Treinamento obrigatório · ' + SET[setor] + '</small><h2 id="ptr-t">Mudou o jeito de acompanhar as solicitações</h2>'
+    + '<p>Vendas, cursos gratuitos, movimentações e turmas passam a ser vistos num lugar só do Cora. Ele substitui os projetos do Pipedrive.</p></div><div class="ptr-b">'
     + (pv ? '<div class="ptr-pv"><p><b>' + (voltou ? 'Fim da prévia deste setor.' : 'Prévia: só você vê isto.') + '</b> Escolha como quem você quer ver. As pessoas não terão esta caixa nem o botão de fechar.</p><div>' + Object.keys(SET).map(k => '<button type="button" data-ptr-s="' + k + '" aria-pressed="' + (k === setor) + '">' + SET[k] + '</button>').join("") + '</div></div>' : '')
     + '<h3>O que muda para você</h3><ul>' + FAZ[setor].map(x => '<li>' + md(x) + '</li>').join("") + '<li>' + md("Cada solicitação aparece com **quem precisa agir**, o que falta e há quanto tempo") + '</li></ul>'
     + '<p class="ptr-ob">O tour leva cerca de 3 minutos e usa alunos de exemplo. Para continuar usando o Cora, é preciso ir até o fim.</p>'

@@ -106,9 +106,10 @@ dialog#dlg.and-treino{position:fixed;inset:0;margin:auto;height:fit-content;z-in
 .and-vis button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:8px 12px;font:inherit;font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer}
 .and-vis button svg{width:16px;height:16px}
 .and-vis button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
-.and-quadro{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin:4px 0 12px}
+.and-quadro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;margin:4px 0 12px}
 .and-col{background:var(--surface-2);border:1px solid var(--line);border-top:4px solid var(--dado-1);border-radius:16px;padding:12px;min-width:0}
 .and-col.financeiro{border-top-color:var(--dado-2)}
+.and-col.comercial{border-top-color:var(--dado-4)}
 .and-col header{display:flex;align-items:center;gap:10px;margin:0 2px 12px}
 .and-col header svg{width:22px;height:22px;flex:none}
 .and-col header div{flex:1;min-width:0}
@@ -191,6 +192,7 @@ dialog .and-fic .and-mais{display:none}
 .and-pz-in input[type=number]{width:70px}
 .and-pz-in em{font-style:normal;font-size:12px;color:var(--muted)}
 @media (max-width:900px){ .and-kpis{grid-template-columns:repeat(2,1fr)} .and-quadro{grid-template-columns:1fr} }
+@media (min-width:901px) and (max-width:1180px){ .and-quadro{grid-template-columns:1fr 1fr} }
 @media (max-width:700px){
   .and-abas{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
   .and-abas button{flex:none}

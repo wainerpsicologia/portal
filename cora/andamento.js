@@ -14,8 +14,8 @@ const AND_GRUPO = {consultora: ["Vendas das consultoras", "Vendas feitas pelas c
   gratis: ["Cursos gratuitos", "Cursos liberados por formulário, cortesias e campanhas."], mov: ["Movimentações", "Transferências, trancamentos, cancelamentos e outros pedidos de quem já é aluno."],
   turma: ["Turmas", "Turmas novas ou que começam em breve."], outras: ["Outras", "Testes e vendas sem origem identificada."]};
 /* setor que resolve cada etapa; o que não está aqui é do Educacional */
-const AND_SETOR = {contrato: "financeiro", assinatura: "financeiro", omie: "financeiro", sophia: "financeiro", mov_tarefa: "financeiro", mov_sophia: "financeiro"};
-const AND_COL = {educacional: ["Educacional", "educacional", "Acesso, e-mails, matrículas e movimentações"], financeiro: ["Financeiro", "financeiro", "Contrato, Omie e Sophia"]};
+const AND_SETOR = {venda_central: "comercial", contrato: "financeiro", assinatura: "financeiro", omie: "financeiro", sophia: "financeiro", mov_tarefa: "financeiro", mov_sophia: "financeiro"};
+const AND_COL = {comercial: ["Comercial", "comercial", "Vendas paradas: ganho que não virou matrícula"], educacional: ["Educacional", "educacional", "Acesso, e-mails, matrículas e movimentações"], financeiro: ["Financeiro", "financeiro", "Contrato, Omie e Sophia"]};
 const AND_TIPO = {matricula: "Matrícula", movimentacao: "Movimentação", venda: "Venda parada", turma: "Turma"};
 const AND_SUB = {venda: "venda", liberacao: "liberação do Moodle", manual: "criada à mão", transferencia: "transferência", parada: "parou na central", nova: "nova", comecando: "começa em breve",
   reingresso: "reingresso", nova_assinatura: "nova assinatura", recompra: "recompra do curso", prorrogacao: "renovação do curso"};
@@ -167,13 +167,16 @@ function andDesenhar(){
    Parada nos dois setores: aparece nas duas colunas, cada cartão só com o que é daquele setor. */
 const AND_MANUAL = /^(sophia|mov_sophia|mov_tarefa|turma_.+)$/;
 const andPedeAcao = (i, e) => ["er", "at", "sr"].includes(e.st) ? !/conferindo|enviando/.test(e.msg || "") : e.st === "pe" && (AND_MANUAL.test(e.k) || e.k === "moodle" && (/à mão|aluno que voltou/.test(e.msg || "") || /CORTESIA/.test(i.via || "")));
+/* venda parada: o Educacional e a gestão comercial tratam todas; a consultora, só as dela (cora_venda_pode) */
+const andPodeVenda = neg => !!AND.dados.pode_marcar || (AND.dados.pode_vendas || []).includes(String(neg));
+const andPode = i => i.tipo === "venda" ? andPodeVenda(i.ref) : AND.dados.pode_marcar;
 const andSetorDe = e => AND_SETOR[e.k] || "educacional";
 function andMotivo(i, e){
   if(e.k === "venda_central" || e.k === "central") return AND_ERRO[andErroChave(e.k === "central" ? (i.central_diag || {}).status : i.status_erro, e.k === "central" ? i.central_diag : i.diag)] || e.msg || "";
   return e.msg || (e.st === "sr" ? "sem confirmação" : "");
 }
 function andCartao(i, setor){
-  const k = i.tipo + ":" + i.ref, acao = (i.etapas || []).filter(e => andPedeAcao(i, e)), meus = acao.filter(e => andSetorDe(e) === setor), outro = acao.length > meus.length ? AND_COL[setor === "financeiro" ? "educacional" : "financeiro"][0] : "";
+  const k = i.tipo + ":" + i.ref, acao = (i.etapas || []).filter(e => andPedeAcao(i, e)), meus = acao.filter(e => andSetorDe(e) === setor), outro = [...new Set(acao.map(andSetorDe))].filter(s => s !== setor).map(s => AND_COL[s][0]).join(" e no ");
   const p = String(i.titulo || "").split(" · "), sit = meus.some(e => e.st === "er") ? "er" : meus.some(e => e.st === "at") ? "at" : meus.some(e => e.st === "sr") ? "sr" : "pe";
   const mao = AND.dados.pode_marcar && meus.length === 1 && ["sophia", "mov_sophia"].includes(meus[0].k) ? meus[0].k : "";
   return '<article class="and-cd ' + sit + '" data-and-k="' + esc(k) + '">'
@@ -182,11 +185,11 @@ function andCartao(i, setor){
     + '<ul>' + meus.map(e => '<li class="and-e ' + e.st + '"><i class="and-b" aria-hidden="true">' + (AND_ICO[e.st] || "·") + '</i><div><b>' + esc(e.n) + '</b><small>' + esc([andMotivo(i, e), e.prazo ? andPrazo(e) : ""].filter(Boolean).join(" · ")) + '</small></div></li>').join("") + '</ul>'
     + (outro ? '<p class="and-cd-o">Também parada no ' + esc(outro) + '</p>' : '')
     + '<div class="and-cd-r"><small>' + esc([i.quem ? (i.tipo === "movimentacao" ? "por " : "venda de ") + i.quem : "", andRel(i.quando)].filter(Boolean).join(" · ")) + '</small><div>'
-    + (mao ? '<button type="button" class="btn" data-and-marcar="' + mao + '">' + P.icon("check") + 'Cadastrado</button>' : '')
-    + '<button type="button" class="btn" data-and-ficha="' + esc(k) + '">' + (AND.dados.pode_marcar ? 'Resolver' : 'Ver o que falta') + '</button></div></div></article>';
+    + (mao ? '<button type="button" class="btn" data-and-marcar="' + mao + '">' + P.icon("check") + (mao === "sophia" ? 'Cadastrado' : 'Lançado') + '</button>' : '')
+    + '<button type="button" class="btn" data-and-ficha="' + esc(k) + '">' + (andPode(i) ? 'Resolver' : 'Ver o que falta') + '</button></div></div></article>';
 }
 function andQuadro(lista){
-  const ordem = (AND.demo ? AND.demo.setor : EU && EU.setor) === "financeiro" ? ["financeiro", "educacional"] : ["educacional", "financeiro"];
+  const meu = AND.demo ? AND.demo.setor : EU && EU.setor, ordem = Object.keys(AND_COL).sort((a, b) => (b === meu) - (a === meu));   // a coluna da pessoa vem primeiro
   const acoes = i => (i.etapas || []).filter(e => andPedeAcao(i, e)), sozinhas = lista.filter(i => !acoes(i).length).length;
   const peso = (i, s) => Math.min(...acoes(i).filter(e => andSetorDe(e) === s).map(e => AND_ORD[e.st]));
   return '<div class="and-quadro">' + ordem.map(s => { const c = AND_COL[s], l = lista.filter(i => acoes(i).some(e => andSetorDe(e) === s)).sort((a, b) => peso(a, s) - peso(b, s) || String(a.quando || "").localeCompare(String(b.quando || "")));
@@ -199,7 +202,7 @@ function andFicha(k){
   const i = andItens().find(x => x.tipo + ":" + x.ref === k), dlg = $("dlg");
   if(!i){ AND.aberta = ""; if(dlg.open && dlg.querySelector(".and-fic")) dlg.close(); return; }
   AND.aberta = k; AND.abertos.add(k);
-  dlg.innerHTML = '<div class="dlg pd-ficha and-fic"><div class="pd-cab"><div><h2>' + (AND.dados.pode_marcar ? 'Resolver a solicitação' : 'O que falta') + '</h2></div><button class="pd-x" type="button" data-fechar="1" aria-label="Fechar">×</button></div>' + andItem(i) + '</div>';
+  dlg.innerHTML = '<div class="dlg pd-ficha and-fic"><div class="pd-cab"><div><h2>' + (andPode(i) ? 'Resolver a solicitação' : 'O que falta') + '</h2></div><button class="pd-x" type="button" data-fechar="1" aria-label="Fechar">×</button></div>' + andItem(i) + '</div>';
   if(AND.demo){ dlg.classList.add("and-treino"); if(!dlg.open) dlg.show(); return; }   // sem modal: o cartão do tour fica por cima
   if(!dlg.open) dlg.showModal();
 }
@@ -238,13 +241,14 @@ function andDiag(dg, i, central){
   return '<div class="and-dg"><p><b>O que aconteceu:</b> ' + esc(dg.o_que || "") + '</p>'
     + (itens ? '<ul>' + itens + '</ul>' : '')
     + '<p><b>Como resolver:</b> ' + esc(dg.como || "") + '</p>'
+    + (!central && !AND.dados.pode_marcar ? '<p class="hint">Se a correção for na matrícula ou no cadastro do aluno, peça ao Educacional. Depois, volte aqui e conclua.</p>' : '')
     + (central && dg.notas || (!central && i.notas) ? '<p class="and-dg-notas"><b>Anotações:</b> ' + esc(central ? dg.notas : i.notas) + '</p>' : '')
     + (rp ? '<p class="hint">Reprocessamento ' + (emFila ? 'na fila (roda em até 2 minutos)' : rp.status === "feito" ? 'enviado em ' + esc(andData(rp.em)) + ' — se o erro continuar aqui, a central ainda acha o mesmo problema' : 'com erro: ' + esc(rp.erro || "")) + '</p>' : '')
     + '<div class="and-acs">'
     + (dg.acoes || []).map(a => '<a class="btn" href="' + esc(a.href) + '">' + esc(a.t) + '</a>').join("")
     + (link ? '<a class="btn" href="' + esc(link) + '" target="_blank" rel="noopener">Abrir no Pipedrive</a>' : '')
-    + (AND.dados.pode_marcar && dg.pode_reprocessar && neg ? '<button type="button" class="btn" data-and-reproc="' + esc(neg) + '"' + (emFila ? ' disabled' : '') + '>' + P.icon("activity") + 'Reprocessar a venda</button>' : '')
-    + (AND.dados.pode_marcar && neg ? '<button type="button" class="btn" data-and-resolver="' + esc(neg) + '">' + P.icon("check") + 'Marcar como resolvido</button>' : '')
+    + (andPodeVenda(neg) && dg.pode_reprocessar && neg ? '<button type="button" class="btn" data-and-reproc="' + esc(neg) + '"' + (emFila ? ' disabled' : '') + '>' + P.icon("activity") + 'Reprocessar a venda</button>' : '')
+    + (neg && andPodeVenda(neg) ? '<button type="button" class="btn" data-and-resolver="' + esc(neg) + '">' + P.icon("check") + 'Marcar como resolvido</button>' : '')
     + '</div></div>';
 }
 
@@ -421,13 +425,17 @@ function andDemoDados(setor){
     mat("EX4", "Daniel Exemplo", "Formação em TE Online", "Formação", 2, "Consultora Um", "consultora", "er", et(2, TUDO, {omie: {st: "er", em: null, msg: "sem CPF válido no cadastro: corrija na ficha ou cadastre à mão"}})),
     mat("EX5", "Elisa Exemplo", "Básico de TCC e TE", "Extensão", 5, "", "gratis", "at", et(5, CURTO, {email: {st: "at", em: null, prazo: d(3), msg: "nenhum e-mail de boas-vindas enviado para o aluno"}})),
     {tipo: "venda", sub: "parada", ref: "900003", titulo: "Instituto Pós Neurociências", cursos: [{n: "Pós-Graduação em Neurociências", c: "Pós-Graduação"}], quando: d(1), quem: "Consultora Dois", grupo: "consultora", situacao: "er", status_erro: "PENDENCIA_DADOS_OBRIGATORIOS", link: "#solicitacoes",
-      diag: {o_que: "Faltam dados obrigatórios da pessoa no Pipedrive para criar o aluno.", como: "Na pessoa do Pipedrive, confira nome completo, e-mail, CPF válido e endereço com CEP. Corrija e reprocesse a venda.", itens: [], acoes: [], pode_reprocessar: !com},
+      diag: {o_que: "Faltam dados obrigatórios da pessoa no Pipedrive para criar o aluno.", como: "Na pessoa do Pipedrive, confira nome completo, e-mail, CPF válido e endereço com CEP. Corrija e reprocesse a venda.", itens: [], acoes: [], pode_reprocessar: true},
       etapas: [{k: "venda", n: "Venda", st: "ok", em: d(1)}, {k: "venda_central", n: "Aluno e matrícula", st: "er", msg: "faltam dados da pessoa no Pipedrive", em: d(1)}]}
+    ,{tipo: "movimentacao", sub: "Trancamento", ref: "900010", titulo: "Helena Exemplo · Trancamento · Pós-Graduação em TCC", cursos: [{n: "Pós-Graduação em TCC", c: "Pós-Graduação"}], quando: d(2), quem: "Educacional", grupo: "mov", situacao: "pe", etapas: [
+      {k: "mov_registro", n: "Registrada", st: "ok", em: d(2)}, {k: "mov_cora", n: "Matrícula atualizada", st: "ok", em: d(2)}, {k: "mov_tarefa", n: "Tarefa do financeiro", st: "ok", em: d(2)}, {k: "mov_pipedrive", n: "Pipedrive", st: "ok", em: d(1)}, {k: "mov_sophia", n: "Sophia atualizado", st: "pe", prazo: fut(3), msg: "falta lançar no Sophia"}]},
+    {tipo: "turma", sub: "nova", ref: "EXTURMA", titulo: "Formação em TE Online · Turma de exemplo", cursos: [{n: "Formação em TE Online", c: "Formação"}], quando: d(3), inicio: fut(40).slice(0, 10), grupo: "turma", situacao: "pe", etapas: [
+      {k: "turma", n: "Turma criada", st: "ok", em: d(3)}, {k: "turma_produto", n: "Produto à venda", st: "ok", em: d(2)}, {k: "turma_moodle", n: "Coorte no Moodle", st: "ok", em: d(2)}, {k: "turma_cronograma", n: "Cronograma", st: "ok", em: d(1)}, {k: "turma_calendario", n: "Aulas no calendário", st: "pe", prazo: fut(25), msg: "nenhum evento"}]}
   ];
   const fim = [mat("EX8", "Fábio Exemplo", "Pós-Graduação em Processos", "Pós-Graduação", 6, "Consultora Dois", "consultora", "ok", et(5, TUDO)), mat("EX9", "Gabriela Exemplo", "Básico de TCC e TE", "Extensão", 8, "", "gratis", "ok", et(8, CURTO))];
   // o Comercial vê o andamento sem as mensagens internas, como na tela real
   if(com) itens.forEach(i => i.etapas.forEach(e => { delete e.msg; }));
-  return {setor, dados: {itens, completo: !com, pode_marcar: !com, pode_prazos: false, gerado: new Date().toISOString()}, mes: {contagem: {consultora: 1, gratis: 1}, itens: fim}};
+  return {setor, dados: {itens, completo: !com, pode_marcar: !com, pode_vendas: ["900003"], pode_prazos: false, gerado: new Date().toISOString()}, mes: {contagem: {consultora: 1, gratis: 1}, itens: fim}};
 }
 /* o = {setor, vis, grupo, aberta, novo} liga ou ajusta; null desliga e volta para os dados reais */
 window.andTreino = o => {
