@@ -9,7 +9,7 @@
    Dois formatos: lista (trilha completa) e quadro por setor (andQuadro): o cartão fica na coluna do setor que precisa agir (AND_SETOR).
    Prazos: tabela cora_andamento_prazos (editável com educacional.configuracoes). Permissão da tela: educacional.solicitacoes
    (quem tem educacional.novos também vê). Sem Novos nem a ficha completa dos alunos, a RPC devolve só o andamento (completo = false). */
-const AND = {dias: 30, dados: null, grupo: (() => { try{ return localStorage.getItem("and-vis") === "quadro" ? "" : "consultora"; }catch(_){ return "consultora"; } })(), quem: "", concl: false, mes: null, guia: "", vis: (() => { try{ return localStorage.getItem("and-vis") === "quadro" ? "quadro" : "lista"; }catch(_){ return "lista"; } })(), aberta: "", sit: "", prob: "", curso: "", q: "", abertos: new Set(), mostrar: 60, carregado: 0};
+const AND = {dias: 30, dados: null, grupo: (() => { try{ return localStorage.getItem("and-vis") === "quadro" ? "" : "consultora"; }catch(_){ return "consultora"; } })(), quem: "", concl: false, mes: null, guia: "", filtros: false, vis: (() => { try{ return localStorage.getItem("and-vis") === "quadro" ? "quadro" : "lista"; }catch(_){ return "lista"; } })(), aberta: "", sit: "", prob: "", curso: "", q: "", abertos: new Set(), mostrar: 60, carregado: 0};
 const AND_GRUPO = {consultora: ["Vendas das consultoras", "Vendas feitas pelas consultoras no Pipedrive."], site: ["Site e Hotmart", "Compras feitas direto no site ou na Hotmart, sem consultora."],
   gratis: ["Cursos gratuitos", "Cursos liberados por formulário, cortesias e campanhas."], mov: ["Movimentações", "Transferências, trancamentos, cancelamentos e outros pedidos de quem já é aluno."],
   turma: ["Turmas", "Turmas novas ou que começam em breve."], outras: ["Outras", "Testes e vendas sem origem identificada."]};
@@ -19,7 +19,7 @@ const AND_COL = {comercial: ["Comercial", "comercial", "Vendas paradas: ganho qu
 const AND_TIPO = {matricula: "Matrícula", movimentacao: "Movimentação", venda: "Venda parada", turma: "Turma"};
 const AND_SUB = {venda: "venda", liberacao: "liberação do Moodle", manual: "criada à mão", transferencia: "transferência", parada: "parou na central", nova: "nova", comecando: "começa em breve",
   reingresso: "reingresso", nova_assinatura: "nova assinatura", recompra: "recompra do curso", prorrogacao: "renovação do curso"};
-const AND_SIT = {er: ["Com erro", "r"], at: ["Atrasada", "a"], pe: ["Em andamento", ""], sr: ["Sem confirmação", "c"], ok: ["Concluída", "v"]};
+const AND_SIT = {er: ["Com erro", "r"], at: ["Atrasada", "a"], pe: ["No prazo", ""], sr: ["Sem confirmação", "c"], ok: ["Concluída", "v"]};
 const AND_ICO = {ok: "✓", pe: "·", at: "!", er: "!", sr: "?", na: "–"};
 /* onde se resolve cada etapa */
 const AND_IR = {sophia: ["../minha/#tarefas", "Abrir minhas tarefas"], moodle: ["#moodle-coortes", "Abrir Moodle › Coortes"], documentacao: ["#documentacao", "Abrir Documentação"], contrato: ["../financeiro/contratos/", "Abrir Contratos"],
@@ -112,6 +112,7 @@ function andProblemas(i){
   return out;
 }
 
+const andProbNome = (l, k) => { for(const i of l) for(const p of andProblemas(i)) if(p[0] === k) return p[1]; return "Problema"; };
 function andSelProb(base){
   const cont = new Map();
   base.filter(i => !AND.sit || i.situacao === AND.sit).forEach(i => { const vistos = new Set(); andProblemas(i).forEach(([k, t, g]) => { if(vistos.has(k)) return; vistos.add(k); const c = cont.get(k) || {t, g, n: 0}; c.n++; cont.set(k, c); }); });
@@ -128,30 +129,39 @@ function andDesenhar(){
   const aviso = AND.demo ? '<p class="and-demo"><b>Treinamento</b> Alunos de exemplo: nada aqui é de verdade nem fica gravado.</p>' : '';
   if(AND.guia){ r.innerHTML = aviso + andGuia(); return; }
   const itens = andItens(), todos = itens.filter(i => andNoGrupo(i) && andNoCurso(i));
-  const n = s => todos.filter(i => i.situacao === s).length;
-  const kpi = (s, txt) => '<button type="button" class="and-k ' + s + (AND.sit === s ? ' sel' : '') + '" data-and-sit="' + s + '" aria-pressed="' + (AND.sit === s) + '"><b>' + n(s) + '</b><span>' + esc(AND_SIT[s][0]) + '</span><small>' + txt + '</small></button>';
-  const aba = v => { const l = itens.filter(i => !v || andGrupo(i) === v), p = l.filter(i => i.situacao === "er" || i.situacao === "at").length;
-    return v === "outras" && !l.length && AND.grupo !== v ? "" : '<button type="button" data-and-grupo="' + v + '" aria-pressed="' + (AND.grupo === v) + '">' + esc(v ? AND_GRUPO[v][0] : "Todas") + ' <i>' + l.length + '</i>' + (p ? '<em title="Com erro ou atrasadas">' + p + '<span class="and-oc"> com erro ou atrasadas</span></em>' : '') + '</button>'; };
-  const quadro = AND.vis === "quadro" && !AND.concl;
-  const lista = andFiltrados(), ct = (AND.mes || {}).contagem, nConcl = ct ? ' <i>' + (AND.grupo ? ct[AND.grupo] || 0 : Object.values(ct).reduce((a, b) => a + b, 0)) + '</i>' : '';
-  r.innerHTML = aviso + '<p class="and-ajuda"><button type="button" class="btn" data-and-guia="' + (AND.grupo === "mov" ? "mov" : AND.grupo === "turma" ? "turma" : AND.grupo === "gratis" ? "gratis" : AND.grupo === "site" ? "site" : "pos") + '">' + P.icon("book") + 'Como funciona cada processo</button></p><div class="and-abas" role="group" aria-label="Origem">' + Object.keys(AND_GRUPO).map(aba).join("") + aba("") + '</div>'
-    + '<p class="hint and-abas-d">' + esc(AND.grupo ? AND_GRUPO[AND.grupo][1] : "De todas as origens.") + '</p>'
-    + (AND.concl ? '<p class="and-cab"><b>Concluídas em ' + esc(andMesNome()) + '</b><span>Na virada do mês saem daqui e ficam na ficha da matrícula do aluno, em Histórico.</span></p>' : '<div class="and-kpis">'
-      + kpi("er", "uma integração recusou ou deu erro") + kpi("at", "passou do prazo de alguma etapa") + kpi("pe", "etapas pendentes, ainda no prazo")
-      + kpi("sr", "nenhum fluxo registra alguma etapa") + '</div>')
-    + '<div class="and-bar">'
-    + (AND.concl ? '' : '<div class="and-vis" role="group" aria-label="Formato">' + [["lista", "Lista", "note"], ["quadro", "Quadro por setor", "grid"]].map(([v, t, ic]) => '<button type="button" data-and-vis="' + v + '" aria-pressed="' + (AND.vis === v) + '">' + P.icon(ic) + t + '</button>').join("") + '</div>')
-    + '<button type="button" class="btn and-concl" data-and-concl="1" aria-pressed="' + AND.concl + '">' + P.icon(AND.concl ? "seta" : "check") + (AND.concl ? 'Voltar para as em aberto' : 'Concluídas em ' + esc(andMesNome()) + nConcl) + '</button>'
-    + (AND.concl ? '' : '<select id="and-dias" aria-label="Período">' + [7, 15, 30, 60, 90].map(d => '<option value="' + d + '"' + (d === AND.dias ? ' selected' : '') + '>Últimos ' + d + ' dias</option>').join("") + '</select>')
+  const quadro = AND.vis === "quadro" && !AND.concl, base = itens.filter(andNoGrupo);
+  const lista = andFiltrados(), ct = (AND.mes || {}).contagem, nConcl = ct ? AND.grupo ? ct[AND.grupo] || 0 : Object.values(ct).reduce((a, b) => a + b, 0) : "";
+  // origem: um número só (em aberto); vermelho quando há erro ou atraso
+  const ab = AND.concl ? [] : itens, conta = v => AND.concl ? (ct ? v ? ct[v] || 0 : Object.values(ct).reduce((a, b) => a + b, 0) : "") : ab.filter(i => !v || andGrupo(i) === v).length;
+  const aba = v => { const q = conta(v), p = ab.filter(i => (!v || andGrupo(i) === v) && (i.situacao === "er" || i.situacao === "at")).length;
+    return v === "outras" && !q && AND.grupo !== v ? "" : '<button type="button" data-and-grupo="' + v + '" aria-pressed="' + (AND.grupo === v) + '" title="' + esc((v ? AND_GRUPO[v][1] : "De todas as origens.") + (p ? " " + p + " com erro ou " + (p === 1 ? "atrasada" : "atrasadas") + "." : "")) + '">' + esc(v ? AND_GRUPO[v][0] : "Todas") + ' <i class="' + (p ? "p" : "") + '">' + q + '</i></button>'; };
+  // situação: "em aberto" soma as outras; concluídas do mês ficam no fim
+  const sit = (s, txt, q, dica) => '<button type="button" class="and-s ' + s + '" data-and-sit="' + s + '" aria-pressed="' + (!AND.concl && AND.sit === s) + '" title="' + dica + '">' + txt + ' <b>' + q + '</b></button>';
+  const abertas = AND.concl ? andAbertas().filter(i => andNoGrupo(i) && andNoCurso(i)) : todos, n = s => abertas.filter(i => i.situacao === s).length;
+  // filtros guardados no painel: quantos estão valendo e as etiquetas para tirar um a um
+  const prob = AND.prob ? andProbNome(itens, AND.prob) : "", etq = [AND.curso ? ["curso", AND.curso] : 0, AND.prob && !AND.concl ? ["prob", prob] : 0, AND.dias !== 30 && !AND.concl ? ["dias", "Últimos " + AND.dias + " dias"] : 0].filter(Boolean);
+  const campo = (t, h) => h ? '<label><span>' + t + '</span>' + h + '</label>' : '';
+  r.innerHTML = aviso + '<div class="and-cima">'
+    + (AND.concl ? '<span></span>' : '<div class="and-vis" role="group" aria-label="Formato">' + [["lista", "Lista", "note"], ["quadro", "Quadro por setor", "grid"]].map(([v, t, ic]) => '<button type="button" data-and-vis="' + v + '" aria-pressed="' + (AND.vis === v) + '">' + P.icon(ic) + t + '</button>').join("") + '</div>')
+    + '<div class="and-ajuda"><button type="button" data-and-guia="' + (["mov", "turma", "gratis", "site"].includes(AND.grupo) ? AND.grupo : "pos") + '">' + P.icon("book") + 'Como funciona</button>'
+    + '<details class="and-menu"><summary>Mais opções</summary><div>'
+    + '<button type="button" data-and-atualizar="1">' + P.icon("activity") + '<span>Atualizar<small>Lê tudo de novo agora</small></span></button>'
+    + (AND.dados.pode_marcar && !AND.concl ? '<button type="button" data-and-verif-todos="1">' + P.icon("busca") + '<span>Conferir o que está sem confirmação<small>Procura no Moodle, no Gmail e no BotConversa</small></span></button>' : '')
+    + '<button type="button" data-and-csv="1">' + P.icon("baixar") + '<span>Baixar planilha<small>Só o que está na tela, em CSV</small></span></button>'
+    + (AND.dados.pode_prazos ? '<button type="button" data-and-prazos="1">' + P.icon("clock") + '<span>Mudar os prazos<small>Quando cada etapa vira atrasada</small></span></button>' : '')
+    + '</div></details></div></div>'
+    + '<div class="and-abas" role="group" aria-label="Origem">' + aba("") + Object.keys(AND_GRUPO).map(aba).join("") + '</div>'
+    + '<div class="and-sits" role="group" aria-label="Situação">' + sit("", "Em aberto", abertas.length, "Tudo o que ainda não terminou")
+      + sit("er", "Com erro", n("er"), "Uma integração recusou ou deu erro") + sit("at", "Atrasadas", n("at"), "Passou do prazo de alguma etapa") + sit("pe", "No prazo", n("pe"), "Há etapas pendentes, ainda no prazo")
+      + (n("sr") || AND.sit === "sr" ? sit("sr", "Sem confirmação", n("sr"), "O Cora não conseguiu confirmar alguma etapa sozinho") : '')
+      + '<button type="button" class="and-s ok and-concl" data-and-concl="1" aria-pressed="' + AND.concl + '" title="Na virada do mês saem daqui e ficam na ficha do aluno, em Histórico">Concluídas em ' + esc(andMesNome()) + ' <b>' + nConcl + '</b></button></div>'
+    + '<div class="and-bar"><input id="and-q" type="search" aria-label="Buscar" placeholder="Buscar aluno, curso ou turma" value="' + esc(AND.q) + '">'
     + andSelQuem(itens.filter(i => andGrupo(i) === "consultora" && andNoCurso(i)))
-    + andSelCurso(itens.filter(andNoGrupo))
-    + (AND.concl ? "" : andSelProb(todos))
-    + '<input id="and-q" type="search" placeholder="Buscar aluno, curso, turma ou quem registrou" value="' + esc(AND.q) + '">'
-    + '<button type="button" class="btn" data-and-atualizar="1" title="Ler de novo">' + P.icon("activity") + 'Atualizar</button>'
-    + (AND.dados.pode_marcar && !AND.concl ? '<button type="button" class="btn" data-and-verif-todos="1" title="Confere no Moodle, no Gmail do Educacional e no BotConversa as etapas sem confirmação">' + P.icon("busca") + 'Verificar sem confirmação</button>' : '')
-    + (AND.dados.pode_prazos ? '<button type="button" class="btn" data-and-prazos="1">' + P.icon("clock") + 'Prazos</button>' : '')
-    + '<button type="button" class="btn" data-and-csv="1">' + P.icon("baixar") + 'CSV</button></div>'
-    + (AND.sit || AND.q || AND.prob || AND.curso || AND.quem && AND.grupo === "consultora" ? '<p class="hint">' + lista.length + ' de ' + todos.length + ' · <button type="button" class="lnk and-lnk" data-and-limpar="1">mostrar todas</button></p>' : '')
+    + '<button type="button" class="btn" data-and-filtros="1" aria-expanded="' + AND.filtros + '">' + 'Filtros' + (etq.length ? ' <i>' + etq.length + '</i>' : '') + '</button></div>'
+    + (AND.filtros ? '<div class="and-filtros">' + campo("Curso", andSelCurso(base)) + (AND.concl ? '' : campo("Problema", andSelProb(todos))
+      + campo("Período", '<select id="and-dias">' + [7, 15, 30, 60, 90].map(d => '<option value="' + d + '"' + (d === AND.dias ? ' selected' : '') + '>Últimos ' + d + ' dias</option>').join("") + '</select>')) + '</div>' : '')
+    + (etq.length || AND.q || AND.quem && AND.grupo === "consultora" ? '<p class="and-etq"><span>' + lista.length + (lista.length === 1 ? ' encontrada' : ' encontradas') + '</span>' + etq.map(([k, t]) => '<button type="button" data-and-tira="' + k + '" aria-label="Tirar o filtro ' + esc(t) + '">' + esc(t) + ' ×</button>').join("") + '<button type="button" class="lnk and-lnk" data-and-limpar="1">Limpar tudo</button></p>' : '')
+    + (AND.concl ? '<p class="hint">Na virada do mês, as concluídas saem daqui e ficam na ficha do aluno, em Histórico.</p>' : '')
     + (lista.length && quadro ? andQuadro(lista) : lista.length ? '<div class="and-lista">' + lista.slice(0, AND.mostrar).map(andItem).join("") + '</div>'
         + (lista.length > AND.mostrar ? '<p class="and-mais-wrap"><button type="button" class="btn" data-and-mais="1">Mostrar mais ' + Math.min(60, lista.length - AND.mostrar) + ' de ' + (lista.length - AND.mostrar) + '</button></p>' : '')
       : '<div class="empty">' + (AND.sit || AND.q || AND.prob || AND.curso || AND.quem ? 'Nada por aqui com esses filtros.' : AND.concl ? 'Nenhuma concluída neste mês ainda.' : 'Tudo em dia: nada em aberto aqui.') + '</div>')
@@ -376,7 +386,10 @@ function andCsv(){
 document.addEventListener("click", e => {
   if(!$("and-raiz") && !e.target.closest("[data-and-prazos-salvar]")) return;
   const t = e.target;
-  const s = t.closest("[data-and-sit]"); if(s){ AND.sit = AND.sit === s.dataset.andSit ? "" : s.dataset.andSit; AND.mostrar = 60; andDesenhar(); return; }
+  const s = t.closest("[data-and-sit]"); if(s){ if(AND.concl){ AND.concl = false; AND.abertos.clear(); } AND.sit = AND.sit === s.dataset.andSit ? "" : s.dataset.andSit; AND.mostrar = 60; andDesenhar(); return; }
+  if(t.closest("[data-and-filtros]")){ AND.filtros = !AND.filtros; andDesenhar(); const b = $("and-raiz").querySelector("[data-and-filtros]"); if(b) b.focus({preventScroll: true}); return; }
+  const ti = t.closest("[data-and-tira]"); if(ti){ const k = ti.dataset.andTira; if(k === "dias"){ AND.dias = 30; andCarregar(true).then(andDesenhar).catch(er => toastPd(er.message || er)); } else { AND[k] = ""; andDesenhar(); } return; }
+  const mn = document.querySelector(".and-menu[open]"); if(mn && !t.closest(".and-menu > summary")) mn.open = false;
   const vz = t.closest("[data-and-vis]"); if(vz){ if(vz.dataset.andVis === AND.vis) return; AND.vis = vz.dataset.andVis; if(!AND.demo) try{ localStorage.setItem("and-vis", AND.vis); }catch(_){}
     if(AND.vis === "quadro"){ AND.grupo = ""; AND.curso = ""; AND.prob = ""; AND.sit = ""; } AND.abertos.clear(); AND.mostrar = 60; andDesenhar(); return; }
   if(t.closest(".and-fic a[href]") && !t.closest("a[target]")){ $("dlg").close(); return; }
@@ -386,7 +399,7 @@ document.addEventListener("click", e => {
     if(!AND.concl){ andDesenhar(); return; }
     cb.disabled = true; andRpc("cora_andamento_concluidas_mes", {p_lista: true}).then(r => { if(r.error){ AND.concl = false; toastPd("Não consegui ler as concluídas: " + r.error.message); } else AND.mes = r.data; andDesenhar(); }); return; }
   const tp = t.closest("[data-and-grupo]"); if(tp){ AND.grupo = tp.dataset.andGrupo; AND.curso = ""; AND.prob = ""; AND.sit = ""; AND.mostrar = 60; andDesenhar(); return; }
-  if(t.closest("[data-and-limpar]")){ AND.sit = ""; AND.q = ""; AND.prob = ""; AND.curso = ""; AND.quem = ""; andDesenhar(); return; }
+  if(t.closest("[data-and-limpar]")){ AND.sit = ""; AND.q = ""; AND.prob = ""; AND.curso = ""; AND.quem = ""; if(AND.dias !== 30){ AND.dias = 30; andCarregar(true).then(andDesenhar).catch(er => toastPd(er.message || er)); } else andDesenhar(); return; }
   if(t.closest("[data-and-mais]")){ AND.mostrar += 60; andDesenhar(); return; }
   if(t.closest("[data-and-csv]")){ andCsv(); return; }
   if(t.closest("[data-and-prazos]")){ andPrazos(); return; }
@@ -405,6 +418,8 @@ document.addEventListener("click", e => {
   const mk = t.closest("[data-and-marcar]"); if(mk){ andMarcar(mk.closest("[data-and-k]").dataset.andK, mk.dataset.andMarcar, false); return; }
   const dz = t.closest("[data-and-desfazer]"); if(dz){ andMarcar(dz.closest("[data-and-k]").dataset.andK, dz.dataset.andDesfazer, true); return; }
 });
+
+document.addEventListener("keydown", e => { const m = e.key === "Escape" && document.querySelector(".and-menu[open]"); if(m){ m.open = false; m.querySelector("summary").focus(); } });
 
 /* Ficha da matrícula › Histórico: trilha das solicitações concluídas desta matrícula (cora_andamento_aluno) */
 function andTrilhaFicha(l){
@@ -455,6 +470,6 @@ window.andTreino = o => {
   const antes = AND.demo ? AND.demo.antes : {vis: AND.vis, grupo: AND.grupo, quem: AND.quem, concl: AND.concl, guia: AND.guia};
   if(!AND.demo || AND.demo.setor !== o.setor || o.novo) AND.demo = Object.assign(andDemoDados(o.setor), {antes});
   fecha(); AND.abertos.clear();
-  Object.assign(AND, {dados: AND.demo.dados, mes: AND.demo.mes, vis: o.vis || "lista", grupo: o.grupo == null ? "" : o.grupo, quem: "", curso: "", prob: "", sit: "", q: "", concl: false, guia: o.guia || "", mostrar: 60});
+  Object.assign(AND, {dados: AND.demo.dados, mes: AND.demo.mes, vis: o.vis || "lista", grupo: o.grupo == null ? "" : o.grupo, quem: "", curso: "", prob: "", sit: "", q: "", concl: false, filtros: false, guia: o.guia || "", mostrar: 60});
   andDesenhar(); if(o.aberta) andFicha(o.aberta);
 };

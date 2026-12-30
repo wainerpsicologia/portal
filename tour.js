@@ -593,7 +593,7 @@ async function treinoPendente(meio){
   const pede = /[?&]treino=1/.test(location.search), VIU = "pt_treino_previa";
   if(p.previa && !meio && !pede){ try{ if(sessionStorage.getItem(VIU)) return false; }catch(_){} }
   if(p.previa) try{ sessionStorage.setItem(VIU, "1"); }catch(_){}
-  await new Promise(res => { const s = document.createElement("script"); s.src = new URL("treino.js?v=202612301600", ROOT).href; s.onload = s.onerror = res; document.head.appendChild(s); });
+  await new Promise(res => { const s = document.createElement("script"); s.src = new URL("treino.js?v=202612301630", ROOT).href; s.onload = s.onerror = res; document.head.appendChild(s); });
   return !!(window.PortalTreino && window.PortalTreino.abrir(p, meio));
 }
 
