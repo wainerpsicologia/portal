@@ -8,10 +8,11 @@ const EM = {dados: null, edit: null, novo: false, sujo: false, linhas: null, cur
 const EM_CAMPOS = [["primeiro_nome", "Primeiro nome"], ["nome", "Nome completo"], ["curso", "Nome do curso"], ["curso_maiusculo", "CURSO EM MAIÚSCULAS"],
   ["turma", "Turma"], ["email", "E-mail do aluno"], ["data_hoje", "Data de hoje"], ["codigo_laboratorio", "Código do Laboratório"],
   ["percentual", "% do curso concluído"], ["modulo_atual", "Módulo em que está"], ["proxima_atividade", "Próxima atividade"], ["dias_sem_acesso", "Dias sem acessar"],
-  ["aula_titulo", "Encontro: título"], ["aula_data", "Encontro: data"], ["aula_hora", "Encontro: hora"], ["link_aula", "Encontro: link"], ["link_gravacao", "Encontro: link da gravação"], ["link_continuar", "Link para continuar"]];
+  ["aula_titulo", "Encontro: título"], ["aula_data", "Encontro: data"], ["aula_hora", "Encontro: hora"], ["link_aula", "Encontro: link"], ["link_gravacao", "Encontro: link da gravação"], ["link_continuar", "Link para continuar"], ["link_documentos", "Link para enviar os documentos (Moodle)"], ["link_sala_documentos", "Link da sala de documentação (Moodle)"]];
 const EM_DICA = {turma: "só nos envios pelo Cora Wainer (Andamento)", codigo_laboratorio: "só no e-mail do Laboratório"};
 ["percentual", "modulo_atual", "proxima_atividade", "dias_sem_acesso", "link_continuar"].forEach(k => { EM_DICA[k] = "só nos e-mails de Engajamento"; });
 ["aula_titulo", "aula_data", "aula_hora", "link_aula", "link_gravacao"].forEach(k => { EM_DICA[k] = "só nos e-mails de Engajamento sobre encontros"; });
+EM_DICA.link_documentos = EM_DICA.link_sala_documentos = "muda conforme o curso do aluno";
 
 async function emCarregar(forcar){
   if(EM.dados && !forcar) return EM.dados;
