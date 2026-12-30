@@ -51,6 +51,42 @@ dialog.mk label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
 dialog.mk select,dialog.mk textarea,dialog.mk input{width:100%;box-sizing:border-box;border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--ink)}
 dialog.mk .pe{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 @media (max-width:700px){.hm{display:none}.cards{grid-template-columns:1fr 1fr}.card b{font-size:18px}}
+.passos{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;counter-reset:p;margin:0 0 14px;padding:0;font-size:13px;color:var(--muted)}
+.passos li{counter-increment:p;display:flex;gap:6px;align-items:center}.passos li::before{content:counter(p);display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);font-weight:800;font-size:11px;color:var(--ink)}
+.filtros.fx label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.filtros.fx label{flex:0 0 auto}.filtros.fx select{width:260px;min-width:0;flex:none;text-transform:none;letter-spacing:0;font-weight:600}
+.niveis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 18px}
+.nivel{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--surface);border-left-width:6px}
+.nivel .nv-n{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.nivel b{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.nivel small{font-size:12.5px;font-weight:700;color:var(--muted)}.nivel em{font-style:normal;font-size:12px;color:var(--muted)}
+.nivel.urg{border-left-color:var(--critico,var(--rose))}.nivel.urg .nv-n,.nivel.urg b{color:var(--critico-texto,var(--rose))}
+.nivel.imp{border-left-color:var(--atencao,var(--amber))}.nivel.imp .nv-n,.nivel.imp b{color:var(--atencao-texto,var(--amber))}
+.nivel.esp{border-left-color:var(--blue)}.nivel.esp .nv-n,.nivel.esp b{color:var(--blue)}
+.nivel.zero b{color:var(--teal)}
+.banda{margin:0 0 18px;padding:12px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.banda h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:16px}.banda h2 small{font-size:12.5px;font-weight:600;color:var(--muted)}
+.banda .pino{width:12px;height:12px;border-radius:50%}
+.banda.urg .pino{background:var(--critico,var(--rose))}.banda.imp .pino{background:var(--atencao,var(--amber))}.banda.esp .pino{background:var(--blue)}
+.cards .card{border-left:5px solid var(--line);gap:6px}
+.card.urg{border-left-color:var(--critico,var(--rose))}.card.imp{border-left-color:var(--atencao,var(--amber))}.card.esp{border-left-color:var(--blue)}
+.card .ct{font-size:14px;font-weight:800;color:var(--ink)}.card .cd{font-size:12.5px;color:var(--muted);line-height:1.35}
+.card .cn{display:flex;align-items:baseline;gap:8px}.card .cn b{font-size:24px;font-variant-numeric:tabular-nums}.card .cn i{font-style:normal;font-size:12.5px;font-weight:700;color:var(--muted)}
+.card.urg .cn b{color:var(--critico-texto,var(--rose))}.card.imp .cn b{color:var(--atencao-texto,var(--amber))}.card.esp .cn b{color:var(--blue)}
+.card .barra{height:5px;border-radius:9px;background:var(--sunken);overflow:hidden}.card .barra span{display:block;height:100%;background:var(--teal)}
+.card .cr{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--muted);font-weight:700}
+.quem{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;font-weight:800;background:var(--sunken);color:var(--muted)}
+.quem.q-financeiro{background:var(--teal-soft);color:var(--teal)}.quem.q-educacional{background:var(--blue-soft);color:var(--blue)}.quem.q-sistemas{background:var(--grey-soft,var(--sunken));color:var(--ink)}
+.emdia{font-size:13px;color:var(--muted);margin:2px 2px 8px}
+.emdia-l{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:12px;font-weight:700;color:var(--muted)}
+.chip-ok{all:unset;cursor:pointer;padding:2px 9px;border-radius:99px;background:var(--teal-soft);color:var(--teal);font-weight:700;font-size:12px}
+.chip-ok[aria-pressed="true"]{box-shadow:0 0 0 2px var(--teal)}
+.det-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
+.nv-tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.nv-tag.urg{background:var(--critico-suave,var(--rose-soft));color:var(--critico-texto,var(--rose))}.nv-tag.imp{background:var(--atencao-suave,var(--amber-soft));color:var(--atencao-texto,var(--amber))}.nv-tag.esp{background:var(--blue-soft);color:var(--blue)}
+.filtro-ativo{font-size:12px;font-weight:700;color:var(--muted)}
+.card span.quem{font-size:11.5px;font-weight:800;color:var(--muted)}.card span.quem.q-financeiro{color:var(--teal)}.card span.quem.q-educacional{color:var(--blue)}.card span.quem.q-sistemas{color:var(--ink)}
+.escolha{padding:18px;border:1px dashed var(--line-strong);border-radius:14px;text-align:center;color:var(--muted)}
+@media (max-width:700px){.filtros.fx label{flex:1 1 100%}.niveis{grid-template-columns:1fr}.nivel{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.nivel b{font-size:22px}.nivel em{width:100%}.filtros.fx label,.filtros.fx select{width:100%;min-width:0}}
 </style>
 </head>
 <body>
@@ -111,39 +147,114 @@ const TIPOS = [
   ['recebido_sem_comprovante', 'Recebido no CORA sem comprovante', 'Espelho do Sophia', 'Títulos que o CORA dá como recebidos sem nenhum gateway que comprove, e que o Sophia mostra vencidos. <b>O que fazer:</b> conferir no extrato; se não entrou, voltar o título para em aberto.', 'Financeiro', true],
 ];
 const T = Object.fromEntries(TIPOS.map(t => [t[0], t]));
-const F = {tipo: (location.hash.slice(1) in T) ? location.hash.slice(1) : 'contrato_sem_curso', busca: '', situacao: 'Em análise', pag: 0, curso: ''};
+
+/* Níveis de urgência: o que pesa primeiro para o aluno e para a migração. */
+const NIVEIS = [
+  {id: 'urgente', nome: 'Urgente', sub: 'O aluno pode estar sendo cobrado errado ou pagando a mais', cls: 'urg',
+   tipos: ['cob_pago_2x', 'cob_dobro', 'cob_saida', 'cob_ja_paga', 'cob_encerrado', 'cob_sophia_aberto', 'saida_com_parcelas', 'saida_nao_aplicada']},
+  {id: 'importante', nome: 'Importante', sub: 'Trava ou distorce a migração para o Omie', cls: 'imp',
+   tipos: ['titulo_sem_contrato', 'contrato_sem_curso', 'contrato_sem_titulo', 'contrato_aluno_inexistente', 'titulo_sem_aluno', 'divergencia', 'turma_sem_omie', 'recebido_sem_comprovante', 'cob_asaas_sem_titulo', 'cpf', 'endereco']},
+  {id: 'conferir', nome: 'Pode esperar', sub: 'Conferências de cadastro e do espelho do Sophia', cls: 'esp',
+   tipos: ['acesso_vencido', 'mat_status_sophia', 'mat_falta_cora']}
+];
+const NIVEL_DE = {}; NIVEIS.forEach(n => n.tipos.forEach(t => NIVEL_DE[t] = n));
+TIPOS.forEach(t => { if(!NIVEL_DE[t[0]]){ NIVEIS[1].tipos.push(t[0]); NIVEL_DE[t[0]] = NIVEIS[1]; } });
+/* frase curta, em linguagem simples, para o cartão (o texto completo aparece ao abrir) */
+const CURTO = {
+  cob_pago_2x: 'A mesma parcela entrou duas vezes.', cob_dobro: 'Duas cobranças abertas para a mesma parcela.',
+  cob_saida: 'Saiu do curso e as parcelas seguem em aberto.', cob_ja_paga: 'Já pagou, mas um gateway ainda cobra.',
+  cob_encerrado: 'Contrato encerrado com cobrança aberta.', cob_sophia_aberto: 'Pago, mas o boleto do Sophia segue aberto.',
+  saida_com_parcelas: 'Cancelou ou trancou e tem parcelas a vencer.', saida_nao_aplicada: 'A saída não foi aplicada na matrícula.',
+  titulo_sem_contrato: 'Parcela sem contrato: fica fora da carga.', contrato_sem_curso: 'Contrato sem curso e turma.',
+  contrato_sem_titulo: 'Contrato com saldo e sem parcelas.', contrato_aluno_inexistente: 'Contrato de aluno que não existe.',
+  titulo_sem_aluno: 'Pagamento sem aluno ligado.', divergencia: 'Contrato marcado com divergência.',
+  turma_sem_omie: 'Turma sem serviço do Omie.', recebido_sem_comprovante: 'Recebido sem comprovante em nenhum gateway.',
+  cob_asaas_sem_titulo: 'Cobrança do Asaas sem título no CORA.', cpf: 'Aluno sem CPF válido: não sai nota.',
+  endereco: 'Endereço incompleto: o Omie não fatura.', acesso_vencido: 'Matrícula ativa com acesso vencido.',
+  mat_status_sophia: 'Situação diferente da do Sophia.', mat_falta_cora: 'Matrícula do Sophia que falta no CORA.'
+};
+const F = {tipo: (location.hash.slice(1) in T) ? location.hash.slice(1) : '', busca: '', situacao: 'Em análise', pag: 0, curso: '', turma: '', quem: ''};
 let R = null, PED = 0;
 
 main.innerHTML = `
 <nav class="crumbs"><a href="../../">Início</a><span>›</span><a href="../../#financeiro">Financeiro</a><span>›</span><span>Pendências da migração</span></nav>
 <h1>Pendências da migração para o Omie</h1>
-<p class="nota">Tudo o que impede ou distorce a carga do CORA no Omie: o que está errado no CORA e o que os gateways (Sophia, Asaas, Pagar.me, Hotmart) mostram diferente. Quando um caso é corrigido no CORA ou o gateway devolve a baixa, ele sai daqui sozinho; o que se resolve fora (no Sophia, no Omie, com o aluno) é marcado em <b>Resolvido</b>. De hora em hora a automação confere os marcados: confirma os que estão certos e devolve para análise os que ainda aparecem com problema. Escolha um produto para ver só os casos dele.</p>
-<div class="filtros"><label for="prod" style="font-weight:700;font-size:13px">Produto</label><select id="prod"><option value="">Todos os produtos</option></select><span class="sync" id="foto"></span></div>
+<p class="nota">O que precisa ser acertado antes de levar os contratos para o Omie, ao vivo. Comece pelo <b>vermelho</b>: são alunos que podem estar sendo cobrados errado. O que é corrigido no CORA ou baixado no gateway sai daqui sozinho; o que se resolve fora você marca em <b>Resolvido</b>, e a automação confere de hora em hora.</p>
+<ol class="passos"><li><b>Filtre</b> pelo produto, pela turma ou por quem resolve</li><li><b>Abra um cartão</b> para ver os casos e o que fazer</li><li><b>Resolva</b> e marque cada caso</li></ol>
+<div class="filtros fx">
+  <label><span>Produto</span><select id="prod"><option value="">Todos os produtos</option></select></label>
+  <label><span>Turma</span><select id="turma"><option value="">Todas as turmas</option></select></label>
+  <label><span>Quem resolve</span><select id="quem"><option value="">Todos</option><option>Financeiro</option><option>Educacional</option><option>Sistemas</option></select></label>
+  <button class="btn sm" type="button" id="limpar" hidden>Limpar filtros</button>
+  <span class="sync" id="foto"></span>
+</div>
+<div class="niveis" id="niveis"></div>
 <div id="cards"></div>
 <section class="det" id="det"></section>`;
 
 async function resumo(){
-  const {data, error} = await sb.rpc('mig_pendencias_resumo', {p_curso: F.curso});
+  const {data, error} = await sb.rpc('mig_pendencias_resumo', {p_curso: F.curso, p_turma: F.turma});
   if(error){ $('cards').innerHTML = '<p class="vazio">Não consegui ler as pendências: ' + esc(error.message) + '</p>'; return; }
   R = data; pintaResumo();
 }
-function pintaResumo(){
-  const ps = $('prod'), atual = F.curso;
+function opcoesFiltros(){
+  const ps = $('prod');
   ps.innerHTML = '<option value="">Todos os produtos</option>' + (R.cursos || []).map(c => `<option value="${esc(c.curso)}">${esc(c.nome)} (${num(c.abertos)})</option>`).join('');
-  if(atual && !(R.cursos || []).some(c => c.curso === atual)) ps.insertAdjacentHTML('beforeend', `<option value="${esc(atual)}">${esc(atual)} (0)</option>`);
-  ps.value = atual;
+  if(F.curso && !(R.cursos || []).some(c => c.curso === F.curso)) ps.insertAdjacentHTML('beforeend', `<option value="${esc(F.curso)}">${esc(F.curso)} (0)</option>`);
+  ps.value = F.curso;
+  const grupos = {}; (R.turmas || []).forEach(t => (grupos[t.curso || 'Sem curso'] = grupos[t.curso || 'Sem curso'] || []).push(t));
+  $('turma').innerHTML = '<option value="">Todas as turmas</option>' + Object.entries(grupos).map(([c, ts]) =>
+    `<optgroup label="${esc(c)}">${ts.map(t => `<option value="${esc(t.turma)}">${esc(t.nome)} (${num(t.abertos)})</option>`).join('')}</optgroup>`).join('');
+  if(F.turma && !(R.turmas || []).some(t => t.turma === F.turma)) $('turma').insertAdjacentHTML('beforeend', `<option value="${esc(F.turma)}">${esc(F.turma)} (0)</option>`);
+  $('turma').value = F.turma; $('quem').value = F.quem;
+  $('limpar').hidden = !(F.curso || F.turma || F.quem);
   $('foto').textContent = R.foto ? 'Conferência com os gateways e o Sophia: ' + new Date(R.foto).toLocaleDateString('pt-BR') : '';
-  const grupos = [...new Set(TIPOS.map(t => t[2]))];
-  $('cards').innerHTML = grupos.map(g => '<div class="grupo">' + esc(g) + '</div><div class="cards">' + TIPOS.filter(t => t[2] === g).map(t => {
-    const x = (R.tipos || {})[t[0]] || {n: 0, v: 0, abertos: 0};
-    return `<button class="card ${x.abertos ? 'mau' : 'ok'}" type="button" data-tipo="${t[0]}" aria-pressed="${F.tipo === t[0]}"><span>${esc(t[1])}</span><b>${num(x.abertos)}</b><small>${x.abertos === x.n ? 'em análise' : num(x.n) + ' no total · ' + num(x.n - x.abertos) + ' marcados'}${t[5] && Number(x.v) ? ' · ' + brl0(x.v) : ''} · ${esc(t[4])}</small></button>`;
-  }).join('') + '</div>').join('');
-  $('cards').querySelectorAll('[data-tipo]').forEach(b => b.onclick = () => { F.tipo = b.dataset.tipo; F.pag = 0; F.busca = ''; history.replaceState(null, '', '#' + F.tipo); resumo(); detalhe(); $('det').scrollIntoView({behavior: 'smooth'}); });
 }
+function pintaResumo(){
+  opcoesFiltros();
+  const x = id => (R.tipos || {})[id] || {n: 0, v: 0, abertos: 0, v_abertos: 0};
+  const vis = id => !F.quem || T[id][4] === F.quem;
+  $('niveis').innerHTML = NIVEIS.map(nv => {
+    const ts = nv.tipos.filter(vis), ab = ts.reduce((s, id) => s + x(id).abertos, 0);
+    const v = ts.filter(id => T[id][5]).reduce((s, id) => s + Number(x(id).v_abertos || 0), 0);
+    return `<a class="nivel ${nv.cls} ${ab ? '' : 'zero'}" href="#nv-${nv.id}" data-nv="${nv.id}"><span class="nv-n">${esc(nv.nome)}</span><b>${num(ab)}</b><small>${ab ? (ab === 1 ? 'caso' : 'casos') + (v ? ' · ' + brl0(v) : '') : 'nada pendente'}</small><em>${esc(nv.sub)}</em></a>`;
+  }).join('');
+  $('cards').innerHTML = NIVEIS.map(nv => {
+    const ts = nv.tipos.filter(vis).sort((a, b) => x(b).abertos - x(a).abertos);
+    const com = ts.filter(id => x(id).abertos), sem = ts.filter(id => !x(id).abertos);
+    if(!ts.length) return '';
+    return `<section class="banda ${nv.cls}" id="nv-${nv.id}"><h2><span class="pino"></span>${esc(nv.nome)} <small>${esc(nv.sub)}</small></h2>
+      ${com.length ? '<div class="cards">' + com.map(id => cartao(id, x(id), nv)).join('') + '</div>' : '<p class="emdia">Nada pendente neste nível' + (F.curso || F.turma ? ' com esses filtros' : '') + '. 🎉</p>'}
+      ${sem.length ? `<div class="emdia-l">Em dia: ${sem.map(id => `<button type="button" class="chip-ok" data-tipo="${id}" aria-pressed="${F.tipo === id}">${esc(T[id][1])}</button>`).join('')}</div>` : ''}
+    </section>`;
+  }).join('') || '<p class="vazio">Nenhum tipo de pendência para quem resolve escolhido.</p>';
+  $('cards').querySelectorAll('[data-tipo]').forEach(b => b.onclick = () => abrirTipo(b.dataset.tipo));
+  $('niveis').querySelectorAll('[data-nv]').forEach(a => a.onclick = e => { e.preventDefault(); const el = $('nv-' + a.dataset.nv); if(el) el.scrollIntoView({behavior: 'smooth'}); });
+}
+function cartao(id, x, nv){
+  const t = T[id], feitos = x.n - x.abertos, pct = x.n ? Math.round(feitos / x.n * 100) : 0;
+  return `<button class="card ${nv.cls}" type="button" data-tipo="${id}" aria-pressed="${F.tipo === id}">
+    <span class="ct">${esc(t[1])}</span>
+    <span class="cd">${esc(CURTO[id] || '')}</span>
+    <span class="cn"><b>${num(x.abertos)}</b>${t[5] && Number(x.v_abertos) ? '<i>' + brl0(x.v_abertos) + '</i>' : ''}</span>
+    <span class="barra" title="${num(feitos)} de ${num(x.n)} marcados"><span style="width:${pct}%"></span></span>
+    <span class="cr"><span class="quem q-${esc(t[4]).toLowerCase()}">${esc(t[4])}</span>${feitos ? num(feitos) + ' marcados' : ''}</span>
+  </button>`;
+}
+function abrirTipo(id){
+  F.tipo = id; F.pag = 0; F.busca = ''; history.replaceState(null, '', '#' + id);
+  document.querySelectorAll('[data-tipo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tipo === id));
+  detalhe(); $('det').scrollIntoView({behavior: 'smooth'});
+}
+$('prod').onchange = () => { F.curso = $('prod').value; F.turma = ''; F.pag = 0; resumo(); if(F.tipo) lista(); };
+$('turma').onchange = () => { F.turma = $('turma').value; F.pag = 0; resumo(); if(F.tipo) lista(); };
+$('quem').onchange = () => { F.quem = $('quem').value; pintaResumo(); };
+$('limpar').onclick = () => { F.curso = F.turma = F.quem = ''; F.pag = 0; resumo(); if(F.tipo) lista(); };
 
 function detalheCasca(){
   const t = T[F.tipo];
-  $('det').innerHTML = `<h2>${esc(t[1])}</h2><div class="como">${t[3]}</div>
+  const nv = NIVEL_DE[F.tipo];
+  $('det').innerHTML = `<div class="det-top"><span class="nv-tag ${nv.cls}">${esc(nv.nome)}</span><span class="quem q-${esc(t[4]).toLowerCase()}">Quem resolve: ${esc(t[4])}</span>${F.curso || F.turma ? '<span class="filtro-ativo">Filtrado: ' + esc([F.curso && (($('prod').selectedOptions[0] || {}).textContent || F.curso).replace(/ \(\d+\)$/, ''), F.turma && (($('turma').selectedOptions[0] || {}).textContent || F.turma).replace(/ \(\d+\)$/, '')].filter(Boolean).join(' · ')) + '</span>' : ''}</div><h2>${esc(t[1])}</h2><div class="como">${t[3]}</div>
   <div class="filtros"><input type="search" id="busca" placeholder="Buscar por aluno, CPF, código ou detalhe" value="${esc(F.busca)}">
   <select id="situ"><option value="Em análise">Em análise</option><option value="Resolvido">Resolvidos</option><option value="Não migra">Não migram</option><option value="">Todos</option></select>
   <button class="btn" id="csv" type="button">Baixar lista (CSV)</button></div>
@@ -156,13 +267,13 @@ function detalheCasca(){
   $('situ').onchange = () => { F.situacao = $('situ').value; F.pag = 0; lista(); };
   $('csv').onclick = baixar;
 }
-function detalhe(){ detalheCasca(); lista(); }
+function detalhe(){ if(!F.tipo){ $('det').innerHTML = '<p class="escolha">Toque num cartão acima para ver os casos daquele tipo e o que fazer em cada um.</p>'; return; } detalheCasca(); lista(); }
 
-$('prod') && ($('prod').onchange = () => { F.curso = $('prod').value; F.pag = 0; resumo(); lista(); });
 async function lista(){
+  if(!F.tipo || !$('tb')) return;
   const pedido = ++PED;
   $('tb').innerHTML = '<tr><td colspan="4">Carregando…</td></tr>';
-  const {data, error} = await sb.rpc('mig_pendencias_lista', {p_tipo: F.tipo, p_busca: F.busca, p_situacao: F.situacao, p_limite: POR, p_offset: F.pag * POR, p_curso: F.curso});
+  const {data, error} = await sb.rpc('mig_pendencias_lista', {p_tipo: F.tipo, p_busca: F.busca, p_situacao: F.situacao, p_limite: POR, p_offset: F.pag * POR, p_curso: F.curso, p_turma: F.turma});
   if(pedido !== PED) return;
   if(error){ $('tb').innerHTML = '<tr><td colspan="4">Não consegui ler: ' + esc(error.message) + '</td></tr>'; return; }
   pintaLista(data);
@@ -266,13 +377,13 @@ async function definirCurso(chave, l){
 async function baixar(){
   const b = $('csv'); b.disabled = true; b.textContent = 'Preparando…';
   const todas = []; let off = 0, n = 1;
-  while(off < n){ const {data, error} = await sb.rpc('mig_pendencias_lista', {p_tipo: F.tipo, p_busca: F.busca, p_situacao: F.situacao, p_limite: 200, p_offset: off, p_curso: F.curso});
+  while(off < n){ const {data, error} = await sb.rpc('mig_pendencias_lista', {p_tipo: F.tipo, p_busca: F.busca, p_situacao: F.situacao, p_limite: 200, p_offset: off, p_curso: F.curso, p_turma: F.turma});
     if(error){ alert(error.message); break; } n = data.n; todas.push(...(data.linhas || [])); off += 200; }
   const col = ['chave','id_aluno','nome','cpf','email','id_contrato','curso','turma','valor','detalhe','sugestao','situacao','nota','conferencia','conferencia_msg'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const csv = '\ufeff' + col.join(';') + '\n' + todas.map(l => col.map(c => q(c === 'valor' && l[c] != null ? String(l[c]).replace('.', ',') : l[c])).join(';')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
-  a.download = 'pendencias_migracao_' + F.tipo + (F.curso ? '_' + F.curso.replace(/\W+/g, '') : '') + '.csv'; a.click(); URL.revokeObjectURL(a.href);
+  a.download = 'pendencias_migracao_' + F.tipo + (F.curso ? '_' + F.curso.replace(/\W+/g, '') : '') + (F.turma ? '_' + F.turma.replace(/\W+/g, '') : '') + '.csv'; a.click(); URL.revokeObjectURL(a.href);
   b.disabled = false; b.textContent = 'Baixar lista (CSV)';
 }
 
