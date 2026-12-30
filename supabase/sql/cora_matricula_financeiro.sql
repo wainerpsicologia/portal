@@ -1,4 +1,4 @@
--- Pós, especialização e formação: etapas manuais do financeiro (Cliente no Omie, Cadastro no Sophia).
+-- Pós, especialização e formação: etapa manual do financeiro (Cadastro no Sophia). A etapa omie existe, mas está desligada: o Omie não é manual.
 -- cora_mat_fin_criar (pg_cron, 5 min) acha a matrícula nova, liga as etapas no Acompanhamento das solicitações e cria a tarefa
 -- para a equipe do financeiro (Minha área + aviso + push). Concluir a tarefa marca as etapas; marcar as etapas conclui a tarefa.
 create table if not exists public.cora_mat_financeiro (id_matricula text primary key, etapas text[] not null, criado_em timestamptz not null default now());
@@ -8,7 +8,7 @@ alter table public.minha_tarefas add column if not exists mat_ref text;
 create index if not exists minha_tarefas_mat_ref on public.minha_tarefas (mat_ref) where mat_ref is not null;
 
 insert into public.cora_andamento_prazos (tipo, etapa, nome, ordem, horas, ativo, referencia, explicacao) values
-  ('matricula', 'omie', 'Cliente no Omie', 9, 48, true, 'depois', 'Pós e formações: o financeiro cria o cliente no Omie (à mão)'),
+  ('matricula', 'omie', 'Cliente no Omie', 9, 48, false, 'depois', 'Pós e formações: cliente criado no Omie'),
   ('matricula', 'sophia', 'Cadastro no Sophia', 10, 48, true, 'depois', 'Pós e formações: o financeiro cadastra o aluno no Sophia (à mão)')
 on conflict do nothing;
 
@@ -71,18 +71,18 @@ begin
       and not exists (select 1 from cora_mat_financeiro f where f.id_matricula = m."IDMatrícula")
     order by m.created_at
   loop
-    v_et := case when r.cortesia then array['sophia'] else array['omie', 'sophia'] end;
+    v_et := array['sophia'];   -- Omie não é manual (30/12/2026)
     insert into cora_mat_financeiro (id_matricula, etapas) values (r.idm, v_et);
     delete from cora_andamento_concluidas where tipo = 'matricula' and ref = r.idm;   -- volta a ficar em aberto até o financeiro cadastrar
     v_desc := concat_ws(E'\n',
-      case when r.cortesia then 'Cadastrar o aluno no Sophia (cortesia: não precisa de cliente no Omie).' else E'1. Criar o cliente no Omie\n2. Cadastrar o aluno no Sophia' end, '',
+      'Cadastrar o aluno no Sophia' || case when r.cortesia then ' (cortesia).' else '.' end, '',
       'Aluno: ' || r.nome || coalesce(' (CPF ' || nullif(r.cpf, '') || ')', ''), 'E-mail: ' || nullif(r.email, ''),
       'Curso: ' || r.curso, 'Turma: ' || r.turma, 'Entrada: ' || to_char(r.de, 'DD/MM/YYYY'), 'Forma de pagamento: ' || nullif(r.forma, ''), 'Venda de: ' || nullif(r.consultora, ''),
       'Ficha do aluno: https://cora.wainerpsicologia.com.br/cora/#aluno/' || r.ida,
       'Negócio no Pipedrive: https://wainerpsicologiacognitiva.pipedrive.com/deal/' || r.deal, '',
-      'Quando terminar, marque esta tarefa como feita (a dos colegas sai da lista e as etapas ficam feitas no Acompanhamento das solicitações).');
+      'Quando terminar, marque esta tarefa como feita (a dos colegas sai da lista e a etapa fica feita no Acompanhamento das solicitações).');
     insert into minha_tarefas (dono, titulo, descricao, prazo, prioridade, status, criada_por, mat_ref)
-    select lower(u.email), left(case when r.cortesia then 'Cadastrar no Sophia: ' else 'Cadastrar no Omie e no Sophia: ' end || r.nome || ' · ' || r.curso, 200), v_desc,
+    select lower(u.email), left('Cadastrar no Sophia: ' || r.nome || ' · ' || r.curso, 200), v_desc,
            (now() at time zone 'America/Sao_Paulo')::date + v_dias, 'Alta', 'A fazer', 'sistemas@wainerpsicologia.com.br', r.idm
     from portal_usuarios u where u.setor = 'financeiro' and u.ativo and coalesce(u.grupo, '') <> 'bpo';
     n := n + 1;

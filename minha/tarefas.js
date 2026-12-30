@@ -7,7 +7,7 @@
    Banco: supabase/sql/minha_area_projetos_kanban.sql. Usa S, sb, esc, $, nome, toast, dlg, fechar, linhaTarefa, prazoTag,
    dlgTarefa, hojeIso e dBr do script da página. */
 "use strict";
-const ORIGENS = {minha: ["Anotadas e passadas", "min"], chamado: ["Chamados", "cham"], sophia: ["Atualizar no Sophia", "sop"], cadfin: ["Cadastrar no Omie e Sophia", "sop"], projeto: ["Projetos", "proj"], evento: ["Eventos do calendário", "cal"], obra: ["Etapas de projetos", "obra"], conteudo: ["Calendário de conteúdo", "cont"]};
+const ORIGENS = {minha: ["Anotadas e passadas", "min"], chamado: ["Chamados", "cham"], sophia: ["Atualizar no Sophia", "sop"], cadfin: ["Cadastrar no Sophia", "sop"], projeto: ["Projetos", "proj"], evento: ["Eventos do calendário", "cal"], obra: ["Etapas de projetos", "obra"], conteudo: ["Calendário de conteúdo", "cont"]};
 const ETAPAS = {a_fazer: ["A fazer", "A fazer"], fazendo: ["Fazendo", "Fazendo"], feita: ["Concluída", "Feita"]};
 const etapa = u => u.status === "Feita" ? "feita" : u.status === "Fazendo" ? "fazendo" : "a_fazer";
 const statusDe = e => (ETAPAS[e] || ETAPAS.a_fazer)[1];
@@ -59,7 +59,7 @@ function abrirU(u){
 
 /* ---------- pedaços ---------- */
 function prazoU(u){ return prazoTag({prazo: u.prazo, status: u.status}) + (u.hora && u.status !== "Feita" ? '<span>até ' + esc(String(u.hora).slice(0, 5)) + '</span>' : ''); }
-const nomeOrig = o => ({minha: "Minha tarefa", chamado: "Chamado", sophia: "Movimentação · Sophia", cadfin: "Matrícula nova · Omie e Sophia", projeto: "Projeto", evento: "Evento do calendário", obra: "Projeto", conteudo: "Calendário de conteúdo"})[o];
+const nomeOrig = o => ({minha: "Minha tarefa", chamado: "Chamado", sophia: "Movimentação · Sophia", cadfin: "Matrícula nova · Sophia", projeto: "Projeto", evento: "Evento do calendário", obra: "Projeto", conteudo: "Calendário de conteúdo"})[o];
 /* origem de cada tarefa: ícone e nome curto */
 const ORIG_IC = {minha: "note", chamado: "chat", sophia: "financeiro", cadfin: "financeiro", projeto: "grid", evento: "cal", obra: "administrativo", conteudo: "cal"};
 const tagO = u => '<span class="mi-or o-' + ORIGENS[u.origem][1] + '">' + P.icon(ORIG_IC[u.origem]) + nomeOrig(u.origem) + '</span>';
