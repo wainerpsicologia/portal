@@ -87,6 +87,7 @@ dialog.mk .pe{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .card span.quem{font-size:11.5px;font-weight:800;color:var(--muted)}.card span.quem.q-financeiro{color:var(--teal)}.card span.quem.q-educacional{color:var(--blue)}.card span.quem.q-sistemas{color:var(--ink)}
 .escolha{padding:18px;border:1px dashed var(--line-strong);border-radius:14px;text-align:center;color:var(--muted)}
 @media (max-width:700px){.filtros.fx label{flex:1 1 100%}.niveis{grid-template-columns:1fr}.nivel{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.nivel b{font-size:22px}.nivel em{width:100%}.filtros.fx label,.filtros.fx select{width:100%;min-width:0}}
+.exp p{margin:0 0 5px;font-size:13.5px;line-height:1.45}.exp .rot{display:inline-block;min-width:88px;margin-right:6px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;text-align:center}.exp .rp{background:var(--critico-suave,var(--rose-soft));color:var(--critico-texto,var(--rose))}.exp .rr{background:var(--atencao-suave,var(--amber-soft));color:var(--atencao-texto,var(--amber))}.exp .rf{background:var(--teal-soft);color:var(--teal)}small.orig{opacity:.8}
 </style>
 </head>
 <body>
@@ -278,6 +279,50 @@ async function lista(){
   if(error){ $('tb').innerHTML = '<tr><td colspan="4">Não consegui ler: ' + esc(error.message) + '</td></tr>'; return; }
   pintaLista(data);
 }
+
+/* Explicação em linguagem simples de cada caso: o problema, o risco e o que fazer. */
+function explicar(l, tipo){
+  const d = String(l.detalhe || ''), g = re => { const m = d.match(re); return m ? m[1].trim() : ''; };
+  const quem = l.nome ? String(l.nome).split(' ')[0] : 'O aluno';
+  const venc = g(/vence (\d{2}\/\d{2}\/\d{4})/), parc = d.split(' · ')[0].replace(/^Parcela\s*-\s*/i, '').replace(/ - (\d+ª\/\d+)$/, ' · $1'), gw = g(/cobrado em ([^·]+)/).replace(/ – Carteira Sant \w+/, ' (boleto do Sophia)');
+  const passou = venc && new Date(venc.split('/').reverse().join('-') + 'T23:59:59') < new Date();
+  let p = '', r = '', f = '';
+  if(tipo === 'cob_saida'){
+    const m = d.match(/matrícula (cancelada|trancada|transferida) em ([\d/]+)/), saida = m ? m[1] : 'encerrada', em = m ? m[2] : '';
+    p = `${quem} teve a matrícula <b>${saida}</b>${em ? ' em ' + em : ''}, mas a parcela <b>${esc(parc)}</b>${venc ? ' (vence ' + venc + ')' : ''} continua em aberto${gw ? ' em ' + esc(gw) : ''}.`;
+    r = passou ? 'Já venceu: aparece como dívida, pode entrar na régua de cobrança e iria para o Omie como valor a receber.' : 'Ainda vai vencer: se nada for feito, o boleto chega para a pessoa e o valor vai para o Omie como a receber.';
+    f = saida === 'trancada' ? 'Trancamento: se a regra do curso suspende as parcelas, baixe (ou suspenda) esta parcela no Sophia e marque <b>Resolvido</b>. Se a pessoa combinou seguir pagando, use <b>Nota ou outra situação</b> e explique.'
+      : saida === 'transferida' ? 'Transferência: a parcela não deve ficar nesta matrícula. Baixe aqui e confira se ela foi lançada na turma nova.'
+      : 'Cancelamento: baixe a parcela no Sophia e marque <b>Resolvido</b>. Se for multa de rescisão ou acordo (cobrança devida), use <b>Nota ou outra situação</b> e explique.';
+    if(/1ª\/1/.test(d.split(' · ')[0])) f += ' <i>Atenção: é uma parcela única criada perto da saída. Pode ser a multa ou um acordo: confira antes de baixar.</i>';
+  } else if(tipo === 'cob_ja_paga'){
+    const onde = g(/Asaas: (cobrança \d+ vencida em [^·]+)/) || gw || 'um gateway';
+    p = `A parcela${venc ? ' de ' + venc : ''} já consta como paga ou baixada, mas ainda existe <b>${esc(onde)}</b> em aberto.`;
+    r = 'A pessoa pode receber lembrete e pagar de novo, e a cobrança iria para o Omie como a receber.';
+    f = 'Confirme que o pagamento entrou de verdade (no próprio gateway ou no extrato). Se entrou, cancele a cobrança que sobrou e marque <b>Resolvido</b>. Se não entrou, a baixa no CORA/Sophia é que está errada: reabra o título.';
+  } else if(tipo === 'cob_dobro'){
+    const outra = g(/mesma parcela também em ([^·]+)/);
+    p = `A mesma parcela${venc ? ' de ' + venc : ''} está em aberto em <b>duas cobranças</b>: ${esc(l.chave)}${outra ? ' e ' + esc(outra) : ''}.`;
+    r = 'A pessoa pode pagar as duas.'; f = 'Mantenha uma cobrança e cancele a outra no gateway. Depois marque <b>Resolvido</b>.';
+  } else if(tipo === 'cob_pago_2x'){
+    p = `A parcela <b>${esc(parc)}</b> entrou <b>duas vezes</b> (ou foi paga depois de o contrato já estar quitado).`;
+    r = 'A pessoa pagou a mais.'; f = 'Confira no extrato. Se entrou mesmo duas vezes, devolva ou abata na próxima parcela e registre na nota.';
+  } else if(tipo === 'cob_encerrado'){
+    const st = g(/contrato (quitado|cancelado)/) || 'encerrado';
+    p = `O contrato já está <b>${st}</b>, mas ainda há cobrança em aberto${gw ? ' em ' + esc(gw) : ''}${venc ? ' (vence ' + venc + ')' : ''}.`;
+    r = 'A pessoa recebe cobrança de algo que já terminou.'; f = 'Cancele a cobrança no gateway. Se o contrato não acabou de fato, corrija o status dele.';
+  } else if(tipo === 'cob_sophia_aberto'){
+    p = `O pagamento já entrou${g(/(Pagamento de R\$ [\d.,]+)/) ? ' (' + esc(g(/(Pagamento de R\$ [\d.,]+)/)) + ')' : ''}, mas no Sophia o título continua <b>em aberto</b>.`;
+    r = 'O Sophia pode emitir o boleto de novo e a pessoa pagar duas vezes.'; f = 'Baixe o título no Sophia e marque <b>Resolvido</b>.';
+  } else if(tipo === 'saida_com_parcelas'){
+    p = `A matrícula foi <b>${esc(g(/matrícula (\w+)/) || 'encerrada')}</b> e ainda tem <b>${esc(g(/(\d+) parcela/) || 'várias')} parcela(s)</b> a vencer.`;
+    r = 'Essas parcelas iriam para o Omie como cobrança.'; f = 'Confirme se existe multa ou acordo. Se não existir, baixe as parcelas.';
+  } else if(tipo === 'saida_nao_aplicada'){
+    p = `Foi registrado <b>${esc(d.split(' em ')[0] || 'uma saída')}</b>${g(/em (\d{2}\/\d{2}\/\d{4})/) ? ' em ' + g(/em (\d{2}\/\d{2}\/\d{4})/) : ''}, mas a matrícula continua <b>Ativa</b>.`;
+    r = 'O contrato migraria cobrando normalmente.'; f = 'Educacional: aplique a saída na matrícula ou, se a pessoa voltou, registre a volta.';
+  } else return '';
+  return `<div class="exp"><p><span class="rot rp">O problema</span>${p}</p><p><span class="rot rr">Risco</span>${esc(r)}</p><p><span class="rot rf">O que fazer</span>${f}</p></div>`;
+}
 function pintaLista(data){
   const t = T[F.tipo], podeEd = R && R.pode_editar;
   $('tot').innerHTML = '<b>' + num(data.n) + '</b> casos' + (t[5] && Number(data.v) ? ' · ' + brl(data.v) : '') + (F.busca ? ' com essa busca' : '');
@@ -293,7 +338,7 @@ function pintaLista(data){
     if(podeEd && l.situacao !== 'Em análise' && !l.saiu) ac.push(`<button class="btn sm" type="button" data-volta="${esc(l.chave)}">Voltar para análise</button>`);
     if(podeEd && !l.saiu) ac.push(`<button class="btn sm" type="button" data-mk="${esc(l.chave)}">Nota ou outra situação</button>`);
     return `<tr><td>${aluno}<small>${esc([l.cpf, l.curso, l.turma].filter(Boolean).join(' · '))}</small></td>
-      <td>${esc(l.detalhe || '')}<small>${esc(l.chave)}${l.sugestao ? ' · ' + (F.tipo.startsWith('cob_') || F.tipo.startsWith('mat_') || F.tipo === 'recebido_sem_comprovante' ? 'o que fazer: ' : 'sugestão: ') + esc(l.sugestao) : ''}</small><div class="acoes">${ac.join('')}</div></td>
+      <td>${(() => { const x = explicar(l, F.tipo); return x ? x + `<small class="orig">${esc(l.detalhe || '')} · ${esc(l.chave)}</small>` : esc(l.detalhe || '') + `<small>${esc(l.chave)}${l.sugestao ? ' · ' + (F.tipo.startsWith('cob_') || F.tipo.startsWith('mat_') || F.tipo === 'recebido_sem_comprovante' ? 'o que fazer: ' : 'sugestão: ') + esc(l.sugestao) : ''}</small>`; })()}<div class="acoes">${ac.join('')}</div></td>
       <td class="n hm">${l.valor != null ? brl(l.valor) : '—'}</td>
       <td><span class="sit ${sitc(l.situacao)}">${esc(l.situacao)}</span>${l.nota ? '<small>' + esc(l.nota) + '</small>' : ''}${l.autor ? '<small>' + esc(l.autor.split('@')[0]) + (l.quando ? ' · ' + dh(l.quando) : '') + '</small>' : ''}${conf(l)}</td></tr>`;
   }).join('') || '<tr><td colspan="4" class="vazio">' + (F.situacao === 'Em análise' && !F.busca ? 'Nada pendente aqui. 🎉' : 'Nenhum caso com esses filtros.') + '</td></tr>';
