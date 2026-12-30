@@ -88,13 +88,24 @@ f.cep.addEventListener("input", async () => {
   }catch(e){} // Correios fora do ar: a pessoa preenche à mão e a ficha chega com aviso para conferir
 });
 
+/* ---------- convite para atualizar o cadastro (?atualizar=<código>, tabela cad_convites) ---------- */
+const CONVITE = (new URLSearchParams(location.search).get("atualizar") || "").toLowerCase();
+const ATUALIZA = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(CONVITE);
+const textosAtualiza = () => { if(!ATUALIZA) return;
+  $("tit").textContent = "Atualize o seu cadastro";
+  $("intro").textContent = "Precisamos dos seus dados completos e atualizados (CPF e endereço) para emitir notas fiscais e manter o seu cadastro de aluno em dia. Preencha a ficha abaixo: leva poucos minutos.";
+  $("final").textContent = "Obrigado! Seu cadastro foi atualizado.";
+  btn.textContent = "Atualizar cadastro"; document.title = "Atualize o seu cadastro · Wainer"; };
+textosAtualiza();
+
 /* ---------- textos, pausa e perguntas extras (Configurações gerais › Formulários) ---------- */
 let extras = null;
 (async () => { try{
   const {data: F} = await cliente().rpc("form_publico", {p_slug: "ficha-de-inscricao"}); if(!F) return;
   if(F.estado !== "ok"){ f.hidden = true; $("feito").innerHTML = "<h2>Ficha em pausa</h2><p>Esta ficha não está recebendo inscrições agora. Fale com a nossa equipe.</p>"; $("feito").hidden = false; return; }
   [["tit", F.titulo], ["intro", F.intro], ["final", F.mensagem_final]].forEach(([i, t]) => { if(t) $(i).textContent = t; });
-  if((F.campos || []).length){ $("extras").hidden = false; extras = FormCampos.montar($("extras"), F.campos, "ex"); }
+  textosAtualiza();
+  if(!ATUALIZA && (F.campos || []).length){ $("extras").hidden = false; extras = FormCampos.montar($("extras"), F.campos, "ex"); }
 }catch(e){} })(); // sem resposta do banco, a ficha segue com os textos da página
 
 /* ---------- conferência ---------- */
@@ -158,9 +169,10 @@ f.addEventListener("submit", async ev => {
     cep_conferido: cepLido === so(v("cep")),
     aceite_dados: f.aceite_dados.checked, aceite_email: f.aceite_email.checked, aceite_whatsapp: f.aceite_whatsapp.checked});
   if(extras) d.extras = extras.lerRotulos();
+  if(ATUALIZA) d.convite = CONVITE;
   btn.disabled = true; btn.textContent = "Enviando…";
   let error; try{ ({error} = await cliente().rpc("inscricao_enviar", {d})); }catch(e){ error = e; }
-  btn.disabled = false; btn.textContent = "Enviar inscrição";
+  btn.disabled = false; btn.textContent = ATUALIZA ? "Atualizar cadastro" : "Enviar inscrição";
   if(error){ falha(null, error.code === "P0001" ? error.message : "Não foi possível enviar agora. Seus dados continuam aqui: tente de novo."); return; }
   f.hidden = true; $("feito").hidden = false; window.scrollTo({top: 0, behavior: "smooth"});
 });
