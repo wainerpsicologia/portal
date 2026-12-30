@@ -55,7 +55,8 @@ dialog.mk .pe{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .passos li{counter-increment:p;display:flex;gap:6px;align-items:center}.passos li::before{content:counter(p);display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);font-weight:800;font-size:11px;color:var(--ink)}
 .filtros.fx label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .filtros.fx label{flex:0 0 auto}.filtros.fx select{width:235px;min-width:0;flex:none;text-transform:none;letter-spacing:0;font-weight:600}
-.niveis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 18px}
+.niveis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px 0 18px}
+@media (max-width:1000px){.niveis{grid-template-columns:repeat(2,1fr)}}
 .nivel{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--surface);border-left-width:6px}
 .nivel .nv-n{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
 .nivel b{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.nivel small{font-size:12.5px;font-weight:700;color:var(--muted)}.nivel em{font-style:normal;font-size:12px;color:var(--muted)}
@@ -115,6 +116,9 @@ details.itens{margin-top:8px}details.itens summary{cursor:pointer;font-size:13px
  .card .barra{grid-column:1/-1;height:4px;margin-top:2px}
  .card .cr{grid-column:1/-1;font-size:11px}.card span.quem{font-size:11px;padding:0;background:none}
 }
+.subs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px}.subs>span{font-size:12px;font-weight:800;color:var(--muted)}.subs small{flex-basis:100%;color:var(--muted);font-size:11.5px}
+.chip-sub{all:unset;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:700;color:var(--ink)}.chip-sub b{margin-left:4px;color:var(--muted)}.chip-sub[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.subc+.subc{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.extra{font-size:12.5px;font-weight:700;color:var(--ink);margin-bottom:6px}
 .itlist{margin-top:6px}.mi{display:grid;grid-template-columns:1fr auto 1.2fr;gap:4px 12px;border-top:1px solid var(--line);padding:7px 2px;font-size:13px}.mi small{display:block;color:var(--muted);font-size:12px}.mi-v{font-variant-numeric:tabular-nums;font-weight:700}@media (max-width:700px){.mi{grid-template-columns:1fr auto}.mi-s{grid-column:1/-1}}
 tr.grp td .sit{margin:0 4px 4px 0}
 .parc{font-size:12px;color:var(--muted);font-weight:600}.nivel small.parc{font-weight:600;opacity:.85}.card .cp{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:-4px}
@@ -178,19 +182,43 @@ const TIPOS = [
   ['recebido_sem_comprovante', 'Recebido no CORA sem comprovante', 'Espelho do Sophia', 'Títulos que o CORA dá como recebidos sem nenhum gateway que comprove, e que o Sophia mostra vencidos. <b>O que fazer:</b> conferir no extrato; se não entrou, voltar o título para em aberto.', 'Financeiro', true],
 ];
 TIPOS.push(['antigas', 'Turmas de antes de 2023, sem cobrança', 'Turmas antigas', 'Inconsistências de alunos que começaram <b>antes de 2023</b> e que <b>não estão mais sendo cobrados</b>: nenhuma parcela a receber, nenhuma cobrança ativa no Asaas e nenhuma parcela vencida nos últimos 6 meses. Não são urgentes e saíram dos outros cartões. Cada caso mostra o problema original. <b>Se a pessoa voltar a ser cobrada, o caso volta sozinho para o cartão de urgência dele.</b> <b>O que fazer:</b> acertar com calma, conforme o problema indicado.', 'Financeiro', true]);
-const T = Object.fromEntries(TIPOS.map(t => [t[0], t]));
+const ST = Object.fromEntries(TIPOS.map(t => [t[0], t])); /* subproblemas (tipo original de cada registro) */
+/* Cartões: cada caso (contrato, pessoa ou registro) fica em um cartão só; os tipos acima viram subproblemas dentro dele. */
+const GRUPOS = [
+  ['saida_cancelado', 'Cancelados com cobrança ou saldo aberto', 'Saídas do curso', 'Contratos de matrículas <b>canceladas</b> que ainda têm cobrança aberta, parcelas a vencer ou divergência de saldo. Cada caso junta tudo o que está aberto naquele contrato. <b>O que fazer:</b> baixar as parcelas no gateway (Sophia/Asaas), salvo multa de rescisão ou acordo, e marcar Resolvido; se for cobrança devida, use Nota ou outra situação.', 'Financeiro', true],
+  ['saida_transferido', 'Transferidos com cobrança aberta', 'Saídas do curso', 'Contratos de matrículas <b>transferidas</b> que ainda têm parcelas ou cobranças abertas no contrato antigo. <b>O que fazer:</b> conferir se as parcelas foram para a turma nova e baixar as que ficaram no contrato antigo.', 'Financeiro', true],
+  ['saida_tranc_inad', 'Trancados por inadimplência', 'Saídas do curso', 'Matrículas <b>trancadas por inadimplência</b> (motivo da movimentação) com parcelas ou cobranças abertas. Aqui a dívida costuma ser devida: <b>O que fazer:</b> decidir com o Financeiro se a cobrança segue (marque com Nota ou outra situação) ou se as parcelas futuras devem ser suspensas.', 'Financeiro', true],
+  ['saida_tranc_pedido', 'Trancados a pedido do aluno', 'Saídas do curso', 'Matrículas <b>trancadas a pedido do aluno</b> (tempo, saúde, questões pessoais ou financeiras) com parcelas ou cobranças abertas. <b>O que fazer:</b> se a regra do curso suspende as parcelas no trancamento, baixar ou suspender no gateway; se a pessoa combinou seguir pagando, registrar com Nota ou outra situação.', 'Financeiro', true],
+  ['saida_tranc_sem', 'Trancados sem motivo registrado', 'Saídas do curso', 'Matrículas <b>trancadas</b> sem movimentação com o motivo no CORA. O caso mostra quantas parcelas já estavam vencidas antes do trancamento (sinal de inadimplência). <b>O que fazer:</b> registrar o motivo do trancamento e tratar como os outros trancados.', 'Financeiro', true],
+  ['saida_nao_aplicada', 'Saída efetivada com matrícula Ativa', 'Saídas do curso', 'Cancelamento ou trancamento efetivado em Movimentações, mas a matrícula continua Ativa: o contrato migraria cobrando. <b>O que fazer:</b> aplicar a saída na matrícula ou, se o aluno voltou, registrar a volta.', 'Educacional', false],
+  ['cob_2x', 'Pagou duas vezes ou a mais', 'Cobrança de quem segue no curso', 'A mesma parcela entrou por dois meios ou foi paga depois de o contrato já estar quitado. <b>O que fazer:</b> conferir no extrato; se entrou duas vezes, devolver ou abater na próxima parcela, e marcar aqui.', 'Financeiro', true],
+  ['cob_indevida', 'Cobrança que não deveria existir', 'Cobrança de quem segue no curso', 'Cobranças abertas que não deveriam estar: parcela já paga, cobrança em dobro, boleto do Sophia aberto com pagamento em outro gateway, contrato encerrado ou cobrança do Asaas sem título. Use os subproblemas para filtrar. <b>O que fazer:</b> baixar ou cancelar no gateway que ainda cobra.', 'Financeiro', true],
+  ['recebido_sem_comprovante', 'Recebido sem comprovante', 'Cobrança de quem segue no curso', 'Títulos que o CORA dá como recebidos sem nenhum gateway que comprove. <b>O que fazer:</b> conferir no extrato; se não entrou, voltar o título para em aberto.', 'Financeiro', true],
+  ['contrato_incompleto', 'Contrato incompleto', 'Contrato e títulos', 'Contratos que não podem ir para o Omie como estão: <b>sem curso</b>, <b>sem títulos</b> ou de <b>aluno que não existe</b>. Use os subproblemas para filtrar. <b>O que fazer:</b> definir curso e turma, localizar as parcelas ou corrigir o aluno; se não migra, marque "Não migra".', 'Financeiro', true],
+  ['titulo_solto', 'Título solto', 'Contrato e títulos', 'Títulos que não estão ligados a um contrato ou a um aluno: a carga do Omie leva só título com contrato e cliente. <b>O que fazer:</b> ligar ao contrato e ao aluno certos (ou criar o cadastro); se for teste ou venda que não existe, marque "Não migra".', 'Financeiro', true],
+  ['divergencia', 'Contrato em divergência', 'Contrato e títulos', 'Contratos de alunos ativos ou concluídos com status "Divergência encontrada". O texto mostra o motivo. <b>O que fazer:</b> conferir e corrigir títulos ou status.', 'Financeiro', true],
+  ['turma_sem_omie', 'Turma sem serviço do Omie', 'Contrato e títulos', 'Contratos com parcelas a vencer cuja turma não tem serviço do Omie no Mapeamento por produto. <b>O que fazer:</b> preencher o serviço do Omie da turma.', 'Sistemas', true],
+  ['cadastro', 'Cadastro incompleto', 'Cadastro do aluno', 'Alunos com <b>CPF</b> ausente ou inválido e/ou <b>endereço</b> incompleto: sem CPF não sai nota e o Omie não fatura sem rua, cidade, UF e CEP. Cada pessoa aparece uma vez. <b>O que fazer:</b> pedir os dados ao aluno (ficha de atualização de cadastro) e corrigir no CORA.', 'Educacional', false],
+  ['acesso_vencido', ...TIPOS.find(t => t[0] === 'acesso_vencido').slice(1)],
+  ['mat_status_sophia', ...TIPOS.find(t => t[0] === 'mat_status_sophia').slice(1)],
+  ['mat_falta_cora', ...TIPOS.find(t => t[0] === 'mat_falta_cora').slice(1)],
+  TIPOS.find(t => t[0] === 'antigas')
+];
+const T = Object.fromEntries(GRUPOS.map(t => [t[0], t]));
 
 /* Níveis de urgência: o que pesa primeiro para o aluno e para a migração. */
 const NIVEIS = [
-  {id: 'urgente', nome: 'Urgente', sub: 'O aluno pode estar sendo cobrado errado ou pagando a mais', cls: 'urg',
-   tipos: ['cob_pago_2x', 'cob_dobro', 'cob_saida', 'cob_ja_paga', 'cob_encerrado', 'cob_sophia_aberto', 'saida_com_parcelas', 'saida_nao_aplicada']},
-  {id: 'importante', nome: 'Importante', sub: 'Trava ou distorce a migração para o Omie', cls: 'imp',
-   tipos: ['titulo_sem_contrato', 'contrato_sem_curso', 'contrato_sem_titulo', 'contrato_aluno_inexistente', 'titulo_sem_aluno', 'divergencia', 'turma_sem_omie', 'recebido_sem_comprovante', 'cob_asaas_sem_titulo', 'cpf', 'endereco']},
-  {id: 'conferir', nome: 'Pode esperar', sub: 'Conferências do espelho do Sophia e turmas antigas sem cobrança', cls: 'esp',
-   tipos: ['acesso_vencido', 'mat_status_sophia', 'mat_falta_cora', 'antigas']}
+  {id: 'saidas', nome: 'Urgente · Saídas do curso', sub: 'Cancelados, transferidos e trancados que seguem com cobrança aberta', cls: 'urg',
+   tipos: ['saida_cancelado', 'saida_transferido', 'saida_tranc_inad', 'saida_tranc_pedido', 'saida_tranc_sem', 'saida_nao_aplicada']},
+  {id: 'cobranca', nome: 'Urgente · Cobrança', sub: 'Quem segue no curso e está pagando a mais ou sendo cobrado errado', cls: 'urg',
+   tipos: ['cob_2x', 'cob_indevida', 'recebido_sem_comprovante']},
+  {id: 'importante', nome: 'Importante · Contrato e títulos', sub: 'Trava ou distorce a migração para o Omie', cls: 'imp',
+   tipos: ['contrato_incompleto', 'titulo_solto', 'divergencia', 'turma_sem_omie']},
+  {id: 'conferir', nome: 'Pode esperar', sub: 'Cadastro do aluno, espelho do Sophia e turmas antigas sem cobrança', cls: 'esp',
+   tipos: ['cadastro', 'acesso_vencido', 'mat_status_sophia', 'mat_falta_cora', 'antigas']}
 ];
 const NIVEL_DE = {}; NIVEIS.forEach(n => n.tipos.forEach(t => NIVEL_DE[t] = n));
-TIPOS.forEach(t => { if(!NIVEL_DE[t[0]]){ NIVEIS[1].tipos.push(t[0]); NIVEL_DE[t[0]] = NIVEIS[1]; } });
+GRUPOS.forEach(t => { if(!NIVEL_DE[t[0]]){ NIVEIS[2].tipos.push(t[0]); NIVEL_DE[t[0]] = NIVEIS[2]; } });
 /* frase curta, em linguagem simples, para o cartão (o texto completo aparece ao abrir) */
 const CURTO = {
   cob_pago_2x: 'A mesma parcela entrou duas vezes.', cob_dobro: 'Duas cobranças abertas para a mesma parcela.',
@@ -204,16 +232,21 @@ const CURTO = {
   cob_asaas_sem_titulo: 'Cobrança do Asaas sem título no CORA.', cpf: 'Aluno sem CPF válido: não sai nota.',
   endereco: 'Endereço incompleto: o Omie não fatura.', acesso_vencido: 'Matrícula ativa com acesso vencido.',
   mat_status_sophia: 'Situação diferente da do Sophia.', mat_falta_cora: 'Matrícula do Sophia que falta no CORA.',
-  antigas: 'Começou antes de 2023 e não é mais cobrado: sem pressa.'
+  antigas: 'Começou antes de 2023 e não é mais cobrado: sem pressa.',
+  saida_cancelado: 'Cancelou e segue com cobrança ou saldo aberto.', saida_transferido: 'Transferiu e ficou cobrança no contrato antigo.',
+  saida_tranc_inad: 'Trancado por falta de pagamento, com parcelas abertas.', saida_tranc_pedido: 'Trancou a pedido e segue com parcelas abertas.',
+  saida_tranc_sem: 'Trancado sem motivo registrado no CORA.', cob_2x: 'A mesma parcela entrou duas vezes.',
+  cob_indevida: 'Já pagou, em dobro ou contrato encerrado: ainda cobra.', contrato_incompleto: 'Sem curso, sem títulos ou sem aluno.',
+  titulo_solto: 'Título sem contrato ou sem aluno: fica fora da carga.', cadastro: 'Falta CPF ou endereço completo.'
 };
-const F = {tipo: (location.hash.slice(1) in T) ? location.hash.slice(1) : '', busca: '', situacao: 'Em análise', pag: 0, curso: '', turma: '', quem: ''};
+const F = {tipo: (location.hash.slice(1) in T) ? location.hash.slice(1) : '', sub: '', busca: '', situacao: 'Em análise', pag: 0, curso: '', turma: '', quem: ''};
 const SEL = {curso: '', turma: '', quem: '', prob: ''}; F.prob = ''; /* escolhido nos campos, aplicado só no botão Filtrar */
 let R = null, PED = 0;
 
 main.innerHTML = `
 <nav class="crumbs"><a href="../../">Início</a><span>›</span><a href="../../#financeiro">Financeiro</a><span>›</span><span>Pendências da migração</span></nav>
 <h1>Pendências da migração para o Omie</h1>
-<p class="nota">O que precisa ser acertado antes de levar os contratos para o Omie, ao vivo. Os números contam <b>casos</b> (uma pessoa em um contrato), não parcelas: um aluno que trancou com 13 parcelas em aberto é 1 caso. Comece pelo <b>vermelho</b>: são alunos que podem estar sendo cobrados errado. O que é corrigido no CORA ou baixado no gateway sai daqui sozinho; o que se resolve fora você marca em <b>Resolvido</b>, e a automação confere de hora em hora.</p>
+<p class="nota">O que precisa ser acertado antes de levar os contratos para o Omie, ao vivo. Os números contam <b>casos</b> (um contrato, ou uma pessoa no cadastro), não parcelas, e <b>cada caso aparece em um cartão só</b>: dentro dele você vê todos os subproblemas daquele contrato e pode filtrar por eles. Comece pelo <b>vermelho</b>: são alunos que podem estar sendo cobrados errado. O que é corrigido no CORA ou baixado no gateway sai daqui sozinho; o que se resolve fora você marca em <b>Resolvido</b>, e a automação confere de hora em hora.</p>
 <ol class="passos"><li><b>Filtre</b> pelo produto, turma, problema ou quem resolve</li><li><b>Abra um cartão</b> para ver os casos e o que fazer</li><li><b>Resolva</b> e marque cada caso</li></ol>
 <div class="filtros fx">
   <label><span>Produto</span><select id="prod"><option value="">Todos os produtos</option></select></label>
@@ -239,7 +272,8 @@ function opcoesFiltros(){
   if(SEL.curso && !(R.cursos || []).some(c => c.curso === SEL.curso)) ps.insertAdjacentHTML('beforeend', `<option value="${esc(SEL.curso)}">${esc(SEL.curso)} (0)</option>`);
   ps.value = SEL.curso; opcoesTurma(); $('quem').value = SEL.quem;
   const xs = id => ((R.tipos || {})[id] || {}).abertos || 0;
-  $('prob').innerHTML = '<option value="">Todos os problemas</option>' + NIVEIS.map(nv => `<optgroup label="${esc(nv.nome)}">${nv.tipos.map(id => `<option value="${id}">${esc(T[id][1])} (${num(xs(id))})</option>`).join('')}</optgroup>`).join('');
+  const subsDe = id => { const o = ((R.tipos || {})[id] || {}).subs || {}, e = Object.entries(o).filter(([k]) => ST[k] && k !== id); return e.length > 1 ? e.sort((a, b) => b[1] - a[1]) : []; };
+  $('prob').innerHTML = '<option value="">Todos os problemas</option>' + NIVEIS.map(nv => `<optgroup label="${esc(nv.nome)}">${nv.tipos.map(id => `<option value="${id}">${esc(T[id][1])} (${num(xs(id))})</option>` + subsDe(id).map(([k, n]) => `<option value="${id}|${k}">\u00a0\u00a0\u00a0↳ ${esc(ST[k][1])} (${num(n)})</option>`).join('')).join('')}</optgroup>`).join('');
   $('prob').value = SEL.prob;
   $('foto').textContent = [R.calculado ? 'Casos atualizados às ' + new Date(R.calculado).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) + ' (a cada 5 min; marcações aparecem na hora)' : '', R.foto ? 'conferência com os gateways e o Sophia: ' + new Date(R.foto).toLocaleDateString('pt-BR') : ''].filter(Boolean).join(' · ');
   marcaFiltro();
@@ -260,13 +294,13 @@ function marcaFiltro(){
   $('filtrar').textContent = mudou ? 'Filtrar' : 'Filtrar';
   $('filtrar').classList.toggle('pulsa', mudou);
   $('limpar').hidden = !(F.curso || F.turma || F.quem || F.prob || SEL.curso || SEL.turma || SEL.quem || SEL.prob);
-  const ap = [F.curso && nomeOpc('prod', F.curso), F.turma && nomeOpc('turma', F.turma), F.prob && T[F.prob][1], F.quem && 'Quem resolve: ' + F.quem].filter(Boolean);
+  const ap = [F.curso && nomeOpc('prod', F.curso), F.turma && nomeOpc('turma', F.turma), F.prob && (T[F.prob.split('|')[0]][1] + (F.prob.includes('|') ? ' › ' + ST[F.prob.split('|')[1]][1] : '')), F.quem && 'Quem resolve: ' + F.quem].filter(Boolean);
   $('aplicado').innerHTML = (ap.length ? 'Mostrando: <b>' + ap.map(esc).join(' · ') + '</b>' : 'Mostrando: <b>tudo</b>') + (mudou ? ' <span class="pend">· você mudou os filtros, clique em Filtrar para aplicar</span>' : '');
 }
 function pintaResumo(){
   opcoesFiltros();
   const x = id => (R.tipos || {})[id] || {n: 0, v: 0, abertos: 0, v_abertos: 0, parcelas: 0, parcelas_abertas: 0};
-  const vis = id => (!F.quem || T[id][4] === F.quem) && (!F.prob || id === F.prob);
+  const vis = id => (!F.quem || T[id][4] === F.quem) && (!F.prob || id === F.prob.split('|')[0]);
   $('niveis').innerHTML = NIVEIS.map(nv => {
     const ts = nv.tipos.filter(vis), ab = ts.reduce((s, id) => s + x(id).abertos, 0);
     const v = ts.filter(id => T[id][5]).reduce((s, id) => s + Number(x(id).v_abertos || 0), 0), pa = ts.reduce((s, id) => s + Number(x(id).parcelas_abertas || 0), 0);
@@ -296,7 +330,7 @@ function cartao(id, x, nv){
   </button>`;
 }
 function abrirTipo(id){
-  F.tipo = id; F.pag = 0; F.busca = ''; history.replaceState(null, '', '#' + id);
+  F.tipo = id; F.sub = ''; F.pag = 0; F.busca = ''; history.replaceState(null, '', '#' + id);
   document.querySelectorAll('[data-tipo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tipo === id));
   detalhe(); $('det').scrollIntoView({behavior: 'smooth'});
 }
@@ -309,7 +343,7 @@ async function aplicar(){
   const mudouDados = SEL.curso !== F.curso || SEL.turma !== F.turma;
   ['prod', 'turma', 'prob', 'quem'].forEach(id => $(id).disabled = true);
   Object.assign(F, {curso: SEL.curso, turma: SEL.turma, quem: SEL.quem, prob: SEL.prob, pag: 0});
-  if(F.prob){ F.tipo = F.prob; F.busca = ''; history.replaceState(null, '', '#' + F.tipo); }
+  if(F.prob){ [F.tipo, F.sub = ''] = F.prob.split('|'); F.busca = ''; history.replaceState(null, '', '#' + F.tipo); }
   if(F.tipo && F.quem && T[F.tipo][4] !== F.quem){ F.tipo = ''; history.replaceState(null, '', location.pathname + location.search); }
   if(mudouDados) await resumo(); else pintaResumo();
   detalhe(); if(F.prob) $('det').scrollIntoView({behavior: 'smooth'});
@@ -322,7 +356,7 @@ $('limpar').onclick = () => { SEL.curso = SEL.turma = SEL.quem = SEL.prob = ''; 
 function detalheCasca(){
   const t = T[F.tipo];
   const nv = NIVEL_DE[F.tipo];
-  $('det').innerHTML = `<div class="det-top"><span class="nv-tag ${nv.cls}">${esc(nv.nome)}</span><span class="quem q-${esc(t[4]).toLowerCase()}">Quem resolve: ${esc(t[4])}</span>${F.curso || F.turma ? '<span class="filtro-ativo">Filtrado: ' + esc([F.curso && (($('prod').selectedOptions[0] || {}).textContent || F.curso).replace(/ \(\d+\)$/, ''), F.turma && (($('turma').selectedOptions[0] || {}).textContent || F.turma).replace(/ \(\d+\)$/, '')].filter(Boolean).join(' · ')) + '</span>' : ''}</div><h2>${esc(t[1])}</h2><div class="como">${t[3]}</div>
+  $('det').innerHTML = `<div class="det-top"><span class="nv-tag ${nv.cls}">${esc(nv.nome)}</span><span class="quem q-${esc(t[4]).toLowerCase()}">Quem resolve: ${esc(t[4])}</span>${F.curso || F.turma ? '<span class="filtro-ativo">Filtrado: ' + esc([F.curso && (($('prod').selectedOptions[0] || {}).textContent || F.curso).replace(/ \(\d+\)$/, ''), F.turma && (($('turma').selectedOptions[0] || {}).textContent || F.turma).replace(/ \(\d+\)$/, '')].filter(Boolean).join(' · ')) + '</span>' : ''}</div><h2>${esc(t[1])}</h2><div class="como">${t[3]}</div>${subChips()}
   <div class="filtros"><input type="search" id="busca" placeholder="Buscar por aluno, CPF, código ou detalhe" value="${esc(F.busca)}">
   <select id="situ"><option value="Em análise">Em análise</option><option value="Resolvido">Resolvidos</option><option value="Não migra">Não migram</option><option value="">Todos</option></select>
   <button class="btn" id="csv" type="button">Baixar lista (CSV)</button></div>
@@ -330,10 +364,17 @@ function detalheCasca(){
   <div class="tblw"><table class="dt"><thead><tr><th>Aluno</th><th>Caso</th><th class="n hm">Valor</th><th>Situação</th></tr></thead><tbody id="tb"></tbody></table></div>
   <div class="mais" id="mais"></div>`;
   $('situ').value = F.situacao;
+  $('det').querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { F.sub = b.dataset.sub; F.pag = 0; $('det').querySelectorAll('[data-sub]').forEach(x => x.setAttribute('aria-pressed', x.dataset.sub === F.sub)); lista(); });
   let tb = null;
   $('busca').oninput = () => { clearTimeout(tb); tb = setTimeout(() => { F.busca = $('busca').value.trim(); F.pag = 0; lista(); }, 350); };
   $('situ').onchange = () => { F.situacao = $('situ').value; F.pag = 0; lista(); };
   $('csv').onclick = baixar;
+}
+function subChips(){
+  const subs = ((R && R.tipos && R.tipos[F.tipo]) || {}).subs || {}, ks = Object.keys(subs).filter(k => ST[k]).sort((a, b) => subs[b] - subs[a]);
+  if(F.sub && !ks.includes(F.sub)) F.sub = '';
+  if(ks.length < 2) return '';
+  return `<div class="subs"><span>Subproblema:</span><button type="button" class="chip-sub" data-sub="" aria-pressed="${!F.sub}">Todos</button>${ks.map(k => `<button type="button" class="chip-sub" data-sub="${k}" aria-pressed="${F.sub === k}">${esc(ST[k][1])} <b>${num(subs[k])}</b></button>`).join('')}<small>Um caso pode ter mais de um subproblema; aqui ele é contado uma vez no cartão.</small></div>`;
 }
 function detalhe(){ if(!F.tipo){ $('det').innerHTML = '<p class="escolha">Toque num cartão acima para ver os casos daquele tipo e o que fazer em cada um.</p>'; return; } detalheCasca(); lista(); }
 
@@ -341,7 +382,7 @@ async function lista(){
   if(!F.tipo || !$('tb')) return;
   const pedido = ++PED;
   $('tb').innerHTML = '<tr><td colspan="4">Carregando…</td></tr>';
-  const {data, error} = await sb.rpc('mig_pendencias_lista', {p_tipo: F.tipo, p_busca: F.busca, p_situacao: F.situacao, p_limite: POR, p_offset: F.pag * POR, p_curso: F.curso, p_turma: F.turma});
+  const {data, error} = await sb.rpc('mig_pendencias_lista', {p_tipo: F.tipo, p_busca: F.busca, p_situacao: F.situacao, p_limite: POR, p_offset: F.pag * POR, p_curso: F.curso, p_turma: F.turma, p_sub: F.sub});
   if(pedido !== PED) return;
   if(error){ $('tb').innerHTML = '<tr><td colspan="4">Não consegui ler: ' + esc(error.message) + '</td></tr>'; return; }
   pintaLista(data);
@@ -398,7 +439,7 @@ function pintaLista(data){
   const sitc = s => s === 'Resolvido' ? 're' : s === 'Não migra' ? 'nm' : 'ea';
   /* uma pessoa com vários casos (ex.: todas as parcelas de uma matrícula trancada) vira um bloco só */
   const grupos = new Map();
-  (data.linhas || []).forEach(l => { const k = (l.caso ? (l.tipo || '') + '|' + l.caso : null) || ((l.id_aluno || l.nome || l.chave) + '|' + (l.id_contrato || '')); if(!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(l); });
+  (data.linhas || []).forEach(l => { const k = l.caso || ((l.id_aluno || l.nome || l.chave) + '|' + (l.id_contrato || '')); if(!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(l); });
   const pessoas = grupos.size;
   const casos = data.casos != null ? data.casos : pessoas;
   $('tot').innerHTML = '<b>' + num(casos) + '</b> ' + (casos === 1 ? 'caso' : 'casos') + (data.n > casos ? ' <span class="parc">(' + num(data.n) + ' parcelas/registros)</span>' : '') + (t[5] && Number(data.v) ? ' · ' + brl(data.v) : '') + (F.busca ? ' com essa busca' : '') + (data.n > (data.linhas || []).length ? ' · mostrando os primeiros ' + num((data.linhas || []).length) + ' registros' : '');
@@ -413,17 +454,21 @@ function pintaLista(data){
     if(podeEd && !l.saiu) ac.push(`<button class="btn sm" type="button" data-mk="${esc(l.chave)}">Nota ou outra situação</button>`);
     return ac.join(''); };
   const sitHtml = l => `<span class="sit ${sitc(l.situacao)}">${esc(l.situacao)}</span>${l.nota ? '<small>' + esc(l.nota) + '</small>' : ''}${l.autor ? '<small>' + esc(l.autor.split('@')[0]) + (l.quando ? ' · ' + dh(l.quando) : '') + '</small>' : ''}${conf(l)}`;
-  const casoHtml = (l, n) => { const tp = TP(l), tag = F.tipo === 'antigas' && T[tp] ? `<span class="tg-prob">${esc(T[tp][1])}</span>` : ''; const x = explicar(l, tp, n); return tag + (x ? x + (n ? '' : `<small class="orig">${esc(l.detalhe || '')} · ${esc(l.chave)}</small>`) : esc(l.detalhe || '') + `<small>${esc(l.chave)}${l.sugestao ? ' · ' + (tp.startsWith('cob_') || tp.startsWith('mat_') || tp === 'recebido_sem_comprovante' ? 'o que fazer: ' : 'sugestão: ') + esc(l.sugestao) : ''}</small>`); };
+  const casoHtml = (l, n, semTag) => { const tp = TP(l), tag = !semTag && ST[tp] && tp !== F.tipo ? `<span class="tg-prob">${esc(ST[tp][1])}</span>` : ''; const x = explicar(l, tp, n); return tag + (x ? x + (n ? '' : `<small class="orig">${esc(l.detalhe || '')} · ${esc(l.chave)}</small>`) : esc(l.detalhe || '') + `<small>${esc(l.chave)}${l.sugestao ? ' · ' + (tp.startsWith('cob_') || tp.startsWith('mat_') || tp === 'recebido_sem_comprovante' ? 'o que fazer: ' : 'sugestão: ') + esc(l.sugestao) : ''}</small>`); };
   const venc = l => { const m = String(l.detalhe || '').match(/vence (\d{2}\/\d{2}\/\d{4})/); return m ? m[1] : ''; };
+  /* um caso com vários subproblemas: uma explicação para cada subproblema */
+  const porSub = ls => { const m = new Map(); ls.forEach(x => { const k = TP(x); if(!m.has(k)) m.set(k, []); m.get(k).push(x); });
+    return [...m.values()].map(xs => { const o = xs.slice().sort((a, b) => venc(a).split('/').reverse().join('').localeCompare(venc(b).split('/').reverse().join('')));
+      return `<div class="subc">${casoHtml(o[0], xs.length > 1 ? {n: xs.length, de: venc(o[0]), ate: venc(o[o.length - 1])} : null, m.size === 1 && TP(o[0]) === F.tipo)}</div>`; }).join(''); };
   $('tb').innerHTML = [...grupos.entries()].map(([k, ls]) => {
     const l = ls[0];
-    if(ls.length === 1) return `<tr><td>${alunoHtml(l)}</td><td>${casoHtml(l)}<div class="acoes">${acoes(l)}</div></td><td class="n hm">${l.valor != null ? brl(l.valor) : '—'}</td><td>${sitHtml(l)}</td></tr>`;
+    if(ls.length === 1) return `<tr><td>${alunoHtml(l)}</td><td>${l.extra ? `<div class="extra">${esc(l.extra)}</div>` : ''}${casoHtml(l)}<div class="acoes">${acoes(l)}</div></td><td class="n hm">${l.valor != null ? brl(l.valor) : '—'}</td><td>${sitHtml(l)}</td></tr>`;
     const ord = ls.slice().sort((a, b) => venc(a).split('/').reverse().join('').localeCompare(venc(b).split('/').reverse().join('')));
-    const v1 = venc(ord[0]), v2 = venc(ord[ord.length - 1]), tot = ls.reduce((s, x) => s + Number(x.valor || 0), 0);
+    const v1 = venc(ord[0]), v2 = venc(ord[ord.length - 1]), tit = ls.filter(x => /^(SOPHIA|ASW|ASP|ASWW|ASL|PGM|PGP|PIX|WIX|HOT)-/.test(x.chave)), tot = tit.length ? tit.reduce((s, x) => s + Number(x.valor || 0), 0) : Math.max(...ls.map(x => Number(x.valor || 0)));
     const abertos = ls.filter(x => x.situacao === 'Em análise'), feitos = ls.length - abertos.length;
     const info = {n: ls.length, de: v1, ate: v2};
     return `<tr class="grp"><td>${alunoHtml(l)}<span class="qtd">${ls.length} parcelas/registros</span></td>
-      <td>${casoHtml(l, info)}
+      <td>${l.extra ? `<div class="extra">${esc(l.extra)}</div>` : ''}${porSub(ls)}
         <div class="acoes">${l.id_contrato && TP(l) !== 'titulo_sem_contrato' ? `<button class="btn sm" type="button" data-fc-abrir="${esc(l.id_contrato)}">Ver contrato</button>` : ''}${podeEd && abertos.length ? `<button class="btn sm ok" type="button" data-okall="${esc(k)}">✓ Resolver este caso (${abertos.length} ${abertos.length === 1 ? 'registro' : 'registros'})</button><button class="btn sm" type="button" data-mkall="${esc(k)}">Nota ou outra situação</button>` : ''}</div>
         <details class="itens"><summary>Ver as ${ls.length} parcelas/registros um a um</summary><div class="itlist">${ord.map(x => `<div class="mi"><div class="mi-a"><b>${esc(String(x.detalhe || '').split(' · ')[0].replace(/^Parcela\s*-\s*/i, ''))}</b>${venc(x) ? '<small>vence ' + venc(x) + '</small>' : ''}<small>${esc(x.chave)}</small></div><div class="mi-v">${x.valor != null ? brl(x.valor) : '—'}</div><div class="mi-s">${sitHtml(x)}<div class="acoes">${acoes(x, true)}</div></div></div>`).join('')}</div></details></td>
       <td class="n hm">${brl(tot)}</td><td>${abertos.length ? `<span class="sit ea">Em análise</span>${feitos ? `<small>${feitos} de ${ls.length} registros já marcados</small>` : ''}` : '<span class="sit re">Resolvido</span>'}</td></tr>`;
