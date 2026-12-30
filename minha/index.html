@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="../movel.css?v=202612171130">
 <link rel="stylesheet" href="agenda.css?v=202612211815">
 <link rel="stylesheet" href="perfil.css?v=202612241445">
+<link rel="stylesheet" href="sci.css?v=202612301700">
 <link rel="stylesheet" href="../integracoes/projetos.css?v=202612211235">
 <style>
 main{max-width:1100px}
@@ -233,7 +234,8 @@ a.sup-k{text-decoration:none;color:inherit}a.sup-k:hover{border-color:var(--line
 <script src="../avaliacao.js?v=202612172030"></script>
 <script src="../integracoes/projetos.js?v=202612211235"></script>
 <script src="tarefas.js?v=202612301300"></script>
-<script src="supervisor.js?v=202612232200"></script>
+<script src="supervisor.js?v=202612301700"></script>
+<script src="sci.js?v=202612301700"></script>
 <script src="agenda.js?v=202612211815"></script>
 <script src="perfil.js?v=202612241445"></script>
 <script>
@@ -266,6 +268,7 @@ function menu(pag){
 }
 async function render(){
   const r = rota();
+  if(r.aba === "feedbacks" && r.b === "guia"){ menu("minha.feedbacks"); if($("dlg").open) fechar(); window.SCI.guiaPessoa(); window.scrollTo(0, 0); return; }
   if(r.aba === "feedbacks" && !S.info.feedbacks && /^[0-9a-f-]{36}$/.test(r.b)){ menu("minha.tarefas"); await telaTarefas(); abrirFeedback(r.b); return; }
   if(r.aba === "feedbacks" && S.info.feedbacks){ menu("minha.feedbacks"); await telaFeedbacks(); if(/^[0-9a-f-]{36}$/.test(r.b)) abrirFeedback(r.b); return; }
   if(r.aba === "perfil" && S.info.perfil){ menu("minha.perfil"); await window.PerfilPro.tela(r.b); return; }
@@ -276,6 +279,7 @@ async function render(){
   if(P.SUP_TELAS.some(x => x[0] === r.aba) && P.souSupervisor(S.eu)){
     menu("supervisor." + r.aba);
     if(r.aba === "avaliar") await telaAvaliar(r.b);
+    else if(r.aba === "equipe" && r.b === "guia"){ window.SCI.guiaSupervisor(); window.scrollTo(0, 0); }
     else if(r.aba === "equipe" && r.b){ await telaPessoa(r.b); if(/^[0-9a-f-]{36}$/.test(r.c)) abrirFeedback(r.c); }
     else await window.AreaSupervisor.tela(r.aba);
     return;
@@ -352,7 +356,7 @@ async function lerFeedbacks(email){
 }
 function cartaoFb(f){
   return '<button type="button" class="mi-fb" data-fb="' + f.id + '"><span class="mi-m" style="margin:0"><span class="tag mar">' + esc(f.tipo) + '</span><span>' + dBr(f.data_conversa) + ' · por ' + esc(nome(f.autor)) + '</span>'
-    + (f.ciente_em ? '<span class="tag ok">Ciente</span>' : '<span class="tag hoje">Aguardando ciência</span>') + (f.editado_em ? '<span>editado</span>' : '') + '</span><b>' + esc(f.titulo) + '</b><p>' + esc(f.texto) + '</p></button>';
+    + (!f.enviado_em ? '<span class="tag">Rascunho</span>' : f.ciente_em ? '<span class="tag ok">Ciente</span>' : '<span class="tag hoje">Aguardando ciência</span>') + (f.editado_em ? '<span>editado</span>' : '') + '</span><b>' + esc(f.titulo) + '</b><p>' + esc(f.texto) + '</p></button>';
 }
 const PRIV = '<div class="mi-priv">' + P.icon("shield") + '<span>Só você e o seu supervisor veem esta área. Ninguém mais tem acesso, nem quem administra o CORA Wainer.</span></div>';
 function perfilHtml(pf, edita){
@@ -369,7 +373,7 @@ async function telaFeedbacks(){
   S.fbs = fbs;
   const sups = S.info.supervisores || [];
   $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#tarefas">Minha área</a><span>›</span><span>Meus feedbacks</span></nav>'
-    + '<div class="mi-top"><div><h1>Meus feedbacks</h1><p>' + (sups.length ? 'Seu supervisor: <b>' + sups.map(x => esc(x.nome || x.email)).join(", ") + '</b>' : 'O seu setor ainda não tem supervisor definido em Configurações gerais.') + '</p></div></div>' + PRIV
+    + '<div class="mi-top"><div><h1>Meus feedbacks</h1><p>' + (sups.length ? 'Seu supervisor: <b>' + sups.map(x => esc(x.nome || x.email)).join(", ") + '</b>' : 'O seu setor ainda não tem supervisor definido em Configurações gerais.') + '</p></div><a class="btn" href="#feedbacks/guia">Como funciona o feedback</a></div>' + PRIV
     + '<section class="mi-card"><h2>' + P.icon("user") + 'Perfil profissional</h2>' + perfilHtml(pf.data) + '</section>'
     + '<section class="mi-card"><h2>' + P.icon("chat") + 'Registros</h2>' + (fbs.length ? '<div class="mi-lista">' + fbs.map(cartaoFb).join("") + '</div>' : '<div class="mi-vazio">Nenhum feedback registrado ainda. Quando o seu supervisor registrar uma conversa, ela aparece aqui e você recebe um aviso.</div>') + '</section>';
   document.title = "Meus feedbacks · CORA Wainer";
@@ -387,19 +391,21 @@ async function abrirFeedback(id){
     sb.from("fb_versoes").select("*").eq("registro_id", id).order("alterado_em", {ascending: false}),
     sb.from("minha_tarefas").select("*").eq("feedback_id", id).order("criada_em")]);
   if(error || !f){ dlg('<div class="hd"><h2>Feedback</h2><button type="button" class="x" data-x>×</button></div><div class="mi-vazio">Este feedback não existe ou você não tem acesso a ele.</div>'); return; }
-  const souPessoa = f.pessoa === S.me, souAutor = f.autor === S.me, anx = await urlsAnexos(f.anexos);
+  const souPessoa = f.pessoa === S.me, souAutor = f.autor === S.me, rasc = !f.enviado_em, anx = await urlsAnexos(f.anexos);
   dlg('<div class="hd"><div><div class="meta"><span class="tag mar">' + esc(f.tipo) + '</span><span>' + dBr(f.data_conversa) + '</span>' + (!souPessoa ? '<span>com ' + esc(nome(f.pessoa)) + '</span>' : '') + '</div><h2 style="margin-top:6px">' + esc(f.titulo) + '</h2></div><button type="button" class="x" data-x aria-label="Fechar">×</button></div>'
     + '<div class="meta">Registrado por ' + esc(nome(f.autor)) + ' em ' + dhBr(f.criado_em) + (f.editado_em ? ' · editado em ' + dhBr(f.editado_em) : '') + '</div>'
-    + '<div class="txt">' + esc(f.texto) + '</div>'
+    + (f.sci ? window.SCI.corpo(f) : '<div class="txt">' + esc(f.texto) + '</div>')
     + (anx.length ? '<div class="mi-anx">' + anx.map(a => '<a href="' + esc(a.url || "#") + '" target="_blank" rel="noopener">📎 ' + esc(a.nome) + '</a>').join("") + '</div>' : '')
     + ((tars || []).length ? '<div><b style="font-size:13px;color:var(--muted)">Combinados</b><div class="mi-lista" style="margin-top:6px">' + tars.map(t => linhaTarefa(t, t.dono !== S.me)).join("") + '</div></div>' : '')
     + ((vers || []).length ? '<details class="mi-ver"><summary>Ver ' + vers.length + ' versão(ões) anterior(es)</summary>' + vers.map(v => '<div class="v"><b>' + dhBr(v.alterado_em) + '</b> · ' + esc(v.titulo) + '\n' + esc(v.texto) + '</div>').join("") + '</details>' : '')
-    + '<div class="ac">' + (f.ciente_em ? '<span class="tag ok">Ciente em ' + dhBr(f.ciente_em) + '</span>' : souPessoa ? '<button class="btn primary" type="button" id="b-ciente">' + P.icon("check") + ' Li e estou ciente</button>' : '<span class="tag hoje">Aguardando ciência de ' + esc(nome(f.pessoa).split(" ")[0]) + '</span>')
-    + (souAutor ? '<span class="dir"><button class="btn sm" type="button" id="b-editar">Editar</button></span>' : '') + '</div>'
-    + '<div><b style="font-size:13px;color:var(--muted)">Comentários</b><div class="mi-com" style="margin-top:6px">' + ((coms || []).map(c => '<div class="c"><small>' + esc(nome(c.autor)) + ' · ' + dhBr(c.criado_em) + '</small><p>' + esc(c.texto) + '</p></div>').join("") || '<p class="em" style="margin:0">Nenhum comentário.</p>') + '</div>'
-    + '<form id="f-com" class="ac" style="margin-top:8px;align-items:flex-end"><label style="flex:1">Comentar<textarea name="texto" style="min-height:60px" required></textarea></label><button class="btn" type="submit">Enviar</button></form></div>');
+    + '<div class="ac">' + (rasc ? window.SCI.acoes(f) : (f.ciente_em ? '<span class="tag ok">Ciente em ' + dhBr(f.ciente_em) + '</span>' : souPessoa ? '<button class="btn primary" type="button" id="b-ciente">' + P.icon("check") + ' Li e estou ciente</button>' : '<span class="tag hoje">Aguardando ciência de ' + esc(nome(f.pessoa).split(" ")[0]) + '</span>')
+    + (souAutor ? '<span class="dir">' + (f.sci ? '<button class="btn sm" type="button" id="b-comb">Registrar combinados</button>' : '') + '<button class="btn sm" type="button" id="b-editar">Editar</button></span>' : '')) + '</div>'
+    + (rasc ? '' : '<div><b style="font-size:13px;color:var(--muted)">Comentários</b><div class="mi-com" style="margin-top:6px">' + ((coms || []).map(c => '<div class="c"><small>' + esc(nome(c.autor)) + ' · ' + dhBr(c.criado_em) + '</small><p>' + esc(c.texto) + '</p></div>').join("") || '<p class="em" style="margin:0">Nenhum comentário.</p>') + '</div>'
+    + '<form id="f-com" class="ac" style="margin-top:8px;align-items:flex-end"><label style="flex:1">Comentar<textarea name="texto" style="min-height:60px" required></textarea></label><button class="btn" type="submit">Enviar</button></form></div>'));
   const bc = $("b-ciente"); if(bc) bc.onclick = async () => { bc.disabled = true; const {error: e2} = await sb.rpc("fb_ciente", {p_id: f.id}); if(e2){ bc.disabled = false; toast(e2.message); return; } toast("Ciência registrada."); abrirFeedback(f.id); render(); };
-  const be = $("b-editar"); if(be) be.onclick = () => dlgFeedback(f.pessoa, f);
+  const be = $("b-editar"); if(be) be.onclick = () => f.sci ? window.SCI.form(f.pessoa, f) : dlgFeedback(f.pessoa, f);
+  if(f.sci) window.SCI.ligar(f);
+  if(rasc) return;
   $("f-com").onsubmit = async e => { e.preventDefault(); const t = e.target.elements.texto.value.trim(); if(!t) return; const {error: e3} = await sb.from("fb_comentarios").insert({registro_id: f.id, autor: S.me, texto: t}); if(e3){ toast("Não enviou: " + e3.message); return; } abrirFeedback(f.id); };
 }
 function dlgFeedback(email, f){
@@ -445,7 +451,7 @@ async function telaPessoa(email){
   const tars = S.tarefas.filter(t => t.dono === email && t.criada_por === S.me);
   $("main").innerHTML = '<nav class="crumbs"><a href="../">Início</a><span>›</span><a href="#supervisor">Área do supervisor</a><span>›</span><a href="#equipe">Feedbacks da equipe</a><span>›</span><span>' + esc(p.nome || p.email) + '</span></nav>'
     + '<div class="mi-top"><div style="display:flex;gap:12px;align-items:center">' + P.avatar(p, 54) + '<div><h1>' + esc(p.nome || p.email) + '</h1><p>' + esc([p.cargo, P.nomeSetor(p.setor)].filter(Boolean).join(" · ")) + '</p></div></div>'
-    + '<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-tarefa-para="' + esc(email) + '">+ Passar tarefa</button><button class="btn primary" type="button" data-fb-novo="' + esc(email) + '">+ Registrar feedback</button></span></div>' + PRIV.replace("Só você e o seu supervisor veem esta área", "Só " + esc((p.nome || "").split(" ")[0] || "a pessoa") + " e você veem esta área")
+    + '<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-tarefa-para="' + esc(email) + '">+ Passar tarefa</button><button class="btn" type="button" data-fb-novo="' + esc(email) + '">+ Outro registro</button><button class="btn primary" type="button" data-sci-novo="' + esc(email) + '">+ Feedback SCI</button></span></div>' + PRIV.replace("Só você e o seu supervisor veem esta área", "Só " + esc((p.nome || "").split(" ")[0] || "a pessoa") + " e você veem esta área")
     + '<section class="mi-card"><h2>' + P.icon("chat") + 'Feedbacks</h2>' + (fbs.length ? '<div class="mi-lista">' + fbs.map(cartaoFb).join("") + '</div>' : '<div class="mi-vazio">Nenhum feedback registrado ainda.</div>') + '</section>'
     + '<section class="mi-card"><h2>' + P.icon("check") + 'Tarefas que você passou</h2>' + (tars.length ? '<div class="mi-lista">' + tars.map(t => linhaTarefa(t, true)).join("") + '</div>' : '<p class="em" style="margin:0">Nenhuma tarefa passada.</p>') + '</section>'
     + '<section class="mi-card"><h2>' + P.icon("user") + 'Perfil profissional</h2>' + perfilHtml(pf.data, true) + '</section>';
@@ -513,11 +519,12 @@ async function telaAvaliar(email){
 /* ---------- cliques ---------- */
 document.addEventListener("click", e => { const b = e.target.closest("[data-av-teste]"); if(!b) return; try{ sessionStorage.setItem("av-real", b.dataset.avTeste === "1" ? "0" : "1"); }catch(_){} render(); });
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-filtro],[data-nova],[data-tarefa],[data-fb],[data-fb-novo],[data-tarefa-para]"); if(!t) return;
+  const t = e.target.closest("[data-filtro],[data-nova],[data-tarefa],[data-fb],[data-fb-novo],[data-sci-novo],[data-tarefa-para]"); if(!t) return;
   if(t.dataset.filtro){ S.filtro = t.dataset.filtro; telaTarefas(); }
   else if(t.hasAttribute("data-nova")) dlgTarefa(null);
   else if(t.dataset.tarefa){ const x = S.tarefas.find(y => y.id === t.dataset.tarefa) || (await sb.from("minha_tarefas").select("*").eq("id", t.dataset.tarefa).maybeSingle()).data; if(x) dlgTarefa(x); }
   else if(t.dataset.fb){ const r = rota(); if(r.aba !== "equipe" || r.b) history.replaceState(null, "", "#" + (r.aba === "equipe" && r.b ? "equipe/" + encodeURIComponent(r.b) : "feedbacks") + "/" + t.dataset.fb); abrirFeedback(t.dataset.fb); }
+  else if(t.dataset.sciNovo) window.SCI.form(t.dataset.sciNovo);
   else if(t.dataset.fbNovo) dlgFeedback(t.dataset.fbNovo);
   else if(t.dataset.tarefaPara) dlgTarefa(null, t.dataset.tarefaPara);
 });

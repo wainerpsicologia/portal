@@ -1,0 +1,29 @@
+/* Feedback SCI (sci.js): formulário guiado, leitura do feedback e guias */
+.sci-l{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;font-weight:800;font-size:17px;background:var(--marca-suave);color:var(--marca)}
+.sci-b{border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.sci-b .cab{display:flex;gap:10px;align-items:center}.sci-b .cab b{display:block;font-size:15px;color:var(--ink)}.sci-b .cab small{font-size:13px;font-weight:600;color:var(--muted)}
+.mi-dlg .sci-b textarea{min-height:84px}
+.sci-ex{font-size:13px;line-height:1.45;color:var(--muted);margin:0}.sci-ex b{color:var(--ink)}
+.sci-av{font-size:13px;font-weight:700;line-height:1.4;background:var(--atencao-suave);color:var(--atencao-texto);border-radius:10px;padding:7px 10px}
+.sci-tom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;padding:0;margin:0}
+.mi-dlg .sci-tom label{flex-direction:row;align-items:center;gap:9px;border:1px solid var(--line-strong);border-radius:13px;padding:10px 12px;cursor:pointer;font-size:14px;color:var(--ink)}
+.sci-tom label:has(input:checked){border-color:var(--marca);box-shadow:inset 0 0 0 1px var(--marca);background:var(--marca-suave)}
+.sci-tom input{accent-color:var(--marca)}.sci-tom small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
+.mi-dlg .sci-b input[type=time]{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 11px;font:inherit;font-size:14px;width:100%;box-sizing:border-box}
+.sci-ler{display:flex;flex-direction:column;gap:8px}
+.sci-ler .p{display:flex;gap:12px;background:var(--surface-2);border-radius:14px;padding:12px 14px}
+.sci-ler .p b{font-size:13px;color:var(--muted)}.sci-ler .p p{margin:2px 0 0;white-space:pre-wrap;line-height:1.55;font-size:14.5px;overflow-wrap:anywhere}
+.sci-reu{display:flex;gap:10px 12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line-strong);border-radius:14px;padding:11px 14px;font-size:14px}
+.sci-reu>svg{width:20px;height:20px;color:var(--marca);flex:none}.sci-reu>span{flex:1;min-width:170px}.sci-reu small{display:block;color:var(--muted);font-weight:600}
+.sci-lk{font-size:13px;font-weight:800;color:var(--marca)}
+/* guias */
+.sci-g{max-width:820px}.sci-g .mi-card p,.sci-g .mi-card li{font-size:15px;line-height:1.6}.sci-g .mi-card>p{margin:0 0 10px}.sci-g .mi-card>p:last-child{margin:0}
+.sci-g ol,.sci-g ul{margin:0;padding-left:20px}.sci-g li+li{margin-top:6px}
+.sci-g .passo{display:flex;gap:14px}.sci-g .passo+.passo{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.sci-g .passo>div{min-width:0}.sci-g .passo h3{font-size:16px;margin:4px 0 4px}.sci-g .passo p{margin:0}
+.sci-g table{width:100%;border-collapse:collapse;font-size:14px}.sci-g th,.sci-g td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line);line-height:1.5}.sci-g th{font-size:13px;color:var(--muted)}
+.sci-g .fonte{font-size:13px;color:var(--muted)}
+@media (max-width:560px){.sci-tom{grid-template-columns:1fr}.sci-g th,.sci-g td{padding:8px 6px}.sci-g .mi-card{padding:14px}}
+main a.btn,.mi-dlg a.btn{text-decoration:none;color:var(--ink)}
+.mi-dlg .btn svg{width:18px;height:18px;flex:none}
+.sci-g .fonte a{color:var(--marca)}

@@ -39,7 +39,7 @@ function topo(k, texto, botoes){
     + '<div class="mi-top"><div><h1>' + esc(k === "supervisor" ? "Área do supervisor" : NOMES[k]) + '</h1><p>' + texto + '</p></div>' + (botoes ? '<span class="sup-bts">' + botoes + '</span>' : '') + '</div>' + abas(k)
     + (sistemas() ? faixaTeste(!modoTeste()).replace("a sua avaliação real", "os dados reais").replace("a minha avaliação real", "os dados reais").replace("sempre com um ciclo aberto, ", "") : '');
 }
-const BT_FB = '<button class="btn primary" type="button" data-sup-fb>+ Registrar feedback</button>', BT_TAR = '<button class="btn" type="button" data-sup-tar>+ Passar tarefa</button>';
+const BT_SCI = '<button class="btn primary" type="button" data-sup-sci>+ Feedback SCI</button>', BT_FB = '<button class="btn" type="button" data-sup-fb>+ Outro registro</button>', BT_GUIA = '<a class="btn" href="#equipe/guia">Guia do feedback</a>', BT_TAR = '<button class="btn" type="button" data-sup-tar>+ Passar tarefa</button>';
 const semEquipe = () => '<div class="mi-vazio">Ninguém na sua equipe ainda. A equipe são as pessoas do setor que você supervisiona, definidas em Configurações gerais.</div>';
 const kpi = (r, v, s, tom, href) => (href ? '<a href="' + href + '"' : '<div') + ' class="mi-k sup-k' + (tom ? ' ' + tom : '') + '"><span>' + esc(r) + '</span><b>' + v + '</b><small>' + s + '</small>' + (href ? '</a>' : '</div>');
 const diasFb = p => p.ultimo_feedback ? Math.max(0, Math.floor((Date.now() - new Date(p.ultimo_feedback + "T12:00")) / 864e5)) : null;
@@ -72,7 +72,7 @@ const nomeSet = s => P.nomeSetor(s) || s;
 async function visao(){
   await Promise.all([lerEquipe(), lerTar(), lerInd()]);
   const r = resumo(A.tar, 30), semFb = S.equipe.filter(p => { const d = diasFb(p); return d == null || d > 60; }), cien = S.equipe.reduce((a, p) => a + (p.sem_ciencia || 0), 0);
-  $("main").innerHTML = topo("supervisor", "Como a sua equipe e o seu setor estão hoje.", S.equipe.length ? BT_TAR + BT_FB : '')
+  $("main").innerHTML = topo("supervisor", "Como a sua equipe e o seu setor estão hoje.", S.equipe.length ? BT_TAR + BT_SCI : '')
     + (S.equipe.length ? '<div class="mi-ks">' + kpi("Tarefas em aberto", r.abertas, r.fazendo + " em andamento", "", "#sup-tarefas") + kpi("Atrasadas", r.atrasadas, r.atrasadas ? "com prazo vencido" : "nenhuma atrasada", r.atrasadas ? "mau" : "", "#sup-tarefas")
       + kpi("Entregues no prazo", r.pct == null ? "—" : r.pct + "%", r.comPrazo ? r.noPrazo + " de " + r.comPrazo + " em 30 dias" : "nenhuma concluída com prazo em 30 dias", r.pct != null && r.pct < 70 ? "atencao" : "", "#sup-produtividade")
       + kpi("Feedback em dia", (S.equipe.length - semFb.length) + " de " + S.equipe.length, "conversa nos últimos 60 dias" + (cien ? " · " + cien + " sem ciência" : ""), semFb.length ? "atencao" : "", "#equipe") + '</div>'
@@ -90,10 +90,10 @@ function tabela(per, fb){
 async function feedbacks(){
   await lerEquipe(); let ult = [];
   if(!modoTeste() && S.equipe.length){ const {data} = await sb.from("fb_registros").select("*").in("pessoa", S.equipe.map(p => p.email)).order("data_conversa", {ascending: false}).order("criado_em", {ascending: false}).limit(10); ult = data || []; }
-  $("main").innerHTML = topo("equipe", "O que você registra aparece em Meus feedbacks da pessoa, que recebe um aviso para ler e confirmar.", S.equipe.length ? BT_FB : '')
+  $("main").innerHTML = topo("equipe", "O que você registra aparece em Meus feedbacks da pessoa, que recebe um aviso para ler e confirmar.", BT_GUIA + (S.equipe.length ? BT_FB + BT_SCI : ''))
     + PRIV.replace("Só você e o seu supervisor veem esta área", "Os feedbacks de cada pessoa só são vistos por ela e por você")
     + (S.equipe.length ? '<div class="mi-eq">' + S.equipe.map(p => '<a class="mi-p" href="#equipe/' + encodeURIComponent(p.email) + '">' + P.avatar(p, 46) + '<span style="min-width:0"><b>' + esc(p.nome || p.email) + '</b><small>' + esc([p.cargo, P.nomeSetor(p.setor)].filter(Boolean).join(" · ")) + '</small><span class="mi-m">' + tagFb(p)
-        + '<span class="tag">' + pl(p.feedbacks || 0, "registro", "registros") + '</span>' + (p.sem_ciencia ? '<span class="tag hoje">' + p.sem_ciencia + ' sem ciência</span>' : '') + '</span></span></a>').join("") + '</div>' : semEquipe())
+        + '<span class="tag">' + pl(p.feedbacks || 0, "registro", "registros") + '</span>' + (p.sem_ciencia ? '<span class="tag hoje">' + p.sem_ciencia + ' sem ciência</span>' : '') + (p.rascunhos ? '<span class="tag">' + pl(p.rascunhos, "rascunho", "rascunhos") + '</span>' : '') + '</span></span></a>').join("") + '</div>' : semEquipe())
     + (ult.length ? '<section class="mi-card" style="margin-top:14px"><h2>' + P.icon("chat") + 'Últimos registros</h2><div class="mi-lista">' + ult.map(f => cartaoFb(f).replace('<b>', '<b>' + esc(curto(pessoa(f.pessoa))) + ' · ')).join("") + '</div></section>' : '');
 }
 function pessoaTeste(email){
@@ -163,6 +163,10 @@ function escolher(tit, ir){
 }
 const irPessoa = l => { if(l.dataset.ir === "equipe") location.hash = "equipe/" + encodeURIComponent(l.dataset.supPes); else { A.pes = l.dataset.supPes; A.foco = ""; location.hash = "sup-tarefas"; } };
 document.addEventListener("click", e => {
+  if(e.target.closest("[data-sup-sci]")){ // no perfil de teste abre o formulário com pessoa fictícia, sem gravar
+    if(modoTeste()) return window.SCI.form("", null, true);
+    (S.equipe ? Promise.resolve() : lerEquipe()).then(() => S.equipe.length ? escolher("Feedback SCI", x => window.SCI.form(x)) : toast("Ninguém na sua equipe ainda."), er => toast("Não consegui carregar a equipe: " + er.message)); return;
+  }
   if(e.target.closest("[data-sup-fb]")) return escolher("Registrar feedback", x => dlgFeedback(x));
   if(e.target.closest("[data-sup-tar]")) return escolher("Passar tarefa", x => dlgTarefa(null, x));
   const f = e.target.closest("[data-sup-foco]"); if(f){ A.foco = A.foco === f.dataset.supFoco ? "" : f.dataset.supFoco; tarefas(true); return; }

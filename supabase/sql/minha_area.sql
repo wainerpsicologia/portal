@@ -1,4 +1,5 @@
 -- Minha área: tarefas pessoais, feedbacks e perfil profissional.
+-- ATENÇÃO: fb_ler, fbc_ins, fb_registros_trg, fb_avisar_trg, fb_ciente e minha_equipe foram redefinidos em feedback_sci.sql. Rode aquele arquivo depois deste.
 --
 -- Regras (definidas pela Julia em 16/12/2026):
 --   * Cada setor tem o seu supervisor (tabela portal_supervisores, definida em Configurações gerais).
