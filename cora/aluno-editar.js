@@ -66,6 +66,13 @@ function alunoForm(a){
       + aedCampo("Cidade", "Cidade", a.Cidade)
       + aedCampo("Estado", "Estado", a.Estado, {sel: AED_UF})
       + aedCampo("País", "País", a["País"]))
+    + sec("Responsável financeiro",
+        '<p class="hint cad-larga">Preencha só quando outra pessoa paga o curso (mãe, pai, cônjuge, empresa). Em branco, o responsável é o próprio aluno. No Sophia é o "Responsável financeiro" dos títulos.</p>'
+      + aedCampo("RespFinNome", "Nome do responsável", a.RespFinNome, {larga: 1, attrs: ' autocomplete="off"'})
+      + aedCampo("RespFinParentesco", "Relação com o aluno", a.RespFinParentesco, {ph: "Mãe, pai, cônjuge, empresa…"})
+      + aedCampo("RespFinCPF", "CPF (ou CNPJ)", a.RespFinCPF, {attrs: ' inputmode="numeric"'})
+      + aedCampo("RespFinEmail", "E-mail do responsável", a.RespFinEmail, {tipo: "email"})
+      + aedCampo("RespFinTelefone", "Telefone do responsável", a.RespFinTelefone, {ph: "(51) 99999-9999"}))
     + sec("Moodle",
         aedCampo("EmailMoodle", "E-mail no Moodle", a.EmailMoodle, {tipo: "email"})
       + aedCampo("UsuarioMoodle", "Usuário no Moodle", a.UsuarioMoodle)
@@ -88,6 +95,9 @@ async function alunoSalvar(f){
   dados.Email = dados.Email.toLowerCase(); if(dados.EmailMoodle) dados.EmailMoodle = dados.EmailMoodle.toLowerCase();
   if(dados.EmailsAlternativos){ const l = dados.EmailsAlternativos.toLowerCase().split(/[;,\s]+/).filter(Boolean); const ruim = l.find(e => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
     if(ruim) return aedErro("E-mail alternativo inválido: " + ruim, f.EmailsAlternativos); dados.EmailsAlternativos = [...new Set(l)].join("; "); }
+  if(dados.RespFinEmail){ dados.RespFinEmail = dados.RespFinEmail.toLowerCase(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.RespFinEmail)) return aedErro("E-mail do responsável financeiro inválido.", f.RespFinEmail); }
+  if(dados.RespFinCPF){ const c = aedSo(dados.RespFinCPF); if(c.length === 11){ if(!aedCpfValido(c)) return aedErro("CPF do responsável financeiro inválido.", f.RespFinCPF); dados.RespFinCPF = aedCpfFmt(c); } else if(c.length !== 14) return aedErro("Informe o CPF (11 números) ou o CNPJ (14 números) do responsável.", f.RespFinCPF); }
+  if(!dados.RespFinNome && (dados.RespFinCPF || dados.RespFinEmail || dados.RespFinTelefone || dados.RespFinParentesco)) return aedErro("Informe o nome do responsável financeiro.", f.RespFinNome);
   if(dados["DDD Telefone"]) dados["DDD Telefone"] = aedSo(dados["DDD Telefone"]);
   if(dados["DDD Telefone 2"]) dados["DDD Telefone 2"] = aedSo(dados["DDD Telefone 2"]);
   if(!intl && dados.CEP){ const c = aedSo(dados.CEP); if(c.length === 8) dados.CEP = c.slice(0, 5) + "-" + c.slice(5); }

@@ -472,6 +472,7 @@ educacional: {
       ["busca", "Busque o aluno", "Educacional › Alunos. Sem digitar nada, aparecem os 20 mais recentes."],
       ["gauge", "Veja o Score e o nível", "No topo da ficha: a nota de 0 a 1000 e o nível da jornada (1 a 6, com estrelas)."],
       ["activity", "Percorra as abas", "Score, Linha do tempo, Matrículas, Financeiro, Engajamento, Documentos e Dados pessoais."],
+      ["wallet", "Veja quem paga", "Em Dados pessoais e no topo do Financeiro aparece o responsável financeiro. Quando outra pessoa paga (mãe, pai, cônjuge, empresa), preencha em Editar dados pessoais › Responsável financeiro; em branco, é o próprio aluno."],
       ["clock", "Recalcule se precisar", "O score é recalculado toda madrugada; \"Recalcular agora\" atualiza na hora."]]},
     {t: "Ver tudo sobre um curso", ic: "chart", passos: [
       ["grid", "Abra Educacional › Turmas e cursos › Cursos", "Toque no curso: abre a página completa dele (o nome do curso na análise da turma também leva para lá)."],

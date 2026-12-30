@@ -605,3 +605,4 @@ dialog:has(.aed){width:min(820px,96vw)}
 .aed-fin-tipo{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}
 .aed-fin-tipo .chk{display:inline-flex;align-items:center;gap:6px;font-weight:700}
 .aed-fin .pd-g2[hidden]{display:none}
+.resp-fin{margin:10px 0 4px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13.5px}

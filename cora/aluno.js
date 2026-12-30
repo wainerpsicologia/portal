@@ -429,7 +429,7 @@ function abaFinanceiro(A){
   if(!podeT("fin")) return '<div class="empty">Seu acesso não inclui o financeiro do aluno (contratos e parcelas). Peça a liberação de Financeiro › Títulos a receber ou Educacional › Secretaria.</div>';
   const s = k => A.contr.reduce((t, c) => t + Number(c[k] || 0), 0);
   let h = kpis([{n: "Comprado", v: moeda(s("ValorContratado"))}, {n: "Pago", v: moeda(s("ValorRecebido")), tom: "ok"}, {n: "Em aberto", v: moeda(s("ValorEmAberto"))}, {n: "Vencido", v: moeda(s("ValorVencido")), tom: s("ValorVencido") > 0 ? "mau" : ""}]);
-  h += pontualidade(A) + vencProximas(A);
+  h += respFinLinha(A.a) + pontualidade(A) + vencProximas(A);
   h += '<h2 class="sec">Compras (' + A.contr.length + ')</h2>' + (A.contr.length ? tabelaHtml([["Curso", c => '<b>' + esc(c.ItemVendido || cursoNome(c.IDCurso)) + '</b><div class="hint">' + esc((c.ItemVendido ? cursoTurma(c.IDTurma, c.IDCurso) : turmaNome(c.IDTurma)) || "") + '</div>' + (window.FinContrato ? '<button type="button" class="chip" data-fc-abrir="' + esc(c.IDContrato) + '" style="margin-top:4px">Ver contrato e parcelas</button>' : '')], ["Venda", c => esc([c.DataVenda ? fds(c.DataVenda) : "", c.ConsultorVenda, c.CanalVenda].filter(Boolean).join(" · ") || "—")], ["Situação", c => pill(c.SituacaoFinanceira || c.StatusContrato)], ["Valor", c => moeda(c.ValorContratado) + (c.QuantidadeParcelas ? '<div class="hint">' + c.QuantidadeParcelas + 'x</div>' : ''), 1], ["Pago", c => moeda(c.ValorRecebido), 1], ["Aberto", c => moeda(c.ValorEmAberto), 1], ["Vencido", c => Number(c.ValorVencido) > 0 ? '<b class="mau-t">' + moeda(c.ValorVencido) + '</b>' : moeda(c.ValorVencido), 1], ["Gateways", c => esc(c.GatewaysUtilizados || "")]], A.contr) : '<div class="empty">Nenhuma compra registrada.</div>');
   const f = ALU.filtroF, ab = t => !t.DataRecebimento && !/baixad|estorn|renegoc|recebid/i.test(t.SituacaoOriginal || "");
   const l = A.titulos.filter(t => f === "todos" || (f === "abertos" ? ab(t) : f === "vencidos" ? /vencid/i.test(t.SituacaoOriginal || "") : !!t.DataRecebimento));
@@ -461,7 +461,16 @@ function abaDados(A){
   const a = A.a, tel = (d, n) => [d ? "(" + d + ")" : "", n].filter(Boolean).join(" ");
   const end = [[a["Endereço"], a["Número"]].filter(Boolean).join(", "), a.Complemento, a.Bairro, [a.Cidade, a.Estado].filter(Boolean).join(" / "), a.CEP, a["País"]].filter(Boolean).join(" · ");
   const kv = [["Nome", a.NomeCompleto], ["Aluno internacional", alunoInternacional(a) ? "Sim (CPF e CEP não obrigatórios)" : ""], ["CPF", fCPF(a.CPF) || (alunoInternacional(a) ? "Não se aplica" : "")], ["RG", a.RG], ["Nascimento", a.DataNasc ? fds(a.DataNasc) + (idade(a.DataNasc) ? " (" + idade(a.DataNasc) + ")" : "") : ""], ["Sexo", a.Sexo], ["Estado civil", a.EstCivil], ["E-mail", a.Email], ["E-mails alternativos", a.EmailsAlternativos], ["Telefone", tel(a["DDD Telefone"], a.Telefone)], ["Telefone 2", tel(a["DDD Telefone 2"], a["Telefone 2"])], ["Endereço", end], ["Código no CORA", a.IDAluno], ["Cadastro atualizado", a.updated_at ? fds(String(a.updated_at).slice(0, 10)) : ""]];
-  return (typeof aedPode === "function" && aedPode() ? '<div class="aed-acoes"><button class="btn" type="button" data-aed-editar-aluno="1">' + P.icon("edit") + 'Editar dados pessoais</button></div>' : '') + '<dl class="kv2 solto">' + kv.filter(([, v]) => v && String(v).trim()).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>' + qualidadeCadastro(A);
+  const rf = [["Nome", a.RespFinNome], ["Relação com o aluno", a.RespFinParentesco], ["CPF", fCPF(a.RespFinCPF) || a.RespFinCPF], ["E-mail", a.RespFinEmail], ["Telefone", a.RespFinTelefone]].filter(([, v]) => v && String(v).trim());
+  return (typeof aedPode === "function" && aedPode() ? '<div class="aed-acoes"><button class="btn" type="button" data-aed-editar-aluno="1">' + P.icon("edit") + 'Editar dados pessoais</button></div>' : '') + '<dl class="kv2 solto">' + kv.filter(([, v]) => v && String(v).trim()).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>'
+    + '<h2 class="sec">Responsável financeiro</h2>' + (rf.length ? '<dl class="kv2 solto">' + rf.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>' : '<p class="hint">O próprio aluno. Se outra pessoa paga (mãe, pai, cônjuge, empresa), preencha em Editar dados pessoais.</p>')
+    + qualidadeCadastro(A);
+}
+/** Quem paga: o próprio aluno ou o responsável financeiro (alunos.RespFin*), mostrado no topo do Financeiro. */
+function respFinLinha(a){
+  if(!a || !String(a.RespFinNome || "").trim()) return '<p class="hint">Responsável financeiro: o próprio aluno.</p>';
+  const ext = [a.RespFinParentesco, a.RespFinCPF ? "CPF " + (fCPF(a.RespFinCPF) || a.RespFinCPF) : "", a.RespFinEmail, a.RespFinTelefone].filter(Boolean).join(" · ");
+  return '<p class="resp-fin"><b>Responsável financeiro:</b> ' + esc(a.RespFinNome) + (ext ? ' <span class="hint">' + esc(ext) + '</span>' : '') + '</p>';
 }
 
 const ABAS_ALU = [["score", "Score", "gauge"], ["tempo", "Linha do tempo", "soon"], ["matriculas", "Matrículas", "educacional"], ["financeiro", "Financeiro", "wallet"], ["moodle", "Moodle", "activity"], ["comunicacao", "Documentos e e-mails", "mail"], ["dados", "Dados pessoais", "user"]];
