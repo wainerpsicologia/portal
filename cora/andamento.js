@@ -9,7 +9,7 @@
    Dois formatos: lista (trilha completa) e quadro por setor (andQuadro): o cartão fica na coluna do setor que precisa agir (AND_SETOR).
    Prazos: tabela cora_andamento_prazos (editável com educacional.configuracoes). Permissão da tela: educacional.solicitacoes
    (quem tem educacional.novos também vê). Sem Novos nem a ficha completa dos alunos, a RPC devolve só o andamento (completo = false). */
-const AND = {dias: 30, dados: null, grupo: (() => { try{ return localStorage.getItem("and-vis") === "quadro" ? "" : "consultora"; }catch(_){ return "consultora"; } })(), quem: "", concl: false, mes: null, vis: (() => { try{ return localStorage.getItem("and-vis") === "quadro" ? "quadro" : "lista"; }catch(_){ return "lista"; } })(), aberta: "", sit: "", prob: "", curso: "", q: "", abertos: new Set(), mostrar: 60, carregado: 0};
+const AND = {dias: 30, dados: null, grupo: (() => { try{ return localStorage.getItem("and-vis") === "quadro" ? "" : "consultora"; }catch(_){ return "consultora"; } })(), quem: "", concl: false, mes: null, guia: "", vis: (() => { try{ return localStorage.getItem("and-vis") === "quadro" ? "quadro" : "lista"; }catch(_){ return "lista"; } })(), aberta: "", sit: "", prob: "", curso: "", q: "", abertos: new Set(), mostrar: 60, carregado: 0};
 const AND_GRUPO = {consultora: ["Vendas das consultoras", "Vendas feitas pelas consultoras no Pipedrive."], site: ["Site e Hotmart", "Compras feitas direto no site ou na Hotmart, sem consultora."],
   gratis: ["Cursos gratuitos", "Cursos liberados por formulário, cortesias e campanhas."], mov: ["Movimentações", "Transferências, trancamentos, cancelamentos e outros pedidos de quem já é aluno."],
   turma: ["Turmas", "Turmas novas ou que começam em breve."], outras: ["Outras", "Testes e vendas sem origem identificada."]};
@@ -38,7 +38,7 @@ async function andCarregar(forcar){
   if(AND.dados && !forcar && AND.carregado === AND.dias) return;
   const [{data, error}, mes] = await Promise.all([andRpc("cora_andamento", {p_dias: AND.dias}), andRpc("cora_andamento_concluidas_mes", {p_lista: AND.concl})]); if(error) throw error;
   if(AND.demo) return;   // o treinamento começou enquanto a tela lia os dados
-  AND.dados = data; AND.mes = mes.error ? null : mes.data; AND.carregado = AND.dias;
+  AND.prz = data.prazos; AND.dados = data; AND.mes = mes.error ? null : mes.data; AND.carregado = AND.dias;
 }
 
 TELAS.solicitacoes = async m => {
@@ -125,6 +125,8 @@ function andSelProb(base){
 }
 function andDesenhar(){
   const r = $("and-raiz"); if(!r) return;
+  const aviso = AND.demo ? '<p class="and-demo"><b>Treinamento</b> Alunos de exemplo: nada aqui é de verdade nem fica gravado.</p>' : '';
+  if(AND.guia){ r.innerHTML = aviso + andGuia(); return; }
   const itens = andItens(), todos = itens.filter(i => andNoGrupo(i) && andNoCurso(i));
   const n = s => todos.filter(i => i.situacao === s).length;
   const kpi = (s, txt) => '<button type="button" class="and-k ' + s + (AND.sit === s ? ' sel' : '') + '" data-and-sit="' + s + '" aria-pressed="' + (AND.sit === s) + '"><b>' + n(s) + '</b><span>' + esc(AND_SIT[s][0]) + '</span><small>' + txt + '</small></button>';
@@ -132,7 +134,7 @@ function andDesenhar(){
     return v === "outras" && !l.length && AND.grupo !== v ? "" : '<button type="button" data-and-grupo="' + v + '" aria-pressed="' + (AND.grupo === v) + '">' + esc(v ? AND_GRUPO[v][0] : "Todas") + ' <i>' + l.length + '</i>' + (p ? '<em title="Com erro ou atrasadas">' + p + '<span class="and-oc"> com erro ou atrasadas</span></em>' : '') + '</button>'; };
   const quadro = AND.vis === "quadro" && !AND.concl;
   const lista = andFiltrados(), ct = (AND.mes || {}).contagem, nConcl = ct ? ' <i>' + (AND.grupo ? ct[AND.grupo] || 0 : Object.values(ct).reduce((a, b) => a + b, 0)) + '</i>' : '';
-  r.innerHTML = (AND.demo ? '<p class="and-demo"><b>Treinamento</b> Alunos de exemplo: nada aqui é de verdade nem fica gravado.</p>' : '') + '<div class="and-abas" role="group" aria-label="Origem">' + Object.keys(AND_GRUPO).map(aba).join("") + aba("") + '</div>'
+  r.innerHTML = aviso + '<p class="and-ajuda"><button type="button" class="btn" data-and-guia="' + (AND.grupo === "mov" ? "mov" : AND.grupo === "turma" ? "turma" : AND.grupo === "gratis" ? "gratis" : AND.grupo === "site" ? "site" : "pos") + '">' + P.icon("book") + 'Como funciona cada processo</button></p><div class="and-abas" role="group" aria-label="Origem">' + Object.keys(AND_GRUPO).map(aba).join("") + aba("") + '</div>'
     + '<p class="hint and-abas-d">' + esc(AND.grupo ? AND_GRUPO[AND.grupo][1] : "De todas as origens.") + '</p>'
     + (AND.concl ? '<p class="and-cab"><b>Concluídas em ' + esc(andMesNome()) + '</b><span>Na virada do mês saem daqui e ficam na ficha da matrícula do aluno, em Histórico.</span></p>' : '<div class="and-kpis">'
       + kpi("er", "uma integração recusou ou deu erro") + kpi("at", "passou do prazo de alguma etapa") + kpi("pe", "etapas pendentes, ainda no prazo")
@@ -175,6 +177,8 @@ function andMotivo(i, e){
   if(e.k === "venda_central" || e.k === "central") return AND_ERRO[andErroChave(e.k === "central" ? (i.central_diag || {}).status : i.status_erro, e.k === "central" ? i.central_diag : i.diag)] || e.msg || "";
   return e.msg || (e.st === "sr" ? "sem confirmação" : "");
 }
+/* ficha do aluno: matrícula e movimentação (a venda parada ainda não tem aluno certo) */
+const andFichaAluno = (i, curto) => i.aluno && i.tipo !== "venda" && P.temAba(EU.permissoes, "educacional.alunos", "alunos") ? '<a class="btn and-fa" href="' + (AND.demo ? "#solicitacoes" : "#aluno/" + encodeURIComponent(i.aluno)) + '">' + P.icon("user") + (curto ? 'Ficha' : 'Abrir a ficha do aluno') + '</a>' : '';
 function andCartao(i, setor){
   const k = i.tipo + ":" + i.ref, acao = (i.etapas || []).filter(e => andPedeAcao(i, e)), meus = acao.filter(e => andSetorDe(e) === setor), outro = [...new Set(acao.map(andSetorDe))].filter(s => s !== setor).map(s => AND_COL[s][0]).join(" e no ");
   const p = String(i.titulo || "").split(" · "), sit = meus.some(e => e.st === "er") ? "er" : meus.some(e => e.st === "at") ? "at" : meus.some(e => e.st === "sr") ? "sr" : "pe";
@@ -184,7 +188,7 @@ function andCartao(i, setor){
     + '<b class="and-cd-n">' + esc(i.tipo === "venda" ? i.titulo : p[0]) + '</b>' + (i.tipo !== "venda" && p.length > 1 ? '<small class="and-cd-c">' + esc(p.slice(1).join(" · ")) + '</small>' : '')
     + '<ul>' + meus.map(e => '<li class="and-e ' + e.st + '"><i class="and-b" aria-hidden="true">' + (AND_ICO[e.st] || "·") + '</i><div><b>' + esc(e.n) + '</b><small>' + esc([andMotivo(i, e), e.prazo ? andPrazo(e) : ""].filter(Boolean).join(" · ")) + '</small></div></li>').join("") + '</ul>'
     + (outro ? '<p class="and-cd-o">Também parada no ' + esc(outro) + '</p>' : '')
-    + '<div class="and-cd-r"><small>' + esc([i.quem ? (i.tipo === "movimentacao" ? "por " : "venda de ") + i.quem : "", andRel(i.quando)].filter(Boolean).join(" · ")) + '</small><div>'
+    + '<div class="and-cd-r"><small>' + esc([i.quem ? (i.tipo === "movimentacao" ? "por " : "venda de ") + i.quem : "", andRel(i.quando)].filter(Boolean).join(" · ")) + '</small><div>' + andFichaAluno(i, true)
     + (mao ? '<button type="button" class="btn" data-and-marcar="' + mao + '">' + P.icon("check") + (mao === "sophia" ? 'Cadastrado' : 'Lançado') + '</button>' : '')
     + '<button type="button" class="btn" data-and-ficha="' + esc(k) + '">' + (andPode(i) ? 'Resolver' : 'Ver o que falta') + '</button></div></div></article>';
 }
@@ -202,7 +206,8 @@ function andFicha(k){
   const i = andItens().find(x => x.tipo + ":" + x.ref === k), dlg = $("dlg");
   if(!i){ AND.aberta = ""; if(dlg.open && dlg.querySelector(".and-fic")) dlg.close(); return; }
   AND.aberta = k; AND.abertos.add(k);
-  dlg.innerHTML = '<div class="dlg pd-ficha and-fic"><div class="pd-cab"><div><h2>' + (andPode(i) ? 'Resolver a solicitação' : 'O que falta') + '</h2></div><button class="pd-x" type="button" data-fechar="1" aria-label="Fechar">×</button></div>' + andItem(i) + '</div>';
+  dlg.innerHTML = '<div class="dlg pd-ficha and-fic"><div class="pd-cab"><div><h2>' + (andPode(i) ? 'Resolver a solicitação' : 'O que falta') + '</h2></div><button class="pd-x" type="button" data-fechar="1" aria-label="Fechar">×</button></div>' + andItem(i)
+    + '<div class="and-fic-r">' + andFichaAluno(i) + '<button type="button" class="btn" data-and-guia="' + andGuiaDe(i) + '">' + P.icon("book") + 'Como funciona este processo</button></div></div>';
   if(AND.demo){ dlg.classList.add("and-treino"); if(!dlg.open) dlg.show(); return; }   // sem modal: o cartão do tour fica por cima
   if(!dlg.open) dlg.showModal();
 }
@@ -272,6 +277,7 @@ function andDetalhe(i){
   const falta = (i.etapas || []).filter(e => e.st !== "ok"), mao = (i.etapas || []).filter(e => e.mao);
   const conferidos = (i.etapas || []).filter(e => e.st === "ok" && !e.mao && /conferido em/.test(e.msg || ""));
   return '<div class="and-det">'
+    + (AND.aberta ? '' : '<div class="and-fic-r">' + andFichaAluno(i) + '<button type="button" class="btn" data-and-guia="' + andGuiaDe(i) + '">' + P.icon("book") + 'Como funciona este processo</button></div>')
     + (falta.length ? '<h4>O que falta</h4><div class="and-pend">' + falta.map(linha).join("") + '</div>' : '')
     + (conferidos.length ? '<h4>Conferido</h4><div class="and-pend">' + conferidos.map(e => '<div class="and-p ok"><div><b>' + esc(e.n) + '</b> · ' + esc(e.msg || "") + '</div></div>').join("") + '</div>' : '')
     + (mao.length ? '<h4>Feito à mão</h4><div class="and-pend">' + mao.map(e => '<div class="and-p ok"><div><b>' + esc(e.n) + '</b> · ' + esc(e.msg || "") + ' · ' + esc(andData(e.em)) + '</div>'
@@ -374,6 +380,7 @@ document.addEventListener("click", e => {
   const vz = t.closest("[data-and-vis]"); if(vz){ if(vz.dataset.andVis === AND.vis) return; AND.vis = vz.dataset.andVis; if(!AND.demo) try{ localStorage.setItem("and-vis", AND.vis); }catch(_){}
     if(AND.vis === "quadro"){ AND.grupo = ""; AND.curso = ""; AND.prob = ""; AND.sit = ""; } AND.abertos.clear(); AND.mostrar = 60; andDesenhar(); return; }
   if(t.closest(".and-fic a[href]") && !t.closest("a[target]")){ $("dlg").close(); return; }
+  const gu = t.closest("[data-and-guia]"); if(gu){ const abre = !AND.guia || !gu.dataset.andGuia; if($("dlg").open) $("dlg").close(); AND.aberta = ""; AND.guia = gu.dataset.andGuia; andDesenhar(); if(abre) $("and-raiz").scrollIntoView({block: "start"}); return; }
   const fc = t.closest("[data-and-ficha]"); if(fc){ andFicha(fc.dataset.andFicha); return; }
   const cb = t.closest("[data-and-concl]"); if(cb){ AND.concl = !AND.concl; AND.sit = ""; AND.prob = ""; AND.curso = ""; AND.mostrar = 60; AND.abertos.clear();
     if(!AND.concl){ andDesenhar(); return; }
@@ -418,7 +425,7 @@ function andDemoDados(setor){
   const N = {aluno: "Aluno no CORA", matricula: "Matrícula", contrato: "Contrato financeiro", moodle: "Acesso no Moodle", email: "E-mail de boas-vindas", bot: "Etiqueta no BotConversa", rd: "RD Station", omie: "Cliente no Omie", sophia: "Cadastro no Sophia"};
   const et = (n, l, x) => l.map(k => Object.assign({k, n: N[k], st: "ok", em: d(n)}, (x || {})[k]));
   const TUDO = ["aluno", "matricula", "contrato", "moodle", "email", "bot", "rd", "omie", "sophia"], CURTO = ["aluno", "matricula", "moodle", "email"];
-  const mat = (ref, nome, curso, cat, n, quem, grupo, sit, etapas) => ({tipo: "matricula", sub: "venda", ref, titulo: nome + " · " + curso, cursos: [{n: curso, c: cat}], quando: dia(n), quem, via: grupo === "gratis" ? null : "Integração pipedrive", grupo, situacao: sit, etapas});
+  const mat = (ref, nome, curso, cat, n, quem, grupo, sit, etapas) => ({tipo: "matricula", sub: "venda", ref, aluno: ref, titulo: nome + " · " + curso, cursos: [{n: curso, c: cat}], quando: dia(n), quem, via: grupo === "gratis" ? null : "Integração pipedrive", grupo, situacao: sit, etapas});
   const itens = [
     mat("EX2", "Bruno Exemplo", "Pós-Graduação em Contextuais", "Pós-Graduação", 4, "Consultora Um", "consultora", "at", et(4, TUDO, {moodle: {st: "at", em: null, prazo: d(3), msg: "o aluno tem cadastro no Moodle, mas não está no curso"}, email: {st: "at", em: null, prazo: d(2), msg: "nenhum e-mail de boas-vindas enviado para o aluno"}})),
     mat("EX1", "Carla Exemplo", "Pós-Graduação em TCC", "Pós-Graduação", 1, "Consultora Dois", "consultora", "pe", et(1, TUDO, {sophia: {st: "pe", em: null, prazo: fut(1), msg: "cadastro pelo financeiro"}})),
@@ -427,7 +434,7 @@ function andDemoDados(setor){
     {tipo: "venda", sub: "parada", ref: "900003", titulo: "Instituto Pós Neurociências", cursos: [{n: "Pós-Graduação em Neurociências", c: "Pós-Graduação"}], quando: d(1), quem: "Consultora Dois", grupo: "consultora", situacao: "er", status_erro: "PENDENCIA_DADOS_OBRIGATORIOS", link: "#solicitacoes",
       diag: {o_que: "Faltam dados obrigatórios da pessoa no Pipedrive para criar o aluno.", como: "Na pessoa do Pipedrive, confira nome completo, e-mail, CPF válido e endereço com CEP. Corrija e reprocesse a venda.", itens: [], acoes: [], pode_reprocessar: true},
       etapas: [{k: "venda", n: "Venda", st: "ok", em: d(1)}, {k: "venda_central", n: "Aluno e matrícula", st: "er", msg: "faltam dados da pessoa no Pipedrive", em: d(1)}]}
-    ,{tipo: "movimentacao", sub: "Trancamento", ref: "900010", titulo: "Helena Exemplo · Trancamento · Pós-Graduação em TCC", cursos: [{n: "Pós-Graduação em TCC", c: "Pós-Graduação"}], quando: d(2), quem: "Educacional", grupo: "mov", situacao: "pe", etapas: [
+    ,{tipo: "movimentacao", sub: "Trancamento", ref: "900010", aluno: "EX7", titulo: "Helena Exemplo · Trancamento · Pós-Graduação em TCC", cursos: [{n: "Pós-Graduação em TCC", c: "Pós-Graduação"}], quando: d(2), quem: "Educacional", grupo: "mov", situacao: "pe", etapas: [
       {k: "mov_registro", n: "Registrada", st: "ok", em: d(2)}, {k: "mov_cora", n: "Matrícula atualizada", st: "ok", em: d(2)}, {k: "mov_tarefa", n: "Tarefa do financeiro", st: "ok", em: d(2)}, {k: "mov_pipedrive", n: "Pipedrive", st: "ok", em: d(1)}, {k: "mov_sophia", n: "Sophia atualizado", st: "pe", prazo: fut(3), msg: "falta lançar no Sophia"}]},
     {tipo: "turma", sub: "nova", ref: "EXTURMA", titulo: "Formação em TE Online · Turma de exemplo", cursos: [{n: "Formação em TE Online", c: "Formação"}], quando: d(3), inicio: fut(40).slice(0, 10), grupo: "turma", situacao: "pe", etapas: [
       {k: "turma", n: "Turma criada", st: "ok", em: d(3)}, {k: "turma_produto", n: "Produto à venda", st: "ok", em: d(2)}, {k: "turma_moodle", n: "Coorte no Moodle", st: "ok", em: d(2)}, {k: "turma_cronograma", n: "Cronograma", st: "ok", em: d(1)}, {k: "turma_calendario", n: "Aulas no calendário", st: "pe", prazo: fut(25), msg: "nenhum evento"}]}
@@ -435,7 +442,7 @@ function andDemoDados(setor){
   const fim = [mat("EX8", "Fábio Exemplo", "Pós-Graduação em Processos", "Pós-Graduação", 6, "Consultora Dois", "consultora", "ok", et(5, TUDO)), mat("EX9", "Gabriela Exemplo", "Básico de TCC e TE", "Extensão", 8, "", "gratis", "ok", et(8, CURTO))];
   // o Comercial vê o andamento sem as mensagens internas, como na tela real
   if(com) itens.forEach(i => i.etapas.forEach(e => { delete e.msg; }));
-  return {setor, dados: {itens, completo: !com, pode_marcar: !com, pode_vendas: ["900003"], pode_prazos: false, gerado: new Date().toISOString()}, mes: {contagem: {consultora: 1, gratis: 1}, itens: fim}};
+  return {setor, dados: {itens, completo: !com, pode_marcar: !com, pode_vendas: ["900003"], pode_prazos: false, prazos: (AND.dados || {}).prazos || AND.prz, gerado: new Date().toISOString()}, mes: {contagem: {consultora: 1, gratis: 1}, itens: fim}};
 }
 /* o = {setor, vis, grupo, aberta, novo} liga ou ajusta; null desliga e volta para os dados reais */
 window.andTreino = o => {
@@ -445,9 +452,9 @@ window.andTreino = o => {
     if($("and-raiz")){ $("and-raiz").innerHTML = '<div class="empty">Juntando o que cada integração registrou…</div>'; andCarregar(true).then(andDesenhar).catch(e => toastPd("Não consegui ler: " + (e.message || e))); }
     return;
   }
-  const antes = AND.demo ? AND.demo.antes : {vis: AND.vis, grupo: AND.grupo, quem: AND.quem, concl: AND.concl};
+  const antes = AND.demo ? AND.demo.antes : {vis: AND.vis, grupo: AND.grupo, quem: AND.quem, concl: AND.concl, guia: AND.guia};
   if(!AND.demo || AND.demo.setor !== o.setor || o.novo) AND.demo = Object.assign(andDemoDados(o.setor), {antes});
   fecha(); AND.abertos.clear();
-  Object.assign(AND, {dados: AND.demo.dados, mes: AND.demo.mes, vis: o.vis || "lista", grupo: o.grupo == null ? "" : o.grupo, quem: "", curso: "", prob: "", sit: "", q: "", concl: false, mostrar: 60});
+  Object.assign(AND, {dados: AND.demo.dados, mes: AND.demo.mes, vis: o.vis || "lista", grupo: o.grupo == null ? "" : o.grupo, quem: "", curso: "", prob: "", sit: "", q: "", concl: false, guia: o.guia || "", mostrar: 60});
   andDesenhar(); if(o.aberta) andFicha(o.aberta);
 };
