@@ -284,7 +284,7 @@ const acessoPend = v => ["mau", "at"].includes(acessoSit(v)[0]);
 /* o que ainda falta na matrícula, com a situação de cada etapa */
 function faltaVenda(v){
   const st = {er: "erro", at: "atrasado", pe: "pendente", sr: "sem confirmação"}, m = new Map(), ord = ["er", "at", "pe", "sr"];
-  (v.trilhas || []).forEach(t => (t.etapas || []).forEach(e => { if(st[e.st] && (!m.has(e.n) || ord.indexOf(e.st) < ord.indexOf(m.get(e.n)))) m.set(e.n, e.st); }));
+  (v.trilhas || []).forEach(t => (t.etapas || []).forEach(e => { if(st[e.st] && e.k !== "omie" && e.k !== "sophia" && (!m.has(e.n) || ord.indexOf(e.st) < ord.indexOf(m.get(e.n)))) m.set(e.n, e.st); }));
   return [...m].map(([n, s]) => n + " (" + st[s] + ")").join(", ");
 }
 const IC_MV = {ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', at: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>', mau: '<path d="M12 7v6"/><path d="M12 16.5v.5"/><circle cx="12" cy="12" r="9"/>', nada: '<path d="M7 12h10"/>'};
