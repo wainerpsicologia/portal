@@ -412,6 +412,7 @@ educacional: {
       ["grid", "Troque de matrícula", "No topo, os atalhos de Outras matrículas levam direto para as outras; Todas as matrículas volta para os cartões."]]},
     {t: "Conferir se uma solicitação foi até o fim", ic: "activity", passos: [
       ["activity", "Abra Acompanhamento das solicitações, no topo do menu", "Cada matrícula, movimentação, venda parada na central e turma nova aparece com a trilha de etapas. Verde = feito; laranja com ponto = pendente no prazo; laranja com ! = atrasado; vermelho = erro; tracejado com ? = sem registro (nenhuma automação registra essa etapa para essa origem)."],
+      ["grid", "Escolha a aba", "A tela abre em Vendas das consultoras, com filtro por consultora. As outras abas são Site e Hotmart, Cursos gratuitos (formulários, cortesias e campanhas), Movimentações, Turmas e Todas. O número vermelho mostra quantas estão com erro ou atrasadas."],
       ["alert", "Comece pelos contadores Com erro e Atrasada", "Clique no contador para filtrar. A lista já vem com erros e atrasos primeiro."],
       ["busca", "Olhe um curso por vez", "Em Todos os cursos, escolha o curso. Os contadores, a lista, o CSV e o Verificar sem confirmação passam a valer só para ele. Mostrar todas limpa os filtros."],
       ["seta", "Abra Ver o que falta", "Cada etapa pendente diz o motivo e tem o botão para onde se resolve (Moodle, Contratos, Mapeamento, pedidos de movimentação, Pipedrive)."],

@@ -3,9 +3,13 @@
    com a trilha de etapas montada pela RPC cora_andamento a partir do que cada integração registra.
    Situações: ok feito · pe pendente no prazo · at atrasado · er erro · sr sem registro (nenhum fluxo registra essa etapa
    para essa origem: não dá para confirmar daqui). Etapas feitas fora do sistema: RPC cora_andamento_marcar.
+   Abas por origem: campo "grupo" da RPC (função cora_and_grupo): consultora · site · gratis · mov · turma · outras.
    Prazos: tabela cora_andamento_prazos (editável com educacional.configuracoes). Permissão da tela: educacional.solicitacoes
    (quem tem educacional.novos também vê). Sem Novos nem a ficha completa dos alunos, a RPC devolve só o andamento (completo = false). */
-const AND = {dias: 30, dados: null, tipo: "", sit: "", prob: "", curso: "", q: "", abertos: new Set(), mostrar: 60, carregado: 0};
+const AND = {dias: 30, dados: null, grupo: "consultora", quem: "", sit: "", prob: "", curso: "", q: "", abertos: new Set(), mostrar: 60, carregado: 0};
+const AND_GRUPO = {consultora: ["Vendas das consultoras", "Vendas feitas pelas consultoras no Pipedrive."], site: ["Site e Hotmart", "Compras feitas direto no site ou na Hotmart, sem consultora."],
+  gratis: ["Cursos gratuitos", "Cursos liberados por formulário, cortesias e campanhas."], mov: ["Movimentações", "Transferências, trancamentos, cancelamentos e outros pedidos de quem já é aluno."],
+  turma: ["Turmas", "Turmas novas ou que começam em breve."], outras: ["Outras", "Testes e vendas sem origem identificada."]};
 const AND_TIPO = {matricula: "Matrícula", movimentacao: "Movimentação", venda: "Venda parada", turma: "Turma"};
 const AND_SUB = {venda: "venda", liberacao: "liberação do Moodle", manual: "criada à mão", transferencia: "transferência", parada: "parou na central", nova: "nova", comecando: "começa em breve",
   reingresso: "reingresso", nova_assinatura: "nova assinatura", recompra: "recompra do curso", prorrogacao: "renovação do curso"};
@@ -42,6 +46,13 @@ function andCursos(i){
   const p = String(i.titulo || "").split(" · "), n = i.tipo === "matricula" ? p[1] : i.tipo === "movimentacao" ? p[2] : i.tipo === "turma" ? p[0] : "";
   return n ? [{n}] : i.tipo === "venda" ? ((i.diag || {}).itens || []).filter(x => x.curso && !x.aluno && !/^EXT\d/.test(x.curso)).map(x => ({n: x.curso})) : [];
 }
+const andGrupo = i => i.grupo || ({movimentacao: "mov", turma: "turma"}[i.tipo] || "outras");
+const andNoGrupo = i => (!AND.grupo || andGrupo(i) === AND.grupo) && (AND.grupo !== "consultora" || !AND.quem || i.quem === AND.quem);
+function andSelQuem(base){
+  if(AND.grupo !== "consultora") return "";
+  const c = new Map(); base.forEach(i => { if(i.quem) c.set(i.quem, (c.get(i.quem) || 0) + 1); }); if(AND.quem && !c.has(AND.quem)) c.set(AND.quem, 0);
+  return '<select id="and-quem" aria-label="Consultora"><option value="">Todas as consultoras</option>' + [...c.entries()].sort((a, b) => a[0].localeCompare(b[0], "pt-BR")).map(([n, q]) => '<option value="' + esc(n) + '"' + (n === AND.quem ? ' selected' : '') + '>' + esc(n) + ' (' + q + ')</option>').join("") + '</select>';
+}
 const andNoCurso = i => !AND.curso || andCursos(i).some(c => c.n === AND.curso);
 function andSelCurso(base){
   const cont = new Map();
@@ -54,7 +65,7 @@ function andSelCurso(base){
 }
 function andFiltrados(){
   const q = AND.q.trim().toLowerCase();
-  return (AND.dados.itens || []).filter(i => (!AND.tipo || i.tipo === AND.tipo) && andNoCurso(i) && (!AND.sit || i.situacao === AND.sit) && (!AND.prob || andProblemas(i).some(p => p[0] === AND.prob))
+  return (AND.dados.itens || []).filter(i => andNoGrupo(i) && andNoCurso(i) && (!AND.sit || i.situacao === AND.sit) && (!AND.prob || andProblemas(i).some(p => p[0] === AND.prob))
     && (!q || (i.titulo + " " + (i.quem || "") + " " + (i.via || "") + " " + (i.ref || "")).toLowerCase().includes(q)))
     .sort((a, b) => (AND_ORD[a.situacao] - AND_ORD[b.situacao]) || String(b.quando || "").slice(0, 10).localeCompare(String(a.quando || "").slice(0, 10)) || String(b.quando || "").localeCompare(String(a.quando || "")));
 }
@@ -98,30 +109,34 @@ function andSelProb(base){
 }
 function andDesenhar(){
   const r = $("and-raiz"); if(!r) return;
-  const doCurso = (AND.dados.itens || []).filter(andNoCurso);
-  const todos = doCurso.filter(i => !AND.tipo || i.tipo === AND.tipo);
+  const itens = AND.dados.itens || [], todos = itens.filter(i => andNoGrupo(i) && andNoCurso(i));
   const n = s => todos.filter(i => i.situacao === s).length;
   const kpi = (s, txt) => '<button type="button" class="and-k ' + s + (AND.sit === s ? ' sel' : '') + '" data-and-sit="' + s + '" aria-pressed="' + (AND.sit === s) + '"><b>' + n(s) + '</b><span>' + esc(AND_SIT[s][0]) + '</span><small>' + txt + '</small></button>';
-  const seg = (v, t) => '<button type="button" data-and-tipo="' + v + '" aria-pressed="' + (AND.tipo === v) + '">' + esc(t) + ' <i>' + (v ? doCurso.filter(i => i.tipo === v).length : doCurso.length) + '</i></button>';
+  const aba = v => { const l = itens.filter(i => !v || andGrupo(i) === v), p = l.filter(i => i.situacao === "er" || i.situacao === "at").length;
+    return v === "outras" && !l.length && AND.grupo !== v ? "" : '<button type="button" data-and-grupo="' + v + '" aria-pressed="' + (AND.grupo === v) + '">' + esc(v ? AND_GRUPO[v][0] : "Todas") + ' <i>' + l.length + '</i>' + (p ? '<em title="Com erro ou atrasadas">' + p + '<span class="and-oc"> com erro ou atrasadas</span></em>' : '') + '</button>'; };
   const lista = andFiltrados();
-  r.innerHTML = '<div class="and-kpis">'
+  r.innerHTML = '<div class="and-abas" role="group" aria-label="Origem">' + Object.keys(AND_GRUPO).map(aba).join("") + aba("") + '</div>'
+    + '<p class="hint and-abas-d">' + esc(AND.grupo ? AND_GRUPO[AND.grupo][1] : "Tudo o que entrou no período, de todas as origens.") + '</p>'
+    + '<div class="and-kpis">'
       + kpi("er", "uma integração recusou ou deu erro") + kpi("at", "passou do prazo de alguma etapa") + kpi("pe", "etapas pendentes, ainda no prazo")
       + kpi("sr", "nenhum fluxo registra alguma etapa") + kpi("ok", "todas as etapas feitas") + '</div>'
-    + '<div class="and-bar"><div class="and-seg" role="group" aria-label="Tipo">' + seg("", "Todas") + seg("matricula", "Matrículas") + seg("movimentacao", "Movimentações") + seg("venda", "Vendas paradas") + seg("turma", "Turmas") + '</div>'
+    + '<div class="and-bar">'
     + '<select id="and-dias" aria-label="Período">' + [7, 15, 30, 60, 90].map(d => '<option value="' + d + '"' + (d === AND.dias ? ' selected' : '') + '>Últimos ' + d + ' dias</option>').join("") + '</select>'
-    + andSelCurso((AND.dados.itens || []).filter(i => !AND.tipo || i.tipo === AND.tipo))
+    + andSelQuem(itens.filter(i => andGrupo(i) === "consultora" && andNoCurso(i)))
+    + andSelCurso(itens.filter(andNoGrupo))
     + andSelProb(todos)
     + '<input id="and-q" type="search" placeholder="Buscar aluno, curso, turma ou quem registrou" value="' + esc(AND.q) + '">'
     + '<button type="button" class="btn" data-and-atualizar="1" title="Ler de novo">' + P.icon("activity") + 'Atualizar</button>'
     + (AND.dados.pode_marcar ? '<button type="button" class="btn" data-and-verif-todos="1" title="Confere no Moodle, no Gmail do Educacional e no BotConversa as etapas sem confirmação">' + P.icon("busca") + 'Verificar sem confirmação</button>' : '')
     + (AND.dados.pode_prazos ? '<button type="button" class="btn" data-and-prazos="1">' + P.icon("clock") + 'Prazos</button>' : '')
     + '<button type="button" class="btn" data-and-csv="1">' + P.icon("baixar") + 'CSV</button></div>'
-    + (AND.sit || AND.q || AND.prob || AND.curso ? '<p class="hint">' + lista.length + ' de ' + todos.length + ' · <button type="button" class="lnk and-lnk" data-and-limpar="1">mostrar todas</button></p>' : '')
+    + (AND.sit || AND.q || AND.prob || AND.curso || AND.quem && AND.grupo === "consultora" ? '<p class="hint">' + lista.length + ' de ' + todos.length + ' · <button type="button" class="lnk and-lnk" data-and-limpar="1">mostrar todas</button></p>' : '')
     + (lista.length ? '<div class="and-lista">' + lista.slice(0, AND.mostrar).map(andItem).join("") + '</div>'
         + (lista.length > AND.mostrar ? '<p class="and-mais-wrap"><button type="button" class="btn" data-and-mais="1">Mostrar mais ' + Math.min(60, lista.length - AND.mostrar) + ' de ' + (lista.length - AND.mostrar) + '</button></p>' : '')
       : '<div class="empty">Nada por aqui com esses filtros.</div>')
     + '<p class="hint and-leg"><span class="and-e ok"><i class="and-b">✓</i></span> feito · <span class="and-e pe"><i class="and-b">·</i></span> pendente, no prazo · <span class="and-e at"><i class="and-b">!</i></span> atrasado · <span class="and-e er"><i class="and-b">!</i></span> erro · <span class="and-e sr"><i class="and-b">?</i></span> sem registro: nenhum fluxo registra essa etapa para essa origem, então não dá para confirmar daqui. Lido em ' + andData(AND.dados.gerado) + '.</p>';
   const q = $("and-q"); if(q) q.addEventListener("input", () => { clearTimeout(andDesenhar.t); andDesenhar.t = setTimeout(() => { AND.q = q.value; AND.mostrar = 60; const pos = q.selectionStart; andDesenhar(); const q2 = $("and-q"); if(q2){ q2.focus(); try{ q2.setSelectionRange(pos, pos); }catch(_){} } }, 250); });
+  const qm = $("and-quem"); if(qm) qm.addEventListener("change", () => { AND.quem = qm.value; AND.mostrar = 60; andDesenhar(); });
   const cs = $("and-curso"); if(cs) cs.addEventListener("change", () => { AND.curso = cs.value; AND.mostrar = 60; andDesenhar(); });
   const pb = $("and-prob"); if(pb) pb.addEventListener("change", () => { AND.prob = pb.value; AND.mostrar = 60; andDesenhar(); });
   const d = $("and-dias"); if(d) d.addEventListener("change", async () => { AND.dias = +d.value; r.querySelector(".and-lista") && (r.querySelector(".and-lista").style.opacity = .5); try{ await andCarregar(true); }catch(e){ toastPd("Não consegui ler: " + (e.message || e)); } andDesenhar(); });
@@ -132,7 +147,7 @@ function andItem(i){
   const sub = [];
   if(i.tipo === "matricula"){ sub.push((i.vez > 1 ? "Voltou em " : "Entrou em ") + andData(i.quando).slice(0, 5) + " (" + andRel(i.quando) + ")"); if(i.vez > 1) sub.push(i.vez + "ª vez no curso"); if(i.vez > 1 && i.acesso_ate) sub.push("acesso até " + andData(i.acesso_ate).slice(0, 5) + "/" + String(i.acesso_ate).slice(0, 4)); if(i.via) sub.push(i.via.replace(/^Integração /, "")); if(i.quem) sub.push("venda de " + i.quem); if(i.status_matricula && i.status_matricula !== "Ativa") sub.push("matrícula " + i.status_matricula); }
   else if(i.tipo === "movimentacao"){ sub.push("Registrada em " + andData(i.quando) + (i.quem ? " por " + i.quem : "")); if(i.a_pedido) sub.push("a pedido do aluno"); if(i.situacao_pedido) sub.push("pedido " + String(i.situacao_pedido).toLowerCase()); }
-  else if(i.tipo === "venda"){ sub.push("Desde " + andData(i.quando) + " (" + andRel(i.quando) + ")"); }
+  else if(i.tipo === "venda"){ sub.push("Desde " + andData(i.quando) + " (" + andRel(i.quando) + ")"); if(i.quem) sub.push("venda de " + i.quem); }
   else if(i.tipo === "turma"){ if(i.inicio) sub.push("começa em " + andData(i.inicio).slice(0, 5)); else sub.push("sem data de início"); }
   const tit = i.aluno && i.tipo !== "venda" && P.temAba(EU.permissoes, "educacional.alunos", "alunos") ? '<a href="#aluno/' + encodeURIComponent(i.aluno) + '">' + esc(i.titulo) + '</a>' : i.tipo === "turma" && P.temAlgo(EU.permissoes, "educacional.cora") ? '<a href="#turma/' + encodeURIComponent(i.ref) + '">' + esc(i.titulo) + '</a>' : esc(i.titulo);
   const etapas = i.etapas || [];
@@ -279,8 +294,8 @@ async function andPrazosSalvar(){
 }
 
 function andCsv(){
-  const l = andFiltrados(), cab = ["Tipo", "Origem", "Curso", "Solicitação", "Quando", "Quem", "Situação", "Etapas pendentes"];
-  const lin = l.map(i => [AND_TIPO[i.tipo] || i.tipo, AND_SUB[i.sub] || i.sub || "", andCursos(i).map(c => c.n).join(", "), i.titulo, andData(i.quando), i.quem || "", (AND_SIT[i.situacao] || [""])[0],
+  const l = andFiltrados(), cab = ["Separação", "Tipo", "Origem", "Curso", "Solicitação", "Quando", "Quem", "Situação", "Etapas pendentes"];
+  const lin = l.map(i => [AND_GRUPO[andGrupo(i)][0], AND_TIPO[i.tipo] || i.tipo, AND_SUB[i.sub] || i.sub || "", andCursos(i).map(c => c.n).join(", "), i.titulo, andData(i.quando), i.quem || "", (AND_SIT[i.situacao] || [""])[0],
     (i.etapas || []).filter(e => e.st !== "ok").map(e => e.n + " (" + ({pe: "pendente", at: "atrasada", er: "erro", sr: "sem registro"}[e.st] || e.st) + (e.msg ? ": " + e.msg : "") + ")").join(" | ")]);
   const csv = [cab, ...lin].map(r => r.map(v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"').join(";")).join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], {type: "text/csv;charset=utf-8"})); a.download = "acompanhamento-solicitacoes.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -290,8 +305,8 @@ document.addEventListener("click", e => {
   if(!$("and-raiz") && !e.target.closest("[data-and-prazos-salvar]")) return;
   const t = e.target;
   const s = t.closest("[data-and-sit]"); if(s){ AND.sit = AND.sit === s.dataset.andSit ? "" : s.dataset.andSit; AND.mostrar = 60; andDesenhar(); return; }
-  const tp = t.closest("[data-and-tipo]"); if(tp){ AND.tipo = tp.dataset.andTipo; AND.mostrar = 60; andDesenhar(); return; }
-  if(t.closest("[data-and-limpar]")){ AND.sit = ""; AND.q = ""; AND.prob = ""; AND.curso = ""; andDesenhar(); return; }
+  const tp = t.closest("[data-and-grupo]"); if(tp){ AND.grupo = tp.dataset.andGrupo; AND.curso = ""; AND.prob = ""; AND.sit = ""; AND.mostrar = 60; andDesenhar(); return; }
+  if(t.closest("[data-and-limpar]")){ AND.sit = ""; AND.q = ""; AND.prob = ""; AND.curso = ""; AND.quem = ""; andDesenhar(); return; }
   if(t.closest("[data-and-mais]")){ AND.mostrar += 60; andDesenhar(); return; }
   if(t.closest("[data-and-csv]")){ andCsv(); return; }
   if(t.closest("[data-and-prazos]")){ andPrazos(); return; }
@@ -300,11 +315,11 @@ document.addEventListener("click", e => {
   const ab = t.closest("[data-and-abrir]"); if(ab){ const k = ab.dataset.andAbrir; AND.abertos.has(k) ? AND.abertos.delete(k) : AND.abertos.add(k); const art = ab.closest(".and-it"), i = (AND.dados.itens || []).find(x => x.tipo + ":" + x.ref === k); if(art && i) art.outerHTML = andItem(i); return; }
   if(t.closest("[data-and-email]")){ andEnviarEmail(t.closest(".and-it").dataset.andK.split(":").slice(1).join(":")); return; }
   const vf = t.closest("[data-and-verif]"); if(vf){ vf.disabled = true; andVerificar([vf.closest(".and-it").dataset.andK.split(":").slice(1).join(":")]); return; }
-  if(t.closest("[data-and-verif-todos]")){ const base = (AND.dados.itens || []).filter(andNoCurso);
+  if(t.closest("[data-and-verif-todos]")){ const base = (AND.dados.itens || []).filter(i => andNoGrupo(i) && andNoCurso(i));
     const n = base.filter(i => i.tipo === "matricula" && (i.etapas || []).some(e => ["moodle", "email", "bot"].includes(e.k) && ["sr", "pe", "at"].includes(e.st))).length
       + base.filter(i => i.tipo === "movimentacao" && (i.etapas || []).some(e => e.k === "mov_moodle" && ["sr", "pe", "at"].includes(e.st))).length;
     if(!n){ toastPd("Nenhuma matrícula com Moodle ou e-mail para conferir no período."); return; }
-    if(confirm("Conferir no Moodle, no Gmail do Educacional e no BotConversa " + n + " solicitação(ões)" + (AND.curso ? " de " + AND.curso : "") + " com etapa sem confirmação (até 600 etapas por vez)? Só lê, não muda nada.")) andVerificar(AND.curso ? base.filter(i => i.tipo === "matricula" || i.tipo === "movimentacao").map(i => i.ref) : null); return; }
+    if(confirm("Conferir no Moodle, no Gmail do Educacional e no BotConversa " + n + " solicitação(ões)" + (AND.grupo ? " em " + AND_GRUPO[AND.grupo][0] : "") + (AND.quem && AND.grupo === "consultora" ? ", " + AND.quem : "") + (AND.curso ? ", " + AND.curso : "") + " com etapa sem confirmação (até 600 etapas por vez)? Só lê, não muda nada.")) andVerificar(AND.curso || AND.grupo ? base.filter(i => i.tipo === "matricula" || i.tipo === "movimentacao").map(i => i.ref) : null); return; }
   const rpb = t.closest("[data-and-reproc]"); if(rpb){ andReprocessar(rpb.dataset.andReproc); return; }
   const rsb = t.closest("[data-and-resolver]"); if(rsb){ andResolver(rsb.dataset.andResolver); return; }
   const mk = t.closest("[data-and-marcar]"); if(mk){ andMarcar(mk.closest(".and-it").dataset.andK, mk.dataset.andMarcar, false); return; }
