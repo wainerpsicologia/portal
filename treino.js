@@ -14,9 +14,12 @@ let PEND = null;
 /* deixa a tela no ponto certo antes de cada passo (sempre em modo demonstração) */
 const tela = (setor, o) => async () => { const t0 = Date.now(); while(!(window.andTreino && document.getElementById("and-raiz")) && Date.now() - t0 < 20000) await new Promise(r => setTimeout(r, 150)); if(window.andTreino) window.andTreino(Object.assign({setor}, o)); };
 
-function passos(setor){
+/* o Marketing faz o mesmo tour do Comercial (30/12/2026): só o nome do setor muda */
+const BASE = s => s === "marketing" ? "comercial" : s;
+function passos(nome){
+  const setor = BASE(nome);
   const s = (o, x) => Object.assign({pag: PAG, antes: tela(setor, o)}, x), lista = {vis: "lista", grupo: "consultora"}, quadro = {vis: "quadro", grupo: ""};
-  const GUIA = {educacional: "mov", marketing: "gratis"}[setor] || "pos";
+  const GUIA = setor === "educacional" ? "mov" : "pos";
   const abre = (o, k) => Object.assign({}, o, {aberta: k});
   const ini = [
     s(lista, {sel: '[data-pt-topo="educacional.solicitacoes"]', menu: 1, opc: 1, espera: 450, t: "Onde fica", d: "Fica no topo do menu, igual para todos os setores. Substitui os projetos do Pipedrive e reúne **tudo o que é pedido**, não só venda:", lista: ["**Vendas** das consultoras, do site e da Hotmart", "**Cursos gratuitos** e cortesias", "**Movimentações**: cancelamento, trancamento, transferência", "**Turmas** novas ou que vão começar"]}),
@@ -57,29 +60,20 @@ function passos(setor){
       s(quadro, {sel: ".and-col.financeiro", t: "Saiu da coluna", d: "O cartão some quando a etapa é resolvida. Fica registrado **quem** marcou e **quando**."}),
       s(abre(quadro, "matricula:EX4"), {sel: ".and-fic .and-pend", t: "Omie com erro", d: "O cliente entra **sozinho** no Omie: não precisa cadastrar. Só aja se aparecer erro:", lista: ["**Sem CPF válido**: o CPF precisa ser corrigido na ficha do aluno. Se você não consegue editar, peça ao Educacional; o Cora tenta de novo sozinho", "**O Omie recusou**: leia o motivo; se cadastrar à mão, use **Marcar como feito**"]}),
       s(quadro, {t: "Contrato parado", d: "Se faltar o contrato financeiro ou a assinatura, o cartão também vem para você. Em **Resolver**, você vê o que falta, e **Abrir Contratos** leva à tela certa. Se ela não abrir para você, fale com o seu supervisor."})
-    ],
-    marketing: [
-      s({vis: "lista", grupo: "gratis"}, {sel: '.and-lista [data-and-k="matricula:EX5"]', t: "Cursos gratuitos", d: "Quem se inscreve pelos **formulários e campanhas** aparece aqui. Você confere se a pessoa recebeu o **acesso** e o **e-mail** sem precisar perguntar. Neste exemplo, o e-mail está atrasado."}),
-      s(lista, {sel: "#and-q", t: "Alguém reclamou do acesso?", d: "Se a mensagem chegou pelas redes ou por uma campanha, digite o nome da pessoa aqui: a trilha mostra o que já saiu e quando."}),
-      s(lista, {sel: '.and-lista [data-and-k="matricula:EX2"] .and-trilha', t: "BotConversa e RD Station", d: "Estas duas etapas marcam no contato **o que o aluno já comprou**.", lista: ["Use essas marcações para **não oferecer** em campanha um curso que a pessoa já tem", "Etapa com erro costuma ser curso **sem etiqueta ou tag** no Mapeamento, ou telefone e e-mail errados na ficha"]}),
-      irQuadro,
-      s(quadro, {sel: ".and-quadro", t: "Com quem falar", d: "O Marketing não tem coluna: aqui você **consulta**, e quem marca as etapas é o setor responsável.", lista: ["**Comercial**: venda que não virou matrícula", "**Educacional**: acesso, e-mails e turmas", "**Financeiro**: contrato, Omie e Sophia"]}),
-      s({vis: "lista", grupo: "turma"}, {sel: ".and-lista", t: "Turmas que vão começar", d: "Antes de divulgar uma turma, veja se o **produto já está à venda** e se a turma está pronta. Falta alguma etapa? Fale com o Educacional."})
     ]
   };
   const papel = {
     comercial: ["Dê o ganho com os dados **completos** no Pipedrive", "Acompanhe as suas vendas por aqui", "Venda parada é **sua**: corrija no Pipedrive e clique em **Reprocessar**"],
     educacional: ["Olhe a sua coluna **todos os dias**, erros primeiro", "Acesso e e-mail: **Verificar** antes de fazer à mão", "Venda parada é do Comercial: ajude quando for **matrícula ou cadastro**"],
-    financeiro: ["Matrícula nova de pós ou formação: **cadastre no Sophia** e marque **Cadastrado**", "Omie entra sozinho: só aja se der **erro**", "Olhe a sua coluna **todos os dias**"],
-    marketing: ["Consulte aqui se quem se inscreveu nos **cursos gratuitos** recebeu o acesso", "Antes da campanha, confira quem **já comprou** o curso, pelas etiquetas e tags", "Algo parado? O quadro mostra **com qual setor falar**"]
+    financeiro: ["Matrícula nova de pós ou formação: **cadastre no Sophia** e marque **Cadastrado**", "Omie entra sozinho: só aja se der **erro**", "Olhe a sua coluna **todos os dias**"]
   };
   return ini.concat(DO[setor], [
-    s(quadro, {sel: ".and-quadro .and-fa", opc: setor === "marketing" ? 1 : 0, t: "Abrir a ficha do aluno", d: "**Ficha** abre o cadastro do aluno no próprio Cora: dados, matrículas, financeiro e histórico. A venda parada não tem este botão, porque o aluno ainda não virou matrícula."}),
+    s(quadro, {sel: ".and-quadro .and-fa", opc: nome === "marketing" ? 1 : 0, t: "Abrir a ficha do aluno", d: "**Ficha** abre o cadastro do aluno no próprio Cora: dados, matrículas, financeiro e histórico. A venda parada não tem este botão, porque o aluno ainda não virou matrícula."}),
     s(lista, {sel: ".and-ajuda [data-and-guia]", t: "Ficou em dúvida?", d: "**Como funciona** explica todas as automações e conferências. Consulte sempre que precisar."}),
     s(Object.assign({guia: GUIA}, lista), {sel: ".and-guia .and-abas", t: "Escolha o processo", d: "Pós e formações, extensões, site, Hotmart, cursos gratuitos, movimentações e turmas. São as **mesmas etapas** da linha do tempo."}),
     s(Object.assign({guia: GUIA}, lista), {sel: ".and-guia-l li", t: "O que cada etapa explica", d: "O que acontece, **quem faz**, quando, como o Cora confere, o prazo e **o que fazer se parar**."}),
     s(lista, {sel: ".and-concl", t: "O que já terminou", d: "As concluídas saem da lista e ficam aqui até o fim do mês. Depois, o histórico continua na **ficha do aluno**, dentro da matrícula, em **Histórico**."}),
-    s(lista, {fim: 1, t: "Resumo: " + SET[setor], d: "O seu papel no novo processo:", lista: papel[setor], botao: "Entendi, concluir", rever: 1})
+    s(lista, {fim: 1, t: "Resumo: " + SET[nome], d: "O seu papel no novo processo:", lista: papel[setor], botao: "Entendi, concluir", rever: 1})
   ]);
 }
 
@@ -125,8 +119,7 @@ body:has(.ptr,.ptt-bloq) .av-toast.oferta{visibility:hidden}
 const FAZ = {
   comercial: ["**Acompanhe as suas vendas** depois do ganho, sem precisar perguntar se o acesso saiu", "**Venda parada passa a ser do Comercial**: você vê o motivo, corrige no Pipedrive e manda reprocessar"],
   educacional: ["**A sua coluna** mostra só o que o Educacional precisa resolver, com o motivo", "Acesso e e-mail se corrigem **na própria tela**. Venda parada passa a ser do Comercial"],
-  financeiro: ["A cada matrícula nova de pós ou formação, você **cadastra no Sophia** e marca aqui", "O cliente entra **sozinho no Omie**: só aja quando aparecer erro"],
-  marketing: ["**Cursos gratuitos**: você vê se cada inscrito recebeu o acesso e o e-mail", "O que cada aluno **já comprou** fica marcado no BotConversa e no RD Station. Você acompanha aqui"]
+  financeiro: ["A cada matrícula nova de pós ou formação, você **cadastra no Sophia** e marca aqui", "O cliente entra **sozinho no Omie**: só aja quando aparecer erro"]
 };
 let ESC = "";
 function popup(voltou){
@@ -138,7 +131,7 @@ function popup(voltou){
   d.innerHTML = '<div class="ptr-c"><div class="ptr-h"><small>Treinamento obrigatório · ' + SET[setor] + '</small><h2 id="ptr-t">Os projetos no Pipedrive acabaram</h2>'
     + '<p>Agora vendas, cursos gratuitos, movimentações e turmas são acompanhados num lugar só: <b>Acompanhamento das solicitações</b>, no Cora.</p></div><div class="ptr-b">'
     + (pv ? '<div class="ptr-pv"><p><b>' + (voltou ? 'Fim da prévia deste setor.' : 'Prévia: só você vê isto.') + '</b> Escolha como quem você quer ver. As pessoas não terão esta caixa nem o botão de fechar.</p><div>' + Object.keys(SET).map(k => '<button type="button" data-ptr-s="' + k + '" aria-pressed="' + (k === setor) + '">' + SET[k] + '</button>').join("") + '</div></div>' : '')
-    + '<h3>O que muda para você</h3><ul>' + FAZ[setor].map(x => '<li>' + md(x) + '</li>').join("") + '<li>' + md("Cada solicitação aparece com **quem precisa agir**, o que falta e há quanto tempo") + '</li></ul>'
+    + '<h3>O que muda para você</h3><ul>' + FAZ[BASE(setor)].map(x => '<li>' + md(x) + '</li>').join("") + '<li>' + md("Cada solicitação aparece com **quem precisa agir**, o que falta e há quanto tempo") + '</li></ul>'
     + '<p class="ptr-ob">O tour leva cerca de 5 minutos e usa alunos de exemplo. Para continuar usando o Cora, é preciso ir até o fim.</p>'
     + '<div class="ptr-a">' + (pv ? '<button type="button" data-ptr-x>Fechar a prévia</button>' : '') + '<button type="button" class="p" data-ptr-i>Começar o tour</button></div></div></div>';
   d.addEventListener("click", e => {

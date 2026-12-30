@@ -437,7 +437,7 @@ function andDemoRpc(n, p){
   return {data: n === "cora_andamento_concluidas_mes" ? AND.demo.mes : {}, error: null};
 }
 function andDemoDados(setor){
-  const d = n => new Date(Date.now() - n * 864e5).toISOString(), dia = n => d(n).slice(0, 10), fut = n => new Date(Date.now() + n * 864e5).toISOString(), com = setor === "comercial" || setor === "marketing";
+  const d = n => new Date(Date.now() - n * 864e5).toISOString(), dia = n => d(n).slice(0, 10), fut = n => new Date(Date.now() + n * 864e5).toISOString(), com = setor === "comercial";
   const N = {aluno: "Aluno no CORA", matricula: "Matrícula", contrato: "Contrato financeiro", moodle: "Acesso no Moodle", email: "E-mail de boas-vindas", bot: "Etiqueta no BotConversa", rd: "RD Station", omie: "Cliente no Omie", sophia: "Cadastro no Sophia"};
   const et = (n, l, x) => l.map(k => Object.assign({k, n: N[k], st: "ok", em: d(n)}, (x || {})[k]));
   const TUDO = ["aluno", "matricula", "contrato", "moodle", "email", "bot", "rd", "omie", "sophia"], CURTO = ["aluno", "matricula", "moodle", "email"];
@@ -456,9 +456,9 @@ function andDemoDados(setor){
       {k: "turma", n: "Turma criada", st: "ok", em: d(3)}, {k: "turma_produto", n: "Produto à venda", st: "ok", em: d(2)}, {k: "turma_moodle", n: "Coorte no Moodle", st: "ok", em: d(2)}, {k: "turma_cronograma", n: "Cronograma", st: "ok", em: d(1)}, {k: "turma_calendario", n: "Aulas no calendário", st: "pe", prazo: fut(25), msg: "nenhum evento"}]}
   ];
   const fim = [mat("EX8", "Fábio Exemplo", "Pós-Graduação em Processos", "Pós-Graduação", 6, "Consultora Dois", "consultora", "ok", et(5, TUDO)), mat("EX9", "Gabriela Exemplo", "Básico de TCC e TE", "Extensão", 8, "", "gratis", "ok", et(8, CURTO))];
-  // o Comercial e o Marketing veem o andamento sem as mensagens internas, como na tela real
+  // o Comercial vê o andamento sem as mensagens internas, como na tela real
   if(com) itens.forEach(i => i.etapas.forEach(e => { delete e.msg; }));
-  return {setor, dados: {itens, completo: !com, pode_marcar: !com, pode_vendas: setor === "marketing" ? [] : ["900003"], pode_prazos: false, prazos: (AND.dados || {}).prazos || AND.prz, gerado: new Date().toISOString()}, mes: {contagem: {consultora: 1, gratis: 1}, itens: fim}};
+  return {setor, dados: {itens, completo: !com, pode_marcar: !com, pode_vendas: ["900003"], pode_prazos: false, prazos: (AND.dados || {}).prazos || AND.prz, gerado: new Date().toISOString()}, mes: {contagem: {consultora: 1, gratis: 1}, itens: fim}};
 }
 /* o = {setor, vis, grupo, aberta, novo} liga ou ajusta; null desliga e volta para os dados reais */
 window.andTreino = o => {
