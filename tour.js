@@ -174,6 +174,10 @@ const TELAS = {
     ["integracoes.projetos", "Projetos", "Projetos da Wainer com fases, tarefas, prazos e responsáveis."]]
 };
 
+/* tours de fora deste arquivo (treino.js): id → {passos, obrig, previa, aoFechar} */
+const EXTRA = {};
+const obrig = () => !!(T && EXTRA[T.id] && EXTRA[T.id].obrig);
+
 /* ---------- permissões ---------- */
 let EU = null;
 const euPronto = (async () => { try{ EU = await P.eu(); }catch(_){} return EU; })();
@@ -181,6 +185,7 @@ const perms = () => (EU && EU.ativo && EU.permissoes) || [];
 const setoresComTour = () => P.setoresVisiveis(perms()).filter(s => TELAS[s.id] && P.paginasVisiveis(perms(), s).some(p => TELAS[s.id].some(x => x[0] === p.id)));
 
 function passos(id){
+  if(EXTRA[id]) return EXTRA[id].passos;
   if(id === "portal") return PORTAL.filter(s => !s.perm || P.tem(perms(), s.perm)).map(s => Object.assign({pag: ""}, s));
   const S = P.SETORES.find(s => s.id === id); if(!S) return [];
   const vis = P.paginasVisiveis(perms(), S);
@@ -231,6 +236,7 @@ const CSS = `
 .ptt-card .ptt-k i{flex:1;height:5px;border-radius:9px;background:var(--superficie-2,#eef1ef);overflow:hidden}.ptt-card .ptt-k i b{display:block;height:100%;background:var(--marca,#21776a);border-radius:9px;transition:width .3s}
 .ptt-card h3{margin:2px 0 6px;font-size:17px;line-height:1.25;font-family:var(--display,inherit)}
 .ptt-card p{margin:0;font-size:14px;line-height:1.5}
+.ptt-l{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45}.ptt-l li{margin:0 0 5px}
 .ptt-pe{display:flex;align-items:center;gap:8px;margin-top:14px}
 .ptt-pe .ptt-pular{margin-right:auto;background:none;border:0;padding:6px 2px;color:var(--texto-suave,#5b6f6e);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
 .ptt-pe button.b{font:inherit;font-weight:700;font-size:14px;padding:8px 14px;border-radius:11px;border:1px solid var(--linha,#d9e0dd);background:var(--superficie,#fff);color:inherit;cursor:pointer}
@@ -287,7 +293,8 @@ function montar(){
     const b = e.target.closest("button"); if(!b) return;
     if(b.dataset.ptt === "prox") ir(T.i + 1);
     else if(b.dataset.ptt === "volta") ir(T.i - 1);
-    else if(b.dataset.ptt === "pular" || b.dataset.ptt === "fim") fechar(true);
+    else if(b.dataset.ptt === "pular" || b.dataset.ptt === "fim") fechar(true, b.dataset.ptt === "fim");
+    else if(b.dataset.ptt === "rever") ir(0);
     else if(b.dataset.ptt === "faz") fazer();
     else if(b.dataset.ptt === "irtour"){ const [tid, tela] = T.l[T.i].irTour; lsSet(FEITO(T.id), "1"); fechar(true); const l = passos(tid), i = Math.max(0, l.findIndex(x => x.tela === tela)); iniciar(tid, i); }
     else if(b.dataset.tourSetor){ const id = b.dataset.tourSetor; fechar(true); iniciar(id); }
@@ -297,18 +304,20 @@ function montar(){
 }
 function teclas(e){
   if(!T || !T.els || T.pausa) return;
-  if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); fechar(true); }
-  else if(e.key === "ArrowRight" || e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); ir(T.i + 1); }
+  if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); if(!obrig()) fechar(true); }
+  else if(e.key === "ArrowRight" || e.key === "Enter"){ if(e.key === "Enter" && e.target.closest && e.target.closest(".ptt-card button")) return; e.preventDefault(); e.stopPropagation(); if(obrig() && (T.i + 1 >= T.l.length || (T.l[T.i].exige && T.alvo))) return; ir(T.i + 1); }
   else if(e.key === "ArrowLeft"){ e.preventDefault(); e.stopPropagation(); ir(T.i - 1); }
 }
-function fechar(feito){
+function fechar(feito, concluiu){
   if(!T) return;
+  const x = EXTRA[T.id];
   if(feito) lsSet(FEITO(T.id), "1");
   abrirMenu(false);
   if(T.els) Object.values(T.els).forEach(x => x.remove());
   pausaPill(false); clearInterval(T.vigia);
   removeEventListener("resize", posicionar); removeEventListener("scroll", posicionar, true); document.removeEventListener("keydown", teclas, true);
   T = null; ssSet(null);
+  if(x && x.aoFechar) x.aoFechar(!!concluiu);
 }
 
 async function ir(i){
@@ -324,6 +333,7 @@ async function ir(i){
   montar();
   const meu = T.i;
   T.alvo = null; pintar(s, true);
+  if(s.antes){ await s.antes(); if(!T || T.i !== meu) return; }
   if(s.sel){
     if(s.menu) abrirMenu(true); else abrirMenu(false);
     if(s.espera) await new Promise(r => setTimeout(r, s.espera));
@@ -341,12 +351,13 @@ function pintar(s, carregando){
   const acoes = s.fim && T.id === "portal" ? setoresComTour().map(x => '<button type="button" data-tour-setor="' + esc(x.id) + '">' + P.icon(x.id) + 'Setor ' + esc(x.nome) + '</button>').join("") : "";
   card.innerHTML = '<div class="ptt-k"><span>' + k + ' de ' + n + '</span><i><b style="width:' + Math.round(k / n * 100) + '%"></b></i></div>'
     + '<h3>' + esc(s.t) + '</h3><p>' + (carregando && s.sel ? 'Procurando na tela…' : md(s.d)) + '</p>'
-    + (s.acao && !carregando && T.alvo ? '<button type="button" class="ptt-faz" data-ptt="faz">' + P.icon("seta") + esc(s.acao) + (s.fica ? '' : ' para mim') + '</button><span class="ptt-dica">Ou toque você mesmo no botão destacado.' + (s.fica ? '' : ' O tour continua quando você fechar.') + '</span>' : '')
+    + (s.lista && !(carregando && s.sel) ? (s.num ? '<ol' : '<ul') + ' class="ptt-l">' + s.lista.map(x => '<li>' + md(x) + '</li>').join("") + (s.num ? '</ol>' : '</ul>') : '')
+    + (s.acao && !carregando && T.alvo ? '<button type="button" class="ptt-faz" data-ptt="faz">' + P.icon("seta") + esc(s.acao) + (s.fica ? '' : ' para mim') + '</button><span class="ptt-dica">Ou toque você mesmo no botão destacado.' + (s.fica || s.direto ? '' : ' O tour continua quando você fechar.') + '</span>' : '')
     + (s.irTour ? '<button type="button" class="ptt-faz" data-ptt="irtour">' + P.icon("seta") + esc(s.irRotulo || "Ver agora") + '</button><span class="ptt-dica">Depois você volta ao CORA Wainer pelo Início.</span>' : '')
     + (acoes ? '<div class="ptt-acoes">' + acoes + '</div>' : '')
-    + '<div class="ptt-pe">' + (s.fim ? '' : '<button type="button" class="ptt-pular" data-ptt="pular">Pular tour</button>')
-    + (T.i > 0 ? '<button type="button" class="b" data-ptt="volta">Voltar</button>' : (s.fim ? '' : ''))
-    + (s.fim ? '<button type="button" class="b p" data-ptt="fim" style="margin-left:auto">Concluir</button>' : '<button type="button" class="b p" data-ptt="prox">' + (k === n - 1 && T.l[n - 1].fim ? 'Próximo' : 'Próximo') + '</button>') + '</div>';
+    + '<div class="ptt-pe">' + (s.fim ? '' : obrig() ? (EXTRA[T.id].previa ? '<button type="button" class="ptt-pular" data-ptt="pular">Sair da prévia</button>' : '<span style="margin-right:auto"></span>') : '<button type="button" class="ptt-pular" data-ptt="pular">Pular tour</button>')
+    + (s.rever ? '<button type="button" class="b" data-ptt="rever">Rever</button>' : T.i > 0 ? '<button type="button" class="b" data-ptt="volta">Voltar</button>' : (s.fim ? '' : ''))
+    + (s.fim ? '<button type="button" class="b p" data-ptt="fim" style="margin-left:auto">' + esc(s.botao || "Concluir") + '</button>' : s.exige && !carregando && T.alvo ? '' : '<button type="button" class="b p" data-ptt="prox">' + (k === n - 1 && T.l[n - 1].fim ? 'Próximo' : 'Próximo') + '</button>') + '</div>';
   if(!carregando){ const b = card.querySelector('[data-ptt="prox"],[data-ptt="fim"]'); if(b) try{ b.focus({preventScroll: true}); }catch(_){} }
   posicionar();
 }
@@ -542,7 +553,8 @@ if(P.busca && P.busca.fonte) P.busca.fonte({grupo: "Tour guiado", min: 1, buscar
 (async () => {
   await euPronto;
   if(!EU || !perms().length) return;
-  const st = ssGet();
+  const st = ssGet(), meio = !!(st && /^treino\//.test(st.id) && Date.now() - st.ts < 90000);
+  if(await treinoPendente(meio) && !meio) return;
   if(st && Date.now() - st.ts < 90000){
     const l = passos(st.id), s = l[st.i];
     if(s && naPagina(s.pag) !== "outra"){ T = {id: st.id, l, i: st.i, els: null}; ir(st.i); return; }
@@ -573,5 +585,17 @@ if(P.busca && P.busca.fonte) P.busca.fonte({grupo: "Tour guiado", min: 1, buscar
   vigiar();
 })();
 
-window.PortalTour = {boasVindas,iniciar, iniciarTela, disponiveis, fechar: () => fechar(false), passos};
+/* treinamento obrigatório (treino.js): pop-up que não fecha até concluir; a prévia abre uma vez por sessão do navegador ou com ?treino=1 */
+async function treinoPendente(meio){
+  if(EU.trocar_senha) return false;
+  let p = null; try{ const r = await P.sb.rpc("treino_pendente"); p = r.error ? null : r.data; }catch(_){}
+  if(!p || !p.id) return false;
+  const pede = /[?&]treino=1/.test(location.search), VIU = "pt_treino_previa";
+  if(p.previa && !meio && !pede){ try{ if(sessionStorage.getItem(VIU)) return false; }catch(_){} }
+  if(p.previa) try{ sessionStorage.setItem(VIU, "1"); }catch(_){}
+  await new Promise(res => { const s = document.createElement("script"); s.src = new URL("treino.js?v=202612301330", ROOT).href; s.onload = s.onerror = res; document.head.appendChild(s); });
+  return !!(window.PortalTreino && window.PortalTreino.abrir(p, meio));
+}
+
+window.PortalTour = {registrar: (id, x) => { EXTRA[id] = x; },boasVindas,iniciar, iniciarTela, disponiveis, fechar: () => fechar(false), passos};
 })();

@@ -79,6 +79,8 @@
 .nv-cod-aviso{display:block;margin-top:4px;color:var(--atencao-texto);font-weight:700}
 
 /* Educacional › Novos › Andamento das solicitações (andamento.js) */
+.and-demo{margin:0 0 10px;padding:9px 13px;border:2px dashed var(--atencao);border-radius:12px;background:var(--atencao-suave);color:var(--atencao-texto);font-size:13.5px}
+dialog#dlg.and-treino{position:fixed;inset:0;margin:auto;height:fit-content;z-index:1200;box-shadow:0 24px 70px rgba(0,0,0,.35)}
 .and-abas{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
 .and-abas button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);padding:9px 13px;font:inherit;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
 .and-abas button i{font-style:normal;font-weight:600;font-size:12.5px;opacity:.7}

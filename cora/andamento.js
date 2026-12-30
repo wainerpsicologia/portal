@@ -34,8 +34,10 @@ const andRel = v => { if(!v) return ""; const d = new Date(String(v).length === 
 const andPrazo = e => { if(!e.prazo) return ""; const d = new Date(e.prazo), h = (d - Date.now()) / 36e5; if(e.st === "at"){ const a = -h; return a < 48 ? "atrasada " + Math.max(1, Math.round(a)) + " h" : "atrasada " + Math.round(a / 24) + " dias"; } return "prazo " + andData(e.prazo).slice(0, 5); };
 
 async function andCarregar(forcar){
+  if(AND.demo){ AND.dados = AND.demo.dados; AND.mes = AND.demo.mes; return; }
   if(AND.dados && !forcar && AND.carregado === AND.dias) return;
-  const [{data, error}, mes] = await Promise.all([sb.rpc("cora_andamento", {p_dias: AND.dias}), sb.rpc("cora_andamento_concluidas_mes", {p_lista: AND.concl})]); if(error) throw error;
+  const [{data, error}, mes] = await Promise.all([andRpc("cora_andamento", {p_dias: AND.dias}), andRpc("cora_andamento_concluidas_mes", {p_lista: AND.concl})]); if(error) throw error;
+  if(AND.demo) return;   // o treinamento começou enquanto a tela lia os dados
   AND.dados = data; AND.mes = mes.error ? null : mes.data; AND.carregado = AND.dias;
 }
 
@@ -130,7 +132,7 @@ function andDesenhar(){
     return v === "outras" && !l.length && AND.grupo !== v ? "" : '<button type="button" data-and-grupo="' + v + '" aria-pressed="' + (AND.grupo === v) + '">' + esc(v ? AND_GRUPO[v][0] : "Todas") + ' <i>' + l.length + '</i>' + (p ? '<em title="Com erro ou atrasadas">' + p + '<span class="and-oc"> com erro ou atrasadas</span></em>' : '') + '</button>'; };
   const quadro = AND.vis === "quadro" && !AND.concl;
   const lista = andFiltrados(), ct = (AND.mes || {}).contagem, nConcl = ct ? ' <i>' + (AND.grupo ? ct[AND.grupo] || 0 : Object.values(ct).reduce((a, b) => a + b, 0)) + '</i>' : '';
-  r.innerHTML = '<div class="and-abas" role="group" aria-label="Origem">' + Object.keys(AND_GRUPO).map(aba).join("") + aba("") + '</div>'
+  r.innerHTML = (AND.demo ? '<p class="and-demo"><b>Treinamento</b> Alunos de exemplo: nada aqui é de verdade nem fica gravado.</p>' : '') + '<div class="and-abas" role="group" aria-label="Origem">' + Object.keys(AND_GRUPO).map(aba).join("") + aba("") + '</div>'
     + '<p class="hint and-abas-d">' + esc(AND.grupo ? AND_GRUPO[AND.grupo][1] : "De todas as origens.") + '</p>'
     + (AND.concl ? '<p class="and-cab"><b>Concluídas em ' + esc(andMesNome()) + '</b><span>Na virada do mês saem daqui e ficam na ficha da matrícula do aluno, em Histórico.</span></p>' : '<div class="and-kpis">'
       + kpi("er", "uma integração recusou ou deu erro") + kpi("at", "passou do prazo de alguma etapa") + kpi("pe", "etapas pendentes, ainda no prazo")
@@ -181,10 +183,10 @@ function andCartao(i, setor){
     + (outro ? '<p class="and-cd-o">Também parada no ' + esc(outro) + '</p>' : '')
     + '<div class="and-cd-r"><small>' + esc([i.quem ? (i.tipo === "movimentacao" ? "por " : "venda de ") + i.quem : "", andRel(i.quando)].filter(Boolean).join(" · ")) + '</small><div>'
     + (mao ? '<button type="button" class="btn" data-and-marcar="' + mao + '">' + P.icon("check") + 'Cadastrado</button>' : '')
-    + '<button type="button" class="btn" data-and-ficha="' + esc(k) + '">Resolver</button></div></div></article>';
+    + '<button type="button" class="btn" data-and-ficha="' + esc(k) + '">' + (AND.dados.pode_marcar ? 'Resolver' : 'Ver o que falta') + '</button></div></div></article>';
 }
 function andQuadro(lista){
-  const ordem = EU && EU.setor === "financeiro" ? ["financeiro", "educacional"] : ["educacional", "financeiro"];
+  const ordem = (AND.demo ? AND.demo.setor : EU && EU.setor) === "financeiro" ? ["financeiro", "educacional"] : ["educacional", "financeiro"];
   const acoes = i => (i.etapas || []).filter(e => andPedeAcao(i, e)), sozinhas = lista.filter(i => !acoes(i).length).length;
   const peso = (i, s) => Math.min(...acoes(i).filter(e => andSetorDe(e) === s).map(e => AND_ORD[e.st]));
   return '<div class="and-quadro">' + ordem.map(s => { const c = AND_COL[s], l = lista.filter(i => acoes(i).some(e => andSetorDe(e) === s)).sort((a, b) => peso(a, s) - peso(b, s) || String(a.quando || "").localeCompare(String(b.quando || "")));
@@ -197,7 +199,8 @@ function andFicha(k){
   const i = andItens().find(x => x.tipo + ":" + x.ref === k), dlg = $("dlg");
   if(!i){ AND.aberta = ""; if(dlg.open && dlg.querySelector(".and-fic")) dlg.close(); return; }
   AND.aberta = k; AND.abertos.add(k);
-  dlg.innerHTML = '<div class="dlg pd-ficha and-fic"><div class="pd-cab"><div><h2>Resolver a solicitação</h2></div><button class="pd-x" type="button" data-fechar="1" aria-label="Fechar">×</button></div>' + andItem(i) + '</div>';
+  dlg.innerHTML = '<div class="dlg pd-ficha and-fic"><div class="pd-cab"><div><h2>' + (AND.dados.pode_marcar ? 'Resolver a solicitação' : 'O que falta') + '</h2></div><button class="pd-x" type="button" data-fechar="1" aria-label="Fechar">×</button></div>' + andItem(i) + '</div>';
+  if(AND.demo){ dlg.classList.add("and-treino"); if(!dlg.open) dlg.show(); return; }   // sem modal: o cartão do tour fica por cima
   if(!dlg.open) dlg.showModal();
 }
 
@@ -275,7 +278,7 @@ function andDetalhe(i){
 
 /* Verificar no Moodle/Gmail: uma matrícula (botão da etapa) ou todas sem confirmação (barra) */
 async function andVerificar(refs){
-  const {data, error} = await sb.rpc("cora_andamento_verificar", {p_refs: refs, p_dias: AND.dias});
+  const {data, error} = await andRpc("cora_andamento_verificar", {p_refs: refs, p_dias: AND.dias});
   if(error){ toastPd("Não consegui pedir a conferência: " + (error.message || error)); return; }
   const partesN = [data.moodle ? data.moodle + " no Moodle" : "", data.email ? data.email + " no Gmail" : "", data.bot ? data.bot + " no BotConversa" : ""].filter(Boolean);
   toastPd(partesN.length ? "Conferência pedida (" + partesN.join(", ") + "). O resultado aparece aqui em até 2 minutos." : "Nada novo para conferir (o que foi conferido há menos de 10 minutos não repete).");
@@ -283,7 +286,7 @@ async function andVerificar(refs){
 }
 /* E-mail de boas-vindas pelo Andamento: mostra para quem vai, com qual modelo, e pede o envio (fila cora_andamento_envios) */
 async function andEnviarEmail(ref){
-  const {data: d, error} = await sb.rpc("cora_andamento_email_enviar", {p_ref: ref, p_enviar: false});
+  const {data: d, error} = await andRpc("cora_andamento_email_enviar", {p_ref: ref, p_enviar: false});
   if(error){ toastPd(error.message || String(error)); return; }
   if(!d.id_modelo){ alert("O curso " + (d.curso || "") + " não tem modelo de e-mail de boas-vindas no Mapeamento de integrações (coluna IDModeloEmailLiberacao). Preencha lá e tente de novo."); return; }
   if(d.pedido && ["pendente", "processando"].includes(d.pedido.status)){ toastPd("Já há um envio pedido para esta matrícula. Aguarde até 2 minutos."); return; }
@@ -291,7 +294,7 @@ async function andEnviarEmail(ref){
   const para = prompt("Enviar o e-mail de boas-vindas\n\nAluno: " + (d.nome || "") + "\nCurso: " + (d.curso || "") + "\nModelo: " + d.id_modelo + " · " + (d.nome_modelo || "") + "\nAssunto: " + (d.assunto || "") + aviso
     + "\n\nSai pelo Gmail do Educacional. Confira ou corrija o e-mail do aluno:", d.email || "");
   if(para === null) return;
-  const r = await sb.rpc("cora_andamento_email_enviar", {p_ref: ref, p_enviar: true, p_email: para.trim()});
+  const r = await andRpc("cora_andamento_email_enviar", {p_ref: ref, p_enviar: true, p_email: para.trim()});
   if(r.error){ toastPd(r.error.message || String(r.error)); return; }
   toastPd("E-mail na fila: sai pelo Gmail do Educacional em até 2 minutos.");
   await andCarregar(true); andDesenhar(); andAcompanhar();
@@ -305,7 +308,7 @@ function andAcompanhar(){
 }
 async function andReprocessar(neg){
   if(!confirm("Pedir para a central ler de novo o negócio " + neg + "?\n\nA central confere o que já existe e não duplica. Faça isso depois de corrigir o que o diagnóstico pediu.")) return;
-  const {error} = await sb.rpc("cora_venda_reprocessar", {p_neg: neg});
+  const {error} = await andRpc("cora_venda_reprocessar", {p_neg: neg});
   if(error){ toastPd(error.message || String(error)); return; }
   toastPd("Na fila: a central reprocessa em até 2 minutos.");
   await andCarregar(true); andDesenhar();
@@ -314,7 +317,7 @@ async function andResolver(neg){
   const obs = prompt("Marcar como resolvido. Conte em uma frase o que foi feito (fica anotado no erro):", "");
   if(obs === null) return;
   if(!obs.trim()){ toastPd("Conte em uma frase o que foi feito."); return; }
-  const {error} = await sb.rpc("cora_venda_resolver", {p_neg: neg, p_obs: obs});
+  const {error} = await andRpc("cora_venda_resolver", {p_neg: neg, p_obs: obs});
   if(error){ toastPd(error.message || String(error)); return; }
   toastPd("Marcado como resolvido.");
   await andCarregar(true); andDesenhar();
@@ -323,8 +326,8 @@ async function andResolver(neg){
 async function andMarcar(k, etapa, desfazer){
   const [tipo, ref] = [k.slice(0, k.indexOf(":")), k.slice(k.indexOf(":") + 1)];
   let obs = null;
-  if(!desfazer){ obs = prompt("Marcar como feito à mão. Quer deixar uma observação? (opcional)", ""); if(obs === null) return; }
-  const {error} = await sb.rpc("cora_andamento_marcar", {p_tipo: tipo, p_ref: ref, p_etapa: etapa, p_obs: obs, p_desfazer: !!desfazer});
+  if(!desfazer && !AND.demo){ obs = prompt("Marcar como feito à mão. Quer deixar uma observação? (opcional)", ""); if(obs === null) return; }
+  const {error} = await andRpc("cora_andamento_marcar", {p_tipo: tipo, p_ref: ref, p_etapa: etapa, p_obs: obs, p_desfazer: !!desfazer});
   if(error){ toastPd("Não consegui gravar: " + (error.message || error)); return; }
   toastPd(desfazer ? "Marcação desfeita." : "Etapa marcada como feita.");
   AND.abertos.add(k); await andCarregar(true); andDesenhar();
@@ -364,13 +367,13 @@ document.addEventListener("click", e => {
   if(!$("and-raiz") && !e.target.closest("[data-and-prazos-salvar]")) return;
   const t = e.target;
   const s = t.closest("[data-and-sit]"); if(s){ AND.sit = AND.sit === s.dataset.andSit ? "" : s.dataset.andSit; AND.mostrar = 60; andDesenhar(); return; }
-  const vz = t.closest("[data-and-vis]"); if(vz){ if(vz.dataset.andVis === AND.vis) return; AND.vis = vz.dataset.andVis; try{ localStorage.setItem("and-vis", AND.vis); }catch(_){}
+  const vz = t.closest("[data-and-vis]"); if(vz){ if(vz.dataset.andVis === AND.vis) return; AND.vis = vz.dataset.andVis; if(!AND.demo) try{ localStorage.setItem("and-vis", AND.vis); }catch(_){}
     if(AND.vis === "quadro"){ AND.grupo = ""; AND.curso = ""; AND.prob = ""; AND.sit = ""; } AND.abertos.clear(); AND.mostrar = 60; andDesenhar(); return; }
   if(t.closest(".and-fic a[href]") && !t.closest("a[target]")){ $("dlg").close(); return; }
   const fc = t.closest("[data-and-ficha]"); if(fc){ andFicha(fc.dataset.andFicha); return; }
   const cb = t.closest("[data-and-concl]"); if(cb){ AND.concl = !AND.concl; AND.sit = ""; AND.prob = ""; AND.curso = ""; AND.mostrar = 60; AND.abertos.clear();
     if(!AND.concl){ andDesenhar(); return; }
-    cb.disabled = true; sb.rpc("cora_andamento_concluidas_mes", {p_lista: true}).then(r => { if(r.error){ AND.concl = false; toastPd("Não consegui ler as concluídas: " + r.error.message); } else AND.mes = r.data; andDesenhar(); }); return; }
+    cb.disabled = true; andRpc("cora_andamento_concluidas_mes", {p_lista: true}).then(r => { if(r.error){ AND.concl = false; toastPd("Não consegui ler as concluídas: " + r.error.message); } else AND.mes = r.data; andDesenhar(); }); return; }
   const tp = t.closest("[data-and-grupo]"); if(tp){ AND.grupo = tp.dataset.andGrupo; AND.curso = ""; AND.prob = ""; AND.sit = ""; AND.mostrar = 60; andDesenhar(); return; }
   if(t.closest("[data-and-limpar]")){ AND.sit = ""; AND.q = ""; AND.prob = ""; AND.curso = ""; AND.quem = ""; andDesenhar(); return; }
   if(t.closest("[data-and-mais]")){ AND.mostrar += 60; andDesenhar(); return; }
@@ -399,3 +402,44 @@ function andTrilhaFicha(l){
     + '<span class="pill v and-st">Concluída</span><div class="and-tit"><b>Concluída em ' + esc(new Date(i.concluida_em).toLocaleDateString("pt-BR")) + '</b><small>' + esc([i.grupo && AND_GRUPO[i.grupo] ? AND_GRUPO[i.grupo][0] : "", i.quem ? (i.tipo === "matricula" ? "venda de " : "registrada por ") + i.quem : "", i.quando ? "entrou em " + new Date(String(i.quando).length === 10 ? i.quando + "T12:00:00" : i.quando).toLocaleDateString("pt-BR") : ""].filter(Boolean).join(" · ")) + '</small></div></div>'
     + '<ol class="and-trilha">' + (i.etapas || []).map(e => '<li class="and-e ' + e.st + '" title="' + esc(e.n + (e.msg ? ": " + e.msg : "")) + '"><i class="and-b" aria-hidden="true">' + (AND_ICO[e.st] || "·") + '</i><span>' + esc(e.n) + '</span><small>' + esc(e.mao ? "feito à mão" : andData(e.em).slice(0, 5) || "feito") + '</small></li>').join("") + '</ol></article>').join("") + '</div>';
 }
+
+/* ---------- modo treinamento (treino.js): a tela com alunos de exemplo, sem ler nem gravar nada ---------- */
+const andRpc = (n, p) => AND.demo ? Promise.resolve(andDemoRpc(n, p || {})) : sb.rpc(n, p);
+function andDemoRpc(n, p){
+  if(n === "cora_andamento_marcar"){ const i = AND.demo.dados.itens.find(x => x.ref === p.p_ref), e = i && i.etapas.find(x => x.k === p.p_etapa); if(e){ e.st = "ok"; e.mao = true; e.em = new Date().toISOString(); } if(i && i.etapas.every(x => x.st === "ok")) i.situacao = "ok"; }
+  return {data: n === "cora_andamento_concluidas_mes" ? AND.demo.mes : {}, error: null};
+}
+function andDemoDados(setor){
+  const d = n => new Date(Date.now() - n * 864e5).toISOString(), dia = n => d(n).slice(0, 10), fut = n => new Date(Date.now() + n * 864e5).toISOString(), com = setor === "comercial";
+  const N = {aluno: "Aluno no CORA", matricula: "Matrícula", contrato: "Contrato financeiro", moodle: "Acesso no Moodle", email: "E-mail de boas-vindas", bot: "Etiqueta no BotConversa", rd: "RD Station", omie: "Cliente no Omie", sophia: "Cadastro no Sophia"};
+  const et = (n, l, x) => l.map(k => Object.assign({k, n: N[k], st: "ok", em: d(n)}, (x || {})[k]));
+  const TUDO = ["aluno", "matricula", "contrato", "moodle", "email", "bot", "rd", "omie", "sophia"], CURTO = ["aluno", "matricula", "moodle", "email"];
+  const mat = (ref, nome, curso, cat, n, quem, grupo, sit, etapas) => ({tipo: "matricula", sub: "venda", ref, titulo: nome + " · " + curso, cursos: [{n: curso, c: cat}], quando: dia(n), quem, via: grupo === "gratis" ? null : "Integração pipedrive", grupo, situacao: sit, etapas});
+  const itens = [
+    mat("EX2", "Bruno Exemplo", "Pós-Graduação em Contextuais", "Pós-Graduação", 4, "Consultora Um", "consultora", "at", et(4, TUDO, {moodle: {st: "at", em: null, prazo: d(3), msg: "o aluno tem cadastro no Moodle, mas não está no curso"}, email: {st: "at", em: null, prazo: d(2), msg: "nenhum e-mail de boas-vindas enviado para o aluno"}})),
+    mat("EX1", "Carla Exemplo", "Pós-Graduação em TCC", "Pós-Graduação", 1, "Consultora Dois", "consultora", "pe", et(1, TUDO, {sophia: {st: "pe", em: null, prazo: fut(1), msg: "cadastro pelo financeiro"}})),
+    mat("EX4", "Daniel Exemplo", "Formação em TE Online", "Formação", 2, "Consultora Um", "consultora", "er", et(2, TUDO, {omie: {st: "er", em: null, msg: "sem CPF válido no cadastro: corrija na ficha ou cadastre à mão"}})),
+    mat("EX5", "Elisa Exemplo", "Básico de TCC e TE", "Extensão", 5, "", "gratis", "at", et(5, CURTO, {email: {st: "at", em: null, prazo: d(3), msg: "nenhum e-mail de boas-vindas enviado para o aluno"}})),
+    {tipo: "venda", sub: "parada", ref: "900003", titulo: "Instituto Pós Neurociências", cursos: [{n: "Pós-Graduação em Neurociências", c: "Pós-Graduação"}], quando: d(1), quem: "Consultora Dois", grupo: "consultora", situacao: "er", status_erro: "PENDENCIA_DADOS_OBRIGATORIOS", link: "#solicitacoes",
+      diag: {o_que: "Faltam dados obrigatórios da pessoa no Pipedrive para criar o aluno.", como: "Na pessoa do Pipedrive, confira nome completo, e-mail, CPF válido e endereço com CEP. Corrija e reprocesse a venda.", itens: [], acoes: [], pode_reprocessar: !com},
+      etapas: [{k: "venda", n: "Venda", st: "ok", em: d(1)}, {k: "venda_central", n: "Aluno e matrícula", st: "er", msg: "faltam dados da pessoa no Pipedrive", em: d(1)}]}
+  ];
+  const fim = [mat("EX8", "Fábio Exemplo", "Pós-Graduação em Processos", "Pós-Graduação", 6, "Consultora Dois", "consultora", "ok", et(5, TUDO)), mat("EX9", "Gabriela Exemplo", "Básico de TCC e TE", "Extensão", 8, "", "gratis", "ok", et(8, CURTO))];
+  // o Comercial vê o andamento sem as mensagens internas, como na tela real
+  if(com) itens.forEach(i => i.etapas.forEach(e => { delete e.msg; }));
+  return {setor, dados: {itens, completo: !com, pode_marcar: !com, pode_prazos: false, gerado: new Date().toISOString()}, mes: {contagem: {consultora: 1, gratis: 1}, itens: fim}};
+}
+/* o = {setor, vis, grupo, aberta, novo} liga ou ajusta; null desliga e volta para os dados reais */
+window.andTreino = o => {
+  const dlg = $("dlg"), fecha = () => { if(dlg){ if(dlg.open) dlg.close(); dlg.classList.remove("and-treino"); } AND.aberta = ""; };
+  if(!o){
+    if(!AND.demo) return; const a = AND.demo.antes; AND.demo = null; fecha(); AND.abertos.clear(); Object.assign(AND, a, {dados: null, mes: null, carregado: 0});
+    if($("and-raiz")){ $("and-raiz").innerHTML = '<div class="empty">Juntando o que cada integração registrou…</div>'; andCarregar(true).then(andDesenhar).catch(e => toastPd("Não consegui ler: " + (e.message || e))); }
+    return;
+  }
+  const antes = AND.demo ? AND.demo.antes : {vis: AND.vis, grupo: AND.grupo, quem: AND.quem, concl: AND.concl};
+  if(!AND.demo || AND.demo.setor !== o.setor || o.novo) AND.demo = Object.assign(andDemoDados(o.setor), {antes});
+  fecha(); AND.abertos.clear();
+  Object.assign(AND, {dados: AND.demo.dados, mes: AND.demo.mes, vis: o.vis || "lista", grupo: o.grupo == null ? "" : o.grupo, quem: "", curso: "", prob: "", sit: "", q: "", concl: false, mostrar: 60});
+  andDesenhar(); if(o.aberta) andFicha(o.aberta);
+};
