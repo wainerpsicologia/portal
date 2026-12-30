@@ -236,10 +236,10 @@
     </ol>
   </div>
   <div class="cort">
-    <div class="tit"><span class="ic" data-i="sparkle"></span><div><h3>Curso cortesia junto com a Pós</h3><div class="q">Campo "Curso Cortesia" (campanha das Pós)</div></div></div>
+    <div class="tit"><span class="ic" data-i="sparkle"></span><div><h3>Curso cortesia junto com a venda</h3><div class="q">Campo "Curso Cortesia" (vale para qualquer produto)</div></div></div>
     <ol class="passos">
-      <li>No negócio da <b>Pós</b>, escolha <b>um</b> curso no campo <b>Curso Cortesia</b>: Formação em TCC Online (Moodle) <b>ou</b> Formação em Raciocínio Clínico (Moodle). Nunca os dois.</li>
-      <li>Siga a venda da Pós normalmente até o <b>GANHO</b>.</li>
+      <li>No negócio da <b>venda</b>, seja qual for o produto, escolha <b>um</b> curso no campo <b>Curso Cortesia</b>: Formação em TCC Online, Formação em Raciocínio Clínico <b>ou</b> Imersão em Terapia do Esquema. <b>Não crie outro negócio</b> para a cortesia.</li>
+      <li>Siga a venda normalmente até o <b>GANHO</b>.</li>
       <li>No ganho, a automação cria sozinha um <b>negócio já ganho</b> no funil CURSOS CORTESIA (valor zero, sem projeto, você aparece como consultora da venda).</li>
       <li>Ela também <b>inscreve o aluno no Moodle</b>, <b>envia o e-mail de boas-vindas</b> do curso e cria a <b>matrícula no CORA</b> com o contrato quitado. Você não precisa fazer nada disso.</li>
     </ol>
@@ -283,7 +283,7 @@ const PROD = [
    dados:"Conferência completa: inclui data de nascimento e estado civil.",
    pag:"Cartão recorrente ou parcelado (link no Asaas com o nome do curso por extenso), Boleto ou Pix (Omie.CASH): em construção.",
    contrato:"<b>Contrato manual.</b> As Pós ainda não têm modelo no ZapSign: a automação anota \"Contrato manual\". Faça o contrato pelo caminho de sempre, arraste para CONTRATO depois de enviar e para GANHO depois de assinado.",
-   extra:"Campanha: escolha <b>um</b> Curso Cortesia (Formação em TCC ou Raciocínio Clínico). Veja a seção Cortesia.",
+   extra:"Deu um curso de cortesia? Escolha <b>um</b> no campo Curso Cortesia. Veja a seção Cortesia.",
    projeto:"Identificar venda → Cadastrar aluno (Sophia) → Adicionar aluno(a) à turma, e-mail de liberação, documentos (e, na Pós em TCC, código do Laboratório)."},
   {id:"te", nome:"Formação em TE 2027/1", c:"--dado-3", cs:"--superficie-2",
    ex:"Título só pode ser: Formação em TE Online 2027/1 ON · POA · SP",
@@ -340,7 +340,7 @@ const ET = [
   {k:"NEGOCIAÇÃO", c:"--dado-3", voce:["Negociar valor e forma de pagamento."], auto:[],
    det:{voce:["Combine valor, parcelas, data do 1º pagamento e taxa de matrícula.","Já comece a pedir os dados do cliente (CPF, endereço com CEP...)."], auto:["Nada automático aqui."]}},
   {k:"FECHAMENTO", c:"--dado-2", voce:["Completar todos os dados do cliente e do curso."], auto:["É para cá que o negócio volta quando falta algo no link."],
-   det:{voce:["Preencha a pessoa e o negócio (veja a seção 3).","Escolha uma forma de pagamento só.","Formação em TE: preencha o Polo.","Pós: escolha o Curso Cortesia, se houver."], auto:["Se o negócio voltou da coluna LINK DE PAGAMENTO, a anotação lista o que corrigir e há uma tarefa para você."]}},
+   det:{voce:["Preencha a pessoa e o negócio (veja a seção 3).","Escolha uma forma de pagamento só.","Formação em TE: preencha o Polo.","Escolha o Curso Cortesia, se houver."], auto:["Se o negócio voltou da coluna LINK DE PAGAMENTO, a anotação lista o que corrigir e há uma tarefa para você."]}},
   {k:"LINK DE PAGAMENTO", c:"--dado-1", voce:["Arrastar o negócio para cá e enviar o link ao cliente."], auto:["Vale para <b>qualquer produto</b>.","Confere os dados. Faltou algo: volta para FECHAMENTO.","Cartão recorrente ou parcelado: gera o link no Asaas e anota no negócio.","Boleto e Pix: <b>em construção</b>."],
    campos:true,
    det:{voce:["Arraste para cá só com tudo preenchido (os campos do cartão estão no quadro abaixo).","Copie o link da anotação e envie ao cliente.","Boleto ou Pix: a geração automática está em construção. Por enquanto a automação só confere os dados e anota; combine a cobrança com o financeiro e, quando o pagamento entrar, mova para PAGAMENTO CONFIRMADO."], auto:["Funciona igual para <b>qualquer produto</b> (Pós, Formação em TE, Formação em TCC, EAD, Extensão, Wainer Play): o produto só muda o nome que aparece na cobrança e as regras da conferência.","Confere pessoa e curso com as mesmas regras do ganho e do contrato.","Cartão recorrente: assinatura mensal no Asaas; o link é da 1ª mensalidade e o cartão fica salvo para as próximas.","Cartão parcelado: compra parcelada no cartão (até 21x).","Taxa de matrícula: link separado quando a forma da taxa é Asaas.","Cortesia: vai direto para PAGAMENTO CONFIRMADO.","A anotação já avisa se o contrato vai travar mais à frente."]}},
@@ -384,7 +384,7 @@ const CNEG = [
   ["Valor total do curso","Parcelas × valor da parcela. Se não bater, o link e o contrato usam parcelas × parcela."],
   ["Valor e forma da taxa de matrícula","Se houver taxa. Taxa isenta: marque Taxa isenta.", "op"],
   ["Polo","Obrigatório só na Formação em TE (Online, Porto Alegre ou São Paulo).", "te"],
-  ["Curso Cortesia","Só na campanha das Pós: um curso só.", "pos"]
+  ["Curso Cortesia","Só se você deu um curso de cortesia. Vale para qualquer produto, um curso só.", "op"]
 ];
 
 /* ---------- pagamentos ---------- */
