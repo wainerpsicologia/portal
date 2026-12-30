@@ -88,17 +88,18 @@ function aviso(t){ const d = document.createElement("div"); d.className = "ptr-a
 
 const CSS = `
 .ptr{position:fixed;inset:0;z-index:2147482995;display:grid;place-items:center;padding:16px;background:rgba(4,30,29,.62);backdrop-filter:blur(3px)}
-.ptr-c{width:min(600px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:22px;background:var(--superficie,#fffdf8);color:var(--texto,#073f3e);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+.ptr-c{width:min(600px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden;border-radius:22px;background:var(--superficie,#fffdf8);color:var(--texto,#073f3e);box-shadow:0 24px 70px rgba(0,0,0,.35)}
 .ptr-h{padding:24px 26px 20px;color:#fff;background:linear-gradient(135deg,#073f3e 0%,#0e5a52 55%,#21776a 100%)}
 .ptr-h small{font-size:12px;font-weight:800;letter-spacing:.04em;color:#9ed86b}
 .ptr-h h2{margin:8px 0 6px;font-size:25px;line-height:1.2;color:#fff}
 .ptr-h p{margin:0;font-size:15px;line-height:1.5;color:rgba(255,255,255,.9)}
-.ptr-b{padding:20px 26px 24px}
+.ptr-h{flex:none}
+.ptr-b{padding:20px 26px 0;overflow:auto;min-height:0}
 .ptr-b h3{margin:0 0 8px;font-size:15px}
 .ptr-b ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
 .ptr-b li{padding:11px 13px;border-radius:12px;background:var(--superficie-2,#f4efe5);font-size:14px;line-height:1.5}
 .ptr-b .ptr-ob{margin:0 0 16px;font-size:13.5px;line-height:1.5;color:var(--texto-suave,#4b6461)}
-.ptr-a{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.ptr-a{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;position:sticky;bottom:0;margin:0 -26px;padding:12px 26px 20px;background:var(--superficie,#fffdf8)}
 .ptr button{font:inherit;font-weight:800;font-size:14.5px;padding:11px 18px;border-radius:12px;cursor:pointer;border:1px solid var(--linha,#d9e0dd);background:transparent;color:inherit}
 .ptr button.p{background:var(--marca,#21776a);border-color:var(--marca,#21776a);color:#fff}
 .ptr button:focus-visible{outline:3px solid #f1ab55;outline-offset:2px}
@@ -108,7 +109,7 @@ const CSS = `
 .ptr-pv button{padding:8px 13px;font-size:13.5px}
 .ptr-pv button[aria-pressed=true]{background:var(--texto,#073f3e);color:var(--superficie,#fff);border-color:var(--texto,#073f3e)}
 .ptr-av{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483003;background:#073f3e;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:14px;max-width:calc(100vw - 32px);box-shadow:0 12px 36px rgba(0,0,0,.4)}
-@media (max-width:520px){.ptr-h{padding:20px 20px 16px}.ptr-h h2{font-size:21px}.ptr-b{padding:16px 20px 20px}.ptr-a button{flex:1 1 100%}.ptr-a{position:sticky;bottom:0;margin:0 -20px -20px;padding:10px 20px 16px;background:var(--superficie,#fffdf8)}}
+@media (max-width:520px){.ptr-h{padding:20px 20px 16px}.ptr-h h2{font-size:21px}.ptr-b{padding:16px 20px 0}.ptr-a button{flex:1 1 100%}.ptr-a{margin:0 -20px;padding:10px 20px 16px}}
 body:has(.ptr,.ptt-bloq) .av-toast.oferta{visibility:hidden}
 `;
 const FAZ = {
@@ -123,8 +124,8 @@ function popup(voltou){
   if(!document.getElementById("ptr-css")){ const st = document.createElement("style"); st.id = "ptr-css"; st.textContent = CSS; document.head.appendChild(st); }
   const pv = PEND.previa, setor = pv ? (ESC || "comercial") : PEND.setor, d = document.createElement("div");
   d.className = "ptr"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-labelledby", "ptr-t");
-  d.innerHTML = '<div class="ptr-c"><div class="ptr-h"><small>Treinamento obrigatório · ' + SET[setor] + '</small><h2 id="ptr-t">Mudou o jeito de acompanhar as solicitações</h2>'
-    + '<p>Vendas, cursos gratuitos, movimentações e turmas passam a ser vistos num lugar só do Cora. Os projetos do Pipedrive acabaram.</p></div><div class="ptr-b">'
+  d.innerHTML = '<div class="ptr-c"><div class="ptr-h"><small>Treinamento obrigatório · ' + SET[setor] + '</small><h2 id="ptr-t">Os projetos no Pipedrive acabaram</h2>'
+    + '<p>Agora vendas, cursos gratuitos, movimentações e turmas são acompanhados num lugar só: <b>Acompanhamento das solicitações</b>, no Cora.</p></div><div class="ptr-b">'
     + (pv ? '<div class="ptr-pv"><p><b>' + (voltou ? 'Fim da prévia deste setor.' : 'Prévia: só você vê isto.') + '</b> Escolha como quem você quer ver. As pessoas não terão esta caixa nem o botão de fechar.</p><div>' + Object.keys(SET).map(k => '<button type="button" data-ptr-s="' + k + '" aria-pressed="' + (k === setor) + '">' + SET[k] + '</button>').join("") + '</div></div>' : '')
     + '<h3>O que muda para você</h3><ul>' + FAZ[setor].map(x => '<li>' + md(x) + '</li>').join("") + '<li>' + md("Cada solicitação aparece com **quem precisa agir**, o que falta e há quanto tempo") + '</li></ul>'
     + '<p class="ptr-ob">O tour leva cerca de 5 minutos e usa alunos de exemplo. Para continuar usando o Cora, é preciso ir até o fim.</p>'
