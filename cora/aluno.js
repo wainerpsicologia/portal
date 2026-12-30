@@ -460,7 +460,7 @@ function abaComunicacao(A){
 function abaDados(A){
   const a = A.a, tel = (d, n) => [d ? "(" + d + ")" : "", n].filter(Boolean).join(" ");
   const end = [[a["Endereço"], a["Número"]].filter(Boolean).join(", "), a.Complemento, a.Bairro, [a.Cidade, a.Estado].filter(Boolean).join(" / "), a.CEP, a["País"]].filter(Boolean).join(" · ");
-  const kv = [["Nome", a.NomeCompleto], ["Aluno internacional", alunoInternacional(a) ? "Sim (CPF e CEP não obrigatórios)" : ""], ["CPF", fCPF(a.CPF) || (alunoInternacional(a) ? "Não se aplica" : "")], ["RG", a.RG], ["Nascimento", a.DataNasc ? fds(a.DataNasc) + (idade(a.DataNasc) ? " (" + idade(a.DataNasc) + ")" : "") : ""], ["Sexo", a.Sexo], ["Estado civil", a.EstCivil], ["E-mail", a.Email], ["E-mails alternativos", a.EmailsAlternativos], ["Telefone", tel(a["DDD Telefone"], a.Telefone)], ["Telefone 2", tel(a["DDD Telefone 2"], a["Telefone 2"])], ["Endereço", end], ["Código no CORA", a.IDAluno], ["Cadastro atualizado", a.updated_at ? fds(String(a.updated_at).slice(0, 10)) : ""]];
+  const kv = [["Nome", a.NomeCompleto], ["Aluno internacional", alunoInternacional(a) ? "Sim (CPF e CEP não obrigatórios)" : ""], ["CPF", fCPF(a.CPF) || (alunoInternacional(a) ? "Não se aplica" : "")], ["Outros CPFs", String(a.CPFsAlternativos || "").split(/[;,]/).map(x => fCPF(x.trim())).filter(Boolean).join(", ")], ["RG", a.RG], ["Nascimento", a.DataNasc ? fds(a.DataNasc) + (idade(a.DataNasc) ? " (" + idade(a.DataNasc) + ")" : "") : ""], ["Sexo", a.Sexo], ["Estado civil", a.EstCivil], ["E-mail", a.Email], ["E-mails alternativos", a.EmailsAlternativos], ["Telefone", tel(a["DDD Telefone"], a.Telefone)], ["Telefone 2", tel(a["DDD Telefone 2"], a["Telefone 2"])], ["Endereço", end], ["Código no CORA", a.IDAluno], ["Cadastro atualizado", a.updated_at ? fds(String(a.updated_at).slice(0, 10)) : ""]];
   const rf = [["Nome", a.RespFinNome], ["Relação com o aluno", a.RespFinParentesco], ["CPF", fCPF(a.RespFinCPF) || a.RespFinCPF], ["E-mail", a.RespFinEmail], ["Telefone", a.RespFinTelefone]].filter(([, v]) => v && String(v).trim());
   return (typeof aedPode === "function" && aedPode() ? '<div class="aed-acoes"><button class="btn" type="button" data-aed-editar-aluno="1">' + P.icon("edit") + 'Editar dados pessoais</button></div>' : '') + '<dl class="kv2 solto">' + kv.filter(([, v]) => v && String(v).trim()).map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>'
     + '<h2 class="sec">Responsável financeiro</h2>' + (rf.length ? '<dl class="kv2 solto">' + rf.map(([k, v]) => '<dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd>').join("") + '</dl>' : '<p class="hint">O próprio aluno. Se outra pessoa paga (mãe, pai, cônjuge, empresa), preencha em Editar dados pessoais.</p>')
@@ -487,6 +487,7 @@ async function paginaAluno(m, id){
   ALU.mat = matPedida; if(matPedida){ ALU.aba = "matriculas"; ALU.filtroM = "todos"; ALU.subM = "geral"; }
   m.insertAdjacentHTML("beforeend", '<div id="alu"><p class="hint">Carregando a ficha…</p></div>');
   const A = ALU.dados || (ALU.dados = await carregarAluno(id));
+  if(!A.a.NomeCompleto && !A.mats.length && typeof mescRedireciona === "function" && await mescRedireciona(id)) return;
   const a = A.a, nome = a.NomeCompleto || "Aluno " + id;
   document.title = nome + " · Alunos · CORA Wainer";
   const h1 = m.querySelector("h1"); if(h1) h1.textContent = nome;
@@ -505,6 +506,7 @@ async function paginaAluno(m, id){
   $("alu").innerHTML = '<section class="alu-topo"><span class="alu-av">' + esc(P.iniciais({nome})) + '</span><div class="alu-id"><div class="alu-ch">' + chips.map(c => '<span>' + c + '</span>').join("") + '</div>'
     + '<div class="alu-ct">' + (a.CPF ? '<span>CPF ' + esc(fCPF(a.CPF)) + '</span>' : '') + (a.Email ? '<a href="mailto:' + esc(a.Email) + '">' + esc(a.Email) + '</a>' : '') + (fone.length >= (intl ? 8 : 10) ? '<a href="' + esc(waMovel() ? "https://wa.me/" + wa : "https://web.whatsapp.com/send?phone=" + wa) + '" target="' + WA_ALVO() + '">WhatsApp ' + esc(intl ? (a.Telefone || "") : "(" + (a["DDD Telefone"] || "") + ") " + (a.Telefone || "")) + '</a>' : '') + (a.Cidade ? '<span>' + esc([a.Cidade, a.Estado].filter(Boolean).join(" / ")) + '</span>' : '') + '</div></div>' + selosAluno(A) + (typeof aedBotoesFicha === "function" ? aedBotoesFicha(A) : '') + '</section>'
     + '<nav class="alu-abas" aria-label="Seções da ficha">' + ABAS_ALU.map(([k, n, ic]) => '<button type="button" class="alu-aba" data-alu-aba="' + k + '" aria-pressed="' + (ALU.aba === k) + '">' + P.icon(ic) + n + '</button>').join("") + '</nav><div id="alu-corpo"></div>';
+  if(typeof mescAvisoFicha === "function") mescAvisoFicha(id);
   pintarAluno();
   if(matPedida){ const c = $("alu-corpo"); if(c) c.scrollIntoView({block: "start"}); }
 }

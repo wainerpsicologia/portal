@@ -46,6 +46,7 @@ function alunoForm(a){
         aedCampo("NomeCompleto", "Nome completo", a.NomeCompleto, {req: 1, larga: 1, attrs: ' autocomplete="off"'})
       + '<label class="chk cad-larga"><input type="checkbox" name="AlunoInternacional"' + (intl ? " checked" : "") + '> Aluno internacional (CPF e CEP não obrigatórios)</label>'
       + aedCampo("CPF", "CPF", aedCpfFmt(a.CPF), {req: !intl, ph: "000.000.000-00", attrs: ' inputmode="numeric" data-aed-cpf="1"', dica: "É por ele que as vendas (Pipedrive/Hotmart) e o financeiro acham o aluno: sem CPF, a venda pode criar outro cadastro."})
+      + (novo ? '' : aedCampo("CPFsAlternativos", "Outros CPFs desta pessoa", a.CPFsAlternativos, {ph: "separe por ponto e vírgula", dica: "Uma compra com um destes CPFs entra neste cadastro. Deixe em branco se não houver."}))
       + aedCampo("RG", "RG", a.RG)
       + aedCampo("DataNasc", "Nascimento", a.DataNasc, {data: 1})
       + aedCampo("Sexo", "Sexo", a.Sexo, {sel: AED_SEXO})
@@ -91,6 +92,7 @@ async function alunoSalvar(f){
   dados.NomeCompleto = dados.NomeCompleto.replace(/\s+/g, " ");
   if(dados.CPF){ if(!intl && !aedCpfValido(dados.CPF)) return aedErro("CPF inválido. Confira os números.", f.CPF); if(!intl) dados.CPF = aedCpfFmt(dados.CPF); }
   else if(!intl) return aedErro("Informe o CPF (ou marque Aluno internacional).", f.CPF);
+  if(dados.CPFsAlternativos){ const l = dados.CPFsAlternativos.split(/[;,]+/).map(aedSo).filter(Boolean), ruim = l.find(c => !aedCpfValido(c)); if(ruim) return aedErro("Outro CPF inválido: " + ruim, f.CPFsAlternativos); dados.CPFsAlternativos = [...new Set(l)].filter(c => c !== aedSo(dados.CPF)).join("; ") || null; }
   if(!dados.Email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.Email)) return aedErro("Informe um e-mail válido.", f.Email);
   dados.Email = dados.Email.toLowerCase(); if(dados.EmailMoodle) dados.EmailMoodle = dados.EmailMoodle.toLowerCase();
   if(dados.EmailsAlternativos){ const l = dados.EmailsAlternativos.toLowerCase().split(/[;,\s]+/).filter(Boolean); const ruim = l.find(e => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
@@ -241,7 +243,7 @@ async function matriculaSalvar(f){
 function aedBotaoNovoAluno(){ return aedPode() ? '<button class="btn primary" type="button" data-aed-novo-aluno="1">' + P.icon("plus") + 'Novo aluno</button>' : ''; }
 function aedBotoesFicha(A){
   if(!aedPode()) return '';
-  return '<div class="aed-acoes"><button class="btn" type="button" data-aed-editar-aluno="1">' + P.icon("edit") + 'Editar dados</button><button class="btn primary" type="button" data-aed-nova-mat="1">' + P.icon("plus") + 'Nova matrícula</button></div>';
+  return '<div class="aed-acoes"><button class="btn" type="button" data-aed-editar-aluno="1">' + P.icon("edit") + 'Editar dados</button><button class="btn" type="button" data-mesc-ficha="1">' + P.icon("users") + 'Mesclar cadastro</button><button class="btn primary" type="button" data-aed-nova-mat="1">' + P.icon("plus") + 'Nova matrícula</button></div>';
 }
 function aedBotaoEditarMat(m){ return aedPode() ? '<button class="btn" type="button" data-aed-editar-mat="' + esc(idMat(m)) + '">' + P.icon("edit") + 'Editar matrícula</button>' : ''; }
 

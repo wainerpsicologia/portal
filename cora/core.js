@@ -10,6 +10,7 @@ const SECOES = [
     ["cad-cursos", "Cursos", "", 1], ["cad-turmas", "Turmas", "", 1], ["cad-cronogramas", "Cronogramas", "", 1], ["cad-catalogo", "Catálogo de disciplinas", "", 1], ["cad-professores", "Dados pessoais dos professores", "", 1]]},
   {id: "alunos", pagina: "educacional.alunos", nome: "Alunos", itens: [
     ["alunos", "Buscar aluno", ""], ["jornada", "Níveis da jornada", ""], ["matriculas-mes", "Matrículas do mês", "Entradas e saídas"], ["movimentacoes", "Movimentações", "Entradas e saídas"], ["trancados", "Trancados", "Entradas e saídas"], ["cancelados", "Cancelados", "Entradas e saídas"],
+    ["repetidos", "Cadastros repetidos", "Correções"],
     ["mov-pedidos", "Movimentações registradas no CORA Wainer", "", 1]]},
   {id: "novos", pagina: "educacional.novos", nome: "Novos", itens: [
     ["novos", "Visão geral", ""], ["novo-aluno", "Novo aluno", "Criar"], ["nova-matricula", "Nova matrícula", "Criar"], ["nova-movimentacao", "Nova movimentação", "Criar"],
@@ -44,7 +45,7 @@ if(CORA_SETOR !== "educacional") SECOES.splice(0, SECOES.length, {id: "bot", pag
   ["bot-motivos", "Quem atende", ""], ["bot-painel", "Indicadores", ""], ["bot-equipe", "Escalas, férias e folgas", ""], ["bot-horario", "Horário de atendimento", ""], ["bot-registro", "Registro do bot", ""]]});
 /* telas que pedem uma permissão própria além da página da seção (a seção aparece para quem tem a página OU alguma dessas) */
 const ITEM_PERM = {"conf-tipos": "educacional.configuracoes", "conf-regras": "educacional.configuracoes", "conf-lembretes": "educacional.configuracoes", "conf-equipe": "educacional.configuracoes",
-  "email-modelos": "educacional.emails", "email-tipos": "educacional.emails", "laboratorio": "educacional.laboratorio", "cad-professores": "educacional.professores"};
+  "email-modelos": "educacional.emails", "email-tipos": "educacional.emails", "laboratorio": "educacional.laboratorio", "cad-professores": "educacional.professores", "repetidos": "educacional.alunos_editar"};
 /* hashes antigos (menus antes da reorganização de 22/12/2026) → tela nova */
 const HASH_VELHO = {moodle: "moodle-cursos", pedagogico: "ped-projetos", producao: "ped-producao", kanban: "ped-producao", gravacoes: "ped-gravacoes",
   "cad-cursos": "cursos", "cad-turmas": "turmas", "cad-cronogramas": "cronogramas", "cad-catalogo": "catalogo", documentacao: "docs-secretaria"};

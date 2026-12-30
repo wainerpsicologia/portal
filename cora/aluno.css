@@ -606,3 +606,32 @@ dialog:has(.aed){width:min(820px,96vw)}
 .aed-fin-tipo .chk{display:inline-flex;align-items:center;gap:6px;font-weight:700}
 .aed-fin .pd-g2[hidden]{display:none}
 .resp-fin{margin:10px 0 4px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:13.5px}
+
+/* mesclar cadastros repetidos (mesclar.js) */
+.ms-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr));gap:12px;margin:12px 0;align-items:start}
+.ms-c{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.ms-c header{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;font-size:16px}
+.ms-c .hint{margin:3px 0 0}
+.ms-c ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.ms-c li{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:9px 11px;border-radius:10px;background:var(--surface-2);font-size:13.5px;overflow-wrap:anywhere}
+.ms-a{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px}
+.ms h3{margin:18px 0 8px;font-size:16px}
+.ms-ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.ms-k{border:1px solid var(--line-strong);border-radius:14px;padding:12px 14px;font-size:13.5px;min-width:0;overflow-wrap:anywhere}
+.ms-k.fica{border:2px solid var(--ok);padding:11px 13px} .ms-k.fora{opacity:.6}
+.ms-k p{margin:6px 0 0} .ms-k ul{margin:6px 0 0;padding-left:18px} .ms-k small{color:var(--muted)}
+.ms-k>label:first-child{display:flex;gap:9px;align-items:flex-start;font-size:15px;cursor:pointer}
+.ms-cs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.ms fieldset{border:1px solid var(--line);border-radius:12px;margin:0;padding:8px 12px 10px;min-width:0}
+.ms legend{font-size:13px;font-weight:700;color:var(--muted);padding:0 5px}
+.ms label.chk{display:flex;gap:9px;align-items:flex-start;margin-top:10px;font-size:14px}
+.ms.pd-ficha .chk,.ms.pd-ficha .ms-k>label,.ms.pd-ficha fieldset label{flex-direction:row;text-align:left;justify-content:flex-start}
+.ms-c li a{color:var(--marca);font-weight:700}
+.ms fieldset label{display:flex;gap:9px;align-items:flex-start;padding:5px 0;font-size:14px;cursor:pointer;overflow-wrap:anywhere}
+.ms input[type=radio],.ms input[type=checkbox]{flex:none;width:17px;height:17px;margin:2px 0 0;accent-color:var(--marca)}
+.ms .ms-cpf{margin-top:12px;border-color:var(--atencao)} .ms .ms-cpf legend{color:var(--ink);font-size:14px}
+.ms .aed-dup{margin-top:12px} .ms-res{font-size:14px;line-height:1.5}
+.ms #ms-q{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink)}
+.ms-op{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:10px 13px;margin-top:8px;font:inherit;cursor:pointer}
+.ms-op:hover{border-color:var(--ink)} .ms-op span{display:block;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.ms-av{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:12px}

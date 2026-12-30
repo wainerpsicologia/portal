@@ -261,6 +261,7 @@ function andDiag(dg, i, central){
     + (rp ? '<p class="hint">Reprocessamento ' + (emFila ? 'na fila (roda em até 2 minutos)' : rp.status === "feito" ? 'enviado em ' + esc(andData(rp.em)) + ' — se o erro continuar aqui, a central ainda acha o mesmo problema' : 'com erro: ' + esc(rp.erro || "")) + '</p>' : '')
     + '<div class="and-acs">'
     + (dg.acoes || []).map(a => '<a class="btn" href="' + esc(a.href) + '">' + esc(a.t) + '</a>').join("")
+    + ((central ? dg.status : i.status_erro) === "REVISAO_CPF_DUPLICADO" && typeof mescPode === "function" && mescPode() && !AND.demo && (dg.itens || []).filter(x => x.aluno).length > 1 ? '<button type="button" class="btn primary" data-mesc-volta="solicitacoes" data-mesc-ids="' + esc([...new Set(dg.itens.map(x => x.aluno).filter(Boolean))].join(",")) + '">Comparar e mesclar</button>' : '')
     + (link ? '<a class="btn" href="' + esc(link) + '" target="_blank" rel="noopener">Abrir no Pipedrive</a>' : '')
     + (andPodeVenda(neg) && dg.pode_reprocessar && neg ? '<button type="button" class="btn" data-and-reproc="' + esc(neg) + '"' + (emFila ? ' disabled' : '') + '>' + P.icon("activity") + 'Reprocessar a venda</button>' : '')
     + (neg && andPodeVenda(neg) ? '<button type="button" class="btn" data-and-resolver="' + esc(neg) + '">' + P.icon("check") + 'Marcar como resolvido</button>' : '')

@@ -11,6 +11,7 @@
 // Gravação só nas tabelas que já pertencem ao Cora Wainer (cora_dono = 'cora') e estão em ESCRITA.
 // Segurança: aceita a chave service role ou uma chave do AppSheet válida para o app do CORA; o SQL é montado com identificadores conferidos no catálogo
 // e todos os valores vão como parâmetros ($1, $2…), nunca colados no texto.
+// 30/12/2026: a busca por CPF em ALUNOS também acha pelos CPFs alternativos (cadastros mesclados) e devolve o CPF procurado.
 import postgres from "npm:postgres@3.4.5";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 3, prepare: false, idle_timeout: 20 });
@@ -51,6 +52,7 @@ async function colunas(t: string) {
   return catalogo.get(t)!;
 }
 const qi = (s: string) => '"' + s.replace(/"/g, '""') + '"';
+const digitos = (s: unknown) => String(s ?? "").replace(/\D/g, "");
 class Erro extends Error { constructor(public status: number, m: string) { super(m); } }
 
 // ---------- leitura das expressões do AppSheet ----------
@@ -104,9 +106,11 @@ function analisar(s: string): No {
   return e;
 }
 const tabelaDe = (nome: string) => { const t = TABELAS[nome.replace(/^"|"$/g, "").toUpperCase()] || TABELAS[nome]; if (!t) throw new Erro(400, "Tabela não disponível: " + nome); return t; };
+// [CPF] puro ou dentro de SUBSTITUTE/TRIM (como os fluxos tiram a máscara)
+const ehCpf = (x: No): boolean => x.k === "col" ? x.v === "CPF" : x.k === "fn" && (x.n === "SUBSTITUTE" || x.n === "TRIM") && x.a.length > 0 && ehCpf(x.a[0]);
 
 // ---------- tradução para SQL (valores sempre como parâmetros) ----------
-async function traduzir(n: No, tab: string, alias: string, ps: unknown[]): Promise<string> {
+async function traduzir(n: No, tab: string, alias: string, ps: unknown[], cpfs: Set<string>): Promise<string> {
   const cols = await colunas(tab);
   const par = (v: unknown) => { ps.push(v); return "$" + ps.length; };
   const colTxt = (t: string, a: string, c: string, cs: Map<string, Col>) => {
@@ -114,7 +118,7 @@ async function traduzir(n: No, tab: string, alias: string, ps: unknown[]): Promi
     if (info.tipo === "date") return "coalesce(to_char(" + a + "." + qi(c) + ", 'DD/MM/YYYY'), '')";
     return "coalesce(" + a + "." + qi(c) + "::text, '')";
   };
-  const T = (x: No) => traduzir(x, tab, alias, ps);
+  const T = (x: No) => traduzir(x, tab, alias, ps, cpfs);
   switch (n.k) {
     case "str": case "num": return par(n.v);
     case "bool": return n.v ? "true" : "false";
@@ -128,7 +132,16 @@ async function traduzir(n: No, tab: string, alias: string, ps: unknown[]): Promi
         const outro = ehEmail(n.l) ? r : l;
         return "(public.cora_aluno_emails(" + alias + '."Email", ' + alias + '."EmailMoodle", ' + alias + '."EmailsAlternativos") @> array[lower(btrim(' + outro + "))])";
       }
-      return "(lower(" + l + ") " + (n.op === "=" ? "=" : "<>") + " lower(" + r + "))";
+      const igual = "(lower(" + l + ") " + (n.op === "=" ? "=" : "<>") + " lower(" + r + "))";
+      // [CPF] = "x" em ALUNOS também acha pelos CPFs alternativos do aluno
+      if (tab === "alunos" && n.op === "=" && ehCpf(n.l) !== ehCpf(n.r)) {
+        const lado = ehCpf(n.l) ? n.r : n.l, d = lado.k === "str" || lado.k === "num" ? digitos(lado.v) : "";
+        if (d.length === 11) {
+          cpfs.add(d);
+          return "(" + igual + " or (coalesce(" + alias + ".\"CPFsAlternativos\", '') <> '' and " + par(d) + "::text = any(public.cora_cpfs(" + alias + ".\"CPFsAlternativos\"))))";
+        }
+      }
+      return igual;
     }
     case "fn": {
       const a = n.a;
@@ -156,7 +169,7 @@ async function traduzir(n: No, tab: string, alias: string, ps: unknown[]): Promi
           if (alvo && alvo.k === "fn" && alvo.n === "SELECT") {
             const ref = alvo.a[0]; if (!ref || ref.k !== "tcol") throw new Erro(400, "SELECT precisa de Tabela[coluna].");
             const t2 = tabelaDe(ref.tab), c2 = await colunas(t2), a2 = "s" + ps.length + Math.floor(Math.random() * 1000);
-            const cond = alvo.a[1] ? await traduzir(alvo.a[1], t2, a2, ps) : "true";
+            const cond = alvo.a[1] ? await traduzir(alvo.a[1], t2, a2, ps, cpfs) : "true";
             return "(lower(" + e + ") in (select lower(" + colTxt(t2, a2, ref.v, c2) + ") from public." + qi(t2) + " " + a2 + " where " + cond + "))";
           }
           throw new Erro(400, "IN precisa de LIST(...) ou SELECT(...).");
@@ -201,7 +214,7 @@ function entrada(v: unknown, tipo: string): unknown {
 
 // ---------- ações ----------
 async function find(tab: string, selector: string) {
-  const cols = await colunas(tab), ps: unknown[] = [];
+  const cols = await colunas(tab), ps: unknown[] = [], cpfs = new Set<string>();
   let onde = "true";
   const s = (selector || "").trim();
   if (s) {
@@ -210,11 +223,18 @@ async function find(tab: string, selector: string) {
       const alvo = arv.a[0], cond = arv.a[1];
       const nomeT = alvo ? (alvo.k === "str" ? alvo.v : alvo.k === "fn" ? alvo.n : (alvo as any).v) : "";
       if (tabelaDe(String(nomeT)) !== tab) throw new Erro(400, "O FILTER aponta para outra tabela.");
-      onde = cond ? await traduzir(cond, tab, "t", ps) : "true";
-    } else onde = await traduzir(arv, tab, "t", ps);
+      onde = cond ? await traduzir(cond, tab, "t", ps, cpfs) : "true";
+    } else onde = await traduzir(arv, tab, "t", ps, cpfs);
   }
   const rows = await sql.unsafe("select t.* from public." + qi(tab) + " t where " + onde + " limit 50000", ps as any[]);
-  return rows.map((r: any) => saida(r, cols));
+  const out = rows.map((r: any) => saida(r, cols));
+  // achado pelo CPF alternativo: devolve o CPF procurado, para o fluxo reconhecer o aluno e não criar outro cadastro
+  if (tab === "alunos" && cpfs.size) for (const r of out) {
+    if (cpfs.has(digitos(r.CPF))) continue;
+    const alt = String(r.CPFsAlternativos || "").split(/[;,]/).map(digitos).find(x => cpfs.has(x));
+    if (alt) r.CPF = alt.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+  }
+  return out;
 }
 async function gravar(tab: string, acao: string, rows: Record<string, unknown>[], origem: string) {
   if (!ESCRITA.has(tab)) throw new Erro(403, "Gravação em " + tab + " continua pelo AppSheet.");
