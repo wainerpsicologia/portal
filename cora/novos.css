@@ -100,11 +100,46 @@
 .and-k.ok b{color:var(--ok)}
 .and-k.sel{box-shadow:0 0 0 2px var(--ink) inset}
 .and-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.and-vis{display:inline-flex;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;background:var(--surface)}
+.and-vis button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:8px 12px;font:inherit;font-size:13.5px;font-weight:700;color:var(--muted);cursor:pointer}
+.and-vis button svg{width:16px;height:16px}
+.and-vis button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+.and-quadro{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin:4px 0 12px}
+.and-col{background:var(--surface-2);border:1px solid var(--line);border-top:4px solid var(--dado-1);border-radius:16px;padding:12px;min-width:0}
+.and-col.financeiro{border-top-color:var(--dado-2)}
+.and-col header{display:flex;align-items:center;gap:10px;margin:0 2px 12px}
+.and-col header svg{width:22px;height:22px;flex:none}
+.and-col header div{flex:1;min-width:0}
+.and-col h2{margin:0;font-size:17px;line-height:1.2}
+.and-col header small{color:var(--muted);font-size:12.5px}
+.and-col header>b{font-size:20px;min-width:34px;text-align:center;padding:2px 8px;border-radius:10px;background:var(--surface)}
+.and-col-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start}
+.and-col-v{padding:26px 10px;text-align:center;color:var(--muted);font-size:14px}
+.and-cd{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.and-cd.er{border-left-color:var(--critico)} .and-cd.at{border-left-color:var(--atencao)}
+.and-cd-t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.and-cd-t .and-tipo{font-size:10.5px}
+.and-cd-n{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.and-cd-c{color:var(--muted);font-size:12.5px;margin-top:-4px}
+.and-cd ul{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.and-cd li{display:flex;gap:8px;align-items:flex-start}
+.and-cd li .and-b{width:20px;height:20px;font-size:11px;flex:none}
+.and-cd li b{display:block;font-size:13px;line-height:1.3}
+.and-cd li small{display:block;color:var(--muted);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.and-cd-o{margin:0;font-size:12px;font-weight:700;color:var(--atencao-texto)}
+.and-cd-r{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+.and-cd-r small{color:var(--muted);font-size:12px}
+.and-cd-r div{display:flex;gap:6px;margin-left:auto}
+.and-cd-r .btn{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;padding:6px 10px}
+.and-cd-r .btn svg{width:14px;height:14px}
+dialog .and-fic .and-it{margin:0;border-width:0;padding:0;box-shadow:none;background:none}
+dialog .and-fic .and-mais{display:none}
 .and-bar .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;font-size:13px}
 .and-bar .btn svg{width:16px;height:16px}
 .and-bar select,.and-bar input[type=search]{font:inherit;font-size:13.5px;border:1px solid var(--line-strong);border-radius:12px;padding:8px 10px;background:var(--surface);color:var(--ink)}
 .and-bar input[type=search]{flex:1;min-width:220px}
 .and-bar .and-curso{max-width:280px}
+.and-bar select{max-width:100%}
 .and-lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--marca);cursor:pointer;text-decoration:underline}
 .and-lista{display:flex;flex-direction:column;gap:10px}
 .and-it{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line-strong);border-radius:16px;padding:12px 14px}
@@ -153,7 +188,7 @@
 .and-pz-in{display:flex;gap:6px;align-items:center}
 .and-pz-in input[type=number]{width:70px}
 .and-pz-in em{font-style:normal;font-size:12px;color:var(--muted)}
-@media (max-width:900px){ .and-kpis{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:900px){ .and-kpis{grid-template-columns:repeat(2,1fr)} .and-quadro{grid-template-columns:1fr} }
 @media (max-width:700px){
   .and-abas{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
   .and-abas button{flex:none}
