@@ -254,7 +254,7 @@ marketing: {
     ["O saldo do Meta Ads está baixo. Quem é avisado?", "O painel de Anúncios mostra o alerta de saldo. Quem cuida da conta deve recarregar antes de acabar para as campanhas não pararem."],
     ["O que são as etiquetas de ganhos e perdidos?", "São marcações no BotConversa de disparos, sincronizadas com as matrículas do CORA e o Pipedrive, para não mandar oferta a quem já comprou. O manual está em Mensagens."],
     ["Por que os leads do marketing e os do comercial não batem?", "O marketing conta o lead quando ele entra; o comercial conta quando vira negócio no Pipedrive. Veja Operação › Inconsistências para os casos sem origem."],
-    ["Onde ficam os links que o marketing usa (Canva, Instagram, admin do site)?", "Em Ferramentas do setor, no menu lateral e na página do Marketing."]
+    ["Onde ficam os links que o marketing usa (Canva, Instagram, admin do site)?", "Em Ferramentas, no menu lateral do Marketing (clique para abrir a lista), e na página do setor."]
   ],
   manuais: [],
   completos: [

@@ -638,7 +638,7 @@ let FERRS = null;
 function ferrLista(forcar){ if(!FERRS || forcar) FERRS = sb.from("portal_ferramentas").select("id,setor,nome,url,ordem").order("ordem").order("nome").then(r => r.data || [], () => []); return FERRS; }
 const ferrHost = u => { try{ return new URL(u).hostname; }catch(_){ return ""; } };
 const ferrIcone = (u, t) => '<img class="ferr-fav" src="https://www.google.com/s2/favicons?sz=64&domain=' + encodeURIComponent(ferrHost(u)) + '" alt="" width="' + (t || 18) + '" height="' + (t || 18) + '" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
-const FERR_CSS = '.ferr-nav{margin-top:6px}.nav a.ferr-a{gap:10px}.nav .ferr-fav{width:18px;height:18px;border-radius:5px;background:#fff;padding:1px;box-sizing:border-box;flex:none}.nav .ferr-ext{width:13px!important;height:13px!important;margin-left:auto;opacity:.5}.nav a.ferr-ed{font-size:12.5px;opacity:.75;padding-top:6px;padding-bottom:6px}.nav a.ferr-ed svg{width:14px;height:14px}';
+const FERR_CSS = '.ferr-nav{margin-top:2px}.ferr-nav .sub[hidden]{display:none!important}.ferr-nav .ferr-bt{display:flex;align-items:center;gap:11px;width:100%;padding:8px 10px;border:0;border-radius:11px;background:none;color:rgba(255,255,255,.86);font:inherit;font-weight:600;font-size:14px;text-align:left;cursor:pointer}.ferr-nav .ferr-bt:hover{background:rgba(255,255,255,.09);color:#fff}.ferr-nav .ferr-bt:focus-visible{outline:2px solid var(--hi,#9ed86b);outline-offset:1px}.ferr-nav .ferr-bt svg{width:18px;height:18px;flex:none}.ferr-nav .ferr-bt span{flex:1;min-width:0}.ferr-nav .ferr-bt .acc-seta{width:15px;height:15px;stroke-width:2.6;transition:transform .15s}.ferr-nav .ferr-bt[aria-expanded="true"] .acc-seta{transform:rotate(90deg)}.nav a.ferr-a{gap:10px}.nav .ferr-fav{width:18px;height:18px;border-radius:5px;background:#fff;padding:1px;box-sizing:border-box;flex:none}.nav .ferr-ext{width:13px!important;height:13px!important;margin-left:auto;opacity:.5}.nav a.ferr-ed{font-size:12.5px;opacity:.75;padding-top:6px;padding-bottom:6px}.nav a.ferr-ed svg{width:14px;height:14px}';
 async function ferrPintarNav(){
   const caixas = document.querySelectorAll("[data-ferr-setor]"); if(!caixas.length) return;
   if(!document.getElementById("ferr-css")){ const st = document.createElement("style"); st.id = "ferr-css"; st.textContent = FERR_CSS; document.head.appendChild(st); }
@@ -646,8 +646,10 @@ async function ferrPintarNav(){
   caixas.forEach(c => {
     const id = c.dataset.ferrSetor, its = l.filter(x => x.setor === id), ed = c.dataset.ferrEdita === "1";
     if(!its.length && !ed){ c.innerHTML = ""; return; }
-    c.innerHTML = '<div class="nav-t">Ferramentas</div>' + its.map(x => '<a href="' + esc(x.url) + '" target="_blank" rel="noopener" class="ferr-a">' + ferrIcone(x.url) + '<span>' + esc(x.nome) + '</span><svg class="ferr-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a>').join("")
-      + (ed ? '<a class="ferr-ed" href="' + esc(c.dataset.ferrBase || "./") + '#' + esc(id) + '/ferramentas">' + icon("edit") + (its.length ? 'Editar ferramentas' : 'Adicionar ferramentas') + '</a>' : '');
+    // abre e fecha como os itens das páginas (data-pag-sub); fechado até a pessoa abrir, e fica como ela deixou
+    const ab = accAbertos().includes("pg:ferr:" + id);
+    c.innerHTML = '<div class="pag-l"><button type="button" class="ferr-bt" data-pag-sub="ferr:' + esc(id) + '" aria-expanded="' + ab + '">' + icon("link") + '<span>Ferramentas</span>' + ACC_SETA + '</button></div><div class="sub"' + (ab ? '' : ' hidden') + '>' + its.map(x => '<a href="' + esc(x.url) + '" target="_blank" rel="noopener" class="ferr-a">' + ferrIcone(x.url) + '<span>' + esc(x.nome) + '</span><svg class="ferr-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></a>').join("")
+      + (ed ? '<a class="ferr-ed" href="' + esc(c.dataset.ferrBase || "./") + '#' + esc(id) + '/ferramentas">' + icon("edit") + (its.length ? 'Editar ferramentas' : 'Adicionar ferramentas') + '</a>' : '') + '</div>';
   });
 }
 
