@@ -185,7 +185,7 @@ comercial: {
      "Negócio ganho **não pode ganhar de novo**: as automações ligadas ao ganho já podem ter rodado.",
      "**Curso cortesia de Natal:** com o campo \"Curso Cortesia\" marcado, o ganho cria o negócio ganho do curso cortesia (funil CURSOS CORTESIA), insere no Moodle, envia o e-mail de boas-vindas e grava a matrícula no CORA.",
      "As vendas do mês no CORA Wainer usam a **data do ganho** para as consultoras e a data de criação para o site. Negócios do Acadêmico Wainer aparecem como transferência de turma.",
-     "Os e-mails do educacional (boas-vindas, documentos, código do laboratório) saem quando as atividades do projeto são concluídas no Pipedrive."
+     "Os e-mails do educacional saem sozinhos pelo Cora: **boas-vindas** depois do acesso no Moodle, **código do Laboratório** logo em seguida (Pós em TCC) e **pedido de documentos** 3 dias depois da entrada (Pós). Não dependem mais dos projetos do Pipedrive."
     ]}
    ]},
    {id: "sinais", t: "Etiquetas, campos e anotações", b: [
