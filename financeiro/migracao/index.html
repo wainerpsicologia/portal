@@ -104,6 +104,17 @@ details.itens{margin-top:8px}details.itens summary{cursor:pointer;font-size:13px
  .dt td:nth-child(2){grid-column:1/-1;grid-row:3;margin-top:8px}
  .dt .acoes{display:flex;flex-wrap:wrap;gap:6px}.dt .acoes button{flex:1 1 auto}
 }
+@media (max-width:700px){
+ .cards,.cards.cards{grid-template-columns:1fr;gap:8px}
+ .cards .card{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:3px;padding:10px 12px;border-left-width:4px}
+ .card .ct{grid-column:1;grid-row:1;font-size:14px;line-height:1.25;align-self:center}
+ .card .cn{grid-column:2;grid-row:1 / span 2;flex-direction:column;align-items:flex-end;gap:0;text-align:right}
+ .card .cn b{font-size:22px;line-height:1}.card .cn i{font-size:11.5px;white-space:nowrap}
+ .card .cd{grid-column:1;grid-row:2;font-size:12px}
+ .card .cp{grid-column:1/-1;margin:0;font-size:11px}
+ .card .barra{grid-column:1/-1;height:4px;margin-top:2px}
+ .card .cr{grid-column:1/-1;font-size:11px}.card span.quem{font-size:11px;padding:0;background:none}
+}
 .itlist{margin-top:6px}.mi{display:grid;grid-template-columns:1fr auto 1.2fr;gap:4px 12px;border-top:1px solid var(--line);padding:7px 2px;font-size:13px}.mi small{display:block;color:var(--muted);font-size:12px}.mi-v{font-variant-numeric:tabular-nums;font-weight:700}@media (max-width:700px){.mi{grid-template-columns:1fr auto}.mi-s{grid-column:1/-1}}
 tr.grp td .sit{margin:0 4px 4px 0}
 .parc{font-size:12px;color:var(--muted);font-weight:600}.nivel small.parc{font-weight:600;opacity:.85}.card .cp{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:-4px}
