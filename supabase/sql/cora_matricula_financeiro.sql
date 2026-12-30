@@ -1,4 +1,4 @@
--- Pós, especialização e formação: etapa manual do financeiro (Cadastro no Sophia). A etapa omie existe, mas está desligada: o Omie não é manual.
+-- Pós, especialização e formação: etapa manual do financeiro (Cadastro no Sophia). O Omie não é manual: ver cora_omie_clientes.sql.
 -- cora_mat_fin_criar (pg_cron, 5 min) acha a matrícula nova, liga as etapas no Acompanhamento das solicitações e cria a tarefa
 -- para a equipe do financeiro (Minha área + aviso + push). Concluir a tarefa marca as etapas; marcar as etapas conclui a tarefa.
 create table if not exists public.cora_mat_financeiro (id_matricula text primary key, etapas text[] not null, criado_em timestamptz not null default now());

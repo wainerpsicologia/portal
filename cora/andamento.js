@@ -18,7 +18,7 @@ const AND_SUB = {venda: "venda", liberacao: "liberação do Moodle", manual: "cr
 const AND_SIT = {er: ["Com erro", "r"], at: ["Atrasada", "a"], pe: ["Em andamento", ""], sr: ["Sem confirmação", "c"], ok: ["Concluída", "v"]};
 const AND_ICO = {ok: "✓", pe: "·", at: "!", er: "!", sr: "?", na: "–"};
 /* onde se resolve cada etapa */
-const AND_IR = {omie: ["../minha/#tarefas", "Abrir minhas tarefas"], sophia: ["../minha/#tarefas", "Abrir minhas tarefas"], moodle: ["#moodle-coortes", "Abrir Moodle › Coortes"], documentacao: ["#documentacao", "Abrir Documentação"], contrato: ["../financeiro/contratos/", "Abrir Contratos"],
+const AND_IR = {sophia: ["../minha/#tarefas", "Abrir minhas tarefas"], moodle: ["#moodle-coortes", "Abrir Moodle › Coortes"], documentacao: ["#documentacao", "Abrir Documentação"], contrato: ["../financeiro/contratos/", "Abrir Contratos"],
   central: ["../integracoes/#mapeamento", "Abrir o Mapeamento"], venda_central: ["../integracoes/#mapeamento", "Abrir o Mapeamento"],
   mov_cora: ["#mov-pedidos", "Abrir pedidos de movimentação"], mov_tarefa: ["#mov-pedidos", "Abrir pedidos de movimentação"], mov_sophia: ["#mov-pedidos", "Abrir pedidos de movimentação"],
   turma_produto: ["../integracoes/#mapeamento", "Abrir o Mapeamento"], turma_moodle: ["#moodle-coortes", "Abrir Moodle › Coortes"],
