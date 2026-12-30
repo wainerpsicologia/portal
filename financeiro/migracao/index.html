@@ -88,6 +88,13 @@ dialog.mk .pe{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .escolha{padding:18px;border:1px dashed var(--line-strong);border-radius:14px;text-align:center;color:var(--muted)}
 @media (max-width:700px){.filtros.fx label{flex:1 1 100%}.niveis{grid-template-columns:1fr}.nivel{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.nivel b{font-size:22px}.nivel em{width:100%}.filtros.fx label,.filtros.fx select{width:100%;min-width:0}}
 .exp p{margin:0 0 5px;font-size:13.5px;line-height:1.45}.exp .rot{display:inline-block;min-width:88px;margin-right:6px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;text-align:center}.exp .rp{background:var(--critico-suave,var(--rose-soft));color:var(--critico-texto,var(--rose))}.exp .rr{background:var(--atencao-suave,var(--amber-soft));color:var(--atencao-texto,var(--amber))}.exp .rf{background:var(--teal-soft);color:var(--teal)}small.orig{opacity:.8}
+.filtros.fx{align-items:flex-end}.fx-bt{display:flex;gap:8px}
+.btn.pulsa{box-shadow:0 0 0 3px var(--accent-soft)}
+.aplicado{font-size:13px;color:var(--muted);margin:2px 0 0}.aplicado .pend{color:var(--atencao-texto,var(--amber));font-weight:700}
+.qtd{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:99px;background:var(--sunken);font-size:11.5px;font-weight:800;color:var(--muted)}
+details.itens{margin-top:8px}details.itens summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent)}
+.itlist{margin-top:6px}.mi{display:grid;grid-template-columns:1fr auto 1.2fr;gap:4px 12px;border-top:1px solid var(--line);padding:7px 2px;font-size:13px}.mi small{display:block;color:var(--muted);font-size:12px}.mi-v{font-variant-numeric:tabular-nums;font-weight:700}@media (max-width:700px){.mi{grid-template-columns:1fr auto}.mi-s{grid-column:1/-1}}
+tr.grp td .sit{margin:0 4px 4px 0}
 </style>
 </head>
 <body>
@@ -120,7 +127,7 @@ if(!['financeiro.migracao', 'financeiro.contratos'].some(k => P.tem(perms, k))){
 const brl = v => (Number(v) || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL'});
 const brl0 = v => (Number(v) || 0).toLocaleString('pt-BR', {style: 'currency', currency: 'BRL', maximumFractionDigits: 0});
 const num = v => (Number(v) || 0).toLocaleString('pt-BR');
-const POR = 50;
+const POR = 200;
 
 /* tipos: [id, título, grupo, o que é e o que fazer, quem resolve, valor faz sentido?] */
 const TIPOS = [
@@ -175,6 +182,7 @@ const CURTO = {
   mat_status_sophia: 'Situação diferente da do Sophia.', mat_falta_cora: 'Matrícula do Sophia que falta no CORA.'
 };
 const F = {tipo: (location.hash.slice(1) in T) ? location.hash.slice(1) : '', busca: '', situacao: 'Em análise', pag: 0, curso: '', turma: '', quem: ''};
+const SEL = {curso: '', turma: '', quem: ''}; /* escolhido nos campos, aplicado só no botão Filtrar */
 let R = null, PED = 0;
 
 main.innerHTML = `
@@ -186,9 +194,10 @@ main.innerHTML = `
   <label><span>Produto</span><select id="prod"><option value="">Todos os produtos</option></select></label>
   <label><span>Turma</span><select id="turma"><option value="">Todas as turmas</option></select></label>
   <label><span>Quem resolve</span><select id="quem"><option value="">Todos</option><option>Financeiro</option><option>Educacional</option><option>Sistemas</option></select></label>
-  <button class="btn sm" type="button" id="limpar" hidden>Limpar filtros</button>
-  <span class="sync" id="foto"></span>
+  <div class="fx-bt"><button class="btn pri" type="button" id="filtrar">Filtrar</button><button class="btn" type="button" id="limpar" hidden>Limpar filtros</button></div>
 </div>
+<p class="aplicado" id="aplicado"></p>
+<p class="sync" id="foto"></p>
 <div class="niveis" id="niveis"></div>
 <div id="cards"></div>
 <section class="det" id="det"></section>`;
@@ -201,15 +210,29 @@ async function resumo(){
 function opcoesFiltros(){
   const ps = $('prod');
   ps.innerHTML = '<option value="">Todos os produtos</option>' + (R.cursos || []).map(c => `<option value="${esc(c.curso)}">${esc(c.nome)} (${num(c.abertos)})</option>`).join('');
-  if(F.curso && !(R.cursos || []).some(c => c.curso === F.curso)) ps.insertAdjacentHTML('beforeend', `<option value="${esc(F.curso)}">${esc(F.curso)} (0)</option>`);
-  ps.value = F.curso;
-  const grupos = {}; (R.turmas || []).forEach(t => (grupos[t.curso || 'Sem curso'] = grupos[t.curso || 'Sem curso'] || []).push(t));
+  if(SEL.curso && !(R.cursos || []).some(c => c.curso === SEL.curso)) ps.insertAdjacentHTML('beforeend', `<option value="${esc(SEL.curso)}">${esc(SEL.curso)} (0)</option>`);
+  ps.value = SEL.curso; opcoesTurma(); $('quem').value = SEL.quem;
+  $('foto').textContent = R.foto ? 'Conferência com os gateways e o Sophia: ' + new Date(R.foto).toLocaleDateString('pt-BR') : '';
+  marcaFiltro();
+}
+/* turmas do produto escolhido (mesmo antes de aplicar) */
+function opcoesTurma(){
+  const lst = (R.turmas || []).filter(t => !SEL.curso || t.cod_curso === SEL.curso), soma = {};
+  lst.forEach(t => { const k = t.turma; if(!soma[k]) soma[k] = Object.assign({}, t, {abertos: 0}); soma[k].abertos += t.abertos; });
+  const grupos = {}; Object.values(soma).forEach(t => (grupos[t.curso || 'Sem produto'] = grupos[t.curso || 'Sem produto'] || []).push(t));
   $('turma').innerHTML = '<option value="">Todas as turmas</option>' + Object.entries(grupos).map(([c, ts]) =>
     `<optgroup label="${esc(c)}">${ts.map(t => `<option value="${esc(t.turma)}">${esc(t.nome)} (${num(t.abertos)})</option>`).join('')}</optgroup>`).join('');
-  if(F.turma && !(R.turmas || []).some(t => t.turma === F.turma)) $('turma').insertAdjacentHTML('beforeend', `<option value="${esc(F.turma)}">${esc(F.turma)} (0)</option>`);
-  $('turma').value = F.turma; $('quem').value = F.quem;
-  $('limpar').hidden = !(F.curso || F.turma || F.quem);
-  $('foto').textContent = R.foto ? 'Conferência com os gateways e o Sophia: ' + new Date(R.foto).toLocaleDateString('pt-BR') : '';
+  if(SEL.turma && !soma[SEL.turma]) SEL.turma = '';
+  $('turma').value = SEL.turma;
+}
+const nomeOpc = (id, v) => { const o = [...$(id).options].find(x => x.value === v); return o ? o.textContent.replace(/ \(\d[\d.]*\)$/, '') : v; };
+function marcaFiltro(){
+  const mudou = SEL.curso !== F.curso || SEL.turma !== F.turma || SEL.quem !== F.quem;
+  $('filtrar').textContent = mudou ? 'Filtrar' : 'Filtrar';
+  $('filtrar').classList.toggle('pulsa', mudou);
+  $('limpar').hidden = !(F.curso || F.turma || F.quem || SEL.curso || SEL.turma || SEL.quem);
+  const ap = [F.curso && nomeOpc('prod', F.curso), F.turma && nomeOpc('turma', F.turma), F.quem && 'Quem resolve: ' + F.quem].filter(Boolean);
+  $('aplicado').innerHTML = (ap.length ? 'Mostrando: <b>' + ap.map(esc).join(' · ') + '</b>' : 'Mostrando: <b>tudo</b>') + (mudou ? ' <span class="pend">· você mudou os filtros, clique em Filtrar para aplicar</span>' : '');
 }
 function pintaResumo(){
   opcoesFiltros();
@@ -247,10 +270,20 @@ function abrirTipo(id){
   document.querySelectorAll('[data-tipo]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tipo === id));
   detalhe(); $('det').scrollIntoView({behavior: 'smooth'});
 }
-$('prod').onchange = () => { F.curso = $('prod').value; F.turma = ''; F.pag = 0; resumo(); if(F.tipo) lista(); };
-$('turma').onchange = () => { F.turma = $('turma').value; F.pag = 0; resumo(); if(F.tipo) lista(); };
-$('quem').onchange = () => { F.quem = $('quem').value; pintaResumo(); };
-$('limpar').onclick = () => { F.curso = F.turma = F.quem = ''; F.pag = 0; resumo(); if(F.tipo) lista(); };
+$('prod').onchange = () => { SEL.curso = $('prod').value; SEL.turma = ''; opcoesTurma(); marcaFiltro(); };
+$('turma').onchange = () => { SEL.turma = $('turma').value; marcaFiltro(); };
+$('quem').onchange = () => { SEL.quem = $('quem').value; marcaFiltro(); };
+async function aplicar(){
+  const b = $('filtrar'); b.disabled = true; b.textContent = 'Filtrando…';
+  const mudouDados = SEL.curso !== F.curso || SEL.turma !== F.turma;
+  Object.assign(F, {curso: SEL.curso, turma: SEL.turma, quem: SEL.quem, pag: 0});
+  if(F.tipo && F.quem && T[F.tipo][4] !== F.quem){ F.tipo = ''; history.replaceState(null, '', location.pathname + location.search); }
+  if(mudouDados) await resumo(); else pintaResumo();
+  detalhe();
+  b.disabled = false; b.textContent = 'Filtrar';
+}
+$('filtrar').onclick = aplicar;
+$('limpar').onclick = () => { SEL.curso = SEL.turma = SEL.quem = ''; aplicar(); };
 
 function detalheCasca(){
   const t = T[F.tipo];
@@ -281,7 +314,7 @@ async function lista(){
 }
 
 /* Explicação em linguagem simples de cada caso: o problema, o risco e o que fazer. */
-function explicar(l, tipo){
+function explicar(l, tipo, grp){
   const d = String(l.detalhe || ''), g = re => { const m = d.match(re); return m ? m[1].trim() : ''; };
   const quem = l.nome ? String(l.nome).split(' ')[0] : 'O aluno';
   const venc = g(/vence (\d{2}\/\d{2}\/\d{4})/), parc = d.split(' · ')[0].replace(/^Parcela\s*-\s*/i, '').replace(/ - (\d+ª\/\d+)$/, ' · $1'), gw = g(/cobrado em ([^·]+)/).replace(/ – Carteira Sant \w+/, ' (boleto do Sophia)');
@@ -290,11 +323,12 @@ function explicar(l, tipo){
   if(tipo === 'cob_saida'){
     const m = d.match(/matrícula (cancelada|trancada|transferida) em ([\d/]+)/), saida = m ? m[1] : 'encerrada', em = m ? m[2] : '';
     p = `${quem} teve a matrícula <b>${saida}</b>${em ? ' em ' + em : ''}, mas a parcela <b>${esc(parc)}</b>${venc ? ' (vence ' + venc + ')' : ''} continua em aberto${gw ? ' em ' + esc(gw) : ''}.`;
-    r = passou ? 'Já venceu: aparece como dívida, pode entrar na régua de cobrança e iria para o Omie como valor a receber.' : 'Ainda vai vencer: se nada for feito, o boleto chega para a pessoa e o valor vai para o Omie como a receber.';
-    f = saida === 'trancada' ? 'Trancamento: se a regra do curso suspende as parcelas, baixe (ou suspenda) esta parcela no Sophia e marque <b>Resolvido</b>. Se a pessoa combinou seguir pagando, use <b>Nota ou outra situação</b> e explique.'
+    if(grp) p = `${quem} teve a matrícula <b>${saida}</b>${em ? ' em ' + em : ''}, mas <b>${grp.n} parcelas</b>${grp.de ? ' (vencimentos de ' + grp.de + (grp.ate && grp.ate !== grp.de ? ' a ' + grp.ate : '') + ')' : ''} continuam em aberto${gw ? ' em ' + esc(gw) : ''}.`;
+    r = grp ? 'Se nada for feito, os boletos seguem chegando para a pessoa e todo esse valor vai para o Omie como a receber.' : passou ? 'Já venceu: aparece como dívida, pode entrar na régua de cobrança e iria para o Omie como valor a receber.' : 'Ainda vai vencer: se nada for feito, o boleto chega para a pessoa e o valor vai para o Omie como a receber.';
+    f = saida === 'trancada' ? 'Trancamento: se a regra do curso suspende as parcelas, baixe (ou suspenda) ' + (grp ? 'essas parcelas' : 'esta parcela') + ' no Sophia e marque <b>Resolvido</b>. Se a pessoa combinou seguir pagando, use <b>Nota ou outra situação</b> e explique.'
       : saida === 'transferida' ? 'Transferência: a parcela não deve ficar nesta matrícula. Baixe aqui e confira se ela foi lançada na turma nova.'
       : 'Cancelamento: baixe a parcela no Sophia e marque <b>Resolvido</b>. Se for multa de rescisão ou acordo (cobrança devida), use <b>Nota ou outra situação</b> e explique.';
-    if(/1ª\/1/.test(d.split(' · ')[0])) f += ' <i>Atenção: é uma parcela única criada perto da saída. Pode ser a multa ou um acordo: confira antes de baixar.</i>';
+    if(!grp && /1ª\/1/.test(d.split(' · ')[0])) f += ' <i>Atenção: é uma parcela única criada perto da saída. Pode ser a multa ou um acordo: confira antes de baixar.</i>';
   } else if(tipo === 'cob_ja_paga'){
     const onde = g(/Asaas: (cobrança \d+ vencida em [^·]+)/) || gw || 'um gateway';
     p = `A parcela${venc ? ' de ' + venc : ''} já consta como paga ou baixada, mas ainda existe <b>${esc(onde)}</b> em aberto.`;
@@ -321,27 +355,53 @@ function explicar(l, tipo){
     p = `Foi registrado <b>${esc(d.split(' em ')[0] || 'uma saída')}</b>${g(/em (\d{2}\/\d{2}\/\d{4})/) ? ' em ' + g(/em (\d{2}\/\d{2}\/\d{4})/) : ''}, mas a matrícula continua <b>Ativa</b>.`;
     r = 'O contrato migraria cobrando normalmente.'; f = 'Educacional: aplique a saída na matrícula ou, se a pessoa voltou, registre a volta.';
   } else return '';
+  if(grp && tipo !== 'cob_saida') p = `<b>${grp.n} casos desta pessoa.</b> Exemplo: ` + p;
   return `<div class="exp"><p><span class="rot rp">O problema</span>${p}</p><p><span class="rot rr">Risco</span>${esc(r)}</p><p><span class="rot rf">O que fazer</span>${f}</p></div>`;
 }
 function pintaLista(data){
   const t = T[F.tipo], podeEd = R && R.pode_editar;
-  $('tot').innerHTML = '<b>' + num(data.n) + '</b> casos' + (t[5] && Number(data.v) ? ' · ' + brl(data.v) : '') + (F.busca ? ' com essa busca' : '');
   const sitc = s => s === 'Resolvido' ? 're' : s === 'Não migra' ? 'nm' : 'ea';
-  $('tb').innerHTML = (data.linhas || []).map(l => {
-    const aluno = l.nome ? `<a href="../../cora/#aluno/${encodeURIComponent(l.id_aluno)}" target="_blank" rel="noopener"><b>${esc(l.nome)}</b></a>` : '<b>' + esc(l.id_aluno ? 'Aluno ' + l.id_aluno : '—') + '</b>';
-    const ac = [];
-    if(l.id_contrato && F.tipo !== 'titulo_sem_contrato') ac.push(`<button class="btn sm" type="button" data-fc-abrir="${esc(l.id_contrato)}">Ver contrato</button>`);
+  /* uma pessoa com vários casos (ex.: todas as parcelas de uma matrícula trancada) vira um bloco só */
+  const grupos = new Map();
+  (data.linhas || []).forEach(l => { const k = (l.id_aluno || l.nome || l.chave) + '|' + (l.id_contrato || ''); if(!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(l); });
+  const pessoas = grupos.size;
+  $('tot').innerHTML = '<b>' + num(data.n) + '</b> casos' + (pessoas < (data.linhas || []).length ? ' de <b>' + num(pessoas) + '</b> pessoas' + (data.n > (data.linhas || []).length ? ' nesta página' : '') : '') + (t[5] && Number(data.v) ? ' · ' + brl(data.v) : '') + (F.busca ? ' com essa busca' : '');
+  const alunoHtml = l => (l.nome ? `<a href="../../cora/#aluno/${encodeURIComponent(l.id_aluno)}" target="_blank" rel="noopener"><b>${esc(l.nome)}</b></a>` : '<b>' + esc(l.id_aluno ? 'Aluno ' + l.id_aluno : '—') + '</b>') + `<small>${esc([l.cpf, l.curso, l.turma].filter(Boolean).join(' · '))}</small>`;
+  const acoes = (l, sem) => { const ac = [];
+    if(!sem && l.id_contrato && F.tipo !== 'titulo_sem_contrato') ac.push(`<button class="btn sm" type="button" data-fc-abrir="${esc(l.id_contrato)}">Ver contrato</button>`);
     if(F.tipo === 'titulo_sem_contrato') ac.push(`<button class="btn sm ${podeEd ? 'pri' : ''}" type="button" data-fc-titulo="${esc(l.chave)}">${podeEd ? 'Ligar ao contrato' : 'Ver título'}</button>`);
     else if(l.titulo) ac.push(`<button class="btn sm" type="button" data-fc-titulo="${esc(l.titulo)}">Ver título</button>`);
     if(F.tipo === 'contrato_sem_curso' && podeEd) ac.push(`<button class="btn sm pri" type="button" data-curso="${esc(l.chave)}">Definir curso</button>`);
     if(podeEd && l.situacao === 'Em análise') ac.push(`<button class="btn sm ok" type="button" data-ok="${esc(l.chave)}">✓ Resolvido</button>`);
     if(podeEd && l.situacao !== 'Em análise' && !l.saiu) ac.push(`<button class="btn sm" type="button" data-volta="${esc(l.chave)}">Voltar para análise</button>`);
     if(podeEd && !l.saiu) ac.push(`<button class="btn sm" type="button" data-mk="${esc(l.chave)}">Nota ou outra situação</button>`);
-    return `<tr><td>${aluno}<small>${esc([l.cpf, l.curso, l.turma].filter(Boolean).join(' · '))}</small></td>
-      <td>${(() => { const x = explicar(l, F.tipo); return x ? x + `<small class="orig">${esc(l.detalhe || '')} · ${esc(l.chave)}</small>` : esc(l.detalhe || '') + `<small>${esc(l.chave)}${l.sugestao ? ' · ' + (F.tipo.startsWith('cob_') || F.tipo.startsWith('mat_') || F.tipo === 'recebido_sem_comprovante' ? 'o que fazer: ' : 'sugestão: ') + esc(l.sugestao) : ''}</small>`; })()}<div class="acoes">${ac.join('')}</div></td>
-      <td class="n hm">${l.valor != null ? brl(l.valor) : '—'}</td>
-      <td><span class="sit ${sitc(l.situacao)}">${esc(l.situacao)}</span>${l.nota ? '<small>' + esc(l.nota) + '</small>' : ''}${l.autor ? '<small>' + esc(l.autor.split('@')[0]) + (l.quando ? ' · ' + dh(l.quando) : '') + '</small>' : ''}${conf(l)}</td></tr>`;
+    return ac.join(''); };
+  const sitHtml = l => `<span class="sit ${sitc(l.situacao)}">${esc(l.situacao)}</span>${l.nota ? '<small>' + esc(l.nota) + '</small>' : ''}${l.autor ? '<small>' + esc(l.autor.split('@')[0]) + (l.quando ? ' · ' + dh(l.quando) : '') + '</small>' : ''}${conf(l)}`;
+  const casoHtml = (l, n) => { const x = explicar(l, F.tipo, n); return x ? x + (n ? '' : `<small class="orig">${esc(l.detalhe || '')} · ${esc(l.chave)}</small>`) : esc(l.detalhe || '') + `<small>${esc(l.chave)}${l.sugestao ? ' · ' + (F.tipo.startsWith('cob_') || F.tipo.startsWith('mat_') || F.tipo === 'recebido_sem_comprovante' ? 'o que fazer: ' : 'sugestão: ') + esc(l.sugestao) : ''}</small>`; };
+  const venc = l => { const m = String(l.detalhe || '').match(/vence (\d{2}\/\d{2}\/\d{4})/); return m ? m[1] : ''; };
+  $('tb').innerHTML = [...grupos.entries()].map(([k, ls]) => {
+    const l = ls[0];
+    if(ls.length === 1) return `<tr><td>${alunoHtml(l)}</td><td>${casoHtml(l)}<div class="acoes">${acoes(l)}</div></td><td class="n hm">${l.valor != null ? brl(l.valor) : '—'}</td><td>${sitHtml(l)}</td></tr>`;
+    const ord = ls.slice().sort((a, b) => venc(a).split('/').reverse().join('').localeCompare(venc(b).split('/').reverse().join('')));
+    const v1 = venc(ord[0]), v2 = venc(ord[ord.length - 1]), tot = ls.reduce((s, x) => s + Number(x.valor || 0), 0);
+    const abertos = ls.filter(x => x.situacao === 'Em análise'), feitos = ls.length - abertos.length;
+    const info = {n: ls.length, de: v1, ate: v2};
+    return `<tr class="grp"><td>${alunoHtml(l)}<span class="qtd">${ls.length} casos</span></td>
+      <td>${casoHtml(l, info)}
+        <div class="acoes">${l.id_contrato && F.tipo !== 'titulo_sem_contrato' ? `<button class="btn sm" type="button" data-fc-abrir="${esc(l.id_contrato)}">Ver contrato</button>` : ''}${podeEd && abertos.length ? `<button class="btn sm ok" type="button" data-okall="${esc(k)}">✓ Resolver todos (${abertos.length})</button><button class="btn sm" type="button" data-mkall="${esc(k)}">Nota ou outra situação para todos</button>` : ''}</div>
+        <details class="itens"><summary>Ver os ${ls.length} casos um a um</summary><div class="itlist">${ord.map(x => `<div class="mi"><div class="mi-a"><b>${esc(String(x.detalhe || '').split(' · ')[0].replace(/^Parcela\s*-\s*/i, ''))}</b>${venc(x) ? '<small>vence ' + venc(x) + '</small>' : ''}<small>${esc(x.chave)}</small></div><div class="mi-v">${x.valor != null ? brl(x.valor) : '—'}</div><div class="mi-s">${sitHtml(x)}<div class="acoes">${acoes(x, true)}</div></div></div>`).join('')}</div></details></td>
+      <td class="n hm">${brl(tot)}</td><td>${abertos.length ? `<span class="sit ea">${abertos.length} em análise</span>` : ''}${feitos ? `<span class="sit re">${feitos} marcados</span>` : ''}</td></tr>`;
   }).join('') || '<tr><td colspan="4" class="vazio">' + (F.situacao === 'Em análise' && !F.busca ? 'Nada pendente aqui. 🎉' : 'Nenhum caso com esses filtros.') + '</td></tr>';
+  $('tb').querySelectorAll('[data-okall]').forEach(b => b.onclick = async () => {
+    const ls = (grupos.get(b.dataset.okall) || []).filter(x => x.situacao === 'Em análise');
+    if(!ls.length) return; b.disabled = true; b.textContent = 'Salvando…';
+    for(const l of ls){ const {error} = await sb.rpc('mig_pendencia_marcar', {p_tipo: F.tipo, p_chave: l.chave, p_situacao: 'Resolvido', p_nota: l.nota || '', p_dados: dadosDe(l)});
+      if(error){ alert('Não consegui salvar: ' + error.message); break; }
+      Object.assign(l, {situacao: 'Resolvido', autor: (EU && EU.email) || l.autor, quando: new Date().toISOString(), conferencia: null, conferencia_msg: null, conferencia_em: null});
+      const x = R && R.tipos && R.tipos[F.tipo]; if(x) x.abertos--; }
+    pintaResumo(); pintaLista(data);
+  });
+  $('tb').querySelectorAll('[data-mkall]').forEach(b => b.onclick = () => marcar(null, null, grupos.get(b.dataset.mkall) || []));
   const linha = c => (data.linhas || []).find(x => x.chave === c);
   $('tb').querySelectorAll('[data-ok]').forEach(b => b.onclick = () => gravar(b, linha(b.dataset.ok), 'Resolvido', data));
   $('tb').querySelectorAll('[data-volta]').forEach(b => b.onclick = () => gravar(b, linha(b.dataset.volta), 'Em análise', data));
@@ -375,9 +435,10 @@ async function gravar(b, l, situacao, data){
   pintaResumo(); if(pedido === PED) pintaLista(data);
 }
 
-function marcar(chave, l){
+function marcar(chave, l, varios){
+  varios = varios || null;
   const d = $('dlg');
-  d.innerHTML = `<form method="dialog"><h3>Marcar caso</h3><p>${esc((l && l.nome) || chave)} · ${esc(T[F.tipo][1])}</p>
+  d.innerHTML = `<form method="dialog"><h3>${varios ? 'Marcar ' + varios.length + ' casos' : 'Marcar caso'}</h3><p>${esc(varios ? (varios[0].nome || '') : ((l && l.nome) || chave))} · ${esc(T[F.tipo][1])}</p>
     <label for="mk-s">Situação</label><select id="mk-s"><option>Em análise</option><option>Resolvido</option><option>Não migra</option></select>
     <label for="mk-n">Nota (o que foi feito ou por quê)</label><textarea id="mk-n" rows="3"></textarea>
     <label class="chk" id="mk-al"><input type="checkbox" id="mk-a"><span>Está certo assim (acordo ou exceção): não conferir de novo. Explique na nota.</span></label>
@@ -387,9 +448,11 @@ function marcar(chave, l){
   const mostra = () => { $('mk-al').style.display = $('mk-s').value === 'Resolvido' ? '' : 'none'; }; $('mk-s').onchange = mostra; mostra();
   $('mk-ok').onclick = async () => {
     $('mk-ok').disabled = true;
-    const {error} = await sb.rpc('mig_pendencia_marcar', {p_tipo: F.tipo, p_chave: chave, p_situacao: $('mk-s').value, p_nota: $('mk-n').value,
-      p_aceitar: $('mk-s').value === 'Resolvido' && $('mk-a').checked, p_dados: dadosDe(l)});
-    if(error){ $('mk-ok').disabled = false; alert('Não consegui salvar: ' + error.message); return; }
+    for(const x of (varios || [l || {chave}])){
+      const {error} = await sb.rpc('mig_pendencia_marcar', {p_tipo: F.tipo, p_chave: varios ? x.chave : chave, p_situacao: $('mk-s').value, p_nota: $('mk-n').value,
+        p_aceitar: $('mk-s').value === 'Resolvido' && $('mk-a').checked, p_dados: dadosDe(varios ? x : l)});
+      if(error){ $('mk-ok').disabled = false; alert('Não consegui salvar: ' + error.message); return; }
+    }
     d.close(); resumo(); lista();
   };
   d.showModal();

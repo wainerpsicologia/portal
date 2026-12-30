@@ -29,11 +29,11 @@ begin
     select coalesce(b.curso,'(sem produto)') k, count(*) filter (where coalesce(n2.situacao,'Em análise') = 'Em análise') ab
     from _mig_b b left join mig_pendencias_notas n2 on n2.tipo = b.tipo and n2.chave = b.chave group by 1) y
     left join cursos cu on cu."IDCurso" = y.k where y.ab > 0;
+  -- turmas de todos os produtos (a tela filtra pelo produto escolhido antes de aplicar)
   select coalesce(jsonb_agg(jsonb_build_object('turma', y.k, 'nome', case when y.k = '(sem turma)' then 'Sem turma' else coalesce(nullif(tu."NomeExibicao",''), tu."NomeTurma", y.k) end,
-           'curso', coalesce(cu."NomeCurso", tu."IDCurso"), 'abertos', y.ab) order by coalesce(cu."NomeCurso", 'zz'), coalesce(nullif(tu."NomeExibicao",''), tu."NomeTurma", y.k)), '[]') into ts from (
-    select coalesce(b.turma,'(sem turma)') k, count(*) filter (where coalesce(n2.situacao,'Em análise') = 'Em análise') ab
-    from _mig_b b left join mig_pendencias_notas n2 on n2.tipo = b.tipo and n2.chave = b.chave
-    where coalesce(p_curso,'') = '' or coalesce(b.curso,'(sem produto)') = p_curso group by 1) y
+           'curso', coalesce(cu."NomeCurso", tu."IDCurso", 'Sem produto'), 'cod_curso', y.c, 'abertos', y.ab) order by coalesce(cu."NomeCurso", 'zz'), coalesce(nullif(tu."NomeExibicao",''), tu."NomeTurma", y.k)), '[]') into ts from (
+    select coalesce(b.turma,'(sem turma)') k, coalesce(b.curso,'(sem produto)') c, count(*) filter (where coalesce(n2.situacao,'Em análise') = 'Em análise') ab
+    from _mig_b b left join mig_pendencias_notas n2 on n2.tipo = b.tipo and n2.chave = b.chave group by 1, 2) y
     left join turmas tu on tu."IDTurma" = y.k left join cursos cu on cu."IDCurso" = tu."IDCurso" where y.ab > 0;
   return jsonb_build_object('tipos', r, 'cursos', cs, 'turmas', ts, 'pode_editar', fin_contratos_admin(), 'hoje', current_date,
     'foto', (select max(criado) from mig_pendencias_snap));
