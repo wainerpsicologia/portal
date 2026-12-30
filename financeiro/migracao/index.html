@@ -54,7 +54,7 @@ dialog.mk .pe{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .passos{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;counter-reset:p;margin:0 0 14px;padding:0;font-size:13px;color:var(--muted)}
 .passos li{counter-increment:p;display:flex;gap:6px;align-items:center}.passos li::before{content:counter(p);display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);font-weight:800;font-size:11px;color:var(--ink)}
 .filtros.fx label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
-.filtros.fx label{flex:0 0 auto}.filtros.fx select{width:260px;min-width:0;flex:none;text-transform:none;letter-spacing:0;font-weight:600}
+.filtros.fx label{flex:0 0 auto}.filtros.fx select{width:235px;min-width:0;flex:none;text-transform:none;letter-spacing:0;font-weight:600}
 .niveis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 18px}
 .nivel{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--surface);border-left-width:6px}
 .nivel .nv-n{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
@@ -183,17 +183,18 @@ const CURTO = {
   mat_status_sophia: 'Situação diferente da do Sophia.', mat_falta_cora: 'Matrícula do Sophia que falta no CORA.'
 };
 const F = {tipo: (location.hash.slice(1) in T) ? location.hash.slice(1) : '', busca: '', situacao: 'Em análise', pag: 0, curso: '', turma: '', quem: ''};
-const SEL = {curso: '', turma: '', quem: ''}; /* escolhido nos campos, aplicado só no botão Filtrar */
+const SEL = {curso: '', turma: '', quem: '', prob: ''}; F.prob = ''; /* escolhido nos campos, aplicado só no botão Filtrar */
 let R = null, PED = 0;
 
 main.innerHTML = `
 <nav class="crumbs"><a href="../../">Início</a><span>›</span><a href="../../#financeiro">Financeiro</a><span>›</span><span>Pendências da migração</span></nav>
 <h1>Pendências da migração para o Omie</h1>
 <p class="nota">O que precisa ser acertado antes de levar os contratos para o Omie, ao vivo. Os números contam <b>casos</b> (uma pessoa em um contrato), não parcelas: um aluno que trancou com 13 parcelas em aberto é 1 caso. Comece pelo <b>vermelho</b>: são alunos que podem estar sendo cobrados errado. O que é corrigido no CORA ou baixado no gateway sai daqui sozinho; o que se resolve fora você marca em <b>Resolvido</b>, e a automação confere de hora em hora.</p>
-<ol class="passos"><li><b>Filtre</b> pelo produto, pela turma ou por quem resolve</li><li><b>Abra um cartão</b> para ver os casos e o que fazer</li><li><b>Resolva</b> e marque cada caso</li></ol>
+<ol class="passos"><li><b>Filtre</b> pelo produto, turma, problema ou quem resolve</li><li><b>Abra um cartão</b> para ver os casos e o que fazer</li><li><b>Resolva</b> e marque cada caso</li></ol>
 <div class="filtros fx">
   <label><span>Produto</span><select id="prod"><option value="">Todos os produtos</option></select></label>
   <label><span>Turma</span><select id="turma"><option value="">Todas as turmas</option></select></label>
+  <label><span>Problema</span><select id="prob"><option value="">Todos os problemas</option></select></label>
   <label><span>Quem resolve</span><select id="quem"><option value="">Todos</option><option>Financeiro</option><option>Educacional</option><option>Sistemas</option></select></label>
   <div class="fx-bt"><button class="btn pri" type="button" id="filtrar">Filtrar</button><button class="btn" type="button" id="limpar" hidden>Limpar filtros</button></div>
 </div>
@@ -213,6 +214,9 @@ function opcoesFiltros(){
   ps.innerHTML = '<option value="">Todos os produtos</option>' + (R.cursos || []).map(c => `<option value="${esc(c.curso)}">${esc(c.nome)} (${num(c.abertos)})</option>`).join('');
   if(SEL.curso && !(R.cursos || []).some(c => c.curso === SEL.curso)) ps.insertAdjacentHTML('beforeend', `<option value="${esc(SEL.curso)}">${esc(SEL.curso)} (0)</option>`);
   ps.value = SEL.curso; opcoesTurma(); $('quem').value = SEL.quem;
+  const xs = id => ((R.tipos || {})[id] || {}).abertos || 0;
+  $('prob').innerHTML = '<option value="">Todos os problemas</option>' + NIVEIS.map(nv => `<optgroup label="${esc(nv.nome)}">${nv.tipos.map(id => `<option value="${id}">${esc(T[id][1])} (${num(xs(id))})</option>`).join('')}</optgroup>`).join('');
+  $('prob').value = SEL.prob;
   $('foto').textContent = R.foto ? 'Conferência com os gateways e o Sophia: ' + new Date(R.foto).toLocaleDateString('pt-BR') : '';
   marcaFiltro();
 }
@@ -228,17 +232,17 @@ function opcoesTurma(){
 }
 const nomeOpc = (id, v) => { const o = [...$(id).options].find(x => x.value === v); return o ? o.textContent.replace(/ \(\d[\d.]*\)$/, '') : v; };
 function marcaFiltro(){
-  const mudou = SEL.curso !== F.curso || SEL.turma !== F.turma || SEL.quem !== F.quem;
+  const mudou = SEL.curso !== F.curso || SEL.turma !== F.turma || SEL.quem !== F.quem || SEL.prob !== F.prob;
   $('filtrar').textContent = mudou ? 'Filtrar' : 'Filtrar';
   $('filtrar').classList.toggle('pulsa', mudou);
-  $('limpar').hidden = !(F.curso || F.turma || F.quem || SEL.curso || SEL.turma || SEL.quem);
-  const ap = [F.curso && nomeOpc('prod', F.curso), F.turma && nomeOpc('turma', F.turma), F.quem && 'Quem resolve: ' + F.quem].filter(Boolean);
+  $('limpar').hidden = !(F.curso || F.turma || F.quem || F.prob || SEL.curso || SEL.turma || SEL.quem || SEL.prob);
+  const ap = [F.curso && nomeOpc('prod', F.curso), F.turma && nomeOpc('turma', F.turma), F.prob && T[F.prob][1], F.quem && 'Quem resolve: ' + F.quem].filter(Boolean);
   $('aplicado').innerHTML = (ap.length ? 'Mostrando: <b>' + ap.map(esc).join(' · ') + '</b>' : 'Mostrando: <b>tudo</b>') + (mudou ? ' <span class="pend">· você mudou os filtros, clique em Filtrar para aplicar</span>' : '');
 }
 function pintaResumo(){
   opcoesFiltros();
   const x = id => (R.tipos || {})[id] || {n: 0, v: 0, abertos: 0, v_abertos: 0, parcelas: 0, parcelas_abertas: 0};
-  const vis = id => !F.quem || T[id][4] === F.quem;
+  const vis = id => (!F.quem || T[id][4] === F.quem) && (!F.prob || id === F.prob);
   $('niveis').innerHTML = NIVEIS.map(nv => {
     const ts = nv.tipos.filter(vis), ab = ts.reduce((s, id) => s + x(id).abertos, 0);
     const v = ts.filter(id => T[id][5]).reduce((s, id) => s + Number(x(id).v_abertos || 0), 0), pa = ts.reduce((s, id) => s + Number(x(id).parcelas_abertas || 0), 0);
@@ -275,17 +279,21 @@ function abrirTipo(id){
 $('prod').onchange = () => { SEL.curso = $('prod').value; SEL.turma = ''; opcoesTurma(); marcaFiltro(); };
 $('turma').onchange = () => { SEL.turma = $('turma').value; marcaFiltro(); };
 $('quem').onchange = () => { SEL.quem = $('quem').value; marcaFiltro(); };
+$('prob').onchange = () => { SEL.prob = $('prob').value; marcaFiltro(); };
 async function aplicar(){
   const b = $('filtrar'); b.disabled = true; b.textContent = 'Filtrando…';
   const mudouDados = SEL.curso !== F.curso || SEL.turma !== F.turma;
-  Object.assign(F, {curso: SEL.curso, turma: SEL.turma, quem: SEL.quem, pag: 0});
+  ['prod', 'turma', 'prob', 'quem'].forEach(id => $(id).disabled = true);
+  Object.assign(F, {curso: SEL.curso, turma: SEL.turma, quem: SEL.quem, prob: SEL.prob, pag: 0});
+  if(F.prob){ F.tipo = F.prob; F.busca = ''; history.replaceState(null, '', '#' + F.tipo); }
   if(F.tipo && F.quem && T[F.tipo][4] !== F.quem){ F.tipo = ''; history.replaceState(null, '', location.pathname + location.search); }
   if(mudouDados) await resumo(); else pintaResumo();
-  detalhe();
+  detalhe(); if(F.prob) $('det').scrollIntoView({behavior: 'smooth'});
+  ['prod', 'turma', 'prob', 'quem'].forEach(id => $(id).disabled = false);
   b.disabled = false; b.textContent = 'Filtrar';
 }
 $('filtrar').onclick = aplicar;
-$('limpar').onclick = () => { SEL.curso = SEL.turma = SEL.quem = ''; aplicar(); };
+$('limpar').onclick = () => { SEL.curso = SEL.turma = SEL.quem = SEL.prob = ''; aplicar(); };
 
 function detalheCasca(){
   const t = T[F.tipo];
