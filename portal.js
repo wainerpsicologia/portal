@@ -81,6 +81,8 @@ const SETORES = [
      subs:[["Mapa da venda", "vendas/processo/#mapa"], ["Cada produto", "vendas/processo/#produtos"], ["O que preencher", "vendas/processo/#campos"], ["Formas de pagamento", "vendas/processo/#pagamento"], ["Cortesia", "vendas/processo/#cortesia"], ["Projeto e CORA", "vendas/processo/#projeto"], ["Quando algo dá errado", "vendas/processo/#erros"]]},
     {id:"comercial.fichas", grupo:"Vendas", nome:"Fichas de inscrição", href:"vendas/fichas/", icon:"user",
      desc:"Link da ficha de inscrição para enviar ao aluno, fichas recebidas e se cada uma já entrou no Pipedrive."},
+    {id:"comercial.cancelar_link", grupo:"Vendas", nome:"Cancelar link de pagamento", href:"vendas/cancelar-link/", icon:"link",
+     desc:"Link do Asaas gerado errado: cole o link, confira a cobrança e cancele para gerar outro. Cada consultora cancela só os dos próprios negócios."},
     {id:"comercial.painel", grupo:"Vendas", nome:"Painel de vendas", href:"vendas/#painel", icon:"chart",
      desc:"O painel de vendas do mês, para acompanhar o resultado do dia a dia."},
     {id:"comercial.vendas", grupo:"Vendas", nome:"Vendas do mês", href:"vendas/#resumo", icon:"coins",
@@ -1036,6 +1038,6 @@ window.Portal = {trocaPerfilHtml, trocarPerfil, perfisTroca, instalarApp, instal
 (function(){
   if(document.querySelector('script[src*="tour.js"]')) return;
   const me = document.querySelector('script[src*="portal.js"]'); if(!me) return;
-  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612291315", me.src).href; s.defer = true;
+  const s = document.createElement("script"); s.src = new URL("tour.js?v=202612301115", me.src).href; s.defer = true;
   (document.readyState === "loading") ? document.addEventListener("DOMContentLoaded", () => document.body.appendChild(s)) : document.body.appendChild(s);
 })();

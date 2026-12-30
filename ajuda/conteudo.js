@@ -16,6 +16,7 @@ comercial: {
   paginas: {
     "comercial.processo": ["Mapa clicável do Funil Novo: o que você faz e o que a automação faz em cada coluna", "Como fica cada produto (Pós, Formação em TE, Formação em TCC, EAD, Extensão, Wainer Play, workshops)", "O que preencher antes do link, formas de pagamento e cortesia", "O projeto do Pipedrive depois do ganho e a entrada no CORA", "O que fazer quando algo dá errado"],
     "comercial.fichas": ["Link da ficha de inscrição, com botão de copiar", "Todas as fichas recebidas, com busca por nome, CPF, e-mail ou celular", "Situação de cada ficha no Pipedrive e botão para enviar de novo quando algo falhou"],
+    "comercial.cancelar_link": ["Cole o link do Asaas gerado errado e confira cliente, curso e valor antes de cancelar", "Cancela todas as parcelas e a taxa de matrícula em aberto do negócio", "O negócio volta para FECHAMENTO: corrija e arraste para LINK DE PAGAMENTO para gerar outro", "Link já pago, ou com a taxa já paga, não é cancelado aqui: fale com o financeiro"],
     "comercial.vendas": ["Resumo do mês com o total da equipe, por produto e do site", "Vendas da semana, com comparação com a semana anterior", "Evolução semana a semana", "Origem das vendas por canal, forma de pagamento e origem", "Lista de todas as vendas para conferir"],
     "comercial.leads": ["Fila das consultoras e de quem é a vez", "Quem atende cada produto (Pós, Wainer Play, Extensão, FTCC)", "Prazo de posse do lead, folgas e regras", "Registro de todas as entradas de leads"]
   },
