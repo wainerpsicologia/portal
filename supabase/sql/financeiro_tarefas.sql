@@ -120,20 +120,24 @@ drop trigger if exists fin_tarefas_depois on public.fin_tarefas;
 create trigger fin_tarefas_depois after insert or update on public.fin_tarefas for each row execute function public.fin_tarefas_depois();
 
 -- Tarefas da Minha área de cada pessoa do Financeiro (só leitura no quadro; tarefas de feedback ficam de fora).
+-- grupo: tarefas que o sistema manda para todo o setor (uma cópia por pessoa: matrícula nova → Sophia, movimentação → Sophia)
+-- vêm com a mesma chave e aparecem no quadro como UMA tarefa da parte geral ("Para toda a equipe").
+drop function if exists public.fin_tarefas_equipe();
 create or replace function public.fin_tarefas_equipe()
-returns table(pessoa text, nome text, origem text, id text, titulo text, sub text, prazo date, status text, feita boolean, concluida_em timestamptz, link text, prioridade text)
+returns table(pessoa text, nome text, origem text, id text, titulo text, sub text, prazo date, status text, feita boolean, concluida_em timestamptz, link text, prioridade text, grupo text)
 language sql stable security definer set search_path = public as $$
   with eq as (
     select lower(u.email) email, u.nome from portal_usuarios u
     where u.ativo and u.setor = 'financeiro' and (select portal_tem('financeiro.tarefas'))
   )
-  select eq.email, eq.nome, 'minha', m.id::text, m.titulo, nullif(left(coalesce(m.descricao,''), 140), ''), m.prazo,
+  select eq.email, eq.nome, 'minha', m.id::text, m.titulo, nullif(left(coalesce(m.descricao,''), 600), ''), m.prazo,
          coalesce(m.status, 'A fazer'), coalesce(m.status,'') = 'Feita', m.concluida_em, 'minha/#tarefas',
-         case m.prioridade when 'alta' then 'Alta' when 'baixa' then 'Baixa' else 'Média' end
+         case m.prioridade when 'alta' then 'Alta' when 'Alta' then 'Alta' when 'baixa' then 'Baixa' else 'Média' end,
+         case when m.mat_ref is not null then 'mat:' || m.mat_ref when m.mov_pedido_id is not null then 'mov:' || m.mov_pedido_id end
   from eq join minha_tarefas m on lower(m.dono) = eq.email
   where m.feedback_id is null and (coalesce(m.status,'') <> 'Feita' or m.concluida_em > now() - interval '14 days')
   union all
-  select eq.email, eq.nome, x.origem, x.id, x.titulo, x.sub, x.prazo, x.status, x.feita, x.concluida_em, x.link, x.prioridade
+  select eq.email, eq.nome, x.origem, x.id, x.titulo, x.sub, x.prazo, x.status, x.feita, x.concluida_em, x.link, x.prioridade, null
   from eq cross join lateral tarefas_externas_de(eq.email, array[eq.email]) x
   where x.origem <> 'financeiro' and (not x.feita or x.concluida_em > now() - interval '14 days')
 $$;
@@ -174,3 +178,22 @@ end $do$;
 -- Permissão para quem é do setor.
 update public.portal_grupos set permissoes = permissoes || array['financeiro.tarefas']
 where id in ('financeiro','bpo') and not ('financeiro.tarefas' = any(permissoes));
+
+-- Tarefas do sistema para todo o setor (cópias em minha_tarefas): trocar quem resolveu (o dono da cópia feita).
+create or replace function public.fin_tarefa_resolvedor(p_id uuid, p_email text) returns void
+language plpgsql security definer set search_path = public as $$
+declare t minha_tarefas; nm text;
+begin
+  if not public.portal_tem('financeiro.tarefas') then raise exception 'Sem permissão para as tarefas do Financeiro'; end if;
+  select * into t from minha_tarefas where id = p_id;
+  if t.id is null or coalesce(t.status,'') <> 'Feita' or (t.mat_ref is null and t.mov_pedido_id is null) then raise exception 'Só dá para trocar quem resolveu numa tarefa do setor já feita'; end if;
+  select nome into nm from portal_usuarios where lower(email) = lower(p_email) and ativo and setor = 'financeiro';
+  if nm is null then raise exception 'Pessoa fora da equipe do Financeiro'; end if;
+  perform set_config('mt.sync', '1', true);
+  update minha_tarefas set dono = lower(p_email) where id = p_id;
+  perform set_config('mt.sync', '', true);
+  if t.mov_pedido_id is not null then update cora_mov_pedidos set sophia_por = lower(p_email) where id = t.mov_pedido_id; end if;
+  if t.mat_ref is not null then update cora_andamento_marcas set por = nm where tipo = 'matricula' and ref = t.mat_ref and obs = 'tarefa concluída em Minha área'; end if;
+end $$;
+revoke execute on function public.fin_tarefa_resolvedor(uuid, text) from anon, public;
+grant execute on function public.fin_tarefa_resolvedor(uuid, text) to authenticated;
