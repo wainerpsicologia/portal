@@ -94,6 +94,16 @@ dialog.mk .pe{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
 .aplicado{font-size:13px;color:var(--muted);margin:2px 0 0}.aplicado .pend{color:var(--atencao-texto,var(--amber));font-weight:700}
 .qtd{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:99px;background:var(--sunken);font-size:11.5px;font-weight:800;color:var(--muted)}
 details.itens{margin-top:8px}details.itens summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--accent)}
+@media (max-width:700px){
+ .tblw{overflow:visible}.dt{display:block;width:100%}.dt thead{display:none}.dt tbody{display:block}
+ .dt tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 10px;border-top:1px solid var(--line)}
+ .dt td{display:block;padding:0;border:0 !important;min-width:0}
+ .dt td:nth-child(1){grid-column:1;grid-row:1}
+ .dt td:nth-child(4){grid-column:2;grid-row:1;text-align:right}
+ .dt td:nth-child(3).hm{display:block;grid-column:2;grid-row:2;text-align:right;font-weight:700}
+ .dt td:nth-child(2){grid-column:1/-1;grid-row:3;margin-top:8px}
+ .dt .acoes{display:flex;flex-wrap:wrap;gap:6px}.dt .acoes button{flex:1 1 auto}
+}
 .itlist{margin-top:6px}.mi{display:grid;grid-template-columns:1fr auto 1.2fr;gap:4px 12px;border-top:1px solid var(--line);padding:7px 2px;font-size:13px}.mi small{display:block;color:var(--muted);font-size:12px}.mi-v{font-variant-numeric:tabular-nums;font-weight:700}@media (max-width:700px){.mi{grid-template-columns:1fr auto}.mi-s{grid-column:1/-1}}
 tr.grp td .sit{margin:0 4px 4px 0}
 .parc{font-size:12px;color:var(--muted);font-weight:600}.nivel small.parc{font-weight:600;opacity:.85}.card .cp{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:-4px}
