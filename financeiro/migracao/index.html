@@ -230,7 +230,7 @@ function opcoesFiltros(){
   const xs = id => ((R.tipos || {})[id] || {}).abertos || 0;
   $('prob').innerHTML = '<option value="">Todos os problemas</option>' + NIVEIS.map(nv => `<optgroup label="${esc(nv.nome)}">${nv.tipos.map(id => `<option value="${id}">${esc(T[id][1])} (${num(xs(id))})</option>`).join('')}</optgroup>`).join('');
   $('prob').value = SEL.prob;
-  $('foto').textContent = R.foto ? 'Conferência com os gateways e o Sophia: ' + new Date(R.foto).toLocaleDateString('pt-BR') : '';
+  $('foto').textContent = [R.calculado ? 'Casos atualizados às ' + new Date(R.calculado).toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}) + ' (a cada 5 min; marcações aparecem na hora)' : '', R.foto ? 'conferência com os gateways e o Sophia: ' + new Date(R.foto).toLocaleDateString('pt-BR') : ''].filter(Boolean).join(' · ');
   marcaFiltro();
 }
 /* turmas do produto escolhido (mesmo antes de aplicar) */

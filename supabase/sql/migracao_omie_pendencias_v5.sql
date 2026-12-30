@@ -30,3 +30,8 @@ begin
            or (t."SituacaoOriginal" = 'Vencido' and t."DataVencimento" >= current_date - 180)));
 end $$;
 revoke execute on function public.mig_pendencia_antiga(text,text,text) from anon, public;
+
+-- 30/12 17:10: cache do cálculo (mig_pendencias_base levava ~6 s e estourava o limite de 8 s).
+-- Tabela mig_pendencias_cache + mig_pendencias_cache_atualizar() a cada 5 min (pg_cron 'mig-pendencias-cache').
+-- mig_pendencias_resumo e mig_pendencias_lista leem da tabela; as notas (mig_pendencias_notas) continuam ao vivo.
+-- Definições aplicadas direto no banco (migração migracao_pendencias_cache e ajuste das duas funções).
