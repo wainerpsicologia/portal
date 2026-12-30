@@ -236,6 +236,8 @@ const SETORES = [
     {id:"financeiro.bot", abas:[["bot-motivos","Quem atende"],["bot-painel","Indicadores"],["bot-equipe","Escalas, férias e folgas"],["bot-horario","Horário de atendimento"],["bot-registro","Registro do bot"]], nome:"Bot do atendimento", href:"cora/?setor=financeiro#bot-motivos", icon:"users",
      desc:"Para quem o bot Central manda cada assunto do Financeiro: responsável, rodízio, reservas, escala do dia, férias e folgas, ONLINE/OFFLINE e horário de atendimento, com indicadores."},
     {id:"financeiro.bot_editar", de:"financeiro.bot", nome:"Editar o bot do atendimento", oculta:true, desc:"Mudar a responsável, o rodízio e as reservas de cada assunto, marcar ONLINE/OFFLINE, escalas por dia, férias e folgas com substituta e o horário de atendimento do Financeiro."},
+    {id:"financeiro.tarefas", nome:"Tarefas da equipe", href:"financeiro/tarefas/", icon:"check",
+     desc:"Quadro kanban da equipe do Financeiro: tarefas para toda a equipe (alguém pega e resolve), tarefas de cada pessoa e quem resolveu cada problema."},
     {id:"financeiro.migracao", nome:"Pendências da migração", href:"financeiro/migracao/", icon:"note",
      desc:"Tudo o que impede ou distorce a carga do CORA no Omie, ao vivo: contratos sem curso, títulos sem contrato, CPF, endereço, saídas não aplicadas e divergências, com marcação de cada caso."},
     {id:"financeiro.contratos_admin", de:"financeiro.contratos", nome:"Ligar títulos a contratos", oculta:true,
