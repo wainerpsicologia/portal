@@ -554,6 +554,9 @@ if(P.busca && P.busca.fonte) P.busca.fonte({grupo: "Tour guiado", min: 1, buscar
   await euPronto;
   if(!EU || !perms().length) return;
   const st = ssGet(), meio = !!(st && /^treino\//.test(st.id) && Date.now() - st.ts < 90000);
+  // aba que ficou aberta de um dia para o outro: confere de novo ao voltar (treinamento agendado)
+  let dia = new Date().toDateString();
+  document.addEventListener("visibilitychange", () => { const h = new Date().toDateString(); if(document.hidden || h === dia || T || document.querySelector(".ptr")) return; dia = h; treinoPendente(false); });
   if(await treinoPendente(meio) && !meio) return;
   if(st && Date.now() - st.ts < 90000){
     const l = passos(st.id), s = l[st.i];
@@ -593,7 +596,7 @@ async function treinoPendente(meio){
   const pede = /[?&]treino=1/.test(location.search), VIU = "pt_treino_previa";
   if(p.previa && !meio && !pede){ try{ if(sessionStorage.getItem(VIU)) return false; }catch(_){} }
   if(p.previa) try{ sessionStorage.setItem(VIU, "1"); }catch(_){}
-  await new Promise(res => { const s = document.createElement("script"); s.src = new URL("treino.js?v=202612301745", ROOT).href; s.onload = s.onerror = res; document.head.appendChild(s); });
+  await new Promise(res => { const s = document.createElement("script"); s.src = new URL("treino.js?v=202612301800", ROOT).href; s.onload = s.onerror = res; document.head.appendChild(s); });
   return !!(window.PortalTreino && window.PortalTreino.abrir(p, meio));
 }
 
